@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { PlanDisponible } from '../../models/cobranza.models';
 import {
   DOCUMENTOS_POR_TRAMO,
+  ETIQUETA_TRAMO,
   OpcionPlan,
   Tramo,
   agruparPlanes,
@@ -37,7 +38,9 @@ export class SelectorPlanesComponent {
 
   readonly elegir = output<number>();
 
-  protected readonly agrupado = computed(() => agruparPlanes(this.planes()));
+  protected readonly agrupado = computed(() =>
+    agruparPlanes(this.planes(), { idPlanActual: this.idPlanActual() }),
+  );
 
   /**
    * El paquete que el cliente fue tocando en cada tarjeta, por si todavía no la ha elegido:
@@ -75,7 +78,11 @@ export class SelectorPlanesComponent {
   }
 
   protected etiquetaTramo(tramo: Tramo | null): string {
-    return tramo === null ? 'Sin facturación' : `Paquete ${tramo}`;
+    return tramo === null ? 'Sin facturación' : `Paquete ${ETIQUETA_TRAMO[tramo]}`;
+  }
+
+  protected rotulo(tramo: Tramo | null): string {
+    return tramo === null ? 'Sin facturación' : ETIQUETA_TRAMO[tramo];
   }
 
   protected documentos(tramo: Tramo): string {

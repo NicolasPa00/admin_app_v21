@@ -131,10 +131,43 @@ describe('agruparPlanes', () => {
     expect(agruparPlanes(null)).toEqual({ tarjetas: [], otros: [] });
   });
 
-  it('el mapeo cubre exactamente los 10 códigos del catálogo', () => {
+  it('el mapeo cubre los 10 códigos de antes y los 8 del emisor propio', () => {
+    const nuevos = ['2500', '5000', '10000', 'ILIMITADA'].flatMap((t) => [
+      `EMPRENDEDOR_FE_${t}`,
+      `EMPRESARIAL_${t}`,
+    ]);
     expect(Object.keys(CODIGOS).sort()).toEqual(
-      catalogo().map((p) => p.codigo!).sort(),
+      [...catalogo().map((p) => p.codigo!), ...nuevos].sort(),
     );
+  });
+
+  describe('paquetes del emisor propio (2.500 a Ilimitada)', () => {
+    const conNuevos = () => [
+      ...catalogo(),
+      plan('EMPRENDEDOR_FE_ILIMITADA', 159999),
+      plan('EMPRENDEDOR_FE_2500', 69999),
+      plan('EMPRENDEDOR_FE_10000', 119999),
+      plan('EMPRENDEDOR_FE_5000', 89999),
+    ];
+
+    it('con paquetes nuevos en la tarjeta, los S–XL ya no se ofrecen', () => {
+      const emprendedor = agruparPlanes(conNuevos()).tarjetas.find((t) => t.id === 'emprendedor-fe')!;
+      expect(emprendedor.opciones.map((o) => o.tramo)).toEqual(['2500', '5000', '10000', 'ILIMITADA']);
+    });
+
+    it('quien YA tiene un S–XL lo sigue viendo, junto a los nuevos', () => {
+      const filas = conNuevos();
+      const actual = filas.find((p) => p.codigo === 'EMPRENDEDOR_FE_M')!.id_plan;
+      const emprendedor = agruparPlanes(filas, { idPlanActual: actual }).tarjetas.find(
+        (t) => t.id === 'emprendedor-fe',
+      )!;
+      expect(emprendedor.opciones.map((o) => o.tramo)).toEqual(['M', '2500', '5000', '10000', 'ILIMITADA']);
+    });
+
+    it('una tarjeta SIN paquetes nuevos conserva los S–XL (no se queda vacía)', () => {
+      const empresarial = agruparPlanes(conNuevos()).tarjetas.find((t) => t.id === 'empresarial')!;
+      expect(empresarial.opciones.map((o) => o.tramo)).toEqual(['S', 'M', 'L', 'XL']);
+    });
   });
 
   it('familiaDe dice a qué tarjeta pertenece un plan', () => {

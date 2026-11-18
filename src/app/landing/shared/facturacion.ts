@@ -8,9 +8,10 @@
  * a $162.999) y sus documentos adicionales: con Ilimitada ya no hace falta sumar paquetes. Con
  * asistente cuesta $40.000 más (decidido por el dueño el 2026-11-14).
  *
- * ⚠️ Estos paquetes todavía NO existen en `gener_plan` / `cobranza.cob_precio_plan` (que siguen con
- * S–XL), así que «Adquirir» no los puede vender: el pie de la ventana manda a WhatsApp. Cuando se
- * creen los planes, poner sus códigos en `codigoBase` / `codigoAsistente` y el botón vuelve solo.
+ * Desde 2026-11-18 existen en `gener_plan` / `cobranza.cob_precio_plan` (migración
+ * `cobranza-paquetes-emisor-propio`, en admin_ws): «Adquirir» los vende. **Esa migración tiene que
+ * estar en la base ANTES de desplegar esto**: un código que no exista lo rechaza el catálogo de la
+ * compra. La Ilimitada trae además usuarios y cajas ilimitados.
  */
 
 export interface TramoFe {
@@ -36,8 +37,8 @@ export const TRAMOS_FE: TramoFe[] = [
     tope: 2500,
     base: 69999,
     asistente: 109999,
-    codigoBase: null,
-    codigoAsistente: null,
+    codigoBase: 'EMPRENDEDOR_FE_2500',
+    codigoAsistente: 'EMPRESARIAL_2500',
   },
   {
     nombre: '5.000 documentos',
@@ -45,8 +46,8 @@ export const TRAMOS_FE: TramoFe[] = [
     tope: 5000,
     base: 89999,
     asistente: 129999,
-    codigoBase: null,
-    codigoAsistente: null,
+    codigoBase: 'EMPRENDEDOR_FE_5000',
+    codigoAsistente: 'EMPRESARIAL_5000',
   },
   {
     nombre: '10.000 documentos',
@@ -54,17 +55,17 @@ export const TRAMOS_FE: TramoFe[] = [
     tope: 10000,
     base: 119999,
     asistente: 159999,
-    codigoBase: null,
-    codigoAsistente: null,
+    codigoBase: 'EMPRENDEDOR_FE_10000',
+    codigoAsistente: 'EMPRESARIAL_10000',
   },
   {
     nombre: 'Ilimitada',
-    detalle: 'Sin tope de documentos',
+    detalle: 'Sin tope de documentos, usuarios ni cajas',
     tope: null,
     base: 159999,
     asistente: 199999,
-    codigoBase: null,
-    codigoAsistente: null,
+    codigoBase: 'EMPRENDEDOR_FE_ILIMITADA',
+    codigoAsistente: 'EMPRESARIAL_ILIMITADA',
   },
 ];
 

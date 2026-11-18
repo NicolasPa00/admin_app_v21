@@ -28,10 +28,35 @@ import { PlanDisponible } from '../../models/cobranza.models';
 
 export type FamiliaId = 'basico' | 'avanzado' | 'emprendedor-fe' | 'empresarial';
 
-/** Paquete de facturación electrónica: documentos al mes. Ver `docs/precios-y-planes.md` §3. */
-export type Tramo = 'S' | 'M' | 'L' | 'XL';
+/**
+ * Paquete de facturación electrónica: documentos al mes. Ver `docs/precios-y-planes.md` §0.
+ *
+ * Dos generaciones: S–XL (con Factus, 100 a 2.500 documentos) y, desde 2026-11-18, los del EMISOR
+ * PROPIO (2.500 a Ilimitada), que son los que vende la landing. Los S–XL siguen en la base porque
+ * hay clientes pagándolos: ver `TRAMOS_RETIRADOS`.
+ */
+export type Tramo = 'S' | 'M' | 'L' | 'XL' | '2500' | '5000' | '10000' | 'ILIMITADA';
 
-export const TRAMOS: readonly Tramo[] = ['S', 'M', 'L', 'XL'];
+export const TRAMOS: readonly Tramo[] = ['S', 'M', 'L', 'XL', '2500', '5000', '10000', 'ILIMITADA'];
+
+/**
+ * Paquetes que ya no se venden. Se enseñan SOLO a quien los tiene como plan actual (para que vea
+ * su plan y pueda quedarse), y solo si su tarjeta ya trae paquetes nuevos: si la base todavía no
+ * tiene los nuevos, quitar los viejos dejaría la tarjeta vacía.
+ */
+export const TRAMOS_RETIRADOS: ReadonlySet<Tramo> = new Set<Tramo>(['S', 'M', 'L', 'XL']);
+
+/** El rótulo corto del botón del paquete. */
+export const ETIQUETA_TRAMO: Record<Tramo, string> = {
+  S: 'S',
+  M: 'M',
+  L: 'L',
+  XL: 'XL',
+  '2500': '2.500',
+  '5000': '5.000',
+  '10000': '10.000',
+  ILIMITADA: 'Ilimitada',
+};
 
 /** Lo que significa cada paquete, en lenguaje de cliente (mismos rangos que la landing). */
 export const DOCUMENTOS_POR_TRAMO: Record<Tramo, string> = {
@@ -39,6 +64,10 @@ export const DOCUMENTOS_POR_TRAMO: Record<Tramo, string> = {
   M: 'hasta 500 documentos al mes',
   L: 'hasta 1.200 documentos al mes',
   XL: 'hasta 2.500 documentos al mes',
+  '2500': 'hasta 2.500 documentos al mes',
+  '5000': 'hasta 5.000 documentos al mes',
+  '10000': 'hasta 10.000 documentos al mes',
+  ILIMITADA: 'documentos sin tope, usuarios y cajas ilimitados',
 };
 
 /** Si el plan lleva facturación electrónica: `obligatoria` = hay que elegir un paquete. */
@@ -95,6 +124,14 @@ export const CODIGOS: Readonly<Record<string, { familia: FamiliaId; tramo: Tramo
   EMPRESARIAL_M: { familia: 'empresarial', tramo: 'M' },
   EMPRESARIAL_L: { familia: 'empresarial', tramo: 'L' },
   EMPRESARIAL_XL: { familia: 'empresarial', tramo: 'XL' },
+  EMPRENDEDOR_FE_2500: { familia: 'emprendedor-fe', tramo: '2500' },
+  EMPRENDEDOR_FE_5000: { familia: 'emprendedor-fe', tramo: '5000' },
+  EMPRENDEDOR_FE_10000: { familia: 'emprendedor-fe', tramo: '10000' },
+  EMPRENDEDOR_FE_ILIMITADA: { familia: 'emprendedor-fe', tramo: 'ILIMITADA' },
+  EMPRESARIAL_2500: { familia: 'empresarial', tramo: '2500' },
+  EMPRESARIAL_5000: { familia: 'empresarial', tramo: '5000' },
+  EMPRESARIAL_10000: { familia: 'empresarial', tramo: '10000' },
+  EMPRESARIAL_ILIMITADA: { familia: 'empresarial', tramo: 'ILIMITADA' },
 };
 
 /** Una combinación que se puede contratar: su fila real y su paquete (`null` = sin facturación). */
@@ -120,7 +157,10 @@ const ORDEN_TRAMO = (t: Tramo | null): number => (t === null ? -1 : TRAMOS.index
  * Agrupa los planes que devuelve el backend.
  * Una tarjeta sin ninguna opción con precio (p. ej. Empresarial en Chile) no aparece.
  */
-export function agruparPlanes(planes: readonly PlanDisponible[] | null | undefined): PlanesAgrupados {
+export function agruparPlanes(
+  planes: readonly PlanDisponible[] | null | undefined,
+  { idPlanActual = null }: { idPlanActual?: number | null } = {},
+): PlanesAgrupados {
   const porFamilia = new Map<FamiliaId, OpcionPlan[]>();
   const otros: PlanDisponible[] = [];
 
@@ -136,7 +176,14 @@ export function agruparPlanes(planes: readonly PlanDisponible[] | null | undefin
   }
 
   const tarjetas = FAMILIAS.flatMap((f) => {
-    const opciones = (porFamilia.get(f.id) ?? []).sort(
+    const todas = porFamilia.get(f.id) ?? [];
+    const hayNuevos = todas.some((o) => o.tramo !== null && !TRAMOS_RETIRADOS.has(o.tramo));
+    const vigentes = hayNuevos
+      ? todas.filter(
+          (o) => o.tramo === null || !TRAMOS_RETIRADOS.has(o.tramo) || o.plan.id_plan === idPlanActual,
+        )
+      : todas;
+    const opciones = vigentes.sort(
       (a, b) => ORDEN_TRAMO(a.tramo) - ORDEN_TRAMO(b.tramo),
     );
     return opciones.length ? [{ ...f, opciones }] : [];

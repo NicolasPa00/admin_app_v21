@@ -164,16 +164,19 @@ export const TERMINOS: DocumentoLegal = {
       html: `
         <p>Cuando actives la facturación electrónica:</p>
         <ul>
-          <li><strong>El obligado a facturar eres tú, no EscalApp.</strong> EscalApp no es proveedor
-          tecnológico habilitado por la DIAN ni asesor tributario o contable: es una herramienta
-          que transmite la información a través de un proveedor habilitado, por tu cuenta e
-          instrucción.</li>
+          <li><strong>El facturador eres tú, no EscalApp.</strong> Los documentos se emiten a tu
+          nombre, con tu NIT, tu numeración y <strong>tu certificado de firma digital</strong>.
+          EscalApp te concede la licencia de uso del software con el que los generas, los firmas y
+          los transmites <strong>directamente a la DIAN</strong>, sin intermediarios. EscalApp no es
+          proveedor tecnológico, no emite documentos por cuenta de terceros y no es asesor
+          tributario ni contable.</li>
           <li><strong>Es tu responsabilidad</strong> obtener tu habilitación ante la DIAN, mantener
-          vigente tu resolución de numeración, determinar con tu contador si estás obligado a
-          facturar y qué impuestos aplican a tus productos, y revisar los documentos emitidos.</li>
-          <li><strong>La emisión depende de terceros</strong>: del proveedor tecnológico y de los
-          servicios de la DIAN. Cuando alguno no esté disponible, la venta se registra igualmente y
-          el documento queda en cola para transmitirse después.</li>
+          vigentes tu certificado digital y tu resolución de numeración, determinar con tu contador
+          si estás obligado a facturar y qué impuestos aplican a tus productos, y revisar los
+          documentos emitidos. Te acompañamos en la habilitación y la configuración inicial.</li>
+          <li><strong>La emisión depende de los servicios de la DIAN.</strong> Cuando no estén
+          disponibles, la venta se registra igualmente y el documento queda en cola para
+          transmitirse en cuanto vuelvan.</li>
           <li>EscalApp <strong>no asesora</strong> sobre qué impuesto corresponde a cada producto ni
           sobre tu régimen. Esa decisión es tuya y de tu contador.</li>
         </ul>`,
@@ -201,8 +204,8 @@ export const TERMINOS: DocumentoLegal = {
           disponibilidad</strong>.</li>
           <li>Puede haber interrupciones programadas por mantenimiento —que avisaremos cuando sea
           posible— e interrupciones no programadas por fallas técnicas o de terceros (proveedor de
-          infraestructura, WhatsApp/Meta, la DIAN, el proveedor tecnológico de facturación o el
-          proveedor del modelo de inteligencia artificial).</li>
+          infraestructura, WhatsApp/Meta, la DIAN o el proveedor del modelo de inteligencia
+          artificial).</li>
           <li>Se realizan <strong>respaldos diarios</strong>. El respaldo reduce el riesgo de
           pérdida, no lo elimina.</li>
         </ul>`,
@@ -392,8 +395,8 @@ export const PRIVACIDAD: DocumentoLegal = {
           <li><strong>Proveedor de modelos de inteligencia artificial</strong> — respuestas del
           asistente (Estados Unidos).</li>
           <li><strong>Proveedor de correo saliente</strong> — notificaciones (Estados Unidos).</li>
-          <li><strong>Proveedor tecnológico de facturación electrónica</strong> — emisión de
-          documentos ante la DIAN (Colombia).</li>
+          <li><strong>DIAN</strong> — los documentos electrónicos que emite el negocio se
+          transmiten directamente a sus servicios, sin proveedor intermedio (Colombia).</li>
         </ul>
         <p>Estados Unidos <strong>no figura en el listado de países con nivel adecuado de
         protección</strong> de la Superintendencia de Industria y Comercio (Circular Externa 5 de
