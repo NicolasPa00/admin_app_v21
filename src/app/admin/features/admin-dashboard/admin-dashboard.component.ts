@@ -14,7 +14,7 @@ import {
   AlertCircle, Building2, ArrowRight, Hash, Phone, Mail,
   DollarSign, Receipt, TrendingUp, TrendingDown, Minus,
   TriangleAlert, Lock, CalendarClock, CalendarRange, X, Wallet,
-  UtensilsCrossed, CalendarCheck, Dumbbell, Car, Store, Smartphone,
+  UtensilsCrossed, CalendarCheck, Dumbbell, Car, Store, Smartphone, Trophy,
 } from '../../../core/icons/phosphor';
 
 import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
@@ -80,7 +80,7 @@ interface KpiMetrica {
         AlertCircle, Building2, ArrowRight, Hash, Phone, Mail,
         DollarSign, Receipt, TrendingUp, TrendingDown, Minus,
         TriangleAlert, Lock, CalendarClock, CalendarRange, X, Wallet,
-  UtensilsCrossed, CalendarCheck, Dumbbell, Car, Store, Smartphone,
+  UtensilsCrossed, CalendarCheck, Dumbbell, Car, Store, Smartphone, Trophy,
       }),
     },
   ],
@@ -165,6 +165,7 @@ export class AdminDashboardComponent implements OnInit {
     TIENDA:      environment.tiendaAppUrl,
     RESERVA:     environment.reservaAppUrl,
     CELULARES:   environment.celularesAppUrl,
+    EVENTOS:     environment.eventosAppUrl,
   };
 
   /** El ícono de la tarjeta según el módulo: se reconoce de un vistazo qué clase de negocio es. */
@@ -175,6 +176,7 @@ export class AdminDashboardComponent implements OnInit {
     GIMNASIO:    'dumbbell',
     PARQUEADERO: 'car',
     TIENDA:      'store',
+    EVENTOS:     'trophy',
   };
 
   protected iconoModulo(tipoNombre: string | undefined): string {
@@ -288,13 +290,14 @@ export class AdminDashboardComponent implements OnInit {
     const token = this.authService.getAccessToken();
     if (!token) { this.authService.logout(); return; }
 
-    const moduloPath: 'restaurante' | 'parqueadero' | 'gym' | 'tienda' | 'reserva' | 'celulares' | null =
+    const moduloPath: 'restaurante' | 'parqueadero' | 'gym' | 'tienda' | 'reserva' | 'celulares' | 'eventos' | null =
       appUrl === environment.negocioAppUrl     ? 'restaurante' :
       appUrl === environment.parqueaderoAppUrl ? 'parqueadero' :
       appUrl === environment.gymAppUrl         ? 'gym' :
       appUrl === environment.tiendaAppUrl      ? 'tienda' :
       appUrl === environment.reservaAppUrl     ? 'reserva' :
       appUrl === environment.celularesAppUrl   ? 'celulares' :
+      appUrl === environment.eventosAppUrl     ? 'eventos' :
       null;
 
     if (!moduloPath) {

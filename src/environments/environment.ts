@@ -27,6 +27,7 @@ export const environment = {
   reservaAppUrl: 'http://localhost:4006',
   /** URL de la app de celulares */
   celularesAppUrl: 'http://localhost:4007',
+  eventosAppUrl: 'http://localhost:4008',
   /** Ruta base de assets (imágenes, etc.) */
   assetPath: '/images',
   /** WhatsApp de soporte (wa.me URL) */
