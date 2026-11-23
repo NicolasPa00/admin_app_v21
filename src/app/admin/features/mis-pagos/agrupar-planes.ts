@@ -4,7 +4,7 @@ import { PlanDisponible } from '../../models/cobranza.models';
  * Los planes de la base, vistos como los ve el cliente: TRES planes.
  *
  * `gener_plan` guarda una fila por cada combinación que se vende (Básico, Avanzado, «Emprendedor
- * + Facturación» S/M/L/XL, «Plan Empresarial» S/M/L/XL…). Esa separación es de la empresa —cada
+ * + Facturación» 2.500/5.500/Ilimitada, «Plan Empresarial» igual…). Esa separación es de la empresa —cada
  * fila tiene su precio, sus límites y sus características— y no se toca. Lo que el cliente
  * entiende son CUATRO planes; en los dos que llevan facturación electrónica elige además el
  * paquete de documentos.
@@ -28,17 +28,27 @@ import { PlanDisponible } from '../../models/cobranza.models';
 
 export type FamiliaId = 'basico' | 'avanzado' | 'emprendedor-fe' | 'empresarial';
 
-/** Paquete de facturación electrónica: documentos al mes. Ver `docs/precios-y-planes.md` §3. */
-export type Tramo = 'S' | 'M' | 'L' | 'XL';
+/**
+ * Paquete de facturación electrónica: documentos al mes. Desde 2026-11-22 son tres (emisor propio,
+ * `docs/precios-y-planes.md` §0); los tramos S–XL de Factus quedaron retirados en la base y sus
+ * clientes pasaron al 2.500 (`migrate_cobranza_tarifa_2026_11.js`).
+ */
+export type Tramo = '2500' | '5500' | 'ILIMITADA';
 
-export const TRAMOS: readonly Tramo[] = ['S', 'M', 'L', 'XL'];
+export const TRAMOS: readonly Tramo[] = ['2500', '5500', 'ILIMITADA'];
 
-/** Lo que significa cada paquete, en lenguaje de cliente (mismos rangos que la landing). */
+/** Cómo se lee el paquete en el botón. */
+export const NOMBRE_TRAMO: Record<Tramo, string> = {
+  '2500': '2.500',
+  '5500': '5.500',
+  ILIMITADA: 'Ilimitada',
+};
+
+/** Lo que significa cada paquete, en lenguaje de cliente (mismos que la landing). */
 export const DOCUMENTOS_POR_TRAMO: Record<Tramo, string> = {
-  S: 'hasta 100 documentos al mes',
-  M: 'hasta 500 documentos al mes',
-  L: 'hasta 1.200 documentos al mes',
-  XL: 'hasta 2.500 documentos al mes',
+  '2500': 'hasta 2.500 documentos al mes',
+  '5500': 'hasta 5.500 documentos al mes',
+  ILIMITADA: 'sin tope de documentos',
 };
 
 /** Si el plan lleva facturación electrónica: `obligatoria` = hay que elegir un paquete. */
@@ -86,15 +96,13 @@ export const FAMILIAS: readonly InfoFamilia[] = [
  */
 export const CODIGOS: Readonly<Record<string, { familia: FamiliaId; tramo: Tramo | null }>> = {
   BASICO: { familia: 'basico', tramo: null },
-  EMPRENDEDOR_FE_S: { familia: 'emprendedor-fe', tramo: 'S' },
-  EMPRENDEDOR_FE_M: { familia: 'emprendedor-fe', tramo: 'M' },
-  EMPRENDEDOR_FE_L: { familia: 'emprendedor-fe', tramo: 'L' },
-  EMPRENDEDOR_FE_XL: { familia: 'emprendedor-fe', tramo: 'XL' },
+  EMPRENDEDOR_FE_2500: { familia: 'emprendedor-fe', tramo: '2500' },
+  EMPRENDEDOR_FE_5500: { familia: 'emprendedor-fe', tramo: '5500' },
+  EMPRENDEDOR_FE_ILIMITADA: { familia: 'emprendedor-fe', tramo: 'ILIMITADA' },
   AVANZADO: { familia: 'avanzado', tramo: null },
-  EMPRESARIAL_S: { familia: 'empresarial', tramo: 'S' },
-  EMPRESARIAL_M: { familia: 'empresarial', tramo: 'M' },
-  EMPRESARIAL_L: { familia: 'empresarial', tramo: 'L' },
-  EMPRESARIAL_XL: { familia: 'empresarial', tramo: 'XL' },
+  EMPRESARIAL_2500: { familia: 'empresarial', tramo: '2500' },
+  EMPRESARIAL_5500: { familia: 'empresarial', tramo: '5500' },
+  EMPRESARIAL_ILIMITADA: { familia: 'empresarial', tramo: 'ILIMITADA' },
 };
 
 /** Una combinación que se puede contratar: su fila real y su paquete (`null` = sin facturación). */
@@ -104,7 +112,7 @@ export interface OpcionPlan {
 }
 
 export interface TarjetaPlan extends InfoFamilia {
-  /** Solo las combinaciones con precio para este negocio, sin facturación primero y luego S…XL. */
+  /** Solo las combinaciones con precio para este negocio, sin facturación primero y luego 2.500 → Ilimitada. */
   opciones: OpcionPlan[];
 }
 

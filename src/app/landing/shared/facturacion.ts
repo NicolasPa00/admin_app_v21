@@ -3,14 +3,14 @@
  * `/reservas` y `/celulares` vende los mismos paquetes al mismo precio, así que los precios no se
  * escriben tres veces.
  *
- * **Desde 2026-11-14: paquetes del EMISOR PROPIO** (`admin_ws/docs/precios-y-planes.md` §0,
- * «DECIDIDO 2026-11-12»). Reemplazan los tramos S–XL de antes (100 a 2.500 documentos, de $81.999
- * a $162.999) y sus documentos adicionales: con Ilimitada ya no hace falta sumar paquetes. Con
- * asistente cuesta $40.000 más (decidido por el dueño el 2026-11-14).
+ * **Desde 2026-11-22: tres paquetes del emisor propio** (`admin_ws/docs/precios-y-planes.md` §0,
+ * «DECIDIDO 2026-11-22»): 2.500 documentos $54.999, 5.500 $74.999 e Ilimitada $99.999; con el
+ * asistente de WhatsApp, $40.000 más. Reemplazan los cuatro de 2026-11-14 (2.500 a Ilimitada, de
+ * $69.999 a $159.999) y, antes, los tramos S–XL de Factus.
  *
- * ⚠️ Estos paquetes todavía NO existen en `gener_plan` / `cobranza.cob_precio_plan` (que siguen con
- * S–XL), así que «Adquirir» no los puede vender: el pie de la ventana manda a WhatsApp. Cuando se
- * creen los planes, poner sus códigos en `codigoBase` / `codigoAsistente` y el botón vuelve solo.
+ * Cada paquete ES un plan de `gener_plan` (migración `cobranza-tarifa-2026-11` del backend), así
+ * que «Adquirir» lo vende directo con `codigoBase` / `codigoAsistente`. Si se cambia un precio
+ * aquí, se cambia también en esa migración: lo que se cobra sale de la base, no de esta lista.
  */
 
 export interface TramoFe {
@@ -34,37 +34,28 @@ export const TRAMOS_FE: TramoFe[] = [
     nombre: '2.500 documentos',
     detalle: 'Al mes, unos 80 al día',
     tope: 2500,
-    base: 69999,
-    asistente: 109999,
-    codigoBase: null,
-    codigoAsistente: null,
+    base: 54999,
+    asistente: 94999,
+    codigoBase: 'EMPRENDEDOR_FE_2500',
+    codigoAsistente: 'EMPRESARIAL_2500',
   },
   {
-    nombre: '5.000 documentos',
-    detalle: 'Al mes',
-    tope: 5000,
-    base: 89999,
-    asistente: 129999,
-    codigoBase: null,
-    codigoAsistente: null,
-  },
-  {
-    nombre: '10.000 documentos',
-    detalle: 'Al mes',
-    tope: 10000,
-    base: 119999,
-    asistente: 159999,
-    codigoBase: null,
-    codigoAsistente: null,
+    nombre: '5.500 documentos',
+    detalle: 'Al mes, unos 180 al día',
+    tope: 5500,
+    base: 74999,
+    asistente: 114999,
+    codigoBase: 'EMPRENDEDOR_FE_5500',
+    codigoAsistente: 'EMPRESARIAL_5500',
   },
   {
     nombre: 'Ilimitada',
     detalle: 'Sin tope de documentos',
     tope: null,
-    base: 159999,
-    asistente: 199999,
-    codigoBase: null,
-    codigoAsistente: null,
+    base: 99999,
+    asistente: 139999,
+    codigoBase: 'EMPRENDEDOR_FE_ILIMITADA',
+    codigoAsistente: 'EMPRESARIAL_ILIMITADA',
   },
 ];
 

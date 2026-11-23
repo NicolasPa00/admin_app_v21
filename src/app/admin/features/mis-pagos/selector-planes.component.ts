@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { PlanDisponible } from '../../models/cobranza.models';
 import {
   DOCUMENTOS_POR_TRAMO,
+  NOMBRE_TRAMO,
   OpcionPlan,
   Tramo,
   agruparPlanes,
@@ -75,7 +76,11 @@ export class SelectorPlanesComponent {
   }
 
   protected etiquetaTramo(tramo: Tramo | null): string {
-    return tramo === null ? 'Sin facturación' : `Paquete ${tramo}`;
+    return tramo === null ? 'Sin facturación' : `Paquete ${NOMBRE_TRAMO[tramo]}`;
+  }
+
+  protected nombreTramo(tramo: Tramo | null): string {
+    return tramo === null ? '' : NOMBRE_TRAMO[tramo];
   }
 
   protected documentos(tramo: Tramo): string {
