@@ -24,6 +24,7 @@ import { ConciliacionPagosService } from '../../data-access/conciliacion-pagos.s
 import { AuthService } from '../../../auth/data-access/auth.service';
 import { SelectorPlanesComponent } from './selector-planes.component';
 import { PagoAutomaticoComponent } from './pago-automatico.component';
+import { CicloPagoComponent } from './ciclo-pago.component';
 import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
 import {
   CobroNegocio,
@@ -111,6 +112,7 @@ type NavegadorQueComparte = Navigator & {
     SelectorPlanesComponent,
     ModalCabeceraComponent,
     PagoAutomaticoComponent,
+    CicloPagoComponent,
   ],
   providers: [
     {

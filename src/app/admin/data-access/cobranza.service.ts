@@ -22,6 +22,7 @@ import {
   ResumenCobro,
   PagoAutomatico,
   TerminosPagoAutomatico,
+  CicloCobro,
 } from '../models/cobranza.models';
 
 /**
@@ -152,6 +153,22 @@ export class CobranzaService {
         ...(idPlan != null ? { id_plan: idPlan } : {}),
         ...(complementos != null ? { complementos } : {}),
       })
+      .pipe(map((res) => res.data ?? null));
+  }
+
+  /**
+   * Pasar a pago anual (2 meses gratis) o volver a mensual. Entra en la próxima renovación, o en
+   * el cobro pendiente si ya lo hay; el backend decide y lo dice en `mensaje`.
+   */
+  cambiarMiCiclo(
+    idNegocio: number,
+    ciclo: CicloCobro,
+  ): Observable<{ ciclo: CicloCobro; mensaje: string; cobro: { total: number } | null } | null> {
+    return this.http
+      .post<ApiResponse<{ ciclo: CicloCobro; mensaje: string; cobro: { total: number } | null }>>(
+        `${this.API}/cobranza/mi-ciclo`,
+        { id_negocio: idNegocio, ciclo },
+      )
       .pipe(map((res) => res.data ?? null));
   }
 

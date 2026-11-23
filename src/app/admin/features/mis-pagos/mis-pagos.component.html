@@ -341,6 +341,11 @@
         />
       }
 
+      <!-- Pago anual: paga 10 meses y usa 12 (2026-11-22). -->
+      @if (!c.sin_plan && !c.es_prueba) {
+        <app-ciclo-pago [idNegocio]="idDe(c)" [ciclo]="c.ciclo" (actualizado)="cargar()" />
+      }
+
       @if (c.facturas.length === 0) {
         @if (estaAlDia(c.vencimiento)) {
           <div class="mp__ok" role="status">
