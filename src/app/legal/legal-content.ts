@@ -325,11 +325,54 @@ export const PRIVACIDAD: DocumentoLegal = {
         de identidad y dirección.</p>
         <p>No tratamos datos sensibles de forma deliberada. Si un titular los incluye
         espontáneamente en una conversación, se tratan con la misma finalidad de esa conversación y
-        no se usan para nada más. La plataforma no está dirigida a menores de edad.</p>`,
+        no se usan para nada más.</p>
+        <p><strong>Con una excepción, y por eso tiene sección propia:</strong> la plataforma de
+        eventos admite menores de edad cuando el organizador de un torneo lo activa, y entonces sí
+        tratamos sus datos con la autorización de su representante legal. Está explicado en el
+        punto 4.</p>`,
+    },
+    {
+      id: 'eventos-menores',
+      titulo: '4. Torneos y eventos: menores de edad',
+      html: `
+        <p>En la plataforma de <strong>eventos y torneos</strong>, el Responsable del tratamiento
+        es <strong>el organizador</strong> del evento, no EscalApp: él decide qué pregunta en su
+        formulario de inscripción y para qué usa las respuestas. Nosotros somos el Encargado.</p>
+
+        <p>Un torneo de videojuegos lo juega, muchas veces, gente menor de 18 años. Decirlo y
+        tratarlo es más honesto que pretender que no pasa:</p>
+        <ul>
+          <li>Cada evento declara si <strong>admite menores de edad</strong>. Por defecto
+          <strong>no</strong>, y entonces al inscribirse hay que declarar ser mayor de 18.</li>
+          <li>Cuando el organizador lo activa, el formulario pregunta la edad y a los menores les
+          pide el <strong>nombre y el teléfono de su representante legal</strong> y su
+          <strong>autorización expresa</strong>, que queda registrada con la fecha y con la versión
+          exacta del texto que se aceptó. Es lo que exigen el artículo 7 de la Ley 1581 y el
+          artículo 12 del Decreto 1377 de 2013.</li>
+          <li>Sin esa autorización <strong>la inscripción no se guarda</strong>.</li>
+        </ul>
+
+        <p><strong>Qué se recoge de un participante:</strong> su nombre de jugador, su teléfono, su
+        correo si lo da, y lo que el organizador pregunte en el formulario del torneo. Si es menor,
+        además los datos de contacto de su acudiente.</p>
+
+        <p><strong>Qué se publica:</strong> en la página pública del evento sale únicamente el
+        <strong>nombre de jugador o de equipo</strong> y su resultado. Nunca el teléfono, el correo,
+        la edad, los datos del acudiente ni lo que se escribió en el formulario.</p>
+
+        <p><strong>Qué no se puede pedir:</strong> la plataforma <strong>impide</strong> que un
+        organizador cree campos que recojan datos sensibles —salud, EPS, tipo de sangre, religión,
+        orientación, datos biométricos—, porque el artículo 6 de la Ley 1581 prohíbe tratarlos y
+        ninguna de sus excepciones aplica a un torneo.</p>
+
+        <p><strong>Cómo se borran:</strong> el participante puede pedir desde su propio espacio que
+        se eliminen sus datos, y se eliminan en el acto: teléfono, correo, respuestas del
+        formulario y datos del acudiente. Se conserva el registro de que participó, sin datos
+        personales, cuando su resultado forma parte del de otra persona.</p>`,
     },
     {
       id: 'finalidades',
-      titulo: '4. Para qué los tratamos',
+      titulo: '5. Para qué los tratamos',
       html: `
         <p><strong>Como Responsable:</strong> prestar y operar el servicio; gestionar la cuenta, el
         cobro y la facturación; dar soporte; enviar avisos operativos; cumplir obligaciones legales,
@@ -340,7 +383,7 @@ export const PRIVACIDAD: DocumentoLegal = {
     },
     {
       id: 'derechos',
-      titulo: '5. Tus derechos',
+      titulo: '6. Tus derechos',
       html: `
         <p>Conforme al artículo 8 de la Ley 1581, como titular puedes:</p>
         <ul>
@@ -356,7 +399,7 @@ export const PRIVACIDAD: DocumentoLegal = {
     },
     {
       id: 'ejercer',
-      titulo: '6. Cómo ejercerlos, y en cuánto tiempo',
+      titulo: '7. Cómo ejercerlos, y en cuánto tiempo',
       html: `
         <p>Escríbenos a <strong>${CONTACTO}</strong> indicando tu nombre, documento, la petición
         concreta y un dato de contacto.</p>
@@ -379,7 +422,7 @@ export const PRIVACIDAD: DocumentoLegal = {
     },
     {
       id: 'transferencia',
-      titulo: '7. Transferencia internacional de datos',
+      titulo: '8. Transferencia internacional de datos',
       html: `
         <p><strong>Tus datos se almacenan y procesan fuera de Colombia, principalmente en Estados
         Unidos.</strong> Esto no es un detalle menor y por eso lo decimos aquí y no en una nota al
@@ -417,7 +460,7 @@ export const PRIVACIDAD: DocumentoLegal = {
        * con qué fin y cómo pedir su eliminación.
        */
       id: 'meta-negocio',
-      titulo: '8. Cuando un negocio conecta su propio número de WhatsApp',
+      titulo: '9. Cuando un negocio conecta su propio número de WhatsApp',
       html: `
         <p>Hoy la mayoría de negocios atiende desde un número operado por EscalApp. Esta sección
         aplica al negocio que conecta <strong>el suyo</strong>, y describe tanto lo que ocurre como
@@ -442,7 +485,7 @@ export const PRIVACIDAD: DocumentoLegal = {
     },
     {
       id: 'conservacion',
-      titulo: '9. Cuánto tiempo los conservamos',
+      titulo: '10. Cuánto tiempo los conservamos',
       html: `
         <p>Mientras exista la relación contractual y después durante los plazos legales de
         prescripción.</p>
@@ -454,7 +497,7 @@ export const PRIVACIDAD: DocumentoLegal = {
     },
     {
       id: 'seguridad',
-      titulo: '10. Seguridad',
+      titulo: '11. Seguridad',
       html: `
         <p>Aplicamos medidas técnicas y administrativas razonables y proporcionadas al tamaño de la
         operación: cifrado en tránsito (TLS), contraseñas almacenadas con funciones de derivación,
@@ -466,7 +509,7 @@ export const PRIVACIDAD: DocumentoLegal = {
     },
     {
       id: 'app-android',
-      titulo: '11. La app de EscalApp para Android',
+      titulo: '12. La app de EscalApp para Android',
       html: `
         <p>La app «EscalApp» (Google Play, identificador <code>cloud.escalapp.movil</code>) es la
         herramienta del personal de los negocios: entra con la misma cuenta del panel y muestra los
@@ -491,7 +534,7 @@ export const PRIVACIDAD: DocumentoLegal = {
     },
     {
       id: 'rnbd',
-      titulo: '12. Registro Nacional de Bases de Datos',
+      titulo: '13. Registro Nacional de Bases de Datos',
       html: `
         <p>A la fecha de esta versión, EscalApp no está obligada a inscribirse en el RNBD: esa
         obligación recae sobre sociedades con activos totales superiores a 100.000 UVT y EscalApp
@@ -499,7 +542,7 @@ export const PRIVACIDAD: DocumentoLegal = {
     },
     {
       id: 'vigencia',
-      titulo: '13. Vigencia y cambios',
+      titulo: '14. Vigencia y cambios',
       html: `
         <p>Los cambios materiales se publicarán en escalapp.cloud y se avisarán a los usuarios
         registrados. Las bases de datos se conservarán mientras se mantengan las finalidades
