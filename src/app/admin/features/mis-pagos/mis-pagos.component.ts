@@ -68,16 +68,6 @@ type CobroVista = CobroNegocio & { vencimiento: Vencimiento };
 type Tab = 'pagar' | 'plan' | 'historial';
 
 /**
- * El navegador cuando sabe compartir archivos (móvil). Se tipa a mano porque `canShare` no está
- * en la librería DOM de todas las versiones de TypeScript, y un `any` taparía los dos métodos
- * que de verdad hay que comprobar antes de llamar.
- */
-type NavegadorQueComparte = Navigator & {
-  canShare?: (datos: { files?: File[] }) => boolean;
-  share?: (datos: { files?: File[]; title?: string; text?: string }) => Promise<void>;
-};
-
-/**
  * MisPagosComponent — el administrador del negocio ve y paga su mensualidad desde la app.
  *
  * ## El estado es el del PLAN, no el de la suscripción
@@ -98,9 +88,15 @@ type NavegadorQueComparte = Navigator & {
  * ## Tres pestañas por negocio
  *
  * «Pagar mi plan» (a lo que se entra el 95% de las veces), «Cambiar plan» y «Historial». La
- * tercera es de consulta: la tabla de lo pagado con el detalle, el PDF y el envío del comprobante
- * —ver `admin_ws/docs/cobro-mensualidades.md` §«Historial y comprobante de pago»—. El PDF lo
- * genera el backend: un comprobante lo tiene que firmar quien conoce el pago, no la pantalla.
+ * tercera es de consulta: la tabla de lo pagado con el detalle, el PDF del comprobante y el envío
+ * de la factura electrónica —ver `admin_ws/docs/cobro-mensualidades.md` §«Historial y comprobante
+ * de pago»—. El PDF lo genera el backend: un comprobante lo tiene que firmar quien conoce el pago,
+ * no la pantalla.
+ *
+ * Desde 2026-11-23 por correo solo sale la FACTURA ELECTRÓNICA (decisión del dueño: «todos los
+ * correos van con facturación electrónica»). Un pago sin ella —anterior al inicio de la
+ * facturación, o con la suya aún en proceso— no ofrece el envío; su comprobante se sigue pudiendo
+ * ver y descargar.
  */
 @Component({
   selector: 'app-mis-pagos',
@@ -572,13 +568,13 @@ export class MisPagosComponent implements OnInit {
   private readonly pagos = signal<Record<number, PagoRealizado[]>>({});
   protected readonly estadoPagos = signal<LoadingState>('idle');
 
-  /** Factura cuya acción (PDF, compartir, envío) está en curso: bloquea solo esa fila. */
+  /** Factura cuya acción (PDF) está en curso: bloquea las acciones de PDF de la tabla. */
   protected readonly ocupado = signal<number | null>(null);
 
   /** El pago abierto en la ficha de detalle. */
   protected readonly detalle = signal<PagoRealizado | null>(null);
 
-  /** El pago que se está mandando por correo, con su destinatario. */
+  /** El pago cuya factura electrónica se está mandando por correo, con su destinatario. */
   protected readonly envio = signal<PagoRealizado | null>(null);
   protected readonly emailEnvio = signal('');
   protected readonly enviando = signal(false);
@@ -620,16 +616,6 @@ export class MisPagosComponent implements OnInit {
       });
   }
 
-  /** ¿Este navegador sabe compartir archivos? En escritorio casi nunca: ahí la vía es el correo. */
-  private get navegador(): NavegadorQueComparte | null {
-    return isPlatformBrowser(this.platformId) ? (navigator as NavegadorQueComparte) : null;
-  }
-
-  protected readonly puedeCompartirArchivos = computed(() => {
-    const nav = this.navegador;
-    return typeof nav?.share === 'function' && typeof nav?.canShare === 'function';
-  });
-
   /** «Mensualidad · Plan Básico» o «Cambio de plan · Plan Avanzado». */
   protected conceptoDePago(p: PagoRealizado): string {
     const plan = p.plan ? ` · ${p.plan}` : '';
@@ -645,6 +631,26 @@ export class MisPagosComponent implements OnInit {
   /** ¿Ese pago ya tiene factura electrónica nuestra? Cambia cómo se llama el documento. */
   protected esFactura(p: PagoRealizado): boolean {
     return Boolean(p.numero_factura);
+  }
+
+  /**
+   * ¿Se puede mandar su factura electrónica por correo? Solo si ya es una factura (aceptada por
+   * la DIAN o en contingencia). Es lo único que sale por correo desde «Mis pagos».
+   */
+  protected tieneFacturaElectronica(p: PagoRealizado): boolean {
+    const e = p.factura_electronica_estado;
+    return e === 'ACEPTADO' || e === 'CONTINGENCIA';
+  }
+
+  /** ¿Su factura electrónica todavía va en camino? Se avisa en vez de ofrecer el envío. */
+  protected facturaEnProceso(p: PagoRealizado): boolean {
+    const e = p.factura_electronica_estado;
+    return e === 'PENDIENTE_DATOS' || e === 'EN_COLA' || e === 'ENVIANDO' || e === 'ERROR';
+  }
+
+  /** El número que se enseña: el de la factura electrónica, o el copiado al pago. */
+  protected numeroFactura(p: PagoRealizado): string | null {
+    return p.factura_electronica_numero || p.numero_factura || null;
   }
 
   /** '5 oct 2026' — la columna de la tabla, donde el ancho importa. */
@@ -677,7 +683,7 @@ export class MisPagosComponent implements OnInit {
     return `${this.diaLargo(p.periodo_inicio)} → ${this.diaLargo(p.periodo_fin)}`;
   }
 
-  /** El PDF del comprobante, una sola vez, para quien lo necesite (ver, bajar o compartir). */
+  /** El PDF del comprobante, una sola vez, para quien lo necesite (ver o bajar). */
   private traerComprobante(p: PagoRealizado, hecho: (blob: Blob) => void): void {
     if (!isPlatformBrowser(this.platformId) || this.ocupado() !== null) return;
 
@@ -733,41 +739,11 @@ export class MisPagosComponent implements OnInit {
   }
 
   /**
-   * Compartir el comprobante.
-   *
-   * En el móvil abre la hoja de compartir del sistema **con el PDF adjunto**: de ahí sale a
-   * WhatsApp, al correo o a donde el dueño quiera, sin que nosotros tengamos que integrar nada.
-   * En escritorio esa API casi nunca existe, y entonces se cae al envío por correo, que es lo que
-   * de verdad pide quien tiene que mandárselo a su contador.
+   * El envío de la factura electrónica arranca con el correo de la sesión: es el destinatario del
+   * 90% de los casos. Un pago sin factura electrónica no abre nada (la pantalla no lo ofrece).
    */
-  protected compartir(p: PagoRealizado): void {
-    const nav = this.navegador;
-    if (!nav || !this.puedeCompartirArchivos()) {
-      this.abrirEnvio(p);
-      return;
-    }
-
-    this.traerComprobante(p, (blob) => {
-      const archivo = new File([blob], this.nombreArchivo(p), { type: 'application/pdf' });
-      if (!nav.canShare!({ files: [archivo] })) {
-        this.abrirEnvio(p);
-        return;
-      }
-      nav
-        .share!({
-          files: [archivo],
-          title: `Comprobante ${p.referencia}`,
-          text: `Pago de ${this.dinero(p.total, p.moneda)} · ${p.negocio} · EscalApp`,
-        })
-        .catch((err: unknown) => {
-          // Cerrar la hoja de compartir no es un fallo: no se avisa de nada.
-          if ((err as DOMException)?.name !== 'AbortError') this.abrirEnvio(p);
-        });
-    });
-  }
-
-  /** El envío por correo arranca con el correo de la sesión: es el destinatario del 90% de los casos. */
   protected abrirEnvio(p: PagoRealizado): void {
+    if (!this.tieneFacturaElectronica(p)) return;
     this.emailEnvio.set(this.auth.currentUser()?.email ?? '');
     this.envio.set(p);
   }
@@ -781,23 +757,23 @@ export class MisPagosComponent implements OnInit {
     this.emailEnvio.set(valor);
   }
 
-  protected enviarComprobante(): void {
+  protected enviarFactura(): void {
     const p = this.envio();
     if (!p || this.enviando()) return;
 
     this.enviando.set(true);
-    this.api.enviarComprobante(p.id_factura, this.emailEnvio().trim() || null).subscribe({
+    this.api.enviarFacturaElectronica(p.id_factura, this.emailEnvio().trim() || null).subscribe({
       next: (r) => {
         this.enviando.set(false);
         this.envio.set(null);
         // `enviado: false` es el entorno de desarrollo sin SMTP. Decir «ya se envió» ahí sería
         // mentir, así que el aviso lo dice tal cual.
-        if (r?.enviado) this.toast.exito(`Comprobante enviado a ${r.email}`);
+        if (r?.enviado) this.toast.exito(`Factura electrónica ${r.numero} enviada a ${r.email}`);
         else this.toast.info('El correo no está configurado en este entorno.');
       },
       error: (err) => {
         this.enviando.set(false);
-        this.toast.errorHttp(err, 'No pudimos enviar el comprobante.');
+        this.toast.errorHttp(err, 'No pudimos enviar la factura electrónica.');
       },
     });
   }

@@ -513,8 +513,10 @@
                     <td class="mp__nowrap">{{ fechaCorta(p.fecha_pago) }}</td>
                     <td>
                       <span class="mp__pago-concepto">{{ conceptoDePago(p) }}</span>
-                      @if (esFactura(p)) {
-                        <span class="mp__meta">Factura {{ p.numero_factura }}</span>
+                      @if (numeroFactura(p); as numero) {
+                        <span class="mp__meta">Factura electrónica {{ numero }}</span>
+                      } @else if (facturaEnProceso(p)) {
+                        <span class="mp__meta">Factura electrónica en proceso</span>
                       }
                     </td>
                     <td class="mp__col-ref mp__mono">{{ p.referencia }}</td>
@@ -524,8 +526,10 @@
                     </td>
                     <td>
                       <!--
-                        Tres acciones y las tres con texto en `title` + `aria-label`: una fila de
-                        iconos sin nombre obliga a adivinar, y aquí una de ellas manda un correo.
+                        Acciones con texto en `title` + `aria-label`: una fila de iconos sin nombre
+                        obliga a adivinar, y aquí una de ellas manda un correo. El envío solo
+                        aparece si el pago tiene factura electrónica: el comprobante ya no se
+                        manda por correo.
                       -->
                       <div class="mp__acc">
                         <button
@@ -551,16 +555,17 @@
                             <lucide-icon name="file-text" [size]="16" aria-hidden="true" />
                           }
                         </button>
-                        <button
-                          type="button"
-                          class="mp__icono-btn"
-                          [disabled]="ocupado() !== null"
-                          (click)="compartir(p)"
-                          aria-label="Compartir o enviar el comprobante"
-                          title="Compartir comprobante"
-                        >
-                          <lucide-icon name="share-2" [size]="16" aria-hidden="true" />
-                        </button>
+                        @if (tieneFacturaElectronica(p)) {
+                          <button
+                            type="button"
+                            class="mp__icono-btn"
+                            (click)="abrirEnvio(p)"
+                            aria-label="Enviar la factura electrónica por correo"
+                            title="Enviar factura electrónica"
+                          >
+                            <lucide-icon name="mail" [size]="16" aria-hidden="true" />
+                          </button>
+                        }
                       </div>
                     </td>
                   </tr>
@@ -570,8 +575,9 @@
           </div>
 
           <p class="mp__legal mp__historial-nota">
-            El comprobante constata el pago. Si necesitas la factura electrónica para tu
-            contabilidad, escríbenos y te la enviamos.
+            Los pagos con factura electrónica la pueden enviar al correo que quieras, con el PDF y
+            el XML. Los anteriores al inicio de la facturación electrónica solo tienen el
+            comprobante de pago, que puedes ver y descargar.
           </p>
         }
       </div>
@@ -595,7 +601,7 @@
       >
         <app-modal-cabecera
           icono="receipt"
-          [titulo]="esFactura(p) ? 'Factura ' + p.numero_factura : 'Comprobante de pago'"
+          [titulo]="numeroFactura(p) ? 'Factura ' + numeroFactura(p) : 'Comprobante de pago'"
           [subtitulo]="p.referencia"
           tituloId="mp-detalle-titulo"
           (cerrar)="detalle.set(null)"
@@ -651,27 +657,39 @@
               }
             </ul>
           }
+          @if (!tieneFacturaElectronica(p)) {
+            <p class="mp__meta mp__ficha-aviso">
+              @if (facturaEnProceso(p)) {
+                La factura electrónica de este pago se está procesando. Cuando esté lista la podrás
+                enviar por correo.
+              } @else {
+                Este pago no tiene factura electrónica: es anterior al inicio de la facturación
+                electrónica. Su comprobante de pago lo puedes ver y descargar.
+              }
+            </p>
+          }
         </div>
 
         <footer class="mp__ficha-pie">
           <button type="button" class="btn btn--outline" [disabled]="ocupado() !== null"
                   (click)="descargarComprobante(p)">
             <lucide-icon name="download" [size]="16" aria-hidden="true" />
-            Descargar PDF
+            Descargar comprobante
           </button>
-          <button type="button" class="btn btn--primary" [disabled]="ocupado() !== null"
-                  (click)="compartir(p)">
-            <lucide-icon name="share-2" [size]="16" aria-hidden="true" />
-            Compartir
-          </button>
+          @if (tieneFacturaElectronica(p)) {
+            <button type="button" class="btn btn--primary" (click)="abrirEnvio(p)">
+              <lucide-icon name="mail" [size]="16" aria-hidden="true" />
+              Enviar factura electrónica
+            </button>
+          }
         </footer>
       </aside>
     </div>
   }
 
   <!--
-    Enviar el comprobante por correo. Es a donde cae «Compartir» cuando el navegador no sabe
-    compartir archivos (el escritorio), y es la vía que de verdad se usa: mandárselo al contador.
+    Enviar la factura electrónica por correo (el correo oficial de la factura, con PDF y XML). Es
+    la vía que de verdad se usa: mandársela al contador. Solo se abre para pagos con factura.
   -->
   @if (envio(); as p) {
     <div class="mp__overlay" (click)="cerrarEnvio()">
@@ -684,15 +702,15 @@
       >
         <app-modal-cabecera
           icono="mail"
-          titulo="Enviar comprobante"
-          [subtitulo]="p.referencia"
+          titulo="Enviar factura electrónica"
+          [subtitulo]="numeroFactura(p) ?? p.referencia"
           tituloId="mp-envio-titulo"
           [bloqueado]="enviando()"
           (cerrar)="cerrarEnvio()"
         />
 
         <!-- `submit` nativo (sin FormsModule): el Enter del teclado también manda el correo. -->
-        <form class="mp__ficha-scroll" (submit)="$event.preventDefault(); enviarComprobante()">
+        <form class="mp__ficha-scroll" (submit)="$event.preventDefault(); enviarFactura()">
           <label class="mp__campo">
             <span>¿A qué correo?</span>
             <input
@@ -707,7 +725,8 @@
             />
           </label>
           <p class="mp__meta">
-            Le llega el PDF adjunto. Si dejas el campo vacío, lo mandamos al correo del negocio.
+            Le llega la factura electrónica con el PDF y el XML adjuntos. Si dejas el campo vacío,
+            la mandamos al correo del negocio.
           </p>
           <button type="submit" hidden [disabled]="enviando()"></button>
         </form>
@@ -718,7 +737,7 @@
             Cancelar
           </button>
           <button type="button" class="btn btn--primary" [disabled]="enviando()"
-                  (click)="enviarComprobante()">
+                  (click)="enviarFactura()">
             @if (enviando()) {
               <lucide-icon name="loader-2" [size]="16" class="mp__spin" aria-hidden="true" />
             } @else {

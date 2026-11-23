@@ -738,6 +738,12 @@
     }
   }
 
+  // Por qué un pago no ofrece «Enviar factura electrónica»: sin él, el botón que falta parece un error.
+  &__ficha-aviso {
+    margin: 1rem 0 0;
+    line-height: 1.5;
+  }
+
   &__ficha-pie {
     display: flex;
     flex: none;

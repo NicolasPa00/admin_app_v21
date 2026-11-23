@@ -153,13 +153,31 @@ export interface FacturaPendiente {
 }
 
 /**
+ * Estado de la factura electrónica de un pago (`facturacion.fe_documento.estado`). Solo
+ * `ACEPTADO` y `CONTINGENCIA` son ya una factura que se puede mandar por correo.
+ */
+export type EstadoFacturaElectronica =
+  | 'PENDIENTE_DATOS'
+  | 'EN_COLA'
+  | 'ENVIANDO'
+  | 'ACEPTADO'
+  | 'CONTINGENCIA'
+  | 'RECHAZADO'
+  | 'ERROR'
+  | 'ANULADO';
+
+/**
  * Un pago YA HECHO: la fila del historial de «Mis pagos» (`GET /cobranza/mis-pagos`).
  *
  * No trae `comision_pasarela`, `retencion_declarada` ni `neto_recibido`: son nuestra conciliación,
  * no un dato del cliente, y el backend no los manda a propósito.
  *
  * `numero_factura` y `cufe` vienen llenos solo cuando ese pago ya tiene factura electrónica
- * nuestra (hoy se teclea a mano). Mientras estén vacíos, el documento es un **comprobante**.
+ * nuestra aceptada. Mientras estén vacíos, el documento es un **comprobante**.
+ *
+ * `factura_electronica_estado` es el de la factura electrónica del pago (desde 2026-11-14 cada
+ * mensualidad pagada se factura sola), o `null` si el pago no tiene: es lo que decide si se
+ * ofrece «Enviar factura electrónica». El comprobante ya no se manda por correo.
  */
 export interface PagoRealizado {
   id_factura: number;
@@ -180,15 +198,19 @@ export interface PagoRealizado {
   medio_pago_texto: string | null;
   numero_factura: string | null;
   cufe: string | null;
+  /** Opcionales: un backend anterior al 2026-11-23 no los manda (= sin factura que enviar). */
+  factura_electronica_estado?: EstadoFacturaElectronica | null;
+  factura_electronica_numero?: string | null;
   lineas: LineaFactura[];
 }
 
-/** Lo que responde mandar un comprobante por correo. */
-export interface EnvioComprobante {
+/** Lo que responde mandar la factura electrónica de un pago por correo. */
+export interface EnvioFacturaElectronica {
   /** `false` = entorno sin SMTP (desarrollo): no se mandó nada y la pantalla no debe decir que sí. */
   enviado: boolean;
   email: string;
-  filename: string;
+  /** El número de la factura que se mandó («EA142»). */
+  numero: string;
 }
 
 /** Un plan que el cliente puede elegir y pagar. Los gratuitos no llegan aquí. */

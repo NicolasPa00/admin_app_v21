@@ -11,7 +11,7 @@ import {
   ConciliacionPagos,
   CobroResultado,
   CodigoPasarela,
-  EnvioComprobante,
+  EnvioFacturaElectronica,
   EstadoSuscripcion,
   InicioPago,
   Factura,
@@ -121,10 +121,17 @@ export class CobranzaService {
     });
   }
 
-  /** Manda el comprobante por correo. Sin `email`, el backend elige el del negocio. */
-  enviarComprobante(idFactura: number, email?: string | null): Observable<EnvioComprobante | null> {
+  /**
+   * Manda por correo la FACTURA ELECTRÓNICA del pago (PDF y XML de la DIAN). Sin `email`, el
+   * backend elige el del negocio. Un pago sin factura electrónica contesta 409
+   * `PAGO_SIN_FACTURA_ELECTRONICA`: el comprobante ya no se manda por correo.
+   */
+  enviarFacturaElectronica(
+    idFactura: number,
+    email?: string | null,
+  ): Observable<EnvioFacturaElectronica | null> {
     return this.http
-      .post<ApiResponse<EnvioComprobante>>(
+      .post<ApiResponse<EnvioFacturaElectronica>>(
         `${this.API}/cobranza/facturas/${idFactura}/comprobante/enviar`,
         email ? { email } : {},
       )
