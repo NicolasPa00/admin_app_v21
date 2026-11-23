@@ -130,6 +130,14 @@ export const routes: Routes = [
   // Ruta raíz → landing
   { path: '', redirectTo: '', pathMatch: 'full' },
 
-  // Wildcard — redirige rutas desconocidas a la landing
-  { path: '**', redirectTo: '' },
+  // Wildcard — una página «no encontrada» con `noindex`, NO un redirect a la portada (2026-11-13):
+  // el redirect hacía de cada URL rota una copia de la portada para Google («soft 404»). Ver el
+  // componente.
+  {
+    path: '**',
+    loadComponent: () =>
+      import('./landing/no-encontrada/no-encontrada.component').then(
+        (m) => m.NoEncontradaComponent,
+      ),
+  },
 ];

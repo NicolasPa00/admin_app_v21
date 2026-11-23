@@ -23,6 +23,8 @@ import {
   indiceTramoFe,
 } from '../shared/facturacion';
 import { TemaSelectorComponent } from '../shared/tema-selector.component';
+import { PreguntasFrecuentesComponent } from '../shared/preguntas-frecuentes.component';
+import { PREGUNTAS_RESERVAS } from '../shared/preguntas';
 import { PruebaGratisStore } from '../shared/prueba-gratis.store';
 import { environment } from '../../../environments/environment';
 
@@ -330,7 +332,7 @@ const PASOS_ESCENA = CONVERSACION.length + 1;
 @Component({
   selector: 'app-reservas',
   standalone: true,
-  imports: [RouterLink, TemaSelectorComponent],
+  imports: [RouterLink, TemaSelectorComponent, PreguntasFrecuentesComponent],
   providers: [PruebaGratisStore],
   templateUrl: './reservas.component.html',
   styleUrl: './reservas.component.scss',
@@ -359,6 +361,8 @@ export class ReservasComponent {
   protected readonly oficios = OFICIOS_GALERIA;
     protected readonly conversacion = CONVERSACION;
   protected readonly planes = PLANES;
+  /** Las preguntas frecuentes, con su `FAQPage` (ver `shared/preguntas.ts`). */
+  protected readonly preguntas = PREGUNTAS_RESERVAS;
 
   protected readonly comparacion = COMPARACION;
 
@@ -486,7 +490,7 @@ export class ReservasComponent {
     // durante el build y las etiquetas quedan horneadas en el HTML. Los rastreadores de WhatsApp
     // y Facebook no ejecutan JavaScript — una etiqueta puesta solo en el navegador no la lee nadie.
     this.seo.aplicar({
-      titulo: 'EscalApp para negocios de citas — el asistente que agenda por WhatsApp',
+      titulo: 'Agenda de citas por WhatsApp para barberías y spas | EscalApp',
       descripcion:
         'El asistente contesta tu WhatsApp, agenda la cita y la deja en tu agenda. Agenda por profesional, página para que tus clientes agenden solos, caja e informes. Prueba 30 días gratis, sin tarjeta.',
       ruta: '/reservas',

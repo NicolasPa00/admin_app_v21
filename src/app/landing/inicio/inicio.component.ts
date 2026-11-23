@@ -14,6 +14,8 @@ import { SeoService } from '../../core/services/seo.service';
 import { montarEntradas } from '../shared/entradas';
 import { abrirPruebaSiLaPiden } from '../shared/abrir-prueba';
 import { TemaSelectorComponent } from '../shared/tema-selector.component';
+import { PreguntasFrecuentesComponent } from '../shared/preguntas-frecuentes.component';
+import { PREGUNTAS_INICIO } from '../shared/preguntas';
 import { PruebaGratisStore } from '../shared/prueba-gratis.store';
 import { environment } from '../../../environments/environment';
 
@@ -223,7 +225,7 @@ const OFICIOS_INICIO: { nombre: string; label: string }[] = [
 @Component({
   selector: 'app-inicio',
   standalone: true,
-  imports: [NgTemplateOutlet, RouterLink, TemaSelectorComponent],
+  imports: [NgTemplateOutlet, RouterLink, TemaSelectorComponent, PreguntasFrecuentesComponent],
   providers: [PruebaGratisStore],
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.scss',
@@ -242,6 +244,8 @@ export class InicioComponent {
 
   protected readonly opciones = OPCIONES;
   protected readonly comunes = COMUNES;
+  /** Las preguntas frecuentes, con su `FAQPage` (ver `shared/preguntas.ts`). */
+  protected readonly preguntas = PREGUNTAS_INICIO;
   /** Apagados por ahora: el dueño está decidiendo si la franja de aliados va o no. */
   protected readonly aliados = ALIADOS;
   /**
@@ -267,7 +271,7 @@ export class InicioComponent {
     // En el constructor y no en `afterNextRender`: la ruta es `Prerender` y los rastreadores de
     // WhatsApp y Facebook no ejecutan JavaScript.
     this.seo.aplicar({
-      titulo: 'EscalApp — el sistema para tu negocio, con un asistente en WhatsApp',
+      titulo: 'Software para negocios con asistente de WhatsApp | EscalApp',
       descripcion:
         'Restaurantes, barberías, salones, spas y otros negocios de citas: el sistema para operarlos y un asistente que contesta tu WhatsApp. Prueba 30 días gratis, sin tarjeta.',
       ruta: '/',

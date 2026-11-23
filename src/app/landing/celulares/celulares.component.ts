@@ -23,6 +23,8 @@ import {
   indiceTramoFe,
 } from '../shared/facturacion';
 import { TemaSelectorComponent } from '../shared/tema-selector.component';
+import { PreguntasFrecuentesComponent } from '../shared/preguntas-frecuentes.component';
+import { PREGUNTAS_CELULARES } from '../shared/preguntas';
 import { PruebaGratisStore } from '../shared/prueba-gratis.store';
 import { environment } from '../../../environments/environment';
 
@@ -223,7 +225,7 @@ const PASOS_ESCENA = CONVERSACION.length + 1;
 @Component({
   selector: 'app-celulares',
   standalone: true,
-  imports: [RouterLink, TemaSelectorComponent],
+  imports: [RouterLink, TemaSelectorComponent, PreguntasFrecuentesComponent],
   providers: [PruebaGratisStore],
   templateUrl: './celulares.component.html',
   styleUrl: './celulares.component.scss',
@@ -252,6 +254,8 @@ export class CelularesComponent {
   protected readonly reglas = REGLAS;
     protected readonly conversacion = CONVERSACION;
   protected readonly planes = PLANES;
+  /** Las preguntas frecuentes, con su `FAQPage` (ver `shared/preguntas.ts`). */
+  protected readonly preguntas = PREGUNTAS_CELULARES;
 
   protected readonly comparacion = COMPARACION;
 
@@ -348,7 +352,7 @@ export class CelularesComponent {
     // durante el build y las etiquetas quedan horneadas en el HTML. Los rastreadores de WhatsApp
     // y Facebook no ejecutan JavaScript — una etiqueta puesta solo en el navegador no la lee nadie.
     this.seo.aplicar({
-      titulo: 'EscalApp para tiendas de celulares — inventario por IMEI y WhatsApp',
+      titulo: 'Software para tiendas de celulares con IMEI | EscalApp',
       descripcion:
         'Inventario por IMEI, ventas con factura electrónica, garantías, apartados y servicio técnico para tiendas de celulares en Colombia, con asistente de WhatsApp.',
       ruta: '/celulares',

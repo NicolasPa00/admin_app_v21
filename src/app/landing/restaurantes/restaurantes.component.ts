@@ -23,6 +23,8 @@ import {
   indiceTramoFe,
 } from '../shared/facturacion';
 import { TemaSelectorComponent } from '../shared/tema-selector.component';
+import { PreguntasFrecuentesComponent } from '../shared/preguntas-frecuentes.component';
+import { PREGUNTAS_RESTAURANTES } from '../shared/preguntas';
 import { PruebaGratisStore } from '../shared/prueba-gratis.store';
 import { environment } from '../../../environments/environment';
 
@@ -338,7 +340,7 @@ const PASOS_ESCENA = CONVERSACION.length + 1;
 @Component({
   selector: 'app-restaurantes',
   standalone: true,
-  imports: [RouterLink, TemaSelectorComponent],
+  imports: [RouterLink, TemaSelectorComponent, PreguntasFrecuentesComponent],
   providers: [PruebaGratisStore],
   templateUrl: './restaurantes.component.html',
   styleUrl: './restaurantes.component.scss',
@@ -367,6 +369,8 @@ export class RestaurantesComponent {
   protected readonly cifras = CIFRAS;
   protected readonly conversacion = CONVERSACION;
   protected readonly planes = PLANES;
+  /** Las preguntas frecuentes, con su `FAQPage` (ver `shared/preguntas.ts`). */
+  protected readonly preguntas = PREGUNTAS_RESTAURANTES;
   protected readonly comparacion = COMPARACION;
 
   /** El oficio con el que entra el registro: la página entera habla de restaurantes. */
@@ -502,7 +506,7 @@ export class RestaurantesComponent {
     // durante el build y las etiquetas quedan horneadas en el HTML. Los rastreadores de WhatsApp
     // y Facebook no ejecutan JavaScript — una etiqueta puesta solo en el navegador no la lee nadie.
     this.seo.aplicar({
-      titulo: 'EscalApp para restaurantes — el asistente que contesta tu WhatsApp',
+      titulo: 'Software para restaurantes con pedidos por WhatsApp | EscalApp',
       descripcion:
         'El asistente contesta tu WhatsApp, arma el pedido con tu carta y lo deja en tu caja. Pedidos, mesas, cocina, caja e inventario. Prueba 30 días gratis, sin tarjeta.',
       ruta: '/restaurantes',

@@ -136,6 +136,14 @@ export class SeoService {
   }
 
   /**
+   * Retira un bloque JSON-LD. Lo usan los bloques que solo valen para UNA página (las preguntas
+   * frecuentes): al navegar dentro de la app, la siguiente no debe heredarlos.
+   */
+  quitarDatosEstructurados(id: string): void {
+    this.doc.head?.querySelector(`#ld-${id}`)?.remove();
+  }
+
+  /**
    * `/terminos` → `https://escalapp.cloud/terminos`.
    *
    * La portada conserva la barra final (`https://escalapp.cloud/`) porque es la URL que de verdad
