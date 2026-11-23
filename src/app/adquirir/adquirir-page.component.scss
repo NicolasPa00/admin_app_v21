@@ -666,8 +666,25 @@ lucide-icon {
     border-top: 1px dashed var(--es-border);
     margin: 0 0 var(--es-spacing-4);
 
+    flex-wrap: wrap;
+
     strong { font-size: 1.75rem; font-weight: 800; color: var(--es-text-primary); }
-    span { font-size: var(--es-font-size-xs); color: var(--es-text-secondary); }
+    span { font-size: var(--es-font-size-sm); color: var(--es-text-secondary); }
+  }
+
+  /* Mensual o anual: a todo el ancho del resumen, antes del desglose. */
+  &__ciclo {
+    display: flex;
+    width: 100%;
+    margin: 0 0 var(--es-spacing-4);
+  }
+
+  /* Con anual, lo que equivale al mes y lo que no entra en los meses gratis. */
+  &__equivale {
+    margin: calc(var(--es-spacing-2) * -1) 0 var(--es-spacing-4);
+    font-size: var(--es-font-size-sm);
+    line-height: 1.5;
+    color: var(--es-text-secondary);
   }
 
   &__aviso {

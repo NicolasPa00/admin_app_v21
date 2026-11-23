@@ -31,6 +31,8 @@ import { SeoService } from '../core/services/seo.service';
 import { TelefonoPaisComponent } from '../shared/telefono-pais/telefono-pais.component';
 import { PagosPublicosService } from '../pagos/pagos-publicos.service';
 import { recordarPago, tomarPagoEnCurso } from '../core/utils/pasarelas';
+import { Ciclo, MESES_GRATIS, cicloDesdeTexto } from '../landing/shared/ciclo';
+import { CicloSelectorComponent } from '../landing/shared/ciclo-selector.component';
 
 /**
  * La referencia de la compra que salió al checkout. `recordarPago` guarda el id de la pasarela,
@@ -92,7 +94,7 @@ const PASOS: { id: Exclude<Paso, 'resultado'>; etiqueta: string }[] = [
 @Component({
   selector: 'app-adquirir-page',
   standalone: true,
-  imports: [RouterLink, LucideAngularModule, TelefonoPaisComponent],
+  imports: [RouterLink, LucideAngularModule, TelefonoPaisComponent, CicloSelectorComponent],
   providers: [
     {
       provide: LUCIDE_ICONS,
@@ -145,6 +147,17 @@ export class AdquirirPageComponent {
   /* ── Lo que viene de la landing ── */
   protected readonly planPedido = signal<string>('Plan Básico');
   protected readonly moduloPedido = signal<string>('RESTAURANTE');
+
+  /**
+   * Mensual o anual (2026-11-22): llega de la landing en `?ciclo=` y se puede cambiar aquí con el
+   * mismo interruptor. Cambiarlo vuelve a pedir el catálogo con ese ciclo, porque el precio del año
+   * lo pone el backend; aquí no se multiplica nada. Con la cuenta ya creada no se cambia: su
+   * primer cobro ya existe con un ciclo.
+   */
+  protected readonly ciclo = signal<Ciclo>('mensual');
+  protected readonly mesesGratis = MESES_GRATIS;
+  /** «/mes» o «/año», detrás del precio de cada complemento. */
+  protected readonly porCiclo = computed(() => (this.ciclo() === 'anual' ? '/año' : '/mes'));
 
   /* ── Catálogo real ── */
   private readonly rubros = signal<RubroPublico[]>([]);
@@ -212,6 +225,7 @@ export class AdquirirPageComponent {
     const qp = this.route.snapshot.queryParamMap;
     if (qp.get('plan')) this.planPedido.set(qp.get('plan')!);
     if (qp.get('modulo')) this.moduloPedido.set(qp.get('modulo')!.toUpperCase());
+    this.ciclo.set(cicloDesdeTexto(qp.get('ciclo')));
 
     // Sus propios metadatos, y conviene saber qué se gana y qué no.
     //
@@ -248,11 +262,37 @@ export class AdquirirPageComponent {
     this.rubro.set(valor);
     if (!valor) return;
     this.api
-      .catalogo(valor)
+      .catalogo(valor, this.ciclo())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (cat) => this.planes.set(cat.planes),
         // Si falla, se conservan los precios que ya había: el backend cobra el correcto de todos modos.
+        error: () => undefined,
+      });
+  }
+
+  /**
+   * Cambia entre mensual y anual: vuelve a pedir los precios de ese ciclo (planes y complementos)
+   * y deja el ciclo en la URL, para que recargar o compartir el enlace no lo pierda.
+   */
+  protected cambiarCiclo(ciclo: Ciclo): void {
+    if (this.cuentaLista() || ciclo === this.ciclo()) return;
+    this.ciclo.set(ciclo);
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { ciclo },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+    this.api
+      .catalogo(this.rubro() || undefined, ciclo)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (cat) => {
+          this.planes.set(cat.planes);
+          this.complementos.set(cat.complementos ?? []);
+        },
+        // Si falla, se conservan los precios que había; el backend cobra el ciclo pedido igual.
         error: () => undefined,
       });
   }
@@ -269,7 +309,7 @@ export class AdquirirPageComponent {
       });
 
     this.api
-      .catalogo()
+      .catalogo(this.rubro() || undefined, this.ciclo())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (cat) => {
@@ -497,6 +537,9 @@ export class AdquirirPageComponent {
       (this.plan()?.precio ?? 0) + this.lineasComplemento().reduce((suma, l) => suma + l.subtotal, 0),
   );
 
+  /** Con pago anual, lo que equivale al mes el total del año (el «total» de arriba es del año). */
+  protected readonly equivalenteAlMes = computed(() => Math.round(this.totalMensual() / 12));
+
   /** «4 usuarios y 1 caja»: lo que el plan trae de serie, para que se entienda qué se amplía. */
   protected readonly incluidosPlan = computed(() => {
     const p = this.plan();
@@ -598,6 +641,7 @@ export class AdquirirPageComponent {
           nombre_negocio: this.nombreNegocio().trim(),
           plan: this.planPedido(),
           pasarela: this.pasarela(),
+          ciclo: this.ciclo(),
           complementos: this.lineasComplemento().map((l) => ({
             codigo: l.codigo,
             cantidad: l.cantidad,

@@ -118,11 +118,11 @@
                         <strong>{{ etiquetaComplemento(c) }}</strong>
                         <small>
                           {{ incluidoDe(c) }} incluido{{ incluidoDe(c) === 1 ? '' : 's' }} en tu
-                          plan · {{ formatPrice(c.precio) }}/mes cada adicional
+                          plan · {{ formatPrice(c.precio) }}{{ porCiclo() }} cada adicional
                         </small>
                         @if (cantidadDe(c.codigo) > 0) {
                           <span class="cp-complemento__precio">
-                            +{{ formatPrice(cantidadDe(c.codigo) * c.precio) }}/mes
+                            +{{ formatPrice(cantidadDe(c.codigo) * c.precio) }}{{ porCiclo() }}
                           </span>
                         }
                       </span>
@@ -464,6 +464,16 @@
         <aside class="cp-resumen">
           <h2 class="cp-resumen__title">Tu compra</h2>
 
+          <!-- Mensual o anual, el mismo interruptor de la landing. Con la cuenta ya creada no se
+               ofrece: su primer cobro ya existe con un ciclo. -->
+          @if (!cuentaLista()) {
+            <es-ciclo-selector
+              class="cp-resumen__ciclo"
+              [ciclo]="ciclo()"
+              (cicloChange)="cambiarCiclo($event)"
+            />
+          }
+
           @if (plan(); as p) {
             <!--
               Plan y complementos línea a línea, y el total abajo. Es el mismo desglose que
@@ -483,8 +493,18 @@
             </ul>
             <p class="cp-resumen__precio">
               <strong>{{ formatPrice(totalMensual()) }}</strong>
-              <span>{{ p.moneda }} / {{ p.ciclo }}</span>
+              @if (ciclo() === 'anual') {
+                <span>por un año ({{ mesesGratis }} meses gratis)</span>
+              } @else {
+                <span>al mes</span>
+              }
             </p>
+            @if (ciclo() === 'anual') {
+              <p class="cp-resumen__equivale">
+                Equivale a {{ formatPrice(equivalenteAlMes()) }} al mes. El certificado digital y los
+                mensajes que cobra Meta van aparte.
+              </p>
+            }
           } @else if (!catalogoCargado()) {
             <p class="cp-resumen__aviso">Cargando tu plan…</p>
           } @else if (catalogoFallo()) {

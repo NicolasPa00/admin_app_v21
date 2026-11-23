@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 import { ApiResponse } from '../auth/models/auth.models';
+import { Ciclo } from '../landing/shared/ciclo';
 
 /** Un plan que de verdad se puede cobrar hoy: existe en `gener_plan` y tiene precio publicado. */
 export interface PlanVendible {
@@ -77,6 +78,8 @@ export interface DatosCompra {
   pasarela: 'wompi' | 'dlocal';
   /** Solo códigos y cantidades: el precio lo pone el backend desde el catálogo. */
   complementos: { codigo: string; cantidad: number }[];
+  /** Mensual o anual (el año = 10 mensualidades). Sin él, el backend cobra mensual. */
+  ciclo?: Ciclo;
 }
 
 /**
@@ -140,11 +143,13 @@ export class AdquirirService {
   /**
    * Los planes contratables. Con `rubro` (el oficio elegido) los precios son los de su aplicativo:
    * Reserva no cuesta lo mismo que Restaurante. Sin él, los de por defecto.
+   *
+   * Con `ciclo = 'anual'` cada plan (y cada complemento) llega con el precio del año entero.
    */
-  catalogo(rubro?: string): Observable<CatalogoCompra> {
+  catalogo(rubro?: string, ciclo: Ciclo = 'mensual'): Observable<CatalogoCompra> {
     return this.http
       .get<ApiResponse<CatalogoCompra>>(`${this.API}/publico/adquirir/catalogo`, {
-        params: rubro ? { rubro } : {},
+        params: rubro ? { rubro, ciclo } : { ciclo },
       })
       .pipe(map((res) => res.data ?? { planes: [], complementos: [], pasarelas: [] }));
   }
