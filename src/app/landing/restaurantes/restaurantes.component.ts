@@ -21,6 +21,16 @@ import {
   eleccionFe,
   indiceTramoFe,
 } from '../shared/facturacion';
+import {
+  Ciclo,
+  ahorroAnual,
+  equivalenteMensual,
+  precioAnual,
+  precioDelCiclo,
+  sufijoCiclo,
+} from '../shared/ciclo';
+import { CicloSelectorComponent } from '../shared/ciclo-selector.component';
+import { PreciosCondicionesComponent } from '../shared/precios-condiciones.component';
 import { TemaSelectorComponent } from '../shared/tema-selector.component';
 import { PruebaGratisStore } from '../shared/prueba-gratis.store';
 import { environment } from '../../../environments/environment';
@@ -88,7 +98,8 @@ interface ParadaRelevo {
 interface Plan {
   id: 'base' | 'asistente';
   nombre: string;
-  precio: string;
+  /** Lo que cuesta al mes, en pesos. El año y lo que se ahorra salen de `shared/ciclo.ts`. */
+  mensual: number;
   que: string;
   /** La línea que abre la lista, cuando la lista es «lo de antes, más esto». */
   antesDeLista?: string;
@@ -256,7 +267,7 @@ const PLANES: Plan[] = [
   {
     id: 'base',
     nombre: 'Emprendedor',
-    precio: '$27.999',
+    mensual: 27999,
     que: 'El sistema completo para operar el restaurante desde el primer día.',
     destacados: [
       '8 usuarios y 1 caja incluidos',
@@ -271,7 +282,7 @@ const PLANES: Plan[] = [
   {
     id: 'asistente',
     nombre: 'Emprendedor con asistente',
-    precio: '$67.999',
+    mensual: 67999,
     que: 'Un asistente de IA que atiende tu WhatsApp por ti.',
     antesDeLista: 'Todo lo del Emprendedor, más:',
     destacados: [
@@ -337,7 +348,7 @@ const PASOS_ESCENA = CONVERSACION.length + 1;
 @Component({
   selector: 'app-restaurantes',
   standalone: true,
-  imports: [RouterLink, TemaSelectorComponent],
+  imports: [RouterLink, TemaSelectorComponent, CicloSelectorComponent, PreciosCondicionesComponent],
   providers: [PruebaGratisStore],
   templateUrl: './restaurantes.component.html',
   styleUrl: './restaurantes.component.scss',
@@ -445,6 +456,28 @@ export class RestaurantesComponent {
   protected readonly tramosFe = TRAMOS_FE;
 
   /**
+   * Mensual o anual (2026-11-22). Una sola señal para toda la sección: el interruptor de las
+   * tarjetas y el de la ventana de facturación la comparten, y los enlaces de «Adquirir» la llevan
+   * en `?ciclo=`. Las cuentas, en `shared/ciclo.ts`.
+   */
+  protected readonly ciclo = signal<Ciclo>('mensual');
+
+  /** «al mes» / «al año», detrás de cada cifra. */
+  protected readonly sufijo = computed(() => sufijoCiclo(this.ciclo()));
+
+  /** Un precio mensual escrito en el ciclo elegido: «$27.999» o «$279.990». */
+  protected precio(mensual: number): string {
+    return this.pesos(precioDelCiclo(mensual, this.ciclo()));
+  }
+
+  /** La línea de debajo del precio: en mensual invita al año; en anual, lo que equivale y ahorra. */
+  protected lineaCiclo(mensual: number): string {
+    return this.ciclo() === 'anual'
+      ? `Equivale a ${this.pesos(equivalenteMensual(mensual))} al mes. Ahorras ${this.pesos(ahorroAnual(mensual))}.`
+      : `O ${this.pesos(precioAnual(mensual))} al año, con 2 meses gratis.`;
+  }
+
+  /**
    * La elección en la ventana de facturación: un tramo y un plan. Arranca en el recomendado (con
    * asistente) y el tramo más pequeño; tocar un precio la cambia y la barra de abajo la resume.
    */
@@ -452,7 +485,7 @@ export class RestaurantesComponent {
   protected readonly fePlan = signal<PlanFe>('asistente');
   protected readonly feEleccion = computed(() => {
     const e = eleccionFe(this.feTramo(), this.fePlan(), (v) => this.numero(v));
-    return { ...e, precio: this.pesos(e.total) };
+    return { ...e, precio: this.pesos(precioDelCiclo(e.total, this.ciclo())) };
   });
 
   protected elegirFe(tramo: number, plan: PlanFe): void {
@@ -482,7 +515,7 @@ export class RestaurantesComponent {
    */
   protected readonly whatsappFeElegido = computed(() => {
     const e = this.feEleccion();
-    const texto = `Hola, quiero contratar ${e.resumen} (${e.precio} al mes) para mi restaurante`;
+    const texto = `Hola, quiero contratar ${e.resumen} (${e.precio} ${sufijoCiclo(this.ciclo())}) para mi restaurante`;
     return `${environment.whatsappUrl}?text=${encodeURIComponent(texto)}`;
   });
 
@@ -499,7 +532,7 @@ export class RestaurantesComponent {
     // `url`, `image`, `inLanguage` y `publisher` se añadieron el 2026-10-28: sin `url` Google no
     // sabe a qué página atribuir el producto, y sin `publisher` el bloque queda huérfano de la
     // `Organization` que declara la portada — que es de donde sale el logotipo de la marca.
-    // El precio se deriva de la tarjeta de plan que la página ENSEÑA (`PLANES[0].precio`) en vez
+    // El precio se deriva de la tarjeta de plan que la página ENSEÑA (`PLANES[].mensual`) en vez
     // de repetirse como literal: así no puede quedarse una cifra vieja en los datos
     // estructurados mientras la pantalla dice otra, que es lo que se escribe mal solo.
     this.seo.datosEstructurados('restaurantes', {
@@ -513,13 +546,23 @@ export class RestaurantesComponent {
       image: this.seo.urlAbsoluta('/images/og-escalapp-marca.png'),
       description:
         'Sistema de restaurante con asistente de IA en WhatsApp: pedidos, mesas, cocina, caja, inventario y reportes.',
-      offers: {
-        '@type': 'Offer',
-        price: PLANES[0].precio.replace(/\D/g, ''),
-        priceCurrency: 'COP',
-        availability: 'https://schema.org/InStock',
-        url: this.seo.urlAbsoluta('/adquirir'),
-      },
+      // Una oferta por plan y ciclo: el mensual y el anual (10 mensualidades), con su duración.
+      offers: PLANES.flatMap((p) =>
+        (['mensual', 'anual'] as const).map((c) => ({
+          '@type': 'Offer',
+          name: `${p.nombre}, pago ${c}`,
+          price: String(precioDelCiclo(p.mensual, c)),
+          priceCurrency: 'COP',
+          availability: 'https://schema.org/InStock',
+          url: this.seo.urlAbsoluta('/adquirir'),
+          priceSpecification: {
+            '@type': 'UnitPriceSpecification',
+            price: String(precioDelCiclo(p.mensual, c)),
+            priceCurrency: 'COP',
+            billingDuration: c === 'anual' ? 'P1Y' : 'P1M',
+          },
+        })),
+      ),
       publisher: { '@id': `${this.seo.urlAbsoluta('/')}#organizacion` },
     });
 

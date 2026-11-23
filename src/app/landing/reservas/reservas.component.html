@@ -387,7 +387,18 @@
   -->
   <section class="precio" id="precio" aria-label="Precio">
     <div class="marco">
-      <h2 class="titulo-seccion">Dos planes. El asistente es la diferencia.</h2>
+      <!-- La cabecera de la sección: el titular a la izquierda y, a su lado, cómo pagar
+           (2026-11-22). El interruptor cambia todas las cifras de la sección a la vez: las
+           tarjetas, la comparación y la ventana de facturación comparten la señal `ciclo`. -->
+      <div class="precio__cabeza">
+        <div class="precio__titulos">
+          <h2 class="titulo-seccion">Dos planes. El asistente es la diferencia.</h2>
+          <p class="precio__bajada">
+            Paga mes a mes o el año completo. Si pagas el año, te regalamos 2 meses.
+          </p>
+        </div>
+        <es-ciclo-selector class="precio__ciclo" [(ciclo)]="ciclo" />
+      </div>
 
       <div class="planes">
         @for (plan of planes; track plan.id) {
@@ -397,7 +408,8 @@
               <p class="plan__insignia">Recomendado</p>
             }
             <h3 class="plan__nombre">{{ plan.nombre }}</h3>
-            <p class="plan__precio"><span class="plan__cifra">{{ plan.precio }}</span> al mes</p>
+            <p class="plan__precio"><span class="plan__cifra">{{ precio(plan.mensual) }}</span> {{ sufijo() }}</p>
+            <p class="plan__ciclo" [class.plan__ciclo--anual]="ciclo() === 'anual'">{{ lineaCiclo(plan.mensual) }}</p>
             <p class="plan__que">{{ plan.que }}</p>
 
             @if (plan.antesDeLista) {
@@ -417,7 +429,7 @@
               class="boton plan__adquirir"
               [class.boton--contorno]="plan.id !== 'asistente'"
               routerLink="/adquirir"
-              [queryParams]="{ plan: plan.id === 'asistente' ? 'AVANZADO' : 'BASICO', modulo: 'RESERVA' }"
+              [queryParams]="{ plan: plan.id === 'asistente' ? 'AVANZADO' : 'BASICO', modulo: 'RESERVA', ciclo: ciclo() }"
               [attr.aria-label]="'Adquirir el plan ' + plan.nombre"
             >
               Adquirir plan
@@ -463,7 +475,7 @@
           </span>
           <span class="abre-ventana__texto">
             <span class="abre-ventana__titulo">Precios con facturación electrónica</span>
-            <span class="abre-ventana__pista">Opcional. Tres paquetes, cuota fija al mes</span>
+            <span class="abre-ventana__pista">Opcional. Tres paquetes de cuota fija</span>
           </span>
           <svg class="abre-ventana__flecha" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
@@ -498,7 +510,8 @@
                 @for (plan of planes; track plan.id) {
                   <th scope="col" class="comparar__plan">
                     <span class="comparar__plan-nombre">{{ plan.id === 'asistente' ? 'Con asistente' : plan.nombre }}</span>
-                    <span class="comparar__plan-precio">{{ plan.precio }}</span>
+                    <span class="comparar__plan-precio">{{ precio(plan.mensual) }}</span>
+                    <span class="comparar__plan-sub">{{ sufijo() }}</span>
                   </th>
                 }
               </tr>
@@ -537,7 +550,7 @@
                       class="boton boton--sm"
                       [class.boton--contorno]="plan.id !== 'asistente'"
                       routerLink="/adquirir"
-                      [queryParams]="{ plan: plan.id === 'asistente' ? 'AVANZADO' : 'BASICO', modulo: 'RESERVA' }"
+                      [queryParams]="{ plan: plan.id === 'asistente' ? 'AVANZADO' : 'BASICO', modulo: 'RESERVA', ciclo: ciclo() }"
                       [attr.aria-label]="'Adquirir ' + plan.nombre"
                     >
                       Adquirir
@@ -573,15 +586,17 @@
 
         <div class="ventana__cuerpo">
           <ul class="fe-incluye">
-            <li>Cuota fija al mes, nunca por documento</li>
+            <li>Cuota fija, mensual o anual, nunca por documento</li>
             <li>Tu cliente recibe la factura por correo, con tu marca</li>
             <li>En cada cobro eliges si facturas o no</li>
           </ul>
 
+          <es-ciclo-selector class="fe-ciclo" [(ciclo)]="ciclo" />
+
           <div class="fe-tabla">
             <table class="comparar__tabla">
               <caption class="sr-only">
-                Precio total al mes con facturación electrónica, según el plan y los documentos que emitas.
+                Precio total con facturación electrónica, en el ciclo elegido, según el plan y los documentos que emitas.
                 Toca un precio para elegirlo.
               </caption>
               <colgroup>
@@ -615,10 +630,10 @@
                         class="fe-precio"
                         [class.fe-precio--elegido]="feTramo() === i && fePlan() === 'base'"
                         [attr.aria-pressed]="feTramo() === i && fePlan() === 'base'"
-                        [attr.aria-label]="'Emprendedor + Facturación, ' + tramo.nombre + ': ' + pesos(tramo.base) + ' al mes'"
+                        [attr.aria-label]="'Emprendedor + Facturación, ' + tramo.nombre + ': ' + precio(tramo.base) + ' ' + sufijo()"
                         (click)="elegirFe(i, 'base')"
                       >
-                        {{ pesos(tramo.base) }}
+                        {{ precio(tramo.base) }}
                       </button>
                     </td>
                     <td class="comparar__valor">
@@ -627,10 +642,10 @@
                         class="fe-precio"
                         [class.fe-precio--elegido]="feTramo() === i && fePlan() === 'asistente'"
                         [attr.aria-pressed]="feTramo() === i && fePlan() === 'asistente'"
-                        [attr.aria-label]="'Plan Empresarial, ' + tramo.nombre + ': ' + pesos(tramo.asistente) + ' al mes'"
+                        [attr.aria-label]="'Plan Empresarial, ' + tramo.nombre + ': ' + precio(tramo.asistente) + ' ' + sufijo()"
                         (click)="elegirFe(i, 'asistente')"
                       >
-                        {{ pesos(tramo.asistente) }}
+                        {{ precio(tramo.asistente) }}
                       </button>
                     </td>
                   </tr>
@@ -639,10 +654,11 @@
             </table>
           </div>
           <p class="comparar__nota fe-nota">
-            Precios totales al mes, con el plan incluido. El certificado digital que exige la DIAN lo
-            adquiere tu negocio aparte, con la entidad certificadora. Sin facturación electrónica, los
-            planes cuestan $27.999 y $67.999. ¿Todavía no facturas electrónicamente? Empieza sin ella y
-            actívala cuando tu negocio la necesite.
+            Precios totales {{ sufijo() }}, con el plan incluido. Si pagas el año, te regalamos 2 meses.
+            El certificado digital que exige la DIAN va aparte y no entra en los meses gratis: lo
+            adquiere tu negocio con la entidad certificadora. Sin facturación electrónica, los planes
+            cuestan {{ precio(planes[0].mensual) }} y {{ precio(planes[1].mensual) }} {{ sufijo() }}.
+            ¿Todavía no facturas electrónicamente? Empieza sin ella y actívala cuando la necesites.
           </p>
 
           <div class="fe-dudas">
@@ -701,8 +717,8 @@
                   <dd>{{ feCalculo().tramo.nombre }}</dd>
                 </div>
                 <div class="calculadora__total">
-                  <dt>Al mes, {{ feCalculo().plan }}</dt>
-                  <dd>{{ pesos(feCalculo().total) }}</dd>
+                  <dt>{{ ciclo() === 'anual' ? 'Al año' : 'Al mes' }}, {{ feCalculo().plan }}</dt>
+                  <dd>{{ precio(feCalculo().total) }}</dd>
                 </div>
               </dl>
 
@@ -717,13 +733,13 @@
         <footer class="ventana__pie">
           <p class="fe-eleccion" aria-live="polite">
             <span class="fe-eleccion__que">{{ feEleccion().resumen }}</span>
-            <span class="fe-eleccion__precio">{{ feEleccion().precio }} <small>al mes</small></span>
+            <span class="fe-eleccion__precio">{{ feEleccion().precio }} <small>{{ sufijo() }}</small></span>
           </p>
           @if (feEleccion().codigo) {
             <a
               class="boton fe-eleccion__boton"
               routerLink="/adquirir"
-              [queryParams]="{ plan: feEleccion().codigo, modulo: 'RESERVA' }"
+              [queryParams]="{ plan: feEleccion().codigo, modulo: 'RESERVA', ciclo: ciclo() }"
             >
               Adquirir
             </a>
@@ -734,6 +750,10 @@
           }
         </footer>
       </dialog>
+
+      <!-- Lo que hay que saber antes de pagar (2026-11-22): cambiar de plan con un ejemplo de
+           números, usuarios y cajas de más, y lo que va aparte del plan (certificado, Meta). -->
+      <es-precios-condiciones [base]="planes[0].mensual" [asistente]="planes[1].mensual" />
 
       <!-- Un solo botón, y no uno por tarjeta.
            La prueba es UNA: se entra con los 30 días y el plan se elige al final. Repetir
@@ -748,11 +768,6 @@
           Sin tarjeta de crédito.
         </p>
       </div>
-
-      <p class="precio__complementos">
-        ¿Más gente o más puntos de cobro? Usuario adicional <strong>$5.999</strong>, caja adicional
-        <strong>$14.999</strong> al mes. Se suman y se quitan cuando quieras.
-      </p>
 
     </div>
   </section>
