@@ -28,8 +28,7 @@ import { MESES_GRATIS } from './ciclo';
       <article class="condicion condicion--cambio" aria-labelledby="condicion-cambio">
         <h3 class="condicion__titulo" id="condicion-cambio">Cambia de plan cuando quieras</h3>
         <p class="condicion__texto">
-          Si pasas a un plan más grande, solo pagas la diferencia por los días que te quedan. Desde
-          tu siguiente mensualidad pagas el plan nuevo.
+          Si pasas a un plan más grande, solo pagas la diferencia por los días que te quedan.
         </p>
 
         <ol class="ejemplo" aria-label="Un ejemplo con números">
