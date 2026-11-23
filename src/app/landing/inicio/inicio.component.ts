@@ -13,6 +13,7 @@ import { AssetService } from '../../core/services/asset.service';
 import { SeoService } from '../../core/services/seo.service';
 import { montarEntradas } from '../shared/entradas';
 import { abrirPruebaSiLaPiden } from '../shared/abrir-prueba';
+import { precioAnual } from '../shared/ciclo';
 import { TemaSelectorComponent } from '../shared/tema-selector.component';
 import { PruebaGratisStore } from '../shared/prueba-gratis.store';
 import { environment } from '../../../environments/environment';
@@ -125,6 +126,9 @@ const OPCIONES: Opcion[] = [
   },
 ];
 
+/** «27999» → «$27.999», para los precios escritos en los textos de abajo. */
+const pesos = (v: number) => `$${new Intl.NumberFormat('es-CO').format(v)}`;
+
 const COMUNES: Comun[] = [
   {
     titulo: 'Tu WhatsApp contesta solo',
@@ -138,7 +142,7 @@ const COMUNES: Comun[] = [
   {
     titulo: 'Los mismos planes y precios',
     texto:
-      'Emprendedor a $27.999 al mes y con asistente a $67.999. El asistente trae 1.000 mensajes de WhatsApp al mes; si tu negocio escribe más, cada mensaje extra (unos $2,54) lo cobra WhatsApp a tu tarjeta, no nosotros.',
+      `Emprendedor a ${pesos(27999)} al mes y con asistente a ${pesos(67999)}. Si pagas el año, te regalamos 2 meses: ${pesos(precioAnual(27999))} y ${pesos(precioAnual(67999))} al año. El asistente trae 1.000 mensajes de WhatsApp al mes; si tu negocio escribe más, cada mensaje extra (unos $2,54) lo cobra WhatsApp a tu tarjeta, no nosotros.`,
   },
 ];
 
