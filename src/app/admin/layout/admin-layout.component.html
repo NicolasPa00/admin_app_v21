@@ -98,6 +98,20 @@
       </div>
 
       <div class="adm__header-right">
+        <!-- Ayuda de ESTA pantalla, como el «?» de las verticales: /ayuda/ir traduce la ruta al
+             módulo de ayuda (el mapeo vive en la base). Pestaña nueva para no perder lo que se
+             está llenando. -->
+        <a
+          class="topbar-icon-btn"
+          [href]="enlaceAyuda()"
+          target="_blank"
+          rel="noopener"
+          title="Ayuda de esta pantalla"
+          aria-label="Ayuda de esta pantalla"
+        >
+          <lucide-icon name="circle-help" [size]="20" />
+        </a>
+
         <!-- Notificaciones -->
         <app-notificaciones-bell />
 

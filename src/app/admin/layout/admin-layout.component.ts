@@ -309,6 +309,12 @@ export class AdminLayoutComponent {
     return url === '/admin' || url.endsWith('/admin/dashboard');
   });
 
+  /** `/ayuda/ir` con la ruta actual (sin query ni fragmento): el backend la resuelve por prefijo. */
+  protected readonly enlaceAyuda = computed(() => {
+    const ruta = this.currentUrl().split('?')[0].split('#')[0];
+    return `/ayuda/ir?app=consola&ruta=${encodeURIComponent(ruta)}`;
+  });
+
   protected readonly pageTitle = computed(() => {
     const url = this.currentUrl();
     if (url.includes('/configuracion')) return 'Configuración';
