@@ -15,6 +15,8 @@ export const environment = {
    * o se le venció la prueba también necesita los tutoriales. Ver `app_ayuda_api/routes/index.js`.
    */
   ayudaApiUrl: 'http://localhost:3000/ayuda',
+  /** API de los minijuegos (`app.use('/juego', ...)`); el panel usa `/juego/admin/*`. */
+  juegoApiUrl: 'http://localhost:3000/juego',
   /** URL de la app de negocio (restaurante, etc.) */
   negocioAppUrl: 'http://localhost:6002',
   /** URL de la app de parqueadero */

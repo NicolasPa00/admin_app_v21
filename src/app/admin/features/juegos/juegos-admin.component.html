@@ -1,0 +1,438 @@
+<!--
+  Juegos (Super Admin): campañas, aliados y la revisión del top antes de premiar.
+  Lleva correo y celular de los jugadores: es interno.
+-->
+<div class="jg">
+  <header class="jg__head">
+    <div>
+      <h1 class="jg__title">Juegos</h1>
+      <p class="jg__subtitle">
+        Campañas con premio, los negocios que salen en el juego y la revisión del top antes de
+        entregar.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="btn btn--outline jg__refresh"
+      (click)="cargar()"
+      [disabled]="estado() === 'loading'"
+    >
+      <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" />
+      Actualizar
+    </button>
+  </header>
+
+  @if (aviso(); as a) {
+    <p class="jg__aviso" [attr.data-tono]="a.tono" role="status">{{ a.texto }}</p>
+  }
+
+  @if (estado() === 'error') {
+    <div class="jg__state" role="alert">
+      <lucide-icon name="alert-circle" [size]="32" aria-hidden="true" />
+      <p>No se pudieron cargar los juegos.</p>
+      <button type="button" class="btn btn--primary" (click)="cargar()">Reintentar</button>
+    </div>
+  }
+
+  @if (juegos().length) {
+    <div class="ui-filtros" role="group" aria-label="Juego">
+      @for (j of juegos(); track j.id_juego) {
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="juego()?.id_juego === j.id_juego"
+          [attr.aria-pressed]="juego()?.id_juego === j.id_juego"
+          (click)="elegirJuego(j.id_juego)"
+        >
+          {{ j.nombre }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (juego(); as j) {
+    <!-- ── Campañas ── -->
+    <section class="jg__card" aria-labelledby="jg-campanas">
+      <div class="jg__card-head">
+        <h2 class="jg__h2" id="jg-campanas">Campañas</h2>
+        <button type="button" class="btn btn--sm" (click)="nuevaCampana()">
+          <lucide-icon name="plus" [size]="16" aria-hidden="true" />
+          Nueva campaña
+        </button>
+      </div>
+
+      @if (editando(); as e) {
+        <form class="jg__form" (submit)="$event.preventDefault(); guardarCampana()">
+          <label class="jg__campo jg__campo--ancho">
+            <span>Nombre</span>
+            <input
+              class="input"
+              required
+              minlength="3"
+              maxlength="120"
+              [value]="e.form.nombre"
+              (input)="campo('nombre', $any($event.target).value)"
+            />
+          </label>
+          <label class="jg__campo">
+            <span>Desde (hora de Colombia)</span>
+            <input
+              class="input"
+              type="datetime-local"
+              required
+              [value]="e.form.desde"
+              (input)="campo('desde', $any($event.target).value)"
+            />
+          </label>
+          <label class="jg__campo">
+            <span>Hasta</span>
+            <input
+              class="input"
+              type="datetime-local"
+              required
+              [value]="e.form.hasta"
+              (input)="campo('hasta', $any($event.target).value)"
+            />
+          </label>
+          <label class="jg__campo">
+            <span>Estado</span>
+            <select class="input" (change)="campo('estado', $any($event.target).value)">
+              <option value="A" [selected]="e.form.estado === 'A'">Encendida</option>
+              <option value="I" [selected]="e.form.estado === 'I'">Apagada</option>
+            </select>
+          </label>
+          <label class="jg__campo jg__campo--ancho">
+            <span>Premios (lo lee el jugador en el juego)</span>
+            <textarea
+              class="input"
+              rows="3"
+              maxlength="4000"
+              [value]="e.form.premios ?? ''"
+              (input)="campo('premios', $any($event.target).value)"
+            ></textarea>
+          </label>
+          <div class="jg__form-acciones">
+            <button type="button" class="btn btn--ghost" (click)="editando.set(null)">
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn--primary" [disabled]="guardando()">
+              {{ e.id ? 'Guardar cambios' : 'Crear campaña' }}
+            </button>
+          </div>
+        </form>
+      }
+
+      @if (j.campanas.length === 0) {
+        <p class="jg__vacio">
+          Este juego no tiene campañas. Sin campaña se puede jugar, pero no hay ranking ni premios.
+        </p>
+      } @else {
+        <ul class="jg__campanas">
+          @for (c of j.campanas; track c.id_campana) {
+            <li>
+              <button
+                type="button"
+                class="jg__campana"
+                [class.jg__campana--on]="campana()?.id_campana === c.id_campana"
+                [attr.aria-pressed]="campana()?.id_campana === c.id_campana"
+                (click)="elegirCampana(c)"
+              >
+                <span class="jg__campana-nombre">{{ c.nombre }}</span>
+                <span class="jg__pill" [attr.data-tono]="estadoCampana(c).tono">{{
+                  estadoCampana(c).label
+                }}</span>
+                <span class="jg__campana-meta">{{ fecha(c.desde) }} → {{ fecha(c.hasta) }}</span>
+                <span class="jg__campana-meta">
+                  {{ puntos(c.jugadores) }} en el ranking · {{ puntos(c.partidas) }} partidas ·
+                  {{ c.aliados }} {{ c.aliados === 1 ? 'aliado' : 'aliados' }}
+                </span>
+                @if (c.por_revisar > 0) {
+                  <span class="jg__pill" data-tono="aviso">{{ c.por_revisar }} por revisar</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    @if (campana(); as c) {
+      <div class="jg__grid">
+        <!-- ── Top para revisar ── -->
+        <section class="jg__card jg__card--top" aria-labelledby="jg-top">
+          <div class="jg__card-head">
+            <h2 class="jg__h2" id="jg-top">Top de «{{ c.nombre }}»</h2>
+            <button type="button" class="btn btn--ghost btn--sm" (click)="editarCampana(c)">
+              <lucide-icon name="pencil" [size]="16" aria-hidden="true" />
+              Editar campaña
+            </button>
+          </div>
+          <p class="jg__ayuda">
+            Antes de premiar, abre cada partida del top: el camino tiene que ir por las calles y
+            alternar correr (rojo) con caminar (azul). «Por revisar» = pasó del 90 % del puntaje
+            máximo.
+          </p>
+
+          @if (cargandoTop()) {
+            <div class="jg__sk" aria-busy="true" aria-label="Cargando el top"></div>
+          } @else if (top().length === 0) {
+            <p class="jg__vacio">Nadie ha terminado una partida válida en esta campaña.</p>
+          } @else {
+            <div class="jg__tabla-wrap">
+              <table class="jg__tabla">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Apodo</th>
+                    <th scope="col" class="num">Puntos</th>
+                    <th scope="col" class="num">Tiempo</th>
+                    <th scope="col">Contacto</th>
+                    <th scope="col" class="num">Partidas</th>
+                    <th scope="col"><span class="sr-only">Revisar</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (f of top(); track f.id_partida) {
+                    <tr [class.jg__fila--on]="detalle()?.id_partida === f.id_partida">
+                      <td>{{ f.posicion }}</td>
+                      <td>
+                        <strong>{{ f.apodo }}</strong>
+                        @if (f.revisar) {
+                          <span class="jg__pill" data-tono="aviso">Por revisar</span>
+                        }
+                      </td>
+                      <td class="num">{{ puntos(f.puntaje) }}</td>
+                      <td class="num">{{ tiempo(f.duracion_ms) }}</td>
+                      <td class="jg__contacto">
+                        <span>{{ f.nombre_google || '—' }}</span>
+                        <span>{{ f.correo }}</span>
+                        <span>{{ f.celular || 'sin celular' }}</span>
+                      </td>
+                      <td class="num">
+                        {{ f.partidas }}
+                        @if (f.invalidas > 0) {
+                          <span
+                            class="jg__pill"
+                            data-tono="mal"
+                            title="Partidas que no pasaron la validación"
+                            >{{ f.invalidas }} inválidas</span
+                          >
+                        }
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          class="btn btn--outline btn--sm"
+                          (click)="verPartida(f)"
+                        >
+                          Ver partida
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+
+        <!-- ── Aliados ── -->
+        <section class="jg__card" aria-labelledby="jg-aliados">
+          <div class="jg__card-head">
+            <h2 class="jg__h2" id="jg-aliados">Aliados</h2>
+            <button
+              type="button"
+              class="btn btn--sm"
+              (click)="guardarAliados()"
+              [disabled]="!aliadosCambiados() || guardando()"
+            >
+              Guardar aliados
+            </button>
+          </div>
+          <p class="jg__ayuda">
+            Negocios de EscalApp que salen en el juego. El papel decide dónde: en las hermanas,
+            <code>valla</code> y <code>meta</code>; en la barra, <code>camisetas</code>,
+            <code>almuerzo</code> y <code>valla</code>.
+          </p>
+
+          <datalist id="jg-roles">
+            @for (r of roles; track r) {
+              <option [value]="r"></option>
+            }
+          </datalist>
+
+          @if (aliados().length === 0) {
+            <p class="jg__vacio">Sin aliados: el juego pinta nombres genéricos.</p>
+          } @else {
+            <ul class="jg__aliados">
+              @for (a of aliados(); track $index; let i = $index) {
+                <li class="jg__aliado">
+                  <span class="jg__aliado-nombre">{{ a.nombre }}</span>
+                  <input
+                    class="input"
+                    list="jg-roles"
+                    aria-label="Papel"
+                    [value]="a.rol"
+                    (input)="cambiarAliado(i, 'rol', $any($event.target).value)"
+                  />
+                  <input
+                    class="input"
+                    aria-label="Texto del letrero"
+                    placeholder="Texto del letrero (opcional)"
+                    maxlength="160"
+                    [value]="a.texto ?? ''"
+                    (input)="cambiarAliado(i, 'texto', $any($event.target).value)"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn--ghost btn--sm"
+                    [attr.aria-label]="'Quitar ' + a.nombre"
+                    (click)="quitarAliado(i)"
+                  >
+                    <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+
+          <label class="jg__buscar">
+            <lucide-icon name="search" [size]="16" aria-hidden="true" />
+            <input
+              class="input"
+              placeholder="Agregar un negocio por nombre…"
+              [value]="busqueda()"
+              (input)="onBuscar($any($event.target).value)"
+            />
+          </label>
+          @if (resultados().length) {
+            <ul class="jg__resultados">
+              @for (n of resultados(); track n.id_negocio) {
+                <li>
+                  <button type="button" (click)="agregarAliado(n)">
+                    {{ n.nombre }}
+                    @if (n.estado !== 'A') {
+                      <span class="jg__pill">inactivo</span>
+                    }
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      </div>
+    }
+  }
+</div>
+
+<!-- ── Detalle de una partida ── -->
+@if (detalle(); as d) {
+  <div class="jg__velo" (click)="cerrarDetalle()" aria-hidden="true"></div>
+  <aside class="jg__panel" role="dialog" aria-modal="true" aria-labelledby="jg-partida">
+    <div class="jg__card-head">
+      <h2 class="jg__h2" id="jg-partida">{{ d.apodo }} · {{ puntos(d.puntaje) }} pts</h2>
+      <button
+        type="button"
+        class="btn btn--ghost btn--sm"
+        aria-label="Cerrar"
+        (click)="cerrarDetalle()"
+      >
+        <lucide-icon name="x" [size]="18" aria-hidden="true" />
+      </button>
+    </div>
+
+    <p class="jg__campana-meta">
+      {{ fecha(d.inicio) }} · {{ tiempo(d.duracion_ms) }} medido por el servidor ({{
+        tiempo(d.duracion_cliente_ms)
+      }}
+      el celular) · {{ d.muestras }} muestras del recorrido ·
+      {{ d.completo ? 'completa' : 'incompleta' }}
+      @if (d.revisar) {
+        · <span class="jg__pill" data-tono="aviso">Por revisar</span>
+      }
+      @if (d.estado_jugador === 'B') {
+        · <span class="jg__pill" data-tono="mal">Jugador bloqueado</span>
+      }
+    </p>
+
+    @if (svg(); as s) {
+      <div class="jg__mapa" [innerHTML]="s"></div>
+    } @else {
+      <p class="jg__vacio">Esta partida no tiene recorrido para dibujar.</p>
+    }
+
+    @if (d.desglose?.length) {
+      <h3 class="jg__h3">De dónde salen los puntos</h3>
+      <ul class="jg__desglose">
+        @for (l of d.desglose; track l.id) {
+          <li>
+            <span>{{ l.etiqueta || l.id }}</span
+            ><span class="num">{{ puntos(l.puntos ?? 0) }}</span>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (filaDetalle(); as f) {
+      <p class="jg__campana-meta">
+        Juega desde {{ fecha(f.jugador_desde) }} · {{ f.partidas }} partidas en esta campaña,
+        {{ f.invalidas }} inválidas.
+      </p>
+    }
+
+    <h3 class="jg__h3">Decisión</h3>
+    <label class="jg__campo jg__campo--ancho">
+      <span>Motivo (obligatorio para anular; queda en la auditoría)</span>
+      <input
+        class="input"
+        maxlength="160"
+        [value]="motivo()"
+        (input)="motivo.set($any($event.target).value)"
+        placeholder="Ej.: atraviesa la manzana del parque"
+      />
+    </label>
+    <div class="jg__decision">
+      <button
+        type="button"
+        class="btn btn--primary btn--sm"
+        (click)="aprobar()"
+        [disabled]="accionando() || d.estado !== 'terminada'"
+      >
+        <lucide-icon name="check" [size]="16" aria-hidden="true" />
+        Revisada, es legítima
+      </button>
+      <button
+        type="button"
+        class="btn btn--outline btn--sm jg__peligro"
+        (click)="anular()"
+        [disabled]="accionando() || motivo().trim().length < 3 || d.estado !== 'terminada'"
+      >
+        Anular esta partida
+      </button>
+      @if (d.estado_jugador === 'A') {
+        <button
+          type="button"
+          class="btn btn--outline btn--sm jg__peligro"
+          (click)="bloquear(true)"
+          [disabled]="accionando()"
+        >
+          <lucide-icon name="ban" [size]="16" aria-hidden="true" />
+          Bloquear jugador
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="btn btn--outline btn--sm"
+          (click)="bloquear(false)"
+          [disabled]="accionando()"
+        >
+          Desbloquear
+        </button>
+      }
+    </div>
+    <p class="jg__ayuda">
+      Anular la saca del ranking y el jugador queda con su siguiente mejor partida. Bloquear lo saca
+      de todas las campañas y no lo deja jugar; se puede deshacer.
+    </p>
+  </aside>
+}

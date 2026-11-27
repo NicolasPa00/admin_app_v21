@@ -208,6 +208,15 @@ export const adminRoutes: Routes = [
         title: 'Centro de ayuda',
       },
       {
+        // Minijuegos con premios (`admin_ws/docs/juegos/plataforma.md` §8): campañas, aliados y
+        // la revisión del top. Solo super admin: lleva correo y celular de los jugadores.
+        path: 'juegos',
+        loadComponent: () =>
+          import('./features/juegos/juegos-admin.component').then((m) => m.JuegosAdminComponent),
+        canActivate: [adminGuard()],
+        title: 'Juegos',
+      },
+      {
         path: 'auditoria',
         loadComponent: () =>
           import('./features/auditoria/auditoria.component').then(

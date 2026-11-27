@@ -14,6 +14,8 @@ export const environment = {
   apiUrl: 'https://api.escalapp.cloud/admin',
   /** Ver el comentario de `environment.ts`: el API del Centro de ayuda es propio y público. */
   ayudaApiUrl: 'https://api.escalapp.cloud/ayuda',
+  /** API de los minijuegos (`app.use('/juego', ...)`); el panel usa `/juego/admin/*`. */
+  juegoApiUrl: 'https://api.escalapp.cloud/juego',
   negocioAppUrl: 'https://escalapp.cloud/restaurante',
   parqueaderoAppUrl: 'https://escalapp.cloud/parqueadero',
   gymAppUrl: 'https://escalapp.cloud/gym',

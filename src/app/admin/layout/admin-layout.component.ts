@@ -46,6 +46,7 @@ import {
   TriangleAlert,
   X,
   CircleHelp,
+  Trophy,
 } from '../../core/icons/phosphor';
 
 import { AuthService } from '../../auth/data-access/auth.service';
@@ -113,7 +114,7 @@ const ATAJOS_MOVIL = 4;
         LayoutGrid, Settings, Users, Store, Building2, Contact, History, ChartColumn, TrendingUp, Bot, MessageSquare,
         MessageCircle, FileText, Wallet, Gauge, Landmark,
         Sun, Moon, LogOut,
-        ChevronRight, Menu, PanelLeft, PanelLeftClose, TriangleAlert, X, CircleHelp,
+        ChevronRight, Menu, PanelLeft, PanelLeftClose, TriangleAlert, X, CircleHelp, Trophy,
       }),
     },
   ],
@@ -160,6 +161,9 @@ export class AdminLayoutComponent {
     // Los tutoriales que ven todos los clientes en `/ayuda`. Solo super admin: el contenido es
     // de la plataforma, no de un inquilino — lo que uno editara lo verían los demás.
     { label: 'Centro de ayuda', icon: 'circle-help', route: '/admin/ayuda', superAdmin: true },
+    // Los minijuegos con premios: campañas, aliados y la revisión del top antes de premiar.
+    // Solo super admin: ve el correo y el celular de los jugadores.
+    { label: 'Juegos', icon: 'trophy', route: '/admin/juegos', superAdmin: true },
     { label: 'Configuración', icon: 'settings', route: '/admin/configuracion' },
   ];
 
@@ -333,6 +337,7 @@ export class AdminLayoutComponent {
     if (url.includes('/embudo')) return 'Pruebas y conversión';
     if (url.includes('/auditoria')) return 'Auditoría';
     if (url.includes('/ayuda')) return 'Centro de ayuda';
+    if (url.includes('/juegos')) return 'Juegos';
     if (url.includes('/tipos-negocio')) return 'Roles del negocio';
     return 'Inicio';
   });
