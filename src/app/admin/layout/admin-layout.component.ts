@@ -52,7 +52,7 @@ import { AuthService } from '../../auth/data-access/auth.service';
 import { AssetService } from '../../core/services/asset.service';
 import { PantallaAnchaService } from '../../core/services/pantalla-ancha.service';
 import { NotificacionesBellComponent } from '../features/notificaciones/notificaciones-bell.component';
-import { esAdministrador, esSuperAdmin, veWhatsapp } from '../guards/admin.guard';
+import { esAdministrador, esSuperAdmin, veFacturacion, veWhatsapp } from '../guards/admin.guard';
 import { ToastHostComponent } from '../../shared/toast/toast-host.component';
 import { environment } from '../../../environments/environment';
 
@@ -67,6 +67,8 @@ interface NavItem {
    * tiene cualquier otro rol —cajero, mesero, domiciliario…— solo ve Inicio y Configuración.
    */
   soloAdministrador?: boolean;
+  /** Administrador o contador del negocio (ver `veFacturacion`). */
+  facturacion?: boolean;
   /** Visible para quien `veWhatsapp`: desde el 2026-10-08, solo el super administrador. */
   whatsapp?: boolean;
 }
@@ -142,8 +144,8 @@ export class AdminLayoutComponent {
     // Se marca con `whatsapp` y no con `superAdmin` porque `veWhatsapp` es el único sitio donde
     // está escrita esa regla, y el guard de la ruta usa el mismo.
     { label: 'WhatsApp', icon: 'message-circle', route: '/admin/whatsapp', whatsapp: true },
-    // Tampoco lleva `superAdmin`: el que conoce su RUT es el dueño del negocio.
-    { label: 'Facturación', icon: 'file-text', route: '/admin/facturacion', soloAdministrador: true },
+    // Tampoco lleva `superAdmin`: el que conoce su RUT es el dueño del negocio, o su contador.
+    { label: 'Facturación', icon: 'file-text', route: '/admin/facturacion', facturacion: true },
     { label: 'Intelligence', icon: 'bot', route: '/admin/intelligence', superAdmin: true },
     { label: 'Terceros', icon: 'gauge', route: '/admin/terceros', superAdmin: true },
     // Sin `superAdmin`: es la mensualidad vista por el dueño del negocio.
@@ -180,6 +182,7 @@ export class AdminLayoutComponent {
     this.navItems.filter((item) => {
       if (item.superAdmin && !this.isSuperAdmin()) return false;
       if (item.soloAdministrador && !this.esAdmin()) return false;
+      if (item.facturacion && !veFacturacion(this.user())) return false;
       if (item.whatsapp && !veWhatsapp(this.user())) return false;
       return true;
     }),

@@ -36,6 +36,18 @@ export function esAdministrador(user: User | null | undefined): boolean {
   return roles.includes(SUPER_ADMIN_ROL) || roles.includes(ADMINISTRADOR_ROL);
 }
 
+/** El contador del negocio (restaurante, 2026-11-30): además del dueño, entra a Facturación. */
+export const CONTADOR_ROL = 'CONTADOR';
+
+/**
+ * ¿Ve la pantalla Facturación (ficha fiscal)? El administrador y el CONTADOR del negocio: los datos
+ * del RUT los suele llevar el contador. El backend ya lo permitía a cualquiera del negocio
+ * (`datosFiscalesController.autorizar`); la configuración de emisión sigue siendo de super admin.
+ */
+export function veFacturacion(user: User | null | undefined): boolean {
+  return esAdministrador(user) || rolesDeUsuario(user).includes(CONTADOR_ROL);
+}
+
 /** Rol de caja en un negocio. Ya no abre WhatsApp aquí; ver `veWhatsapp`. */
 export const CAJERO_ROL = 'CAJERO';
 /** La feature del plan que trae WhatsApp (ver `intelligence/core/features.js`). */

@@ -110,7 +110,7 @@ export const adminRoutes: Routes = [
           import('./features/facturacion/facturacion.component').then(
             (m) => m.FacturacionComponent,
           ),
-        canActivate: [adminGuard(['ADMINISTRADOR'])],
+        canActivate: [adminGuard(['ADMINISTRADOR', 'CONTADOR'])],
         title: 'Facturación electrónica',
       },
       {
