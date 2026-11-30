@@ -366,6 +366,26 @@
   }
 
   // ── Acciones, alertas y estados ─────────────────────────────
+  &__resumen {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.75rem 1.25rem;
+    margin: 1rem 0 0;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+
+    dt {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+
+    dd {
+      margin: 0.125rem 0 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
   &__acciones {
     display: flex;
     justify-content: flex-end;

@@ -99,10 +99,44 @@
       </div>
 
       @if (mostrarFormulario()) {
+        <!-- Con la ficha ya llena se enseña lo guardado: antes solo salía el botón y parecía que
+             no se había registrado nada (contadora de MPP, 2026-11-30). -->
+        @if (ficha(); as f) {
+          @if (f.numero_documento) {
+            <dl class="fac__resumen">
+              <div><dt>Titular</dt><dd>{{ f.razon_social || "—" }}</dd></div>
+              <div><dt>{{ f.tipo_documento === "31" ? "NIT" : "Documento" }}</dt>
+                <dd>{{ f.numero_documento }}{{ f.dv ? "-" + f.dv : "" }}</dd></div>
+              @if (f.nombre_comercial) {
+                <div><dt>Nombre comercial</dt><dd>{{ f.nombre_comercial }}</dd></div>
+              }
+              <div><dt>Dirección</dt><dd>{{ f.direccion_fiscal || "—" }}</dd></div>
+              <div><dt>Correo de facturación</dt><dd>{{ f.correo_facturacion || "—" }}</dd></div>
+              <div><dt>Teléfono</dt><dd>{{ f.telefono_facturacion || "—" }}</dd></div>
+              <div><dt>Responsabilidades</dt><dd>{{ (f.responsabilidades_fiscales || []).join(", ") || "—" }}</dd></div>
+              <div><dt>Actividad (CIIU)</dt><dd>{{ f.actividad_ciiu || "—" }}</dd></div>
+            </dl>
+            @if (puedeEmitir()) {
+              <p class="fac__ayuda fac__ayuda--ok">
+                <lucide-icon name="circle-check" [size]="16"></lucide-icon>
+                Los datos están completos.
+              </p>
+            } @else if (faltantes().length > 0) {
+              <div class="fac__faltan">
+                <p><strong>Para poder emitir todavía falta:</strong></p>
+                <ul>
+                  @for (x of faltantes(); track trackTexto($index, x)) {
+                    <li>{{ x }}</li>
+                  }
+                </ul>
+              </div>
+            }
+          }
+        }
         <div class="fac__acciones">
           <button type="button" class="fac__btn fac__btn--primario" (click)="abrirAsistente()">
             <lucide-icon name="file-text" [size]="16"></lucide-icon>
-            Registrar datos legales
+            {{ ficha()?.numero_documento ? "Ver o editar datos legales" : "Registrar datos legales" }}
           </button>
         </div>
       }
