@@ -42,6 +42,7 @@ import {
   CircleHelp,
   Briefcase,
   UserCheck,
+  ShieldCheck,
 } from '../../core/icons/phosphor';
 
 import { AuthService } from '../../auth/data-access/auth.service';
@@ -152,6 +153,7 @@ const ATAJOS_MOVIL = 4;
         CircleHelp,
         Briefcase,
         UserCheck,
+        ShieldCheck,
       }),
     },
   ],
@@ -211,6 +213,14 @@ export class AdminLayoutComponent {
       soloAdministrador: true,
     },
     { label: 'Cobranza', icon: 'wallet', route: '/admin/cobranza', superAdmin: true },
+    // Pagos verificados (ADR-035): el buzón que lee los avisos del banco y los tótems de autopedido.
+    {
+      label: 'Pagos verificados',
+      corto: 'Pagos',
+      icon: 'shield-check',
+      route: '/admin/pagos-verificados',
+      superAdmin: true,
+    },
     // El libro de caja de EscalApp: ingresos, gastos, comisiones y 4x1000. Solo los dueños.
     { label: 'Cartera', icon: 'landmark', route: '/admin/cartera', superAdmin: true },
     // «EscalApp en números»: la vista que se enseña a un interesado. Solo super admin — cruza
@@ -413,6 +423,7 @@ export class AdminLayoutComponent {
     if (url.includes('/intelligence')) return 'Intelligence';
     if (url.includes('/terceros')) return 'Consumo de terceros';
     if (url.includes('/personas')) return 'Ficha 360';
+    if (url.includes('/pagos-verificados')) return 'Pagos verificados';
     if (url.includes('/mis-pagos')) return 'Mis pagos';
     if (url.includes('/cobranza')) return 'Cobranza';
     if (url.includes('/cartera')) return 'Cartera';

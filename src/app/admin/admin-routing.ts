@@ -175,6 +175,17 @@ export const adminRoutes: Routes = [
         title: 'Cobranza',
       },
       {
+        // Pagos verificados (ADR-035): el buzón de avisos del banco de cada negocio y sus tótems
+        // de autopedido. Solo super admin: el alta se hace con el dueño, como la facturación.
+        path: 'pagos-verificados',
+        loadComponent: () =>
+          import('./features/pagos-verificados/pagos-verificados.component').then(
+            (m) => m.PagosVerificadosComponent,
+          ),
+        canActivate: [adminGuard()], // solo SUPER ADMINISTRADOR
+        title: 'Pagos verificados',
+      },
+      {
         // Cartera: el libro de caja de EscalApp como empresa — lo que entra (las mensualidades
         // llegan solas), lo que sale, las comisiones de las pasarelas y el 4x1000. Solo super
         // admin: son las cuentas de los dueños, no de un inquilino.

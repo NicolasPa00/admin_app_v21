@@ -1,0 +1,83 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+
+import { environment } from '../../../environments/environment';
+import { ApiResponse } from '../../auth/models/auth.models';
+import {
+  AvisoPago,
+  AvisoSinNegocio,
+  Buzon,
+  CambiosBuzon,
+  CambiosTotem,
+  Totem,
+} from '../models/pagos-verificados.models';
+
+/**
+ * PagosVerificadosService — el buzón de avisos del banco y los tótems de un negocio (ADR-035).
+ *
+ * Endpoints (admin_ws, todos `requireSuperAdmin`; contrato en `docs/totem-pagos-api.md` §3):
+ *   GET   /admin/pagos/:id/buzon               (lo crea inactivo si no existe)
+ *   PUT   /admin/pagos/:id/buzon               (422 BUZON_INVALIDO / BUZON_INCOMPLETO)
+ *   POST  /admin/pagos/:id/buzon/rotar         (dirección nueva: hay que cambiar el reenvío)
+ *   GET   /admin/pagos/:id/avisos?limite=
+ *   GET   /admin/pagos/avisos-sin-negocio?limite=
+ *   GET   /admin/pagos/:id/totems
+ *   POST  /admin/pagos/:id/totems              { nombre }
+ *   PATCH /admin/pagos/:id/totems/:idTotem     { nombre?, activo?, regenerar? }
+ */
+@Injectable({ providedIn: 'root' })
+export class PagosVerificadosService {
+  private readonly http = inject(HttpClient);
+  private readonly API = `${environment.apiUrl}/pagos`;
+
+  obtenerBuzon(idNegocio: number): Observable<Buzon> {
+    return this.http
+      .get<ApiResponse<Buzon>>(`${this.API}/${idNegocio}/buzon`)
+      .pipe(map((r) => r.data as Buzon));
+  }
+
+  guardarBuzon(idNegocio: number, cambios: CambiosBuzon): Observable<Buzon> {
+    return this.http
+      .put<ApiResponse<Buzon>>(`${this.API}/${idNegocio}/buzon`, cambios)
+      .pipe(map((r) => r.data as Buzon));
+  }
+
+  rotarDireccion(idNegocio: number): Observable<Buzon> {
+    return this.http
+      .post<ApiResponse<Buzon>>(`${this.API}/${idNegocio}/buzon/rotar`, {})
+      .pipe(map((r) => r.data as Buzon));
+  }
+
+  avisos(idNegocio: number, limite = 100): Observable<AvisoPago[]> {
+    const params = new HttpParams().set('limite', limite);
+    return this.http
+      .get<ApiResponse<AvisoPago[]>>(`${this.API}/${idNegocio}/avisos`, { params })
+      .pipe(map((r) => r.data ?? []));
+  }
+
+  avisosSinNegocio(limite = 50): Observable<AvisoSinNegocio[]> {
+    const params = new HttpParams().set('limite', limite);
+    return this.http
+      .get<ApiResponse<AvisoSinNegocio[]>>(`${this.API}/avisos-sin-negocio`, { params })
+      .pipe(map((r) => r.data ?? []));
+  }
+
+  totems(idNegocio: number): Observable<Totem[]> {
+    return this.http
+      .get<ApiResponse<Totem[]>>(`${this.API}/${idNegocio}/totems`)
+      .pipe(map((r) => r.data ?? []));
+  }
+
+  crearTotem(idNegocio: number, nombre: string): Observable<Totem> {
+    return this.http
+      .post<ApiResponse<Totem>>(`${this.API}/${idNegocio}/totems`, { nombre })
+      .pipe(map((r) => r.data as Totem));
+  }
+
+  actualizarTotem(idNegocio: number, idTotem: number, cambios: CambiosTotem): Observable<Totem> {
+    return this.http
+      .patch<ApiResponse<Totem>>(`${this.API}/${idNegocio}/totems/${idTotem}`, cambios)
+      .pipe(map((r) => r.data as Totem));
+  }
+}

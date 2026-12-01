@@ -1,0 +1,861 @@
+<!--
+  Pagos verificados (ADR-035): el buzón de avisos del banco y los tótems de un negocio.
+  Solo super admin. El alta se hace con el dueño en una llamada, en el orden de los pasos.
+-->
+<section class="pv">
+  <header class="pv__head">
+    <div>
+      <h1 class="pv__title">Pagos verificados</h1>
+      <p class="pv__sub">
+        El negocio reenvía los avisos de su banco y EscalApp confirma solo las transferencias,
+        también las del tótem de autopedido con Bre-B.
+      </p>
+    </div>
+    @if (idNegocio() && seccion() !== 'sin-negocio') {
+      <button
+        type="button"
+        class="btn btn--outline btn--sm"
+        (click)="refrescar()"
+        [disabled]="cargando() || cargandoAvisos()"
+      >
+        <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" />
+        Actualizar
+      </button>
+    }
+  </header>
+
+  <!-- Negocio: los chips de siempre; con muchos negocios, un buscador encima. -->
+  @if (negocios().length > 8) {
+    <label class="pv__buscar">
+      <lucide-icon name="search" [size]="16" aria-hidden="true" />
+      <span class="pv__sr">Buscar negocio</span>
+      <input
+        class="input"
+        type="search"
+        placeholder="Buscar negocio…"
+        [value]="busqueda()"
+        (input)="busqueda.set(valorInput($event))"
+      />
+    </label>
+  }
+  <app-selector-negocio
+    idBase="pv-neg"
+    etiqueta="Negocios"
+    [negocios]="opcionesNegocio()"
+    [seleccionado]="idNegocio()"
+    (cambiar)="seleccionar($event)"
+  />
+
+  <nav class="ui-pestanas" aria-label="Secciones">
+    <button
+      type="button"
+      class="ui-pestana"
+      [class.ui-pestana--on]="seccion() === 'buzon'"
+      [attr.aria-current]="seccion() === 'buzon' ? 'page' : null"
+      (click)="cambiarSeccion('buzon')"
+    >
+      <lucide-icon name="mail-check" [size]="16" aria-hidden="true" /> Alta del buzón
+    </button>
+    <button
+      type="button"
+      class="ui-pestana"
+      [class.ui-pestana--on]="seccion() === 'avisos'"
+      [attr.aria-current]="seccion() === 'avisos' ? 'page' : null"
+      (click)="cambiarSeccion('avisos')"
+    >
+      <lucide-icon name="inbox" [size]="16" aria-hidden="true" /> Avisos recibidos
+      @if (conteo().todos) {
+        <span class="ui-pestana__n">{{ conteo().todos }}</span>
+      }
+    </button>
+    <button
+      type="button"
+      class="ui-pestana"
+      [class.ui-pestana--on]="seccion() === 'totems'"
+      [attr.aria-current]="seccion() === 'totems' ? 'page' : null"
+      (click)="cambiarSeccion('totems')"
+    >
+      <lucide-icon name="monitor" [size]="16" aria-hidden="true" /> Tótems
+      @if (totems().length) {
+        <span class="ui-pestana__n">{{ totems().length }}</span>
+      }
+    </button>
+    <button
+      type="button"
+      class="ui-pestana"
+      [class.ui-pestana--on]="seccion() === 'sin-negocio'"
+      [attr.aria-current]="seccion() === 'sin-negocio' ? 'page' : null"
+      (click)="cambiarSeccion('sin-negocio')"
+    >
+      <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" /> Sin negocio
+    </button>
+  </nav>
+
+  @if (errorCarga() && seccion() !== 'sin-negocio') {
+    <div class="pv__alerta pv__alerta--error" role="alert">
+      <lucide-icon name="circle-alert" [size]="18" aria-hidden="true" />
+      <span>{{ errorCarga() }}</span>
+    </div>
+  }
+
+  @if (cargandoNegocios()) {
+    <div class="pv__cargando">
+      <lucide-icon name="loader-2" [size]="20" class="pv__spin" /> Cargando…
+    </div>
+  } @else if (!negocios().length) {
+    <p class="pv__vacio">No hay negocios activos.</p>
+  } @else {
+    @switch (seccion()) {
+      <!-- ═════════════ Alta del buzón ═════════════ -->
+      @case ('buzon') {
+        @if (cargando() && !buzon()) {
+          <div class="pv__cargando">
+            <lucide-icon name="loader-2" [size]="20" class="pv__spin" /> Cargando el buzón…
+          </div>
+        } @else if (buzon(); as b) {
+          <div class="pv__estado" [class.is-on]="b.activo">
+            <lucide-icon
+              [name]="b.activo ? 'shield-check' : 'power'"
+              [size]="20"
+              aria-hidden="true"
+            />
+            <div>
+              <strong>{{ b.negocio }}: buzón {{ b.activo ? 'activo' : 'inactivo' }}</strong>
+              <span>
+                {{
+                  b.activo
+                    ? 'Los avisos auténticos confirman cobros y el tótem está disponible.'
+                    : 'Los avisos se guardan y se ven, pero no confirman cobros ni hay tótem.'
+                }}
+              </span>
+            </div>
+          </div>
+
+          <ol class="pv__pasos">
+            <!-- Paso 1 -->
+            <li class="pv-card">
+              <div class="pv-card__head">
+                <span class="pv-card__num" aria-hidden="true">1</span>
+                <div class="pv-card__tit">
+                  <h2>Dirección de reenvío</h2>
+                  <p>
+                    La dirección secreta de este negocio. Se la das al dueño para el reenvío de
+                    Gmail.
+                  </p>
+                </div>
+              </div>
+              <div class="pv-copia">
+                <code class="pv-copia__texto">{{ b.direccion_reenvio }}</code>
+                <button
+                  type="button"
+                  class="btn btn--sm"
+                  (click)="copiar(b.direccion_reenvio, 'Dirección')"
+                >
+                  <lucide-icon name="copy" [size]="16" aria-hidden="true" /> Copiar
+                </button>
+              </div>
+              <div class="pv-card__pie">
+                <p class="pv__nota">
+                  Si la dirección se filtró, cámbiala: la vieja deja de funcionar al instante.
+                </p>
+                <button type="button" class="btn btn--ghost btn--sm" (click)="pedirRotar()">
+                  <lucide-icon name="key-round" [size]="16" aria-hidden="true" /> Cambiar dirección
+                </button>
+              </div>
+            </li>
+
+            <!-- Paso 2 -->
+            <li class="pv-card">
+              <div class="pv-card__head">
+                <span class="pv-card__num" aria-hidden="true">2</span>
+                <div class="pv-card__tit">
+                  <h2>Confirmar el reenvío en Gmail</h2>
+                  <p>
+                    En Gmail: Configuración → Reenvío y correo POP/IMAP → «Agregar una dirección de
+                    reenvío», pega la dirección del paso 1. Gmail nos manda un código y aparece
+                    aquí.
+                  </p>
+                </div>
+              </div>
+              @if (b.codigo_reenvio; as c) {
+                <div class="pv-codigo">
+                  <span class="pv-codigo__etq">Código de confirmación</span>
+                  <strong class="pv-codigo__valor">{{ c.codigo }}</strong>
+                  <span class="pv-codigo__meta">
+                    <lucide-icon name="clock" [size]="14" aria-hidden="true" />
+                    Llegó {{ fechaHora(c.en) }}
+                    @if (c.de) {
+                      · pedido desde {{ c.de }}
+                    }
+                  </span>
+                  <button
+                    type="button"
+                    class="btn btn--outline btn--sm"
+                    (click)="copiar(c.codigo, 'Código')"
+                  >
+                    <lucide-icon name="copy" [size]="16" aria-hidden="true" /> Copiar código
+                  </button>
+                </div>
+              } @else {
+                <div class="pv-codigo pv-codigo--espera">
+                  <lucide-icon name="clock" [size]="20" aria-hidden="true" />
+                  <div>
+                    <strong>Aún no llega</strong>
+                    <span
+                      >En Gmail, Configuración → Reenvío → Agregar dirección. Luego pulsa
+                      «Actualizar».</span
+                    >
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn--ghost btn--sm"
+                    (click)="cargarBuzon()"
+                    [disabled]="cargando()"
+                  >
+                    <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Actualizar
+                  </button>
+                </div>
+              }
+            </li>
+
+            <!-- Paso 3 -->
+            <li class="pv-card">
+              <div class="pv-card__head">
+                <span class="pv-card__num" aria-hidden="true">3</span>
+                <div class="pv-card__tit">
+                  <h2>Filtro de Gmail</h2>
+                  <p>
+                    En la búsqueda de Gmail pega esto → «Crear filtro» → «Reenviar a» la dirección
+                    del paso 1. Así solo nos llegan los avisos del banco, nunca el resto del correo.
+                  </p>
+                </div>
+              </div>
+              <div class="pv-copia">
+                <code class="pv-copia__texto">{{ b.filtro_gmail }}</code>
+                <button
+                  type="button"
+                  class="btn btn--sm"
+                  (click)="copiar(b.filtro_gmail, 'Filtro')"
+                >
+                  <lucide-icon name="copy" [size]="16" aria-hidden="true" /> Copiar
+                </button>
+              </div>
+              @if (b.bancos_soportados.length) {
+                <p class="pv__nota">
+                  Bancos que sabemos leer: {{ b.bancos_soportados.join(', ') }}.
+                </p>
+              }
+            </li>
+
+            <!-- Paso 4 -->
+            <li class="pv-card">
+              <div class="pv-card__head">
+                <span class="pv-card__num" aria-hidden="true">4</span>
+                <div class="pv-card__tit">
+                  <h2>Datos del dueño</h2>
+                  <p>Con esto se comprueba que la plata entró a una cuenta DEL negocio.</p>
+                </div>
+              </div>
+
+              <div class="pv-form">
+                <!-- Correos -->
+                <div class="pv-campo">
+                  <label class="pv-campo__etq" for="pv-correo">Correos del dueño</label>
+                  <p class="pv-campo__ayuda">
+                    Los correos donde el banco le manda los avisos. Un aviso dirigido a otro correo
+                    no confirma.
+                  </p>
+                  <ng-container *ngTemplateOutlet="chips; context: { $implicit: 'correos' }" />
+                  <div class="pv-campo__fila">
+                    <input
+                      id="pv-correo"
+                      class="input"
+                      type="email"
+                      placeholder="dueno@gmail.com"
+                      autocomplete="off"
+                      [value]="borrador().correos"
+                      [attr.aria-invalid]="errorLista().correos ? 'true' : null"
+                      (input)="escribir('correos', valorInput($event))"
+                      (keydown.enter)="$event.preventDefault(); agregar('correos')"
+                    />
+                    <button
+                      type="button"
+                      class="btn btn--outline btn--sm"
+                      (click)="agregar('correos')"
+                    >
+                      <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Agregar
+                    </button>
+                  </div>
+                  @if (errorLista().correos) {
+                    <span class="pv-campo__error">{{ errorLista().correos }}</span>
+                  }
+                </div>
+
+                <!-- Cuentas -->
+                <div class="pv-campo">
+                  <label class="pv-campo__etq" for="pv-cuenta">Cuentas (últimos 4 dígitos)</label>
+                  <p class="pv-campo__ayuda">
+                    Bancolombia dice a qué cuenta entró la plata por sus últimos 4 dígitos.
+                  </p>
+                  <ng-container *ngTemplateOutlet="chips; context: { $implicit: 'cuentas' }" />
+                  <div class="pv-campo__fila">
+                    <input
+                      id="pv-cuenta"
+                      class="input pv-campo__corto"
+                      type="text"
+                      inputmode="numeric"
+                      maxlength="20"
+                      placeholder="1234"
+                      autocomplete="off"
+                      [value]="borrador().cuentas"
+                      [attr.aria-invalid]="errorLista().cuentas ? 'true' : null"
+                      (input)="escribir('cuentas', valorInput($event))"
+                      (keydown.enter)="$event.preventDefault(); agregar('cuentas')"
+                    />
+                    <button
+                      type="button"
+                      class="btn btn--outline btn--sm"
+                      (click)="agregar('cuentas')"
+                    >
+                      <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Agregar
+                    </button>
+                  </div>
+                  @if (errorLista().cuentas) {
+                    <span class="pv-campo__error">{{ errorLista().cuentas }}</span>
+                  }
+                </div>
+
+                <!-- Titulares -->
+                <div class="pv-campo">
+                  <label class="pv-campo__etq" for="pv-titular">Titulares (Nequi)</label>
+                  <p class="pv-campo__ayuda">
+                    Nequi no dice el número de la cuenta: saluda al dueño por su nombre («¡Hola,
+                    María José!»). Escríbelo EXACTO como sale en ese saludo; es lo único que prueba
+                    que la plata entró a su Nequi y no a otro con el mismo correo.
+                  </p>
+                  <ng-container *ngTemplateOutlet="chips; context: { $implicit: 'titulares' }" />
+                  <div class="pv-campo__fila">
+                    <input
+                      id="pv-titular"
+                      class="input"
+                      type="text"
+                      maxlength="120"
+                      placeholder="María José"
+                      autocomplete="off"
+                      [value]="borrador().titulares"
+                      [attr.aria-invalid]="errorLista().titulares ? 'true' : null"
+                      (input)="escribir('titulares', valorInput($event))"
+                      (keydown.enter)="$event.preventDefault(); agregar('titulares')"
+                    />
+                    <button
+                      type="button"
+                      class="btn btn--outline btn--sm"
+                      (click)="agregar('titulares')"
+                    >
+                      <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Agregar
+                    </button>
+                  </div>
+                  @if (errorLista().titulares) {
+                    <span class="pv-campo__error">{{ errorLista().titulares }}</span>
+                  }
+                </div>
+
+                <div class="pv-form__dos">
+                  <div class="pv-campo">
+                    <label class="pv-campo__etq" for="pv-llave">Llave de cobro</label>
+                    <p class="pv-campo__ayuda">
+                      La llave Bre-B a la que el cliente transfiere en el tótem.
+                    </p>
+                    <input
+                      id="pv-llave"
+                      class="input"
+                      type="text"
+                      maxlength="80"
+                      placeholder="@minegocio o 3001234567"
+                      [value]="llave()"
+                      (input)="llave.set(valorInput($event))"
+                    />
+                  </div>
+                  <div class="pv-campo">
+                    <label class="pv-campo__etq" for="pv-titular-cobro"
+                      >Titular que muestra el tótem</label
+                    >
+                    <p class="pv-campo__ayuda">
+                      El nombre que el cliente ve para saber que le paga al negocio correcto.
+                    </p>
+                    <input
+                      id="pv-titular-cobro"
+                      class="input"
+                      type="text"
+                      maxlength="120"
+                      placeholder="Restaurante El Ejemplo"
+                      [value]="titularCobro()"
+                      (input)="titularCobro.set(valorInput($event))"
+                    />
+                  </div>
+                </div>
+
+                <div class="pv-activo">
+                  <label class="pv-switch">
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      [checked]="activo()"
+                      (change)="activo.set($any($event.target).checked)"
+                    />
+                    <span>Activo</span>
+                  </label>
+                  <p class="pv-campo__ayuda">
+                    @if (activo() && faltaParaActivar().length) {
+                      Para activar falta {{ faltaParaActivar().join(' y ') }}.
+                    } @else {
+                      Activo, los avisos auténticos confirman cobros y el tótem funciona.
+                    }
+                  </p>
+                </div>
+
+                @if (errorGuardar(); as e) {
+                  <div class="pv__alerta pv__alerta--error" role="alert">
+                    <lucide-icon name="circle-alert" [size]="18" aria-hidden="true" />
+                    <span
+                      >{{ e.mensaje }}
+                      @if (e.code) {
+                        <small class="pv__code">{{ e.code }}</small>
+                      }
+                    </span>
+                  </div>
+                }
+
+                <div class="pv-form__acciones">
+                  @if (cambiosPendientes()) {
+                    <button
+                      type="button"
+                      class="btn btn--ghost"
+                      (click)="descartar()"
+                      [disabled]="guardando()"
+                    >
+                      Descartar
+                    </button>
+                  }
+                  <button type="button" class="btn" (click)="guardar()" [disabled]="guardando()">
+                    <lucide-icon
+                      [name]="guardando() ? 'loader-2' : 'save'"
+                      [size]="16"
+                      [class.pv__spin]="guardando()"
+                      aria-hidden="true"
+                    />
+                    Guardar
+                  </button>
+                </div>
+              </div>
+            </li>
+
+            <!-- Paso 5 -->
+            <li class="pv-card">
+              <div class="pv-card__head">
+                <span class="pv-card__num" aria-hidden="true">5</span>
+                <div class="pv-card__tit">
+                  <h2>Prueba</h2>
+                  <p>
+                    Que el dueño reciba una transferencia de $1.000 y mira que aparezca en «Avisos
+                    recibidos» como auténtica. Si no llega, revisa «Sin negocio».
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="btn btn--outline btn--sm pv-card__ir"
+                (click)="cambiarSeccion('avisos')"
+              >
+                <lucide-icon name="inbox" [size]="16" aria-hidden="true" /> Ver avisos recibidos
+              </button>
+            </li>
+          </ol>
+        }
+      }
+
+      <!-- ═════════════ Avisos recibidos ═════════════ -->
+      @case ('avisos') {
+        @if (buzon(); as b) {
+          <article class="pv-card pv-lat" [attr.data-nivel]="latencia().nivel">
+            <div class="pv-card__head">
+              <span class="pv-card__icono" aria-hidden="true"
+                ><lucide-icon name="timer" [size]="20"
+              /></span>
+              <div class="pv-card__tit">
+                <h2>Latencia de los últimos 7 días</h2>
+                <p>
+                  Desde que el banco manda el aviso hasta que lo tenemos.
+                  {{ b.latencia.avisos }} avisos auténticos.
+                </p>
+              </div>
+            </div>
+            <dl class="pv-lat__cifras">
+              <div>
+                <dt>Mediana (p50)</dt>
+                <dd>{{ formatearSegundos(b.latencia.p50_seg) }}</dd>
+              </div>
+              <div>
+                <dt>9 de cada 10 (p90)</dt>
+                <dd>{{ formatearSegundos(b.latencia.p90_seg) }}</dd>
+              </div>
+              <div>
+                <dt>Máximo</dt>
+                <dd>{{ formatearSegundos(b.latencia.max_seg) }}</dd>
+              </div>
+            </dl>
+            <div class="pv-lat__lectura">
+              <lucide-icon
+                [name]="
+                  latencia().nivel === 'apto'
+                    ? 'circle-check'
+                    : latencia().nivel === 'no-apto'
+                      ? 'triangle-alert'
+                      : 'clock'
+                "
+                [size]="18"
+                aria-hidden="true"
+              />
+              <p>
+                <strong>{{ latencia().titulo }}.</strong> {{ latencia().texto }}
+              </p>
+            </div>
+          </article>
+        }
+
+        <div class="ui-filtros" role="group" aria-label="Filtrar avisos">
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="filtro() === 'todos'"
+            [attr.aria-pressed]="filtro() === 'todos'"
+            (click)="filtro.set('todos')"
+          >
+            Todos <span class="ui-filtro__n">{{ conteo().todos }}</span>
+          </button>
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="filtro() === 'autenticos'"
+            [attr.aria-pressed]="filtro() === 'autenticos'"
+            (click)="filtro.set('autenticos')"
+          >
+            Auténticos <span class="ui-filtro__n">{{ conteo().autenticos }}</span>
+          </button>
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="filtro() === 'rechazados'"
+            [attr.aria-pressed]="filtro() === 'rechazados'"
+            (click)="filtro.set('rechazados')"
+          >
+            Rechazados <span class="ui-filtro__n">{{ conteo().rechazados }}</span>
+          </button>
+        </div>
+
+        @if (cargandoAvisos() && !avisos().length) {
+          <div class="pv__cargando">
+            <lucide-icon name="loader-2" [size]="20" class="pv__spin" /> Cargando avisos…
+          </div>
+        } @else if (!avisosFiltrados().length) {
+          <p class="pv__vacio">
+            {{
+              avisos().length
+                ? 'Ningún aviso con este filtro.'
+                : 'Todavía no ha llegado ningún aviso a este negocio.'
+            }}
+          </p>
+        } @else {
+          <div class="pv-tabla">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Recibido</th>
+                  <th scope="col">Banco</th>
+                  <th scope="col" class="pv-num">Monto</th>
+                  <th scope="col">Pagador</th>
+                  <th scope="col">Auténtico</th>
+                  <th scope="col">Motivo</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col" class="pv-num">Latencia</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (a of avisosFiltrados(); track a.id_aviso) {
+                  <tr>
+                    <td data-etq="Recibido">{{ fechaHora(a.recibido_en) }}</td>
+                    <td data-etq="Banco">{{ a.banco ?? '—' }}</td>
+                    <td data-etq="Monto" class="pv-num">{{ dinero(a.monto) }}</td>
+                    <td data-etq="Pagador">{{ a.pagador ?? '—' }}</td>
+                    <td data-etq="Auténtico">
+                      <span
+                        class="pv-pill"
+                        [class.pv-pill--ok]="a.autentico"
+                        [class.pv-pill--info]="!a.autentico && esInformativo(a.motivo)"
+                        [class.pv-pill--error]="!a.autentico && !esInformativo(a.motivo)"
+                      >
+                        {{ a.autentico ? 'Sí' : 'No' }}
+                      </span>
+                    </td>
+                    <td data-etq="Motivo" class="pv-motivo" [title]="a.motivo ?? ''">
+                      {{ motivoEnPalabras(a.motivo) }}
+                    </td>
+                    <td data-etq="Estado">{{ estadoEnPalabras(a.estado) }}</td>
+                    <td
+                      data-etq="Latencia"
+                      class="pv-num"
+                      [class.pv-lento]="a.latencia_seg != null && +a.latencia_seg >= UMBRAL"
+                    >
+                      {{ formatearSegundos(a.latencia_seg) }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+
+      <!-- ═════════════ Tótems ═════════════ -->
+      @case ('totems') {
+        @if (buzon() && !buzon()!.activo) {
+          <div class="pv__alerta pv__alerta--aviso" role="status">
+            <lucide-icon name="triangle-alert" [size]="18" aria-hidden="true" />
+            <span
+              >El buzón está inactivo: los tótems no abren hasta activarlo en «Alta del
+              buzón».</span
+            >
+          </div>
+        }
+
+        <form class="pv-card pv-nuevo" (submit)="$event.preventDefault(); crearTotem()">
+          <label class="pv-campo__etq" for="pv-totem-nombre">Nuevo tótem</label>
+          <div class="pv-campo__fila">
+            <input
+              id="pv-totem-nombre"
+              class="input"
+              type="text"
+              minlength="2"
+              maxlength="60"
+              placeholder="Ej. Entrada, Caja 2"
+              [value]="nombreTotem()"
+              (input)="nombreTotem.set(valorInput($event))"
+            />
+            <button
+              type="submit"
+              class="btn btn--sm"
+              [disabled]="nombreTotem().trim().length < 2 || creandoTotem()"
+            >
+              <lucide-icon
+                [name]="creandoTotem() ? 'loader-2' : 'plus'"
+                [size]="16"
+                [class.pv__spin]="creandoTotem()"
+                aria-hidden="true"
+              />
+              Crear
+            </button>
+          </div>
+        </form>
+
+        @if (cargandoTotems() && !totems().length) {
+          <div class="pv__cargando">
+            <lucide-icon name="loader-2" [size]="20" class="pv__spin" /> Cargando tótems…
+          </div>
+        } @else if (!totems().length) {
+          <p class="pv__vacio">
+            Este negocio no tiene tótems. Crea uno por cada pantalla de autopedido.
+          </p>
+        } @else {
+          <ul class="pv-totems">
+            @for (t of totems(); track t.id_totem) {
+              <li class="pv-card pv-totem" [class.is-off]="!t.activo">
+                <div class="pv-totem__cab">
+                  <span class="pv-card__icono" aria-hidden="true"
+                    ><lucide-icon name="monitor" [size]="20"
+                  /></span>
+                  <div class="pv-totem__nombre">
+                    <h2>{{ t.nombre }}</h2>
+                    <span class="pv-pill" [class.pv-pill--ok]="t.activo">{{
+                      t.activo ? 'Activo' : 'Inactivo'
+                    }}</span>
+                  </div>
+                </div>
+                <div class="pv-copia">
+                  <code class="pv-copia__texto">{{ t.url }}</code>
+                  <button type="button" class="btn btn--sm" (click)="copiar(t.url, 'Enlace')">
+                    <lucide-icon name="copy" [size]="16" aria-hidden="true" /> Copiar
+                  </button>
+                  <a class="btn btn--outline btn--sm" [href]="t.url" target="_blank" rel="noopener">
+                    <lucide-icon name="external-link" [size]="16" aria-hidden="true" /> Abrir
+                  </a>
+                </div>
+                <div class="pv-totem__acciones">
+                  <button
+                    type="button"
+                    class="btn btn--ghost btn--sm"
+                    (click)="pedirRegenerar(t)"
+                    [disabled]="totemOcupado() === t.id_totem"
+                  >
+                    <lucide-icon name="key-round" [size]="16" aria-hidden="true" /> Cambiar código
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn--outline btn--sm"
+                    (click)="alternarTotem(t)"
+                    [disabled]="totemOcupado() === t.id_totem"
+                  >
+                    <lucide-icon name="power" [size]="16" aria-hidden="true" />
+                    {{ t.activo ? 'Desactivar' : 'Activar' }}
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      }
+
+      <!-- ═════════════ Sin negocio ═════════════ -->
+      @case ('sin-negocio') {
+        <div class="pv-sin__cab">
+          <p class="pv__nota">
+            Correos que llegaron al buzón y no se pudieron asignar a ningún negocio. Casi siempre es
+            un reenvío a una dirección vieja (después de «Cambiar dirección») o mal copiada.
+          </p>
+          <button
+            type="button"
+            class="btn btn--outline btn--sm"
+            (click)="cargarSinNegocio()"
+            [disabled]="cargandoSinNegocio()"
+          >
+            <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Actualizar
+          </button>
+        </div>
+        @if (cargandoSinNegocio() && !sinNegocio().length) {
+          <div class="pv__cargando">
+            <lucide-icon name="loader-2" [size]="20" class="pv__spin" /> Cargando…
+          </div>
+        } @else if (!sinNegocio().length) {
+          <p class="pv__vacio">Nada por aquí: todos los correos encontraron su negocio.</p>
+        } @else {
+          <div class="pv-tabla">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Recibido</th>
+                  <th scope="col">Banco</th>
+                  <th scope="col">Remitente</th>
+                  <th scope="col">Dirigido a</th>
+                  <th scope="col">Asunto</th>
+                  <th scope="col">Motivo</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (a of sinNegocio(); track a.id_aviso) {
+                  <tr>
+                    <td data-etq="Recibido">{{ fechaHora(a.recibido_en) }}</td>
+                    <td data-etq="Banco">{{ a.banco ?? '—' }}</td>
+                    <td data-etq="Remitente" class="pv-rompe">{{ a.remitente ?? '—' }}</td>
+                    <td data-etq="Dirigido a" class="pv-rompe">{{ a.destinatario ?? '—' }}</td>
+                    <td data-etq="Asunto" class="pv-rompe">{{ a.asunto ?? '—' }}</td>
+                    <td data-etq="Motivo" class="pv-motivo" [title]="a.motivo ?? ''">
+                      {{ motivoEnPalabras(a.motivo) }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    }
+  }
+</section>
+
+<!-- Chips de una lista (correos, cuentas, titulares). -->
+<ng-template #chips let-l>
+  @if (lista(l).length) {
+    <ul class="pv-chips">
+      @for (v of lista(l); track v) {
+        <li class="pv-chip">
+          <span class="pv-chip__txt">{{ v }}</span>
+          <button
+            type="button"
+            class="pv-chip__x"
+            [attr.aria-label]="'Quitar ' + v"
+            (click)="quitar(l, v)"
+          >
+            <lucide-icon name="x" [size]="14" aria-hidden="true" />
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="pv-chips__vacio">Ninguno todavía.</p>
+  }
+</ng-template>
+
+<!-- ═════════════ Confirmación propia ═════════════ -->
+@if (confirmacion(); as c) {
+  <div class="pv-modal" (click)="cerrarConfirmacion()" (keydown.escape)="cerrarConfirmacion()">
+    <div
+      class="pv-modal__card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pv-conf-title"
+      (click)="$event.stopPropagation()"
+    >
+      <app-modal-cabecera
+        icono="key-round"
+        tituloId="pv-conf-title"
+        [bloqueado]="confirmando()"
+        [titulo]="
+          c.tipo === 'rotar' ? 'Cambiar la dirección de reenvío' : 'Cambiar el código del tótem'
+        "
+        [subtitulo]="c.tipo === 'rotar' ? (buzon()?.negocio ?? '') : c.totem.nombre"
+        (cerrar)="cerrarConfirmacion()"
+      />
+      <div class="pv-modal__body">
+        @if (c.tipo === 'rotar') {
+          <p>
+            La dirección actual <strong>deja de funcionar ya</strong>: los avisos que el Gmail del
+            dueño siga reenviando ahí caerán en «Sin negocio» y no confirmarán pagos.
+          </p>
+          <p>
+            Después hay que entrar al Gmail del dueño, agregar la dirección nueva en Reenvío (con su
+            código de confirmación) y cambiar el filtro para que reenvíe a ella.
+          </p>
+        } @else {
+          <p>
+            El enlace actual <strong>deja de servir</strong>: el papel con el QR o la tablet que ya
+            está configurada con él mostrará «no disponible».
+          </p>
+          <p>Hay que volver a configurar la pantalla con el enlace nuevo.</p>
+        }
+      </div>
+      <footer class="pv-modal__pie">
+        <button
+          type="button"
+          class="btn btn--ghost"
+          (click)="cerrarConfirmacion()"
+          [disabled]="confirmando()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn pv__btn-peligro"
+          (click)="confirmar()"
+          [disabled]="confirmando()"
+        >
+          <lucide-icon
+            [name]="confirmando() ? 'loader-2' : 'key-round'"
+            [size]="16"
+            [class.pv__spin]="confirmando()"
+            aria-hidden="true"
+          />
+          {{ c.tipo === 'rotar' ? 'Cambiar dirección' : 'Cambiar código' }}
+        </button>
+      </footer>
+    </div>
+  </div>
+}
