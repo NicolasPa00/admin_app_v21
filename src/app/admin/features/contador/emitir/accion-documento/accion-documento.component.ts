@@ -193,7 +193,8 @@ export class AccionDocumentoComponent {
     switch (this.accion()) {
       case 'ANULAR':
         this.emision.anular(id, doc.id, this.motivo().trim(), this.llave).subscribe({
-          next: (r) => fin(r.nota?.mensaje ?? 'La factura se anuló antes de enviarse.'),
+          next: (r) =>
+            fin(r.nota?.mensaje ?? 'La factura se anuló antes de enviarse.', r.nota?.estado),
           error: falla,
         });
         break;

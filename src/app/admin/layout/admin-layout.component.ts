@@ -61,6 +61,8 @@ import { environment } from '../../../environments/environment';
 
 interface NavItem {
   label: string;
+  /** Etiqueta para la barra inferior del móvil, donde una larga se corta con «…». */
+  corto?: string;
   icon: string;
   route: string;
   /** Si es true, solo se muestra al Super Administrador. */
@@ -189,18 +191,25 @@ export class AdminLayoutComponent {
     // Portal del contador: las empresas que lleva el contador, su ficha y lo que emite. Lo ve
     // también el dueño (lo mismo que ve su contador) y el super admin (soporte). Se llama
     // «Portal del contador» y no «Contador» para no confundirlo con «Mi contador» (quién es).
-    { label: 'Portal del contador', icon: 'briefcase', route: '/admin/contador', contador: true },
+    {
+      label: 'Portal del contador',
+      corto: 'Contador',
+      icon: 'briefcase',
+      route: '/admin/contador',
+      contador: true,
+    },
+    { label: 'Intelligence', icon: 'bot', route: '/admin/intelligence', superAdmin: true },
+    { label: 'Terceros', icon: 'gauge', route: '/admin/terceros', superAdmin: true },
+    // Sin `superAdmin`: es la mensualidad vista por el dueño del negocio.
+    { label: 'Mis pagos', icon: 'wallet', route: '/admin/mis-pagos', soloAdministrador: true },
     // «Mi contador» (ADR-034 Enmienda 1): el dueño crea, invita, acepta y quita a su contador.
+    // Va DESPUÉS de «Mis pagos» para no quitarle su atajo en la barra inferior del móvil.
     {
       label: 'Mi contador',
       icon: 'user-check',
       route: '/admin/mi-contador',
       soloAdministrador: true,
     },
-    { label: 'Intelligence', icon: 'bot', route: '/admin/intelligence', superAdmin: true },
-    { label: 'Terceros', icon: 'gauge', route: '/admin/terceros', superAdmin: true },
-    // Sin `superAdmin`: es la mensualidad vista por el dueño del negocio.
-    { label: 'Mis pagos', icon: 'wallet', route: '/admin/mis-pagos', soloAdministrador: true },
     { label: 'Cobranza', icon: 'wallet', route: '/admin/cobranza', superAdmin: true },
     // El libro de caja de EscalApp: ingresos, gastos, comisiones y 4x1000. Solo los dueños.
     { label: 'Cartera', icon: 'landmark', route: '/admin/cartera', superAdmin: true },

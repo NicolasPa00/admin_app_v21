@@ -78,6 +78,14 @@ const TIPOS: TipoDocumentoFe[] = ['FV', 'POS', 'NC', 'ND', 'NAP'];
  * Estado, tipo, búsqueda y página viven en la URL, así el «Ver» del Resumen llega filtrado y la
  * contadora puede compartir el enlace. El XML se baja con el Bearer (Blob).
  */
+/** Por qué una empresa no puede emitir, en palabras del dueño (el backend manda el código). */
+const MOTIVO_NO_EMITE: Record<string, string> = {
+  SIN_FEATURE: 'su plan no incluye facturación electrónica',
+  MODO_NINGUNO: 'la facturación electrónica está apagada',
+  DATOS_INCOMPLETOS: 'faltan datos fiscales o de numeración',
+  NO_ACTIVO: 'la configuración todavía no está activa',
+};
+
 @Component({
   selector: 'app-documentos-empresa',
   standalone: true,
@@ -210,7 +218,7 @@ export class DocumentosEmpresaComponent {
         return {
           tono: 'nota',
           texto: `La facturación electrónica de esta empresa no está lista para emitir${
-            e.motivo ? ` (${e.motivo})` : ''
+            MOTIVO_NO_EMITE[e.motivo ?? ''] ? `: ${MOTIVO_NO_EMITE[e.motivo ?? '']}` : ''
           }. La configura EscalApp con el negocio en «Emisión».`,
         };
       }

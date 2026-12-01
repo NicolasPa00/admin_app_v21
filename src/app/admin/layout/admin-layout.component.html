@@ -200,7 +200,7 @@
         (click)="cerrarMas()"
       >
         <lucide-icon [name]="item.icon" [size]="21" aria-hidden="true" />
-        <span>{{ item.label }}</span>
+        <span>{{ item.corto ?? item.label }}</span>
       </a>
     }
     <button

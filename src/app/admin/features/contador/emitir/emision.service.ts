@@ -173,9 +173,13 @@ export function errorDeEmision(err: unknown, porDefecto: string): ErrorEmision {
       message?: string;
       code?: string;
       data?: ErrorEmision['data'];
+      errors?: { msg?: string }[] | null;
     } | null;
     if (cuerpo && typeof cuerpo === 'object') {
-      let message = cuerpo.message || porDefecto;
+      // Un 400 de validación trae el motivo real en `errors[0].msg`; `message` solo dice «Datos
+      // inválidos», que no le dice a nadie qué corregir.
+      const primero = Array.isArray(cuerpo.errors) ? cuerpo.errors[0]?.msg : undefined;
+      let message = primero || cuerpo.message || porDefecto;
       if (cuerpo.code === 'CONTADOR_SIN_ACCESO') {
         message = 'Ya no tienes acceso a esta empresa. Pídele al dueño que te vuelva a dar acceso.';
       } else if (cuerpo.code === 'CONTADOR_EMISION_SOPORTE') {
