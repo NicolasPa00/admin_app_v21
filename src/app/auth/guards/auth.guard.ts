@@ -42,10 +42,12 @@ export function authGuard(allowedRoles?: string[]): CanActivateFn {
     // Con la contraseña temporal (la cédula) solo se puede ir a cambiarla: el backend tampoco
     // deja hacer nada más (403 DEBE_CAMBIAR_PASSWORD).
     // Después, aceptar la versión vigente de los Términos y la Política (salvo entrando como otro
-    // usuario: un super admin no acepta por nadie). AuthService.destinoTrasEntrar ordena las dos.
-    const destino = authService.destinoTrasEntrar();
-    if (destino !== '/admin/dashboard' && !state.url.startsWith(destino)) {
-      router.navigate([destino]);
+    // usuario: un super admin no acepta por nadie). AuthService.pasoObligatorio ordena las dos.
+    // Solo el paso obligatorio: la portada depende del rol y no es asunto de este guard (ver
+    // pasoObligatorio, que explica el bucle que se evita así).
+    const paso = authService.pasoObligatorio();
+    if (paso && !state.url.startsWith(paso)) {
+      router.navigate([paso]);
       return false;
     }
 

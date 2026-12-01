@@ -1,0 +1,199 @@
+<!-- Compras (F0, restaurante). Plan §4.6. Sin ningún texto sobre deducibilidad. -->
+<div class="cp">
+  @if (datos()?.soportado === false) {
+    <div class="ct-estado">
+      <lucide-icon name="shopping-cart" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">Las compras de este módulo todavía no se leen desde el portal</p>
+      <p class="ct-estado-desc">Por ahora el portal lee las compras de los restaurantes.</p>
+    </div>
+  } @else {
+    <div class="ct-toolbar">
+      <div class="ui-filtros" role="group" aria-label="Filtrar compras">
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="fFiltro() === 'todas'"
+          [attr.aria-pressed]="fFiltro() === 'todas'"
+          (click)="elegirFiltro('todas')"
+        >
+          Todas
+        </button>
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="fFiltro() === 'sin_adjunto'"
+          [attr.aria-pressed]="fFiltro() === 'sin_adjunto'"
+          (click)="elegirFiltro('sin_adjunto')"
+        >
+          Sin adjunto
+          @if (totales(); as t) {
+            <span class="ui-filtro__n">{{ t.sin_adjunto }}</span>
+          }
+        </button>
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="fFiltro() === 'con_adjunto'"
+          [attr.aria-pressed]="fFiltro() === 'con_adjunto'"
+          (click)="elegirFiltro('con_adjunto')"
+        >
+          Con adjunto
+        </button>
+      </div>
+
+      <form class="ct-buscar" role="search" (submit)="$event.preventDefault(); buscar(campo.value)">
+        <lucide-icon name="search" [size]="16" aria-hidden="true" />
+        <input
+          #campo
+          type="search"
+          maxlength="80"
+          placeholder="Proveedor"
+          aria-label="Buscar por proveedor"
+          [value]="fQ()"
+          (search)="buscar(campo.value)"
+        />
+      </form>
+    </div>
+
+    @if (error(); as texto) {
+      <div class="ct-estado" role="alert">
+        <lucide-icon name="circle-alert" [size]="32" aria-hidden="true" />
+        <p class="ct-estado-titulo">No se pudieron cargar las compras</p>
+        <p class="ct-estado-desc">{{ texto }}</p>
+        <button type="button" class="btn btn--primary" (click)="reintentar()">
+          <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
+        </button>
+      </div>
+    } @else if (cargando() && !datos()) {
+      <div class="ct-skeleton" aria-busy="true" aria-label="Cargando las compras">
+        <div class="ct-sk ct-sk--bajo"></div>
+        <div class="ct-sk ct-sk--alto"></div>
+      </div>
+    } @else {
+      @if (totales(); as t) {
+        <div class="ct-totales" [attr.aria-label]="'Totales de compras de ' + mes()">
+          <div>
+            <p class="ct-total-label">Compras</p>
+            <p class="ct-total-valor">{{ numero(t.n) }}</p>
+          </div>
+          <div>
+            <p class="ct-total-label">Subtotal</p>
+            <p class="ct-total-valor">{{ dinero(t.subtotal) }}</p>
+          </div>
+          <div>
+            <p class="ct-total-label">Impuesto registrado</p>
+            <p class="ct-total-valor">{{ dinero(t.impuesto_registrado) }}</p>
+          </div>
+          <div>
+            <p class="ct-total-label">Total</p>
+            <p class="ct-total-valor">{{ dinero(t.total) }}</p>
+          </div>
+          <div>
+            <p class="ct-total-label">Sin documento adjunto</p>
+            <p class="ct-total-valor">{{ numero(t.sin_adjunto) }}</p>
+          </div>
+        </div>
+      }
+
+      @if (items().length === 0) {
+        <div class="ct-estado">
+          <lucide-icon name="shopping-cart" [size]="32" aria-hidden="true" />
+          @if (fFiltro() !== 'todas' || fQ()) {
+            <p class="ct-estado-titulo">Ninguna compra coincide con el filtro</p>
+            <button
+              type="button"
+              class="btn btn--outline"
+              (click)="filtrar({ filtro: null, q: null })"
+            >
+              Ver todas
+            </button>
+          } @else {
+            <p class="ct-estado-titulo">
+              Este negocio no registró compras en EscalApp en {{ mes() }}
+            </p>
+            <p class="ct-estado-desc">
+              Si compró, lo anotó en otro lado: pídele al negocio las facturas de sus proveedores.
+            </p>
+          }
+        </div>
+      } @else {
+        <div class="ct-tabla-wrap" [attr.aria-busy]="cargando()">
+          <table class="ct-tabla">
+            <thead>
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Proveedor</th>
+                <th scope="col">Identificación</th>
+                <th scope="col">Referencia</th>
+                <th scope="col" class="ct-num">Subtotal</th>
+                <th scope="col" class="ct-num">Descuento</th>
+                <th scope="col" class="ct-num">Impuesto registrado (sin discriminar)</th>
+                <th scope="col" class="ct-num">Total</th>
+                <th scope="col">Medio de pago</th>
+                <th scope="col">Adjunto</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of items(); track c.id) {
+                <tr [class.is-anulado]="c.estado === 'ANULADA'">
+                  <td data-label="Fecha" class="ct-nowrap">{{ diaCorto(c.fecha) }}</td>
+                  <td data-label="Proveedor" class="ct-ancho">
+                    <b class="ct-tachar">{{ c.proveedor || 'Sin proveedor' }}</b>
+                    @if (c.estado === 'ANULADA') {
+                      <span class="ct-pill ct-pill--anulado">Anulada · no suma</span>
+                    }
+                  </td>
+                  <td data-label="Identificación" class="ct-nowrap ct-sec">
+                    {{ c.identificacion || '—' }}
+                  </td>
+                  <td data-label="Referencia" class="ct-sec">{{ c.referencia || '—' }}</td>
+                  <td data-label="Subtotal" class="ct-num ct-sec">{{ dinero(c.subtotal) }}</td>
+                  <td data-label="Descuento" class="ct-num ct-sec">{{ dinero(c.descuento) }}</td>
+                  <td data-label="Impuesto registrado" class="ct-num">
+                    {{ dinero(c.impuesto_registrado) }}
+                  </td>
+                  <td data-label="Total" class="ct-num">
+                    <b class="ct-tachar">{{ dinero(c.total) }}</b>
+                  </td>
+                  <td data-label="Medio de pago" class="ct-sec">{{ c.medio_pago || '—' }}</td>
+                  <td data-label="Adjunto">
+                    @if (c.adjunto === 'CON_ADJUNTO') {
+                      @if (enlaceAdjunto(c); as url) {
+                        <a
+                          class="ct-icon-btn cp__adjunto"
+                          [href]="url"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          [attr.aria-label]="
+                            'Ver el documento adjunto de la compra a ' +
+                            (c.proveedor || 'proveedor')
+                          "
+                        >
+                          <lucide-icon name="paperclip" [size]="14" aria-hidden="true" /> Ver
+                        </a>
+                      } @else {
+                        <span class="ct-pill ct-pill--ok">
+                          <lucide-icon name="paperclip" [size]="12" aria-hidden="true" /> Con
+                          adjunto
+                        </span>
+                      }
+                    } @else {
+                      <span class="ct-pill">Sin adjunto</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <app-paginador
+            [pagina]="datos()?.pagina ?? pagina()"
+            [total]="datos()?.total ?? items().length"
+            [tamano]="datos()?.por_pagina ?? POR_PAGINA"
+            [tamanos]="[]"
+            (cambiarPagina)="irAPagina($event)"
+          />
+        </div>
+      }
+    }
+  }
+</div>

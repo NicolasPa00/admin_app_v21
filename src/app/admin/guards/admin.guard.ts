@@ -4,49 +4,28 @@ import { isPlatformBrowser }      from '@angular/common';
 
 import { AuthService }            from '../../auth/data-access/auth.service';
 import { User }                   from '../../auth/models/auth.models';
+import {
+  SUPER_ADMIN_ROL,
+  normalizarRol,
+  rolesDeUsuario,
+  esSuperAdmin,
+} from '../../auth/models/roles';
 
-/** Rol que permite ver todo, sin restricción de tipo de negocio. */
-export const SUPER_ADMIN_ROL = 'SUPER ADMINISTRADOR';
+// Las reglas de rol viven en `auth/models/roles.ts` (las usa también AuthService, que este guard
+// importa). Se reexportan aquí para que el menú y las pantallas sigan importándolas de siempre.
+export {
+  SUPER_ADMIN_ROL,
+  ADMINISTRADOR_ROL,
+  CONTADOR_ROL,
+  rolesDeUsuario,
+  esSuperAdmin,
+  esAdministrador,
+  veFacturacion,
+  veContador,
+  esSoloContador,
+} from '../../auth/models/roles';
 
-/** El dueño del negocio. Es el único rol de negocio que entra a WhatsApp, Facturación y Mis pagos. */
-export const ADMINISTRADOR_ROL = 'ADMINISTRADOR';
-
-const normalizar = (rol: string): string => rol.trim().toUpperCase();
-
-/** Todos los roles del usuario: los globales y los que tiene en cada uno de sus negocios. */
-export function rolesDeUsuario(user: User | null | undefined): string[] {
-  if (!user) return [];
-  return [
-    ...(user.roles_globales ?? []).map((r) => normalizar(r.descripcion)),
-    ...(user.negocios ?? []).flatMap((n) => (n.roles ?? []).map((r) => normalizar(r.descripcion))),
-  ];
-}
-
-export function esSuperAdmin(user: User | null | undefined): boolean {
-  return rolesDeUsuario(user).includes(SUPER_ADMIN_ROL);
-}
-
-/**
- * ¿Es administrador? El super administrador cuenta, y quien es ADMINISTRADOR en algún negocio.
- * Cualquier otro rol (cajero, mesero, domiciliario…) solo ve Inicio y Configuración: esta es la
- * única definición, la usan el menú y los guards para que no puedan discrepar.
- */
-export function esAdministrador(user: User | null | undefined): boolean {
-  const roles = rolesDeUsuario(user);
-  return roles.includes(SUPER_ADMIN_ROL) || roles.includes(ADMINISTRADOR_ROL);
-}
-
-/** El contador del negocio (restaurante, 2026-11-30): además del dueño, entra a Facturación. */
-export const CONTADOR_ROL = 'CONTADOR';
-
-/**
- * ¿Ve la pantalla Facturación (ficha fiscal)? El administrador y el CONTADOR del negocio: los datos
- * del RUT los suele llevar el contador. El backend ya lo permitía a cualquiera del negocio
- * (`datosFiscalesController.autorizar`); la configuración de emisión sigue siendo de super admin.
- */
-export function veFacturacion(user: User | null | undefined): boolean {
-  return esAdministrador(user) || rolesDeUsuario(user).includes(CONTADOR_ROL);
-}
+const normalizar = normalizarRol;
 
 /** Rol de caja en un negocio. Ya no abre WhatsApp aquí; ver `veWhatsapp`. */
 export const CAJERO_ROL = 'CAJERO';
@@ -75,12 +54,17 @@ export function veWhatsapp(user: User | null | undefined): boolean {
 
 /**
  * Cambiar la contraseña temporal y aceptar los Términos vigentes van antes que cualquier pantalla
- * del panel, también para un super admin (ver AuthService.destinoTrasEntrar y authGuard).
+ * del panel, también para un super admin (ver AuthService.pasoObligatorio y authGuard).
+ *
+ * Solo mira el PASO OBLIGATORIO, nunca el inicio del panel: antes comparaba con
+ * `'/admin/dashboard'`, y con un inicio que depende del rol (el contador arranca en
+ * `/admin/contador`) eso habría mandado a quien solo es contador a su portada desde cualquier
+ * pantalla —también desde la portada misma—, que es un bucle de redirecciones.
  */
 function pasoPendiente(authService: AuthService, router: Router): boolean {
-  const destino = authService.destinoTrasEntrar();
-  if (destino === '/admin/dashboard') return false;
-  router.navigate([destino]);
+  const paso = authService.pasoObligatorio();
+  if (!paso) return false;
+  router.navigate([paso]);
   return true;
 }
 
@@ -96,7 +80,7 @@ export function whatsappGuard(): CanActivateFn {
     }
     if (pasoPendiente(authService, router)) return false;
     if (veWhatsapp(authService.currentUser())) return true;
-    router.navigate(['/admin/dashboard']);
+    router.navigate([authService.inicioDelPanel()]);
     return false;
   };
 }
@@ -157,9 +141,11 @@ export function adminGuard(allowedRoles: string[] = []): CanActivateFn {
       return true;
     }
 
-    // 5. Sin acceso. Tiene sesión, así que el login no es el sitio: se le devuelve al Inicio, que
+    // 5. Sin acceso. Tiene sesión, así que el login no es el sitio: se le devuelve a SU inicio, que
     //    sí puede ver. (Antes lo mandaba al login, y una persona con sesión rebotaba sin explicación.)
-    router.navigate(['/admin/dashboard']);
+    //    Para quien solo es contador ese inicio es `/admin/contador`, que este mismo guard le abre:
+    //    nunca lo devuelve a la ruta que le acaba de negar.
+    router.navigate([authService.inicioDelPanel()]);
     return false;
   };
 }

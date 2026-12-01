@@ -105,7 +105,7 @@ describe('AdminService', () => {
       expect(roles[0].descripcion).toBe('SUPER ADMINISTRADOR');
     });
 
-    const req = httpMock.expectOne(`${environment.apiUrl}/roles`);
+    const req = httpMock.expectOne(`${environment.apiUrl}/roles/lista`);
     expect(req.request.method).toBe('GET');
     req.flush({ success: true, message: 'OK', data: ROLES_MOCK });
   });
@@ -128,7 +128,7 @@ describe('AdminService', () => {
       .flush({ success: true, message: 'OK', data: TIPOS_MOCK });
 
     httpMock
-      .expectOne(`${environment.apiUrl}/roles`)
+      .expectOne(`${environment.apiUrl}/roles/lista`)
       .flush({ success: true, message: 'OK', data: ROLES_MOCK });
   });
 });

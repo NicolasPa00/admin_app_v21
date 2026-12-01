@@ -1,0 +1,149 @@
+<!--
+  Ficha de una empresa (Portal del contador, F0). Plan §4.3. Cabecera fiscal, periodo en la URL,
+  «Descargar» y pestañas de sección. Las secciones que la empresa no tiene no se enseñan.
+-->
+<section class="fe">
+  <a class="fe__volver" routerLink="/admin/contador" [queryParams]="{ periodo: periodo() }">
+    <lucide-icon name="arrow-left" [size]="16" aria-hidden="true" /> Mis empresas
+  </a>
+
+  <header class="ct-head">
+    <div>
+      <h1 class="ct-title">
+        {{ resumen()?.nombre ?? (cargando() ? 'Cargando empresa…' : 'Empresa') }}
+      </h1>
+      @if (resumen()) {
+        <p class="ct-subtitle fe__fiscal">
+          @for (parte of lineaFiscal(); track $index) {
+            <span>{{ parte }}</span>
+          }
+        </p>
+      } @else {
+        <p class="ct-subtitle">Ficha de la empresa para el periodo elegido.</p>
+      }
+    </div>
+
+    <div class="ct-head-actions fe__acciones">
+      <label class="ct-campo">
+        <span>Periodo</span>
+        <select
+          class="ct-select"
+          aria-label="Periodo"
+          (change)="elegirPeriodo($any($event.target).value)"
+        >
+          @for (p of periodos(); track p) {
+            <option [value]="p" [selected]="p === periodo()">{{ etiquetaCorta(p) }}</option>
+          }
+        </select>
+      </label>
+
+      <a
+        class="btn btn--outline fe__btn"
+        routerLink="/admin/facturacion"
+        [queryParams]="{ negocio: idNegocio() }"
+        title="Ver y editar los datos del RUT del negocio"
+      >
+        <lucide-icon name="file-text" [size]="16" aria-hidden="true" /> Datos fiscales
+      </a>
+
+      @if (descargas().length > 0) {
+        <div class="fe-descargar">
+          <button
+            type="button"
+            class="btn btn--primary fe__btn"
+            (click)="alternarMenu()"
+            [attr.aria-expanded]="menuAbierto()"
+            aria-haspopup="menu"
+            [disabled]="!!descargando()"
+          >
+            <lucide-icon
+              [name]="descargando() ? 'loader-2' : 'download'"
+              [size]="16"
+              [class.ct-girar]="!!descargando()"
+              aria-hidden="true"
+            />
+            {{ descargando() ? 'Descargando…' : 'Descargar' }}
+            <lucide-icon name="chevron-down" [size]="14" aria-hidden="true" />
+          </button>
+          @if (menuAbierto()) {
+            <ul class="fe-descargar__menu" role="menu">
+              @for (d of descargas(); track d.id) {
+                <li role="none">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="fe-descargar__item"
+                    (click)="descargar(d.id)"
+                  >
+                    {{ d.texto }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    </div>
+  </header>
+
+  @if (error(); as texto) {
+    <div class="ct-estado" role="alert">
+      <lucide-icon name="circle-alert" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">No se pudo abrir esta empresa</p>
+      <p class="ct-estado-desc">{{ texto }}</p>
+      <div class="fe__estado-acciones">
+        <a class="btn btn--outline" routerLink="/admin/contador">Volver a Mis empresas</a>
+        <button type="button" class="btn btn--primary" (click)="cargar()">
+          <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
+        </button>
+      </div>
+    </div>
+  } @else {
+    <nav class="ui-pestanas" aria-label="Secciones de la ficha">
+      <a
+        class="ui-pestana"
+        routerLink="resumen"
+        [queryParams]="{ periodo: periodo() }"
+        routerLinkActive="ui-pestana--on"
+        ariaCurrentWhenActive="page"
+      >
+        <lucide-icon name="chart-column" [size]="16" aria-hidden="true" /> Resumen
+      </a>
+      @if (estado.soportado()) {
+        <a
+          class="ui-pestana"
+          routerLink="ventas"
+          [queryParams]="{ periodo: periodo() }"
+          routerLinkActive="ui-pestana--on"
+          ariaCurrentWhenActive="page"
+        >
+          <lucide-icon name="wallet" [size]="16" aria-hidden="true" /> Ventas y caja
+        </a>
+      }
+      @if (estado.feConfigurada()) {
+        <a
+          class="ui-pestana"
+          routerLink="documentos"
+          [queryParams]="{ periodo: periodo() }"
+          routerLinkActive="ui-pestana--on"
+          ariaCurrentWhenActive="page"
+        >
+          <lucide-icon name="receipt-text" [size]="16" aria-hidden="true" /> Documentos
+        </a>
+      }
+      @if (estado.soportado()) {
+        <a
+          class="ui-pestana"
+          routerLink="compras"
+          [queryParams]="{ periodo: periodo() }"
+          routerLinkActive="ui-pestana--on"
+          ariaCurrentWhenActive="page"
+        >
+          <lucide-icon name="shopping-cart" [size]="16" aria-hidden="true" /> Compras
+        </a>
+      }
+    </nav>
+
+    <router-outlet />
+  }
+</section>

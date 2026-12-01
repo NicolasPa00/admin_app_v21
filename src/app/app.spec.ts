@@ -14,10 +14,11 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  // La raíz solo pinta el router-outlet: cada pantalla pone su propio título.
+  it('should render the router outlet', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, admin_app-v21');
+    expect(compiled.querySelector('router-outlet')).toBeTruthy();
   });
 });

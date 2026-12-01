@@ -1,0 +1,90 @@
+import { User } from './auth.models';
+
+/**
+ * Reglas de rol del panel, en un archivo sin dependencias.
+ *
+ * Viven aquí, y no en `admin.guard.ts`, porque las usan a la vez el guard y `AuthService` (que
+ * decide adónde va quien acaba de entrar). El guard importa el servicio; si el servicio importara
+ * el guard quedaría un ciclo. `admin.guard.ts` las reexporta para no romper a quien ya las usaba.
+ */
+
+/** Rol que permite ver todo, sin restricción de tipo de negocio. */
+export const SUPER_ADMIN_ROL = 'SUPER ADMINISTRADOR';
+
+/** El dueño del negocio. Es el único rol de negocio que entra a WhatsApp, Facturación y Mis pagos. */
+export const ADMINISTRADOR_ROL = 'ADMINISTRADOR';
+
+/** El contador del negocio (restaurante, 2026-11-30): además del dueño, entra a Facturación. */
+export const CONTADOR_ROL = 'CONTADOR';
+
+export const normalizarRol = (rol: string): string => rol.trim().toUpperCase();
+
+/** Todos los roles del usuario: los globales y los que tiene en cada uno de sus negocios. */
+export function rolesDeUsuario(user: User | null | undefined): string[] {
+  if (!user) return [];
+  return [
+    ...(user.roles_globales ?? []).map((r) => normalizarRol(r.descripcion)),
+    ...(user.negocios ?? []).flatMap((n) =>
+      (n.roles ?? []).map((r) => normalizarRol(r.descripcion)),
+    ),
+  ];
+}
+
+export function esSuperAdmin(user: User | null | undefined): boolean {
+  return rolesDeUsuario(user).includes(SUPER_ADMIN_ROL);
+}
+
+/**
+ * ¿Es administrador? El super administrador cuenta, y quien es ADMINISTRADOR en algún negocio.
+ * Cualquier otro rol (cajero, mesero, domiciliario…) solo ve Inicio y Configuración: esta es la
+ * única definición, la usan el menú y los guards para que no puedan discrepar.
+ */
+export function esAdministrador(user: User | null | undefined): boolean {
+  const roles = rolesDeUsuario(user);
+  return roles.includes(SUPER_ADMIN_ROL) || roles.includes(ADMINISTRADOR_ROL);
+}
+
+/**
+ * ¿Ve la pantalla Facturación (ficha fiscal)? El administrador y el CONTADOR del negocio: los datos
+ * del RUT los suele llevar el contador. El backend ya lo permitía a cualquiera del negocio
+ * (`datosFiscalesController.autorizar`); la configuración de emisión sigue siendo de super admin.
+ */
+export function veFacturacion(user: User | null | undefined): boolean {
+  return esAdministrador(user) || rolesDeUsuario(user).includes(CONTADOR_ROL);
+}
+
+/**
+ * ¿Entra al Portal del contador (`/admin/contador`)? El super admin (soporte), y quien es
+ * CONTADOR o ADMINISTRADOR en algún negocio. Es la misma regla del backend
+ * (`ROLES_PORTAL` en `app_core/authz/accesoContador.js`): el dueño ve lo que ve su contador.
+ */
+export function veContador(user: User | null | undefined): boolean {
+  const roles = rolesDeUsuario(user);
+  return (
+    roles.includes(SUPER_ADMIN_ROL) ||
+    roles.includes(CONTADOR_ROL) ||
+    roles.includes(ADMINISTRADOR_ROL)
+  );
+}
+
+/**
+ * ¿Es SOLO contador? No es super admin, tiene CONTADOR en algún negocio, y en todos sus negocios
+ * sus roles son CONTADOR. Un negocio sin roles no cuenta como otro rol, y los roles globales que no
+ * son super admin tampoco cuentan.
+ *
+ * Es el MISMO criterio que `esSoloContador(principal)` del backend (que solo mira los roles por
+ * negocio, más `es_super_admin`): a esa persona el panel le abre el portal como inicio y le enseña
+ * solo «Mis empresas», «Facturación» y «Configuración». El candado de verdad está en el servidor;
+ * esto solo evita ofrecerle pantallas que le contestarían 403.
+ */
+export function esSoloContador(user: User | null | undefined): boolean {
+  if (!user) return false;
+  const globales = (user.roles_globales ?? []).map((r) => normalizarRol(r.descripcion));
+  if (globales.includes(SUPER_ADMIN_ROL)) return false;
+
+  const deNegocios = (user.negocios ?? []).flatMap((n) =>
+    (n.roles ?? []).map((r) => normalizarRol(r.descripcion)),
+  );
+  if (!deNegocios.includes(CONTADOR_ROL)) return false;
+  return deNegocios.every((r) => r === CONTADOR_ROL);
+}

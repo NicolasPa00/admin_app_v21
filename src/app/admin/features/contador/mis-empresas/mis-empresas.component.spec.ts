@@ -1,0 +1,173 @@
+import { describe, it, expect, afterEach } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+
+import { MisEmpresasComponent } from './mis-empresas.component';
+import { Empresa } from '../../../models/contador.models';
+import { environment } from '../../../../../environments/environment';
+
+const URL = `${environment.apiUrl}/contador/empresas`;
+
+function empresa(cambios: Partial<Empresa>): Empresa {
+  return {
+    id_negocio: 1,
+    nombre: 'Empresa',
+    modulo: 'RESTAURANTE',
+    rol: 'CONTADOR',
+    fiscal: {
+      numero_documento: '900123456',
+      dv: '7',
+      razon_social: null,
+      regimen: 'ORDINARIO',
+      responsable_iva: false,
+      responsable_inc: true,
+      completo: true,
+    },
+    fe: { configurada: true, estado: 'ACTIVO', ambiente: 'PRODUCCION' },
+    cifras: {
+      ventas_cobradas: 1000,
+      propina: 0,
+      pedidos: 3,
+      documentado: 800,
+      documentos: 2,
+      compras: 0,
+      compras_n: 0,
+      soportado: true,
+    },
+    alertas: [],
+    semaforo: 'VERDE',
+    ...cambios,
+  };
+}
+
+const EMPRESAS: Empresa[] = [
+  empresa({ id_negocio: 41, nombre: 'Mi Pueblo Pastuso' }),
+  empresa({
+    id_negocio: 42,
+    nombre: 'La Esquina',
+    semaforo: 'ROJO',
+    alertas: [
+      {
+        codigo: 'DOC_RECHAZADOS',
+        nivel: 'ROJO',
+        cantidad: 3,
+        texto: '3 documentos rechazados por la DIAN',
+      },
+    ],
+  }),
+  empresa({
+    id_negocio: 43,
+    nombre: 'Sin datos',
+    modulo: null,
+    fe: null,
+    cifras: null,
+    fiscal: null,
+    semaforo: 'AMBAR',
+    alertas: [
+      {
+        codigo: 'SIN_DATOS',
+        nivel: 'AMBAR',
+        cantidad: 1,
+        texto: 'No se pudieron leer las cifras de esta empresa',
+      },
+    ],
+  }),
+];
+
+describe('MisEmpresasComponent', () => {
+  let http: HttpTestingController;
+
+  async function montar(empresas: Empresa[] = EMPRESAS) {
+    await TestBed.configureTestingModule({
+      imports: [MisEmpresasComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(MisEmpresasComponent);
+    fixture.detectChanges();
+    http
+      .expectOne((r) => r.url === URL)
+      .flush({ success: true, message: 'ok', data: { periodo: '2026-11', empresas } });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    return { fixture, el: fixture.nativeElement as HTMLElement };
+  }
+
+  afterEach(() => http.verify());
+
+  it('el semáforo lleva texto, no solo color, y lo urgente va primero', async () => {
+    const { el } = await montar();
+    const semaforos = [...el.querySelectorAll('.ct-semaforo')].map((s) => s.textContent?.trim());
+    expect(semaforos).toEqual(['Requiere acción', 'Para revisar', 'Al día']);
+    // Cada semáforo trae su ícono.
+    expect(el.querySelectorAll('.ct-semaforo lucide-icon').length).toBe(3);
+    expect(el.textContent).toContain('3 documentos rechazados por la DIAN');
+  });
+
+  it('el filtro «Con alertas» deja solo las que no están en verde', async () => {
+    const { fixture, el } = await montar();
+    const botones = [...el.querySelectorAll<HTMLButtonElement>('.ui-filtro')];
+    expect(botones[1].textContent).toContain('Con alertas');
+    expect(botones[1].textContent).toContain('2');
+
+    botones[1].click();
+    fixture.detectChanges();
+
+    const nombres = [...el.querySelectorAll('.me__nombre')].map((n) => n.textContent?.trim());
+    expect(nombres).toEqual(['La Esquina', 'Sin datos']);
+    expect(botones[1].classList).toContain('ui-filtro--on');
+  });
+
+  it('busca por NIT y por nombre sin importar tildes', async () => {
+    const { fixture, el } = await montar([
+      empresa({
+        id_negocio: 1,
+        nombre: 'Café Pasto',
+        fiscal: { ...empresa({}).fiscal!, numero_documento: '111' },
+      }),
+      empresa({
+        id_negocio: 2,
+        nombre: 'Otra',
+        fiscal: { ...empresa({}).fiscal!, numero_documento: '222' },
+      }),
+    ]);
+    const input = el.querySelector<HTMLInputElement>('input[type="search"]')!;
+    input.value = 'cafe';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect([...el.querySelectorAll('.me__nombre')].map((n) => n.textContent?.trim())).toEqual([
+      'Café Pasto',
+    ]);
+
+    input.value = '222';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect([...el.querySelectorAll('.me__nombre')].map((n) => n.textContent?.trim())).toEqual([
+      'Otra',
+    ]);
+  });
+
+  it('sin empresas explica por qué, en vez de una lista vacía', async () => {
+    const { el } = await montar([]);
+    expect(el.textContent).toContain('Todavía no llevas ninguna empresa');
+  });
+
+  it('un error del servidor se muestra con su mensaje y botón de reintentar', async () => {
+    await TestBed.configureTestingModule({
+      imports: [MisEmpresasComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(MisEmpresasComponent);
+    fixture.detectChanges();
+    http
+      .expectOne((r) => r.url === URL)
+      .flush({ success: false, message: 'Servidor caído' }, { status: 500, statusText: 'Error' });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Servidor caído');
+    expect(el.textContent).toContain('Reintentar');
+  });
+});

@@ -1,0 +1,108 @@
+/* Ficha de una empresa — lo común está en ../contador-comun.scss. */
+.fe {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  min-width: 0;
+
+  &__volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    align-self: flex-start;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--color-primary);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+
+  &__fiscal {
+    display: flex;
+    flex-wrap: wrap;
+
+    span {
+      overflow-wrap: anywhere;
+    }
+    span + span::before {
+      content: '·';
+      margin: 0 0.4rem;
+      color: var(--color-text-muted);
+    }
+  }
+
+  &__acciones {
+    align-items: flex-end;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  &__estado-acciones {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+.fe-descargar {
+  position: relative;
+
+  &__menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.35rem);
+    z-index: 20;
+    min-width: 15rem;
+    max-width: calc(100vw - 2rem);
+    margin: 0;
+    padding: 0.35rem;
+    list-style: none;
+    background: var(--color-surface-elevated, var(--color-surface));
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+  }
+
+  &__item {
+    display: block;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--color-surface-hover);
+      outline: none;
+    }
+  }
+}
+
+/* En el celular el menú se abre hacia la izquierda desde el borde: que no se salga de la pantalla. */
+@media (max-width: 520px) {
+  .fe-descargar__menu {
+    right: auto;
+    left: 0;
+  }
+}

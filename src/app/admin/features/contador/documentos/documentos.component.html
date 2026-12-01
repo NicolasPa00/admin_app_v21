@@ -1,0 +1,191 @@
+<!-- Documentos electrónicos (F0). Plan §4.5. -->
+<div class="dc">
+  @if (datos()?.configurada === false) {
+    <div class="ct-estado">
+      <lucide-icon name="receipt-text" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">Esta empresa no emite documentos electrónicos con EscalApp</p>
+      <p class="ct-estado-desc">
+        Si factura electrónicamente, lo hace desde otro sistema: sus documentos no están aquí.
+      </p>
+    </div>
+  } @else {
+    <div class="ct-toolbar">
+      <div class="ui-filtros" role="group" aria-label="Filtrar por estado">
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="fEstado() === ''"
+          [attr.aria-pressed]="fEstado() === ''"
+          (click)="filtrar({ estado: null })"
+        >
+          Todos <span class="ui-filtro__n">{{ totalTodos() }}</span>
+        </button>
+        @for (f of filtrosEstado(); track f.estado) {
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="fEstado() === f.estado"
+            [attr.aria-pressed]="fEstado() === f.estado"
+            (click)="filtrar({ estado: f.estado })"
+          >
+            {{ f.texto }} <span class="ui-filtro__n">{{ f.n }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="dc__busqueda">
+        <select
+          class="ct-select"
+          aria-label="Tipo de documento"
+          (change)="filtrar({ tipo: $any($event.target).value || null })"
+        >
+          <option value="" [selected]="fTipo() === ''">Todos los tipos</option>
+          @for (t of TIPOS; track t) {
+            <option [value]="t" [selected]="fTipo() === t">{{ TIPO[t] }}</option>
+          }
+        </select>
+        <form
+          class="ct-buscar"
+          role="search"
+          (submit)="$event.preventDefault(); buscar(campo.value)"
+        >
+          <lucide-icon name="search" [size]="16" aria-hidden="true" />
+          <input
+            #campo
+            type="search"
+            maxlength="80"
+            placeholder="Número, CUFE o comprador"
+            aria-label="Buscar documentos"
+            [value]="fQ()"
+            (search)="buscar(campo.value)"
+          />
+        </form>
+      </div>
+    </div>
+
+    @if (error(); as texto) {
+      <div class="ct-estado" role="alert">
+        <lucide-icon name="circle-alert" [size]="32" aria-hidden="true" />
+        <p class="ct-estado-titulo">No se pudieron cargar los documentos</p>
+        <p class="ct-estado-desc">{{ texto }}</p>
+        <button type="button" class="btn btn--primary" (click)="reintentar()">
+          <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
+        </button>
+      </div>
+    } @else if (cargando() && !datos()) {
+      <div class="ct-skeleton" aria-busy="true" aria-label="Cargando los documentos">
+        <div class="ct-sk ct-sk--alto"></div>
+      </div>
+    } @else if (items().length === 0) {
+      <div class="ct-estado">
+        <lucide-icon name="receipt-text" [size]="32" aria-hidden="true" />
+        @if (fEstado() || fTipo() || fQ()) {
+          <p class="ct-estado-titulo">Ningún documento coincide con el filtro</p>
+          <button
+            type="button"
+            class="btn btn--outline"
+            (click)="filtrar({ estado: null, tipo: null, q: null })"
+          >
+            Quitar filtros
+          </button>
+        } @else {
+          <p class="ct-estado-titulo">No hay documentos electrónicos en {{ mes() }}</p>
+          <p class="ct-estado-desc">
+            Este negocio no emitió ningún documento con EscalApp ese mes.
+          </p>
+        }
+      </div>
+    } @else {
+      <div class="ct-tabla-wrap" [attr.aria-busy]="cargando()">
+        <table class="ct-tabla">
+          <thead>
+            <tr>
+              <th scope="col">Número</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Comprador</th>
+              <th scope="col" class="ct-num">Base</th>
+              <th scope="col" class="ct-num">Impuesto</th>
+              <th scope="col" class="ct-num">Total</th>
+              <th scope="col">Estado</th>
+              <th scope="col"><span class="sr-only">XML</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (d of items(); track d.id) {
+              <tr [class.is-anulado]="d.estado === 'ANULADO'">
+                <td data-label="Número" class="ct-nowrap">
+                  <b class="ct-tachar">{{ d.numero || 'Sin número' }}</b>
+                </td>
+                <td data-label="Tipo">
+                  {{ TIPO[d.tipo] || d.tipo }}
+                  @if (d.ambiente === 'PRUEBAS') {
+                    <span
+                      class="ct-pill ct-pill--aviso"
+                      title="Documento del ambiente de pruebas de la DIAN: no tiene validez fiscal"
+                      >Prueba</span
+                    >
+                  }
+                </td>
+                <td data-label="Fecha" class="ct-nowrap">{{ fechaHora(d.fecha) }}</td>
+                <td data-label="Comprador" class="ct-ancho">
+                  {{ d.comprador?.nombre || 'Sin nombre' }}
+                  @if (d.comprador?.documento) {
+                    <span class="ct-sub">{{ d.comprador?.documento }}</span>
+                  }
+                </td>
+                <td data-label="Base" class="ct-num ct-sec">{{ dinero(d.subtotal) }}</td>
+                <td data-label="Impuesto" class="ct-num ct-sec">{{ dinero(d.impuestos) }}</td>
+                <td data-label="Total" class="ct-num">
+                  <b>{{ restaRespectoAlTotal(d) ? '−' : '' }}{{ dinero(d.total) }}</b>
+                </td>
+                <td data-label="Estado">
+                  @let e = ESTADO[d.estado];
+                  <span class="ct-pill" [class]="'ct-pill ct-pill--' + (e?.tono ?? 'neutro')">
+                    <lucide-icon [name]="e?.icono ?? 'clock'" [size]="12" aria-hidden="true" />
+                    {{ e?.texto ?? d.estado }}
+                  </span>
+                </td>
+                <td data-label="XML" class="ct-nowrap">
+                  <button
+                    type="button"
+                    class="ct-icon-btn"
+                    (click)="bajarXml(d)"
+                    [disabled]="bajando() === d.id"
+                    [attr.aria-label]="'Descargar el XML de ' + (d.numero || 'este documento')"
+                  >
+                    <lucide-icon
+                      [name]="bajando() === d.id ? 'loader-2' : 'download'"
+                      [size]="14"
+                      [class.ct-girar]="bajando() === d.id"
+                      aria-hidden="true"
+                    />
+                    XML
+                  </button>
+                </td>
+              </tr>
+              @if (
+                d.ultimo_error &&
+                (d.estado === 'RECHAZADO' || d.estado === 'ERROR' || d.estado === 'PENDIENTE_DATOS')
+              ) {
+                <tr class="dc__motivo">
+                  <td colspan="9" class="ct-ancho" data-label="Motivo">
+                    <lucide-icon name="triangle-alert" [size]="14" aria-hidden="true" />
+                    {{ d.ultimo_error }}
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+        <app-paginador
+          [pagina]="datos()?.pagina ?? pagina()"
+          [total]="datos()?.total ?? items().length"
+          [tamano]="datos()?.por_pagina ?? POR_PAGINA"
+          [tamanos]="[]"
+          (cambiarPagina)="irAPagina($event)"
+        />
+      </div>
+    }
+  }
+</div>

@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   AlertCircle,
@@ -25,6 +26,7 @@ import {
 import { AdminService } from '../../data-access/admin.service';
 import { AuthService } from '../../../auth/data-access/auth.service';
 import { esSuperAdmin } from '../../guards/admin.guard';
+import { esSoloContador } from '../../../auth/models/roles';
 import { FeOperacionComponent } from './fe-operacion/fe-operacion.component';
 import { FacturacionService } from '../../data-access/facturacion.service';
 import { Negocio } from '../../models/admin.models';
@@ -122,6 +124,7 @@ export class FacturacionComponent implements OnInit {
   private readonly adminService = inject(AdminService);
   private readonly facturacion = inject(FacturacionService);
   private readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
 
   /**
    * La emisión —credenciales del proveedor, rangos, activar— la configura EscalApp, no el
@@ -129,6 +132,13 @@ export class FacturacionComponent implements OnInit {
    * lo protege; sus rutas responden 403 a cualquier otro.
    */
   readonly esSuper = computed(() => esSuperAdmin(this.auth.currentUser()));
+
+  /**
+   * Quien solo es contador edita los DATOS fiscales (decisión del dueño, 2026-11-30), pero no la
+   * declaración legal (constituido / obligado / modo de facturación): esa deja firma de quien
+   * responde por el negocio, y el servidor se la niega con 403. Aquí no se le ofrecen esos botones.
+   */
+  readonly soloContador = computed(() => esSoloContador(this.auth.currentUser()));
 
   // ── Estado ────────────────────────────────────────────────────
   readonly cargando = signal(true);
@@ -194,7 +204,11 @@ export class FacturacionComponent implements OnInit {
       next: (negocios) => {
         this.negocios.set(negocios);
         if (negocios.length > 0) {
-          this.seleccionar(negocios[0].id_negocio);
+          // El portal del contador abre aquí con `?negocio=<id>`: la ficha de UNA empresa no puede
+          // terminar mostrando (y dejando editar) el RUT de otra. Si no está en la lista, la primera.
+          const pedido = Number(this.route.snapshot.queryParamMap.get('negocio'));
+          const elegido = negocios.find((n) => n.id_negocio === pedido) ?? negocios[0];
+          this.seleccionar(elegido.id_negocio);
         } else {
           this.cargando.set(false);
         }

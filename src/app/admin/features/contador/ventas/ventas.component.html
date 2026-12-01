@@ -1,0 +1,344 @@
+<!-- Ventas y caja (F0, restaurante). Plan §4.4. -->
+<div class="vt">
+  @if (error(); as texto) {
+    <div class="ct-estado" role="alert">
+      <lucide-icon name="circle-alert" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">No se pudieron cargar las ventas</p>
+      <p class="ct-estado-desc">{{ texto }}</p>
+      <button type="button" class="btn btn--primary" (click)="reintentar()">
+        <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
+      </button>
+    </div>
+  } @else if (cargando() && !datos()) {
+    <div class="ct-skeleton" aria-busy="true" aria-label="Cargando las ventas">
+      <div class="ct-sk ct-sk--bajo"></div>
+      <div class="ct-sk ct-sk--alto"></div>
+    </div>
+  } @else if (datos()?.soportado === false) {
+    <div class="ct-estado">
+      <lucide-icon name="wallet" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">Las ventas de este módulo todavía no se leen desde el portal</p>
+      <p class="ct-estado-desc">
+        Por ahora el portal lee las ventas y la caja de los restaurantes. Los documentos
+        electrónicos de esta empresa sí están en la pestaña Documentos.
+      </p>
+    </div>
+  } @else if (datos(); as d) {
+    <div class="ui-filtros" role="group" aria-label="Qué ver">
+      <button
+        type="button"
+        class="ui-filtro"
+        [class.ui-filtro--on]="vista() === 'dia'"
+        [attr.aria-pressed]="vista() === 'dia'"
+        (click)="elegirVista('dia')"
+      >
+        Por día <span class="ui-filtro__n">{{ dias().length }}</span>
+      </button>
+      <button
+        type="button"
+        class="ui-filtro"
+        [class.ui-filtro--on]="vista() === 'cierres'"
+        [attr.aria-pressed]="vista() === 'cierres'"
+        (click)="elegirVista('cierres')"
+      >
+        Cierres <span class="ui-filtro__n">{{ cierres().length }}</span>
+      </button>
+      <button
+        type="button"
+        class="ui-filtro"
+        [class.ui-filtro--on]="vista() === 'egresos'"
+        [attr.aria-pressed]="vista() === 'egresos'"
+        (click)="elegirVista('egresos')"
+      >
+        Egresos <span class="ui-filtro__n">{{ egresos().length }}</span>
+      </button>
+    </div>
+
+    <!-- Totales del mes, fijos arriba -->
+    <div class="ct-totales" [attr.aria-label]="'Totales de ' + mes()">
+      <div>
+        <p class="ct-total-label">Pedidos</p>
+        <p class="ct-total-valor">{{ numero(d.totales?.pedidos ?? sumaDias().pedidos) }}</p>
+      </div>
+      <div>
+        <p class="ct-total-label">Venta neta</p>
+        <p class="ct-total-valor">{{ dinero(d.totales?.venta_neta ?? sumaDias().venta_neta) }}</p>
+      </div>
+      <div>
+        <p class="ct-total-label">Propina (aparte)</p>
+        <p class="ct-total-valor">{{ dinero(d.totales?.propina ?? sumaDias().propina) }}</p>
+      </div>
+      <div>
+        <p class="ct-total-label">Egresos de caja</p>
+        <p class="ct-total-valor">{{ dinero(d.totales?.egresos ?? totalEgresos()) }}</p>
+      </div>
+    </div>
+
+    <!-- ── Por día ── -->
+    @if (vista() === 'dia') {
+      @if (dias().length === 0) {
+        <div class="ct-estado">
+          <lucide-icon name="wallet" [size]="32" aria-hidden="true" />
+          <p class="ct-estado-titulo">No hay ventas cerradas en {{ mes() }}</p>
+          <p class="ct-estado-desc">Este negocio no cerró ningún pedido en EscalApp ese mes.</p>
+        </div>
+      } @else {
+        <div class="ct-tabla-wrap">
+          <table class="ct-tabla">
+            <thead>
+              <tr>
+                <th scope="col">Día</th>
+                <th scope="col" class="ct-num">Pedidos</th>
+                <th scope="col" class="ct-num">Venta bruta</th>
+                <th scope="col" class="ct-num">Descuentos</th>
+                <th scope="col" class="ct-num">Domicilios</th>
+                <th scope="col" class="ct-num">Venta neta</th>
+                <th scope="col" class="ct-num">Propina</th>
+                <th scope="col" class="ct-num">Cancelados</th>
+                <th scope="col" class="ct-num">Cuentas (abono / cargo)</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (f of dias(); track f.dia) {
+                <tr>
+                  <td data-label="Día" class="ct-nowrap">
+                    <b>{{ diaCorto(f.dia) }}</b>
+                  </td>
+                  <td data-label="Pedidos" class="ct-num">{{ numero(f.pedidos) }}</td>
+                  <td data-label="Venta bruta" class="ct-num ct-sec">
+                    {{ dinero(f.venta_bruta) }}
+                  </td>
+                  <td data-label="Descuentos" class="ct-num ct-sec">{{ dinero(f.descuentos) }}</td>
+                  <td data-label="Domicilios" class="ct-num ct-sec">{{ dinero(f.domicilios) }}</td>
+                  <td data-label="Venta neta" class="ct-num">
+                    <b>{{ dinero(f.venta_neta) }}</b>
+                  </td>
+                  <td data-label="Propina" class="ct-num">{{ dinero(f.propina) }}</td>
+                  <td data-label="Cancelados" class="ct-num ct-sec">
+                    {{ numero(f.cancelados_n) }}
+                    @if (f.cancelados_n > 0) {
+                      <span class="ct-sub">{{ dinero(f.cancelados_total) }}</span>
+                    }
+                  </td>
+                  <td data-label="Cuentas (abono / cargo)" class="ct-num ct-sec">
+                    {{ dinero(f.cuentas_abono) }} / {{ dinero(f.cuentas_cargo) }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td data-label="Total">Total del mes</td>
+                <td data-label="Pedidos" class="ct-num">{{ numero(sumaDias().pedidos) }}</td>
+                <td data-label="Venta bruta" class="ct-num ct-sec">
+                  {{ dinero(sumaDias().venta_bruta) }}
+                </td>
+                <td data-label="Descuentos" class="ct-num ct-sec">
+                  {{ dinero(sumaDias().descuentos) }}
+                </td>
+                <td data-label="Domicilios" class="ct-num ct-sec">
+                  {{ dinero(sumaDias().domicilios) }}
+                </td>
+                <td data-label="Venta neta" class="ct-num">{{ dinero(sumaDias().venta_neta) }}</td>
+                <td data-label="Propina" class="ct-num">{{ dinero(sumaDias().propina) }}</td>
+                <td data-label="Cancelados" class="ct-num ct-sec">
+                  {{ numero(sumaDias().cancelados_n) }}
+                </td>
+                <td data-label="Cuentas" class="ct-num ct-sec">
+                  {{ dinero(sumaDias().cuentas_abono) }} / {{ dinero(sumaDias().cuentas_cargo) }}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="vt__columnas">
+          <article class="ct-card">
+            <h2 class="ct-card-title">Impuesto estimado del mes</h2>
+            <p class="ct-card-desc">
+              Estimado con la misma regla de la factura electrónica. La cifra fiscal es la de los
+              documentos emitidos. La propina queda fuera de la base del INC (Ley 1935 de 2018).
+            </p>
+            @if (impuestoMes().length === 0) {
+              <p class="vt__vacio">Sin datos para estimar.</p>
+            } @else {
+              <table class="vt__mini">
+                <thead>
+                  <tr>
+                    <th scope="col">Impuesto</th>
+                    <th scope="col" class="ct-num">Venta</th>
+                    <th scope="col" class="ct-num">Base</th>
+                    <th scope="col" class="ct-num">Impuesto</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (i of impuestoMes(); track i.nombre + i.tarifa) {
+                    <tr>
+                      <th scope="row">
+                        {{ i.nombre }}
+                        @if (i.tarifa) {
+                          {{ i.tarifa }} %
+                        }
+                      </th>
+                      <td class="ct-num">{{ dinero(i.neto) }}</td>
+                      <td class="ct-num">{{ dinero(i.base) }}</td>
+                      <td class="ct-num">
+                        <b>{{ dinero(i.impuesto) }}</b>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </article>
+
+          <article class="ct-card">
+            <h2 class="ct-card-title">Medios de pago del mes</h2>
+            <p class="ct-card-desc">
+              Cuadra con los pedidos (venta más propina); el arqueo de cada caja está en Cierres.
+            </p>
+            @if (mediosMes().length === 0) {
+              <p class="vt__vacio">Sin pagos registrados.</p>
+            } @else {
+              <table class="vt__mini">
+                <tbody>
+                  @for (m of mediosMes(); track m.medio) {
+                    <tr>
+                      <th scope="row">
+                        {{ m.medio }}
+                        @if (m.es_cuenta) {
+                          <span class="ct-pill ct-pill--info">Cuenta de cliente</span>
+                        }
+                      </th>
+                      <td class="ct-num">
+                        <b>{{ dinero(m.valor) }}</b>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          </article>
+        </div>
+      }
+    }
+
+    <!-- ── Cierres de caja ── -->
+    @if (vista() === 'cierres') {
+      @if (cierres().length === 0) {
+        <div class="ct-estado">
+          <lucide-icon name="wallet" [size]="32" aria-hidden="true" />
+          <p class="ct-estado-titulo">No hay cajas abiertas en {{ mes() }}</p>
+          <p class="ct-estado-desc">Este negocio no abrió ninguna caja en EscalApp ese mes.</p>
+        </div>
+      } @else {
+        @if (cierresConDiferencia() > 0) {
+          <div class="ct-banner ct-banner--nota" role="note">
+            <lucide-icon name="info" [size]="18" aria-hidden="true" />
+            <span>
+              {{ cierresConDiferencia() }} {{ cierresConDiferencia() === 1 ? 'cierre' : 'cierres' }}
+              con diferencia entre lo contado y lo esperado.
+            </span>
+          </div>
+        }
+        <div class="ct-tabla-wrap">
+          <table class="ct-tabla">
+            <thead>
+              <tr>
+                <th scope="col">Caja</th>
+                <th scope="col">Apertura</th>
+                <th scope="col">Cierre</th>
+                <th scope="col" class="ct-num">Base</th>
+                <th scope="col" class="ct-num">Ingresos</th>
+                <th scope="col" class="ct-num">Egresos</th>
+                <th scope="col" class="ct-num">Esperado</th>
+                <th scope="col" class="ct-num">Contado</th>
+                <th scope="col" class="ct-num">Diferencia</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of cierres(); track c.id_caja) {
+                <tr>
+                  <td data-label="Caja" class="ct-ancho">
+                    <b>{{ c.punto || 'Caja ' + c.id_caja }}</b>
+                    @if (c.solo_efectivo) {
+                      <span class="ct-sub">Cuadre solo de efectivo</span>
+                    }
+                  </td>
+                  <td data-label="Apertura" class="ct-nowrap">{{ fechaHora(c.apertura) }}</td>
+                  <td data-label="Cierre" class="ct-nowrap">
+                    @if (c.cierre) {
+                      {{ fechaHora(c.cierre) }}
+                    } @else {
+                      <span class="ct-pill ct-pill--aviso">Abierta</span>
+                    }
+                  </td>
+                  <td data-label="Base" class="ct-num ct-sec">{{ dinero(c.monto_apertura) }}</td>
+                  <td data-label="Ingresos" class="ct-num ct-sec">{{ dinero(c.ingresos) }}</td>
+                  <td data-label="Egresos" class="ct-num ct-sec">{{ dinero(c.egresos) }}</td>
+                  <td data-label="Esperado" class="ct-num">
+                    {{ dinero(c.solo_efectivo ? c.esperado_efectivo : c.monto_cierre) }}
+                  </td>
+                  <td data-label="Contado" class="ct-num">{{ dinero(c.monto_reportado) }}</td>
+                  <td data-label="Diferencia" class="ct-num">
+                    @if (tieneDiferencia(c.diferencia)) {
+                      <span class="ct-dif">{{ dinero(c.diferencia) }}</span>
+                      <span class="ct-sub">Con diferencia</span>
+                    } @else if (c.diferencia === null) {
+                      <span class="ct-muted">Sin contar</span>
+                    } @else {
+                      <span class="ct-muted">Cuadra</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+
+    <!-- ── Egresos de caja ── -->
+    @if (vista() === 'egresos') {
+      @if (egresos().length === 0) {
+        <div class="ct-estado">
+          <lucide-icon name="wallet" [size]="32" aria-hidden="true" />
+          <p class="ct-estado-titulo">No hay egresos de caja en {{ mes() }}</p>
+          <p class="ct-estado-desc">Nadie sacó plata de las cajas de este negocio ese mes.</p>
+        </div>
+      } @else {
+        <div class="ct-tabla-wrap">
+          <table class="ct-tabla">
+            <thead>
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Concepto</th>
+                <th scope="col">Medio</th>
+                <th scope="col">Caja</th>
+                <th scope="col" class="ct-num">Monto</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (e of egresos(); track $index) {
+                <tr>
+                  <td data-label="Fecha" class="ct-nowrap">{{ fechaHora(e.fecha) }}</td>
+                  <td data-label="Concepto" class="ct-ancho">
+                    {{ e.concepto || 'Sin concepto' }}
+                    @if (e.ligado_a_pedido) {
+                      <span class="ct-pill ct-pill--info">Ligado a un pedido</span>
+                    }
+                  </td>
+                  <td data-label="Medio">{{ e.medio || '—' }}</td>
+                  <td data-label="Caja" class="ct-sec ct-muted">#{{ e.id_caja }}</td>
+                  <td data-label="Monto" class="ct-num">
+                    <b>{{ dinero(e.monto) }}</b>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+</div>

@@ -1,0 +1,176 @@
+<!-- Resumen de la ficha (F0). Plan §4.3. Lee el resumen que ya cargó la ficha. -->
+@if (!r()) {
+  <div class="ct-skeleton" aria-busy="true" aria-label="Cargando el resumen">
+    <div class="ct-sk ct-sk--bajo"></div>
+    <div class="ct-sk"></div>
+  </div>
+} @else {
+  @let e = r()!;
+  @let c = e.cifras ?? CIFRAS_VACIAS;
+  @let feOk = !!e.fe?.configurada;
+  <div class="rs">
+    <section class="rs__tarjetas" [attr.aria-label]="'Cifras de ' + mes()">
+      @if (c.soportado) {
+        <article class="rs__tarjeta">
+          <span class="rs__icono" aria-hidden="true"
+            ><lucide-icon name="wallet" [size]="18"
+          /></span>
+          <div>
+            <p class="rs__label">Ventas cobradas</p>
+            <p class="rs__valor">{{ dinero(c.ventas_cobradas) }}</p>
+            <p class="rs__nota">
+              {{ numero(c.pedidos) }} {{ c.pedidos === 1 ? 'pedido' : 'pedidos' }} · propina
+              {{ dinero(c.propina) }} aparte
+            </p>
+          </div>
+        </article>
+      }
+
+      <article class="rs__tarjeta">
+        <span class="rs__icono" aria-hidden="true"><lucide-icon name="receipt" [size]="18" /></span>
+        <div>
+          <p class="rs__label">{{ c.soportado ? 'Cobrado vs. documentado' : 'Documentado' }}</p>
+          @if (feOk) {
+            <p class="rs__valor">{{ dinero(c.documentado) }}</p>
+            <p class="rs__nota">
+              {{ numero(c.documentos) }} documentos válidos
+              @if (sinDocumento(); as resto) {
+                @if (resto > 0) {
+                  · {{ dinero(resto) }} cobrado sin documento electrónico (indicativo)
+                }
+              }
+              @if ((c.documentos_prueba ?? 0) > 0) {
+                · {{ numero(c.documentos_prueba ?? 0) }} de prueba, sin validez fiscal
+              }
+            </p>
+          } @else {
+            <p class="rs__valor rs__valor--texto">No emite con EscalApp</p>
+            <p class="rs__nota">Sus facturas, si las hace, salen de otro sistema.</p>
+          }
+        </div>
+      </article>
+
+      @if (c.soportado) {
+        <article class="rs__tarjeta">
+          <span class="rs__icono" aria-hidden="true"
+            ><lucide-icon name="landmark" [size]="18"
+          /></span>
+          <div>
+            <p class="rs__label">Cierres de caja</p>
+            <p class="rs__valor">{{ numero(e.caja?.cierres ?? 0) }}</p>
+            <p class="rs__nota">
+              @if ((e.caja?.con_diferencia ?? 0) > 0) {
+                {{ e.caja?.con_diferencia }} con diferencia
+              } @else {
+                Sin diferencias
+              }
+              @if ((e.caja?.abiertas_viejas ?? 0) > 0) {
+                · {{ e.caja?.abiertas_viejas }} abierta(s) hace más de 24 h
+              }
+            </p>
+          </div>
+        </article>
+
+        <article class="rs__tarjeta">
+          <span class="rs__icono" aria-hidden="true"
+            ><lucide-icon name="shopping-cart" [size]="18"
+          /></span>
+          <div>
+            <p class="rs__label">Compras registradas</p>
+            <p class="rs__valor">{{ dinero(e.compras?.total ?? c.compras) }}</p>
+            <p class="rs__nota">
+              {{ numero(e.compras?.n ?? c.compras_n) }} compras
+              @if ((e.compras?.sin_adjunto ?? 0) > 0) {
+                · {{ e.compras?.sin_adjunto }} sin documento adjunto
+              }
+            </p>
+          </div>
+        </article>
+      }
+    </section>
+
+    @if (!c.soportado) {
+      <div class="ct-banner ct-banner--nota" role="note">
+        <lucide-icon name="info" [size]="18" aria-hidden="true" />
+        <span>
+          Esta empresa usa el módulo {{ (e.modulo ?? 'de otro tipo').toLowerCase() }}. Por ahora el
+          portal lee sus documentos electrónicos; las ventas, la caja y las compras de este módulo
+          llegarán más adelante.
+        </span>
+      </div>
+    }
+
+    <div class="rs__columnas">
+      <article class="ct-card">
+        <h2 class="ct-card-title">Para revisar en {{ mes() }}</h2>
+        <ul class="ct-alertas rs__lista">
+          @for (a of alertas(); track $index) {
+            <li class="ct-alerta rs__alerta" [class]="'ct-alerta rs__alerta ct-alerta--' + a.nivel">
+              <lucide-icon [name]="NIVEL_ALERTA[a.nivel].icono" [size]="16" aria-hidden="true" />
+              <span
+                ><span class="sr-only">{{ NIVEL_ALERTA[a.nivel].etiqueta }}: </span
+                >{{ a.texto }}</span
+              >
+              @if (destino(a); as d) {
+                <a class="ct-icon-btn rs__ver" [routerLink]="d.ruta" [queryParams]="d.query">
+                  Ver <lucide-icon name="arrow-right" [size]="14" aria-hidden="true" />
+                </a>
+              }
+            </li>
+          } @empty {
+            <li class="ct-alerta ct-alerta--OK">
+              <lucide-icon name="circle-check" [size]="16" aria-hidden="true" />
+              <span>Nada pendiente en {{ mes() }}.</span>
+            </li>
+          }
+          @if (e.fiscal?.completo) {
+            <li class="ct-alerta ct-alerta--OK">
+              <lucide-icon name="circle-check" [size]="16" aria-hidden="true" />
+              <span>Datos fiscales completos</span>
+            </li>
+          }
+        </ul>
+      </article>
+
+      @if (feOk) {
+        <article class="ct-card">
+          <h2 class="ct-card-title">Documentos electrónicos válidos</h2>
+          <p class="ct-card-desc">
+            Aceptados y en contingencia. Las notas crédito y de ajuste restan.
+          </p>
+          @if (tipos().length === 0) {
+            <p class="rs__vacio">No hay documentos válidos en {{ mes() }}.</p>
+          } @else {
+            <table class="rs__tabla">
+              <tbody>
+                @for (t of tipos(); track t.tipo) {
+                  <tr>
+                    <th scope="row">{{ t.texto }}</th>
+                    <td class="ct-num ct-muted">{{ numero(t.n) }}</td>
+                    <td class="ct-num">{{ t.resta ? '−' : '' }}{{ dinero(t.total) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+          @if (e.desglose_fe?.impuestos; as imp) {
+            <dl class="rs__impuestos">
+              <div>
+                <dt>IVA</dt>
+                <dd>{{ dinero(imp.iva) }}</dd>
+              </div>
+              <div>
+                <dt>INC</dt>
+                <dd>{{ dinero(imp.inc) }}</dd>
+              </div>
+              <div>
+                <dt>Otros</dt>
+                <dd>{{ dinero(imp.otros) }}</dd>
+              </div>
+            </dl>
+          }
+        </article>
+      }
+    </div>
+  </div>
+}

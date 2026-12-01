@@ -1,0 +1,15 @@
+/* Compras — lo común está en ../contador-comun.scss. */
+.cp {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+
+  &__adjunto {
+    text-decoration: none;
+  }
+}
+
+.ct-tabla .ct-pill--anulado {
+  margin-left: 0.35rem;
+}

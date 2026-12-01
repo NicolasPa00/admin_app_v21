@@ -122,10 +122,11 @@ describe('AdminDashboardComponent', () => {
   it('should show error state when the request fails', async () => {
     const { fixture } = await createComponent(buildUser());
 
+    const tipos = httpMock.expectOne(`${environment.apiUrl}/tipos-negocio`);
     httpMock.expectOne(`${environment.apiUrl}/mis-negocios`)
       .error(new ErrorEvent('Network error'));
-    httpMock.expectOne(`${environment.apiUrl}/tipos-negocio`)
-      .flush({ success: true, data: [] });
+    // forkJoin cancela la otra petición en cuanto una falla.
+    expect(tipos.cancelled).toBe(true);
 
     fixture.detectChanges();
 

@@ -1,0 +1,54 @@
+/* Ventas y caja — lo común está en ../contador-comun.scss. */
+.vt {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+
+  &__columnas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+    gap: 1rem;
+    align-items: start;
+    min-width: 0;
+  }
+
+  &__vacio {
+    margin: 0.75rem 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  &__mini {
+    width: 100%;
+    margin-top: 0.75rem;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+
+    th,
+    td {
+      padding: 0.45rem 0;
+      border-bottom: 1px solid var(--color-border);
+      text-align: left;
+    }
+
+    thead th {
+      font-size: var(--font-size-xs);
+      font-weight: 700;
+      color: var(--color-text-muted);
+    }
+
+    tbody th {
+      font-weight: 600;
+      color: var(--color-text-primary);
+      overflow-wrap: anywhere;
+    }
+    td {
+      padding-left: 0.6rem;
+    }
+    tr:last-child th,
+    tr:last-child td {
+      border-bottom: none;
+    }
+  }
+}

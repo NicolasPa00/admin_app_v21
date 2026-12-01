@@ -3,7 +3,7 @@ import { TestBed }    from '@angular/core/testing';
 import { Router }     from '@angular/router';
 import { signal }     from '@angular/core';
 
-import { adminGuard, veWhatsapp } from './admin.guard';
+import { adminGuard, esSoloContador, veContador, veWhatsapp } from './admin.guard';
 import { AuthService } from '../../auth/data-access/auth.service';
 import { User }       from '../../auth/models/auth.models';
 
@@ -84,6 +84,8 @@ describe('adminGuard', () => {
     const mock: Partial<AuthService> = {
       isAuthenticated: signal(true) as never,
       currentUser:     signal(user) as never,
+      pasoObligatorio: () => null,
+      inicioDelPanel:  () => '/admin/dashboard',
     };
 
     TestBed.configureTestingModule({
@@ -117,6 +119,8 @@ describe('adminGuard', () => {
     const mock: Partial<AuthService> = {
       isAuthenticated: signal(true) as never,
       currentUser:     signal(user) as never,
+      pasoObligatorio: () => null,
+      inicioDelPanel:  () => '/admin/dashboard',
     };
 
     TestBed.configureTestingModule({
@@ -149,6 +153,8 @@ describe('adminGuard', () => {
     const mock: Partial<AuthService> = {
       isAuthenticated: signal(true) as never,
       currentUser:     signal(user) as never,
+      pasoObligatorio: () => null,
+      inicioDelPanel:  () => '/admin/dashboard',
     };
 
     TestBed.configureTestingModule({
@@ -174,6 +180,8 @@ describe('adminGuard', () => {
     const mock: Partial<AuthService> = {
       isAuthenticated: signal(true) as never,
       currentUser:     signal(user) as never,
+      pasoObligatorio: () => null,
+      inicioDelPanel:  () => '/admin/dashboard',
     };
     TestBed.configureTestingModule({
       providers: [
@@ -197,6 +205,8 @@ describe('adminGuard', () => {
     const mock: Partial<AuthService> = {
       isAuthenticated: signal(true) as never,
       currentUser:     signal(user) as never,
+      pasoObligatorio: () => null,
+      inicioDelPanel:  () => '/admin/dashboard',
     };
     TestBed.configureTestingModule({
       providers: [
@@ -234,4 +244,125 @@ describe('veWhatsapp (2026-10-08: solo super admin)', () => {
     expect(veWhatsapp(conRol('CAJERO', ['asistente_ia']))).toBe(false));
   it('el mesero, nunca', () => expect(veWhatsapp(conRol('MESERO', ['asistente_ia']))).toBe(false));
   it('sin sesión, no', () => expect(veWhatsapp(null)).toBe(false));
+});
+
+// ---------------------------------------------------------------------------
+// Portal del contador (2026-11-30)
+// ---------------------------------------------------------------------------
+
+const conRoles = (...porNegocio: string[][]) =>
+  buildUser({
+    negocios: porNegocio.map((roles, i) => ({
+      id_negocio: 40 + i,
+      nombre: `Negocio ${i}`,
+      roles: roles.map((descripcion, j) => ({ id_rol: j + 1, descripcion })),
+    })),
+  });
+const superAdmin = () =>
+  buildUser({ roles_globales: [{ id_rol: 99, descripcion: 'SUPER ADMINISTRADOR' }] });
+
+describe('veContador', () => {
+  it('el CONTADOR de un negocio, sí', () => expect(veContador(conRoles(['CONTADOR']))).toBe(true));
+  it('el ADMINISTRADOR (el dueño ve lo que ve su contador), sí', () =>
+    expect(veContador(conRoles([' administrador ']))).toBe(true));
+  it('el super admin (soporte), sí', () => expect(veContador(superAdmin())).toBe(true));
+  it('un CAJERO, no', () => expect(veContador(conRoles(['CAJERO']))).toBe(false));
+  it('sin sesión, no', () => expect(veContador(null)).toBe(false));
+});
+
+describe('esSoloContador', () => {
+  it('CONTADOR en uno o varios negocios', () => {
+    expect(esSoloContador(conRoles(['CONTADOR']))).toBe(true);
+    expect(esSoloContador(conRoles(['CONTADOR'], ['contador']))).toBe(true);
+  });
+  it('un negocio sin roles no cuenta como otro rol', () =>
+    expect(esSoloContador(conRoles(['CONTADOR'], []))).toBe(true));
+  it('CONTADOR + otro rol en cualquier negocio, no', () => {
+    expect(esSoloContador(conRoles(['CONTADOR', 'ADMINISTRADOR']))).toBe(false);
+    expect(esSoloContador(conRoles(['CONTADOR'], ['CAJERO']))).toBe(false);
+  });
+  it('el super admin, no', () => expect(esSoloContador(superAdmin())).toBe(false));
+  it('un rol global que no es super admin no cuenta (mismo criterio que el backend)', () => {
+    const u = conRoles(['CONTADOR']);
+    u.roles_globales = [{ id_rol: 7, descripcion: 'SOPORTE' }];
+    expect(esSoloContador(u)).toBe(true);
+  });
+  it('super admin por rol global aunque sea CONTADOR en un negocio, no', () => {
+    const u = conRoles(['CONTADOR']);
+    u.roles_globales = [{ id_rol: 99, descripcion: 'SUPER ADMINISTRADOR' }];
+    expect(esSoloContador(u)).toBe(false);
+  });
+  it('sin roles o sin sesión, no', () => {
+    expect(esSoloContador(conRoles([]))).toBe(false);
+    expect(esSoloContador(null)).toBe(false);
+  });
+});
+
+/**
+ * Sin bucle: el guard solo redirige por el PASO OBLIGATORIO (contraseña, Términos). Antes
+ * comparaba `destinoTrasEntrar()` con '/admin/dashboard'; con una portada que depende del rol,
+ * quien solo es contador habría rebotado a `/admin/contador` desde cualquier ruta, también desde
+ * `/admin/contador` misma.
+ */
+describe('adminGuard con quien solo es contador (sin bucle)', () => {
+  function correr(
+    user: ReturnType<typeof buildUser>,
+    roles: string[],
+    paso: string | null = null,
+  ): { result: unknown; navigate: ReturnType<typeof vi.fn> } {
+    const navigate = vi.fn();
+    const mock: Partial<AuthService> = {
+      isAuthenticated: signal(true) as never,
+      currentUser: signal(user) as never,
+      pasoObligatorio: () => paso,
+      inicioDelPanel: () => (esSoloContador(user) ? '/admin/contador' : '/admin/dashboard'),
+    };
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthService, useValue: mock },
+        { provide: Router, useValue: { navigate } },
+      ],
+    });
+    const result = TestBed.runInInjectionContext(() =>
+      adminGuard(roles)({} as never, {} as never),
+    );
+    return { result, navigate };
+  }
+
+  const contadora = () => conRoles(['CONTADOR']);
+
+  it('entra a /admin/contador sin ninguna redirección', () => {
+    const { result, navigate } = correr(contadora(), ['ADMINISTRADOR', 'CONTADOR']);
+    expect(result).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('entra a /admin/facturacion sin ninguna redirección', () => {
+    const { result, navigate } = correr(contadora(), ['ADMINISTRADOR', 'CONTADOR']);
+    expect(result).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('una pantalla que no es suya la manda UNA vez a su portada, que sí le abre', () => {
+    const negada = correr(contadora(), ['ADMINISTRADOR']);
+    expect(negada.result).toBe(false);
+    expect(negada.navigate).toHaveBeenCalledTimes(1);
+    expect(negada.navigate).toHaveBeenCalledWith(['/admin/contador']);
+
+    // La portada a la que la mandó la deja pasar: la cadena termina ahí.
+    const portada = correr(contadora(), ['ADMINISTRADOR', 'CONTADOR']);
+    expect(portada.result).toBe(true);
+    expect(portada.navigate).not.toHaveBeenCalled();
+  });
+
+  it('con debe_cambiar_password va primero a cambiarla', () => {
+    const { result, navigate } = correr(
+      contadora(),
+      ['ADMINISTRADOR', 'CONTADOR'],
+      '/auth/cambiar-password',
+    );
+    expect(result).toBe(false);
+    expect(navigate).toHaveBeenCalledWith(['/auth/cambiar-password']);
+  });
 });

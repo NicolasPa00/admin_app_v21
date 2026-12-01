@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { Observable, of, tap, map, catchError, throwError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
+import { esSoloContador } from '../models/roles';
 import {
   ApiResponse,
   RubroPublico,
@@ -474,15 +475,35 @@ export class AuthService {
   }
 
   /**
-   * Adónde va quien acaba de entrar, en orden: primero cambiar la contraseña temporal (el backend
-   * no deja hacer otra cosa), después aceptar los Términos vigentes, y luego el panel. El guard usa
-   * lo mismo para que una URL escrita a mano no se salte ninguno de los dos pasos.
+   * El paso que va antes de cualquier pantalla, o `null` si no hay ninguno: primero cambiar la
+   * contraseña temporal (el backend no deja hacer otra cosa) y después aceptar los Términos
+   * vigentes (salvo entrando como otro usuario: un super admin no acepta por nadie).
+   *
+   * Los guards preguntan SOLO esto. Está separado de `inicioDelPanel` a propósito: si un guard
+   * comparara con el inicio, a quien arranca en `/admin/contador` lo devolvería a su portada
+   * desde cualquier pantalla, y desde la portada misma, en bucle.
    */
-  destinoTrasEntrar(): string {
+  pasoObligatorio(): string | null {
     const user = this.currentUser();
     if (user?.debe_cambiar_password) return '/auth/cambiar-password';
     if (user?.aceptacion_legal_pendiente && !this.isImpersonating()) return '/auth/aceptar-terminos';
-    return '/admin/dashboard';
+    return null;
+  }
+
+  /**
+   * La portada del panel según quién es: quien solo es contador arranca en «Mis empresas»
+   * (`/admin/contador`); los demás, en el Inicio de siempre.
+   */
+  inicioDelPanel(): string {
+    return esSoloContador(this.currentUser()) ? '/admin/contador' : '/admin/dashboard';
+  }
+
+  /**
+   * Adónde va quien acaba de entrar (login, cambio de contraseña, Términos aceptados): el paso
+   * obligatorio si queda alguno y, si no, su portada.
+   */
+  destinoTrasEntrar(): string {
+    return this.pasoObligatorio() ?? this.inicioDelPanel();
   }
 
   /**

@@ -197,6 +197,75 @@ describe('AuthService', () => {
     });
   });
 
+  /**
+   * Portal del contador (2026-11-30): la portada depende del rol, y el paso obligatorio va antes.
+   * Están separados para que los guards pregunten solo el paso y no reboten en bucle.
+   */
+  describe('pasoObligatorio() e inicioDelPanel()', () => {
+    const contadora: User = {
+      ...mockUser,
+      negocios: [
+        { id_negocio: 41, nombre: 'Mi Pueblo', roles: [{ id_rol: 49, descripcion: 'CONTADOR' }] },
+      ],
+    };
+
+    it('sin pasos pendientes, pasoObligatorio es null y el inicio es el tablero', () => {
+      service.currentUser.set(mockUser);
+      expect(service.pasoObligatorio()).toBeNull();
+      expect(service.inicioDelPanel()).toBe('/admin/dashboard');
+      expect(service.destinoTrasEntrar()).toBe('/admin/dashboard');
+    });
+
+    it('quien solo es contador arranca en /admin/contador', () => {
+      service.currentUser.set(contadora);
+      expect(service.pasoObligatorio()).toBeNull();
+      expect(service.inicioDelPanel()).toBe('/admin/contador');
+      expect(service.destinoTrasEntrar()).toBe('/admin/contador');
+    });
+
+    it('con un rol más que CONTADOR, arranca en el tablero', () => {
+      service.currentUser.set({
+        ...contadora,
+        negocios: [
+          ...contadora.negocios,
+          { id_negocio: 7, nombre: 'Otro', roles: [{ id_rol: 2, descripcion: 'ADMINISTRADOR' }] },
+        ],
+      });
+      expect(service.inicioDelPanel()).toBe('/admin/dashboard');
+    });
+
+    it('los pasos van en orden: contraseña y luego Términos', () => {
+      service.currentUser.set({
+        ...contadora,
+        debe_cambiar_password: true,
+        aceptacion_legal_pendiente: true,
+      });
+      expect(service.pasoObligatorio()).toBe('/auth/cambiar-password');
+      service.currentUser.set({ ...contadora, aceptacion_legal_pendiente: true });
+      expect(service.pasoObligatorio()).toBe('/auth/aceptar-terminos');
+    });
+
+    it('primer ingreso con clave temporal: cambia la clave y luego llega a /admin/contador', () => {
+      service
+        .login({ num_identificacion: '1000000009', password: '1000000009' })
+        .subscribe();
+      httpTesting.expectOne(`${API}/auth/login`).flush({
+        success: true,
+        message: 'ok',
+        data: { token: 'tok-1', usuario: { ...contadora, debe_cambiar_password: true } },
+      });
+      expect(routerSpy.navigate).toHaveBeenLastCalledWith(['/auth/cambiar-password']);
+
+      service
+        .cambiarPasswordTemporal({ currentPassword: 'x', newPassword: 'y' } as never)
+        .subscribe();
+      httpTesting
+        .expectOne(`${API}/auth/change-password`)
+        .flush({ success: true, message: 'ok', data: { token: 'tok-2' } });
+      expect(routerSpy.navigate).toHaveBeenLastCalledWith(['/admin/contador']);
+    });
+  });
+
   it('no debería haber peticiones pendientes', () => {
     httpTesting.verify();
   });

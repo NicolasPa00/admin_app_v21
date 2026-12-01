@@ -1,0 +1,204 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { Observable, finalize, map, tap } from 'rxjs';
+
+import { environment } from '../../../environments/environment';
+import { ApiResponse } from '../../auth/models/auth.models';
+import {
+  ArchivoDescargado,
+  ComprasContador,
+  DocumentosContador,
+  Empresa,
+  EmpresaResumen,
+  EmpresasRespuesta,
+  FiltrosCompras,
+  FiltrosDocumentos,
+  VentasContador,
+} from '../models/contador.models';
+
+/**
+ * ContadorService — el Portal del contador (F0, solo lectura).
+ *
+ * Endpoints (admin_ws · plan del portal §5.4), todos con el Bearer que pone el interceptor:
+ *   GET /admin/contador/empresas?periodo
+ *   GET /admin/contador/empresas/:id_negocio/resumen?periodo
+ *   GET /admin/contador/empresas/:id_negocio/ventas?periodo
+ *   GET /admin/contador/empresas/:id_negocio/ventas.xlsx?periodo
+ *   GET /admin/contador/empresas/:id_negocio/documentos?periodo&tipo&estado&q&pagina&por_pagina
+ *   GET /admin/contador/empresas/:id_negocio/documentos/:id_documento/xml
+ *   GET /admin/contador/empresas/:id_negocio/reporte.xlsx?periodo
+ *   GET /admin/contador/empresas/:id_negocio/compras?periodo&filtro&q&pagina&por_pagina
+ *   GET /admin/contador/empresas/:id_negocio/compras.xlsx?periodo
+ *
+ * El servidor decide a qué negocios llega (`exigirAccesoContador`): aquí nunca se manda una lista
+ * de negocios, solo el `id_negocio` de la ruta, y un 403 `CONTADOR_SIN_ACCESO` se muestra tal cual.
+ */
+@Injectable({ providedIn: 'root' })
+export class ContadorService {
+  private readonly http = inject(HttpClient);
+  private readonly API = `${environment.apiUrl}/contador`;
+
+  // ── Estado de «Mis empresas» ───────────────────────────────
+  private readonly _empresas = signal<Empresa[]>([]);
+  private readonly _cargando = signal(false);
+  private readonly _periodo = signal<string | null>(null);
+
+  readonly empresas = this._empresas.asReadonly();
+  readonly cargando = this._cargando.asReadonly();
+  /** El periodo que devolvió el servidor en la última carga (lo normaliza él, no el cliente). */
+  readonly periodo = this._periodo.asReadonly();
+
+  /** Carga «Mis empresas» y deja la lista en `empresas()`. */
+  cargarEmpresas(periodo?: string | null): Observable<EmpresasRespuesta> {
+    this._cargando.set(true);
+    return this.http
+      .get<ApiResponse<EmpresasRespuesta>>(`${this.API}/empresas`, {
+        params: this.params({ periodo }),
+      })
+      .pipe(
+        map((res) => ({
+          periodo: res.data?.periodo ?? periodo ?? '',
+          empresas: res.data?.empresas ?? [],
+        })),
+        tap((data) => {
+          this._empresas.set(data.empresas);
+          this._periodo.set(data.periodo || null);
+        }),
+        finalize(() => this._cargando.set(false)),
+      );
+  }
+
+  resumen(idNegocio: number, periodo: string): Observable<EmpresaResumen> {
+    return this.http
+      .get<ApiResponse<EmpresaResumen>>(`${this.base(idNegocio)}/resumen`, {
+        params: this.params({ periodo }),
+      })
+      .pipe(map((res) => res.data as EmpresaResumen));
+  }
+
+  ventas(idNegocio: number, periodo: string): Observable<VentasContador> {
+    return this.http
+      .get<ApiResponse<VentasContador>>(`${this.base(idNegocio)}/ventas`, {
+        params: this.params({ periodo }),
+      })
+      .pipe(map((res) => res.data ?? { soportado: false }));
+  }
+
+  documentos(idNegocio: number, filtros: FiltrosDocumentos): Observable<DocumentosContador> {
+    return this.http
+      .get<ApiResponse<DocumentosContador>>(`${this.base(idNegocio)}/documentos`, {
+        params: this.params({ ...filtros }),
+      })
+      .pipe(map((res) => ({ items: [], ...(res.data ?? {}) })));
+  }
+
+  compras(idNegocio: number, filtros: FiltrosCompras): Observable<ComprasContador> {
+    return this.http
+      .get<ApiResponse<ComprasContador>>(`${this.base(idNegocio)}/compras`, {
+        params: this.params({ ...filtros }),
+      })
+      .pipe(map((res) => ({ soportado: false, items: [], ...(res.data ?? {}) })));
+  }
+
+  // ── Descargas (Blob con el Bearer: un <a href> no llevaría el token) ──
+
+  descargarVentas(idNegocio: number, periodo: string): Observable<ArchivoDescargado> {
+    return this.archivo(
+      `${this.base(idNegocio)}/ventas.xlsx`,
+      { periodo },
+      `ventas-${periodo}.xlsx`,
+    );
+  }
+
+  descargarReporteFe(idNegocio: number, periodo: string): Observable<ArchivoDescargado> {
+    return this.archivo(
+      `${this.base(idNegocio)}/reporte.xlsx`,
+      { periodo },
+      `documentos-electronicos-${periodo}.xlsx`,
+    );
+  }
+
+  descargarCompras(idNegocio: number, periodo: string): Observable<ArchivoDescargado> {
+    return this.archivo(
+      `${this.base(idNegocio)}/compras.xlsx`,
+      { periodo },
+      `compras-${periodo}.xlsx`,
+    );
+  }
+
+  descargarXml(
+    idNegocio: number,
+    idDocumento: string,
+    numero?: string | null,
+  ): Observable<ArchivoDescargado> {
+    return this.archivo(
+      `${this.base(idNegocio)}/documentos/${encodeURIComponent(idDocumento)}/xml`,
+      {},
+      `${numero || idDocumento}.xml`,
+    );
+  }
+
+  // ── Privados ───────────────────────────────────────────────
+
+  private base(idNegocio: number): string {
+    return `${this.API}/empresas/${idNegocio}`;
+  }
+
+  private archivo(
+    url: string,
+    query: Record<string, unknown>,
+    nombrePorDefecto: string,
+  ): Observable<ArchivoDescargado> {
+    return this.http
+      .get(url, { params: this.params(query), responseType: 'blob', observe: 'response' })
+      .pipe(
+        map((res: HttpResponse<Blob>) => ({
+          blob: res.body ?? new Blob([]),
+          nombre: nombreDeDisposicion(res.headers.get('Content-Disposition')) ?? nombrePorDefecto,
+        })),
+      );
+  }
+
+  /** Solo los valores con contenido: un filtro vacío no viaja (el validador lo rechazaría). */
+  private params(valores: Record<string, unknown>): HttpParams {
+    let p = new HttpParams();
+    for (const [clave, valor] of Object.entries(valores)) {
+      if (valor === null || valor === undefined || valor === '') continue;
+      p = p.set(clave, String(valor));
+    }
+    return p;
+  }
+}
+
+/**
+ * El nombre del archivo de una cabecera `Content-Disposition`. Entiende `filename*=UTF-8''…`
+ * (RFC 5987, nombres con tildes) y `filename="…"`. `null` si no viene o no se entiende.
+ */
+export function nombreDeDisposicion(cabecera: string | null | undefined): string | null {
+  if (!cabecera) return null;
+  const extendido = /filename\*\s*=\s*(?:UTF-8|utf-8)''([^;]+)/.exec(cabecera);
+  if (extendido) {
+    try {
+      return decodeURIComponent(extendido[1].trim().replace(/^"|"$/g, ''));
+    } catch {
+      // Sigue con el nombre simple.
+    }
+  }
+  const simple = /filename\s*=\s*("([^"]*)"|[^;]+)/i.exec(cabecera);
+  if (!simple) return null;
+  const nombre = (simple[2] ?? simple[1]).trim();
+  return nombre || null;
+}
+
+/** Guarda un archivo bajado (solo en el navegador). */
+export function guardarArchivo(archivo: ArchivoDescargado): void {
+  if (typeof document === 'undefined' || typeof URL === 'undefined') return;
+  const url = URL.createObjectURL(archivo.blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = archivo.nombre;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

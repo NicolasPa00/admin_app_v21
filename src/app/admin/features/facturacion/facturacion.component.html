@@ -74,6 +74,24 @@
         pedir ningún dato más.
       </p>
 
+      @if (soloContador()) {
+        <p class="fac__ayuda">
+          @switch (estadoRegistro()) {
+            @case ('REGISTRADO') {
+              El dueño declaró que <strong>sí está constituido</strong>. Puedes revisar y corregir
+              los datos del RUT abajo.
+            }
+            @case ('SIN_REGISTRO') {
+              El dueño declaró que <strong>todavía no está formalizado</strong>.
+            }
+            @default {
+              <strong>El dueño del negocio todavía no lo ha declarado.</strong> Esa declaración la
+              hace él, porque queda firmada a su nombre: pídele que entre a Facturación y la haga.
+              Después podrás completar aquí los datos del RUT.
+            }
+          }
+        </p>
+      } @else {
       <div class="fac__opciones">
         <button
           type="button"
@@ -97,6 +115,7 @@
           <span>Mi negocio no está formalizado</span>
         </button>
       </div>
+      }
 
       @if (mostrarFormulario()) {
         <!-- Con la ficha ya llena se enseña lo guardado: antes solo salía el botón y parecía que
@@ -450,6 +469,13 @@
             </div>
           }
 
+          @if (soloContador()) {
+            <p class="fac__nota">
+              <lucide-icon name="info" [size]="14"></lucide-icon>
+              Activar la facturación (y cómo) lo decide el dueño del negocio: queda firmado a su
+              nombre. Los datos del RUT que corregiste ya quedaron guardados.
+            </p>
+          } @else {
           <div class="fac__opciones">
             <button type="button" class="fac__opcion"
               [class.is-activa]="ficha()?.modo_facturacion === 'NINGUNO'"
@@ -472,6 +498,7 @@
               <span>POS electrónico y factura de venta automática</span>
             </button>
           </div>
+          }
 
           <p class="fac__nota">
             <lucide-icon name="info" [size]="14"></lucide-icon>

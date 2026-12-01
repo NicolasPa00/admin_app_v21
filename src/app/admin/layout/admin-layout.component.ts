@@ -46,13 +46,21 @@ import {
   TriangleAlert,
   X,
   CircleHelp,
+  Briefcase,
 } from '../../core/icons/phosphor';
 
 import { AuthService } from '../../auth/data-access/auth.service';
 import { AssetService } from '../../core/services/asset.service';
 import { PantallaAnchaService } from '../../core/services/pantalla-ancha.service';
 import { NotificacionesBellComponent } from '../features/notificaciones/notificaciones-bell.component';
-import { esAdministrador, esSuperAdmin, veFacturacion, veWhatsapp } from '../guards/admin.guard';
+import {
+  esAdministrador,
+  esSoloContador,
+  esSuperAdmin,
+  veContador,
+  veFacturacion,
+  veWhatsapp,
+} from '../guards/admin.guard';
 import { ToastHostComponent } from '../../shared/toast/toast-host.component';
 import { environment } from '../../../environments/environment';
 
@@ -71,6 +79,13 @@ interface NavItem {
   facturacion?: boolean;
   /** Visible para quien `veWhatsapp`: desde el 2026-10-08, solo el super administrador. */
   whatsapp?: boolean;
+  /**
+   * Portal del contador (`veContador`). Quien SOLO es contador lo ve como «Mis empresas» (es su
+   * portada); el dueño y el super admin, como «Contador».
+   */
+  contador?: boolean;
+  /** Lo único que ve quien SOLO es contador, además del portal (ver `visibleNavItems`). */
+  paraContador?: boolean;
 }
 
 /** Clave de localStorage para recordar si el sidebar quedó colapsado. */
@@ -115,7 +130,7 @@ const ATAJOS_MOVIL = 4;
         LayoutGrid, Settings, Users, Store, Building2, Contact, History, ChartColumn, TrendingUp, Bot, MessageSquare,
         MessageCircle, FileText, Wallet, Gauge, Landmark,
         Sun, Moon, LogOut,
-        ChevronRight, Menu, PanelLeft, PanelLeftClose, TriangleAlert, X, CircleHelp,
+        ChevronRight, Menu, PanelLeft, PanelLeftClose, TriangleAlert, X, CircleHelp, Briefcase,
       }),
     },
   ],
@@ -145,7 +160,10 @@ export class AdminLayoutComponent {
     // está escrita esa regla, y el guard de la ruta usa el mismo.
     { label: 'WhatsApp', icon: 'message-circle', route: '/admin/whatsapp', whatsapp: true },
     // Tampoco lleva `superAdmin`: el que conoce su RUT es el dueño del negocio, o su contador.
-    { label: 'Facturación', icon: 'file-text', route: '/admin/facturacion', facturacion: true },
+    { label: 'Facturación', icon: 'file-text', route: '/admin/facturacion', facturacion: true, paraContador: true },
+    // Portal del contador (F0, solo lectura): las empresas que lleva el contador y su ficha. Lo ve
+    // también el dueño (lo mismo que ve su contador) y el super admin (soporte).
+    { label: 'Contador', icon: 'briefcase', route: '/admin/contador', contador: true },
     { label: 'Intelligence', icon: 'bot', route: '/admin/intelligence', superAdmin: true },
     { label: 'Terceros', icon: 'gauge', route: '/admin/terceros', superAdmin: true },
     // Sin `superAdmin`: es la mensualidad vista por el dueño del negocio.
@@ -162,7 +180,7 @@ export class AdminLayoutComponent {
     // Los tutoriales que ven todos los clientes en `/ayuda`. Solo super admin: el contenido es
     // de la plataforma, no de un inquilino — lo que uno editara lo verían los demás.
     { label: 'Centro de ayuda', icon: 'circle-help', route: '/admin/ayuda', superAdmin: true },
-    { label: 'Configuración', icon: 'settings', route: '/admin/configuracion' },
+    { label: 'Configuración', icon: 'settings', route: '/admin/configuracion', paraContador: true },
   ];
 
   /** ¿El usuario es Super Administrador? */
@@ -178,15 +196,33 @@ export class AdminLayoutComponent {
    * llevan `soloAdministrador` y las rutas están cerradas con el mismo criterio (`adminGuard`), así
    * que ocultarlas aquí no es lo único que las protege. El backend decide además qué datos entrega.
    */
-  protected readonly visibleNavItems = computed<NavItem[]>(() =>
-    this.navItems.filter((item) => {
+  protected readonly visibleNavItems = computed<NavItem[]>(() => {
+    // Quien SOLO es contador ve tres cosas: «Mis empresas» (su portada, primero), «Facturación» y
+    // «Configuración». Ni Inicio ni nada más: el resto del panel le contestaría 403
+    // (`candadoAdmin` en el backend), y el Inicio lo devolvería a su portada de todos modos.
+    if (this.soloContador()) {
+      const portal = this.navItems.find((i) => i.contador);
+      return [
+        ...(portal ? [{ ...portal, label: 'Mis empresas' }] : []),
+        ...this.navItems.filter((i) => i.paraContador),
+      ];
+    }
+    return this.navItems.filter((item) => {
       if (item.superAdmin && !this.isSuperAdmin()) return false;
       if (item.soloAdministrador && !this.esAdmin()) return false;
       if (item.facturacion && !veFacturacion(this.user())) return false;
       if (item.whatsapp && !veWhatsapp(this.user())) return false;
+      if (item.contador && !veContador(this.user())) return false;
       return true;
-    }),
-  );
+    });
+  });
+
+  /**
+   * ¿Es SOLO contador? Además del menú, decide si se pinta la campana: sus avisos (conversaciones
+   * de WhatsApp que esperan respuesta, notificaciones del negocio) no son para el contador, y las
+   * rutas que la alimentan están fuera de lo que el backend le deja leer.
+   */
+  protected readonly soloContador = computed(() => esSoloContador(this.user()));
 
   /**
    * Reparto para el móvil: los primeros van a la barra inferior, el resto al panel «Más».
@@ -309,7 +345,7 @@ export class AdminLayoutComponent {
    */
   protected readonly mostrarWaFab = computed(() => {
     const url = this.currentUrl().split('?')[0].replace(/\/$/, '');
-    return url === '/admin' || url.endsWith('/admin/dashboard');
+    return url === '/admin' || url.endsWith('/admin/dashboard') || url.endsWith('/admin/contador');
   });
 
   /** `/ayuda/ir` con la ruta actual (sin query ni fragmento): el backend la resuelve por prefijo. */
@@ -325,6 +361,7 @@ export class AdminLayoutComponent {
     if (url.includes('/usuarios')) return 'Usuarios';
     if (url.includes('/registrar')) return 'Tipos de negocio';
     if (url.includes('/facturacion')) return 'Facturación';
+    if (url.includes('/contador')) return this.soloContador() ? 'Mis empresas' : 'Portal del contador';
     if (url.includes('/whatsapp')) return 'WhatsApp';
     if (url.includes('/intelligence')) return 'Intelligence';
     if (url.includes('/terceros')) return 'Consumo de terceros';

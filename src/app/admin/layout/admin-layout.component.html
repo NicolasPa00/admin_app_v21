@@ -112,8 +112,10 @@
           <lucide-icon name="circle-help" [size]="20" />
         </a>
 
-        <!-- Notificaciones -->
-        <app-notificaciones-bell />
+        <!-- Notificaciones. No para quien solo es contador (ver `soloContador`). -->
+        @if (!soloContador()) {
+          <app-notificaciones-bell />
+        }
 
         <!-- Identidad del usuario (navegación y logout viven en el sidebar) -->
         @if (user()) {

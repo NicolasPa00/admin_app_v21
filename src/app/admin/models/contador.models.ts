@@ -1,0 +1,272 @@
+/**
+ * Portal del contador (F0) — contratos de `GET /admin/contador/*`.
+ *
+ * Fuente: plan del portal, §5.4 (contratos) y §5.5 (reglas). Todo es de solo lectura y el rango
+ * siempre es un mes (`periodo` = `YYYY-MM`). Los importes llegan como número (pesos).
+ */
+
+export type NivelAlerta = 'ROJO' | 'AMBAR' | 'INFO';
+export type Semaforo = 'ROJO' | 'AMBAR' | 'VERDE';
+
+export type CodigoAlerta =
+  | 'DOC_RECHAZADOS'
+  | 'DOC_ERROR'
+  | 'DOC_PENDIENTE_DATOS'
+  | 'DOC_PRUEBAS'
+  | 'FE_AVISO'
+  | 'CAJA_DIFERENCIA'
+  | 'CAJA_ABIERTA_VIEJA'
+  | 'FISCAL_INCOMPLETO'
+  | 'COMPRAS_SIN_ADJUNTO'
+  | 'SIN_DATOS';
+
+export interface AlertaEmpresa {
+  codigo: CodigoAlerta | string;
+  nivel: NivelAlerta;
+  cantidad?: number | null;
+  /** Texto ya redactado por el servidor (se muestra tal cual). */
+  texto: string;
+}
+
+export interface FiscalEmpresa {
+  numero_documento: string | null;
+  dv: string | null;
+  razon_social: string | null;
+  regimen: string | null;
+  responsable_iva: boolean;
+  responsable_inc: boolean;
+  completo: boolean;
+}
+
+export interface FeEmpresa {
+  configurada: boolean;
+  estado: string | null;
+  ambiente: string | null;
+}
+
+export interface CifrasEmpresa {
+  ventas_cobradas: number;
+  propina: number;
+  pedidos: number;
+  /** Solo documentos de PRODUCCIÓN (los de PRUEBAS no tienen validez fiscal). */
+  documentado: number;
+  /**
+   * Lo documentado sin la propina que la factura lleva como recargo: es lo que se compara con
+   * `ventas_cobradas`, que no la incluye. Opcional por compatibilidad con un servidor anterior.
+   */
+  documentado_sin_propina?: number;
+  documentos: number;
+  /** Documentos válidos del ambiente de PRUEBAS en el periodo (no cuentan como documentado). */
+  documentos_prueba?: number;
+  compras: number;
+  compras_n: number;
+  /** `false` en módulos distintos de RESTAURANTE: ventas y compras no se leen en F0. */
+  soportado: boolean;
+}
+
+/**
+ * Una empresa del portal. Si el servidor no pudo leer sus cifras, la manda igual con `nombre`,
+ * `modulo`, `fe` y `cifras` en `null` y una alerta `SIN_DATOS`: la lista no se cae por una.
+ */
+export interface Empresa {
+  id_negocio: number;
+  nombre: string | null;
+  modulo: string | null;
+  rol: string | null;
+  fiscal: FiscalEmpresa | null;
+  fe: FeEmpresa | null;
+  cifras: CifrasEmpresa | null;
+  alertas: AlertaEmpresa[];
+  semaforo: Semaforo;
+}
+
+export interface EmpresasRespuesta {
+  periodo: string;
+  empresas: Empresa[];
+}
+
+export type TipoDocumentoFe = 'FV' | 'NC' | 'ND' | 'POS' | 'NAP';
+
+export interface ConteoTotal {
+  n: number;
+  total: number;
+}
+
+export interface EmpresaResumen extends Empresa {
+  desglose_fe?: {
+    por_tipo: Partial<Record<TipoDocumentoFe, ConteoTotal>>;
+    impuestos: { iva: number; inc: number; otros: number };
+  } | null;
+  caja?: { cierres: number; con_diferencia: number; abiertas_viejas: number } | null;
+  compras?: { total: number; n: number; sin_adjunto: number } | null;
+}
+
+// ── Ventas y caja ──────────────────────────────────────────
+
+export interface VentaDia {
+  dia: string;
+  pedidos: number;
+  venta_bruta: number;
+  descuentos: number;
+  domicilios: number;
+  venta_neta: number;
+  propina: number;
+  cancelados_n: number;
+  cancelados_total: number;
+  cuentas_abono: number;
+  cuentas_cargo: number;
+}
+
+export interface ImpuestoEstimadoFila {
+  dia: string;
+  codigo: string;
+  tarifa: number;
+  neto: number;
+  base: number;
+  impuesto: number;
+}
+
+export interface MedioDia {
+  dia: string;
+  medio: string;
+  es_cuenta: boolean;
+  valor: number;
+}
+
+export interface CierreCaja {
+  id_caja: number;
+  punto: string | null;
+  estado?: 'ABIERTA' | 'CERRADA';
+  apertura: string;
+  cierre: string | null;
+  monto_apertura: number;
+  /** Lo esperado en el cuadre total (todas las formas de pago). `null` si sigue abierta. */
+  monto_cierre: number | null;
+  /** Lo que contó el cajero. */
+  monto_reportado: number | null;
+  /** Contado − esperado. `null` si no se contó. */
+  diferencia: number | null;
+  solo_efectivo: boolean;
+  /** Lo esperado cuando el cuadre es solo del efectivo. */
+  esperado_efectivo: number | null;
+  ingresos: number;
+  egresos: number;
+}
+
+export interface EgresoCaja {
+  fecha: string;
+  id_caja: number;
+  concepto: string | null;
+  monto: number;
+  medio: string | null;
+  ligado_a_pedido: boolean;
+}
+
+export interface VentasContador {
+  soportado: boolean;
+  dias?: VentaDia[];
+  impuesto_estimado?: ImpuestoEstimadoFila[];
+  medios?: MedioDia[];
+  cierres?: CierreCaja[];
+  egresos?: EgresoCaja[];
+  totales?: { pedidos: number; venta_neta: number; propina: number; egresos: number };
+}
+
+// ── Documentos electrónicos ────────────────────────────────
+
+export type EstadoDocumentoFe =
+  | 'PENDIENTE_DATOS'
+  | 'EN_COLA'
+  | 'ENVIANDO'
+  | 'ACEPTADO'
+  | 'RECHAZADO'
+  | 'ERROR'
+  | 'ANULADO'
+  | 'CONTINGENCIA';
+
+export interface DocumentoFe {
+  id: string;
+  tipo: TipoDocumentoFe;
+  numero: string | null;
+  cufe: string | null;
+  fecha: string;
+  fecha_validacion: string | null;
+  comprador: { nombre: string | null; documento: string | null } | null;
+  subtotal: number;
+  impuestos: number;
+  total: number;
+  estado: EstadoDocumentoFe;
+  /** `PRUEBAS` = sin validez fiscal (set de habilitación, negocios demo). */
+  ambiente?: 'PRUEBAS' | 'PRODUCCION' | string | null;
+  ultimo_error: string | null;
+}
+
+export interface DocumentosContador {
+  configurada?: boolean;
+  items: DocumentoFe[];
+  pagina?: number;
+  por_pagina?: number;
+  total?: number;
+  conteo_por_estado?: Partial<Record<EstadoDocumentoFe, number>>;
+}
+
+export interface FiltrosDocumentos {
+  periodo: string;
+  tipo?: TipoDocumentoFe | '';
+  estado?: EstadoDocumentoFe | '';
+  q?: string;
+  pagina?: number;
+  por_pagina?: number;
+}
+
+// ── Compras ────────────────────────────────────────────────
+
+export type FiltroCompras = 'todas' | 'sin_adjunto' | 'con_adjunto';
+
+export interface CompraContador {
+  id: number;
+  fecha: string;
+  proveedor: string | null;
+  identificacion: string | null;
+  referencia: string | null;
+  subtotal: number;
+  descuento: number;
+  impuesto_registrado: number;
+  total: number;
+  medio_pago: string | null;
+  adjunto: 'CON_ADJUNTO' | 'SIN_ADJUNTO';
+  adjunto_url: string | null;
+  estado: 'REGISTRADA' | 'ANULADA';
+}
+
+export interface TotalesCompras {
+  subtotal: number;
+  descuento: number;
+  impuesto_registrado: number;
+  total: number;
+  n: number;
+  sin_adjunto: number;
+}
+
+export interface ComprasContador {
+  soportado: boolean;
+  items: CompraContador[];
+  pagina?: number;
+  por_pagina?: number;
+  total?: number;
+  totales?: TotalesCompras;
+}
+
+export interface FiltrosCompras {
+  periodo: string;
+  filtro?: FiltroCompras;
+  q?: string;
+  pagina?: number;
+  por_pagina?: number;
+}
+
+/** Un archivo bajado con el Bearer: el contenido y el nombre que mandó el servidor. */
+export interface ArchivoDescargado {
+  blob: Blob;
+  nombre: string;
+}

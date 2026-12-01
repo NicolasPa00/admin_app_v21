@@ -1,0 +1,238 @@
+import { HttpErrorResponse } from '@angular/common/http';
+
+import {
+  AlertaEmpresa,
+  EstadoDocumentoFe,
+  NivelAlerta,
+  Semaforo,
+  TipoDocumentoFe,
+} from '../../models/contador.models';
+
+/** Formato del periodo en la URL y en la API: `2026-11`. */
+export const PERIODO_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+const MESES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
+/** El mes en curso en Bogotá (la hora del negocio, no la del navegador). */
+export function periodoActual(ahora: Date = new Date()): string {
+  const partes = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Bogota',
+    year: 'numeric',
+    month: '2-digit',
+  }).formatToParts(ahora);
+  const anio = partes.find((p) => p.type === 'year')?.value ?? String(ahora.getFullYear());
+  const mes = partes.find((p) => p.type === 'month')?.value ?? '01';
+  return `${anio}-${mes}`;
+}
+
+/** El periodo pedido si es válido; si no, el mes en curso. */
+export function periodoValido(valor: string | null | undefined): string {
+  return valor && PERIODO_RE.test(valor) ? valor : periodoActual();
+}
+
+/** «noviembre de 2026». */
+export function etiquetaPeriodo(periodo: string): string {
+  const [anio, mes] = periodo.split('-').map(Number);
+  const nombre = MESES[(mes || 1) - 1] ?? periodo;
+  return `${nombre} de ${anio}`;
+}
+
+/** «Noviembre 2026», para el selector. */
+export function etiquetaCorta(periodo: string): string {
+  const [anio, mes] = periodo.split('-').map(Number);
+  const nombre = MESES[(mes || 1) - 1] ?? periodo;
+  return `${nombre.charAt(0).toUpperCase()}${nombre.slice(1)} ${anio}`;
+}
+
+/**
+ * Los periodos del selector: el actual y los 12 anteriores. Si en la URL viene uno más viejo,
+ * se añade para que el selector no quede en blanco.
+ */
+export function periodosDisponibles(elegido?: string, cuantos = 13): string[] {
+  const actual = periodoActual();
+  let [anio, mes] = actual.split('-').map(Number);
+  const lista: string[] = [];
+  for (let i = 0; i < cuantos; i++) {
+    lista.push(`${anio}-${String(mes).padStart(2, '0')}`);
+    mes -= 1;
+    if (mes === 0) {
+      mes = 12;
+      anio -= 1;
+    }
+  }
+  if (elegido && PERIODO_RE.test(elegido) && !lista.includes(elegido)) {
+    lista.push(elegido);
+    lista.sort().reverse();
+  }
+  return lista;
+}
+
+const formatoPesos = new Intl.NumberFormat('es-CO', {
+  style: 'currency',
+  currency: 'COP',
+  maximumFractionDigits: 0,
+});
+
+/** `$ 1.234.567`. Un `null` se pinta como raya. */
+export function dinero(valor: number | null | undefined): string {
+  if (valor === null || valor === undefined || Number.isNaN(Number(valor))) return '—';
+  return formatoPesos.format(Number(valor));
+}
+
+/** `1.234`. */
+export function numero(valor: number | null | undefined): string {
+  if (valor === null || valor === undefined) return '—';
+  return Number(valor).toLocaleString('es-CO');
+}
+
+/** «01-nov» a partir de `2026-11-01`. */
+export function diaCorto(dia: string | null | undefined): string {
+  if (!dia) return '—';
+  const [, mes, d] = dia.slice(0, 10).split('-').map(Number);
+  const nombre = MESES[(mes || 1) - 1]?.slice(0, 3) ?? '';
+  return `${String(d).padStart(2, '0')}-${nombre}`;
+}
+
+/** «01-nov 14:05» a partir de una fecha con hora (ya en hora de Bogotá desde el servidor). */
+export function fechaHora(valor: string | null | undefined): string {
+  if (!valor) return '—';
+  const fecha = diaCorto(valor);
+  const hora = /[T ](\d{2}:\d{2})/.exec(valor)?.[1];
+  return hora ? `${fecha} ${hora}` : fecha;
+}
+
+// ── Semáforo y alertas: siempre texto + ícono, nunca solo color ──
+
+export const SEMAFORO: Record<Semaforo, { texto: string; icono: string }> = {
+  ROJO: { texto: 'Requiere acción', icono: 'x-circle' },
+  AMBAR: { texto: 'Para revisar', icono: 'triangle-alert' },
+  VERDE: { texto: 'Al día', icono: 'circle-check' },
+};
+
+export const NIVEL_ALERTA: Record<NivelAlerta, { icono: string; etiqueta: string }> = {
+  ROJO: { icono: 'x-circle', etiqueta: 'Urgente' },
+  AMBAR: { icono: 'triangle-alert', etiqueta: 'Revisar' },
+  INFO: { icono: 'info', etiqueta: 'Informativo' },
+};
+
+export const TIPO_DOCUMENTO: Record<TipoDocumentoFe, string> = {
+  FV: 'Factura de venta',
+  POS: 'Tiquete POS',
+  NC: 'Nota crédito',
+  ND: 'Nota débito',
+  NAP: 'Nota de ajuste POS',
+};
+
+/** Etiqueta y tono de cada estado. CONTINGENCIA tiene tono propio: no es lo mismo que ACEPTADO. */
+export const ESTADO_DOCUMENTO: Record<
+  EstadoDocumentoFe,
+  {
+    texto: string;
+    tono: 'ok' | 'contingencia' | 'aviso' | 'error' | 'neutro' | 'anulado';
+    icono: string;
+  }
+> = {
+  ACEPTADO: { texto: 'Aceptado', tono: 'ok', icono: 'circle-check' },
+  CONTINGENCIA: { texto: 'Contingencia', tono: 'contingencia', icono: 'clock' },
+  PENDIENTE_DATOS: { texto: 'Faltan datos', tono: 'aviso', icono: 'triangle-alert' },
+  EN_COLA: { texto: 'En cola', tono: 'neutro', icono: 'clock' },
+  ENVIANDO: { texto: 'Enviando', tono: 'neutro', icono: 'send' },
+  RECHAZADO: { texto: 'Rechazado', tono: 'error', icono: 'x-circle' },
+  ERROR: { texto: 'Error', tono: 'error', icono: 'x-circle' },
+  ANULADO: { texto: 'Anulado', tono: 'anulado', icono: 'ban' },
+};
+
+/** Orden de los filtros por estado en Documentos. */
+export const ORDEN_ESTADOS: EstadoDocumentoFe[] = [
+  'ACEPTADO',
+  'CONTINGENCIA',
+  'RECHAZADO',
+  'ERROR',
+  'PENDIENTE_DATOS',
+  'EN_COLA',
+  'ENVIANDO',
+  'ANULADO',
+];
+
+const REGIMENES: Record<string, string> = {
+  ORDINARIO: 'Régimen ordinario',
+  SIMPLE: 'Régimen simple',
+  NO_RESPONSABLE: 'No responsable',
+};
+
+/** «Régimen ordinario», o el texto tal cual si el servidor manda otro. */
+export function etiquetaRegimen(regimen: string | null | undefined): string | null {
+  if (!regimen) return null;
+  return REGIMENES[regimen.toUpperCase()] ?? regimen;
+}
+
+/** «Activa (Producción)», «Activa (Pruebas)», etc. */
+export function etiquetaFe(
+  estado: string | null | undefined,
+  ambiente: string | null | undefined,
+): string {
+  const e = (estado ?? '').toUpperCase();
+  const textoEstado =
+    e === 'ACTIVO' ? 'Activa' : e ? e.charAt(0) + e.slice(1).toLowerCase() : 'Configurada';
+  const a = (ambiente ?? '').toUpperCase();
+  const textoAmbiente =
+    a === 'PRODUCCION' ? 'Producción' : a === 'PRUEBAS' || a === 'HABILITACION' ? 'Pruebas' : '';
+  return textoAmbiente ? `${textoEstado} (${textoAmbiente})` : textoEstado;
+}
+
+/** El mensaje que mandó el servidor, o uno legible según el código o el estado. */
+export function mensajeDeError(err: unknown, porDefecto: string): string {
+  if (err instanceof HttpErrorResponse) {
+    const cuerpo = err.error as { message?: string; code?: string } | null;
+    if (cuerpo && typeof cuerpo === 'object') {
+      if (cuerpo.code === 'CONTADOR_SIN_ACCESO') {
+        return 'No tienes acceso a esta empresa. Pídele al dueño del negocio que te dé acceso como contador.';
+      }
+      if (cuerpo.message) return cuerpo.message;
+    }
+    if (err.status === 0)
+      return 'No hay conexión con el servidor. Revisa tu internet e intenta de nuevo.';
+    if (err.status === 403) return 'No tienes acceso a esta información.';
+    if (err.status === 404) return 'No se encontró lo que buscabas.';
+  }
+  return porDefecto;
+}
+
+/**
+ * El mensaje de error de una descarga: con `responseType: 'blob'` el cuerpo JSON del error llega
+ * como Blob, así que hay que leerlo antes de saber qué dijo el servidor.
+ */
+export async function mensajeDeErrorDescarga(err: unknown, porDefecto: string): Promise<string> {
+  if (err instanceof HttpErrorResponse && err.error instanceof Blob) {
+    try {
+      const texto = await err.error.text();
+      const cuerpo = JSON.parse(texto) as { message?: string; code?: string };
+      if (cuerpo.code === 'FE_REPORTE_MUY_GRANDE') {
+        return cuerpo.message || 'El reporte es demasiado grande para un solo archivo.';
+      }
+      if (cuerpo.message) return cuerpo.message;
+    } catch {
+      // Cuerpo no legible: se usa el mensaje por defecto.
+    }
+  }
+  return mensajeDeError(err, porDefecto);
+}
+
+/** Primero lo urgente: rojo, ámbar, informativo. */
+export function ordenarAlertas(alertas: AlertaEmpresa[] | null | undefined): AlertaEmpresa[] {
+  const peso = (a: AlertaEmpresa) => (a.nivel === 'ROJO' ? 0 : a.nivel === 'AMBAR' ? 1 : 2);
+  return [...(alertas ?? [])].sort((a, b) => peso(a) - peso(b));
+}

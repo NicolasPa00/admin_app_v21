@@ -1,0 +1,165 @@
+/* Mis empresas — lo común (cabecera, semáforo, estados) está en ../contador-comun.scss. */
+.me {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+
+  &__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  &__item {
+    min-width: 0;
+    display: flex;
+  }
+
+  /* Tarjeta con presencia: sombra, borde y una franja del color del semáforo a la izquierda. */
+  &__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    min-width: 0;
+    padding: 1.1rem 1.25rem 1.15rem 1.4rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition:
+      box-shadow var(--transition-fast),
+      border-color var(--transition-fast);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: var(--color-success);
+    }
+
+    &--AMBAR::before {
+      background: var(--color-warning);
+    }
+    &--ROJO::before {
+      background: var(--color-error);
+    }
+
+    &:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--color-border-strong);
+    }
+  }
+
+  &__card-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  &__identidad {
+    min-width: 0;
+    width: 100%;
+  }
+
+  &__nombre {
+    margin: 0;
+    font-size: var(--font-size-base);
+    font-weight: 700;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  &__fiscal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0;
+    margin: 0.2rem 0 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+
+    span {
+      overflow-wrap: anywhere;
+    }
+    span + span::before {
+      content: '·';
+      margin: 0 0.4rem;
+      color: var(--color-text-muted);
+    }
+  }
+
+  &__cifras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
+    min-width: 0;
+
+    > div {
+      min-width: 0;
+    }
+
+    dt {
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    dd {
+      margin: 0.1rem 0 0;
+      font-size: 1.0625rem;
+      font-weight: 800;
+      color: var(--color-text-primary);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__cifras-nota dd {
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+    color: var(--color-text-secondary);
+  }
+
+  &__pie {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: auto;
+    min-width: 0;
+
+    > :first-child {
+      flex: 1 1 220px;
+      min-width: 0;
+      margin: 0;
+    }
+  }
+
+  &__mas {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    padding-left: 1.5rem;
+  }
+
+  &__abrir {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    text-decoration: none;
+  }
+}

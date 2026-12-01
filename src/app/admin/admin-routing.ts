@@ -114,6 +114,17 @@ export const adminRoutes: Routes = [
         title: 'Facturación electrónica',
       },
       {
+        // Portal del contador (F0, solo lectura): «Mis empresas» y la ficha de cada una. Lo ven
+        // el CONTADOR de un negocio y también su ADMINISTRADOR (el dueño ve lo que ve su
+        // contador); el super admin entra a cualquier ficha como soporte. A quien SOLO es
+        // contador esta es su portada (`AuthService.inicioDelPanel`). El backend vuelve a
+        // comprobar el acceso negocio por negocio (`exigirAccesoContador`).
+        path: 'contador',
+        loadChildren: () => import('./features/contador/contador.routes'),
+        canActivate: [adminGuard(['ADMINISTRADOR', 'CONTADOR'])],
+        title: 'Mis empresas',
+      },
+      {
         // Conectar WhatsApp (F8-D). Tampoco es de super admin: quien decide si conserva su
         // número o lo dejamos gestionado por EscalApp es el dueño del negocio.
         // Ruta vieja: ahora es `whatsapp/numero`.

@@ -21,7 +21,7 @@ import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cab
 import { AuthService }          from '../../../auth/data-access/auth.service';
 import { AdminService }         from '../../data-access/admin.service';
 import { Negocio, TipoNegocio, LoadingState, MetricasResumen } from '../../models/admin.models';
-import { SUPER_ADMIN_ROL }      from '../../guards/admin.guard';
+import { SUPER_ADMIN_ROL, esSoloContador } from '../../guards/admin.guard';
 import { environment }          from '../../../../environments/environment';
 import { formatearDia }         from '../../../core/utils/vigencia';
 import {
@@ -191,6 +191,13 @@ export class AdminDashboardComponent implements OnInit {
   // ===================== Lifecycle =====================
 
   ngOnInit(): void {
+    // Quien solo es contador no tiene Inicio: su portada es «Mis empresas». Se le manda allá
+    // ANTES de pedir nada (las rutas del Inicio le contestarían 403). Sin bucle: el portal no
+    // vuelve a mandar aquí, y los guards solo redirigen por el paso obligatorio.
+    if (esSoloContador(this.authService.currentUser())) {
+      this.router.navigateByUrl('/admin/contador', { replaceUrl: true });
+      return;
+    }
     this.loadData();
     if (this.isSuperAdmin()) this.loadMetricas();
   }

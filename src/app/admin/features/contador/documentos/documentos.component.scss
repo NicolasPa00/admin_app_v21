@@ -1,0 +1,42 @@
+/* Documentos electrónicos — lo común está en ../contador-comun.scss. */
+.dc {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+
+  &__busqueda {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  &__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* El motivo del rechazo va debajo de su fila, sin separarla. */
+  &__motivo td {
+    height: auto;
+    padding-top: 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-error);
+
+    lucide-icon {
+      vertical-align: -2px;
+      margin-right: 0.25rem;
+    }
+  }
+}
+
+/* La fila del documento y la de su motivo se leen como una sola. */
+.ct-tabla tbody tr:has(+ .dc__motivo) td {
+  border-bottom: none;
+}
