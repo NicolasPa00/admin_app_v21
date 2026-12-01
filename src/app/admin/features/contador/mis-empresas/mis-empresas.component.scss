@@ -91,7 +91,8 @@
     span {
       overflow-wrap: anywhere;
     }
-    span + span::before {
+    /* Separador DETRÁS de cada parte: delante quedaba un «·» colgando al partirse el renglón. */
+    span:not(:last-child)::after {
       content: '·';
       margin: 0 0.4rem;
       color: var(--color-text-muted);
@@ -161,5 +162,13 @@
     align-items: center;
     gap: 0.35rem;
     text-decoration: none;
+  }
+}
+
+/* En el celular «Abrir» a todo el ancho: suelto a la izquierda bajo las alertas parecía un resto. */
+@media (max-width: 520px) {
+  .me__abrir {
+    width: 100%;
+    justify-content: center;
   }
 }

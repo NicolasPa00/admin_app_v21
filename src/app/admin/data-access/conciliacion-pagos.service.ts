@@ -1,7 +1,16 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { Injectable, PLATFORM_ID, effect, inject, isDevMode, signal, untracked } from '@angular/core';
+import {
+  Injectable,
+  PLATFORM_ID,
+  effect,
+  inject,
+  isDevMode,
+  signal,
+  untracked,
+} from '@angular/core';
 
 import { AuthService } from '../../auth/data-access/auth.service';
+import { esSoloContador } from '../../auth/models/roles';
 import { ToastService } from '../../shared/toast/toast.service';
 import { ConciliacionPagos } from '../models/cobranza.models';
 import { CobranzaService } from './cobranza.service';
@@ -69,6 +78,9 @@ export class ConciliacionPagosService {
   /** Pregunta al backend y, si confirmó pagos, refresca la sesión y avisa. Nunca lanza. */
   conciliar(origen: 'al_iniciar_sesion' | 'al_volver'): void {
     if (!this.auth.isAuthenticated() || this.auth.isImpersonating() || this.enCurso) return;
+    // Quien SOLO es contador no paga mensualidades: el candado (ADR-034) le contesta 403 a
+    // /cobranza y cada pantalla del portal dejaba un error rojo en la consola.
+    if (esSoloContador(this.auth.currentUser())) return;
 
     const ahora = Date.now();
     if (

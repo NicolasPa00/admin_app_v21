@@ -1,0 +1,271 @@
+<dialog
+  #dialogo
+  class="em-dialogo"
+  aria-labelledby="ds-titulo"
+  (cancel)="$event.preventDefault(); cerrar()"
+>
+  <app-modal-cabecera
+    icono="receipt"
+    [titulo]="compra() ? 'Documento soporte de la compra' : 'Nuevo documento soporte'"
+    subtitulo="Compra a quien no está obligado a facturar"
+    tituloId="ds-titulo"
+    [bloqueado]="enviando()"
+    (cerrar)="cerrar()"
+  />
+
+  <form class="em-cuerpo" (submit)="$event.preventDefault(); emitir()">
+    <fieldset class="em-fieldset" [disabled]="revisando() || enviando()">
+      @if (compra(); as c) {
+        <div class="ds-compra">
+          <div>
+            <span class="ds-compra__etq">Compra</span>
+            <b>{{ c.referencia || 'Sin referencia' }}</b> · {{ diaCorto(c.fecha) }}
+          </div>
+          <div>
+            <span class="ds-compra__etq">Proveedor registrado</span>
+            {{ c.proveedor || 'Sin proveedor'
+            }}{{ c.identificacion ? ' · ' + c.identificacion : '' }}
+          </div>
+          <div class="ds-compra__total">{{ dinero(c.total) }}</div>
+        </div>
+        <p class="em-ayuda">Las líneas y la fecha salen de la compra. La compra no se modifica.</p>
+      }
+
+      <section class="em-seccion">
+        <h3>Vendedor</h3>
+        <div class="em-fila-boton">
+          <label class="em-campo ds-vendedor">
+            <span>Elige el vendedor no obligado a facturar</span>
+            <select
+              [disabled]="cargandoTerceros()"
+              (change)="idTercero.set(+$any($event.target).value || null); pideMotivo.set(false)"
+            >
+              <option value="" [selected]="!idTercero()">
+                {{ cargandoTerceros() ? 'Cargando…' : '— Elegir —' }}
+              </option>
+              @for (t of terceros(); track t.id_tercero) {
+                <option [value]="t.id_tercero" [selected]="t.id_tercero === idTercero()">
+                  {{ t.nombre }} · {{ t.numero_documento }}{{ t.dv ? '-' + t.dv : '' }}
+                  {{ t.residente ? '' : '(' + t.pais + ')' }}
+                </option>
+              }
+            </select>
+          </label>
+          <button type="button" class="btn btn--outline" (click)="nuevoTercero()">
+            <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Nuevo vendedor
+          </button>
+        </div>
+        @if (tercero()?.obligado_facturar) {
+          <div class="em-aviso em-aviso--error" role="alert">
+            <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+            <div>
+              Este vendedor está marcado como obligado a facturar: pídele su factura electrónica. Si
+              es un error, corrígelo en sus datos.
+            </div>
+          </div>
+        }
+        @if (necesitaMotivo()) {
+          <label class="em-campo">
+            <span
+              >Su RUT dice que es responsable de IVA. ¿Por qué no está obligado a facturar?</span
+            >
+            <textarea
+              maxlength="300"
+              placeholder="Por ejemplo: sus ingresos del año anterior no superaron 3.500 UVT (verificado en su RUT)."
+              [value]="motivoObligado()"
+              (input)="motivoObligado.set($any($event.target).value)"
+            ></textarea>
+          </label>
+        }
+      </section>
+
+      @if (!compra()) {
+        <section class="em-seccion">
+          <h3>Qué se compró</h3>
+          <label class="em-campo ds-fecha">
+            <span>Fecha de la compra</span>
+            <input
+              type="date"
+              [max]="hoy()"
+              [value]="fecha()"
+              (change)="fecha.set($any($event.target).value)"
+            />
+          </label>
+          <div class="em-lineas">
+            @for (l of lineas(); track l.id) {
+              <div class="em-linea ds-linea">
+                <label class="em-campo">
+                  <span>Descripción</span>
+                  <input
+                    type="text"
+                    maxlength="300"
+                    [value]="l.descripcion"
+                    (input)="cambiarLinea(l.id, 'descripcion', $any($event.target).value)"
+                  />
+                </label>
+                <label class="em-campo">
+                  <span>Cantidad</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputmode="decimal"
+                    [value]="l.cantidad"
+                    (input)="cambiarLinea(l.id, 'cantidad', $any($event.target).value)"
+                  />
+                </label>
+                <label class="em-campo">
+                  <span>Valor unitario</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputmode="decimal"
+                    [value]="l.valor_unitario || ''"
+                    (input)="cambiarLinea(l.id, 'valor_unitario', $any($event.target).value)"
+                  />
+                </label>
+                <span class="em-linea__total">{{ dinero(l.cantidad * l.valor_unitario) }}</span>
+                <button
+                  type="button"
+                  class="em-quitar"
+                  [disabled]="lineas().length === 1"
+                  (click)="quitarLinea(l.id)"
+                  aria-label="Quitar la línea"
+                >
+                  <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+                </button>
+              </div>
+            }
+          </div>
+          <div>
+            <button type="button" class="btn btn--outline" (click)="agregarLinea()">
+              <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Agregar línea
+            </button>
+          </div>
+          <p class="em-ayuda">Sin IVA: quien no está obligado a facturar no lo cobra.</p>
+        </section>
+      }
+
+      <section class="em-seccion">
+        <h3>Pago</h3>
+        <div class="em-rejilla">
+          <label class="em-campo">
+            <span>Forma de pago</span>
+            <select (change)="formaPago.set($any($event.target).value)">
+              <option value="1" [selected]="formaPago() === '1'">Contado</option>
+              <option value="2" [selected]="formaPago() === '2'">Crédito</option>
+            </select>
+          </label>
+          <label class="em-campo">
+            <span>Medio de pago</span>
+            <select (change)="medioPago.set($any($event.target).value)">
+              @for (m of MEDIOS_PAGO; track m.codigo) {
+                <option [value]="m.codigo" [selected]="medioPago() === m.codigo">
+                  {{ m.texto }}
+                </option>
+              }
+            </select>
+          </label>
+          @if (formaPago() === '2') {
+            <label class="em-campo">
+              <span>Vence</span>
+              <input
+                type="date"
+                [value]="venceEn()"
+                (change)="venceEn.set($any($event.target).value)"
+              />
+            </label>
+          }
+          @if (!compra()) {
+            <label class="em-campo em-campo--ancho">
+              <span>Nota (opcional)</span>
+              <input
+                type="text"
+                maxlength="500"
+                [value]="nota()"
+                (input)="nota.set($any($event.target).value)"
+              />
+            </label>
+          }
+        </div>
+      </section>
+
+      @if (diasAtras() < 0) {
+        <div class="em-aviso em-aviso--error" role="alert">
+          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+          <div>La fecha de la compra no puede ser posterior a hoy.</div>
+        </div>
+      } @else if (extemporaneo()) {
+        <div class="em-aviso" role="note">
+          <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+          <div>
+            La compra tiene {{ diasAtras() }} días. El documento soporte se debe generar en la fecha
+            de la operación (o hasta 6 días después, acumulado por semana): este saldrá con la fecha
+            de hoy y quedará como extemporáneo.
+          </div>
+        </div>
+      }
+
+      @if (error(); as texto) {
+        <div class="em-aviso em-aviso--error" role="alert">
+          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+          <div>{{ texto }}</div>
+        </div>
+      }
+    </fieldset>
+
+    @if (revisando()) {
+      <section class="em-confirmar" role="alert" aria-labelledby="ds-confirmar">
+        <h3 id="ds-confirmar">¿Emitir este documento soporte?</h3>
+        <dl>
+          <dt>Vendedor</dt>
+          <dd>{{ tercero()?.nombre }} · {{ tercero()?.numero_documento }}</dd>
+          <dt>Total</dt>
+          <dd>{{ dinero(total()) }}</dd>
+        </dl>
+        <p>
+          Se enviará a la DIAN y no se puede deshacer: para corregirlo habrá que hacer una nota de
+          ajuste.
+        </p>
+      </section>
+    }
+  </form>
+
+  <footer class="em-pie">
+    <span class="em-pie__total"
+      >Total <b>{{ dinero(total()) }}</b></span
+    >
+    @if (revisando()) {
+      <button
+        type="button"
+        class="btn btn--outline"
+        [disabled]="enviando()"
+        (click)="revisando.set(false)"
+      >
+        Volver
+      </button>
+      <button type="button" class="btn btn--primary" [disabled]="enviando()" (click)="emitir()">
+        @if (enviando()) {
+          <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" /> Enviando…
+        } @else {
+          Sí, emitir
+        }
+      </button>
+    } @else {
+      <button type="button" class="btn btn--outline" [disabled]="enviando()" (click)="cerrar()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn--primary"
+        [disabled]="!valido() || enviando()"
+        (click)="emitir()"
+      >
+        Emitir documento soporte
+      </button>
+    }
+  </footer>
+</dialog>
+
+<app-tercero-dialogo [idNegocio]="idNegocio()" (guardado)="terceroGuardado($event)" />

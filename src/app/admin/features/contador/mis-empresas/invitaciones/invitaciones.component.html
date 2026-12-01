@@ -1,0 +1,80 @@
+@if (cuenta()) {
+  <section class="inv" aria-label="Invitaciones y solicitudes">
+    @if (aviso(); as texto) {
+      <p class="inv-aviso inv-aviso--ok" role="status">{{ texto }}</p>
+    }
+    @if (error(); as texto) {
+      <p class="inv-aviso inv-aviso--error" role="alert">{{ texto }}</p>
+    }
+
+    @if (invitaciones().length > 0) {
+      <ul class="inv-lista">
+        @for (v of invitaciones(); track v.id_vinculo) {
+          <li class="inv-card">
+            <span class="inv-icono" aria-hidden="true"
+              ><lucide-icon name="mail" [size]="18"
+            /></span>
+            <div class="inv-texto">
+              <p class="inv-titulo">{{ v.negocio }} te invita a llevar su contabilidad</p>
+              <p class="inv-meta">
+                @if (v.nit) {
+                  <span>NIT {{ v.nit }}</span>
+                }
+                @if (v.invitacion_vence_en) {
+                  <span>Vence el {{ diaCorto(v.invitacion_vence_en) }}</span>
+                }
+              </p>
+            </div>
+            <div class="inv-acciones">
+              <button
+                type="button"
+                class="btn btn--outline"
+                (click)="responder(v, 'rechazar')"
+                [disabled]="respondiendo() === v.id_vinculo"
+              >
+                <lucide-icon name="x" [size]="16" aria-hidden="true" /> Rechazar
+              </button>
+              <button
+                type="button"
+                class="btn btn--primary"
+                (click)="responder(v, 'aceptar')"
+                [disabled]="respondiendo() === v.id_vinculo"
+              >
+                <lucide-icon name="check" [size]="16" aria-hidden="true" /> Aceptar
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (pendientes().length > 0) {
+      <p class="inv-pendientes">
+        Esperando respuesta:
+        @for (v of pendientes(); track v.id_vinculo; let ultimo = $last) {
+          <strong>{{ v.negocio || 'NIT ' + v.nit }}</strong
+          >{{ ultimo ? '.' : ', ' }}
+        }
+      </p>
+    }
+
+    @if (propia()) {
+      <form class="inv-pedir" novalidate (submit)="solicitar(); $event.preventDefault()">
+        <label class="inv-campo">
+          <span class="inv-etiqueta">Pedir acceso a una empresa</span>
+          <input
+            class="inv-input"
+            inputmode="numeric"
+            maxlength="20"
+            placeholder="NIT sin dígito de verificación"
+            [value]="nit()"
+            (input)="nit.set($any($event.target).value)"
+          />
+        </label>
+        <button type="submit" class="btn btn--outline" [disabled]="enviando()">
+          <lucide-icon name="send" [size]="16" aria-hidden="true" /> Pedir acceso
+        </button>
+      </form>
+    }
+  </section>
+}

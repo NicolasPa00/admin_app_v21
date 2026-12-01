@@ -1,14 +1,16 @@
-import { CanActivateFn, Router }  from '@angular/router';
-import { inject, PLATFORM_ID }    from '@angular/core';
-import { isPlatformBrowser }      from '@angular/common';
+import { CanActivateFn, Router } from '@angular/router';
+import { inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
-import { AuthService }            from '../../auth/data-access/auth.service';
-import { User }                   from '../../auth/models/auth.models';
+import { AuthService } from '../../auth/data-access/auth.service';
+import { User } from '../../auth/models/auth.models';
 import {
   SUPER_ADMIN_ROL,
   normalizarRol,
   rolesDeUsuario,
   esSuperAdmin,
+  tieneCuentaContador,
+  CONTADOR_ROL,
 } from '../../auth/models/roles';
 
 // Las reglas de rol viven en `auth/models/roles.ts` (las usa también AuthService, que este guard
@@ -104,7 +106,7 @@ export function whatsappGuard(): CanActivateFn {
 export function adminGuard(allowedRoles: string[] = []): CanActivateFn {
   return () => {
     const authService = inject(AuthService);
-    const router      = inject(Router);
+    const router = inject(Router);
 
     // El token vive solo en localStorage: en el servidor (SSR) nunca existe, así que este guard
     // vería "no autenticado" hasta a un usuario con sesión real y lo mandaría al login en cada
@@ -138,6 +140,11 @@ export function adminGuard(allowedRoles: string[] = []): CanActivateFn {
     // 4. Roles adicionales permitidos
     const permitted = [SUPER_ADMIN_ROL, ...allowedRoles].map(normalizar);
     if (permitted.some((role) => userRoles.includes(role))) {
+      return true;
+    }
+    // Una cuenta de contador sin negocios todavía (o con todos revocados) entra igual a las rutas
+    // que admiten CONTADOR: su portada es «Mis empresas», donde acepta invitaciones o pide acceso.
+    if (permitted.includes(CONTADOR_ROL) && tieneCuentaContador(user)) {
       return true;
     }
 

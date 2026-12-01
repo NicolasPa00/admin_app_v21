@@ -49,6 +49,22 @@ export const CONTADOR_ROUTES: Routes = [
           import('./compras/compras.component').then((m) => m.ComprasEmpresaComponent),
         title: 'Compras',
       },
+      // DOCUMENTO-SOPORTE: documentos soporte (05) y notas de ajuste (95)
+      {
+        path: 'soporte',
+        loadComponent: () =>
+          import('./soporte/soporte.component').then((m) => m.SoporteEmpresaComponent),
+        title: 'Documento soporte',
+      },
+      // fin DOCUMENTO-SOPORTE
+      // NOMINA: nómina electrónica (NI 102 y notas de ajuste 103); estado vacío si no está habilitada
+      {
+        path: 'nomina',
+        loadComponent: () =>
+          import('./nomina/nomina.component').then((m) => m.NominaEmpresaComponent),
+        title: 'Nómina electrónica',
+      },
+      // fin NOMINA
     ],
   },
 ];

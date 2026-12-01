@@ -1,0 +1,238 @@
+<!--
+  Habilitación del documento soporte y de la nómina electrónica (solo super admin). Cada uno se
+  registra ante la DIAN aparte de la factura y nace apagado.
+-->
+<section class="feh" aria-labelledby="feh-titulo">
+  <header class="feh__head">
+    <h2 class="feh__title" id="feh-titulo">
+      <lucide-icon name="key-round" [size]="18" aria-hidden="true" />
+      Habilitación DS / Nómina
+      <span class="feh__solo">Solo super admin</span>
+    </h2>
+    <p class="feh__sub">
+      El documento soporte y la nómina electrónica se habilitan ante la DIAN aparte de la factura:
+      otro Software ID, su PIN y su set de pruebas. Nacen apagados; en pruebas emiten en el ambiente
+      de habilitación; activos, en producción.
+    </p>
+  </header>
+
+  @if (error(); as texto) {
+    <div class="feh__alerta feh__alerta--error" role="alert">
+      <lucide-icon name="alert-circle" [size]="18" aria-hidden="true" />
+      <span>{{ texto }}</span>
+    </div>
+  }
+  @if (aviso(); as texto) {
+    <div class="feh__alerta feh__alerta--ok" role="status">
+      <lucide-icon name="check" [size]="18" aria-hidden="true" />
+      <span>{{ texto }}</span>
+    </div>
+  }
+
+  @if (cargando()) {
+    <p class="feh__sub">
+      <lucide-icon name="loader-2" [size]="16" class="feh__spin" aria-hidden="true" /> Cargando…
+    </p>
+  } @else {
+    <div class="feh__rejilla">
+      @for (h of lista(); track h.documento) {
+        @let f = formularios()[h.documento];
+        <article class="feh__card">
+          <div class="feh__card-head">
+            <h3 class="feh__card-title">{{ NOMBRE[h.documento] }}</h3>
+            <span class="feh__chip" [attr.data-estado]="h.estado">{{
+              TEXTO_ESTADO[h.estado]
+            }}</span>
+          </div>
+
+          <div class="feh__campos">
+            <label class="feh__campo">
+              <span>Software ID</span>
+              <input
+                type="text"
+                maxlength="100"
+                autocomplete="off"
+                [value]="f.software_id"
+                (input)="campo(h.documento, 'software_id', $any($event.target).value)"
+              />
+            </label>
+            <label class="feh__campo">
+              <span>PIN {{ h.tiene_pin ? '(guardado: escríbelo solo para cambiarlo)' : '' }}</span>
+              <input
+                type="password"
+                maxlength="20"
+                autocomplete="new-password"
+                [value]="f.pin"
+                (input)="campo(h.documento, 'pin', $any($event.target).value)"
+              />
+            </label>
+            <label class="feh__campo">
+              <span>TestSetId</span>
+              <input
+                type="text"
+                maxlength="100"
+                autocomplete="off"
+                [value]="f.test_set_id"
+                (input)="campo(h.documento, 'test_set_id', $any($event.target).value)"
+              />
+            </label>
+            <label class="feh__campo">
+              <span>Ambiente</span>
+              <select (change)="campo(h.documento, 'ambiente', $any($event.target).value)">
+                <option value="PRUEBAS" [selected]="f.ambiente === 'PRUEBAS'">
+                  Pruebas (habilitación)
+                </option>
+                <option value="PRODUCCION" [selected]="f.ambiente === 'PRODUCCION'">
+                  Producción
+                </option>
+              </select>
+            </label>
+          </div>
+
+          <div class="feh__acciones">
+            <button
+              type="button"
+              class="btn btn--outline"
+              [disabled]="!!ocupado()"
+              (click)="guardar(h.documento)"
+            >
+              <lucide-icon name="save" [size]="16" aria-hidden="true" /> Guardar datos
+            </button>
+            <div
+              class="ui-filtros"
+              role="group"
+              [attr.aria-label]="'Estado de ' + NOMBRE[h.documento]"
+            >
+              @for (e of ESTADOS; track e) {
+                <button
+                  type="button"
+                  class="ui-filtro"
+                  [class.ui-filtro--on]="h.estado === e"
+                  [attr.aria-pressed]="h.estado === e"
+                  [disabled]="!!ocupado() || h.estado === e"
+                  (click)="cambiarEstado(h.documento, e)"
+                >
+                  {{ TEXTO_ESTADO[e] }}
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (confirmandoActivo() === h.documento) {
+            <div class="feh__confirmar" role="alert">
+              <p>
+                <b>¿Pasar {{ NOMBRE[h.documento] }} a producción?</b> Desde ahora lo que se emita
+                tendrá validez ante la DIAN. Hazlo solo si el set de pruebas ya salió aceptado y el
+                rango autorizado está en uso.
+              </p>
+              <div class="feh__confirmar-acciones">
+                <button
+                  type="button"
+                  class="btn btn--outline btn--sm"
+                  (click)="confirmandoActivo.set(null)"
+                >
+                  Volver
+                </button>
+                <button
+                  type="button"
+                  class="btn btn--primary btn--sm"
+                  [disabled]="!!ocupado()"
+                  (click)="cambiarEstado(h.documento, 'ACTIVO')"
+                >
+                  Sí, pasar a producción
+                </button>
+              </div>
+            </div>
+          }
+
+          @if (h.documento === 'DS') {
+            <div class="feh__rango">
+              <h4>Numeración del documento soporte</h4>
+              <p class="feh__sub">
+                DS: el rango autorizado por la DIAN (resolución y vigencia). NAS: el de las notas de
+                ajuste, que pone el negocio. Se usa en «Rangos de numeración» de arriba.
+              </p>
+              <div class="feh__campos">
+                <label class="feh__campo">
+                  <span>Tipo</span>
+                  <select (change)="campoRango('tipo_documento', $any($event.target).value)">
+                    <option value="DS" [selected]="rango().tipo_documento === 'DS'">
+                      Documento soporte
+                    </option>
+                    <option value="NAS" [selected]="rango().tipo_documento === 'NAS'">
+                      Nota de ajuste
+                    </option>
+                  </select>
+                </label>
+                <label class="feh__campo">
+                  <span>Prefijo</span>
+                  <input
+                    type="text"
+                    maxlength="10"
+                    [value]="rango().prefijo"
+                    (input)="campoRango('prefijo', $any($event.target).value)"
+                  />
+                </label>
+                <label class="feh__campo">
+                  <span>Desde</span>
+                  <input
+                    type="number"
+                    min="0"
+                    [value]="rango().desde"
+                    (input)="campoRango('desde', $any($event.target).value)"
+                  />
+                </label>
+                <label class="feh__campo">
+                  <span>Hasta</span>
+                  <input
+                    type="number"
+                    min="0"
+                    [value]="rango().hasta"
+                    (input)="campoRango('hasta', $any($event.target).value)"
+                  />
+                </label>
+                @if (rango().tipo_documento === 'DS') {
+                  <label class="feh__campo">
+                    <span>Resolución</span>
+                    <input
+                      type="text"
+                      maxlength="40"
+                      [value]="rango().resolucion"
+                      (input)="campoRango('resolucion', $any($event.target).value)"
+                    />
+                  </label>
+                  <label class="feh__campo">
+                    <span>Vigente desde</span>
+                    <input
+                      type="date"
+                      [value]="rango().vigencia_desde"
+                      (change)="campoRango('vigencia_desde', $any($event.target).value)"
+                    />
+                  </label>
+                  <label class="feh__campo">
+                    <span>Vigente hasta</span>
+                    <input
+                      type="date"
+                      [value]="rango().vigencia_hasta"
+                      (change)="campoRango('vigencia_hasta', $any($event.target).value)"
+                    />
+                  </label>
+                }
+              </div>
+              <div class="feh__acciones">
+                <button
+                  type="button"
+                  class="btn btn--outline"
+                  [disabled]="!!ocupado()"
+                  (click)="registrarRango()"
+                >
+                  Registrar rango
+                </button>
+              </div>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

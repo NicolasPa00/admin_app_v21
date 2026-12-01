@@ -1,10 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, filter, of, switchMap, tap } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   CircleAlert,
+  CircleCheck,
+  FileText,
   Paperclip,
   RefreshCw,
   Search,
@@ -16,6 +25,11 @@ import { ComprasContador, CompraContador, FiltroCompras } from '../../../models/
 import { FichaEstado } from '../ficha-empresa/ficha-estado';
 import { PaginadorComponent } from '../../../../shared/paginador/paginador.component';
 import { diaCorto, dinero, etiquetaPeriodo, mensajeDeError, numero } from '../contador-utils';
+// DOCUMENTO-SOPORTE: botón «Documento soporte» por compra
+import { SoporteContadorService } from '../soporte/soporte.service';
+import { SoporteDeCompras } from '../soporte/soporte.models';
+import { DsDialogoComponent } from '../soporte/ds-dialogo/ds-dialogo.component';
+// fin DOCUMENTO-SOPORTE
 
 const POR_PAGINA = 50;
 const FILTROS: FiltroCompras[] = ['todas', 'sin_adjunto', 'con_adjunto'];
@@ -32,13 +46,15 @@ const FILTROS: FiltroCompras[] = ['todas', 'sin_adjunto', 'con_adjunto'];
   selector: 'app-compras-empresa',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule, PaginadorComponent],
+  imports: [LucideAngularModule, PaginadorComponent, DsDialogoComponent],
   providers: [
     {
       provide: LUCIDE_ICONS,
       multi: true,
       useValue: new LucideIconProvider({
         CircleAlert,
+        CircleCheck,
+        FileText,
         Paperclip,
         RefreshCw,
         Search,
@@ -53,7 +69,7 @@ export class ComprasEmpresaComponent {
   private readonly contador = inject(ContadorService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly estado = inject(FichaEstado);
+  protected readonly estado = inject(FichaEstado);
 
   protected readonly dinero = dinero;
   protected readonly numero = numero;
@@ -118,8 +134,42 @@ export class ComprasEmpresaComponent {
       .subscribe((datos) => {
         this.datos.set(datos);
         this.cargando.set(false);
+        this.cargarSoportes();
       });
   }
+
+  // ── DOCUMENTO-SOPORTE ──
+  private readonly soporte = inject(SoporteContadorService);
+  private readonly dialogoDs = viewChild(DsDialogoComponent);
+  /** Si el DS está habilitado y qué compras ya lo tienen. */
+  protected readonly soportes = signal<SoporteDeCompras>({ habilitado: false, documentos: {} });
+
+  private cargarSoportes(): void {
+    const id = this.estado.idNegocio();
+    const ids = this.items().map((c) => c.id);
+    if (!id || ids.length === 0) return;
+    this.soporte
+      .dsDeCompras(id, 'restaurante', ids)
+      .pipe(catchError(() => of({ habilitado: false, documentos: {} } as SoporteDeCompras)))
+      .subscribe((s) => this.soportes.set(s));
+  }
+
+  protected documentoSoporte(c: CompraContador): void {
+    this.dialogoDs()?.abrirCompra({
+      id: c.id,
+      vertical: 'restaurante',
+      fecha: c.fecha,
+      referencia: c.referencia,
+      proveedor: c.proveedor,
+      identificacion: c.identificacion,
+      total: c.total,
+    });
+  }
+
+  protected soporteEmitido(): void {
+    this.cargarSoportes();
+  }
+  // ── fin DOCUMENTO-SOPORTE ──
 
   protected filtrar(cambios: Record<string, string | number | null>): void {
     this.router.navigate([], {

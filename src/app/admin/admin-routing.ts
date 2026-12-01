@@ -1,4 +1,4 @@
-import { Routes }    from '@angular/router';
+import { Routes } from '@angular/router';
 import { adminGuard, whatsappGuard } from './guards/admin.guard';
 import { authGuard } from '../auth/guards/auth.guard';
 
@@ -18,9 +18,7 @@ export const adminRoutes: Routes = [
     // Shell con sidebar + header; envuelve todas las vistas de /admin.
     path: '',
     loadComponent: () =>
-      import('./layout/admin-layout.component').then(
-        (m) => m.AdminLayoutComponent,
-      ),
+      import('./layout/admin-layout.component').then((m) => m.AdminLayoutComponent),
     children: [
       {
         path: '',
@@ -39,36 +37,28 @@ export const adminRoutes: Routes = [
       {
         path: 'usuarios',
         loadComponent: () =>
-          import('./features/usuarios/usuarios.component').then(
-            (m) => m.UsuariosComponent,
-          ),
+          import('./features/usuarios/usuarios.component').then((m) => m.UsuariosComponent),
         canActivate: [adminGuard()], // solo SUPER ADMINISTRADOR
         title: 'Usuarios del sistema',
       },
       {
         path: 'negocios',
         loadComponent: () =>
-          import('./features/negocios/negocios.component').then(
-            (m) => m.NegociosComponent,
-          ),
+          import('./features/negocios/negocios.component').then((m) => m.NegociosComponent),
         canActivate: [adminGuard()], // solo SUPER ADMINISTRADOR
         title: 'Negocios',
       },
       {
         path: 'registrar',
         loadComponent: () =>
-          import('./features/registrar/registrar.component').then(
-            (m) => m.RegistrarComponent,
-          ),
+          import('./features/registrar/registrar.component').then((m) => m.RegistrarComponent),
         canActivate: [adminGuard()], // solo SUPER ADMINISTRADOR
         title: 'Tipos de negocio',
       },
       {
         path: 'personas',
         loadComponent: () =>
-          import('./features/personas/personas.component').then(
-            (m) => m.PersonasComponent,
-          ),
+          import('./features/personas/personas.component').then((m) => m.PersonasComponent),
         canActivate: [adminGuard()], // solo SUPER ADMINISTRADOR
         title: 'Ficha 360',
       },
@@ -114,11 +104,20 @@ export const adminRoutes: Routes = [
         title: 'Facturación electrónica',
       },
       {
-        // Portal del contador (F0, solo lectura): «Mis empresas» y la ficha de cada una. Lo ven
-        // el CONTADOR de un negocio y también su ADMINISTRADOR (el dueño ve lo que ve su
-        // contador); el super admin entra a cualquier ficha como soporte. A quien SOLO es
-        // contador esta es su portada (`AuthService.inicioDelPanel`). El backend vuelve a
-        // comprobar el acceso negocio por negocio (`exigirAccesoContador`).
+        // «Mi contador» (ADR-034 Enmienda 1): solo el ADMINISTRADOR (el backend exige que lo sea de
+        // ESE negocio con `exigirAdministradorDe`). Una cuenta de contador nunca llega aquí.
+        path: 'mi-contador',
+        loadComponent: () =>
+          import('./features/mi-contador/mi-contador.component').then((m) => m.MiContadorComponent),
+        canActivate: [adminGuard(['ADMINISTRADOR'])],
+        title: 'Mi contador',
+      },
+      {
+        // Portal del contador: «Mis empresas» y la ficha de cada una (lectura y, desde la Enmienda 1
+        // de ADR-034, emisión). Lo ven el CONTADOR de un negocio y también su ADMINISTRADOR (el
+        // dueño ve lo que ve su contador); el super admin entra a cualquier ficha como soporte. A
+        // quien SOLO es contador esta es su portada (`AuthService.inicioDelPanel`). El backend
+        // vuelve a comprobar el acceso negocio por negocio (`exigirAccesoContador`).
         path: 'contador',
         loadChildren: () => import('./features/contador/contador.routes'),
         canActivate: [adminGuard(['ADMINISTRADOR', 'CONTADOR'])],
@@ -221,9 +220,7 @@ export const adminRoutes: Routes = [
       {
         path: 'auditoria',
         loadComponent: () =>
-          import('./features/auditoria/auditoria.component').then(
-            (m) => m.AuditoriaComponent,
-          ),
+          import('./features/auditoria/auditoria.component').then((m) => m.AuditoriaComponent),
         canActivate: [adminGuard()], // solo SUPER ADMINISTRADOR
         title: 'Auditoría',
       },

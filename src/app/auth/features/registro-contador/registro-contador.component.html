@@ -1,0 +1,214 @@
+<!--
+  Registro del contador propio (ADR-034 Enmienda 1). Tres momentos: datos → código y contraseña →
+  listo. Las respuestas del servidor no revelan si un correo ya tiene cuenta.
+-->
+<main class="rc-pagina">
+  <section class="rc-tarjeta" aria-labelledby="rc-titulo">
+    <header class="rc-cabeza">
+      <span class="rc-insignia" aria-hidden="true">
+        <lucide-icon name="briefcase" [size]="20" />
+      </span>
+      <div>
+        <h1 id="rc-titulo" class="rc-titulo">
+          @if (paso() === 3) {
+            Tu cuenta de contador está lista
+          } @else {
+            Crea tu cuenta de contador
+          }
+        </h1>
+        <p class="rc-subtitulo">
+          @if (paso() === 1) {
+            Lleva todas tus empresas desde una sola cuenta. La cuenta es tuya: ningún negocio puede
+            ver ni cambiar tu contraseña.
+          } @else if (paso() === 2) {
+            Si los datos son válidos, te llegó un código a <strong>{{ correo() }}</strong
+            >.
+          }
+        </p>
+      </div>
+    </header>
+
+    @if (invitacion && paso() !== 3) {
+      <p class="rc-aviso rc-aviso--info" role="status">
+        <lucide-icon name="mail" [size]="16" aria-hidden="true" />
+        Vienes de una invitación: al crear la cuenta quedarás ligado a ese negocio.
+      </p>
+    }
+
+    @if (error(); as texto) {
+      <p class="rc-aviso rc-aviso--error" role="alert">{{ texto }}</p>
+    }
+
+    @if (paso() === 1) {
+      <form class="rc-form" novalidate (submit)="enviarCodigo(); $event.preventDefault()">
+        <div class="rc-fila">
+          <label class="rc-campo">
+            <span class="rc-etiqueta">Nombres</span>
+            <input
+              class="rc-input"
+              autocomplete="given-name"
+              maxlength="60"
+              [value]="nombres()"
+              (input)="campo(nombres.set.bind(nombres), $event)"
+              [attr.aria-invalid]="intentoEnviar() && errores().nombres ? 'true' : null"
+            />
+            @if (intentoEnviar() && errores().nombres; as e) {
+              <span class="rc-error">{{ e }}</span>
+            }
+          </label>
+          <label class="rc-campo">
+            <span class="rc-etiqueta">Apellidos</span>
+            <input
+              class="rc-input"
+              autocomplete="family-name"
+              maxlength="60"
+              [value]="apellidos()"
+              (input)="campo(apellidos.set.bind(apellidos), $event)"
+              [attr.aria-invalid]="intentoEnviar() && errores().apellidos ? 'true' : null"
+            />
+            @if (intentoEnviar() && errores().apellidos; as e) {
+              <span class="rc-error">{{ e }}</span>
+            }
+          </label>
+        </div>
+        <label class="rc-campo">
+          <span class="rc-etiqueta">Número de documento</span>
+          <input
+            class="rc-input"
+            inputmode="numeric"
+            maxlength="15"
+            [value]="documento()"
+            (input)="campo(documento.set.bind(documento), $event)"
+            [attr.aria-invalid]="intentoEnviar() && errores().documento ? 'true' : null"
+          />
+          <span class="rc-ayuda">Con él entrarás a EscalApp.</span>
+          @if (intentoEnviar() && errores().documento; as e) {
+            <span class="rc-error">{{ e }}</span>
+          }
+        </label>
+        <label class="rc-campo">
+          <span class="rc-etiqueta">Correo</span>
+          <input
+            class="rc-input"
+            type="email"
+            autocomplete="email"
+            maxlength="150"
+            [value]="correo()"
+            [readOnly]="!!correoInvitado"
+            (input)="campo(correo.set.bind(correo), $event)"
+            [attr.aria-invalid]="intentoEnviar() && errores().correo ? 'true' : null"
+          />
+          <span class="rc-ayuda">
+            Si ya tienes una cuenta en EscalApp con este correo, usa otro: la cuenta de contador va
+            aparte.
+          </span>
+          @if (intentoEnviar() && errores().correo; as e) {
+            <span class="rc-error">{{ e }}</span>
+          }
+        </label>
+        <label class="rc-campo">
+          <span class="rc-etiqueta">Tarjeta profesional (opcional)</span>
+          <input
+            class="rc-input"
+            maxlength="30"
+            [value]="tarjeta()"
+            (input)="campo(tarjeta.set.bind(tarjeta), $event)"
+          />
+          <span class="rc-ayuda">Se muestra a los negocios como «declarada, no verificada».</span>
+          @if (intentoEnviar() && errores().tarjeta; as e) {
+            <span class="rc-error">{{ e }}</span>
+          }
+        </label>
+        <button type="submit" class="btn btn--primary rc-enviar" [disabled]="enviando()">
+          @if (enviando()) {
+            <lucide-icon name="loader-2" [size]="16" class="rc-girar" aria-hidden="true" />
+          }
+          Enviar código
+        </button>
+      </form>
+    } @else if (paso() === 2) {
+      <form class="rc-form" novalidate (submit)="crearCuenta(); $event.preventDefault()">
+        <label class="rc-campo">
+          <span class="rc-etiqueta">Código de 6 dígitos</span>
+          <input
+            class="rc-input rc-input--codigo"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            [value]="codigo()"
+            (input)="campo(codigo.set.bind(codigo), $event)"
+            [attr.aria-invalid]="intentoEnviar() && errorCodigo() ? 'true' : null"
+          />
+          <span class="rc-ayuda">Revisa también la carpeta de spam. Vence en 15 minutos.</span>
+          @if (intentoEnviar() && errorCodigo(); as e) {
+            <span class="rc-error">{{ e }}</span>
+          }
+        </label>
+        <label class="rc-campo">
+          <span class="rc-etiqueta">Contraseña</span>
+          <span class="rc-clave">
+            <input
+              class="rc-input"
+              autocomplete="new-password"
+              [type]="mostrarClave() ? 'text' : 'password'"
+              [value]="clave()"
+              (input)="campo(clave.set.bind(clave), $event)"
+              [attr.aria-invalid]="intentoEnviar() && errorClave() ? 'true' : null"
+            />
+            <button
+              type="button"
+              class="rc-ojo"
+              [attr.aria-label]="mostrarClave() ? 'Ocultar contraseña' : 'Ver contraseña'"
+              (click)="mostrarClave.set(!mostrarClave())"
+            >
+              <lucide-icon [name]="mostrarClave() ? 'eye-off' : 'eye'" [size]="16" />
+            </button>
+          </span>
+          <span class="rc-ayuda">Mínimo 8 caracteres, con una mayúscula y un número.</span>
+          @if (intentoEnviar() && errorClave(); as e) {
+            <span class="rc-error">{{ e }}</span>
+          }
+        </label>
+        <label class="rc-check">
+          <input type="checkbox" [checked]="acepta()" (change)="acepta.set(!acepta())" />
+          <span>
+            Acepto los <a routerLink="/terminos" target="_blank">Términos</a> y la
+            <a routerLink="/privacidad" target="_blank">Política de tratamiento de datos</a>.
+            Entiendo que trataré los datos de los negocios que me den acceso como encargado (Ley
+            1581 de 2012).
+          </span>
+        </label>
+        @if (intentoEnviar() && !acepta()) {
+          <span class="rc-error">Debes aceptar para crear la cuenta</span>
+        }
+        <div class="rc-acciones">
+          <button type="button" class="btn btn--outline" (click)="volver()">Corregir datos</button>
+          <button type="submit" class="btn btn--primary" [disabled]="enviando()">
+            @if (enviando()) {
+              <lucide-icon name="loader-2" [size]="16" class="rc-girar" aria-hidden="true" />
+            }
+            Crear cuenta
+          </button>
+        </div>
+      </form>
+    } @else {
+      <div class="rc-listo" role="status">
+        <lucide-icon name="circle-check" [size]="32" aria-hidden="true" />
+        <p>
+          Entra con tu número de documento y la contraseña que elegiste.
+          @if (conInvitacion()) {
+            La empresa que te invitó ya aparece en «Mis empresas».
+          } @else {
+            En «Mis empresas» puedes pedir acceso a una empresa con su NIT o aceptar las
+            invitaciones que te lleguen.
+          }
+        </p>
+        <a routerLink="/login" class="btn btn--primary">Ir a iniciar sesión</a>
+      </div>
+    }
+
+    @if (paso() !== 3) {
+      <p class="rc-pie">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+    }
+  </section>
+</main>

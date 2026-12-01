@@ -1,0 +1,429 @@
+<!-- Factura manual del Portal del contador (ADR-034 Enmienda 1, matriz §1). -->
+<dialog
+  #dialogo
+  class="em-dialogo"
+  aria-labelledby="fm-titulo"
+  (cancel)="$event.preventDefault(); cerrar()"
+>
+  <app-modal-cabecera
+    icono="receipt"
+    titulo="Nueva factura"
+    subtitulo="Una venta sin pedido. No mueve la caja ni el inventario."
+    tituloId="fm-titulo"
+    [bloqueado]="enviando()"
+    (cerrar)="cerrar()"
+  />
+
+  <form class="em-cuerpo" (submit)="$event.preventDefault(); enviar()" novalidate>
+    <fieldset class="em-fieldset" [disabled]="revisando() || enviando()">
+      @if (estado().ambiente === 'PRUEBAS') {
+        <div class="em-aviso em-aviso--info">
+          <lucide-icon name="info" [size]="16" aria-hidden="true" />
+          <div>
+            Este negocio emite en el ambiente de <b>pruebas</b> de la DIAN: la factura no tendrá
+            validez fiscal.
+          </div>
+        </div>
+      }
+
+      <!-- Comprador -->
+      <section class="em-seccion" aria-labelledby="fm-comprador">
+        <h3 id="fm-comprador">Comprador</h3>
+        <label class="em-check">
+          <input
+            type="checkbox"
+            [checked]="consumidorFinal()"
+            (change)="consumidorFinal.set($any($event.target).checked); coincidencias.set([])"
+          />
+          <span>Consumidor final (sin identificar)</span>
+        </label>
+
+        @if (!consumidorFinal()) {
+          <div class="em-rejilla">
+            <label class="em-campo">
+              <span>Tipo de documento</span>
+              <select
+                [value]="comprador().tipo_documento"
+                (change)="ponerComprador('tipo_documento', $any($event.target).value)"
+              >
+                <option value="31">NIT</option>
+                <option value="13">Cédula de ciudadanía</option>
+                <option value="22">Cédula de extranjería</option>
+                <option value="41">Pasaporte</option>
+              </select>
+            </label>
+            <div class="em-campo">
+              <span id="fm-num-label">Número</span>
+              <div class="em-fila-boton">
+                <input
+                  class="fm-num"
+                  aria-labelledby="fm-num-label"
+                  inputmode="numeric"
+                  maxlength="20"
+                  [value]="comprador().numero_documento"
+                  (input)="ponerComprador('numero_documento', $any($event.target).value)"
+                  (keydown.enter)="$event.preventDefault(); buscarComprador()"
+                />
+                <button
+                  type="button"
+                  class="btn btn--outline btn--sm"
+                  (click)="buscarComprador()"
+                  [disabled]="buscando() || comprador().numero_documento.trim().length < 3"
+                >
+                  <lucide-icon
+                    [name]="buscando() ? 'loader-2' : 'search'"
+                    [size]="14"
+                    [class.em-girar]="buscando()"
+                    aria-hidden="true"
+                  />
+                  Buscar
+                </button>
+              </div>
+            </div>
+            @if (comprador().tipo_persona === '1') {
+              <label class="em-campo em-campo--ancho">
+                <span>Razón social</span>
+                <input
+                  maxlength="255"
+                  [value]="comprador().razon_social ?? ''"
+                  (input)="ponerComprador('razon_social', $any($event.target).value)"
+                />
+              </label>
+            } @else {
+              <label class="em-campo em-campo--ancho">
+                <span>Nombre completo</span>
+                <input
+                  maxlength="255"
+                  [value]="comprador().nombres ?? ''"
+                  (input)="ponerComprador('nombres', $any($event.target).value)"
+                />
+              </label>
+            }
+            <label class="em-campo">
+              <span>Correo (le llega la factura)</span>
+              <input
+                type="email"
+                maxlength="150"
+                [value]="comprador().correo ?? ''"
+                (input)="ponerComprador('correo', $any($event.target).value)"
+              />
+            </label>
+            <label class="em-campo">
+              <span>Dirección</span>
+              <input
+                maxlength="255"
+                [value]="comprador().direccion ?? ''"
+                (input)="ponerComprador('direccion', $any($event.target).value)"
+              />
+            </label>
+          </div>
+        }
+      </section>
+
+      <!-- Líneas -->
+      <section class="em-seccion" aria-labelledby="fm-lineas">
+        <h3 id="fm-lineas">Qué se vendió</h3>
+        <label class="em-check">
+          <input
+            type="checkbox"
+            [checked]="sinImpuesto()"
+            (change)="sinImpuesto.set($any($event.target).checked); revisando.set(false)"
+          />
+          <span>Escribo los precios antes de impuesto (la base de la cotización)</span>
+        </label>
+        <p class="em-ayuda">
+          @if (sinImpuesto()) {
+            El impuesto se suma a cada precio: con base 100.000 e IVA 19 %, la línea vale 119.000.
+          } @else {
+            El precio va con el impuesto incluido, como en la carta.
+          }
+        </p>
+        <div class="em-lineas">
+          @for (l of lineas(); track l.id; let i = $index) {
+            <div class="em-linea" role="group" [attr.aria-label]="'Línea ' + (i + 1)">
+              <label class="em-campo">
+                <span>Descripción</span>
+                <input
+                  maxlength="300"
+                  [value]="l.descripcion"
+                  (input)="ponerLinea(l.id, 'descripcion', $any($event.target).value)"
+                />
+              </label>
+              <label class="em-campo">
+                <span>Cantidad</span>
+                <input
+                  type="number"
+                  min="0.001"
+                  step="any"
+                  inputmode="decimal"
+                  [value]="l.cantidad"
+                  (input)="ponerLinea(l.id, 'cantidad', $any($event.target).value)"
+                />
+              </label>
+              <label class="em-campo">
+                <span>Precio unitario</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  inputmode="decimal"
+                  [value]="l.precio || ''"
+                  (input)="ponerLinea(l.id, 'precio', $any($event.target).value)"
+                />
+              </label>
+              <label class="em-campo">
+                <span>Impuesto</span>
+                <select (change)="ponerLinea(l.id, 'impuesto', $any($event.target).value)">
+                  @for (imp of impuestos(); track imp.codigo + '|' + imp.tarifa) {
+                    <option
+                      [value]="imp.codigo + '|' + imp.tarifa"
+                      [selected]="l.impuesto === imp.codigo + '|' + imp.tarifa"
+                    >
+                      {{
+                        imp.codigo === 'ZZ' ? 'Sin impuesto' : imp.nombre + ' ' + imp.tarifa + ' %'
+                      }}
+                    </option>
+                  }
+                </select>
+              </label>
+              <button
+                type="button"
+                class="em-quitar"
+                (click)="quitarLinea(l.id)"
+                [disabled]="lineas().length === 1"
+                [attr.aria-label]="'Quitar la línea ' + (i + 1)"
+              >
+                <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+              </button>
+            </div>
+          }
+        </div>
+        <div>
+          <button type="button" class="btn btn--ghost btn--sm" (click)="agregarLinea()">
+            <lucide-icon name="plus" [size]="14" aria-hidden="true" /> Agregar línea
+          </button>
+        </div>
+        @if (!estado().responsable_iva && !estado().responsable_inc) {
+          <p class="em-ayuda">
+            El negocio no es responsable de IVA ni de impoconsumo: las líneas van sin impuesto.
+          </p>
+        }
+      </section>
+
+      <!-- Pago -->
+      <section class="em-seccion" aria-labelledby="fm-pago">
+        <h3 id="fm-pago">Pago</h3>
+        <div class="ui-filtros" role="group" aria-label="Forma de pago">
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="formaPago() === '1'"
+            [attr.aria-pressed]="formaPago() === '1'"
+            (click)="formaPago.set('1')"
+          >
+            De contado
+          </button>
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="formaPago() === '2'"
+            [attr.aria-pressed]="formaPago() === '2'"
+            (click)="formaPago.set('2')"
+          >
+            A crédito
+          </button>
+        </div>
+        @if (formaPago() === '2') {
+          <label class="em-campo fm-vence">
+            <span>Vence el</span>
+            <input
+              type="date"
+              [min]="hoy()"
+              [value]="venceEn()"
+              (input)="venceEn.set($any($event.target).value)"
+            />
+          </label>
+        }
+        <div class="em-lineas">
+          @for (p of pagos(); track p.id; let i = $index) {
+            <div class="fm-pago" role="group" [attr.aria-label]="'Medio de pago ' + (i + 1)">
+              <label class="em-campo">
+                <span>Medio de pago</span>
+                <select (change)="ponerPago(p.id, 'codigo', $any($event.target).value)">
+                  @for (m of medios(); track m.codigo) {
+                    <option [value]="m.codigo" [selected]="p.codigo === m.codigo">
+                      {{ m.nombre }}
+                    </option>
+                  }
+                </select>
+              </label>
+              <label class="em-campo">
+                <span>Valor</span>
+                @if (unPago()) {
+                  <input [value]="dinero(total())" readonly aria-readonly="true" />
+                } @else {
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputmode="decimal"
+                    [value]="p.valor || ''"
+                    (input)="ponerPago(p.id, 'valor', $any($event.target).value)"
+                  />
+                }
+              </label>
+              <button
+                type="button"
+                class="em-quitar"
+                (click)="quitarPago(p.id)"
+                [disabled]="pagos().length === 1"
+                [attr.aria-label]="'Quitar el medio de pago ' + (i + 1)"
+              >
+                <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+              </button>
+            </div>
+          }
+        </div>
+        <div>
+          <button type="button" class="btn btn--ghost btn--sm" (click)="agregarPago()">
+            <lucide-icon name="plus" [size]="14" aria-hidden="true" /> Otro medio de pago
+          </button>
+        </div>
+        @if (!cuadra()) {
+          <p class="em-ayuda fm-error">
+            Los pagos suman {{ dinero(pagado()) }} y la factura {{ dinero(total()) }}.
+          </p>
+        }
+      </section>
+
+      <!-- Soporte -->
+      <section class="em-seccion" aria-labelledby="fm-soporte">
+        <h3 id="fm-soporte">Soporte</h3>
+        <div class="em-rejilla">
+          <label class="em-campo">
+            <span>Solicitada por (nombre y cargo)</span>
+            <input
+              maxlength="150"
+              placeholder="Ana Gómez, gerente"
+              [value]="solicitadaPor()"
+              (input)="solicitadaPor.set($any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Soporte (contrato, orden o correo)</span>
+            <input
+              maxlength="300"
+              placeholder="Orden de compra 1234"
+              [value]="soporte()"
+              (input)="soporte.set($any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo em-campo--ancho">
+            <span>Nota en la factura (opcional)</span>
+            <textarea
+              maxlength="500"
+              [value]="nota()"
+              (input)="nota.set($any($event.target).value)"
+            ></textarea>
+          </label>
+        </div>
+      </section>
+
+      @if (sobreTope()) {
+        <div class="em-aviso" role="status">
+          <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+          <div>
+            <b>Supera 100 UVT ({{ dinero(estado().tope_aviso_manual) }}).</b> Se le avisará de
+            inmediato al administrador del negocio por correo.
+          </div>
+        </div>
+      }
+
+      @if (coincidencias().length) {
+        <div class="em-aviso" role="alert">
+          <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+          <div>
+            Ya hay un documento del mismo comprador por el mismo valor en las últimas 24 horas:
+            <ul>
+              @for (c of coincidencias(); track $index) {
+                <li>
+                  {{ c.numero || 'Sin número' }} · {{ fechaHora(c.fecha) }} · {{ dinero(c.total) }}
+                </li>
+              }
+            </ul>
+            <label class="em-check fm-confirmar">
+              <input
+                type="checkbox"
+                [checked]="confirmarDuplicado()"
+                (change)="confirmarDuplicado.set($any($event.target).checked)"
+              />
+              <span>Sí, es otra venta distinta</span>
+            </label>
+          </div>
+        </div>
+      } @else if (error(); as texto) {
+        <div class="em-aviso em-aviso--error" role="alert">
+          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+          <div>{{ texto }}</div>
+        </div>
+      }
+    </fieldset>
+
+    @if (revisando()) {
+      <section class="em-confirmar" role="alert" aria-labelledby="fm-confirmar">
+        <h3 id="fm-confirmar">¿Emitir esta factura?</h3>
+        <dl>
+          <dt>Comprador</dt>
+          <dd>{{ nombreComprador() }}</dd>
+          <dt>Total</dt>
+          <dd>{{ dinero(total()) }}</dd>
+          <dt>Ambiente</dt>
+          <dd>
+            {{ estado().ambiente === 'PRODUCCION' ? 'Producción (con validez fiscal)' : 'Pruebas' }}
+          </dd>
+        </dl>
+        <p>
+          Se enviará a la DIAN y no se puede deshacer: para corregirla habrá que hacer una nota.
+        </p>
+      </section>
+    }
+  </form>
+
+  <footer class="em-pie">
+    <p class="em-pie__total">
+      Total <b>{{ dinero(total()) }}</b>
+    </p>
+    @if (revisando()) {
+      <button
+        type="button"
+        class="btn btn--ghost"
+        (click)="revisando.set(false)"
+        [disabled]="enviando()"
+      >
+        Volver
+      </button>
+      <button type="button" class="btn btn--primary" (click)="enviar()" [disabled]="enviando()">
+        @if (enviando()) {
+          <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" /> Emitiendo…
+        } @else {
+          Sí, emitir
+        }
+      </button>
+    } @else {
+      <button type="button" class="btn btn--ghost" (click)="cerrar()" [disabled]="enviando()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn--primary"
+        (click)="revisar()"
+        [disabled]="enviando() || faltan().length > 0"
+      >
+        Emitir factura
+      </button>
+    }
+    @if (!revisando() && faltan().length) {
+      <p class="em-pie__falta">Falta {{ faltan().join(', ') }}.</p>
+    }
+  </footer>
+</dialog>

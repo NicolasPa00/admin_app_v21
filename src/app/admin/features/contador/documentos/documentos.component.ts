@@ -1,19 +1,31 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, filter, map, of, switchMap, tap } from 'rxjs';
+import { catchError, combineLatest, filter, map, of, switchMap, tap } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   Ban,
   CircleAlert,
+  Info,
   CircleCheck,
   Clock,
   Download,
   Loader2,
+  Mail,
+  Pencil,
+  Plus,
   ReceiptText,
   RefreshCw,
   Search,
   Send,
+  Trash2,
   TriangleAlert,
   XCircle,
 } from '../../../../core/icons/phosphor';
@@ -26,6 +38,16 @@ import {
   TipoDocumentoFe,
 } from '../../../models/contador.models';
 import { FichaEstado } from '../ficha-empresa/ficha-estado';
+// --- Portal del contador: EMISION-FV-NOTAS (ADR-034 Enmienda 1) ---
+import { EmisionContadorService } from '../emitir/emision.service';
+import { AlertaContador, EstadoEmision } from '../emitir/emision.models';
+import { FacturaManualComponent } from '../emitir/factura-manual/factura-manual.component';
+import { NotaContadorComponent } from '../emitir/nota/nota.component';
+import {
+  AccionDocumento,
+  AccionDocumentoComponent,
+} from '../emitir/accion-documento/accion-documento.component';
+// --- fin EMISION-FV-NOTAS ---
 import { PaginadorComponent } from '../../../../shared/paginador/paginador.component';
 import { ToastService } from '../../../../shared/toast/toast.service';
 import {
@@ -40,6 +62,13 @@ import {
 } from '../contador-utils';
 
 const POR_PAGINA = 50;
+
+/** Una acción del portal sobre un documento (EMISION-FV-NOTAS). */
+interface AccionFila {
+  clave: AccionDocumento | 'NC' | 'ND';
+  texto: string;
+  icono: string;
+}
 const TIPOS: TipoDocumentoFe[] = ['FV', 'POS', 'NC', 'ND', 'NAP'];
 
 /**
@@ -53,7 +82,13 @@ const TIPOS: TipoDocumentoFe[] = ['FV', 'POS', 'NC', 'ND', 'NAP'];
   selector: 'app-documentos-empresa',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule, PaginadorComponent],
+  imports: [
+    LucideAngularModule,
+    PaginadorComponent,
+    FacturaManualComponent,
+    NotaContadorComponent,
+    AccionDocumentoComponent,
+  ],
   providers: [
     {
       provide: LUCIDE_ICONS,
@@ -62,13 +97,18 @@ const TIPOS: TipoDocumentoFe[] = ['FV', 'POS', 'NC', 'ND', 'NAP'];
         Ban,
         CircleAlert,
         CircleCheck,
+        Info,
         Clock,
         Download,
         Loader2,
+        Mail,
+        Pencil,
+        Plus,
         ReceiptText,
         RefreshCw,
         Search,
         Send,
+        Trash2,
         TriangleAlert,
         XCircle,
       }),
@@ -82,7 +122,7 @@ export class DocumentosEmpresaComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
-  private readonly estado = inject(FichaEstado);
+  protected readonly estado = inject(FichaEstado);
 
   protected readonly ESTADO = ESTADO_DOCUMENTO;
   protected readonly TIPO = TIPO_DOCUMENTO;
@@ -115,6 +155,148 @@ export class DocumentosEmpresaComponent {
 
   protected readonly items = computed(() => this.datos()?.items ?? []);
 
+  // --- Portal del contador: EMISION-FV-NOTAS (ADR-034 Enmienda 1) ---
+  private readonly emision = inject(EmisionContadorService);
+  private readonly dlgFactura = viewChild(FacturaManualComponent);
+  private readonly dlgNota = viewChild(NotaContadorComponent);
+  private readonly dlgAccion = viewChild(AccionDocumentoComponent);
+
+  protected readonly estadoEmision = signal<EstadoEmision | null>(null);
+  /** El estado de la emisión no cargó: se dice, con «Reintentar», en vez de esconder los botones. */
+  protected readonly estadoFallo = signal(false);
+  private readonly recargasEstado = signal(0);
+  protected readonly alertas = signal<AlertaContador[]>([]);
+  protected readonly TEXTO_ALERTA: Record<string, string> = {
+    NC_SIN_DEVOLUCION: 'Nota crédito sin devolución de caja',
+    MANUAL_SIN_CAJA: 'Factura manual sin ingreso de caja',
+    POSIBLE_DUPLICADO: 'Posible duplicado confirmado',
+    SOBRE_TOPE: 'Factura manual por encima de 100 UVT',
+    RESP_CAMBIADAS: 'Emitida tras cambiar las responsabilidades fiscales',
+  };
+  protected readonly MODO: Record<string, string> = {
+    LIGADO: 'Contador del negocio',
+    PROPIO: 'Contador propio',
+    ADMIN: 'Administrador',
+  };
+
+  /** Los botones solo se ven si el servidor dice que se puede (estado de la emisión). */
+  protected readonly puedeEmitir = computed(() => !!this.estadoEmision()?.puede_emitir);
+  protected readonly puedeFactura = computed(
+    () => this.puedeEmitir() && !!this.estadoEmision()?.tipos?.FV?.habilitado,
+  );
+
+  /**
+   * Por qué no hay «Nueva factura» ni notas (pedido del dueño: «no le permite crear nada» y la
+   * contadora no sabía por qué). Null si se puede emitir todo lo de venta.
+   */
+  protected readonly avisoEmision = computed<{ tono: 'error' | 'nota'; texto: string } | null>(
+    () => {
+      if (this.estadoFallo()) {
+        return {
+          tono: 'error',
+          texto: 'No se pudo saber si esta empresa puede emitir documentos.',
+        };
+      }
+      const e = this.estadoEmision();
+      if (!e) return null;
+      if (!e.puede_emitir) {
+        return {
+          tono: 'nota',
+          texto:
+            'Con esta sesión se ve, pero no se emite: el soporte de EscalApp emite solo entrando como el administrador del negocio.',
+        };
+      }
+      if (!e.activo) {
+        return {
+          tono: 'nota',
+          texto: `La facturación electrónica de esta empresa no está lista para emitir${
+            e.motivo ? ` (${e.motivo})` : ''
+          }. La configura EscalApp con el negocio en «Emisión».`,
+        };
+      }
+      const faltan = (['FV', 'NC', 'ND'] as const).filter((t) => !e.tipos?.[t]?.habilitado);
+      if (faltan.length) {
+        const nombres: Record<string, string> = {
+          FV: 'facturas',
+          NC: 'notas crédito',
+          ND: 'notas débito',
+        };
+        return {
+          tono: 'nota',
+          texto: `Esta empresa aún no puede emitir ${faltan
+            .map((t) => nombres[t])
+            .join(', ')}: falta su rango de numeración en «Emisión» (lo registra EscalApp).`,
+        };
+      }
+      return null;
+    },
+  );
+
+  protected recargarEstado(): void {
+    this.recargasEstado.update((n) => n + 1);
+  }
+
+  /** Las acciones que tiene un documento según su tipo, estado y origen (matriz §1). */
+  protected acciones(d: DocumentoFe): AccionFila[] {
+    const e = this.estadoEmision();
+    if (!e?.puede_emitir) return [];
+    const lista: AccionFila[] = [];
+    const venta = d.tipo === 'FV' || d.tipo === 'POS';
+    const produccion = d.ambiente === 'PRODUCCION';
+    if (['RECHAZADO', 'ERROR', 'CONTINGENCIA'].includes(d.estado)) {
+      lista.push({ clave: 'REINTENTAR', texto: 'Reintentar', icono: 'refresh-cw' });
+    }
+    if (venta && ['PENDIENTE_DATOS', 'RECHAZADO'].includes(d.estado)) {
+      lista.push({ clave: 'COMPRADOR', texto: 'Corregir comprador', icono: 'pencil' });
+    }
+    if (d.tipo === 'FV' && d.estado === 'ACEPTADO' && produccion && !d.anulada_con_nota) {
+      if (e.tipos.NC?.habilitado)
+        lista.push({ clave: 'NC', texto: 'Nota crédito', icono: 'receipt-text' });
+      if (e.tipos.ND?.habilitado) lista.push({ clave: 'ND', texto: 'Nota débito', icono: 'plus' });
+    }
+    if (['ACEPTADO', 'CONTINGENCIA'].includes(d.estado)) {
+      lista.push({ clave: 'REENVIAR', texto: 'Reenviar', icono: 'mail' });
+    }
+    if (d.origen === 'MANUAL' && d.tipo === 'FV' && d.estado !== 'ANULADO' && !d.anulada_con_nota) {
+      lista.push({ clave: 'ANULAR', texto: 'Anular', icono: 'trash-2' });
+    }
+    return lista;
+  }
+
+  protected nuevaFactura(): void {
+    this.dlgFactura()?.abrir();
+  }
+
+  protected accionar(a: AccionFila, d: DocumentoFe): void {
+    if (a.clave === 'NC' || a.clave === 'ND') {
+      this.dlgNota()?.abrir(a.clave, { id: d.id, numero: d.numero });
+      return;
+    }
+    this.dlgAccion()?.abrir(a.clave, {
+      id: d.id,
+      numero: d.numero,
+      estado: d.estado,
+      correo: d.correo_comprador ?? null,
+      ultimo_error: d.ultimo_error,
+    });
+  }
+
+  /** Tras emitir: recarga la lista y las alertas. */
+  protected recargar(): void {
+    this.reintentos.update((n) => n + 1);
+    this.cargarAlertas();
+  }
+
+  private cargarAlertas(): void {
+    const id = this.estado.idNegocio();
+    if (!id) return;
+    this.emision.alertas(id).subscribe({
+      next: (a) => this.alertas.set(a),
+      error: () => this.alertas.set([]),
+    });
+  }
+  // --- fin EMISION-FV-NOTAS ---
+
   /** Los filtros de estado: «Todos» y los estados que tienen documentos en el mes (o el elegido). */
   protected readonly filtrosEstado = computed(() => {
     const conteo = this.datos()?.conteo_por_estado ?? {};
@@ -141,6 +323,27 @@ export class DocumentosEmpresaComponent {
   }));
 
   constructor() {
+    // --- EMISION-FV-NOTAS: estado de la emisión y alertas, una vez por empresa ---
+    combineLatest([toObservable(this.estado.idNegocio), toObservable(this.recargasEstado)])
+      .pipe(
+        map(([id]) => id),
+        filter((id): id is number => !!id),
+        tap(() => this.estadoFallo.set(false)),
+        switchMap((id) =>
+          this.emision.estado(id).pipe(
+            catchError(() => {
+              this.estadoFallo.set(true);
+              return of(null);
+            }),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((e) => {
+        this.estadoEmision.set(e);
+        this.cargarAlertas();
+      });
+    // --- fin EMISION-FV-NOTAS ---
     toObservable(this.clave)
       .pipe(
         filter((k) => !!k.id && !!k.periodo),

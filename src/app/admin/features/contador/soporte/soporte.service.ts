@@ -1,0 +1,168 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+
+import { environment } from '../../../../../environments/environment';
+import { ApiResponse } from '../../../../auth/models/auth.models';
+import {
+  LineasSoporte,
+  ListaSoporte,
+  NotaAjustePeticion,
+  ResumenSoporte,
+  SoporteCompraPeticion,
+  SoporteDeCompras,
+  SoporteSueltoPeticion,
+  TerceroFiscal,
+  TerceroPeticion,
+  VerticalCompra,
+} from './soporte.models';
+
+/**
+ * Documento soporte desde el Portal del contador (ADR-034 Enmienda 1 §6).
+ *
+ * Como toda emisión del portal, cada escritura lleva `Idempotency-Key`: el diálogo crea UNA llave al
+ * abrirse (`nuevaLlave()` de `emitir/emision.service`) y la reutiliza en sus reintentos.
+ *
+ *   GET  /contador/empresas/:id/soporte?periodo=
+ *   GET  /contador/empresas/:id/soporte/:doc/lineas
+ *   GET  /contador/empresas/:id/terceros?q=
+ *   POST /contador/empresas/:id/terceros · PUT .../terceros/:id_tercero
+ *   POST /contador/empresas/:id/soporte
+ *   POST /contador/empresas/:id/compras/:vertical/:id_compra/soporte
+ *   GET  /contador/empresas/:id/compras/:vertical/soporte?ids=
+ *   POST /contador/empresas/:id/soporte/:doc/nota-ajuste
+ */
+@Injectable({ providedIn: 'root' })
+export class SoporteContadorService {
+  private readonly http = inject(HttpClient);
+  private readonly API = `${environment.apiUrl}/contador/empresas`;
+
+  listar(idNegocio: number, periodo: string): Observable<ListaSoporte> {
+    const params = new HttpParams().set('periodo', periodo);
+    return this.http
+      .get<ApiResponse<ListaSoporte>>(`${this.API}/${idNegocio}/soporte`, { params })
+      .pipe(map((r) => r.data as ListaSoporte));
+  }
+
+  lineas(idNegocio: number, idDocumento: string): Observable<LineasSoporte> {
+    return this.http
+      .get<
+        ApiResponse<LineasSoporte>
+      >(`${this.API}/${idNegocio}/soporte/${encodeURIComponent(idDocumento)}/lineas`)
+      .pipe(map((r) => r.data as LineasSoporte));
+  }
+
+  terceros(idNegocio: number, q = ''): Observable<TerceroFiscal[]> {
+    let params = new HttpParams();
+    if (q.trim()) params = params.set('q', q.trim().slice(0, 80));
+    return this.http
+      .get<ApiResponse<TerceroFiscal[]>>(`${this.API}/${idNegocio}/terceros`, { params })
+      .pipe(map((r) => r.data ?? []));
+  }
+
+  crearTercero(
+    idNegocio: number,
+    datos: TerceroPeticion,
+    llave: string,
+  ): Observable<TerceroFiscal> {
+    return this.escribir('POST', `${this.API}/${idNegocio}/terceros`, datos, llave);
+  }
+
+  actualizarTercero(
+    idNegocio: number,
+    idTercero: number,
+    datos: TerceroPeticion,
+    llave: string,
+  ): Observable<TerceroFiscal> {
+    return this.escribir('PUT', `${this.API}/${idNegocio}/terceros/${idTercero}`, datos, llave);
+  }
+
+  emitirSuelto(
+    idNegocio: number,
+    datos: SoporteSueltoPeticion,
+    llave: string,
+  ): Observable<ResumenSoporte> {
+    return this.escribir('POST', `${this.API}/${idNegocio}/soporte`, datos, llave);
+  }
+
+  emitirDesdeCompra(
+    idNegocio: number,
+    vertical: VerticalCompra,
+    idCompra: number,
+    datos: SoporteCompraPeticion,
+    llave: string,
+  ): Observable<ResumenSoporte> {
+    return this.escribir(
+      'POST',
+      `${this.API}/${idNegocio}/compras/${vertical}/${idCompra}/soporte`,
+      datos,
+      llave,
+    );
+  }
+
+  dsDeCompras(
+    idNegocio: number,
+    vertical: VerticalCompra,
+    ids: number[],
+  ): Observable<SoporteDeCompras> {
+    const params = new HttpParams().set('ids', ids.slice(0, 200).join(','));
+    return this.http
+      .get<
+        ApiResponse<SoporteDeCompras>
+      >(`${this.API}/${idNegocio}/compras/${vertical}/soporte`, { params })
+      .pipe(map((r) => r.data ?? { habilitado: false, documentos: {} }));
+  }
+
+  notaAjuste(
+    idNegocio: number,
+    idDocumento: string,
+    datos: NotaAjustePeticion,
+    llave: string,
+  ): Observable<ResumenSoporte> {
+    return this.escribir(
+      'POST',
+      `${this.API}/${idNegocio}/soporte/${encodeURIComponent(idDocumento)}/nota-ajuste`,
+      datos,
+      llave,
+    );
+  }
+
+  /** RECHAZADO/ERROR/CONTINGENCIA: se reenvía con el MISMO número. */
+  reintentar(idNegocio: number, idDocumento: string, llave: string): Observable<ResumenSoporte> {
+    return this.escribir(
+      'POST',
+      `${this.API}/${idNegocio}/soporte/${encodeURIComponent(idDocumento)}/reintentar`,
+      {},
+      llave,
+    );
+  }
+
+  /** Cambia el vendedor de un DS RECHAZADO y lo reenvía con el mismo número. */
+  corregirVendedor(
+    idNegocio: number,
+    idDocumento: string,
+    datos: { id_tercero: number; confirmar_obligado_motivo?: string | null },
+    llave: string,
+  ): Observable<ResumenSoporte> {
+    return this.escribir(
+      'PUT',
+      `${this.API}/${idNegocio}/soporte/${encodeURIComponent(idDocumento)}/vendedor`,
+      datos,
+      llave,
+    );
+  }
+
+  private escribir<T>(
+    metodo: 'POST' | 'PUT',
+    url: string,
+    cuerpo: unknown,
+    llave: string,
+  ): Observable<T> {
+    const headers = new HttpHeaders({ 'Idempotency-Key': llave });
+    const peticion =
+      metodo === 'PUT'
+        ? this.http.put<ApiResponse<T>>(url, cuerpo, { headers })
+        : this.http.post<ApiResponse<T>>(url, cuerpo, { headers });
+    return peticion.pipe(map((r) => r.data as T));
+  }
+}

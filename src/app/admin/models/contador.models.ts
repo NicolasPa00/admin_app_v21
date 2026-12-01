@@ -199,6 +199,18 @@ export interface DocumentoFe {
   /** `PRUEBAS` = sin validez fiscal (set de habilitación, negocios demo). */
   ambiente?: 'PRUEBAS' | 'PRODUCCION' | string | null;
   ultimo_error: string | null;
+  // --- Portal del contador: EMISION-FV-NOTAS (ADR-034 Enmienda 1) ---
+  /** `MANUAL` = factura manual del portal; si no, la vertical de donde salió (RESTAURANTE…). */
+  origen?: string | null;
+  concepto_nota?: string | null;
+  /** La factura que corrige (notas). */
+  referencia?: string | null;
+  /** La factura ya tiene su nota crédito de anulación total. */
+  anulada_con_nota?: boolean;
+  /** Solo lo emitido por una persona desde el portal. */
+  emitido_por?: { nombre: string | null; modo: 'LIGADO' | 'PROPIO' | 'ADMIN' } | null;
+  correo_comprador?: string | null;
+  // --- fin EMISION-FV-NOTAS ---
 }
 
 export interface DocumentosContador {

@@ -1,0 +1,81 @@
+<main class="rc-pagina">
+  <section class="rc-tarjeta" aria-labelledby="ac-titulo">
+    <header class="rc-cabeza">
+      <span class="rc-insignia" aria-hidden="true">
+        <lucide-icon name="briefcase" [size]="20" />
+      </span>
+      <div>
+        <h1 id="ac-titulo" class="rc-titulo">Activa tu cuenta de contador</h1>
+        <p class="rc-subtitulo">
+          Elige tu contraseña. Solo tú la conoces: el negocio que te creó la cuenta no la ve.
+        </p>
+      </div>
+    </header>
+
+    @if (!token) {
+      <p class="rc-aviso rc-aviso--error" role="alert">
+        El enlace está incompleto. Ábrelo de nuevo desde el correo o pídele al negocio que te envíe
+        otro.
+      </p>
+    } @else if (lista()) {
+      <div class="rc-listo" role="status">
+        <lucide-icon name="circle-check" [size]="32" aria-hidden="true" />
+        <p>
+          Tu cuenta quedó activa. Entra con tu número de documento y la contraseña que elegiste.
+        </p>
+        <a routerLink="/login" class="btn btn--primary">Ir a iniciar sesión</a>
+      </div>
+    } @else {
+      @if (error(); as texto) {
+        <p class="rc-aviso rc-aviso--error" role="alert">{{ texto }}</p>
+      }
+      <form class="rc-form" novalidate (submit)="activar(); $event.preventDefault()">
+        <label class="rc-campo">
+          <span class="rc-etiqueta">Contraseña</span>
+          <span class="rc-clave">
+            <input
+              class="rc-input"
+              autocomplete="new-password"
+              [type]="mostrar() ? 'text' : 'password'"
+              [value]="clave()"
+              (input)="campo(clave.set.bind(clave), $event)"
+              [attr.aria-invalid]="intento() && errorClave() ? 'true' : null"
+            />
+            <button
+              type="button"
+              class="rc-ojo"
+              [attr.aria-label]="mostrar() ? 'Ocultar contraseña' : 'Ver contraseña'"
+              (click)="mostrar.set(!mostrar())"
+            >
+              <lucide-icon [name]="mostrar() ? 'eye-off' : 'eye'" [size]="16" />
+            </button>
+          </span>
+          <span class="rc-ayuda">Mínimo 8 caracteres, con una mayúscula y un número.</span>
+          @if (intento() && errorClave(); as e) {
+            <span class="rc-error">{{ e }}</span>
+          }
+        </label>
+        <label class="rc-campo">
+          <span class="rc-etiqueta">Repite la contraseña</span>
+          <input
+            class="rc-input"
+            autocomplete="new-password"
+            [type]="mostrar() ? 'text' : 'password'"
+            [value]="confirmacion()"
+            (input)="campo(confirmacion.set.bind(confirmacion), $event)"
+            [attr.aria-invalid]="intento() && errorConfirmacion() ? 'true' : null"
+          />
+          @if (intento() && errorConfirmacion(); as e) {
+            <span class="rc-error">{{ e }}</span>
+          }
+        </label>
+        <button type="submit" class="btn btn--primary rc-enviar" [disabled]="enviando()">
+          @if (enviando()) {
+            <lucide-icon name="loader-2" [size]="16" class="rc-girar" aria-hidden="true" />
+          }
+          Activar mi cuenta
+        </button>
+      </form>
+    }
+  </section>
+</main>

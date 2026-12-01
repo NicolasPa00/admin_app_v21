@@ -1,0 +1,193 @@
+<!-- Acciones cortas sobre un documento (matriz §1). -->
+<dialog
+  #dialogo
+  class="em-dialogo em-dialogo--estrecho"
+  aria-labelledby="ad-titulo"
+  (cancel)="$event.preventDefault(); cerrar()"
+>
+  <app-modal-cabecera
+    [icono]="cabecera().icono"
+    [titulo]="cabecera().titulo"
+    [subtitulo]="doc()?.numero ? 'Documento ' + doc()?.numero : 'Documento sin número'"
+    tituloId="ad-titulo"
+    [bloqueado]="enviando()"
+    (cerrar)="cerrar()"
+  />
+
+  <form class="em-cuerpo" (submit)="$event.preventDefault(); enviar()" novalidate>
+    @switch (accion()) {
+      @case ('ANULAR') {
+        <div class="em-aviso">
+          <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+          <div>
+            Si la factura ya tiene número, se emite una nota crédito por el total que la anula ante
+            la DIAN. Si todavía no lo tiene, se anula sin nota. No se puede deshacer.
+          </div>
+        </div>
+        <label class="em-campo">
+          <span>Motivo ({{ motivo().trim().length }}/250)</span>
+          <textarea
+            maxlength="250"
+            placeholder="Por qué se anula (mínimo 10 caracteres)"
+            [value]="motivo()"
+            (input)="motivo.set($any($event.target).value)"
+          ></textarea>
+        </label>
+      }
+      @case ('REENVIAR') {
+        <label class="em-campo">
+          <span>Correo</span>
+          <input
+            type="email"
+            maxlength="150"
+            [value]="correo()"
+            (input)="correo.set($any($event.target).value)"
+          />
+        </label>
+        @if (correoDistinto()) {
+          <div class="em-aviso">
+            <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+            <div>
+              No es el correo del comprador{{ doc()?.correo ? ' (' + doc()?.correo + ')' : '' }}.
+              <label class="em-check">
+                <input
+                  type="checkbox"
+                  [checked]="confirmarOtro()"
+                  (change)="confirmarOtro.set($any($event.target).checked)"
+                />
+                <span>Sí, enviarlo a este correo</span>
+              </label>
+            </div>
+          </div>
+        }
+        <p class="em-ayuda">
+          Va el mismo correo oficial, con el PDF y el XML. Máximo 20 reenvíos al día.
+        </p>
+      }
+      @case ('COMPRADOR') {
+        @if (doc()?.ultimo_error) {
+          <div class="em-aviso em-aviso--error">
+            <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+            <div>{{ doc()?.ultimo_error }}</div>
+          </div>
+        }
+        <div class="em-rejilla">
+          <label class="em-campo">
+            <span>Tipo de documento</span>
+            <select
+              [value]="comprador().tipo_documento"
+              (change)="ponerComprador('tipo_documento', $any($event.target).value)"
+            >
+              <option value="13">Cédula de ciudadanía</option>
+              <option value="31">NIT</option>
+              <option value="22">Cédula de extranjería</option>
+              <option value="41">Pasaporte</option>
+            </select>
+          </label>
+          <div class="em-campo">
+            <span id="ad-num">Número</span>
+            <div class="em-fila-boton">
+              <input
+                aria-labelledby="ad-num"
+                inputmode="numeric"
+                maxlength="20"
+                [value]="comprador().numero_documento"
+                (input)="ponerComprador('numero_documento', $any($event.target).value)"
+              />
+              <button
+                type="button"
+                class="btn btn--outline btn--sm"
+                (click)="buscarComprador()"
+                [disabled]="buscando()"
+              >
+                <lucide-icon
+                  [name]="buscando() ? 'loader-2' : 'search'"
+                  [size]="14"
+                  aria-hidden="true"
+                />
+                Buscar
+              </button>
+            </div>
+          </div>
+          @if (comprador().tipo_persona === '1') {
+            <label class="em-campo em-campo--ancho">
+              <span>Razón social</span>
+              <input
+                maxlength="255"
+                [value]="comprador().razon_social ?? ''"
+                (input)="ponerComprador('razon_social', $any($event.target).value)"
+              />
+            </label>
+          } @else {
+            <label class="em-campo em-campo--ancho">
+              <span>Nombre completo</span>
+              <input
+                maxlength="255"
+                [value]="comprador().nombres ?? ''"
+                (input)="ponerComprador('nombres', $any($event.target).value)"
+              />
+            </label>
+          }
+          <label class="em-campo em-campo--ancho">
+            <span>Correo</span>
+            <input
+              type="email"
+              maxlength="150"
+              [value]="comprador().correo ?? ''"
+              (input)="ponerComprador('correo', $any($event.target).value)"
+            />
+          </label>
+        </div>
+      }
+      @default {
+        @if (doc()?.ultimo_error) {
+          <div class="em-aviso em-aviso--error">
+            <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+            <div>{{ doc()?.ultimo_error }}</div>
+          </div>
+        }
+        <p class="em-ayuda">
+          Se vuelve a enviar a la DIAN con el mismo número. Si fue rechazado por un dato del
+          comprador, corrígelo primero.
+        </p>
+      }
+    }
+
+    @if (error(); as texto) {
+      <div class="em-aviso em-aviso--error" role="alert">
+        <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+        <div>{{ texto }}</div>
+      </div>
+    }
+  </form>
+
+  <footer class="em-pie">
+    <button type="button" class="btn btn--ghost" (click)="cerrar()" [disabled]="enviando()">
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      (click)="enviar()"
+      [disabled]="enviando() || !listo()"
+    >
+      @if (enviando()) {
+        <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" />
+      }
+      @switch (accion()) {
+        @case ('ANULAR') {
+          Anular factura
+        }
+        @case ('REENVIAR') {
+          Enviar
+        }
+        @case ('COMPRADOR') {
+          Guardar y enviar
+        }
+        @default {
+          Reintentar
+        }
+      }
+    </button>
+  </footer>
+</dialog>

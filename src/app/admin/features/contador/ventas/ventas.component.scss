@@ -9,7 +9,8 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
     gap: 1rem;
-    align-items: start;
+    /* Las dos tarjetas a la misma altura (antes una acababa 20 px más arriba que la otra). */
+    align-items: stretch;
     min-width: 0;
   }
 
@@ -43,12 +44,25 @@
       color: var(--color-text-primary);
       overflow-wrap: anywhere;
     }
-    td {
+    /* Todas las columnas menos la primera llevan su aire a la izquierda, también en la cabecera:
+       sin él «Base» e «Impuesto» se pegaban («BaseImpuesto») en el celular. */
+    td,
+    thead th + th {
       padding-left: 0.6rem;
+    }
+    td,
+    thead th {
+      white-space: nowrap;
     }
     tr:last-child th,
     tr:last-child td {
       border-bottom: none;
     }
+  }
+}
+
+@media (max-width: 520px) {
+  .vt__mini {
+    font-size: var(--font-size-xs);
   }
 }

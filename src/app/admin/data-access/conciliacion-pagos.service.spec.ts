@@ -17,7 +17,13 @@ describe('ConciliacionPagosService', () => {
   const autenticado = signal(false);
   const suplantando = signal(false);
   let api: { conciliarPendientes: ReturnType<typeof vi.fn> };
-  let auth: { isAuthenticated: () => boolean; isImpersonating: () => boolean; refrescarSesion: ReturnType<typeof vi.fn> };
+  let auth: {
+    isAuthenticated: () => boolean;
+    isImpersonating: () => boolean;
+    currentUser: () => unknown;
+    refrescarSesion: ReturnType<typeof vi.fn>;
+  };
+  const usuario = signal<unknown>(null);
   let toast: { exito: ReturnType<typeof vi.fn> };
   let servicio: ConciliacionPagosService;
   let visibilidad: 'visible' | 'hidden';
@@ -36,13 +42,18 @@ describe('ConciliacionPagosService', () => {
     vi.useFakeTimers();
     autenticado.set(false);
     suplantando.set(false);
+    usuario.set(null);
     visibilidad = 'visible';
-    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => visibilidad });
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => visibilidad,
+    });
 
     api = { conciliarPendientes: vi.fn(() => of({ aplicados: [], pendientes: 0 })) };
     auth = {
       isAuthenticated: () => autenticado(),
       isImpersonating: () => suplantando(),
+      currentUser: () => usuario(),
       refrescarSesion: vi.fn(() =>
         of({ negocios: [{ id_negocio: 13, plan: { fecha_fin: '2026-10-23T23:59:59' } }] } as never),
       ),
@@ -144,7 +155,9 @@ describe('ConciliacionPagosService', () => {
 
     expect(auth.refrescarSesion).toHaveBeenCalledTimes(1);
     expect(toast.exito).toHaveBeenCalledTimes(1);
-    expect(toast.exito.mock.calls[0][0]).toMatch(/Confirmamos tu pago: tu plan está activo hasta el .*2026/);
+    expect(toast.exito.mock.calls[0][0]).toMatch(
+      /Confirmamos tu pago: tu plan está activo hasta el .*2026/,
+    );
     expect(servicio.pagosConfirmados()).toBe(1);
   });
 
@@ -176,5 +189,19 @@ describe('ConciliacionPagosService', () => {
 
     expect(() => TestBed.tick()).not.toThrow();
     expect(toast.exito).not.toHaveBeenCalled();
+  });
+
+  it('quien SOLO es contador no consulta (el candado le contestaría 403)', () => {
+    usuario.set({
+      roles_globales: [],
+      negocios: [{ id_negocio: 41, roles: [{ descripcion: 'CONTADOR' }] }],
+    });
+    autenticado.set(true);
+    servicio = crear();
+    TestBed.tick();
+    cambiarPestana('visible');
+    vi.advanceTimersByTime(5_000);
+
+    expect(api.conciliarPendientes).not.toHaveBeenCalled();
   });
 });

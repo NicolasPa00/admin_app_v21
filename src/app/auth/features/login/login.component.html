@@ -32,7 +32,12 @@
         <div class="campo">
           <label for="login-num-id" class="campo__etiqueta">Número de identificación</label>
           <div class="campo__caja">
-            <lucide-icon name="user" [size]="18" class="campo__icono" aria-hidden="true"></lucide-icon>
+            <lucide-icon
+              name="user"
+              [size]="18"
+              class="campo__icono"
+              aria-hidden="true"
+            ></lucide-icon>
             <input
               id="login-num-id"
               type="text"
@@ -43,7 +48,9 @@
               [value]="numIdentificacion()"
               (input)="updateField(numIdentificacion, $event)"
               (blur)="numIdentificacionTouched.set(true)"
-              [attr.aria-invalid]="numIdentificacionTouched() && numIdentificacionError() ? 'true' : null"
+              [attr.aria-invalid]="
+                numIdentificacionTouched() && numIdentificacionError() ? 'true' : null
+              "
               [attr.aria-describedby]="
                 numIdentificacionTouched() && numIdentificacionError() ? 'login-num-id-error' : null
               "
@@ -63,7 +70,12 @@
             <a routerLink="/auth/forgot-password" class="credenciales__enlace">¿La olvidaste?</a>
           </div>
           <div class="campo__caja">
-            <lucide-icon name="lock" [size]="18" class="campo__icono" aria-hidden="true"></lucide-icon>
+            <lucide-icon
+              name="lock"
+              [size]="18"
+              class="campo__icono"
+              aria-hidden="true"
+            ></lucide-icon>
             <input
               id="login-password"
               [type]="showPassword() ? 'text' : 'password'"
@@ -74,7 +86,9 @@
               (input)="updateField(password, $event)"
               (blur)="passwordTouched.set(true)"
               [attr.aria-invalid]="passwordTouched() && passwordError() ? 'true' : null"
-              [attr.aria-describedby]="passwordTouched() && passwordError() ? 'login-password-error' : null"
+              [attr.aria-describedby]="
+                passwordTouched() && passwordError() ? 'login-password-error' : null
+              "
             />
             <button
               type="button"
@@ -99,7 +113,12 @@
 
         <button type="submit" class="credenciales__entrar" [disabled]="loading()">
           @if (loading()) {
-            <lucide-icon name="loader-2" [size]="18" class="credenciales__girando" aria-hidden="true"></lucide-icon>
+            <lucide-icon
+              name="loader-2"
+              [size]="18"
+              class="credenciales__girando"
+              aria-hidden="true"
+            ></lucide-icon>
             Entrando…
           } @else {
             Iniciar sesión
@@ -107,6 +126,11 @@
           }
         </button>
       </form>
+
+      <!-- ADR-034 Enmienda 1: la contadora independiente crea su propia cuenta. -->
+      <a routerLink="/auth/registro-contador" class="credenciales__enlace">
+        ¿Eres contador? Crea tu cuenta de contador
+      </a>
 
       <a routerLink="/" class="credenciales__volver">
         <lucide-icon name="chevron-left" [size]="16" aria-hidden="true"></lucide-icon>

@@ -1,0 +1,499 @@
+<!--
+  Pestaña «Nómina» de la ficha (ADR-034 Enmienda 1, diseño §5). Nace apagada por negocio.
+  «Transmisión de la nómina que usted liquida»: EscalApp no liquida, transmite lo que se escribe.
+-->
+<div class="ne">
+  @if (error(); as texto) {
+    <div class="ct-estado" role="alert">
+      <lucide-icon name="circle-alert" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">No se pudo cargar la nómina</p>
+      <p class="ct-estado-desc">{{ texto }}</p>
+      <button type="button" class="btn btn--primary" (click)="recargar()">
+        <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
+      </button>
+    </div>
+  } @else if (cargando() && !datos()) {
+    <div class="ct-skeleton" aria-busy="true" aria-label="Cargando la nómina">
+      <div class="ct-sk ct-sk--bajo"></div>
+      <div class="ct-sk ct-sk--alto"></div>
+    </div>
+  } @else if (estado(); as e) {
+    @if (!e.habilitada) {
+      <div class="ct-estado">
+        <lucide-icon name="briefcase" [size]="32" aria-hidden="true" />
+        <p class="ct-estado-titulo">La nómina electrónica no está encendida para esta empresa</p>
+        <p class="ct-estado-desc">
+          Para transmitirla, la empresa tiene que registrar ante la DIAN su software de nómina
+          (Software ID, PIN y set de pruebas). Cuando termine, EscalApp la enciende y aquí podrás
+          registrar los empleados, escribir lo que liquidaste cada mes y transmitirlo.
+        </p>
+      </div>
+    } @else {
+      <!-- Excepción documentada al estándar de _pestanas.scss (como el segundo nivel de
+           Proveedores en restaurante_app): «Liquidación del mes» / «Empleados» cambian de sección,
+           pero van justo debajo de la raya de pestañas de la ficha y dos rayas seguidas parecen un
+           error. Por eso van en botoncitos. -->
+      <div class="ct-toolbar">
+        <div class="ui-filtros" role="group" aria-label="Vista de la nómina">
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="vista() === 'mes'"
+            [attr.aria-pressed]="vista() === 'mes'"
+            (click)="elegirVista('mes')"
+          >
+            Liquidación del mes
+          </button>
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="vista() === 'empleados'"
+            [attr.aria-pressed]="vista() === 'empleados'"
+            (click)="elegirVista('empleados')"
+          >
+            Empleados
+            <span class="ui-filtro__n">{{ empleadosActivos().length }}</span>
+          </button>
+        </div>
+        <p class="ne-rotulo">{{ e.rotulo }}</p>
+      </div>
+
+      @if (enPruebas()) {
+        <div class="ct-banner ct-banner--nota">
+          <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+          <span>
+            Ambiente de pruebas de la DIAN: lo que se transmita aquí es un documento de prueba, sin
+            validez fiscal.
+          </span>
+        </div>
+      }
+      @if (!e.numeracion || !e.proveedor_listo) {
+        <div class="ct-banner ct-banner--error">
+          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+          <span>
+            Falta
+            {{
+              !e.proveedor_listo
+                ? 'el certificado de firma del negocio'
+                : 'la numeración de la nómina'
+            }}: puedes preparar la nómina, pero no transmitirla hasta que EscalApp lo configure.
+          </span>
+        </div>
+      }
+
+      @if (vista() === 'empleados') {
+        <section class="ct-card ne-seccion" aria-labelledby="ne-emp-tit">
+          <div class="ne-cabeza">
+            <div>
+              <h2 id="ne-emp-tit" class="ct-card-title">Empleados</h2>
+              <p class="ct-card-desc">
+                Los datos que pide la DIAN. Al negocio le llega un aviso cada vez que alguien se da
+                de alta, cambia de sueldo o de cuenta, o se retira.
+              </p>
+            </div>
+            <div class="ne-acciones">
+              <label class="em-check">
+                <input
+                  type="checkbox"
+                  [checked]="verRetirados()"
+                  (change)="verRetirados.set($any($event.target).checked)"
+                />
+                <span>Ver retirados</span>
+              </label>
+              <button type="button" class="btn btn--primary" (click)="nuevoEmpleado()">
+                <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Nuevo empleado
+              </button>
+            </div>
+          </div>
+
+          @if (empleadosVisibles().length === 0) {
+            <div class="ct-estado">
+              <lucide-icon name="users" [size]="32" aria-hidden="true" />
+              <p class="ct-estado-titulo">Todavía no hay empleados en la nómina</p>
+              <p class="ct-estado-desc">Registra a cada persona con los datos de su contrato.</p>
+            </div>
+          } @else {
+            <div class="ct-tabla-wrap">
+              <table class="ct-tabla">
+                <thead>
+                  <tr>
+                    <th scope="col">Empleado</th>
+                    <th scope="col">Documento</th>
+                    <th scope="col" class="ct-num">Sueldo</th>
+                    <th scope="col">Ingreso</th>
+                    <th scope="col">Cuenta</th>
+                    <th scope="col"><span class="sr-only">Acciones</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (emp of empleadosVisibles(); track emp.id_empleado) {
+                    <tr>
+                      <td class="ct-ancho">
+                        {{ nombreCorto(emp) }}
+                        @if (emp.estado === 'I') {
+                          <span class="ct-pill ct-pill--anulado">Retirado</span>
+                        }
+                      </td>
+                      <td data-label="Documento" class="ct-nowrap">{{ emp.numero_documento }}</td>
+                      <td data-label="Sueldo" class="ct-num">{{ dinero(emp.sueldo) }}</td>
+                      <td data-label="Ingreso" class="ct-nowrap">
+                        {{ conAnio(emp.fecha_ingreso) }}
+                      </td>
+                      <td data-label="Cuenta" class="ct-nowrap ct-muted">
+                        {{ emp.cuenta_enmascarada ?? '—' }}
+                      </td>
+                      <td class="ct-nowrap ne-botones ct-ancho">
+                        @if (emp.estado === 'A') {
+                          <button
+                            type="button"
+                            class="ct-icon-btn"
+                            (click)="editarEmpleado(emp)"
+                            [attr.aria-label]="'Editar a ' + nombreCorto(emp)"
+                            title="Editar"
+                          >
+                            <lucide-icon name="pencil" [size]="16" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            class="ct-icon-btn"
+                            (click)="retirarEmpleado(emp)"
+                            [attr.aria-label]="'Retirar a ' + nombreCorto(emp)"
+                            title="Retirar"
+                          >
+                            <lucide-icon name="user-minus" [size]="16" aria-hidden="true" />
+                          </button>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+      } @else {
+        @if (!periodo()) {
+          <section class="ct-card ne-seccion" aria-labelledby="ne-abrir-tit">
+            <h2 id="ne-abrir-tit" class="ct-card-title">
+              La nómina de {{ mes() }} todavía no está abierta
+            </h2>
+            <p class="ct-card-desc">
+              Ábrela para escribir lo que se le pagó a cada empleado. Después la transmites a la
+              DIAN.
+            </p>
+            <div class="ne-abrir">
+              <label class="em-campo">
+                <span>Fecha de pago</span>
+                <input
+                  type="date"
+                  [value]="fechaPago()"
+                  (input)="fechaPago.set($any($event.target).value)"
+                />
+              </label>
+              <button
+                type="button"
+                class="btn btn--primary"
+                [disabled]="abriendo() || !fechaPago()"
+                (click)="abrirPeriodo()"
+              >
+                @if (abriendo()) {
+                  <lucide-icon name="loader-2" [size]="16" class="ct-girar" aria-hidden="true" />
+                } @else {
+                  <lucide-icon name="plus" [size]="16" aria-hidden="true" />
+                }
+                Abrir la nómina de {{ mes() }}
+              </button>
+            </div>
+          </section>
+        } @else {
+          @if (totales(); as t) {
+            <div class="ct-totales" [attr.aria-label]="'Totales de la nómina de ' + mes()">
+              <div>
+                <p class="ct-total-label">Devengado</p>
+                <p class="ct-total-valor">{{ dinero(t.devengados) }}</p>
+              </div>
+              <div>
+                <p class="ct-total-label">Deducciones</p>
+                <p class="ct-total-valor">{{ dinero(t.deducciones) }}</p>
+              </div>
+              <div>
+                <p class="ct-total-label">Neto pagado</p>
+                <p class="ct-total-valor">{{ dinero(t.neto) }}</p>
+              </div>
+              <div>
+                <p class="ct-total-label">Fecha de pago</p>
+                <p class="ct-total-valor">{{ diaCorto(periodo()?.fecha_pago) }}</p>
+              </div>
+            </div>
+          }
+
+          <section class="ct-card ne-seccion" aria-labelledby="ne-mes-tit">
+            <div class="ne-cabeza">
+              <div>
+                <h2 id="ne-mes-tit" class="ct-card-title">Nómina de {{ mes() }}</h2>
+                <p class="ct-card-desc">
+                  @if (periodo()?.transmitido_en) {
+                    Transmitida el {{ fechaHora(periodo()?.transmitido_en) }}.
+                  }
+                  {{ borradores() }} lista(s) para transmitir · {{ sinLiquidar() }} sin liquidar.
+                </p>
+              </div>
+              <div class="ne-acciones">
+                <button
+                  type="button"
+                  class="btn btn--outline"
+                  (click)="recargar()"
+                  [disabled]="cargando()"
+                >
+                  <lucide-icon
+                    name="refresh-cw"
+                    [size]="16"
+                    [class.ct-girar]="cargando()"
+                    aria-hidden="true"
+                  />
+                  Actualizar
+                </button>
+                <button
+                  type="button"
+                  class="btn btn--primary"
+                  [disabled]="borradores() === 0 || !e.numeracion || !e.proveedor_listo"
+                  (click)="pedirTransmitir()"
+                >
+                  <lucide-icon name="send" [size]="16" aria-hidden="true" /> Transmitir a la DIAN
+                </button>
+              </div>
+            </div>
+
+            @if (filas().length === 0) {
+              <div class="ct-estado">
+                <lucide-icon name="users" [size]="32" aria-hidden="true" />
+                <p class="ct-estado-titulo">No hay empleados para liquidar</p>
+                <button type="button" class="btn btn--outline" (click)="elegirVista('empleados')">
+                  Registrar empleados
+                </button>
+              </div>
+            } @else {
+              <div class="ct-tabla-wrap">
+                <table class="ct-tabla">
+                  <thead>
+                    <tr>
+                      <th scope="col">Empleado</th>
+                      <th scope="col">Estado</th>
+                      <th scope="col" class="ct-num">Devengado</th>
+                      <th scope="col" class="ct-num">Deducciones</th>
+                      <th scope="col" class="ct-num">Neto</th>
+                      <th scope="col">Documento</th>
+                      <th scope="col"><span class="sr-only">Acciones</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (f of filas(); track f.id_empleado) {
+                      @let est =
+                        estadoFila(
+                          f.liquidacion?.estado ?? null,
+                          f.liquidacion?.estado_documento ?? null
+                        );
+                      <tr>
+                        <td class="ct-ancho">
+                          {{ f.nombre }}
+                          <span class="ct-sub">{{ f.documento }}</span>
+                        </td>
+                        <td data-label="Estado" class="ct-ancho">
+                          <span class="ct-pill" [class]="'ct-pill ct-pill--' + est.clase">{{
+                            est.texto
+                          }}</span>
+                          @if (
+                            f.liquidacion?.estado_documento === 'RECHAZADO' &&
+                            f.liquidacion?.ultimo_error
+                          ) {
+                            <span class="ct-sub ne-error" [title]="f.liquidacion?.ultimo_error">{{
+                              f.liquidacion?.ultimo_error
+                            }}</span>
+                          }
+                        </td>
+                        <td data-label="Devengado" class="ct-num">
+                          {{ f.liquidacion ? dinero(f.liquidacion.total_devengados) : '—' }}
+                        </td>
+                        <td data-label="Deducciones" class="ct-num">
+                          {{ f.liquidacion ? dinero(f.liquidacion.total_deducciones) : '—' }}
+                        </td>
+                        <td data-label="Neto" class="ct-num">
+                          {{ f.liquidacion ? dinero(f.liquidacion.total_comprobante) : '—' }}
+                        </td>
+                        <td data-label="Documento" class="ct-nowrap">
+                          {{ f.liquidacion?.numero ?? '—' }}
+                          @if (f.liquidacion?.ajustes) {
+                            <span class="ct-sub">{{ f.liquidacion?.ajustes }} ajuste(s)</span>
+                          }
+                        </td>
+                        <td class="ct-nowrap ne-botones ct-ancho">
+                          @if (editable(f)) {
+                            <button
+                              type="button"
+                              class="btn btn--outline ne-btn"
+                              (click)="liquidar(f)"
+                            >
+                              <lucide-icon name="pencil" [size]="16" aria-hidden="true" />
+                              {{ f.liquidacion ? 'Corregir' : 'Liquidar' }}
+                            </button>
+                          }
+                          @if (ajustable(f)) {
+                            <button
+                              type="button"
+                              class="ct-icon-btn"
+                              (click)="reemplazar(f)"
+                              [attr.aria-label]="'Ajustar la nómina de ' + f.nombre"
+                              title="Ajustar (reemplazar)"
+                            >
+                              <lucide-icon name="pencil" [size]="16" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              class="ct-icon-btn"
+                              (click)="pedirEliminar(f)"
+                              [attr.aria-label]="'Eliminar la nómina de ' + f.nombre"
+                              title="Eliminar ante la DIAN"
+                            >
+                              <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              class="ct-icon-btn"
+                              (click)="descargar(f, 'pdf')"
+                              [attr.aria-label]="'Descargar el PDF de ' + f.nombre"
+                              title="PDF"
+                            >
+                              <lucide-icon name="download" [size]="16" aria-hidden="true" />
+                            </button>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+        }
+      }
+    }
+  }
+</div>
+
+@if (idNegocio(); as id) {
+  <app-empleado-dialogo [idNegocio]="id" (guardado)="recargar()" />
+  <app-liquidacion-dialogo [idNegocio]="id" (guardada)="recargar()" />
+}
+
+<dialog
+  #transmitirDialogo
+  class="em-dialogo em-dialogo--estrecho"
+  aria-labelledby="ne-tx-titulo"
+  (cancel)="$event.preventDefault(); cerrarTransmitir()"
+>
+  <app-modal-cabecera
+    icono="file-text"
+    titulo="Transmitir la nómina"
+    [subtitulo]="'Nómina de ' + mes()"
+    tituloId="ne-tx-titulo"
+    [bloqueado]="transmitiendo()"
+    (cerrar)="cerrarTransmitir()"
+  />
+  <div class="em-cuerpo">
+    <p class="em-ayuda">
+      Se enviará a la DIAN un documento soporte de pago de nómina electrónica por cada una de las
+      {{ borradores() }} liquidación(es) lista(s). Después de enviadas no se editan: se corrigen con
+      una nota de ajuste. Al negocio le llega un aviso con el total del mes.
+    </p>
+    @if (enPruebas()) {
+      <div class="em-aviso">
+        <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+        <div>Ambiente de pruebas: los documentos no tienen validez fiscal.</div>
+      </div>
+    }
+    @if (errorTransmitir(); as texto) {
+      <div class="em-aviso em-aviso--error" role="alert">
+        <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+        <div>{{ texto }}</div>
+      </div>
+    }
+  </div>
+  <footer class="em-pie">
+    <button
+      type="button"
+      class="btn btn--outline"
+      [disabled]="transmitiendo()"
+      (click)="cerrarTransmitir()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [disabled]="transmitiendo()"
+      (click)="transmitir()"
+    >
+      @if (transmitiendo()) {
+        <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" />
+      }
+      Transmitir
+    </button>
+  </footer>
+</dialog>
+
+<dialog
+  #eliminarDialogo
+  class="em-dialogo em-dialogo--estrecho"
+  aria-labelledby="ne-el-titulo"
+  (cancel)="$event.preventDefault(); cerrarEliminar()"
+>
+  <app-modal-cabecera
+    icono="trash-2"
+    titulo="Eliminar la nómina ante la DIAN"
+    [subtitulo]="aEliminar()?.nombre ?? ''"
+    tituloId="ne-el-titulo"
+    [bloqueado]="eliminando()"
+    (cerrar)="cerrarEliminar()"
+  />
+  <div class="em-cuerpo">
+    <p class="em-ayuda">
+      Se envía una nota de ajuste «Eliminar»: el documento queda invalidado ante la DIAN (sigue
+      existiendo, marcado). Úsala solo si se transmitió por error.
+    </p>
+    <label class="em-campo">
+      <span>Motivo ({{ motivoEliminar().trim().length }}/250)</span>
+      <textarea
+        maxlength="250"
+        [value]="motivoEliminar()"
+        (input)="motivoEliminar.set($any($event.target).value)"
+      ></textarea>
+    </label>
+    @if (errorEliminar(); as texto) {
+      <div class="em-aviso em-aviso--error" role="alert">
+        <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+        <div>{{ texto }}</div>
+      </div>
+    }
+  </div>
+  <footer class="em-pie">
+    <button
+      type="button"
+      class="btn btn--outline"
+      [disabled]="eliminando()"
+      (click)="cerrarEliminar()"
+    >
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [disabled]="eliminando() || motivoEliminar().trim().length < 10"
+      (click)="eliminar()"
+    >
+      @if (eliminando()) {
+        <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" />
+      }
+      Eliminar
+    </button>
+  </footer>
+</dialog>

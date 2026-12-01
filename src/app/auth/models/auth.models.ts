@@ -86,6 +86,18 @@ export interface User {
   negocios: UserNegocio[];
   /** Roles sin negocio (ej. Super Admin). */
   roles_globales: UserRol[];
+  /**
+   * Cuenta de contador (ADR-034 Enmienda 1): `LIGADO` la creó un negocio, `PROPIO` se registró
+   * ella. Con ella es «solo contador» aunque no tenga ningún negocio todavía.
+   */
+  cuenta_contador?: CuentaContador | null;
+}
+
+export interface CuentaContador {
+  modo: 'LIGADO' | 'PROPIO';
+  tarjeta_profesional?: string | null;
+  /** Hoy siempre `false`: la tarjeta es «declarada, no verificada». */
+  tp_verificada?: boolean;
 }
 
 // ===================== Configuración / Plan =====================
@@ -179,14 +191,17 @@ export type ForgotPasswordResponse = ApiResponse;
  *  Verifica el OTP y actualiza la contraseña. */
 export interface ResetPasswordRequest {
   email: string;
-  code: string;        // 6 dígitos
+  code: string; // 6 dígitos
   newPassword: string;
 }
 
 export type ResetPasswordResponse = ApiResponse;
 
 /** Verificación de OTP (paso 1 del flujo de reset-password) */
-export interface VerifyOtpRequest { email: string; code: string; }
+export interface VerifyOtpRequest {
+  email: string;
+  code: string;
+}
 export type VerifyOtpResponse = ApiResponse;
 
 export type ApiOkResponse = ApiResponse;
@@ -225,4 +240,3 @@ export interface TrialVerificarData {
 
 export type TrialEnviarCodigoResponse = ApiResponse;
 export type TrialVerificarResponse = ApiResponse<TrialVerificarData>;
-

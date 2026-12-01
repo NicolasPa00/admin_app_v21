@@ -1,0 +1,25 @@
+/* Factura manual — lo común de los diálogos está en ../emitir-comun.scss. */
+.fm-num {
+  flex: 1 1 120px;
+}
+
+.fm-vence {
+  max-width: 220px;
+}
+
+.fm-pago {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: var(--spacing-sm);
+  align-items: end;
+  min-width: 0;
+}
+
+.fm-error {
+  color: var(--color-error);
+}
+
+.fm-confirmar {
+  margin-top: 0.5rem;
+  font-weight: 600;
+}

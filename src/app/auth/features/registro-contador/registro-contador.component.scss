@@ -1,0 +1,244 @@
+/* Registro del contador y activación de la cuenta (ADR-034 Enmienda 1). Tokens del panel
+   (--color-*), sin colores escritos a mano. La usan también `activar-cuenta`. */
+
+.rc-pagina {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-lg, 24px) 16px;
+  background-color: var(--color-bg);
+}
+
+.rc-tarjeta {
+  width: 100%;
+  max-width: 520px;
+  min-width: 0;
+  padding: var(--spacing-2xl, 32px) var(--spacing-xl, 24px);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: var(--shadow-elevated);
+}
+
+.rc-cabeza {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.rc-insignia {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  color: var(--color-primary);
+  background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.rc-titulo {
+  margin: 0;
+  font-size: var(--font-size-xl, 24px);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.rc-subtitulo {
+  margin: 4px 0 0;
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.rc-aviso {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md, 8px);
+  font-size: var(--font-size-sm, 14px);
+
+  &--error {
+    color: var(--color-error);
+    background-color: var(--color-error-bg);
+    border: 1px solid var(--color-error);
+  }
+
+  &--info {
+    color: var(--color-text-primary);
+    background-color: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+    border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
+  }
+}
+
+.rc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rc-fila {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 14px;
+}
+
+.rc-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rc-etiqueta {
+  font-size: var(--font-size-xs, 12px);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.rc-input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 400;
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+
+  &[readonly] {
+    background-color: var(--color-bg);
+  }
+
+  &--codigo {
+    letter-spacing: 0.3em;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.rc-clave {
+  position: relative;
+  display: block;
+
+  .rc-input {
+    padding-right: 40px;
+  }
+}
+
+.rc-ojo {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.rc-ayuda {
+  font-size: var(--font-size-xs, 12px);
+  color: var(--color-text-secondary);
+}
+
+.rc-error {
+  font-size: var(--font-size-xs, 12px);
+  color: var(--color-error);
+}
+
+.rc-check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: var(--font-size-sm, 14px);
+  color: var(--color-text-primary);
+
+  input {
+    margin-top: 3px;
+    flex: none;
+  }
+
+  a {
+    color: var(--color-primary);
+  }
+}
+
+.rc-enviar {
+  width: 100%;
+}
+
+.rc-acciones {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.rc-listo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  color: var(--color-success);
+
+  p {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm, 14px);
+  }
+}
+
+.rc-pie {
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: var(--font-size-sm, 14px);
+  color: var(--color-text-secondary);
+
+  a {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+}
+
+.rc-girar {
+  animation: rc-girar 0.9s linear infinite;
+}
+
+@keyframes rc-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-girar {
+    animation: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .rc-tarjeta {
+    padding: 24px 16px;
+  }
+}

@@ -92,29 +92,29 @@
           }
         </p>
       } @else {
-      <div class="fac__opciones">
-        <button
-          type="button"
-          class="fac__opcion"
-          [class.is-activa]="estadoRegistro() === 'REGISTRADO'"
-          [disabled]="guardando()"
-          (click)="declararRegistro('REGISTRADO')"
-        >
-          <strong>Sí, está constituido</strong>
-          <span>Tiene Cámara de Comercio y RUT</span>
-        </button>
+        <div class="fac__opciones">
+          <button
+            type="button"
+            class="fac__opcion"
+            [class.is-activa]="estadoRegistro() === 'REGISTRADO'"
+            [disabled]="guardando()"
+            (click)="declararRegistro('REGISTRADO')"
+          >
+            <strong>Sí, está constituido</strong>
+            <span>Tiene Cámara de Comercio y RUT</span>
+          </button>
 
-        <button
-          type="button"
-          class="fac__opcion"
-          [class.is-activa]="estadoRegistro() === 'SIN_REGISTRO'"
-          [disabled]="guardando()"
-          (click)="declararRegistro('SIN_REGISTRO')"
-        >
-          <strong>Todavía no</strong>
-          <span>Mi negocio no está formalizado</span>
-        </button>
-      </div>
+          <button
+            type="button"
+            class="fac__opcion"
+            [class.is-activa]="estadoRegistro() === 'SIN_REGISTRO'"
+            [disabled]="guardando()"
+            (click)="declararRegistro('SIN_REGISTRO')"
+          >
+            <strong>Todavía no</strong>
+            <span>Mi negocio no está formalizado</span>
+          </button>
+        </div>
       }
 
       @if (mostrarFormulario()) {
@@ -123,17 +123,40 @@
         @if (ficha(); as f) {
           @if (f.numero_documento) {
             <dl class="fac__resumen">
-              <div><dt>Titular</dt><dd>{{ f.razon_social || "—" }}</dd></div>
-              <div><dt>{{ f.tipo_documento === "31" ? "NIT" : "Documento" }}</dt>
-                <dd>{{ f.numero_documento }}{{ f.dv ? "-" + f.dv : "" }}</dd></div>
+              <div>
+                <dt>Titular</dt>
+                <dd>{{ f.razon_social || '—' }}</dd>
+              </div>
+              <div>
+                <dt>{{ f.tipo_documento === '31' ? 'NIT' : 'Documento' }}</dt>
+                <dd>{{ f.numero_documento }}{{ f.dv ? '-' + f.dv : '' }}</dd>
+              </div>
               @if (f.nombre_comercial) {
-                <div><dt>Nombre comercial</dt><dd>{{ f.nombre_comercial }}</dd></div>
+                <div>
+                  <dt>Nombre comercial</dt>
+                  <dd>{{ f.nombre_comercial }}</dd>
+                </div>
               }
-              <div><dt>Dirección</dt><dd>{{ f.direccion_fiscal || "—" }}</dd></div>
-              <div><dt>Correo de facturación</dt><dd>{{ f.correo_facturacion || "—" }}</dd></div>
-              <div><dt>Teléfono</dt><dd>{{ f.telefono_facturacion || "—" }}</dd></div>
-              <div><dt>Responsabilidades</dt><dd>{{ (f.responsabilidades_fiscales || []).join(", ") || "—" }}</dd></div>
-              <div><dt>Actividad (CIIU)</dt><dd>{{ f.actividad_ciiu || "—" }}</dd></div>
+              <div>
+                <dt>Dirección</dt>
+                <dd>{{ f.direccion_fiscal || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Correo de facturación</dt>
+                <dd>{{ f.correo_facturacion || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Teléfono</dt>
+                <dd>{{ f.telefono_facturacion || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Responsabilidades</dt>
+                <dd>{{ (f.responsabilidades_fiscales || []).join(', ') || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Actividad (CIIU)</dt>
+                <dd>{{ f.actividad_ciiu || '—' }}</dd>
+              </div>
             </dl>
             @if (puedeEmitir()) {
               <p class="fac__ayuda fac__ayuda--ok">
@@ -155,7 +178,9 @@
         <div class="fac__acciones">
           <button type="button" class="fac__btn fac__btn--primario" (click)="abrirAsistente()">
             <lucide-icon name="file-text" [size]="16"></lucide-icon>
-            {{ ficha()?.numero_documento ? "Ver o editar datos legales" : "Registrar datos legales" }}
+            {{
+              ficha()?.numero_documento ? 'Ver o editar datos legales' : 'Registrar datos legales'
+            }}
           </button>
         </div>
       }
@@ -183,8 +208,8 @@
           cambian. La facturación electrónica queda apagada.
         </p>
         <p class="fac__ayuda">
-          El día que formalices tu negocio, vuelve aquí y actívala. Si tienes dudas sobre si
-          estás obligado a facturar, eso lo responde un contador.
+          El día que formalices tu negocio, vuelve aquí y actívala. Si tienes dudas sobre si estás
+          obligado a facturar, eso lo responde un contador.
         </p>
       </article>
     }
@@ -228,8 +253,8 @@
             @if (obligadaPorSerJuridica()) {
               <p class="fac__nota fac__campo--ancho">
                 <lucide-icon name="triangle-alert" [size]="14"></lucide-icon>
-                Una empresa está obligada a facturar electrónicamente <strong>siempre</strong>,
-                sin importar cuánto venda.
+                Una empresa está obligada a facturar electrónicamente <strong>siempre</strong>, sin
+                importar cuánto venda.
               </p>
             }
 
@@ -289,34 +314,54 @@
             @if (esPersonaNatural()) {
               <label class="fac__campo">
                 <span>Primer apellido</span>
-                <input class="fac__input" type="text"
+                <input
+                  class="fac__input"
+                  type="text"
                   [ngModel]="get('primer_apellido')"
-                  (ngModelChange)="set('primer_apellido', $event)" name="primer_apellido" />
+                  (ngModelChange)="set('primer_apellido', $event)"
+                  name="primer_apellido"
+                />
               </label>
               <label class="fac__campo">
                 <span>Segundo apellido</span>
-                <input class="fac__input" type="text"
+                <input
+                  class="fac__input"
+                  type="text"
                   [ngModel]="get('segundo_apellido')"
-                  (ngModelChange)="set('segundo_apellido', $event)" name="segundo_apellido" />
+                  (ngModelChange)="set('segundo_apellido', $event)"
+                  name="segundo_apellido"
+                />
               </label>
               <label class="fac__campo">
                 <span>Primer nombre</span>
-                <input class="fac__input" type="text"
+                <input
+                  class="fac__input"
+                  type="text"
                   [ngModel]="get('primer_nombre')"
-                  (ngModelChange)="set('primer_nombre', $event)" name="primer_nombre" />
+                  (ngModelChange)="set('primer_nombre', $event)"
+                  name="primer_nombre"
+                />
               </label>
               <label class="fac__campo">
                 <span>Otros nombres</span>
-                <input class="fac__input" type="text"
+                <input
+                  class="fac__input"
+                  type="text"
                   [ngModel]="get('otros_nombres')"
-                  (ngModelChange)="set('otros_nombres', $event)" name="otros_nombres" />
+                  (ngModelChange)="set('otros_nombres', $event)"
+                  name="otros_nombres"
+                />
               </label>
             } @else {
               <label class="fac__campo fac__campo--ancho">
                 <span>Razón social</span>
-                <input class="fac__input" type="text"
+                <input
+                  class="fac__input"
+                  type="text"
                   [ngModel]="get('razon_social')"
-                  (ngModelChange)="set('razon_social', $event)" name="razon_social" />
+                  (ngModelChange)="set('razon_social', $event)"
+                  name="razon_social"
+                />
                 <small>
                   Tal como aparece en el RUT, no el nombre con el que te conocen los clientes.
                 </small>
@@ -325,9 +370,13 @@
 
             <label class="fac__campo fac__campo--ancho">
               <span>Nombre comercial</span>
-              <input class="fac__input" type="text"
+              <input
+                class="fac__input"
+                type="text"
                 [ngModel]="get('nombre_comercial')"
-                (ngModelChange)="set('nombre_comercial', $event)" name="nombre_comercial" />
+                (ngModelChange)="set('nombre_comercial', $event)"
+                name="nombre_comercial"
+              />
               <small>El que ve el cliente en la factura. Puede ser distinto del anterior.</small>
             </label>
           </div>
@@ -337,40 +386,61 @@
           <div class="fac__grid">
             <label class="fac__campo fac__campo--ancho">
               <span>Responsabilidades fiscales</span>
-              <input class="fac__input" type="text" placeholder="O-47, R-99-PN"
+              <input
+                class="fac__input"
+                type="text"
+                placeholder="O-47, R-99-PN"
                 [ngModel]="responsabilidadesTexto()"
-                (ngModelChange)="fijarResponsabilidades($event)" name="responsabilidades" />
+                (ngModelChange)="fijarResponsabilidades($event)"
+                name="responsabilidades"
+              />
               <small>Los códigos que aparecen en tu RUT, separados por coma.</small>
             </label>
 
             <div class="fac__campo fac__campo--ancho">
               <span>¿Qué impuesto cobras?</span>
               <div class="fac__chips">
-                <button type="button" class="fac__chip"
-                  [class.is-activo]="esTributoActivo('01')" (click)="alternarTributo('01')">
+                <button
+                  type="button"
+                  class="fac__chip"
+                  [class.is-activo]="esTributoActivo('01')"
+                  (click)="alternarTributo('01')"
+                >
                   IVA
                 </button>
-                <button type="button" class="fac__chip"
-                  [class.is-activo]="esTributoActivo('04')" (click)="alternarTributo('04')">
+                <button
+                  type="button"
+                  class="fac__chip"
+                  [class.is-activo]="esTributoActivo('04')"
+                  (click)="alternarTributo('04')"
+                >
                   Impoconsumo (8%)
                 </button>
-                <button type="button" class="fac__chip"
-                  [class.is-activo]="esTributoActivo('ZZ')" (click)="alternarTributo('ZZ')">
+                <button
+                  type="button"
+                  class="fac__chip"
+                  [class.is-activo]="esTributoActivo('ZZ')"
+                  (click)="alternarTributo('ZZ')"
+                >
                   Ninguno
                 </button>
               </div>
               <!-- El restaurante NO cobra IVA sino impoconsumo. Es el error tributario más
                    fácil de cometer aquí, así que se dice en la propia pantalla. -->
               <small>
-                Los restaurantes normalmente cobran <strong>impoconsumo</strong>, no IVA. Si
-                tienes dudas, confírmalo con tu contador: nosotros no lo decidimos por ti.
+                Los restaurantes normalmente cobran <strong>impoconsumo</strong>, no IVA. Si tienes
+                dudas, confírmalo con tu contador: nosotros no lo decidimos por ti.
               </small>
             </div>
 
             <label class="fac__campo">
               <span>Régimen</span>
-              <select class="fac__input" [ngModel]="get('regimen')"
-                (ngModelChange)="set('regimen', $event)" name="regimen">
+              <select
+                class="fac__input"
+                [ngModel]="get('regimen')"
+                (ngModelChange)="set('regimen', $event)"
+                name="regimen"
+              >
                 <option [ngValue]="null">Selecciona…</option>
                 <option value="ORDINARIO">Ordinario</option>
                 <option value="SIMPLE">Régimen Simple</option>
@@ -379,8 +449,12 @@
 
             <label class="fac__campo">
               <span>Tipo de contribuyente</span>
-              <select class="fac__input" [ngModel]="get('tipo_contribuyente')"
-                (ngModelChange)="set('tipo_contribuyente', $event)" name="tipo_contribuyente">
+              <select
+                class="fac__input"
+                [ngModel]="get('tipo_contribuyente')"
+                (ngModelChange)="set('tipo_contribuyente', $event)"
+                name="tipo_contribuyente"
+              >
                 <option [ngValue]="null">Selecciona…</option>
                 <option value="GRAN_CONTRIBUYENTE">Gran contribuyente</option>
                 <option value="DECLARANTE">Declarante de renta</option>
@@ -394,15 +468,23 @@
           <div class="fac__grid">
             <label class="fac__campo fac__campo--ancho">
               <span>Dirección fiscal</span>
-              <input class="fac__input" type="text"
+              <input
+                class="fac__input"
+                type="text"
                 [ngModel]="get('direccion_fiscal')"
-                (ngModelChange)="set('direccion_fiscal', $event)" name="direccion_fiscal" />
+                (ngModelChange)="set('direccion_fiscal', $event)"
+                name="direccion_fiscal"
+              />
             </label>
 
             <label class="fac__campo">
               <span>Departamento</span>
-              <select class="fac__input" [ngModel]="get('departamento_dane')"
-                (ngModelChange)="set('departamento_dane', $event)" name="departamento_dane">
+              <select
+                class="fac__input"
+                [ngModel]="get('departamento_dane')"
+                (ngModelChange)="set('departamento_dane', $event)"
+                name="departamento_dane"
+              >
                 <option [ngValue]="null">Selecciona…</option>
                 @for (d of catalogos().departamentos; track d.codigo) {
                   <option [value]="d.codigo">{{ d.nombre }}</option>
@@ -412,10 +494,16 @@
 
             <label class="fac__campo">
               <span>Municipio (código DANE)</span>
-              <input class="fac__input" type="text" inputmode="numeric" maxlength="5"
+              <input
+                class="fac__input"
+                type="text"
+                inputmode="numeric"
+                maxlength="5"
                 placeholder="05001"
                 [ngModel]="get('municipio_dane')"
-                (ngModelChange)="set('municipio_dane', $event)" name="municipio_dane" />
+                (ngModelChange)="set('municipio_dane', $event)"
+                name="municipio_dane"
+              />
               <!-- El catálogo completo de municipios llega en FE-2 desde el proveedor; sembrar
                    aquí una lista parcial sería peor que no tenerla. -->
               <small>5 dígitos. Medellín es 05001, Bogotá 11001.</small>
@@ -423,9 +511,13 @@
 
             <label class="fac__campo">
               <span>Correo de facturación</span>
-              <input class="fac__input" type="email"
+              <input
+                class="fac__input"
+                type="email"
                 [ngModel]="get('correo_facturacion')"
-                (ngModelChange)="set('correo_facturacion', $event)" name="correo_facturacion" />
+                (ngModelChange)="set('correo_facturacion', $event)"
+                name="correo_facturacion"
+              />
               <small>Donde te llegan las copias. Suele ser el del contador.</small>
             </label>
 
@@ -436,7 +528,8 @@
               <app-telefono-pais
                 campoId="fac-telefono"
                 [valor]="get('telefono_facturacion')"
-                (valorChange)="set('telefono_facturacion', $event || null)" />
+                (valorChange)="set('telefono_facturacion', $event || null)"
+              />
             </div>
           </div>
         }
@@ -476,28 +569,40 @@
               nombre. Los datos del RUT que corregiste ya quedaron guardados.
             </p>
           } @else {
-          <div class="fac__opciones">
-            <button type="button" class="fac__opcion"
-              [class.is-activa]="ficha()?.modo_facturacion === 'NINGUNO'"
-              [disabled]="guardando() || !planPermiteFacturar()" (click)="declararModo('NINGUNO')">
-              <strong>Apagada</strong>
-              <span>No se transmite nada a la DIAN</span>
-            </button>
+            <div class="fac__opciones">
+              <button
+                type="button"
+                class="fac__opcion"
+                [class.is-activa]="ficha()?.modo_facturacion === 'NINGUNO'"
+                [disabled]="guardando() || !planPermiteFacturar()"
+                (click)="declararModo('NINGUNO')"
+              >
+                <strong>Apagada</strong>
+                <span>No se transmite nada a la DIAN</span>
+              </button>
 
-            <button type="button" class="fac__opcion"
-              [class.is-activa]="ficha()?.modo_facturacion === 'POS'"
-              [disabled]="guardando() || !planPermiteFacturar()" (click)="declararModo('POS')">
-              <strong>Tiquete POS electrónico</strong>
-              <span>Y factura de venta cuando el cliente la pida</span>
-            </button>
+              <button
+                type="button"
+                class="fac__opcion"
+                [class.is-activa]="ficha()?.modo_facturacion === 'POS'"
+                [disabled]="guardando() || !planPermiteFacturar()"
+                (click)="declararModo('POS')"
+              >
+                <strong>Tiquete POS electrónico</strong>
+                <span>Y factura de venta cuando el cliente la pida</span>
+              </button>
 
-            <button type="button" class="fac__opcion"
-              [class.is-activa]="ficha()?.modo_facturacion === 'COMPLETO'"
-              [disabled]="guardando() || !planPermiteFacturar()" (click)="declararModo('COMPLETO')">
-              <strong>Completa</strong>
-              <span>POS electrónico y factura de venta automática</span>
-            </button>
-          </div>
+              <button
+                type="button"
+                class="fac__opcion"
+                [class.is-activa]="ficha()?.modo_facturacion === 'COMPLETO'"
+                [disabled]="guardando() || !planPermiteFacturar()"
+                (click)="declararModo('COMPLETO')"
+              >
+                <strong>Completa</strong>
+                <span>POS electrónico y factura de venta automática</span>
+              </button>
+            </div>
           }
 
           <p class="fac__nota">
@@ -518,8 +623,12 @@
             Continuar
           </button>
         } @else if (paso() === 2) {
-          <button type="button" class="fac__btn fac__btn--primario"
-            [disabled]="guardando()" (click)="guardarYContinuar()">
+          <button
+            type="button"
+            class="fac__btn fac__btn--primario"
+            [disabled]="guardando()"
+            (click)="guardarYContinuar()"
+          >
             @if (guardando()) {
               <lucide-icon name="loader-2" [size]="16" class="fac__spin"></lucide-icon>
             } @else {
@@ -540,6 +649,8 @@
   @if (esSuper() && !cargando() && !enAsistente()) {
     @if (idNegocio(); as id) {
       <app-fe-operacion [idNegocio]="id" [impuestos]="catalogos().impuestos" />
+      <!-- DOCUMENTO-SOPORTE: habilitación DS / Nómina ante la DIAN -->
+      <app-fe-habilitacion [idNegocio]="id" />
     }
   }
 </section>

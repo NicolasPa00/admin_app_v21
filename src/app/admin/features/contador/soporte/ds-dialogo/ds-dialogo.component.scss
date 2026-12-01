@@ -1,0 +1,53 @@
+// Lo propio del diálogo del documento soporte; lo común viene de `emitir/emitir-comun.scss`.
+
+.ds-compra {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: var(--spacing-sm) var(--spacing-md);
+  align-items: center;
+  padding: var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+  font-size: var(--font-size-sm);
+  min-width: 0;
+
+  > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__etq {
+    display: block;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  &__total {
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ds-vendedor {
+  flex: 1 1 260px;
+}
+
+.ds-fecha {
+  max-width: 220px;
+}
+
+// Sin columna de impuesto: descripción, cantidad, valor unitario, total y quitar.
+.ds-linea {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1.4fr) auto auto;
+
+  @media (max-width: 640px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

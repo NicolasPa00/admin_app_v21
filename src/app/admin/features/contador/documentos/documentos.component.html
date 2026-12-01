@@ -9,6 +9,48 @@
       </p>
     </div>
   } @else {
+    <!-- EMISION-FV-NOTAS: lo que el negocio tiene que conciliar y el botón de la factura manual -->
+    @if (alertas().length) {
+      <section class="ct-card dc__revisar" aria-labelledby="dc-revisar">
+        <h2 id="dc-revisar" class="ct-card-title">Para revisar con el negocio</h2>
+        <p class="ct-card-desc">
+          Documentos emitidos desde el portal que el negocio tiene que conciliar con su caja.
+        </p>
+        <ul class="ct-alertas">
+          @for (a of alertas(); track a.id_alerta) {
+            <li class="ct-alerta ct-alerta--AMBAR">
+              <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+              <span>
+                <b>{{ TEXTO_ALERTA[a.tipo] || a.tipo }}</b>
+                @if (a.numero) {
+                  · {{ a.numero }}
+                }
+                @if (a.total !== null) {
+                  · {{ dinero(a.total) }}
+                }
+                · {{ fechaHora(a.creado_en) }}
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @if (avisoEmision(); as aviso) {
+      <div [class]="'ct-banner ct-banner--' + aviso.tono" role="note">
+        <lucide-icon
+          [name]="aviso.tono === 'error' ? 'circle-alert' : 'info'"
+          [size]="16"
+          aria-hidden="true"
+        />
+        <span>{{ aviso.texto }}</span>
+        @if (estadoFallo()) {
+          <button type="button" class="btn btn--ghost btn--sm" (click)="recargarEstado()">
+            Reintentar
+          </button>
+        }
+      </div>
+    }
+    <!-- fin EMISION-FV-NOTAS -->
     <div class="ct-toolbar">
       <div class="ui-filtros" role="group" aria-label="Filtrar por estado">
         <button
@@ -34,6 +76,13 @@
       </div>
 
       <div class="dc__busqueda">
+        <!-- EMISION-FV-NOTAS -->
+        @if (puedeFactura()) {
+          <button type="button" class="btn btn--primary dc__nueva" (click)="nuevaFactura()">
+            <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Nueva factura
+          </button>
+        }
+        <!-- fin EMISION-FV-NOTAS -->
         <select
           class="ct-select"
           aria-label="Tipo de documento"
@@ -108,7 +157,8 @@
               <th scope="col" class="ct-num">Impuesto</th>
               <th scope="col" class="ct-num">Total</th>
               <th scope="col">Estado</th>
-              <th scope="col"><span class="sr-only">XML</span></th>
+              <th scope="col">Emitido por</th>
+              <th scope="col"><span class="sr-only">Acciones</span></th>
             </tr>
           </thead>
           <tbody>
@@ -146,22 +196,47 @@
                     {{ e?.texto ?? d.estado }}
                   </span>
                 </td>
-                <td data-label="XML" class="ct-nowrap">
-                  <button
-                    type="button"
-                    class="ct-icon-btn"
-                    (click)="bajarXml(d)"
-                    [disabled]="bajando() === d.id"
-                    [attr.aria-label]="'Descargar el XML de ' + (d.numero || 'este documento')"
-                  >
-                    <lucide-icon
-                      [name]="bajando() === d.id ? 'loader-2' : 'download'"
-                      [size]="14"
-                      [class.ct-girar]="bajando() === d.id"
-                      aria-hidden="true"
-                    />
-                    XML
-                  </button>
+                <td data-label="Emitido por" class="dc__autor">
+                  @if (d.emitido_por; as autor) {
+                    {{ autor.nombre || 'Sin nombre' }}
+                    <span class="ct-sub">{{ MODO[autor.modo] || autor.modo }}</span>
+                  } @else {
+                    <span class="ct-sec">{{
+                      d.origen === 'RESTAURANTE' || d.origen === 'CELULARES' ? 'Caja' : 'Sistema'
+                    }}</span>
+                  }
+                </td>
+                <td class="dc__accion">
+                  <div class="dc__botones">
+                    <!-- EMISION-FV-NOTAS: acciones por documento -->
+                    @for (a of acciones(d); track a.clave) {
+                      <button
+                        type="button"
+                        class="ct-icon-btn"
+                        (click)="accionar(a, d)"
+                        [attr.aria-label]="a.texto + ' · ' + (d.numero || 'documento sin número')"
+                      >
+                        <lucide-icon [name]="a.icono" [size]="14" aria-hidden="true" />
+                        {{ a.texto }}
+                      </button>
+                    }
+                    <!-- fin EMISION-FV-NOTAS -->
+                    <button
+                      type="button"
+                      class="ct-icon-btn"
+                      (click)="bajarXml(d)"
+                      [disabled]="bajando() === d.id"
+                      [attr.aria-label]="'Descargar el XML de ' + (d.numero || 'este documento')"
+                    >
+                      <lucide-icon
+                        [name]="bajando() === d.id ? 'loader-2' : 'download'"
+                        [size]="14"
+                        [class.ct-girar]="bajando() === d.id"
+                        aria-hidden="true"
+                      />
+                      XML
+                    </button>
+                  </div>
                 </td>
               </tr>
               @if (
@@ -169,7 +244,7 @@
                 (d.estado === 'RECHAZADO' || d.estado === 'ERROR' || d.estado === 'PENDIENTE_DATOS')
               ) {
                 <tr class="dc__motivo">
-                  <td colspan="9" class="ct-ancho" data-label="Motivo">
+                  <td colspan="10" class="ct-ancho" data-label="Motivo">
                     <lucide-icon name="triangle-alert" [size]="14" aria-hidden="true" />
                     {{ d.ultimo_error }}
                   </td>
@@ -189,3 +264,13 @@
     }
   }
 </div>
+
+<!-- EMISION-FV-NOTAS: diálogos (cada uno crea su Idempotency-Key al abrirse) -->
+@if (estado.idNegocio(); as idNegocio) {
+  @if (estadoEmision(); as e) {
+    <app-factura-manual [idNegocio]="idNegocio" [estado]="e" (emitido)="recargar()" />
+  }
+  <app-nota-contador [idNegocio]="idNegocio" (emitido)="recargar()" />
+  <app-accion-documento [idNegocio]="idNegocio" (hecho)="recargar()" />
+}
+<!-- fin EMISION-FV-NOTAS -->

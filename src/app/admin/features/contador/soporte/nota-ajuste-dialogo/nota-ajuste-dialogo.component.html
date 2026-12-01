@@ -1,0 +1,148 @@
+<dialog
+  #dialogo
+  class="em-dialogo"
+  aria-labelledby="nas-titulo"
+  (cancel)="$event.preventDefault(); cerrar()"
+>
+  <app-modal-cabecera
+    icono="file-text"
+    titulo="Nota de ajuste al documento soporte"
+    [subtitulo]="datos()?.numero ? 'Documento soporte ' + datos()!.numero : 'Documento soporte'"
+    tituloId="nas-titulo"
+    [bloqueado]="enviando()"
+    (cerrar)="cerrar()"
+  />
+
+  <form class="em-cuerpo" (submit)="$event.preventDefault(); emitir()">
+    <fieldset class="em-fieldset" [disabled]="revisando() || enviando()">
+      @if (cargando()) {
+        <p class="em-ayuda">Leyendo el documento soporte…</p>
+      } @else if (datos(); as d) {
+        @if (d.anulado) {
+          <div class="em-aviso em-aviso--error" role="alert">
+            <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+            <div>Este documento soporte ya se anuló con una nota de ajuste.</div>
+          </div>
+        } @else {
+          <label class="em-campo">
+            <span>Concepto</span>
+            <select (change)="concepto.set($any($event.target).value)">
+              @for (c of CONCEPTOS; track c.codigo) {
+                <option [value]="c.codigo" [selected]="concepto() === c.codigo">
+                  {{ c.texto }}
+                </option>
+              }
+            </select>
+          </label>
+
+          @if (esAnulacion()) {
+            <p class="em-ayuda">Se anula el documento completo ({{ d.vendedor }}).</p>
+          } @else {
+            <div class="em-lineas">
+              @for (l of d.lineas; track l.orden) {
+                <div class="em-linea">
+                  <div class="em-campo">
+                    <span>Línea {{ l.orden }}</span>
+                    <b>{{ l.descripcion }}</b>
+                  </div>
+                  <div class="em-campo">
+                    <span>Comprado</span>
+                    {{ l.cantidad }}
+                  </div>
+                  <div class="em-campo">
+                    <span>Queda por ajustar</span>
+                    {{ l.disponible }}
+                  </div>
+                  <label class="em-campo">
+                    <span>Ajustar</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      inputmode="decimal"
+                      [attr.max]="l.disponible"
+                      [disabled]="l.disponible <= 0"
+                      [attr.aria-invalid]="(cantidades()[l.orden] || 0) > l.disponible"
+                      [value]="cantidades()[l.orden] || ''"
+                      (input)="cambiarCantidad(l.orden, $any($event.target).value)"
+                    />
+                  </label>
+                  <span class="em-linea__total">
+                    {{ dinero((cantidades()[l.orden] || 0) * l.valor_unitario) }}
+                  </span>
+                </div>
+              }
+            </div>
+          }
+
+          <label class="em-campo">
+            <span>Motivo (va en el documento: mínimo 20 caracteres)</span>
+            <textarea
+              maxlength="250"
+              [attr.aria-invalid]="motivo().length > 0 && motivo().trim().length < 20"
+              [value]="motivo()"
+              (input)="motivo.set($any($event.target).value)"
+            ></textarea>
+          </label>
+        }
+      }
+
+      @if (error(); as texto) {
+        <div class="em-aviso em-aviso--error" role="alert">
+          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+          <div>{{ texto }}</div>
+        </div>
+      }
+    </fieldset>
+
+    @if (revisando()) {
+      <section class="em-confirmar" role="alert" aria-labelledby="nas-confirmar">
+        <h3 id="nas-confirmar">¿Emitir esta nota de ajuste?</h3>
+        <dl>
+          <dt>Documento soporte</dt>
+          <dd>{{ datos()?.numero || 'Sin número' }}</dd>
+          <dt>Concepto</dt>
+          <dd>{{ nombreConcepto() }}</dd>
+          <dt>Valor</dt>
+          <dd>{{ dinero(total()) }}</dd>
+        </dl>
+        <p>Se enviará a la DIAN y no se puede deshacer.</p>
+      </section>
+    }
+  </form>
+
+  <footer class="em-pie">
+    <span class="em-pie__total"
+      >Valor de la nota <b>{{ dinero(total()) }}</b></span
+    >
+    @if (revisando()) {
+      <button
+        type="button"
+        class="btn btn--outline"
+        [disabled]="enviando()"
+        (click)="revisando.set(false)"
+      >
+        Volver
+      </button>
+      <button type="button" class="btn btn--primary" [disabled]="enviando()" (click)="emitir()">
+        @if (enviando()) {
+          <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" /> Enviando…
+        } @else {
+          Sí, emitir
+        }
+      </button>
+    } @else {
+      <button type="button" class="btn btn--outline" [disabled]="enviando()" (click)="cerrar()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn--primary"
+        [disabled]="!valido() || enviando()"
+        (click)="emitir()"
+      >
+        Emitir nota de ajuste
+      </button>
+    }
+  </footer>
+</dialog>

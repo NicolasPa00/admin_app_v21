@@ -32,7 +32,9 @@
     span {
       overflow-wrap: anywhere;
     }
-    span + span::before {
+    /* El separador va DETRÁS de cada parte, no delante: con `span + span::before` el «·» quedaba
+       colgando al principio del renglón cuando la línea se partía (390 px). */
+    span:not(:last-child)::after {
       content: '·';
       margin: 0 0.4rem;
       color: var(--color-text-muted);
@@ -41,6 +43,13 @@
 
   &__acciones {
     align-items: flex-end;
+
+    /* Selector y botones a la misma altura (antes 36, 38 y 35 px: no casaban en la fila). */
+    .ct-select,
+    .fe__btn {
+      box-sizing: border-box;
+      height: 38px;
+    }
   }
 
   &__btn {
@@ -99,10 +108,40 @@
   }
 }
 
-/* En el celular el menú se abre hacia la izquierda desde el borde: que no se salga de la pantalla. */
+/*
+  En el celular: la línea fiscal va una parte por renglón (sin separadores) y las acciones en
+  rejilla — el periodo a todo el ancho y «Datos fiscales» / «Descargar» mitad y mitad. Antes se
+  partían en tres renglones de anchos distintos, con «Descargar» solo en el último.
+  El menú de descarga queda en la columna derecha, así que abre hacia la izquierda (`right: 0`).
+*/
 @media (max-width: 520px) {
-  .fe-descargar__menu {
-    right: auto;
-    left: 0;
+  .fe__fiscal {
+    flex-direction: column;
+    gap: 0.1rem;
+
+    span:not(:last-child)::after {
+      content: none;
+    }
+  }
+
+  .fe__acciones {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    width: 100%;
+
+    > .ct-campo {
+      grid-column: 1 / -1;
+    }
+    .ct-select {
+      width: 100%;
+    }
+    .fe__btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  .fe-descargar {
+    min-width: 0;
   }
 }

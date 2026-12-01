@@ -98,20 +98,67 @@ export function numero(valor: number | null | undefined): string {
   return Number(valor).toLocaleString('es-CO');
 }
 
-/** «01-nov» a partir de `2026-11-01`. */
-export function diaCorto(dia: string | null | undefined): string {
-  if (!dia) return '—';
-  const [, mes, d] = dia.slice(0, 10).split('-').map(Number);
+const ZONA_NEGOCIO = 'America/Bogota';
+
+const formatoParedBogota = new Intl.DateTimeFormat('en-CA', {
+  timeZone: ZONA_NEGOCIO,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/**
+ * ¿El texto trae hora CON zona (`Z` o `±hh:mm`)? Entonces es un instante y hay que pasarlo a
+ * Bogotá. Exige la hora delante: `2026-11-01` termina en `-01` y no es una zona.
+ */
+const CON_ZONA = /\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?\s*(?:Z|[+-]\d{2}(?::?\d{2})?)$/i;
+const PARED = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}))?/;
+
+/**
+ * La fecha y hora de PARED de Bogotá de un valor del servidor, como `{ dia: 'AAAA-MM-DD',
+ * hora: 'HH:MM' | null }`.
+ *
+ * El backend guarda hora de pared de Bogotá, pero al responder serializa el `Date` como ISO en
+ * UTC (`2026-12-01T04:30:00.000Z` es el 30-nov a las 23:30 en Bogotá). Leer los dígitos de ese
+ * texto corría la hora 5 h (y el día, de noche): por eso un instante con zona se formatea en
+ * America/Bogota, nunca con la zona del navegador ni con los dígitos UTC. Un `AAAA-MM-DD` suelto
+ * (columna `date`) o un texto sin zona ya es hora de pared y se respeta tal cual.
+ */
+export function paredBogota(
+  valor: string | Date | null | undefined,
+): { dia: string; hora: string | null } | null {
+  if (valor === null || valor === undefined || valor === '') return null;
+  const texto = valor instanceof Date ? null : String(valor).trim();
+  if (texto !== null && !CON_ZONA.test(texto)) {
+    const m = PARED.exec(texto);
+    return m ? { dia: m[1], hora: m[2] ?? null } : null;
+  }
+  const fecha = valor instanceof Date ? valor : new Date(texto as string);
+  if (Number.isNaN(fecha.getTime())) return null;
+  const p = Object.fromEntries(
+    formatoParedBogota.formatToParts(fecha).map((x) => [x.type, x.value]),
+  ) as Record<string, string>;
+  return { dia: `${p['year']}-${p['month']}-${p['day']}`, hora: `${p['hour']}:${p['minute']}` };
+}
+
+/** «01-nov» a partir de `2026-11-01` (o de un instante, en el día de Bogotá). */
+export function diaCorto(dia: string | Date | null | undefined): string {
+  const pared = paredBogota(dia);
+  if (!pared) return '—';
+  const [, mes, d] = pared.dia.split('-').map(Number);
   const nombre = MESES[(mes || 1) - 1]?.slice(0, 3) ?? '';
   return `${String(d).padStart(2, '0')}-${nombre}`;
 }
 
-/** «01-nov 14:05» a partir de una fecha con hora (ya en hora de Bogotá desde el servidor). */
-export function fechaHora(valor: string | null | undefined): string {
-  if (!valor) return '—';
-  const fecha = diaCorto(valor);
-  const hora = /[T ](\d{2}:\d{2})/.exec(valor)?.[1];
-  return hora ? `${fecha} ${hora}` : fecha;
+/** «30-nov 23:30» a partir de una fecha con hora del servidor, siempre en hora de Bogotá. */
+export function fechaHora(valor: string | Date | null | undefined): string {
+  const pared = paredBogota(valor);
+  if (!pared) return '—';
+  const fecha = diaCorto(pared.dia);
+  return pared.hora ? `${fecha} ${pared.hora}` : fecha;
 }
 
 // ── Semáforo y alertas: siempre texto + ícono, nunca solo color ──

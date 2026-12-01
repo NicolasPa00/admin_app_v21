@@ -60,10 +60,10 @@ describe('AdminLayoutComponent — menú del Portal del contador', () => {
     http.expectNone((r) => r.url.includes('mis-notificaciones'));
   });
 
-  it('el dueño ve la entrada «Contador» además de su menú de siempre', async () => {
+  it('el dueño ve la entrada «Portal del contador» además de su menú de siempre', async () => {
     const { etiquetas, http } = await montar(usuario([['ADMINISTRADOR']]));
     expect(etiquetas).toContain('Inicio');
-    expect(etiquetas).toContain('Contador');
+    expect(etiquetas).toContain('Portal del contador');
     expect(etiquetas).not.toContain('Mis empresas');
     http.match(() => true); // las de la campana no importan aquí
   });
@@ -74,10 +74,10 @@ describe('AdminLayoutComponent — menú del Portal del contador', () => {
     http.match(() => true);
   });
 
-  it('CONTADOR más otro rol no es «solo contador»: ve su menú normal con «Contador»', async () => {
+  it('CONTADOR más otro rol no es «solo contador»: ve su menú normal con «Portal del contador»', async () => {
     const { etiquetas, http } = await montar(usuario([['CONTADOR'], ['ADMINISTRADOR']]));
     expect(etiquetas[0]).toBe('Inicio');
-    expect(etiquetas).toContain('Contador');
+    expect(etiquetas).toContain('Portal del contador');
     http.match(() => true);
   });
 });

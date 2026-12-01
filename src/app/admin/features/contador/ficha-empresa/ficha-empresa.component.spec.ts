@@ -94,7 +94,14 @@ describe('FichaEmpresaComponent', () => {
     expect(el.querySelector('h1')?.textContent).toContain('Mi Pueblo Pastuso');
     expect(el.textContent).toContain('NIT 900123456-7');
     expect(el.textContent).toContain('Responsable de INC');
-    expect(pestanas).toEqual(['Resumen', 'Ventas y caja', 'Documentos', 'Compras']);
+    expect(pestanas).toEqual([
+      'Resumen',
+      'Ventas y caja',
+      'Documentos',
+      'Compras',
+      'Soporte',
+      'Nómina',
+    ]);
     // El texto de la alerta llega tal cual, con su enlace a Documentos filtrado.
     expect(el.textContent).toContain('2 documentos rechazados por la DIAN');
     const ver = el.querySelector<HTMLAnchorElement>('.rs__ver');
@@ -120,7 +127,7 @@ describe('FichaEmpresaComponent', () => {
     const otro = resumen({ modulo: 'RESERVA', alertas: [], semaforo: 'VERDE' });
     otro.cifras = { ...otro.cifras!, soportado: false };
     const { pestanas, el } = await abrir('/admin/contador/empresa/41?periodo=2026-11', otro);
-    expect(pestanas).toEqual(['Resumen', 'Documentos']);
+    expect(pestanas).toEqual(['Resumen', 'Documentos', 'Soporte', 'Nómina']);
     expect(el.textContent).toContain('módulo reserva');
   });
 

@@ -1,0 +1,43 @@
+// Pestaña «Soporte» del Portal del contador. Lo común (tabla, pastillas, estados) viene de
+// `contador-comun.scss`; a 390 px la tabla se apila por `data-label` como en las demás pestañas.
+.ds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-width: 0;
+
+  .ct-toolbar {
+    justify-content: space-between;
+  }
+
+  // El concepto de la nota de ajuste es largo: se parte en renglones en vez de ensanchar la
+  // columna y empujar el botón de la fila fuera de la tabla.
+  &__numero {
+    min-width: 10rem;
+    max-width: 20rem;
+  }
+
+  &__vendedor {
+    min-width: 9rem;
+    overflow-wrap: break-word;
+  }
+
+  // Hasta tres acciones (reintentar, cambiar vendedor, nota de ajuste): se acomodan en renglones
+  // en vez de ensanchar la tabla; cada botón sí va en una sola línea.
+  &__accion {
+    text-align: right;
+
+    .ct-icon-btn {
+      white-space: nowrap;
+      margin: 2px 0 2px 4px;
+    }
+  }
+}
+
+@media (max-width: 720px) {
+  .ds__numero,
+  .ds__vendedor {
+    min-width: 0;
+    max-width: none;
+  }
+}

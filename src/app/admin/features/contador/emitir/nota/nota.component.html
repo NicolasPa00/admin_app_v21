@@ -1,0 +1,232 @@
+<!-- Nota crédito / débito del Portal del contador (matriz §1). -->
+<dialog
+  #dialogo
+  class="em-dialogo"
+  aria-labelledby="nt-titulo"
+  (cancel)="$event.preventDefault(); cerrar()"
+>
+  <app-modal-cabecera
+    [icono]="clase() === 'NC' ? 'receipt' : 'plus'"
+    [titulo]="clase() === 'NC' ? 'Nota crédito' : 'Nota débito'"
+    [subtitulo]="'Sobre la factura ' + (factura()?.numero || '')"
+    tituloId="nt-titulo"
+    [bloqueado]="enviando()"
+    (cerrar)="cerrar()"
+  />
+
+  <form class="em-cuerpo" (submit)="$event.preventDefault(); enviar()" novalidate>
+    <fieldset class="em-fieldset" [disabled]="revisando() || enviando()">
+      <div class="em-rejilla">
+        <label class="em-campo">
+          <span>Concepto</span>
+          <select (change)="concepto.set($any($event.target).value)">
+            <option value="" [selected]="concepto() === ''" disabled>Elige el concepto</option>
+            @if (clase() === 'NC') {
+              @for (c of CONCEPTOS_NC; track c.codigo) {
+                <option [value]="c.codigo" [selected]="concepto() === c.codigo">
+                  {{ c.texto }}
+                </option>
+              }
+            } @else {
+              @for (c of CONCEPTOS_ND; track c.codigo) {
+                <option [value]="c.codigo" [selected]="concepto() === c.codigo">
+                  {{ c.texto }}
+                </option>
+              }
+            }
+          </select>
+        </label>
+        <label class="em-campo em-campo--ancho">
+          <span>Motivo ({{ motivo().trim().length }}/250)</span>
+          <textarea
+            maxlength="250"
+            placeholder="Por qué se corrige la factura (va en el documento)"
+            [value]="motivo()"
+            (input)="motivo.set($any($event.target).value)"
+          ></textarea>
+        </label>
+      </div>
+
+      @if (clase() === 'NC') {
+        <section class="em-seccion" aria-labelledby="nt-lineas">
+          <h3 id="nt-lineas">Qué se devuelve o rebaja</h3>
+          @if (cargando()) {
+            <p class="em-ayuda" aria-busy="true">Cargando las líneas de la factura…</p>
+          } @else if (datos(); as d) {
+            @if (d.anulada) {
+              <div class="em-aviso em-aviso--error">
+                <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+                <div>
+                  Esta factura ya está anulada con una nota crédito: no admite más correcciones.
+                </div>
+              </div>
+            }
+            @if (!d.origen_manual) {
+              <div class="em-aviso em-aviso--info">
+                <lucide-icon name="info" [size]="16" aria-hidden="true" />
+                <div>
+                  Es una venta cobrada en caja: la nota no devuelve plata ni mueve el inventario, y
+                  queda como alerta para que el negocio la concilie. No puede dejar la venta en cero
+                  (eso es anularla, y se hace en Caja).
+                </div>
+              </div>
+            }
+            <ul class="nt-lista">
+              @for (l of d.lineas; track l.orden) {
+                <li class="nt-linea">
+                  <div class="nt-linea__desc">
+                    <b>{{ l.descripcion }}</b>
+                    <span class="em-ayuda">
+                      Facturado {{ l.cantidad }} · ya devuelto {{ l.devuelto }} · quedan
+                      {{ l.disponible }} ·
+                      {{ dinero(l.total) }}
+                    </span>
+                  </div>
+                  <label class="em-campo nt-linea__cant">
+                    <span>Devolver</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      inputmode="decimal"
+                      [max]="l.disponible"
+                      [disabled]="l.disponible <= 0"
+                      [value]="devolver()[l.orden] || ''"
+                      [attr.aria-invalid]="(devolver()[l.orden] || 0) > l.disponible"
+                      (input)="ponerDevolver(l.orden, $any($event.target).value)"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    class="btn btn--ghost btn--sm"
+                    [disabled]="l.disponible <= 0"
+                    (click)="todo(l.orden, l.disponible)"
+                  >
+                    Todo
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      } @else {
+        <section class="em-seccion" aria-labelledby="nt-debitos">
+          <h3 id="nt-debitos">Qué se cobra de más</h3>
+          <p class="em-ayuda">Líneas sin impuesto. El valor es por unidad.</p>
+          <div class="em-lineas">
+            @for (l of debitos(); track l.id; let i = $index) {
+              <div class="em-linea nt-debito" role="group" [attr.aria-label]="'Línea ' + (i + 1)">
+                <label class="em-campo">
+                  <span>Descripción</span>
+                  <input
+                    maxlength="300"
+                    [value]="l.descripcion"
+                    (input)="ponerDebito(l.id, 'descripcion', $any($event.target).value)"
+                  />
+                </label>
+                <label class="em-campo">
+                  <span>Cantidad</span>
+                  <input
+                    type="number"
+                    min="0.001"
+                    step="any"
+                    inputmode="decimal"
+                    [value]="l.cantidad"
+                    (input)="ponerDebito(l.id, 'cantidad', $any($event.target).value)"
+                  />
+                </label>
+                <label class="em-campo">
+                  <span>Valor</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputmode="decimal"
+                    [value]="l.valor || ''"
+                    (input)="ponerDebito(l.id, 'valor', $any($event.target).value)"
+                  />
+                </label>
+                <button
+                  type="button"
+                  class="em-quitar"
+                  (click)="quitarDebito(l.id)"
+                  [disabled]="debitos().length === 1"
+                  [attr.aria-label]="'Quitar la línea ' + (i + 1)"
+                >
+                  <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+                </button>
+              </div>
+            }
+          </div>
+          <div>
+            <button type="button" class="btn btn--ghost btn--sm" (click)="agregarDebito()">
+              <lucide-icon name="plus" [size]="14" aria-hidden="true" /> Agregar línea
+            </button>
+          </div>
+        </section>
+      }
+
+      @if (error(); as texto) {
+        <div class="em-aviso em-aviso--error" role="alert">
+          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+          <div>{{ texto }}</div>
+        </div>
+      }
+    </fieldset>
+
+    @if (revisando()) {
+      <section class="em-confirmar" role="alert" aria-labelledby="nt-confirmar">
+        <h3 id="nt-confirmar">
+          ¿Emitir esta {{ clase() === 'NC' ? 'nota crédito' : 'nota débito' }}?
+        </h3>
+        <dl>
+          <dt>Factura</dt>
+          <dd>{{ factura()?.numero || 'Sin número' }}</dd>
+          <dt>Concepto</dt>
+          <dd>{{ nombreConcepto() }}</dd>
+          <dt>{{ clase() === 'NC' ? 'Resta' : 'Suma' }}</dt>
+          <dd>{{ dinero(total()) }}</dd>
+        </dl>
+        <p>Se enviará a la DIAN y no se puede deshacer.</p>
+      </section>
+    }
+  </form>
+
+  <footer class="em-pie">
+    <p class="em-pie__total">
+      {{ clase() === 'NC' ? 'Resta' : 'Suma' }} <b>{{ dinero(total()) }}</b>
+    </p>
+    @if (revisando()) {
+      <button
+        type="button"
+        class="btn btn--ghost"
+        (click)="revisando.set(false)"
+        [disabled]="enviando()"
+      >
+        Volver
+      </button>
+      <button type="button" class="btn btn--primary" (click)="enviar()" [disabled]="enviando()">
+        @if (enviando()) {
+          <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" /> Emitiendo…
+        } @else {
+          Sí, emitir
+        }
+      </button>
+    } @else {
+      <button type="button" class="btn btn--ghost" (click)="cerrar()" [disabled]="enviando()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn--primary"
+        (click)="enviar()"
+        [disabled]="enviando() || faltan().length > 0 || (clase() === 'NC' && !!datos()?.anulada)"
+      >
+        Emitir {{ clase() === 'NC' ? 'nota crédito' : 'nota débito' }}
+      </button>
+      @if (faltan().length) {
+        <p class="em-pie__falta">Falta {{ faltan().join(', ') }}.</p>
+      }
+    }
+  </footer>
+</dialog>

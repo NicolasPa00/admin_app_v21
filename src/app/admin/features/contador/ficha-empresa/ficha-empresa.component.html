@@ -105,6 +105,7 @@
         routerLink="resumen"
         [queryParams]="{ periodo: periodo() }"
         routerLinkActive="ui-pestana--on"
+        [routerLinkActiveOptions]="ACTIVA_SIN_QUERY"
         ariaCurrentWhenActive="page"
       >
         <lucide-icon name="chart-column" [size]="16" aria-hidden="true" /> Resumen
@@ -115,6 +116,7 @@
           routerLink="ventas"
           [queryParams]="{ periodo: periodo() }"
           routerLinkActive="ui-pestana--on"
+          [routerLinkActiveOptions]="ACTIVA_SIN_QUERY"
           ariaCurrentWhenActive="page"
         >
           <lucide-icon name="wallet" [size]="16" aria-hidden="true" /> Ventas y caja
@@ -126,6 +128,7 @@
           routerLink="documentos"
           [queryParams]="{ periodo: periodo() }"
           routerLinkActive="ui-pestana--on"
+          [routerLinkActiveOptions]="ACTIVA_SIN_QUERY"
           ariaCurrentWhenActive="page"
         >
           <lucide-icon name="receipt-text" [size]="16" aria-hidden="true" /> Documentos
@@ -137,11 +140,40 @@
           routerLink="compras"
           [queryParams]="{ periodo: periodo() }"
           routerLinkActive="ui-pestana--on"
+          [routerLinkActiveOptions]="ACTIVA_SIN_QUERY"
           ariaCurrentWhenActive="page"
         >
           <lucide-icon name="shopping-cart" [size]="16" aria-hidden="true" /> Compras
         </a>
       }
+      <!-- DOCUMENTO-SOPORTE: pestaña «Soporte» (estado vacío si el DS no está habilitado) -->
+      @if (estado.feConfigurada()) {
+        <a
+          class="ui-pestana"
+          routerLink="soporte"
+          [queryParams]="{ periodo: periodo() }"
+          routerLinkActive="ui-pestana--on"
+          [routerLinkActiveOptions]="ACTIVA_SIN_QUERY"
+          ariaCurrentWhenActive="page"
+        >
+          <lucide-icon name="file-text" [size]="16" aria-hidden="true" /> Soporte
+        </a>
+      }
+      <!-- fin DOCUMENTO-SOPORTE -->
+      <!-- NOMINA: pestaña «Nómina» (estado vacío si la nómina no está habilitada) -->
+      @if (estado.feConfigurada()) {
+        <a
+          class="ui-pestana"
+          routerLink="nomina"
+          [queryParams]="{ periodo: periodo() }"
+          routerLinkActive="ui-pestana--on"
+          [routerLinkActiveOptions]="ACTIVA_SIN_QUERY"
+          ariaCurrentWhenActive="page"
+        >
+          <lucide-icon name="briefcase" [size]="16" aria-hidden="true" /> Nómina
+        </a>
+      }
+      <!-- fin NOMINA -->
     </nav>
 
     <router-outlet />

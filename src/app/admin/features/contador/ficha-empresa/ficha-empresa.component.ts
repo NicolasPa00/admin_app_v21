@@ -3,22 +3,27 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  PLATFORM_ID,
   computed,
   inject,
   signal,
 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import {
   ActivatedRoute,
+  IsActiveMatchOptions,
+  NavigationEnd,
   Router,
   RouterLink,
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, Subscription, combineLatest, distinctUntilChanged, map } from 'rxjs';
+import { Observable, Subscription, combineLatest, distinctUntilChanged, filter, map } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   ArrowLeft,
+  Briefcase, // NOMINA: pestaña «Nómina»
   ChartColumn,
   ChevronDown,
   CircleAlert,
@@ -68,6 +73,7 @@ type Descarga = 'ventas' | 'documentos' | 'compras';
       multi: true,
       useValue: new LucideIconProvider({
         ArrowLeft,
+        Briefcase, // NOMINA
         ChartColumn,
         ChevronDown,
         CircleAlert,
@@ -95,9 +101,20 @@ export class FichaEmpresaComponent {
   private readonly toast = inject(ToastService);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly platformId = inject(PLATFORM_ID);
   protected readonly estado = inject(FichaEstado);
 
   protected readonly SEMAFORO = SEMAFORO;
+  /**
+   * La pestaña se marca por la RUTA, no por la query: con las opciones por defecto, entrar sin
+   * `?periodo=` (o con `&vista=cierres`) dejaba ninguna pestaña subrayada.
+   */
+  protected readonly ACTIVA_SIN_QUERY: IsActiveMatchOptions = {
+    paths: 'subset',
+    queryParams: 'ignored',
+    matrixParams: 'ignored',
+    fragment: 'ignored',
+  };
   protected readonly etiquetaCorta = etiquetaCorta;
 
   protected readonly idNegocio = this.estado.idNegocio;
@@ -157,6 +174,28 @@ export class FichaEmpresaComponent {
         this.cargar();
       });
     this.destroyRef.onDestroy(() => this.carga?.unsubscribe());
+
+    // A 390 px las cuatro pestañas no caben y la barra se desplaza: la activa (Documentos,
+    // Compras) quedaba cortada fuera de la vista. Se trae a la vista al navegar.
+    this.router.events
+      .pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => setTimeout(() => this.mostrarPestanaActiva()));
+  }
+
+  /** Desplaza SOLO la barra de pestañas (nunca la página) hasta la pestaña activa. */
+  private mostrarPestanaActiva(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const raiz = this.host.nativeElement as HTMLElement;
+    const barra = raiz.querySelector('.ui-pestanas') as HTMLElement | null;
+    const activa = barra?.querySelector('.ui-pestana--on') as HTMLElement | null;
+    if (!barra || !activa || barra.scrollWidth <= barra.clientWidth) return;
+    const caja = barra.getBoundingClientRect();
+    const pestana = activa.getBoundingClientRect();
+    if (pestana.left < caja.left) barra.scrollLeft -= caja.left - pestana.left;
+    else if (pestana.right > caja.right) barra.scrollLeft += pestana.right - caja.right;
   }
 
   protected cargar(): void {
@@ -173,6 +212,8 @@ export class FichaEmpresaComponent {
       next: (r) => {
         this.estado.ponerResumen(r);
         this.cargando.set(false);
+        // Las pestañas de Documentos y Compras solo existen cuando llega el resumen.
+        setTimeout(() => this.mostrarPestanaActiva());
       },
       error: (err) => {
         this.estado.ponerResumen(null);

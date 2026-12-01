@@ -9,13 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import {
-  RouterOutlet,
-  RouterLink,
-  RouterLinkActive,
-  Router,
-  NavigationEnd,
-} from '@angular/router';
+import { RouterOutlet, RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
@@ -47,6 +41,7 @@ import {
   X,
   CircleHelp,
   Briefcase,
+  UserCheck,
 } from '../../core/icons/phosphor';
 
 import { AuthService } from '../../auth/data-access/auth.service';
@@ -127,10 +122,34 @@ const ATAJOS_MOVIL = 4;
       provide: LUCIDE_ICONS,
       multi: true,
       useValue: new LucideIconProvider({
-        LayoutGrid, Settings, Users, Store, Building2, Contact, History, ChartColumn, TrendingUp, Bot, MessageSquare,
-        MessageCircle, FileText, Wallet, Gauge, Landmark,
-        Sun, Moon, LogOut,
-        ChevronRight, Menu, PanelLeft, PanelLeftClose, TriangleAlert, X, CircleHelp, Briefcase,
+        LayoutGrid,
+        Settings,
+        Users,
+        Store,
+        Building2,
+        Contact,
+        History,
+        ChartColumn,
+        TrendingUp,
+        Bot,
+        MessageSquare,
+        MessageCircle,
+        FileText,
+        Wallet,
+        Gauge,
+        Landmark,
+        Sun,
+        Moon,
+        LogOut,
+        ChevronRight,
+        Menu,
+        PanelLeft,
+        PanelLeftClose,
+        TriangleAlert,
+        X,
+        CircleHelp,
+        Briefcase,
+        UserCheck,
       }),
     },
   ],
@@ -160,10 +179,24 @@ export class AdminLayoutComponent {
     // está escrita esa regla, y el guard de la ruta usa el mismo.
     { label: 'WhatsApp', icon: 'message-circle', route: '/admin/whatsapp', whatsapp: true },
     // Tampoco lleva `superAdmin`: el que conoce su RUT es el dueño del negocio, o su contador.
-    { label: 'Facturación', icon: 'file-text', route: '/admin/facturacion', facturacion: true, paraContador: true },
-    // Portal del contador (F0, solo lectura): las empresas que lleva el contador y su ficha. Lo ve
-    // también el dueño (lo mismo que ve su contador) y el super admin (soporte).
-    { label: 'Contador', icon: 'briefcase', route: '/admin/contador', contador: true },
+    {
+      label: 'Facturación',
+      icon: 'file-text',
+      route: '/admin/facturacion',
+      facturacion: true,
+      paraContador: true,
+    },
+    // Portal del contador: las empresas que lleva el contador, su ficha y lo que emite. Lo ve
+    // también el dueño (lo mismo que ve su contador) y el super admin (soporte). Se llama
+    // «Portal del contador» y no «Contador» para no confundirlo con «Mi contador» (quién es).
+    { label: 'Portal del contador', icon: 'briefcase', route: '/admin/contador', contador: true },
+    // «Mi contador» (ADR-034 Enmienda 1): el dueño crea, invita, acepta y quita a su contador.
+    {
+      label: 'Mi contador',
+      icon: 'user-check',
+      route: '/admin/mi-contador',
+      soloAdministrador: true,
+    },
     { label: 'Intelligence', icon: 'bot', route: '/admin/intelligence', superAdmin: true },
     { label: 'Terceros', icon: 'gauge', route: '/admin/terceros', superAdmin: true },
     // Sin `superAdmin`: es la mensualidad vista por el dueño del negocio.
@@ -175,7 +208,12 @@ export class AdminLayoutComponent {
     // las cifras de todos los inquilinos a la vez.
     { label: 'Estadísticas', icon: 'chart-column', route: '/admin/estadisticas', superAdmin: true },
     // El embudo de pruebas: a quién llamar hoy. Interno, solo super admin.
-    { label: 'Pruebas y conversión', icon: 'trending-up', route: '/admin/embudo', superAdmin: true },
+    {
+      label: 'Pruebas y conversión',
+      icon: 'trending-up',
+      route: '/admin/embudo',
+      superAdmin: true,
+    },
     { label: 'Auditoría', icon: 'history', route: '/admin/auditoria', superAdmin: true },
     // Los tutoriales que ven todos los clientes en `/ayuda`. Solo super admin: el contenido es
     // de la plataforma, no de un inquilino — lo que uno editara lo verían los demás.
@@ -232,9 +270,7 @@ export class AdminLayoutComponent {
   protected readonly principalesMovil = computed(() =>
     this.visibleNavItems().slice(0, ATAJOS_MOVIL),
   );
-  protected readonly secundariosMovil = computed(() =>
-    this.visibleNavItems().slice(ATAJOS_MOVIL),
-  );
+  protected readonly secundariosMovil = computed(() => this.visibleNavItems().slice(ATAJOS_MOVIL));
   protected readonly masAbierto = signal(false);
 
   protected alternarMas(): void {
@@ -361,7 +397,9 @@ export class AdminLayoutComponent {
     if (url.includes('/usuarios')) return 'Usuarios';
     if (url.includes('/registrar')) return 'Tipos de negocio';
     if (url.includes('/facturacion')) return 'Facturación';
-    if (url.includes('/contador')) return this.soloContador() ? 'Mis empresas' : 'Portal del contador';
+    if (url.includes('/mi-contador')) return 'Mi contador';
+    if (url.includes('/contador'))
+      return this.soloContador() ? 'Mis empresas' : 'Portal del contador';
     if (url.includes('/whatsapp')) return 'WhatsApp';
     if (url.includes('/intelligence')) return 'Intelligence';
     if (url.includes('/terceros')) return 'Consumo de terceros';
@@ -413,7 +451,8 @@ export class AdminLayoutComponent {
     this.impersonacionMinimizada.set(minimizar);
     if (!isPlatformBrowser(this.platformId)) return;
     try {
-      if (minimizar) sessionStorage.setItem(IMPERSONACION_AVISO_KEY, this.auth.getAccessToken() ?? '');
+      if (minimizar)
+        sessionStorage.setItem(IMPERSONACION_AVISO_KEY, this.auth.getAccessToken() ?? '');
       else sessionStorage.removeItem(IMPERSONACION_AVISO_KEY);
     } catch {
       // Sin almacenamiento: el aviso vuelve a salir entero al recargar, que es lo seguro.
@@ -442,8 +481,7 @@ export class AdminLayoutComponent {
     '¡Hola! 👋 Estoy usando EscalApp y necesito ayuda. ¿Me pueden orientar?';
 
   /** URL de WhatsApp con el mensaje sugerido precargado. */
-  protected readonly waUrl =
-    `${environment.whatsappUrl}?text=${encodeURIComponent(this.waMessage)}`;
+  protected readonly waUrl = `${environment.whatsappUrl}?text=${encodeURIComponent(this.waMessage)}`;
 
   private readCollapsed(): boolean {
     if (!isPlatformBrowser(this.platformId)) return false;

@@ -1,0 +1,82 @@
+/* Pestaña «Nómina» — lo común está en ../contador-comun.scss y ../emitir/emitir-comun.scss. */
+.ne {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  min-width: 0;
+}
+
+.ne-rotulo {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  min-width: 0;
+}
+
+.ne-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+
+.ne-cabeza {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  min-width: 0;
+
+  > div {
+    min-width: 0;
+  }
+}
+
+.ne-acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ne-abrir {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  min-width: 0;
+
+  .em-campo {
+    flex: 0 1 200px;
+  }
+}
+
+.ne-botones {
+  text-align: right;
+
+  @media (max-width: 720px) {
+    text-align: left;
+    margin-top: 0.35rem;
+  }
+
+  > * + * {
+    margin-left: 0.25rem;
+  }
+}
+
+.ne-btn {
+  padding: 0.3rem 0.65rem;
+  font-size: var(--font-size-xs);
+}
+
+.ne-error {
+  display: block;
+  max-width: 280px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-error);
+}

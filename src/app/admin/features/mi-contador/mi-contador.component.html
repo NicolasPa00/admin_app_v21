@@ -1,0 +1,510 @@
+<!--
+  «Mi contador» (ADR-034 Enmienda 1). Pantalla del dueño: crear, invitar, aceptar y quitar a su
+  contador. Pestañas con raya (sección), estados con texto, nunca solo color.
+-->
+<section class="mc">
+  <header class="mc-head">
+    <div>
+      <h1 class="mc-titulo">Mi contador</h1>
+      <p class="mc-subtitulo">
+        Quién lleva la contabilidad de tu negocio. Tu contador emite facturas, notas y documentos
+        soporte; no cobra, no mueve la caja ni ve tus chats.
+      </p>
+    </div>
+    <div class="mc-head-acciones">
+      @if (negocios().length > 1) {
+        <label class="mc-campo mc-campo--negocio">
+          <span class="mc-etiqueta">Negocio</span>
+          <select class="mc-input" (change)="elegirNegocio($any($event.target).value)">
+            @for (n of negocios(); track n.id) {
+              <option [value]="n.id" [selected]="n.id === idNegocio()">{{ n.nombre }}</option>
+            }
+          </select>
+        </label>
+      }
+      <button
+        type="button"
+        class="btn btn--outline"
+        [disabled]="!idNegocio()"
+        (click)="abrir({ tipo: 'invitar' })"
+      >
+        <lucide-icon name="mail" [size]="16" aria-hidden="true" /> Invitar por correo
+      </button>
+      <button
+        type="button"
+        class="btn btn--primary"
+        [disabled]="!idNegocio()"
+        (click)="abrir({ tipo: 'crear' })"
+      >
+        <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Crear contador
+      </button>
+    </div>
+  </header>
+
+  @if (!idNegocio()) {
+    <div class="mc-vacio">
+      <lucide-icon name="user-check" [size]="32" aria-hidden="true" />
+      <p class="mc-vacio-titulo">No administras ningún negocio</p>
+      <p class="mc-vacio-desc">«Mi contador» lo maneja el administrador del negocio.</p>
+    </div>
+  } @else {
+    <nav class="ui-pestanas" role="tablist" aria-label="Secciones de Mi contador">
+      <button
+        type="button"
+        role="tab"
+        class="ui-pestana"
+        [class.ui-pestana--on]="pestana() === 'contadores'"
+        [attr.aria-selected]="pestana() === 'contadores'"
+        (click)="elegirPestana('contadores')"
+      >
+        <lucide-icon name="user-check" [size]="16" aria-hidden="true" /> Contadores
+        <span class="ui-pestana__n">{{ contadores().length }}</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="ui-pestana"
+        [class.ui-pestana--on]="pestana() === 'solicitudes'"
+        [attr.aria-selected]="pestana() === 'solicitudes'"
+        (click)="elegirPestana('solicitudes')"
+      >
+        <lucide-icon name="mail" [size]="16" aria-hidden="true" /> Solicitudes
+        <span class="ui-pestana__n">{{ solicitudes().length }}</span>
+      </button>
+    </nav>
+
+    @if (aviso(); as texto) {
+      <p class="mc-aviso mc-aviso--ok" role="status">
+        <lucide-icon name="check" [size]="16" aria-hidden="true" /> {{ texto }}
+        <button
+          type="button"
+          class="mc-cerrar-aviso"
+          aria-label="Cerrar aviso"
+          (click)="aviso.set(null)"
+        >
+          <lucide-icon name="x" [size]="14" />
+        </button>
+      </p>
+    }
+    @if (error(); as texto) {
+      <p class="mc-aviso mc-aviso--error" role="alert">
+        <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" /> {{ texto }}
+        <button type="button" class="btn btn--ghost" (click)="cargar()">
+          <lucide-icon name="refresh-cw" [size]="14" aria-hidden="true" /> Reintentar
+        </button>
+      </p>
+    }
+
+    @if (cargando() && vinculos().length === 0) {
+      <div class="mc-skeleton" aria-busy="true" aria-label="Cargando contadores">
+        <div class="mc-sk"></div>
+        <div class="mc-sk"></div>
+      </div>
+    } @else if (pestana() === 'contadores') {
+      @if (contadores().length === 0) {
+        <div class="mc-vacio">
+          <lucide-icon name="user-check" [size]="32" aria-hidden="true" />
+          <p class="mc-vacio-titulo">Tu negocio todavía no tiene contador en EscalApp</p>
+          <p class="mc-vacio-desc">
+            Si tu contador ya tiene cuenta, invítalo por correo. Si no, créale una: le llega un
+            enlace para elegir su contraseña.
+          </p>
+        </div>
+      } @else {
+        <ul class="mc-lista">
+          @for (v of contadores(); track v.id_vinculo) {
+            <li>
+              <article class="mc-card" [class]="'mc-card mc-card--' + ESTADO[v.estado].tono">
+                <header class="mc-card-head">
+                  <div class="mc-identidad">
+                    <h2 class="mc-nombre">{{ v.nombre || v.correo }}</h2>
+                    <p class="mc-meta">
+                      <span>{{ modoTexto(v) }}</span>
+                      @if (v.nombre && v.correo) {
+                        <span>{{ v.correo }}</span>
+                      }
+                      @if (v.num_identificacion) {
+                        <span>Doc. {{ v.num_identificacion }}</span>
+                      }
+                      @if (v.tarjeta_profesional) {
+                        <span>T.P. {{ v.tarjeta_profesional }} (declarada, no verificada)</span>
+                      }
+                    </p>
+                  </div>
+                  <span class="mc-estado" [class]="'mc-estado mc-estado--' + ESTADO[v.estado].tono">
+                    {{ ESTADO[v.estado].texto }}
+                  </span>
+                </header>
+
+                <dl class="mc-cifras">
+                  <div>
+                    <dt>{{ v.estado === 'INVITADO' ? 'Invitado el' : 'Desde' }}</dt>
+                    <dd>{{ diaCorto(v.desde) }}</dd>
+                  </div>
+                  @if (v.estado === 'INVITADO' && v.invitacion_vence_en) {
+                    <div>
+                      <dt>Vence</dt>
+                      <dd>{{ fechaHora(v.invitacion_vence_en) }}</dd>
+                    </div>
+                  } @else {
+                    <div>
+                      <dt>Documentos este mes</dt>
+                      <dd>{{ v.emitidos_mes }}</dd>
+                    </div>
+                  }
+                  @if (v.motivo && (v.estado === 'REVOCADO' || v.estado === 'SUSPENDIDO')) {
+                    <div class="mc-cifras-ancho">
+                      <dt>Motivo</dt>
+                      <dd>{{ v.motivo }}</dd>
+                    </div>
+                  }
+                </dl>
+
+                <footer class="mc-acciones">
+                  @if (v.estado !== 'INVITADO') {
+                    <button
+                      type="button"
+                      class="btn btn--ghost"
+                      (click)="verActividad(v)"
+                      [attr.aria-expanded]="actividadDe() === v.id_vinculo"
+                    >
+                      <lucide-icon name="history" [size]="16" aria-hidden="true" /> Actividad
+                    </button>
+                  }
+                  @if (v.modo === 'LIGADO' && v.estado === 'ACTIVO') {
+                    <button
+                      type="button"
+                      class="btn btn--ghost"
+                      (click)="accionDirecta(v, 'restablecer-clave')"
+                      [disabled]="ocupado() === v.id_vinculo"
+                    >
+                      <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Enviarle
+                      código de contraseña
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn--ghost"
+                      (click)="abrir({ tipo: 'directa', v, accion: 'suspender' })"
+                    >
+                      <lucide-icon name="pause" [size]="16" aria-hidden="true" /> Suspender
+                    </button>
+                  }
+                  @if (v.modo === 'LIGADO' && v.estado === 'SUSPENDIDO') {
+                    <button
+                      type="button"
+                      class="btn btn--ghost"
+                      (click)="accionDirecta(v, 'reactivar')"
+                      [disabled]="ocupado() === v.id_vinculo"
+                    >
+                      <lucide-icon name="play" [size]="16" aria-hidden="true" /> Reactivar
+                    </button>
+                  }
+                  @if (
+                    v.estado === 'ACTIVO' || v.estado === 'SUSPENDIDO' || v.estado === 'INVITADO'
+                  ) {
+                    <button
+                      type="button"
+                      class="btn btn--outline mc-peligro"
+                      (click)="abrir({ tipo: 'revocar', v })"
+                    >
+                      <lucide-icon name="ban" [size]="16" aria-hidden="true" />
+                      {{ v.estado === 'INVITADO' ? 'Cancelar invitación' : 'Quitar acceso' }}
+                    </button>
+                  }
+                </footer>
+
+                @if (actividadDe() === v.id_vinculo) {
+                  <div class="mc-actividad">
+                    @if (cargandoActividad()) {
+                      <p class="mc-muted">Cargando actividad…</p>
+                    } @else if (actividad().length === 0) {
+                      <p class="mc-muted">Sin actividad registrada.</p>
+                    } @else {
+                      <ul>
+                        @for (a of actividad(); track $index) {
+                          <li>
+                            <span class="mc-act-fecha">{{ fechaHora(a.fecha) }}</span>
+                            <span>
+                              {{ accionTexto(a) }}
+                              @if (a.tipo) {
+                                {{ a.tipo }} {{ a.numero ?? '' }}
+                              }
+                            </span>
+                          </li>
+                        }
+                      </ul>
+                    }
+                  </div>
+                }
+              </article>
+            </li>
+          }
+        </ul>
+      }
+    } @else {
+      @if (solicitudes().length === 0) {
+        <div class="mc-vacio">
+          <lucide-icon name="mail" [size]="32" aria-hidden="true" />
+          <p class="mc-vacio-titulo">No hay solicitudes</p>
+          <p class="mc-vacio-desc">
+            Cuando un contador con cuenta propia pida acceso con el NIT de tu negocio, aparecerá
+            aquí. Sin tu aceptación no ve nada.
+          </p>
+        </div>
+      } @else {
+        <ul class="mc-lista">
+          @for (v of solicitudes(); track v.id_vinculo) {
+            <li>
+              <article class="mc-card mc-card--aviso">
+                <header class="mc-card-head">
+                  <div class="mc-identidad">
+                    <h2 class="mc-nombre">{{ v.nombre }}</h2>
+                    <p class="mc-meta">
+                      <span>{{ v.correo }}</span>
+                      @if (v.num_identificacion) {
+                        <span>Doc. {{ v.num_identificacion }}</span>
+                      }
+                      @if (v.tarjeta_profesional) {
+                        <span>T.P. {{ v.tarjeta_profesional }} (declarada, no verificada)</span>
+                      }
+                      <span>Pidió acceso el {{ diaCorto(v.desde) }}</span>
+                    </p>
+                  </div>
+                  <span class="mc-estado mc-estado--aviso">{{ ESTADO[v.estado].texto }}</span>
+                </header>
+                <footer class="mc-acciones">
+                  <button
+                    type="button"
+                    class="btn btn--outline"
+                    (click)="abrir({ tipo: 'directa', v, accion: 'rechazar' })"
+                  >
+                    <lucide-icon name="x" [size]="16" aria-hidden="true" /> Rechazar
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn--primary"
+                    (click)="abrir({ tipo: 'aceptar', v })"
+                  >
+                    <lucide-icon name="check" [size]="16" aria-hidden="true" /> Aceptar
+                  </button>
+                </footer>
+              </article>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+
+  <dialog #dlg class="mc-dialogo" (close)="dialogo.set(null)" aria-labelledby="mc-dialogo-titulo">
+    @if (dialogo(); as d) {
+      <form class="mc-form" novalidate (submit)="confirmar(); $event.preventDefault()">
+        <h2 id="mc-dialogo-titulo" class="mc-dialogo-titulo">
+          @switch (d.tipo) {
+            @case ('crear') {
+              Crear contador
+            }
+            @case ('invitar') {
+              Invitar a tu contador
+            }
+            @case ('aceptar') {
+              Aceptar a {{ d.v.nombre }}
+            }
+            @case ('revocar') {
+              {{
+                d.v.estado === 'INVITADO'
+                  ? 'Cancelar la invitación'
+                  : 'Quitar el acceso a ' + (d.v.nombre || d.v.correo)
+              }}
+            }
+            @case ('directa') {
+              {{
+                d.accion === 'rechazar'
+                  ? 'Rechazar la solicitud de ' + (d.v.nombre || d.v.correo)
+                  : 'Suspender a ' + (d.v.nombre || d.v.correo)
+              }}
+            }
+          }
+        </h2>
+
+        @if (d.tipo === 'directa') {
+          <p class="mc-dialogo-desc">
+            @if (d.accion === 'rechazar') {
+              No verá nada de tu negocio. Podrá volver a pedir acceso más adelante.
+            } @else {
+              No podrá entrar a tu negocio hasta que la reactives. Sus documentos emitidos se
+              conservan.
+            }
+          </p>
+        }
+
+        @if (d.tipo === 'crear') {
+          <p class="mc-dialogo-desc">
+            La cuenta queda ligada a tu negocio. No eliges su contraseña: le llega un enlace a su
+            correo para que la cree. Si ya tiene cuenta de contador en EscalApp, mejor invítalo.
+          </p>
+          <div class="mc-fila">
+            <label class="mc-campo">
+              <span class="mc-etiqueta">Nombres</span>
+              <input
+                class="mc-input"
+                maxlength="60"
+                [value]="f.nombres()"
+                (input)="campo(f.nombres, $event)"
+              />
+              @if (intento() && erroresCrear().nombres; as e) {
+                <span class="mc-error">{{ e }}</span>
+              }
+            </label>
+            <label class="mc-campo">
+              <span class="mc-etiqueta">Apellidos</span>
+              <input
+                class="mc-input"
+                maxlength="60"
+                [value]="f.apellidos()"
+                (input)="campo(f.apellidos, $event)"
+              />
+              @if (intento() && erroresCrear().apellidos; as e) {
+                <span class="mc-error">{{ e }}</span>
+              }
+            </label>
+          </div>
+          <div class="mc-fila">
+            <label class="mc-campo">
+              <span class="mc-etiqueta">Número de documento</span>
+              <input
+                class="mc-input"
+                inputmode="numeric"
+                maxlength="15"
+                [value]="f.documento()"
+                (input)="campo(f.documento, $event)"
+              />
+              @if (intento() && erroresCrear().documento; as e) {
+                <span class="mc-error">{{ e }}</span>
+              }
+            </label>
+            <label class="mc-campo">
+              <span class="mc-etiqueta">Tarjeta profesional (opcional)</span>
+              <input
+                class="mc-input"
+                maxlength="30"
+                [value]="f.tarjeta()"
+                (input)="campo(f.tarjeta, $event)"
+              />
+            </label>
+          </div>
+          <label class="mc-campo">
+            <span class="mc-etiqueta">Correo</span>
+            <input
+              class="mc-input"
+              type="email"
+              maxlength="150"
+              [value]="f.correo()"
+              (input)="campo(f.correo, $event)"
+            />
+            @if (intento() && erroresCrear().correo; as e) {
+              <span class="mc-error">{{ e }}</span>
+            }
+          </label>
+        }
+
+        @if (d.tipo === 'invitar') {
+          <p class="mc-dialogo-desc">
+            Escribe el correo de tu contador. Si ya tiene cuenta, acepta en «Mis empresas»; si no,
+            el correo le explica cómo crearla. La invitación vence en 7 días.
+          </p>
+          <label class="mc-campo">
+            <span class="mc-etiqueta">Correo del contador</span>
+            <input
+              class="mc-input"
+              type="email"
+              maxlength="150"
+              [value]="f.correo()"
+              (input)="campo(f.correo, $event)"
+            />
+          </label>
+        }
+
+        @if (d.tipo === 'crear' || d.tipo === 'invitar' || d.tipo === 'aceptar') {
+          <p class="mc-dialogo-desc mc-dialogo-desc--fuerte">{{ TEXTO_ACEPTAR }}</p>
+          <label class="mc-check">
+            <input type="checkbox" [checked]="f.encargo()" (change)="f.encargo.set(!f.encargo())" />
+            <span>{{ TEXTO_ENCARGO }}</span>
+          </label>
+          @if (intento() && !f.encargo()) {
+            <span class="mc-error">Debes aceptar el encargo de tratamiento</span>
+          }
+        }
+
+        @if (d.tipo === 'aceptar') {
+          <label class="mc-campo">
+            <span class="mc-etiqueta">Tu contraseña, para confirmar</span>
+            <input
+              class="mc-input"
+              type="password"
+              autocomplete="current-password"
+              [value]="f.clave()"
+              (input)="campo(f.clave, $event)"
+            />
+            @if (intento() && !f.clave()) {
+              <span class="mc-error">Escribe tu contraseña</span>
+            }
+          </label>
+        }
+
+        @if (d.tipo === 'revocar') {
+          <p class="mc-dialogo-desc">
+            Deja de ver tu negocio desde su próxima acción. Lo que ya emitió queda a su nombre.
+          </p>
+          <label class="mc-campo">
+            <span class="mc-etiqueta">Motivo</span>
+            <textarea
+              class="mc-input"
+              rows="3"
+              maxlength="300"
+              [value]="f.motivo()"
+              (input)="campo(f.motivo, $event)"
+            ></textarea>
+            @if (intento() && f.motivo().trim().length < 10) {
+              <span class="mc-error">Cuéntalo en 10 a 300 caracteres</span>
+            }
+          </label>
+        }
+
+        @if (errorDialogo(); as texto) {
+          <p class="mc-aviso mc-aviso--error" role="alert">{{ texto }}</p>
+        }
+
+        <div class="mc-dialogo-acciones">
+          <button type="button" class="btn btn--outline" (click)="cerrar()" [disabled]="enviando()">
+            Volver
+          </button>
+          <button
+            type="submit"
+            class="btn btn--primary"
+            [class.mc-peligro-lleno]="d.tipo === 'revocar' || d.tipo === 'directa'"
+            [disabled]="enviando()"
+          >
+            @switch (d.tipo) {
+              @case ('crear') {
+                Crear y enviar enlace
+              }
+              @case ('invitar') {
+                Enviar invitación
+              }
+              @case ('aceptar') {
+                Aceptar
+              }
+              @case ('revocar') {
+                {{ d.v.estado === 'INVITADO' ? 'Cancelar invitación' : 'Quitar acceso' }}
+              }
+              @case ('directa') {
+                {{ d.accion === 'rechazar' ? 'Rechazar' : 'Suspender' }}
+              }
+            }
+          </button>
+        </div>
+      </form>
+    }
+  </dialog>
+</section>

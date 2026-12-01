@@ -80,13 +80,27 @@
 
   &__lista {
     margin-top: 0.85rem;
-    gap: 0.6rem;
+    gap: 0;
   }
 
-  &__alerta {
+  /* Cada alerta es un renglón de la misma altura, centrado y con su raya: antes el botón «Ver»
+     (más alto que el texto) quedaba descolgado y las alertas sin botón se juntaban. */
+  &__alerta,
+  &__lista > .ct-alerta {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: start;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--color-border);
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    lucide-icon {
+      margin-top: 0;
+    }
   }
 
   &__ver {

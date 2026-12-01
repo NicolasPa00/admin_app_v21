@@ -19,18 +19,14 @@ export const authRoutes: Routes = [
   {
     path: 'register',
     loadComponent: () =>
-      import('./features/register/register.component').then(
-        (m) => m.RegisterComponent,
-      ),
+      import('./features/register/register.component').then((m) => m.RegisterComponent),
     title: 'Crear cuenta',
   },
   {
     // Vuelta desde una app de negocio (negocio_app, reserva_app…) con un código de un solo uso.
     path: 'callback',
     loadComponent: () =>
-      import('./features/callback/callback.component').then(
-        (m) => m.CallbackComponent,
-      ),
+      import('./features/callback/callback.component').then((m) => m.CallbackComponent),
     title: 'Volviendo al panel',
   },
   {
@@ -52,6 +48,25 @@ export const authRoutes: Routes = [
         (m) => m.AceptarTerminosComponent,
       ),
     title: 'Términos y tratamiento de datos',
+  },
+  {
+    // Registro del CONTADOR PROPIO (ADR-034 Enmienda 1): OTP al correo; `?invitacion=` canjea una
+    // invitación de un negocio al crear la cuenta.
+    path: 'registro-contador',
+    loadComponent: () =>
+      import('./features/registro-contador/registro-contador.component').then(
+        (m) => m.RegistroContadorComponent,
+      ),
+    title: 'Crear cuenta de contador',
+  },
+  {
+    // Activación de la cuenta del contador LIGADO: el negocio la crea sin contraseña.
+    path: 'activar-cuenta',
+    loadComponent: () =>
+      import('./features/activar-cuenta/activar-cuenta.component').then(
+        (m) => m.ActivarCuentaComponent,
+      ),
+    title: 'Activa tu cuenta',
   },
   {
     path: 'forgot-password',

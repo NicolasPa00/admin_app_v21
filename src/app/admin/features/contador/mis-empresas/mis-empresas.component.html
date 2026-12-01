@@ -33,6 +33,10 @@
     </div>
   </header>
 
+  <!-- CUENTAS-Y-MODOS (ADR-034 Enmienda 1): invitaciones, solicitudes y «Pedir acceso». -->
+  <app-invitaciones-contador (cambio)="cargar()" />
+  <!-- fin CUENTAS-Y-MODOS -->
+
   <div class="ct-toolbar">
     <div class="ui-filtros" role="group" aria-label="Filtrar empresas">
       <button
@@ -94,8 +98,9 @@
       } @else {
         <p class="ct-estado-titulo">Todavía no llevas ninguna empresa</p>
         <p class="ct-estado-desc">
-          Cuando el dueño de un negocio te dé acceso como contador, su empresa aparecerá aquí con
-          sus ventas, documentos electrónicos y compras del mes.
+          Acepta las invitaciones que te lleguen o pide acceso con el NIT de la empresa. Cuando el
+          negocio te dé acceso, su empresa aparecerá aquí con sus ventas, documentos electrónicos y
+          compras del mes.
         </p>
       }
     </div>

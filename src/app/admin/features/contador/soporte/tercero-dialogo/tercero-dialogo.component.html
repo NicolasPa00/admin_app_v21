@@ -1,0 +1,211 @@
+<dialog
+  #dialogo
+  class="em-dialogo em-dialogo--estrecho"
+  aria-labelledby="ter-titulo"
+  (cancel)="$event.preventDefault(); cerrar()"
+>
+  <app-modal-cabecera
+    icono="user-plus"
+    [titulo]="titulo()"
+    subtitulo="Quien te vende sin factura electrónica"
+    tituloId="ter-titulo"
+    [bloqueado]="enviando()"
+    (cerrar)="cerrar()"
+  />
+
+  <form class="em-cuerpo" (submit)="$event.preventDefault(); guardar()">
+    <div class="ui-filtros" role="group" aria-label="Dónde vive el vendedor">
+      <button
+        type="button"
+        class="ui-filtro"
+        [class.ui-filtro--on]="form().residente"
+        [attr.aria-pressed]="form().residente"
+        (click)="campo('residente', true)"
+      >
+        En Colombia
+      </button>
+      <button
+        type="button"
+        class="ui-filtro"
+        [class.ui-filtro--on]="!form().residente"
+        [attr.aria-pressed]="!form().residente"
+        (click)="campo('residente', false)"
+      >
+        En el exterior
+      </button>
+    </div>
+
+    <div class="em-rejilla">
+      <label class="em-campo em-campo--ancho">
+        <span>Nombre o razón social</span>
+        <input
+          type="text"
+          maxlength="200"
+          autocomplete="off"
+          [value]="form().nombre"
+          (input)="campo('nombre', $any($event.target).value)"
+        />
+      </label>
+
+      <label class="em-campo">
+        <span>Tipo de persona</span>
+        <select (change)="campo('tipo_persona', $any($event.target).value)">
+          <option value="2" [selected]="form().tipo_persona === '2'">Persona natural</option>
+          <option value="1" [selected]="form().tipo_persona === '1'">Persona jurídica</option>
+        </select>
+      </label>
+
+      @if (!form().residente) {
+        <label class="em-campo">
+          <span>Tipo de documento</span>
+          <select (change)="campo('tipo_documento', $any($event.target).value)">
+            @for (d of DOCUMENTOS_NO_RESIDENTE; track d.codigo) {
+              <option [value]="d.codigo" [selected]="form().tipo_documento === d.codigo">
+                {{ d.texto }}
+              </option>
+            }
+          </select>
+        </label>
+      }
+
+      <label class="em-campo">
+        <span>{{ form().residente ? 'NIT o cédula (sin dígito de verificación)' : 'Número' }}</span>
+        <input
+          type="text"
+          maxlength="30"
+          [attr.inputmode]="form().residente ? 'numeric' : null"
+          autocomplete="off"
+          [value]="form().numero_documento"
+          (input)="campo('numero_documento', $any($event.target).value)"
+        />
+      </label>
+
+      @if (form().residente) {
+        <label class="em-campo">
+          <span>Municipio (código DANE)</span>
+          <input
+            type="text"
+            inputmode="numeric"
+            maxlength="5"
+            placeholder="52001"
+            [value]="form().municipio_dane"
+            (input)="campo('municipio_dane', $any($event.target).value)"
+          />
+        </label>
+        <label class="em-campo em-campo--ancho">
+          <span>Dirección</span>
+          <input
+            type="text"
+            maxlength="200"
+            [value]="form().direccion"
+            (input)="campo('direccion', $any($event.target).value)"
+          />
+        </label>
+      } @else {
+        <label class="em-campo">
+          <span>País (código de dos letras)</span>
+          <input
+            type="text"
+            maxlength="2"
+            placeholder="US"
+            [value]="form().pais"
+            (input)="campo('pais', $any($event.target).value.toUpperCase())"
+          />
+        </label>
+        <label class="em-campo">
+          <span>Ciudad</span>
+          <input
+            type="text"
+            maxlength="100"
+            [value]="form().ciudad"
+            (input)="campo('ciudad', $any($event.target).value)"
+          />
+        </label>
+      }
+
+      <label class="em-campo em-campo--ancho">
+        <span>Correo (opcional; el documento no se le envía)</span>
+        <input
+          type="email"
+          maxlength="160"
+          [value]="form().correo"
+          (input)="campo('correo', $any($event.target).value)"
+        />
+      </label>
+    </div>
+
+    @if (form().residente) {
+      <p class="em-ayuda">
+        En Colombia el documento soporte identifica al vendedor con su NIT. Para una persona natural
+        es su cédula: el dígito de verificación lo calcula EscalApp.
+      </p>
+    }
+
+    <div class="em-seccion" role="group" aria-label="Obligación de facturar">
+      <h3>¿Está obligado a facturar?</h3>
+      <label class="em-check">
+        <input
+          type="radio"
+          name="obligado"
+          [checked]="form().obligado_facturar === false"
+          (change)="campo('obligado_facturar', false)"
+        />
+        <span>
+          No. Declaro que este vendedor no está obligado a expedir factura electrónica ni documento
+          equivalente (por ejemplo, un campesino o un proveedor del exterior).
+        </span>
+      </label>
+      <label class="em-check">
+        <input
+          type="radio"
+          name="obligado"
+          [checked]="form().obligado_facturar === true"
+          (change)="campo('obligado_facturar', true)"
+        />
+        <span>Sí. Debe entregar su factura: con él no se hace documento soporte.</span>
+      </label>
+      <label class="em-check">
+        <input
+          type="checkbox"
+          [checked]="form().responsable_iva"
+          (change)="campo('responsable_iva', $any($event.target).checked)"
+        />
+        <span>Su RUT dice que es responsable de IVA (O-48)</span>
+      </label>
+      @if (form().responsable_iva && form().obligado_facturar === false) {
+        <div class="em-aviso" role="note">
+          <lucide-icon name="info" [size]="16" aria-hidden="true" />
+          <div>
+            Un responsable de IVA normalmente sí factura. Al emitir el primer documento soporte te
+            pediremos que expliques por qué no.
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (error(); as texto) {
+      <div class="em-aviso em-aviso--error" role="alert">
+        <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+        <div>{{ texto }}</div>
+      </div>
+    }
+  </form>
+
+  <footer class="em-pie">
+    <button type="button" class="btn btn--outline" [disabled]="enviando()" (click)="cerrar()">
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [disabled]="!valido() || enviando()"
+      (click)="guardar()"
+    >
+      @if (enviando()) {
+        <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" /> Guardando…
+      } @else {
+        Guardar vendedor
+      }
+    </button>
+  </footer>
+</dialog>

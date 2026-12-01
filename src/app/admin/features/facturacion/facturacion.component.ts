@@ -28,6 +28,7 @@ import { AuthService } from '../../../auth/data-access/auth.service';
 import { esSuperAdmin } from '../../guards/admin.guard';
 import { esSoloContador } from '../../../auth/models/roles';
 import { FeOperacionComponent } from './fe-operacion/fe-operacion.component';
+import { FeHabilitacionComponent } from './fe-habilitacion/fe-habilitacion.component'; // DOCUMENTO-SOPORTE
 import { FacturacionService } from '../../data-access/facturacion.service';
 import { Negocio } from '../../models/admin.models';
 import { TelefonoPaisComponent } from '../../../shared/telefono-pais/telefono-pais.component';
@@ -96,6 +97,7 @@ import {
     TelefonoPaisComponent,
     SelectorNegocioComponent,
     FeOperacionComponent,
+    FeHabilitacionComponent,
   ],
   templateUrl: './facturacion.component.html',
   styleUrl: './facturacion.component.scss',

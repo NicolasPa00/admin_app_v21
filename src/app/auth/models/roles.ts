@@ -59,12 +59,18 @@ export function veFacturacion(user: User | null | undefined): boolean {
  * (`ROLES_PORTAL` en `app_core/authz/accesoContador.js`): el dueño ve lo que ve su contador.
  */
 export function veContador(user: User | null | undefined): boolean {
+  if (tieneCuentaContador(user)) return true;
   const roles = rolesDeUsuario(user);
   return (
     roles.includes(SUPER_ADMIN_ROL) ||
     roles.includes(CONTADOR_ROL) ||
     roles.includes(ADMINISTRADOR_ROL)
   );
+}
+
+/** ¿Tiene cuenta de contador (`contador.cuenta`)? Lo manda el login como `cuenta_contador`. */
+export function tieneCuentaContador(user: User | null | undefined): boolean {
+  return !!user?.cuenta_contador;
 }
 
 /**
@@ -81,6 +87,9 @@ export function esSoloContador(user: User | null | undefined): boolean {
   if (!user) return false;
   const globales = (user.roles_globales ?? []).map((r) => normalizarRol(r.descripcion));
   if (globales.includes(SUPER_ADMIN_ROL)) return false;
+  // Con cuenta de contador (ADR-034 Enmienda 1) lo es SIEMPRE: con cero negocios (contador propio
+  // recién registrado) o con todos sus vínculos revocados. Igual que `es_cuenta_contador` del backend.
+  if (tieneCuentaContador(user)) return true;
 
   const deNegocios = (user.negocios ?? []).flatMap((n) =>
     (n.roles ?? []).map((r) => normalizarRol(r.descripcion)),

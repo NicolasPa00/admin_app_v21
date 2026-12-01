@@ -1,0 +1,291 @@
+<!-- Pestaña «Soporte» (DOCUMENTO-SOPORTE, ADR-034 Enmienda 1 §6). -->
+<div class="ds">
+  @if (error(); as texto) {
+    <div class="ct-estado" role="alert">
+      <lucide-icon name="circle-alert" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">No se pudieron cargar los documentos soporte</p>
+      <p class="ct-estado-desc">{{ texto }}</p>
+      <button type="button" class="btn btn--primary" (click)="recargar()">
+        <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
+      </button>
+    </div>
+  } @else if (cargando() && !datos()) {
+    <div class="ct-skeleton" aria-busy="true" aria-label="Cargando los documentos soporte">
+      <div class="ct-sk ct-sk--bajo"></div>
+      <div class="ct-sk ct-sk--alto"></div>
+    </div>
+  } @else if (datos(); as d) {
+    @if (!d.habilitado) {
+      <div class="ct-estado">
+        <lucide-icon name="receipt" [size]="32" aria-hidden="true" />
+        <p class="ct-estado-titulo">
+          El documento soporte todavía no está habilitado en esta empresa
+        </p>
+        <p class="ct-estado-desc">
+          Para emitirlo, el negocio registra ante la DIAN el software del documento soporte, pasa su
+          set de pruebas y pide su numeración. Cuando termine, EscalApp lo enciende y aquí podrás
+          hacer documentos soporte de sus compras a quien no factura.
+        </p>
+      </div>
+    } @else {
+      @if (d.ambiente === 'PRUEBAS') {
+        <div class="ct-banner ct-banner--nota" role="note">
+          <lucide-icon name="info" [size]="16" aria-hidden="true" />
+          <span>
+            Modo de pruebas: los documentos soporte salen en el ambiente de habilitación de la DIAN
+            y no tienen validez fiscal.
+          </span>
+        </div>
+      }
+
+      <div class="ct-toolbar">
+        <div class="ui-filtros" role="group" aria-label="Filtrar documentos soporte">
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="filtro() === 'todos'"
+            [attr.aria-pressed]="filtro() === 'todos'"
+            (click)="filtro.set('todos')"
+          >
+            Todos
+          </button>
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="filtro() === 'DS'"
+            [attr.aria-pressed]="filtro() === 'DS'"
+            (click)="filtro.set('DS')"
+          >
+            Documentos soporte <span class="ui-filtro__n">{{ cuenta().DS }}</span>
+          </button>
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="filtro() === 'NAS'"
+            [attr.aria-pressed]="filtro() === 'NAS'"
+            (click)="filtro.set('NAS')"
+          >
+            Notas de ajuste <span class="ui-filtro__n">{{ cuenta().NAS }}</span>
+          </button>
+        </div>
+        <button type="button" class="btn btn--primary" (click)="nuevoSuelto()">
+          <lucide-icon name="file-plus-2" [size]="16" aria-hidden="true" /> Nuevo documento soporte
+        </button>
+      </div>
+
+      @if (documentos().length === 0) {
+        <div class="ct-estado">
+          <lucide-icon name="receipt" [size]="32" aria-hidden="true" />
+          <p class="ct-estado-titulo">Sin documentos soporte en {{ mes() }}</p>
+          <p class="ct-estado-desc">
+            Hazlos desde Compras (una compra a quien no factura) o con «Nuevo documento soporte».
+          </p>
+        </div>
+      } @else {
+        <div class="ct-tabla-wrap" [attr.aria-busy]="cargando()">
+          <table class="ct-tabla">
+            <thead>
+              <tr>
+                <th scope="col">Número</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Vendedor</th>
+                <th scope="col">Origen</th>
+                <th scope="col" class="ct-num">Total</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Emitido por</th>
+                <th scope="col"><span class="sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (doc of documentos(); track doc.id_documento) {
+                <tr>
+                  <td data-label="Número" class="ds__numero">
+                    <b class="ct-nowrap">{{ doc.numero || 'Sin número' }}</b>
+                    <span class="ct-sub">
+                      {{
+                        doc.tipo === 'DS'
+                          ? 'Documento soporte'
+                          : 'Nota de ajuste · ' + concepto(doc)
+                      }}
+                    </span>
+                    @if (doc.ambiente === 'PRUEBAS') {
+                      <span
+                        class="ct-pill ct-pill--info"
+                        title="Documento del ambiente de pruebas de la DIAN: no tiene validez fiscal"
+                        >Prueba</span
+                      >
+                    }
+                  </td>
+                  <td data-label="Fecha" class="ct-nowrap">{{ fechaHora(doc.creado_en) }}</td>
+                  <td data-label="Vendedor" class="ds__vendedor">
+                    {{ doc.vendedor || '—' }}
+                    @if (doc.vendedor_documento) {
+                      <span class="ct-sub ct-nowrap">{{ doc.vendedor_documento }}</span>
+                    }
+                  </td>
+                  <td data-label="Origen" class="ct-sec">
+                    {{ ORIGEN[doc.origen] || doc.origen
+                    }}{{ doc.referencia ? ' · ' + doc.referencia : '' }}
+                  </td>
+                  <td data-label="Total" class="ct-num">
+                    <b>{{ doc.tipo === 'NAS' ? '−' : '' }}{{ dinero(doc.total) }}</b>
+                  </td>
+                  <td data-label="Estado">
+                    @let e = estadoDe(doc);
+                    <span [class]="'ct-pill ct-pill--' + e.tono" [attr.title]="doc.error">
+                      <lucide-icon [name]="e.icono" [size]="12" aria-hidden="true" />
+                      {{ e.texto }}
+                    </span>
+                  </td>
+                  <td data-label="Emitido por">
+                    {{ doc.emitido_por || '—' }}
+                    @if (doc.emitido_modo) {
+                      <span class="ct-sub">{{ MODO[doc.emitido_modo] || doc.emitido_modo }}</span>
+                    }
+                  </td>
+                  <td class="ds__accion">
+                    @if (reintentable(doc)) {
+                      <button
+                        type="button"
+                        class="ct-icon-btn"
+                        (click)="reintentar(doc)"
+                        [disabled]="ocupado() === doc.id_documento"
+                        [attr.aria-label]="'Reintentar · ' + (doc.numero || 'documento soporte')"
+                      >
+                        @if (ocupado() === doc.id_documento) {
+                          <lucide-icon
+                            name="loader-2"
+                            [size]="14"
+                            class="em-girar"
+                            aria-hidden="true"
+                          />
+                        } @else {
+                          <lucide-icon name="refresh-cw" [size]="14" aria-hidden="true" />
+                        }
+                        Reintentar
+                      </button>
+                    }
+                    @if (doc.tipo === 'DS' && doc.estado === 'RECHAZADO') {
+                      <button
+                        type="button"
+                        class="ct-icon-btn"
+                        (click)="abrirVendedor(doc)"
+                        [disabled]="!!ocupado()"
+                        [attr.aria-label]="
+                          'Cambiar vendedor · ' + (doc.numero || 'documento soporte')
+                        "
+                      >
+                        <lucide-icon name="pencil" [size]="14" aria-hidden="true" /> Cambiar
+                        vendedor
+                      </button>
+                    }
+                    @if (ajustable(doc)) {
+                      <button
+                        type="button"
+                        class="ct-icon-btn"
+                        (click)="notaAjuste(doc)"
+                        [attr.aria-label]="
+                          'Nota de ajuste · ' + (doc.numero || 'documento soporte')
+                        "
+                      >
+                        <lucide-icon name="file-text" [size]="14" aria-hidden="true" /> Nota de
+                        ajuste
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+
+  <dialog
+    #dialogoVendedor
+    class="em-dialogo em-dialogo--estrecho"
+    aria-labelledby="dsv-titulo"
+    (cancel)="$event.preventDefault(); cerrarVendedor()"
+  >
+    <app-modal-cabecera
+      icono="pencil"
+      titulo="Cambiar el vendedor"
+      [subtitulo]="
+        'Documento soporte ' + (corrigiendo()?.numero || '') + ' · se reenvía con el mismo número'
+      "
+      tituloId="dsv-titulo"
+      [bloqueado]="!!ocupado()"
+      (cerrar)="cerrarVendedor()"
+    />
+    <div class="em-cuerpo">
+      @if (corrigiendo()?.error; as motivo) {
+        <div class="em-aviso" role="status">
+          <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+          <div><b>Lo que dijo la DIAN:</b> {{ motivo }}</div>
+        </div>
+      }
+      <label class="em-campo">
+        <span>Vendedor (no obligado a facturar)</span>
+        <select
+          [value]="idTercero() ?? ''"
+          (change)="idTercero.set(+$any($event.target).value || null)"
+        >
+          <option value="">Elige el vendedor</option>
+          @for (t of terceros(); track t.id_tercero) {
+            <option [value]="t.id_tercero">{{ t.nombre }} · {{ t.numero_documento }}</option>
+          }
+        </select>
+      </label>
+      <p class="em-ayuda">
+        Si el error es de datos del mismo vendedor, corrígelos primero en Terceros y elígelo aquí
+        otra vez.
+      </p>
+      @if (pideMotivo()) {
+        <label class="em-campo">
+          <span>Por qué no está obligado a facturar (tiene IVA, O-48)</span>
+          <textarea
+            maxlength="300"
+            [value]="motivoObligado()"
+            (input)="motivoObligado.set($any($event.target).value)"
+          ></textarea>
+        </label>
+      }
+      @if (errorVendedor(); as texto) {
+        <div class="em-aviso em-aviso--error" role="alert">
+          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+          <div>{{ texto }}</div>
+        </div>
+      }
+    </div>
+    <footer class="em-pie">
+      <button
+        type="button"
+        class="btn btn--outline"
+        [disabled]="!!ocupado()"
+        (click)="cerrarVendedor()"
+      >
+        Volver
+      </button>
+      <button
+        type="button"
+        class="btn btn--primary"
+        [disabled]="
+          !idTercero() || !!ocupado() || (pideMotivo() && motivoObligado().trim().length < 10)
+        "
+        (click)="guardarVendedor()"
+      >
+        @if (ocupado()) {
+          <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" /> Enviando…
+        } @else {
+          Corregir y reenviar
+        }
+      </button>
+    </footer>
+  </dialog>
+
+  @if (estado.idNegocio(); as id) {
+    <app-ds-dialogo [idNegocio]="id" (emitido)="recargar()" />
+    <app-nota-ajuste-dialogo [idNegocio]="id" (emitido)="recargar()" />
+  }
+</div>

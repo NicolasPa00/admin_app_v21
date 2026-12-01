@@ -24,6 +24,7 @@ import {
 } from '../../../../core/icons/phosphor';
 
 import { ContadorService } from '../../../data-access/contador.service';
+import { InvitacionesContadorComponent } from './invitaciones/invitaciones.component';
 import { AuthService } from '../../../../auth/data-access/auth.service';
 import { esSuperAdmin } from '../../../../auth/models/roles';
 import { AlertaEmpresa, Empresa } from '../../../models/contador.models';
@@ -57,7 +58,8 @@ const ALERTAS_EN_TARJETA = 3;
   selector: 'app-mis-empresas',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, LucideAngularModule, TitleCasePipe],
+  // CUENTAS-Y-MODOS (ADR-034 Enmienda 1): invitaciones y «Pedir acceso» de la contadora.
+  imports: [RouterLink, LucideAngularModule, TitleCasePipe, InvitacionesContadorComponent],
   providers: [
     {
       provide: LUCIDE_ICONS,

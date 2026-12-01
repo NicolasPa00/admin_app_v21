@@ -25,10 +25,9 @@
           [attr.aria-pressed]="fFiltro() === 'sin_adjunto'"
           (click)="elegirFiltro('sin_adjunto')"
         >
+          <!-- Sin contador: los totales siguen al filtro, así que con «Con adjunto» marcaba 0, y
+               los otros dos filtros no tenían número. La cifra vive en «Sin documento adjunto». -->
           Sin adjunto
-          @if (totales(); as t) {
-            <span class="ui-filtro__n">{{ t.sin_adjunto }}</span>
-          }
         </button>
         <button
           type="button"
@@ -70,7 +69,8 @@
         <div class="ct-sk ct-sk--alto"></div>
       </div>
     } @else {
-      @if (totales(); as t) {
+      <!-- Sin compras no se pinta una fila de ceros encima del estado vacío. -->
+      @if (items().length > 0 && totales(); as t) {
         <div class="ct-totales" [attr.aria-label]="'Totales de compras de ' + mes()">
           <div>
             <p class="ct-total-label">Compras</p>
@@ -131,6 +131,11 @@
                 <th scope="col" class="ct-num">Total</th>
                 <th scope="col">Medio de pago</th>
                 <th scope="col">Adjunto</th>
+                <!-- DOCUMENTO-SOPORTE -->
+                @if (soportes().habilitado) {
+                  <th scope="col">Documento soporte</th>
+                }
+                <!-- fin DOCUMENTO-SOPORTE -->
               </tr>
             </thead>
             <tbody>
@@ -181,6 +186,30 @@
                       <span class="ct-pill">Sin adjunto</span>
                     }
                   </td>
+                  <!-- DOCUMENTO-SOPORTE -->
+                  @if (soportes().habilitado) {
+                    <td data-label="Documento soporte">
+                      @if (soportes().documentos[c.id]; as ds) {
+                        <span class="ct-pill ct-pill--ok">
+                          <lucide-icon name="circle-check" [size]="12" aria-hidden="true" />
+                          {{ ds.numero || 'En proceso' }}
+                        </span>
+                      } @else if (c.estado !== 'ANULADA') {
+                        <button
+                          type="button"
+                          class="ct-icon-btn"
+                          (click)="documentoSoporte(c)"
+                          [attr.aria-label]="
+                            'Documento soporte de la compra a ' + (c.proveedor || 'proveedor')
+                          "
+                        >
+                          <lucide-icon name="file-text" [size]="14" aria-hidden="true" /> Documento
+                          soporte
+                        </button>
+                      }
+                    </td>
+                  }
+                  <!-- fin DOCUMENTO-SOPORTE -->
                 </tr>
               }
             </tbody>
@@ -197,3 +226,9 @@
     }
   }
 </div>
+
+<!-- DOCUMENTO-SOPORTE -->
+@if (estado.idNegocio(); as id) {
+  <app-ds-dialogo [idNegocio]="id" (emitido)="soporteEmitido()" />
+}
+<!-- fin DOCUMENTO-SOPORTE -->

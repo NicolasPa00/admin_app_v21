@@ -8,9 +8,17 @@
   &__busqueda {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 0.5rem;
+    flex: 1 1 auto;
     flex-wrap: wrap;
     min-width: 0;
+
+    /* El buscador cabe entero («Número, CUFE o comprador» salía cortado en 240 px). */
+    .ct-buscar {
+      flex: 0 1 300px;
+      max-width: 300px;
+    }
   }
 
   &__sr {
@@ -40,3 +48,85 @@
 .ct-tabla tbody tr:has(+ .dc__motivo) td {
   border-bottom: none;
 }
+
+/* En el celular: tipo y buscador a todo el ancho, y el botón XML ocupa su renglón (antes salía
+   la etiqueta «XML» encima de un botón que ya dice «XML»). */
+@media (max-width: 720px) {
+  .dc__busqueda {
+    justify-content: stretch;
+
+    .ct-select,
+    .ct-buscar {
+      flex: 1 1 100%;
+      max-width: none;
+    }
+  }
+
+  .dc__accion {
+    grid-column: 1 / -1;
+
+    .ct-icon-btn {
+      width: 100%;
+      padding: 0.45rem 0.55rem;
+    }
+  }
+}
+
+/* --- Portal del contador: EMISION-FV-NOTAS (ADR-034 Enmienda 1) --- */
+.dc__revisar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  border-left: 3px solid var(--color-warning);
+}
+
+.dc__nueva {
+  flex: none;
+}
+
+.dc__autor {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Varias acciones por fila: se acomodan en renglones sin ensanchar la tabla. El flex va en un
+   envoltorio, nunca en el <td>: un td con display:flex deja de ser celda y los botones se salen
+   de la fila (se montaban sobre la fila de abajo y sobre la paginación). */
+.dc__accion {
+  width: 1%;
+  vertical-align: middle;
+}
+
+.dc__botones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem;
+  width: 12.5rem;
+  max-width: 100%;
+
+  .ct-icon-btn {
+    justify-content: center;
+    padding-inline: 0.4rem;
+    font-size: var(--font-size-xs);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 720px) {
+  .dc__nueva {
+    flex: 1 1 100%;
+  }
+
+  .dc__accion {
+    width: auto;
+  }
+
+  .dc__botones {
+    width: 100%;
+
+    .ct-icon-btn {
+      font-size: var(--font-size-sm);
+    }
+  }
+}
+/* --- fin EMISION-FV-NOTAS --- */
