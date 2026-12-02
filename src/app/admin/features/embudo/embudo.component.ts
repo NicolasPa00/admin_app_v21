@@ -88,11 +88,17 @@ export class EmbudoComponent implements OnInit {
     }));
   });
 
-  /** Lo accionable primero: los negocios con alerta, los de prueba que vence antes arriba. */
+  /**
+   * Lo accionable primero: los negocios con alguna señal roja (se está yendo) y luego los que
+   * traen alerta del embudo, los de prueba que vence antes arriba.
+   */
   readonly pendientes = computed(() =>
     (this._datos()?.negocios ?? [])
-      .filter((n) => n.alerta)
-      .sort((a, b) => (a.dias_prueba ?? 999) - (b.dias_prueba ?? 999)),
+      .filter((n) => n.alerta || this.rojas(n) > 0)
+      .sort(
+        (a, b) =>
+          this.rojas(b) - this.rojas(a) || (a.dias_prueba ?? 999) - (b.dias_prueba ?? 999),
+      ),
   );
 
   readonly filtros = computed(() => {
@@ -135,6 +141,10 @@ export class EmbudoComponent implements OnInit {
 
   cambiarFiltro(f: EstadoEmbudo | 'todos'): void {
     this._filtro.set(f);
+  }
+
+  rojas(n: NegocioEmbudo): number {
+    return (n.senales ?? []).filter((s) => s.nivel === 'rojo').length;
   }
 
   etiquetaEstado(e: EstadoEmbudo): string {

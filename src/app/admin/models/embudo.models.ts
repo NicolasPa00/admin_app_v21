@@ -11,6 +11,19 @@ export type EstadoEmbudo =
   | 'cortesia'
   | 'baja';
 
+/** Señal de salud (admin_ws · saludClientesService.senalesDe). La lleva el texto, nunca solo el color. */
+export interface SenalSalud {
+  codigo:
+    | 'whatsapp_desconectado'
+    | 'asistente_pausado'
+    | 'sin_ingreso'
+    | 'chats_sin_respuesta'
+    | 'caja_abierta'
+    | 'catalogo_viejo';
+  nivel: 'rojo' | 'ambar';
+  texto: string;
+}
+
 export interface NegocioEmbudo {
   id_negocio: number;
   nombre: string;
@@ -31,6 +44,10 @@ export interface NegocioEmbudo {
   plan: string | null;
   plan_vence: string | null;
   dias_prueba: number | null;
+  senales: SenalSalud[];
+  ultimo_ingreso: string | null;
+  chats_7d: number;
+  sin_respuesta_7d: number;
 }
 
 export interface KpisEmbudo {
@@ -45,6 +62,7 @@ export interface KpisEmbudo {
   pct_pagaron: number;
   mediana_dias_a_primera_venta: number | null;
   con_alerta: number;
+  con_senal_roja: number;
 }
 
 export interface CohorteEmbudo {

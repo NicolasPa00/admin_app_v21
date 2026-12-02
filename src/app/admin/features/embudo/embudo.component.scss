@@ -290,6 +290,27 @@
   }
 }
 
+// Señales de salud: la palabra siempre va escrita; el color solo refuerza (rojo = mirar hoy).
+.emb__senales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.emb__senal {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.5;
+
+  &[data-nivel='rojo'] { background: var(--color-error-bg); color: var(--color-error); }
+  &[data-nivel='ambar'] { background: var(--color-warning-bg); color: var(--color-warning); }
+}
+
 @keyframes emb-pulso {
   50% { opacity: 0.55; }
 }
