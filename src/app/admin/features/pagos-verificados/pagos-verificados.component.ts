@@ -178,6 +178,7 @@ export class PagosVerificadosComponent implements OnInit {
   readonly llave = signal('');
   readonly titularCobro = signal('');
   readonly activo = signal(false);
+  readonly simular = signal(false);
 
   /** Lo que se está escribiendo en cada lista antes de «Agregar», y su error. */
   readonly borrador = signal<Record<Lista, string>>({ correos: '', cuentas: '', titulares: '' });
@@ -197,7 +198,8 @@ export class PagosVerificadosComponent implements OnInit {
       !igual(this.titulares(), b.titulares) ||
       this.llave().trim() !== (b.llave_cobro ?? '') ||
       this.titularCobro().trim() !== (b.titular_cobro ?? '') ||
-      this.activo() !== b.activo
+      this.activo() !== b.activo ||
+      this.simular() !== b.simular_pagos
     );
   });
 
@@ -300,6 +302,7 @@ export class PagosVerificadosComponent implements OnInit {
     this.llave.set(b.llave_cobro ?? '');
     this.titularCobro.set(b.titular_cobro ?? '');
     this.activo.set(b.activo);
+    this.simular.set(b.simular_pagos === true);
     this.borrador.set({ correos: '', cuentas: '', titulares: '' });
     this.errorLista.set({ correos: null, cuentas: null, titulares: null });
   }
@@ -363,6 +366,7 @@ export class PagosVerificadosComponent implements OnInit {
       llave_cobro: this.llave().trim() || null,
       titular_cobro: this.titularCobro().trim() || null,
       activo: this.activo(),
+      ...(this.buzon()?.es_demo ? { simular_pagos: this.simular() } : {}),
     };
     this.guardando.set(true);
     this.errorGuardar.set(null);

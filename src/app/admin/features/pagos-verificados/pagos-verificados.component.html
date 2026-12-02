@@ -414,6 +414,24 @@
                   </p>
                 </div>
 
+                @if (buzon()?.es_demo) {
+                  <div class="pv-activo">
+                    <label class="pv-switch">
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        [checked]="simular()"
+                        (change)="simular.set($any($event.target).checked)"
+                      />
+                      <span>Pagos de prueba</span>
+                    </label>
+                    <p class="pv-campo__ayuda">
+                      Solo en negocios de demostración. El tótem muestra un QR que, escaneado con
+                      cualquier celular, aprueba el pago sin mover dinero (queda como «Simulado»).
+                    </p>
+                  </div>
+                }
+
                 @if (errorGuardar(); as e) {
                   <div class="pv__alerta pv__alerta--error" role="alert">
                     <lucide-icon name="circle-alert" [size]="18" aria-hidden="true" />

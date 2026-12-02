@@ -15,6 +15,8 @@ function buzon(cambios: Partial<Buzon> = {}): Buzon {
     negocio: 'Zona Burger',
     id_negocio: 6,
     activo: false,
+    es_demo: false,
+    simular_pagos: false,
     correos: ['dueno@gmail.com'],
     cuentas: ['1234'],
     titulares: [],
@@ -245,5 +247,22 @@ describe('PagosVerificadosComponent', () => {
     fixture.detectChanges();
     expect(el.textContent).toContain('pagos+viejo@escalapp.cloud');
     expect(el.textContent).toContain('no es de ningún negocio');
+  });
+  it('«Pagos de prueba» no aparece en un negocio real', async () => {
+    await montar();
+    expect(el.textContent).not.toContain('Pagos de prueba');
+  });
+
+  it('«Pagos de prueba» aparece en un negocio de demostración y viaja al guardar', async () => {
+    await montar(buzon({ es_demo: true, activo: true, llave_cobro: '@x' }));
+    const textoSwitch = () =>
+      [...el.querySelectorAll('.pv-switch span')].map((s) => s.textContent?.trim());
+    expect(textoSwitch()).toContain('Pagos de prueba');
+    fixture.componentInstance.simular.set(true);
+    fixture.detectChanges();
+    boton('Guardar')!.click();
+    const req = http.expectOne(`${API}/pagos/6/buzon`);
+    expect(req.request.body).toMatchObject({ simular_pagos: true });
+    req.flush({ success: true, data: buzon({ es_demo: true, simular_pagos: true, activo: true }) });
   });
 });

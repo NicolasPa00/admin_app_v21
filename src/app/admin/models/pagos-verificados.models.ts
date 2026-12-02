@@ -23,6 +23,10 @@ export interface Buzon {
   negocio: string;
   id_negocio: number;
   activo: boolean;
+  /** Negocio de demostración: el único donde se pueden encender los pagos de prueba. */
+  es_demo: boolean;
+  /** PRUEBAS: el tótem enseña un QR que aprueba el pago al escanearlo (solo `es_demo`). */
+  simular_pagos: boolean;
   /** Los correos del dueño, como el banco los firma en el `To`. */
   correos: string[];
   /** Últimos 4 dígitos de cada cuenta (Bancolombia). */
@@ -43,6 +47,7 @@ export interface Buzon {
 /** Lo que se puede cambiar del buzón (`PUT /pagos/:id/buzon`). */
 export interface CambiosBuzon {
   activo?: boolean;
+  simular_pagos?: boolean;
   correos?: string[];
   cuentas?: string[];
   titulares?: string[];
