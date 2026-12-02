@@ -172,15 +172,25 @@
                   <h2>Confirmar el reenvío en Gmail</h2>
                   <p>
                     En Gmail: Configuración → Reenvío y correo POP/IMAP → «Agregar una dirección de
-                    reenvío», pega la dirección del paso 1. Gmail nos manda un código y aparece
-                    aquí.
+                    reenvío», pega la dirección del paso 1. Gmail nos manda la confirmación y
+                    aparece aquí: en español es un enlace que abres tú; en inglés, un código que el
+                    dueño escribe en Gmail.
                   </p>
                 </div>
               </div>
               @if (b.codigo_reenvio; as c) {
                 <div class="pv-codigo">
-                  <span class="pv-codigo__etq">Código de confirmación</span>
-                  <strong class="pv-codigo__valor">{{ c.codigo }}</strong>
+                  @if (c.enlace) {
+                    <span class="pv-codigo__etq">Enlace de confirmación</span>
+                    <p class="pv__nota">
+                      Ábrelo y pulsa «Confirmar». Después, en Gmail del dueño, recarga y elige
+                      «Reenviar una copia del correo entrante a…» con esta dirección.
+                    </p>
+                  }
+                  @if (c.codigo) {
+                    <span class="pv-codigo__etq">Código de confirmación</span>
+                    <strong class="pv-codigo__valor">{{ c.codigo }}</strong>
+                  }
                   <span class="pv-codigo__meta">
                     <lucide-icon name="clock" [size]="14" aria-hidden="true" />
                     Llegó {{ fechaHora(c.en) }}
@@ -188,13 +198,26 @@
                       · pedido desde {{ c.de }}
                     }
                   </span>
-                  <button
-                    type="button"
-                    class="btn btn--outline btn--sm"
-                    (click)="copiar(c.codigo, 'Código')"
-                  >
-                    <lucide-icon name="copy" [size]="16" aria-hidden="true" /> Copiar código
-                  </button>
+                  @if (c.enlace) {
+                    <a
+                      class="btn btn--sm"
+                      [href]="c.enlace"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <lucide-icon name="external-link" [size]="16" aria-hidden="true" /> Abrir
+                      enlace de confirmación
+                    </a>
+                  }
+                  @if (c.codigo; as codigo) {
+                    <button
+                      type="button"
+                      class="btn btn--outline btn--sm"
+                      (click)="copiar(codigo, 'Código')"
+                    >
+                      <lucide-icon name="copy" [size]="16" aria-hidden="true" /> Copiar código
+                    </button>
+                  }
                 </div>
               } @else {
                 <div class="pv-codigo pv-codigo--espera">
@@ -393,6 +416,53 @@
                       (input)="titularCobro.set(valorInput($event))"
                     />
                   </div>
+                </div>
+
+                <!-- QR de cobro -->
+                <div class="pv-campo">
+                  <span class="pv-campo__etq" id="pv-qr-etq">QR de cobro (Bre-B)</span>
+                  <p class="pv-campo__ayuda">
+                    La captura del QR del banco del dueño, SIN valor (en Nequi: Bre-B → «Mi QR»). El
+                    tótem lo muestra y el cliente escribe el monto exacto. Sin QR, el tótem enseña
+                    solo la llave.
+                  </p>
+                  @if (qrCobro()) {
+                    <div class="pv-qr">
+                      <lucide-icon name="qr-code" [size]="20" aria-hidden="true" />
+                      <span class="pv-qr__texto">
+                        <strong>QR cargado</strong>
+                        @if (qrLlave()) {
+                          <span>Llave del QR: {{ qrLlave() }}</span>
+                        }
+                      </span>
+                      <button type="button" class="btn btn--ghost btn--sm" (click)="quitarQr()">
+                        <lucide-icon name="x" [size]="16" aria-hidden="true" /> Quitar
+                      </button>
+                    </div>
+                  }
+                  <label
+                    class="btn btn--outline btn--sm pv-qr__subir"
+                    [class.is-disabled]="leyendoQr()"
+                  >
+                    <lucide-icon
+                      [name]="leyendoQr() ? 'loader-2' : 'upload'"
+                      [size]="16"
+                      [class.pv__spin]="leyendoQr()"
+                      aria-hidden="true"
+                    />
+                    {{ qrCobro() ? 'Cambiar QR' : 'Subir captura del QR' }}
+                    <input
+                      class="sr-only"
+                      type="file"
+                      accept="image/*"
+                      aria-labelledby="pv-qr-etq"
+                      [disabled]="leyendoQr()"
+                      (change)="subirQr($event)"
+                    />
+                  </label>
+                  @if (errorQr()) {
+                    <span class="pv-campo__error">{{ errorQr() }}</span>
+                  }
                 </div>
 
                 <div class="pv-activo">

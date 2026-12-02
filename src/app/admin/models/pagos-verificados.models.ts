@@ -5,7 +5,10 @@
  */
 
 export interface CodigoReenvio {
-  codigo: string;
+  /** Gmail en inglés manda un código de 9 cifras. */
+  codigo: string | null;
+  /** Gmail en español manda un ENLACE de confirmación (`https://mail.google.com/mail/vf-…`). */
+  enlace: string | null;
   /** Quién pidió el reenvío (la cuenta de Gmail del dueño), si Gmail lo dice. */
   de: string | null;
   /** Cuándo llegó el correo de Google con el código. */
@@ -35,6 +38,10 @@ export interface Buzon {
   titulares: string[];
   llave_cobro: string | null;
   titular_cobro: string | null;
+  /** El QR Bre-B del banco (EMVCo, sin monto) que pinta el tótem. `null` si no se ha subido. */
+  qr_cobro: string | null;
+  /** La llave que dice ese QR, si la dice. */
+  qr_llave: string | null;
   /** `pagos+<token>@escalapp.cloud` */
   direccion_reenvio: string;
   /** `from:(… OR …)` listo para pegar en Gmail. */
@@ -53,6 +60,13 @@ export interface CambiosBuzon {
   titulares?: string[];
   llave_cobro?: string | null;
   titular_cobro?: string | null;
+  qr_cobro?: string | null;
+}
+
+/** `POST /pagos/leer-qr`: lo que se leyó de la captura del QR. */
+export interface QrLeido {
+  qr_cobro: string;
+  llave: string | null;
 }
 
 export type EstadoAviso = 'LIBRE' | 'CONCILIADO' | 'DESCARTADO' | 'REVISAR';

@@ -23,12 +23,14 @@ import {
   Monitor,
   Plus,
   Power,
+  QrCode,
   RefreshCw,
   Save,
   Search,
   ShieldCheck,
   Timer,
   TriangleAlert,
+  Upload,
   X,
 } from '../../../core/icons/phosphor';
 
@@ -120,12 +122,14 @@ const VALIDADORES: Record<Lista, (t: string) => Validacion> = {
         Monitor,
         Plus,
         Power,
+        QrCode,
         RefreshCw,
         Save,
         Search,
         ShieldCheck,
         Timer,
         TriangleAlert,
+        Upload,
         X,
       }),
     },
@@ -179,6 +183,11 @@ export class PagosVerificadosComponent implements OnInit {
   readonly titularCobro = signal('');
   readonly activo = signal(false);
   readonly simular = signal(false);
+  /** El QR Bre-B del banco (lo que pinta el tótem) y la llave que dice. */
+  readonly qrCobro = signal<string | null>(null);
+  readonly qrLlave = signal<string | null>(null);
+  readonly leyendoQr = signal(false);
+  readonly errorQr = signal<string | null>(null);
 
   /** Lo que se está escribiendo en cada lista antes de «Agregar», y su error. */
   readonly borrador = signal<Record<Lista, string>>({ correos: '', cuentas: '', titulares: '' });
@@ -199,7 +208,8 @@ export class PagosVerificadosComponent implements OnInit {
       this.llave().trim() !== (b.llave_cobro ?? '') ||
       this.titularCobro().trim() !== (b.titular_cobro ?? '') ||
       this.activo() !== b.activo ||
-      this.simular() !== b.simular_pagos
+      this.simular() !== b.simular_pagos ||
+      this.qrCobro() !== (b.qr_cobro ?? null)
     );
   });
 
@@ -303,6 +313,9 @@ export class PagosVerificadosComponent implements OnInit {
     this.titularCobro.set(b.titular_cobro ?? '');
     this.activo.set(b.activo);
     this.simular.set(b.simular_pagos === true);
+    this.qrCobro.set(b.qr_cobro ?? null);
+    this.qrLlave.set(b.qr_llave ?? null);
+    this.errorQr.set(null);
     this.borrador.set({ correos: '', cuentas: '', titulares: '' });
     this.errorLista.set({ correos: null, cuentas: null, titulares: null });
   }
@@ -366,6 +379,7 @@ export class PagosVerificadosComponent implements OnInit {
       llave_cobro: this.llave().trim() || null,
       titular_cobro: this.titularCobro().trim() || null,
       activo: this.activo(),
+      qr_cobro: this.qrCobro(),
       ...(this.buzon()?.es_demo ? { simular_pagos: this.simular() } : {}),
     };
     this.guardando.set(true);
@@ -391,6 +405,53 @@ export class PagosVerificadosComponent implements OnInit {
   }
 
   // ── Avisos ────────────────────────────────────────────────────
+
+  // ── QR de cobro ───────────────────────────────────────────────
+
+  /**
+   * Lee la captura del QR del banco (Nequi → Bre-B → «Mi QR», sin valor). La imagen solo viaja
+   * para leerla; lo que se guarda es su contenido, y solo al pulsar «Guardar».
+   */
+  async subirQr(evento: Event): Promise<void> {
+    const input = evento.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    input.value = '';
+    if (!archivo) return;
+    if (!archivo.type.startsWith('image/')) {
+      this.errorQr.set('Sube una imagen (la captura del QR).');
+      return;
+    }
+    this.leyendoQr.set(true);
+    this.errorQr.set(null);
+    let imagen: string;
+    try {
+      imagen = await imagenParaLeer(archivo);
+    } catch {
+      this.leyendoQr.set(false);
+      this.errorQr.set('No se pudo abrir la imagen.');
+      return;
+    }
+    this.api.leerQr(imagen).subscribe({
+      next: (r) => {
+        this.leyendoQr.set(false);
+        this.qrCobro.set(r.qr_cobro);
+        this.qrLlave.set(r.llave);
+        // La llave del QR llena «Llave de cobro» si estaba vacía: es la misma cuenta.
+        if (r.llave && !this.llave().trim()) this.llave.set(r.llave);
+        this.toast.exito('QR leído. Pulsa «Guardar» para publicarlo en el tótem.');
+      },
+      error: (err) => {
+        this.leyendoQr.set(false);
+        this.errorQr.set(err?.error?.message ?? 'No se pudo leer el QR.');
+      },
+    });
+  }
+
+  quitarQr(): void {
+    this.qrCobro.set(null);
+    this.qrLlave.set(null);
+    this.errorQr.set(null);
+  }
 
   cargarAvisos(): void {
     const id = this.idNegocio();
@@ -566,4 +627,29 @@ export class PagosVerificadosComponent implements OnInit {
   valorInput(e: Event): string {
     return (e.target as HTMLInputElement).value;
   }
+}
+
+/**
+ * La captura lista para enviar: si es grande, se reduce a 1400 px de ancho (un QR se sigue leyendo
+ * de sobra y el cuerpo no pasa de ~1 MB). Las pequeñas van tal cual.
+ */
+async function imagenParaLeer(archivo: File): Promise<string> {
+  const original = await new Promise<string>((ok, mal) => {
+    const lector = new FileReader();
+    lector.onload = () => ok(String(lector.result));
+    lector.onerror = () => mal(lector.error);
+    lector.readAsDataURL(archivo);
+  });
+  if (archivo.size <= 900_000) return original;
+  const bitmap = await createImageBitmap(archivo);
+  const escala = Math.min(1, 1400 / bitmap.width);
+  const lienzo = document.createElement('canvas');
+  lienzo.width = Math.round(bitmap.width * escala);
+  lienzo.height = Math.round(bitmap.height * escala);
+  const ctx = lienzo.getContext('2d');
+  if (!ctx) return original;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+  ctx.drawImage(bitmap, 0, 0, lienzo.width, lienzo.height);
+  return lienzo.toDataURL('image/png');
 }

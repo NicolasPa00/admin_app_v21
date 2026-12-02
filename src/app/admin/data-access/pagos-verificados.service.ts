@@ -10,6 +10,7 @@ import {
   Buzon,
   CambiosBuzon,
   CambiosTotem,
+  QrLeido,
   Totem,
 } from '../models/pagos-verificados.models';
 
@@ -19,6 +20,7 @@ import {
  * Endpoints (admin_ws, todos `requireSuperAdmin`; contrato en `docs/totem-pagos-api.md` §3):
  *   GET   /admin/pagos/:id/buzon               (lo crea inactivo si no existe)
  *   PUT   /admin/pagos/:id/buzon               (422 BUZON_INVALIDO / BUZON_INCOMPLETO)
+ *   POST  /admin/pagos/leer-qr                 { imagen } → { qr_cobro, llave }
  *   POST  /admin/pagos/:id/buzon/rotar         (dirección nueva: hay que cambiar el reenvío)
  *   GET   /admin/pagos/:id/avisos?limite=
  *   GET   /admin/pagos/avisos-sin-negocio?limite=
@@ -41,6 +43,13 @@ export class PagosVerificadosService {
     return this.http
       .put<ApiResponse<Buzon>>(`${this.API}/${idNegocio}/buzon`, cambios)
       .pipe(map((r) => r.data as Buzon));
+  }
+
+  /** Lee el QR Bre-B de una captura (data URL). No guarda: se guarda con «Guardar». */
+  leerQr(imagen: string): Observable<QrLeido> {
+    return this.http
+      .post<ApiResponse<QrLeido>>(`${this.API}/leer-qr`, { imagen })
+      .pipe(map((r) => r.data as QrLeido));
   }
 
   rotarDireccion(idNegocio: number): Observable<Buzon> {

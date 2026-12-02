@@ -22,6 +22,8 @@ function buzon(cambios: Partial<Buzon> = {}): Buzon {
     titulares: [],
     llave_cobro: null,
     titular_cobro: null,
+    qr_cobro: null,
+    qr_llave: null,
     direccion_reenvio: 'pagos+abc123@escalapp.cloud',
     filtro_gmail: 'from:(a@banco.com OR b@nequi.com.co)',
     bancos_soportados: ['BANCOLOMBIA', 'NEQUI'],
@@ -135,11 +137,40 @@ describe('PagosVerificadosComponent', () => {
   it('enseña el código de Gmail en grande cuando llegó', async () => {
     await montar(
       buzon({
-        codigo_reenvio: { codigo: '987654321', de: 'dueno@gmail.com', en: '2026-12-01T15:00:00Z' },
+        codigo_reenvio: {
+          codigo: '987654321',
+          enlace: null,
+          de: 'dueno@gmail.com',
+          en: '2026-12-01T15:00:00Z',
+        },
       }),
     );
     expect(el.querySelector('.pv-codigo__valor')?.textContent).toContain('987654321');
     expect(el.textContent).not.toContain('Aún no llega');
+  });
+
+  it('Gmail en español: enseña el ENLACE de confirmación con un botón, sin código', async () => {
+    const enlace = 'https://mail.google.com/mail/vf-%5BABC%5D-xyz';
+    await montar(
+      buzon({
+        codigo_reenvio: { codigo: null, enlace, de: 'dueno@gmail.com', en: '2026-12-01T15:00:00Z' },
+      }),
+    );
+    const a = el.querySelector<HTMLAnchorElement>('.pv-codigo a');
+    expect(a?.getAttribute('href')).toBe(enlace);
+    expect(a?.getAttribute('rel')).toContain('noopener');
+    expect(el.querySelector('.pv-codigo__valor')).toBeNull();
+  });
+
+  it('el QR cargado viaja al guardar, y «Quitar» lo manda en null', async () => {
+    await montar(buzon({ qr_cobro: '000201abc', qr_llave: '@nequinic99' }));
+    expect(el.textContent).toContain('QR cargado');
+    expect(el.textContent).toContain('@nequinic99');
+    boton('Quitar')!.click();
+    fixture.detectChanges();
+    boton('Guardar')!.click();
+    const req = http.expectOne(`${API}/pagos/6/buzon`);
+    expect(req.request.body.qr_cobro).toBeNull();
   });
 
   it('muestra el 422 BUZON_INCOMPLETO con su mensaje y apaga el interruptor', async () => {
