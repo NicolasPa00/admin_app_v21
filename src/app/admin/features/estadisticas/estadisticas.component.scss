@@ -439,9 +439,14 @@
     align-items: flex-end;
     gap: 2px;
     height: 170px;
+    /* Hueco para los números de la hora, que van FUERA de la columna: si ocupan sitio dentro,
+       las columnas con número (0, 3, 6…) empujan su barra hacia arriba y ya no parten de la
+       misma línea que las vecinas. */
+    margin-bottom: 1.2rem;
   }
 
   &__col {
+    position: relative;
     flex: 1 1 0;
     min-width: 0;
     height: 100%;
@@ -449,7 +454,6 @@
     flex-direction: column;
     justify-content: flex-end;
     align-items: stretch;
-    gap: 0.3rem;
   }
 
   &__col-bar {
@@ -461,6 +465,11 @@
   }
 
   &__col-tick {
+    position: absolute;
+    top: calc(100% + 0.3rem);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
     font-size: 0.625rem;
     color: var(--color-text-muted);
     text-align: center;

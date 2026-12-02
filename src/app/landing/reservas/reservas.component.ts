@@ -247,7 +247,7 @@ const PLANES: Plan[] = [
     mensual: 27999,
     que: 'El sistema completo para llevar tu agenda desde el primer día.',
     destacados: [
-      '8 usuarios y 1 caja incluidos',
+      '15 usuarios y 1 caja incluidos',
       'Agenda por profesional, con sus horarios',
       'Página propia para que tus clientes agenden solos',
       'Abono para asegurar la cita',
@@ -263,7 +263,7 @@ const PLANES: Plan[] = [
     que: 'Un asistente que atiende tu WhatsApp por ti.',
     antesDeLista: 'Todo lo del Emprendedor, más:',
     destacados: [
-      '10 usuarios y 2 cajas incluidos',
+      'Usuarios ilimitados y 2 cajas incluidas',
       'Contesta tu WhatsApp a cualquier hora, también con el negocio cerrado',
       'Ofrece las horas libres y deja la cita en la agenda',
       'Manda el recordatorio de la cita un día antes',
@@ -310,7 +310,7 @@ const COMPARACION: GrupoComparado[] = [
   {
     titulo: 'Tu equipo',
     filas: [
-      { texto: 'Usuarios incluidos', base: '8', asistente: '10' },
+      { texto: 'Usuarios incluidos', base: '15', asistente: 'Ilimitados' },
       { texto: 'Cajas incluidas', base: '1', asistente: '2' },
       { texto: 'Cada persona entra con su usuario y sus permisos', base: true, asistente: true },
       { texto: 'Funciona en celular, tablet y computador', base: true, asistente: true },

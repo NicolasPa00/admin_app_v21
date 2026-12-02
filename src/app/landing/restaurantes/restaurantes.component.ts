@@ -270,7 +270,7 @@ const PLANES: Plan[] = [
     mensual: 27999,
     que: 'El sistema completo para operar el restaurante desde el primer día.',
     destacados: [
-      '8 usuarios y 1 caja incluidos',
+      '15 usuarios y 1 caja incluidos',
       'Carta digital con QR',
       'Carga tu carta con IA desde un PDF o fotos',
       'Mesas, comandas y pantalla de cocina',
@@ -286,7 +286,7 @@ const PLANES: Plan[] = [
     que: 'Un asistente de IA que atiende tu WhatsApp por ti.',
     antesDeLista: 'Todo lo del Emprendedor, más:',
     destacados: [
-      '10 usuarios y 2 cajas incluidos',
+      'Usuarios ilimitados y 2 cajas incluidas',
       'Contesta tu WhatsApp a cualquier hora, también con el local cerrado',
       'Toma el pedido completo y lo deja en tu caja',
       'Avisa al cliente cuando su pedido está listo',
@@ -334,7 +334,7 @@ const COMPARACION: GrupoComparado[] = [
   {
     titulo: 'Tu equipo',
     filas: [
-      { texto: 'Usuarios incluidos', base: '8', asistente: '10' },
+      { texto: 'Usuarios incluidos', base: '15', asistente: 'Ilimitados' },
       { texto: 'Cajas incluidas', base: '1', asistente: '2' },
       { texto: 'Cada persona entra con su usuario y sus permisos', base: true, asistente: true },
       { texto: 'Funciona en celular, tablet y computador', base: true, asistente: true },

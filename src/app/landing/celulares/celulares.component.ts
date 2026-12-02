@@ -146,7 +146,7 @@ const PLANES: Plan[] = [
     mensual: 27999,
     que: 'El sistema completo para llevar tu tienda desde el primer día.',
     destacados: [
-      '8 usuarios y 1 caja incluidos',
+      '15 usuarios y 1 caja incluidos',
       'Inventario por IMEI y accesorios',
       'Ventas con garantía y factura con IMEI',
       'Apartados con abonos',
@@ -162,7 +162,7 @@ const PLANES: Plan[] = [
     que: 'Un asistente que atiende tu WhatsApp por ti.',
     antesDeLista: 'Todo lo del Emprendedor, más:',
     destacados: [
-      '10 usuarios y 2 cajas incluidos',
+      'Usuarios ilimitados y 2 cajas incluidas',
       'Contesta precio y disponibilidad a cualquier hora',
       'Te pasa el turno si hace falta una persona',
       'Aviso por WhatsApp de «equipo listo» en servicio técnico',
@@ -208,7 +208,7 @@ const COMPARACION: GrupoComparado[] = [
   {
     titulo: 'Tu equipo',
     filas: [
-      { texto: 'Usuarios incluidos', base: '8', asistente: '10' },
+      { texto: 'Usuarios incluidos', base: '15', asistente: 'Ilimitados' },
       { texto: 'Cajas incluidas', base: '1', asistente: '2' },
       { texto: 'Cada persona entra con su usuario y sus permisos', base: true, asistente: true },
       { texto: 'Funciona en celular, tablet y computador', base: true, asistente: true },
