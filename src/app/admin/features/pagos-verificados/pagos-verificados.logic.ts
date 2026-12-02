@@ -22,6 +22,8 @@ export const MOTIVOS: Readonly<Record<string, string>> = Object.freeze({
   NEGOCIO_AMBIGUO: 'El correo del dueño está en más de un negocio: no se sabe de cuál es.',
   DESTINATARIO_NO_AUTORIZADO:
     'El banco lo mandó a un correo que no está en la lista del dueño. Agrégalo si es suyo.',
+  REENVIO_NO_AUTORIZADO:
+    'Lo reenvió un correo que no es el registrado del dueño (o no salió de su servidor de correo).',
   CUENTA_NO_AUTORIZADA:
     'La plata entró a una cuenta que no está registrada (revisa los últimos 4 dígitos).',
   TITULAR_NO_AUTORIZADO:
