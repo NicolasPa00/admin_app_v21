@@ -28,6 +28,11 @@ export const MOTIVOS: Readonly<Record<string, string>> = Object.freeze({
     'La plata entró a una cuenta que no está registrada (revisa los últimos 4 dígitos).',
   TITULAR_NO_AUTORIZADO:
     'El saludo de Nequi trae un nombre que no está en «Titulares». Cópialo tal cual.',
+  // Celular lector de notificaciones (vía C, Nu).
+  PAQUETE_NO_AUTORIZADO: 'El celular mandó una notificación de una app que no es la del banco.',
+  NO_ES_ABONO: 'Notificación del banco que no es plata recibida (o un formato nuevo del banco).',
+  FECHA_FUTURA: 'La notificación trae una hora futura: el reloj del celular está mal puesto.',
+  SIN_FECHA: 'La notificación no trae la hora.',
   SIN_DESTINO: 'El aviso no dice a qué cuenta entró la plata: no se puede confirmar.',
   SIN_LEER: 'Es del banco, pero no se entendió el texto (formato nuevo del banco).',
   AVISO_VIEJO: 'El aviso es de hace más de un día: no confirma un pago de hoy.',

@@ -34,6 +34,10 @@ const MOTIVOS_DEL_CONTRATO = [
   'VARIOS_COBROS',
   'PAGO_TARDIO',
   'COBRO_CANCELADO',
+  'PAQUETE_NO_AUTORIZADO',
+  'NO_ES_ABONO',
+  'FECHA_FUTURA',
+  'SIN_FECHA',
 ];
 
 describe('motivoEnPalabras', () => {
