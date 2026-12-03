@@ -217,7 +217,9 @@
                         role="switch"
                         [checked]="breb === true"
                         [indeterminate]="breb === null"
-                        [disabled]="cambiandoBreb() !== null"
+                        [disabled]="
+                          cambiandoBreb() !== null || (breb !== true && !puedeEncenderBreb(fila))
+                        "
                         (change)="cambiarBreb(fila, $any($event.target).checked)"
                       />
                       <span>
@@ -228,10 +230,16 @@
                     <span class="cob__meta">
                       @if (cambiandoBreb() === fila.id_negocio) {
                         Guardando…
+                      } @else if (breb !== true && !puedeEncenderBreb(fila)) {
+                        Retiene en la fuente: paga menos que el total, así que no puede usar Bre-B.
                       } @else if (breb === null) {
                         Sin dato del estado actual: al tocarlo queda como lo dejes.
                       } @else if (breb) {
-                        Encendido: ve «Pagar con Bre-B», sin comisión, en Mis pagos.
+                        @if (fila.es_retenedor) {
+                          Encendido, pero retiene en la fuente: conviene apagarlo.
+                        } @else {
+                          Encendido: ve «Pagar con Bre-B», sin comisión, en Mis pagos.
+                        }
                       } @else {
                         Apagado: paga solo con la pasarela.
                       }

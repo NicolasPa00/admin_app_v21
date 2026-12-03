@@ -197,23 +197,28 @@ export class CobranzaComponent implements OnInit {
   protected readonly cambiandoBreb = signal<number | null>(null);
 
   /**
-   * ¿Bre-B encendido para este negocio? `null` = no se sabe: el backend aún no manda el campo en
-   * la cartera ni en el detalle, y la pantalla no adivina.
+   * ¿Bre-B encendido para este negocio? Lo dice la cartera y, si no, el resumen del detalle (que
+   * es siempre el de la fila desplegada). `null` = un backend anterior que no manda el dato.
    */
   protected brebDe(fila: FilaCartera): boolean | null {
     const cambiado = this.brebCambiado()[fila.id_negocio];
     if (cambiado !== undefined) return cambiado;
     if (typeof fila.breb_habilitado === 'boolean') return fila.breb_habilitado;
     const d = this.detalle();
-    const s = d?.suscripcion;
-    if (s && s.id_negocio === fila.id_negocio && typeof s.breb_habilitado === 'boolean') {
-      return s.breb_habilitado;
-    }
-    return null;
+    return typeof d?.breb_habilitado === 'boolean' ? d.breb_habilitado : null;
+  }
+
+  /**
+   * Un retenedor no puede ENCENDER Bre-B: paga menos que el total y el cobro exige el monto
+   * exacto. Apagarlo sí (por si quedó encendido de antes).
+   */
+  protected puedeEncenderBreb(fila: FilaCartera): boolean {
+    return !fila.es_retenedor;
   }
 
   protected cambiarBreb(fila: FilaCartera, habilitado: boolean): void {
     if (this.cambiandoBreb() !== null) return;
+    if (habilitado && !this.puedeEncenderBreb(fila)) return;
     this.cambiandoBreb.set(fila.id_negocio);
     this.api.habilitarBreb(fila.id_negocio, habilitado).subscribe({
       next: (r) => {
