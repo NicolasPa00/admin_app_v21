@@ -23,6 +23,7 @@ import {
   PagoAutomatico,
   TerminosPagoAutomatico,
   CicloCobro,
+  PagoBreb,
 } from '../models/cobranza.models';
 
 /**
@@ -38,6 +39,9 @@ import {
  *   POST /admin/cobranza/negocios/:id/facturas
  *   POST /admin/cobranza/facturas/:id/pago-manual
  *   POST /admin/cobranza/facturas/:id/anular
+ *   POST /admin/cobranza/breb                            { id_facturas } (mensualidad por Bre-B)
+ *   GET  /admin/cobranza/breb/:id                        (¿ya llegó?)
+ *   PUT  /admin/cobranza/negocios/:id/breb               { habilitado } (super admin)
  */
 @Injectable({ providedIn: 'root' })
 export class CobranzaService {
@@ -94,6 +98,31 @@ export class CobranzaService {
   }
 
   /** «Mis pagos»: los negocios que administra el usuario de la sesión, con lo que deben. */
+  /**
+   * Prepara el pago de la mensualidad por Bre-B. Si ya hay uno vivo con esas mismas facturas el
+   * backend devuelve ese (mismo monto): volver a la ventana no crea un segundo cobro.
+   */
+  iniciarBreb(idFacturas: number[]): Observable<PagoBreb> {
+    return this.http
+      .post<ApiResponse<PagoBreb>>(`${this.API}/cobranza/breb`, { id_facturas: idFacturas })
+      .pipe(map((res) => res.data as PagoBreb));
+  }
+
+  estadoBreb(idCobro: number): Observable<PagoBreb> {
+    return this.http
+      .get<ApiResponse<PagoBreb>>(`${this.API}/cobranza/breb/${idCobro}`)
+      .pipe(map((res) => res.data as PagoBreb));
+  }
+
+  /** Super admin: enciende o apaga la mensualidad por Bre-B de un cliente. */
+  habilitarBreb(idNegocio: number, habilitado: boolean): Observable<{ habilitado: boolean }> {
+    return this.http
+      .put<
+        ApiResponse<{ habilitado: boolean }>
+      >(`${this.API}/cobranza/negocios/${idNegocio}/breb`, { habilitado })
+      .pipe(map((res) => res.data ?? { habilitado }));
+  }
+
   getMisCobros(): Observable<CobroNegocio[]> {
     return this.http
       .get<ApiResponse<CobroNegocio[]>>(`${this.API}/cobranza/mis-cobros`)

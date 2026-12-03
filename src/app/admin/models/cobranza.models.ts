@@ -27,6 +27,11 @@ export interface FilaCartera {
   estado: EstadoSuscripcion;
   proximo_cobro: string | null;
   es_retenedor: boolean;
+  /**
+   * Mensualidad por Bre-B encendida para este cliente (`cob_suscripcion.breb_habilitado`).
+   * Opcional: el backend todavía no la manda en la cartera; sin ella la pantalla no adivina.
+   */
+  breb_habilitado?: boolean;
   /** Hasta cuándo tiene acceso, según general.gener_negocio_plan. */
   plan_hasta: string | null;
   facturas_pendientes: number;
@@ -69,6 +74,8 @@ export interface Suscripcion {
   dia_cobro: number | null;
   reintentos: number;
   es_retenedor: boolean;
+  /** Ver `FilaCartera.breb_habilitado`: opcional hasta que el backend lo mande. */
+  breb_habilitado?: boolean;
   notas: string | null;
 }
 
@@ -328,6 +335,36 @@ export interface CobroNegocio {
   pasarelas: PasarelaElegible[];
   /** Usuarios y cajas extra: lo contratado, lo pedido y lo que suma al cobro. */
   complementos?: ComplementosDelNegocio;
+  /**
+   * Puede pagar su mensualidad por Bre-B (sin comisión). Lo decide el backend: Colombia, el super
+   * admin la encendió para este cliente (`breb_habilitado`) y la cuenta de EscalApp tiene llave.
+   */
+  breb?: boolean;
+}
+
+/** Estado de un cobro Bre-B (`platform.pago_cobro.estado`). */
+export type EstadoCobroBreb = 'PENDIENTE' | 'PAGADO' | 'VENCIDO' | 'CANCELADO' | 'REVISAR';
+
+/**
+ * Un pago de la mensualidad por Bre-B (`POST /cobranza/breb`, `GET /cobranza/breb/:id`).
+ *
+ * `monto` es lo que hay que transferir, EXACTO: puede ser unos pesos menos que `total_facturas`
+ * cuando chocó con otro cobro pendiente del mismo valor (así se distingue quién pagó). `qr` es el
+ * QR Bre-B de la cuenta de EscalApp, sin monto. `aplicado` llega un instante después de `PAGADO`,
+ * cuando el pago ya se convirtió en días de servicio.
+ */
+export interface PagoBreb {
+  id_cobro: number;
+  estado: EstadoCobroBreb;
+  monto: number;
+  total_facturas: number;
+  vence_en: string;
+  id_facturas: number[];
+  referencias: string[];
+  aplicado: boolean;
+  llave: string | null;
+  titular: string | null;
+  qr: string | null;
 }
 
 /**
