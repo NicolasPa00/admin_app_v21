@@ -9,7 +9,7 @@ import {
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   Wallet, Search, RotateCcw, Loader2, FilePlus2, CheckCircle2, Ban,
-  ChevronDown, ChevronRight, AlertCircle, TrendingUp, CreditCard,
+  ChevronDown, ChevronRight, AlertCircle, TrendingUp, CreditCard, Zap,
 } from '../../../core/icons/phosphor';
 
 import { CobranzaService } from '../../data-access/cobranza.service';
@@ -54,7 +54,7 @@ const ESTADOS: Record<EstadoSuscripcion, string> = {
       multi: true,
       useValue: new LucideIconProvider({
         Wallet, Search, RotateCcw, Loader2, FilePlus2, CheckCircle2, Ban,
-        ChevronDown, ChevronRight, AlertCircle, TrendingUp, CreditCard,
+        ChevronDown, ChevronRight, AlertCircle, TrendingUp, CreditCard, Zap,
       }),
     },
   ],
@@ -185,6 +185,56 @@ export class CobranzaComponent implements OnInit {
   protected cambiarTamano(t: number): void {
     this.tamano.set(t);
     this._pagina.set(1);
+  }
+
+  // ── Bre-B por cliente ───────────────────────────────────
+  //
+  // `cob_suscripcion.breb_habilitado` nace apagado: el dueño lo enciende cliente por cliente
+  // (primero 2–3 elegidos). Encendido, ese cliente ve «Pagar con Bre-B» en Mis pagos.
+
+  /** Lo que se cambió en esta sesión manda sobre lo que trajo la carga. */
+  private readonly brebCambiado = signal<Record<number, boolean>>({});
+  protected readonly cambiandoBreb = signal<number | null>(null);
+
+  /**
+   * ¿Bre-B encendido para este negocio? Lo dice la cartera y, si no, el resumen del detalle (que
+   * es siempre el de la fila desplegada). `null` = un backend anterior que no manda el dato.
+   */
+  protected brebDe(fila: FilaCartera): boolean | null {
+    const cambiado = this.brebCambiado()[fila.id_negocio];
+    if (cambiado !== undefined) return cambiado;
+    if (typeof fila.breb_habilitado === 'boolean') return fila.breb_habilitado;
+    const d = this.detalle();
+    return typeof d?.breb_habilitado === 'boolean' ? d.breb_habilitado : null;
+  }
+
+  /**
+   * Un retenedor no puede ENCENDER Bre-B: paga menos que el total y el cobro exige el monto
+   * exacto. Apagarlo sí (por si quedó encendido de antes).
+   */
+  protected puedeEncenderBreb(fila: FilaCartera): boolean {
+    return !fila.es_retenedor;
+  }
+
+  protected cambiarBreb(fila: FilaCartera, habilitado: boolean): void {
+    if (this.cambiandoBreb() !== null) return;
+    if (habilitado && !this.puedeEncenderBreb(fila)) return;
+    this.cambiandoBreb.set(fila.id_negocio);
+    this.api.habilitarBreb(fila.id_negocio, habilitado).subscribe({
+      next: (r) => {
+        this.cambiandoBreb.set(null);
+        this.brebCambiado.update((m) => ({ ...m, [fila.id_negocio]: r.habilitado }));
+        this.toast.exito(
+          r.habilitado
+            ? `Bre-B encendido para ${fila.negocio}.`
+            : `Bre-B apagado para ${fila.negocio}.`,
+        );
+      },
+      error: (err) => {
+        this.cambiandoBreb.set(null);
+        this.toast.errorHttp(err, 'No se pudo cambiar el pago por Bre-B.');
+      },
+    });
   }
 
   // ── Detalle por negocio ─────────────────────────────────

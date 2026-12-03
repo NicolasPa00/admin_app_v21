@@ -49,6 +49,7 @@ import {
   SelectorNegocioComponent,
 } from '../../../shared/selector-negocio/selector-negocio.component';
 import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
+import { SaludCelularesComponent } from './salud-celulares.component';
 import { ToastService } from '../../../shared/toast/toast.service';
 import {
   FiltroAvisos,
@@ -101,6 +102,7 @@ const VALIDADORES: Record<Lista, (t: string) => Validacion> = {
     LucideAngularModule,
     SelectorNegocioComponent,
     ModalCabeceraComponent,
+    SaludCelularesComponent,
   ],
   templateUrl: './pagos-verificados.component.html',
   styleUrl: './pagos-verificados.component.scss',
@@ -275,6 +277,18 @@ export class PagosVerificadosComponent implements OnInit {
     this.cargarBuzon();
     this.cargarAvisos();
     this.cargarTotems();
+  }
+
+  /** Desde «Pagos sin dueño»: abre los avisos de ese negocio para asignar o devolver el pago. */
+  verAvisosDe(idNegocio: number): void {
+    if (!this.negocios().some((n) => n.id_negocio === idNegocio)) {
+      this.toast.aviso('Ese negocio no está entre los activos.');
+      return;
+    }
+    this.busqueda.set('');
+    if (this.idNegocio() !== idNegocio) this.seleccionar(idNegocio);
+    this.cambiarSeccion('avisos');
+    this.filtro.set('todos');
   }
 
   cambiarSeccion(s: Seccion): void {

@@ -366,6 +366,39 @@
         }
       }
 
+      <!-- Quien retiene en la fuente paga menos que el total: el Bre-B automático no le sirve. -->
+      @if (c.breb && c.es_retenedor && c.facturas.length) {
+        <p class="mp__breb-no" role="note">
+          <lucide-icon name="alert-circle" [size]="16" aria-hidden="true" />
+          <span>
+            Bre-B no aplica para este negocio: retiene en la fuente y transferiría menos que el
+            total, así que no podríamos confirmarlo solos. Paga con la pasarela.
+          </span>
+        </p>
+      }
+
+      <!--
+        Dos o más cobros: con Bre-B se pagan juntos en UNA transferencia (un solo monto). Es el
+        único camino por Bre-B en ese caso: uno por factura cancelaría el cobro vivo del otro.
+      -->
+      @if (brebOfrecido(c) && c.facturas.length > 1 && !algunaBloqueada(c.facturas)) {
+        <div class="mp__breb-todas">
+          <div>
+            <strong>Paga los {{ c.facturas.length }} cobros en una sola transferencia</strong>
+            <span class="mp__meta">Con Bre-B, sin comisión.</span>
+          </div>
+          <button
+            type="button"
+            class="btn btn--outline"
+            [disabled]="procesando() !== null || algunaBloqueada(c.facturas)"
+            (click)="abrirBreb(c.facturas)"
+          >
+            <lucide-icon name="zap" [size]="16" aria-hidden="true" />
+            Pagar {{ dinero(totalDe(c.facturas), c.facturas[0].moneda) }} con Bre-B
+          </button>
+        </div>
+      }
+
       @for (f of c.facturas; track f.referencia) {
         <article class="mp__factura">
           <!--
@@ -399,6 +432,43 @@
             negocio (lo decide el backend), así que quien no quiera elegir solo pulsa «Pagar».
           -->
           <div class="mp__pago">
+            <!--
+              Bre-B va primero cuando está encendido: es lo que le conviene al cliente (sin
+              comisión) y a nosotros (sin pasarela). La pasarela de siempre sigue debajo.
+            -->
+            @if (facturaBloqueada(f)) {
+              <p class="mp__breb-recibido" role="status">
+                <lucide-icon name="check-circle-2" [size]="16" aria-hidden="true" />
+                Recibimos tu pago por Bre-B; en unos minutos se verá aplicado.
+              </p>
+            } @else {
+            @if (brebOfrecido(c) && c.facturas.length === 1 && f.id_factura) {
+              <div class="mp__breb">
+                <div class="mp__breb-texto">
+                  <span class="mp__breb-tit">
+                    <lucide-icon name="zap" [size]="16" aria-hidden="true" />
+                    Bre-B
+                    <span class="mp__breb-badge">Sin comisión</span>
+                  </span>
+                  <span class="mp__meta">
+                    Transfiere desde la app de tu banco a nuestra llave y te confirmamos solos.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn--primary mp__btn-pagar"
+                  [disabled]="procesando() !== null"
+                  (click)="abrirBreb([f])"
+                >
+                  <lucide-icon name="zap" [size]="16" aria-hidden="true" />
+                  Pagar con Bre-B
+                </button>
+              </div>
+              @if (c.pasarelas.length) {
+                <span class="mp__breb-o">o paga con</span>
+              }
+            }
+
             @if (c.pasarelas.length === 0) {
               <span class="mp__meta">
                 El pago en línea no está disponible en este momento. Intenta de nuevo más tarde.
@@ -470,6 +540,7 @@
                 El pago se procesa en la página segura de {{ m.marca }}. EscalApp nunca ve ni guarda
                 los datos de tu tarjeta.
               </p>
+            }
             }
           </div>
         </article>
@@ -749,5 +820,15 @@
       </aside>
     </div>
   }
+  @if (brebAbierto(); as b) {
+    <app-pago-breb
+      [facturas]="b.facturas"
+      [moneda]="b.moneda"
+      [previo]="b.previo"
+      (cerrar)="cerrarBreb()"
+      (preparado)="brebPreparado($event)"
+      (confirmado)="brebConfirmado($event)"
+      (pagado)="brebPagado($event)"
+    />
+  }
 </div>
-

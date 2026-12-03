@@ -16,7 +16,7 @@ import { ActivatedRoute } from '@angular/router';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   Wallet, CreditCard, Loader2, AlertCircle, CheckCircle2, Clock, Plus, Minus, Check, X,
-  Receipt, Eye, FileText, Share2, Download, Mail, Send,
+  Receipt, Eye, FileText, Share2, Download, Mail, Send, Zap,
 } from '../../../core/icons/phosphor';
 
 import { CobranzaService } from '../../data-access/cobranza.service';
@@ -25,6 +25,7 @@ import { AuthService } from '../../../auth/data-access/auth.service';
 import { SelectorPlanesComponent } from './selector-planes.component';
 import { PagoAutomaticoComponent } from './pago-automatico.component';
 import { CicloPagoComponent } from './ciclo-pago.component';
+import { PagoBrebComponent } from './pago-breb.component';
 import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
 import {
   CobroNegocio,
@@ -32,6 +33,7 @@ import {
   ComplementoCliente,
   FacturaPendiente,
   PagoRealizado,
+  PagoBreb,
   PasarelaElegible,
   PlanDisponible,
   SimulacionCambio,
@@ -109,6 +111,7 @@ type Tab = 'pagar' | 'plan' | 'historial';
     ModalCabeceraComponent,
     PagoAutomaticoComponent,
     CicloPagoComponent,
+    PagoBrebComponent,
   ],
   providers: [
     {
@@ -116,7 +119,7 @@ type Tab = 'pagar' | 'plan' | 'historial';
       multi: true,
       useValue: new LucideIconProvider({
         Wallet, CreditCard, Loader2, AlertCircle, CheckCircle2, Clock, Plus, Minus, Check, X,
-        Receipt, Eye, FileText, Share2, Download, Mail, Send,
+        Receipt, Eye, FileText, Share2, Download, Mail, Send, Zap,
       }),
     },
   ],
@@ -843,6 +846,91 @@ export class MisPagosComponent implements OnInit {
         this.toast.errorHttp(err, 'No pudimos iniciar el pago.');
       },
     });
+  }
+
+  // ── Bre-B ───────────────────────────────────────────────────
+  //
+  // Solo aparece donde el backend dice `breb: true` (Colombia + encendido por el super admin +
+  // cuenta de EscalApp con llave). La ventana pide el cobro y pregunta sola si ya llegó.
+
+  /** Las facturas que se están pagando por Bre-B (la ventana abierta), o null. */
+  protected readonly brebAbierto = signal<{
+    facturas: FacturaPendiente[];
+    moneda: string;
+    previo: PagoBreb | null;
+  } | null>(null);
+
+  /** El último cobro Bre-B vivo por juego de facturas: reabrir la ventana lo reutiliza. */
+  private readonly brebVivos = signal<Record<string, PagoBreb>>({});
+
+  /**
+   * Facturas con un pago Bre-B ya recibido y aún no aplicado. Sus botones de pago se apagan:
+   * pagarlas otra vez por la pasarela sería cobrar dos veces el mismo mes.
+   */
+  protected readonly brebSinAplicar = signal<ReadonlySet<number>>(new Set());
+
+  /** Bre-B se ofrece donde el backend lo dice y el negocio no retiene en la fuente. */
+  protected brebOfrecido(c: CobroNegocio): boolean {
+    return !!c.breb && !c.es_retenedor;
+  }
+
+  /**
+   * ¿Esta factura tiene un pago Bre-B recibido y aún sin aplicar? Lo dice el backend
+   * (`breb_pagado_sin_aplicar`, sobrevive a recargar) o lo vio esta misma pantalla. Un backend
+   * viejo no manda el campo y manda solo lo visto aquí.
+   */
+  protected facturaBloqueada(f: FacturaPendiente): boolean {
+    if (f.breb_pagado_sin_aplicar === true) return true;
+    return !!f.id_factura && this.brebSinAplicar().has(f.id_factura);
+  }
+
+  protected algunaBloqueada(facturas: FacturaPendiente[]): boolean {
+    return facturas.some((f) => this.facturaBloqueada(f));
+  }
+
+  private claveBreb(ids: number[]): string {
+    return [...ids].sort((a, b) => a - b).join(',');
+  }
+
+  protected abrirBreb(facturas: FacturaPendiente[]): void {
+    const pagables = facturas.filter((f) => !!f.id_factura);
+    if (!pagables.length || this.algunaBloqueada(pagables)) return;
+    const clave = this.claveBreb(pagables.map((f) => f.id_factura!));
+    this.brebAbierto.set({
+      facturas: pagables,
+      moneda: pagables[0].moneda || 'COP',
+      previo: this.brebVivos()[clave] ?? null,
+    });
+  }
+
+  protected cerrarBreb(): void {
+    this.brebAbierto.set(null);
+  }
+
+  protected brebPreparado(p: PagoBreb): void {
+    this.brebVivos.update((m) => ({ ...m, [this.claveBreb(p.id_facturas)]: p }));
+  }
+
+  /** El banco ya confirmó: se apagan los botones de esas facturas hasta verlo aplicado. */
+  protected brebConfirmado(p: PagoBreb): void {
+    this.brebSinAplicar.update((s) => new Set([...s, ...p.id_facturas]));
+    this.brebVivos.update((m) => {
+      const resto = { ...m };
+      delete resto[this.claveBreb(p.id_facturas)];
+      return resto;
+    });
+  }
+
+  /** Aplicado a la mensualidad: las facturas y la vigencia que están en pantalla ya no valen. */
+  protected brebPagado(p: PagoBreb): void {
+    this.brebSinAplicar.update((s) => new Set([...s].filter((id) => !p.id_facturas.includes(id))));
+    this.toast.exito('Recibimos tu pago por Bre-B.');
+    this.cargar();
+  }
+
+  /** Lo que suman varias facturas, para el botón «Pagar las N en una transferencia». */
+  protected totalDe(facturas: FacturaPendiente[]): number {
+    return facturas.reduce((s, f) => s + Number(f.total ?? 0), 0);
   }
 
   /** ¿Plan en fechas? Solo entonces «sin facturas» es una buena noticia y merece el ✓ verde. */

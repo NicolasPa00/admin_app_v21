@@ -208,6 +208,44 @@
             @if (expandido() === fila.id_negocio) {
               <tr class="cob__detalle">
                 <td colspan="8">
+                  <!-- Mensualidad por Bre-B (sin comisión): se enciende cliente por cliente. -->
+                  @let breb = brebDe(fila);
+                  <div class="cob__breb">
+                    <label class="cob__switch">
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        [checked]="breb === true"
+                        [indeterminate]="breb === null"
+                        [disabled]="
+                          cambiandoBreb() !== null || (breb !== true && !puedeEncenderBreb(fila))
+                        "
+                        (change)="cambiarBreb(fila, $any($event.target).checked)"
+                      />
+                      <span>
+                        <lucide-icon name="zap" [size]="15" aria-hidden="true" />
+                        Pago por Bre-B
+                      </span>
+                    </label>
+                    <span class="cob__meta">
+                      @if (cambiandoBreb() === fila.id_negocio) {
+                        Guardando…
+                      } @else if (breb !== true && !puedeEncenderBreb(fila)) {
+                        Retiene en la fuente: paga menos que el total, así que no puede usar Bre-B.
+                      } @else if (breb === null) {
+                        Sin dato del estado actual: al tocarlo queda como lo dejes.
+                      } @else if (breb) {
+                        @if (fila.es_retenedor) {
+                          Encendido, pero retiene en la fuente: conviene apagarlo.
+                        } @else {
+                          Encendido: ve «Pagar con Bre-B», sin comisión, en Mis pagos.
+                        }
+                      } @else {
+                        Apagado: paga solo con la pasarela.
+                      }
+                    </span>
+                  </div>
+
                   @if (cargandoDetalle()) {
                     <p class="cob__vacio">
                       <lucide-icon name="loader-2" [size]="16" class="cob__spin" aria-hidden="true" />

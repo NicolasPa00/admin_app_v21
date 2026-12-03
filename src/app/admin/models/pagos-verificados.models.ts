@@ -121,3 +121,72 @@ export interface CambiosTotem {
   activo?: boolean;
   regenerar?: boolean;
 }
+
+// ── Salud de los celulares lectores (`GET /admin/pagos/salud`, contrato Cobros 1.2 §2.1) ─────
+
+/**
+ * SMS_OCULTOS: Android 15 oculta a la app los avisos del banco por SMS.
+ * BIEN: late y tiene el permiso. MUDO: no late hace más de 40 min (el celular late cada 15).
+ * SIN_PERMISO: le quitaron el acceso a las notificaciones. VIEJO: app desactualizada.
+ */
+export type EstadoCelular = 'BIEN' | 'MUDO' | 'SIN_PERMISO' | 'VIEJO' | 'SMS_OCULTOS';
+
+export interface CelularSalud {
+  id_lector: number;
+  id_negocio: number;
+  negocio: string;
+  nombre: string | null;
+  banco: string | null;
+  version_app: string | null;
+  fabricante: string | null;
+  modelo: string | null;
+  ultimo_contacto: string | null;
+  ultimo_aviso: string | null;
+  permiso_ok: boolean | null;
+  /**
+   * Avisos del banco que Android ocultó a la app en las últimas 24 h (Android 15 esconde los SMS
+   * con códigos); 0 cuando ya pasó la ventana. Opcionales: un backend anterior no los manda.
+   */
+  notif_ocultas_24h?: number | null;
+  /** Desde cuándo los oculta (el primero de la ventana). */
+  notif_ocultas_desde?: string | null;
+  /** Un estado que esta consola aún no conozca se pinta neutro (ver `estadoCelular`). */
+  estado: EstadoCelular | (string & {});
+}
+
+/** Una alarma abierta (`platform.pago_alarma`). Forma abierta: el contrato aún no la fija. */
+export interface AlarmaAbierta {
+  tipo: string;
+  id_lector?: number | null;
+  id_negocio?: number | null;
+  negocio?: string | null;
+  abierta_en?: string | null;
+}
+
+/** Un aviso auténtico que no casó con ningún cobro: plata que llegó y no sabemos de quién es. */
+export interface PagoSinDueno {
+  id_aviso: number;
+  id_negocio: number | null;
+  negocio: string | null;
+  monto: number | string | null;
+  pagador: string | null;
+  recibido_en: string | null;
+}
+
+/** Una mensualidad pagada por Bre-B (cobro PAGADO) que no se pudo convertir en días de servicio. */
+export interface MensualidadSinAplicar {
+  id_cobro: number;
+  id_negocio: number | null;
+  negocio: string | null;
+  monto: number | string | null;
+  error: string | null;
+  pagado_en: string | null;
+}
+
+export interface SaludPagos {
+  celulares: CelularSalud[];
+  alarmas_abiertas: AlarmaAbierta[];
+  sin_dueno: PagoSinDueno[];
+  /** Opcional: un backend anterior no lo manda. */
+  mensualidades_sin_aplicar?: MensualidadSinAplicar[];
+}

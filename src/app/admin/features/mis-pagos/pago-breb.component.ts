@@ -1,0 +1,381 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  PLATFORM_ID,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription } from 'rxjs';
+import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  Copy,
+  Loader2,
+  QrCode,
+  RefreshCw,
+  TriangleAlert,
+  Zap,
+} from '../../../core/icons/phosphor';
+
+import { CobranzaService } from '../../data-access/cobranza.service';
+import { FacturaPendiente, PagoBreb } from '../../models/cobranza.models';
+import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
+import { ToastService } from '../../../shared/toast/toast.service';
+
+/** Cada cuánto se pregunta si ya llegó la transferencia. */
+export const SONDEO_BREB_MS = 5000;
+
+/** Ya pagado, cuánto se espera a verlo aplicado a la mensualidad antes de decir «tardará». */
+export const ESPERA_APLICADO_MS = 60_000;
+
+/** Respuestas 4xx seguidas tras las que se deja de preguntar. */
+export const MAX_FALLOS_4XX = 3;
+
+/** ¿El cobro es exactamente de estas facturas? (el orden no importa) */
+function mismasFacturas(a: readonly number[], b: readonly number[]): boolean {
+  const x = [...a].map(Number).sort((m, n) => m - n);
+  const y = [...b].map(Number).sort((m, n) => m - n);
+  return x.length === y.length && x.every((v, i) => v === y[i]);
+}
+
+/** Lo que la ventana está mostrando. */
+export type FaseBreb =
+  | 'preparando'
+  | 'error'
+  | 'esperando'
+  | 'aplicando'
+  | 'confirmado'
+  | 'revisar'
+  | 'vencido';
+
+/**
+ * La fase que se pinta a partir del cobro. Un cobro PENDIENTE cuya vigencia ya pasó se trata como
+ * vencido aunque el backend aún no lo haya marcado (lo marca al consultar la cuenta).
+ */
+export function faseDeCobro(pago: PagoBreb, ahora = Date.now()): FaseBreb {
+  switch (pago.estado) {
+    case 'PAGADO':
+      // Recibido pero aún no convertido en días de servicio: se sigue esperando un momento.
+      return pago.aplicado ? 'confirmado' : 'aplicando';
+    case 'REVISAR':
+      return 'revisar';
+    case 'VENCIDO':
+    case 'CANCELADO':
+      return 'vencido';
+    default:
+      return pago.vence_en && new Date(pago.vence_en).getTime() <= ahora ? 'vencido' : 'esperando';
+  }
+}
+
+/**
+ * PagoBrebComponent — la ventana de «Pagar con Bre-B» de «Mis pagos».
+ *
+ * Pide el cobro (`POST /cobranza/breb`), muestra la llave, el QR de la cuenta de EscalApp y el
+ * MONTO EXACTO, y pregunta cada 5 s si ya llegó (`GET /cobranza/breb/:id`). El pago lo confirma el
+ * aviso del banco que lee nuestro celular con EscalApp Cobros: nadie aprieta «ya pagué».
+ *
+ * El sondeo se detiene al cerrar, al confirmarse, al vencer y al destruir el componente, y solo
+ * corre en el navegador (en el servidor no hay ni intervalos ni petición).
+ *
+ * Diseño: `admin_ws/docs/diseno-escalapp-cobros-cuentas-y-mensualidades.md` §3.
+ */
+@Component({
+  selector: 'app-pago-breb',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [LucideAngularModule, ModalCabeceraComponent],
+  providers: [
+    {
+      provide: LUCIDE_ICONS,
+      multi: true,
+      useValue: new LucideIconProvider({
+        AlertCircle,
+        CheckCircle2,
+        Clock,
+        Copy,
+        Loader2,
+        QrCode,
+        RefreshCw,
+        TriangleAlert,
+        Zap,
+      }),
+    },
+  ],
+  templateUrl: './pago-breb.component.html',
+  styleUrl: './pago-breb.component.scss',
+})
+export class PagoBrebComponent implements OnInit {
+  private readonly api = inject(CobranzaService);
+  private readonly toast = inject(ToastService);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
+
+  /** Las facturas que se pagan juntas en UNA transferencia. */
+  readonly facturas = input.required<FacturaPendiente[]>();
+  readonly moneda = input('COP');
+  /**
+   * Un cobro vivo que la pantalla ya tenía para ESTAS facturas: se reutiliza (se consulta su
+   * estado) en vez de pedir otro. Si venció o es de otras facturas, se ignora.
+   */
+  readonly previo = input<PagoBreb | null>(null);
+
+  readonly cerrar = output<void>();
+  /** El cobro quedó listo (nuevo o el mismo vivo): la pantalla lo recuerda para reabrirlo. */
+  readonly preparado = output<PagoBreb>();
+  /** El banco confirmó el pago, aún sin aplicar a la mensualidad: hay que bloquear los botones. */
+  readonly confirmado = output<PagoBreb>();
+  /** Se emite una vez, cuando el pago YA es días de servicio: la pantalla de atrás se recarga. */
+  readonly pagado = output<PagoBreb>();
+
+  protected readonly pago = signal<PagoBreb | null>(null);
+  protected readonly error = signal<string | null>(null);
+  protected readonly qrImagen = signal<string | null>(null);
+  /** Pasó el tope de espera de la aplicación (`ESPERA_APLICADO_MS`) sin verla aplicada. */
+  protected readonly esperaAgotada = signal(false);
+
+  /** Se recalcula en cada respuesta: la fase de un PENDIENTE depende de la hora. */
+  private readonly ahora = signal(Date.now());
+
+  protected readonly fase = computed<FaseBreb>(() => {
+    const p = this.pago();
+    if (!p) return this.error() ? 'error' : 'preparando';
+    const f = faseDeCobro(p, this.ahora());
+    // Consultas rotas (3 respuestas 4xx seguidas): se dice, pero un pago ya recibido manda.
+    if (this.error() && (f === 'esperando' || f === 'preparando')) return 'error';
+    return f;
+  });
+
+  /** Unos pesos menos que la factura: a propósito, para distinguir este pago de otro igual. */
+  protected readonly descuento = computed(() => {
+    const p = this.pago();
+    return p ? Math.max(0, Math.round(p.total_facturas - p.monto)) : 0;
+  });
+
+  protected readonly referencias = computed(() =>
+    this.facturas()
+      .map((f) => f.referencia)
+      .join(' · '),
+  );
+
+  private intervalo: ReturnType<typeof setInterval> | null = null;
+  private peticion: Subscription | null = null;
+  private consulta: Subscription | null = null;
+  private fallos4xx = 0;
+  private pagadoDesde: number | null = null;
+  private avisoEmitido = false;
+  private cerrado = false;
+  private qrDe: string | null = null;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.soltarTodo());
+  }
+
+  ngOnInit(): void {
+    this.preparar(true);
+  }
+
+  private idsFacturas(): number[] {
+    return this.facturas()
+      .map((f) => f.id_factura)
+      .filter((id): id is number => typeof id === 'number' && id > 0);
+  }
+
+  /**
+   * Pide el cobro (o reutiliza el vivo con las mismas facturas) y arranca el sondeo.
+   * `primeraVez`: solo al abrir se reutiliza el `previo`; «Preparar de nuevo» siempre pregunta.
+   */
+  protected preparar(primeraVez = false): void {
+    if (!isPlatformBrowser(this.platformId) || this.cerrado) return;
+    const ids = this.idsFacturas();
+    if (!ids.length) {
+      this.error.set('No encontramos las facturas a pagar.');
+      return;
+    }
+
+    this.detenerSondeo();
+    this.peticion?.unsubscribe();
+    this.pago.set(null);
+    this.error.set(null);
+    this.esperaAgotada.set(false);
+    this.fallos4xx = 0;
+    this.pagadoDesde = null;
+    this.avisoEmitido = false;
+
+    const previo = primeraVez ? this.previo() : null;
+    if (previo && mismasFacturas(previo.id_facturas, ids)) {
+      const f = faseDeCobro(previo);
+      if (f === 'esperando' || f === 'aplicando') {
+        this.aplicar(previo);
+        this.consultar();
+        return;
+      }
+    }
+
+    this.peticion = this.api
+      .iniciarBreb(ids)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (p) => {
+          if (this.cerrado) return;
+          this.preparado.emit(p);
+          this.aplicar(p);
+        },
+        error: (err) => {
+          if (this.cerrado) return;
+          this.error.set(err?.error?.message ?? 'No pudimos preparar el pago por Bre-B.');
+        },
+      });
+  }
+
+  /** ¿Sigue preguntando? Lo leen las pruebas y la pantalla («Esperando tu transferencia…»). */
+  get sondeando(): boolean {
+    return this.intervalo !== null;
+  }
+
+  /** Se pregunta mientras se espera la transferencia o, ya pagada, hasta verla aplicada. */
+  private debePreguntar(): boolean {
+    const f = this.fase();
+    return f === 'esperando' || (f === 'aplicando' && !this.esperaAgotada());
+  }
+
+  private iniciarSondeo(): void {
+    if (this.intervalo !== null || this.cerrado || !isPlatformBrowser(this.platformId)) return;
+    this.intervalo = setInterval(() => this.consultar(), SONDEO_BREB_MS);
+  }
+
+  private detenerSondeo(): void {
+    if (this.intervalo !== null) clearInterval(this.intervalo);
+    this.intervalo = null;
+    this.consulta?.unsubscribe();
+    this.consulta = null;
+  }
+
+  private soltarTodo(): void {
+    this.cerrado = true;
+    this.detenerSondeo();
+    this.peticion?.unsubscribe();
+    this.peticion = null;
+  }
+
+  private consultar(): void {
+    const p = this.pago();
+    if (!p || this.consulta || this.cerrado) return;
+
+    this.ahora.set(Date.now());
+    // Pagado y sin aplicar después del tope: se deja de preguntar y se dice que tardará.
+    if (
+      this.fase() === 'aplicando' &&
+      this.pagadoDesde !== null &&
+      Date.now() - this.pagadoDesde >= ESPERA_APLICADO_MS
+    ) {
+      this.esperaAgotada.set(true);
+    }
+    // Vencido en el reloj o ya resuelto: no se pregunta más.
+    if (!this.debePreguntar()) {
+      this.detenerSondeo();
+      return;
+    }
+
+    this.consulta = this.api
+      .estadoBreb(p.id_cobro)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (nuevo) => {
+          this.consulta = null;
+          if (this.cerrado) return;
+          this.fallos4xx = 0;
+          this.aplicar(nuevo);
+        },
+        error: (err: unknown) => {
+          this.consulta = null;
+          if (this.cerrado) return;
+          // Un fallo suelto (señal, servidor reiniciando) no detiene nada: se reintenta en 5 s.
+          // Tres 4xx seguidos sí: el cobro no es nuestro o ya no existe, y preguntar no lo arregla.
+          const estado = err instanceof HttpErrorResponse ? err.status : 0;
+          if (estado >= 400 && estado < 500) {
+            this.fallos4xx += 1;
+            if (this.fallos4xx >= MAX_FALLOS_4XX) {
+              this.detenerSondeo();
+              this.error.set(
+                'No pudimos consultar este pago. Si ya transferiste, tranquilo: lo revisamos a mano.',
+              );
+            }
+          }
+        },
+      });
+  }
+
+  private aplicar(p: PagoBreb): void {
+    this.ahora.set(Date.now());
+    this.pago.set(p);
+    if (p.estado === 'PAGADO' && this.pagadoDesde === null) {
+      this.pagadoDesde = Date.now();
+      this.confirmado.emit(p);
+    }
+    if (p.estado === 'PAGADO' && p.aplicado && !this.avisoEmitido) {
+      this.avisoEmitido = true;
+      this.pagado.emit(p);
+    }
+    if (this.debePreguntar()) this.iniciarSondeo();
+    else this.detenerSondeo();
+    void this.pintarQr(p.qr);
+  }
+
+  /** El QR de la cuenta (sin monto) como imagen. La librería solo se carga en el navegador. */
+  private async pintarQr(texto: string | null): Promise<void> {
+    if (!texto || texto === this.qrDe || !isPlatformBrowser(this.platformId)) return;
+    this.qrDe = texto;
+    try {
+      const QR = await import('qrcode');
+      const url = await QR.toDataURL(texto, { margin: 1, width: 240, errorCorrectionLevel: 'M' });
+      if (this.qrDe === texto) this.qrImagen.set(url);
+    } catch {
+      this.qrImagen.set(null);
+    }
+  }
+
+  protected cerrarVentana(): void {
+    this.soltarTodo();
+    this.cerrar.emit();
+  }
+
+  protected async copiar(texto: string | number | null | undefined, que: string): Promise<void> {
+    if (!isPlatformBrowser(this.platformId) || texto === null || texto === undefined) return;
+    try {
+      await navigator.clipboard.writeText(String(texto));
+      this.toast.exito(`${que} copiado.`);
+    } catch {
+      this.toast.error('No se pudo copiar: selecciónalo y cópialo a mano.');
+    }
+  }
+
+  protected dinero(valor: number | string): string {
+    return new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: this.moneda() || 'COP',
+      maximumFractionDigits: 0,
+    }).format(Number(valor ?? 0));
+  }
+
+  /** «5 de diciembre, 2:30 p. m.» en hora de Bogotá. */
+  protected fechaHora(iso: string | null | undefined): string {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleString('es-CO', {
+      day: 'numeric',
+      month: 'long',
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZone: 'America/Bogota',
+    });
+  }
+}

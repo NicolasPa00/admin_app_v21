@@ -109,6 +109,10 @@ describe('PagosVerificadosComponent', () => {
         { id_negocio: 9, nombre: 'Cerrado', estado: 'I' },
       ],
     });
+    // Backend sin `/pagos/salud` (anterior a Cobros 1.2): la franja no aparece y nada se rompe.
+    http
+      .expectOne(`${API}/pagos/salud`)
+      .flush({ success: false, message: 'No encontrado' }, { status: 404, statusText: 'Not Found' });
     http.expectOne(`${API}/pagos/6/buzon`).flush({ success: true, data: b });
     http.expectOne((r) => r.url === `${API}/pagos/6/avisos`).flush({ success: true, data: AVISOS });
     http.expectOne(`${API}/pagos/6/totems`).flush({ success: true, data: [TOTEM] });
