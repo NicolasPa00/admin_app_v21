@@ -1,0 +1,89 @@
+<!--
+  Diario de diagnóstico de un celular (GET /admin/pagos/celulares/:id/diario, Cobros 1.2.1).
+  Textos ya traducidos por el backend.
+-->
+<section class="dc" aria-labelledby="dc-titulo">
+  <header class="dc__head">
+    <div class="dc__tit">
+      <h3 id="dc-titulo">Diario de {{ nombre() || 'este celular' }}</h3>
+      <p>Lo que el celular apuntó: cuándo arrancó, cuándo Android la cerró y por qué.</p>
+    </div>
+    <button
+      type="button"
+      class="btn btn--ghost btn--sm dc__cerrar"
+      (click)="cerrar.emit()"
+      aria-label="Cerrar el diario"
+    >
+      <lucide-icon name="x" [size]="16" aria-hidden="true" />
+    </button>
+  </header>
+
+  <div class="ui-filtros" role="group" aria-label="Ventana del diario">
+    @for (o of opcionesHoras; track o.horas) {
+      <button
+        type="button"
+        class="ui-filtro"
+        [class.ui-filtro--on]="horas() === o.horas"
+        [attr.aria-pressed]="horas() === o.horas"
+        (click)="horas.set(o.horas)"
+      >
+        {{ o.etiqueta }}
+      </button>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="dc__alerta" role="alert">
+      <lucide-icon name="circle-alert" [size]="18" aria-hidden="true" />
+      <span>{{ error() }}</span>
+    </div>
+  } @else if (cargando() && !datos()) {
+    <div class="dc__cargando" role="status">
+      <lucide-icon name="loader-2" [size]="18" class="dc__spin" aria-hidden="true" />
+      Leyendo el diario…
+    </div>
+  }
+
+  @if (resumen(); as r) {
+    <div [class]="'dc__resumen dc__resumen--' + tonoResumen()" role="status">
+      <strong>{{ r.frase }}</strong>
+      <span class="dc__resumen-meta">
+        @if (r.desconexiones_24h) {
+          <span>
+            El lector se desconectó {{ r.desconexiones_24h }}
+            {{ r.desconexiones_24h === 1 ? 'vez' : 'veces' }} en 24 h.
+          </span>
+        }
+        <span>Último arranque de la app: {{ hace(r.ultimo_inicio) }}.</span>
+      </span>
+    </div>
+  }
+
+  @if (datos()) {
+    @if (!eventos().length) {
+      <p class="dc__vacio">
+        Sin eventos en esta ventana. Las versiones de EscalApp Cobros anteriores a la 1.2.1 no
+        llevan diario.
+      </p>
+    } @else {
+      <ol class="dc__linea" [attr.aria-busy]="cargando()">
+        @for (e of eventos(); track e.id_evento) {
+          <li [class]="'dc-ev dc-ev--' + tonoEvento(e.nivel)">
+            <time class="dc-ev__hora" [attr.datetime]="e.ocurrido_en">{{
+              horaDelEvento(e.ocurrido_en)
+            }}</time>
+            <span class="dc-ev__texto" [title]="e.detalle_original ?? ''">
+              <span class="dc-ev__titulo">{{ e.titulo }}</span>
+              @if (e.detalle) {
+                <span class="dc-ev__detalle">{{ e.detalle }}</span>
+              }
+            </span>
+          </li>
+        }
+      </ol>
+      @if (eventos().length >= 500) {
+        <p class="dc__vacio">Se muestran los 500 más recientes.</p>
+      }
+    }
+  }
+</section>
