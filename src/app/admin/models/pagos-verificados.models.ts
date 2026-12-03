@@ -164,8 +164,20 @@ export interface PagoSinDueno {
   recibido_en: string | null;
 }
 
+/** Una mensualidad pagada por Bre-B (cobro PAGADO) que no se pudo convertir en días de servicio. */
+export interface MensualidadSinAplicar {
+  id_cobro: number;
+  id_negocio: number | null;
+  negocio: string | null;
+  monto: number | string | null;
+  error: string | null;
+  pagado_en: string | null;
+}
+
 export interface SaludPagos {
   celulares: CelularSalud[];
   alarmas_abiertas: AlarmaAbierta[];
   sin_dueno: PagoSinDueno[];
+  /** Opcional: un backend anterior no lo manda. */
+  mensualidades_sin_aplicar?: MensualidadSinAplicar[];
 }

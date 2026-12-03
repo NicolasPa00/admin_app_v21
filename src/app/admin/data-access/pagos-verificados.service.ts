@@ -104,6 +104,7 @@ export class PagosVerificadosService {
           celulares: d?.celulares ?? [],
           alarmas_abiertas: d?.alarmas_abiertas ?? [],
           sin_dueno: d?.sin_dueno ?? [],
+          mensualidades_sin_aplicar: d?.mensualidades_sin_aplicar ?? [],
         };
       }),
       catchError((err: unknown) =>

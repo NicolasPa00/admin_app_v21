@@ -136,6 +136,30 @@
     }
   }
 
+  &__sin-aplicar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid color-mix(in srgb, var(--color-warning) 40%, var(--color-border));
+    border-radius: var(--radius-md);
+    background: var(--color-warning-bg);
+
+    h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--color-text);
+
+      lucide-icon {
+        color: var(--color-warning);
+      }
+    }
+  }
+
   &__n {
     padding: 0 0.5rem;
     border-radius: 999px;
@@ -249,6 +273,26 @@
   &__ayuda {
     font-size: 0.75rem;
     color: var(--color-text-secondary);
+  }
+}
+
+/* Una mensualidad pagada sin aplicar: misma rejilla que un pago sin dueño, sin ser botón. */
+.sc-aplicar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-warning) 30%, var(--color-border));
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: 0.875rem;
+  color: var(--color-text-primary);
+
+  &__error {
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
   }
 }
 

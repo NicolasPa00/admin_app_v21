@@ -87,6 +87,8 @@ export class SaludCelularesComponent implements OnInit {
   protected readonly celulares = computed(() => ordenarCelulares(this.datos()?.celulares ?? []));
   protected readonly sinDueno = computed(() => this.datos()?.sin_dueno ?? []);
   protected readonly alarmas = computed(() => this.datos()?.alarmas_abiertas ?? []);
+  /** Pagadas por Bre-B y sin convertir en días de servicio: el cliente pagó y no lo ve. */
+  protected readonly sinAplicar = computed(() => this.datos()?.mensualidades_sin_aplicar ?? []);
 
   protected readonly resumen = computed(() => {
     const lista = this.celulares();

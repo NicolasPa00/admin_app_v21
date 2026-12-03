@@ -107,6 +107,29 @@
         </ul>
       }
 
+      <!-- El cliente pagó por Bre-B y su plan no se renovó: hay que aplicarlo a mano. -->
+      @if (sinAplicar().length) {
+        <div class="sc__sin-aplicar" role="alert">
+          <h3>
+            <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+            Mensualidades pagadas sin aplicar
+            <span class="sc__n">{{ sinAplicar().length }}</span>
+          </h3>
+          <ul class="sc__pagos">
+            @for (m of sinAplicar(); track m.id_cobro) {
+              <li class="sc-aplicar">
+                <strong class="sc-pago__monto">{{ dinero(m.monto) }}</strong>
+                <span class="sc-pago__quien">
+                  {{ m.negocio || 'Negocio sin nombre' }}
+                  <span class="sc-aplicar__error">{{ m.error || 'Sin detalle del error' }}</span>
+                </span>
+                <span class="sc-pago__cuando">{{ hace(m.pagado_en) }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
       <div class="sc__sin-dueno">
         <h3>
           <lucide-icon name="inbox" [size]="16" aria-hidden="true" />

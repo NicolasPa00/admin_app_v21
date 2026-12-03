@@ -110,6 +110,41 @@ describe('SaludCelularesComponent', () => {
     expect(el.textContent).toContain('hace 1 día');
   });
 
+  it('muestra en ámbar las mensualidades pagadas sin aplicar', async () => {
+    await montar();
+    http.expectOne(URL_SALUD).flush({
+      success: true,
+      data: {
+        ...salud(),
+        mensualidades_sin_aplicar: [
+          {
+            id_cobro: 9,
+            id_negocio: 6,
+            negocio: 'Zona Burger',
+            monto: 67987,
+            error: 'FACTURA_NO_ENCONTRADA',
+            pagado_en: hace(20),
+          },
+        ],
+      },
+    });
+    fixture.detectChanges();
+    const caja = el.querySelector('.sc__sin-aplicar');
+    expect(caja?.textContent).toContain('Mensualidades pagadas sin aplicar');
+    expect(caja?.textContent).toContain('Zona Burger');
+    expect(caja?.textContent).toContain('67.987');
+    expect(caja?.textContent).toContain('FACTURA_NO_ENCONTRADA');
+    expect(caja?.textContent).toContain('hace 20 min');
+  });
+
+  it('sin el campo (backend anterior) o con la lista vacía, no hay sección', async () => {
+    await montar();
+    http.expectOne(URL_SALUD).flush({ success: true, data: salud() });
+    fixture.detectChanges();
+    expect(el.querySelector('.sc__sin-aplicar')).toBeNull();
+    expect(el.textContent).not.toContain('Mensualidades pagadas sin aplicar');
+  });
+
   it('pulsar un pago sin dueño pide abrir los avisos de su negocio', async () => {
     await montar();
     http.expectOne(URL_SALUD).flush({ success: true, data: salud() });
