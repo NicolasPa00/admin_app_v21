@@ -24,6 +24,9 @@
     }
   </header>
 
+  <!-- Los celulares lectores de todas las cuentas (no depende del negocio elegido). -->
+  <app-salud-celulares (abrirNegocio)="verAvisosDe($event)" />
+
   <!-- Negocio: los chips de siempre; con muchos negocios, un buscador encima. -->
   @if (negocios().length > 8) {
     <label class="pv__buscar">

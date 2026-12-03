@@ -1,0 +1,148 @@
+<!--
+  Salud de los celulares con EscalApp Cobros y pagos sin dueño (GET /admin/pagos/salud).
+  Con el backend viejo (404) no se pinta nada.
+-->
+@if (estado() !== 'no-disponible') {
+  <section class="sc" aria-labelledby="sc-titulo">
+    <header class="sc__head">
+      <span class="sc__icono" aria-hidden="true">
+        <lucide-icon name="smartphone" [size]="20" />
+      </span>
+      <div class="sc__tit">
+        <h2 id="sc-titulo">Salud de los celulares</h2>
+        <p>Los celulares con EscalApp Cobros que leen los avisos del banco.</p>
+      </div>
+      <button
+        type="button"
+        class="btn btn--ghost btn--sm sc__recargar"
+        (click)="cargar()"
+        [disabled]="estado() === 'cargando'"
+        aria-label="Actualizar la salud de los celulares"
+      >
+        <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" />
+      </button>
+    </header>
+
+    @if (estado() === 'cargando') {
+      <div class="sc__cargando" role="status">
+        <lucide-icon name="loader-2" [size]="18" class="sc__spin" aria-hidden="true" />
+        Revisando los celulares…
+      </div>
+    } @else if (estado() === 'error') {
+      <div class="sc__alerta" role="alert">
+        <lucide-icon name="circle-alert" [size]="18" aria-hidden="true" />
+        <span>{{ error() }}</span>
+      </div>
+    } @else {
+      @if (error()) {
+        <div class="sc__alerta" role="alert">
+          <lucide-icon name="circle-alert" [size]="18" aria-hidden="true" />
+          <span>{{ error() }} Se muestra lo último que se cargó.</span>
+        </div>
+      }
+
+      <div class="sc__resumen" role="status">
+        @if (resumen().total === 0) {
+          <span class="sc__chip">Ningún celular vinculado</span>
+        } @else {
+          <span class="sc__chip sc__chip--ok">
+            <lucide-icon name="circle-check" [size]="14" aria-hidden="true" />
+            {{ resumen().bien }} bien
+          </span>
+          @if (resumen().mal) {
+            <span class="sc__chip sc__chip--error">
+              <lucide-icon name="circle-alert" [size]="14" aria-hidden="true" />
+              {{ resumen().mal }} sin leer pagos
+            </span>
+          }
+          @if (resumen().aviso) {
+            <span class="sc__chip sc__chip--aviso">
+              <lucide-icon name="triangle-alert" [size]="14" aria-hidden="true" />
+              {{ resumen().aviso }} por actualizar
+            </span>
+          }
+        }
+        @if (alarmas().length) {
+          <span class="sc__chip sc__chip--error">
+            {{ alarmas().length }}
+            {{ alarmas().length === 1 ? 'alarma abierta' : 'alarmas abiertas' }}
+          </span>
+        }
+      </div>
+
+      @if (celulares().length) {
+        <ul class="sc__lista">
+          @for (c of celulares(); track c.id_lector) {
+            @let e = estadoCelular(c.estado);
+            <li [class]="'sc-cel sc-cel--' + e.tono">
+              <div class="sc-cel__fila">
+                <strong class="sc-cel__nombre">{{ c.nombre || 'Celular sin nombre' }}</strong>
+                <span [class]="'sc__chip sc__chip--' + e.tono">
+                  {{ e.etiqueta }}
+                </span>
+              </div>
+              <span class="sc-cel__negocio">{{ c.negocio }}</span>
+              <span class="sc-cel__meta">
+                @if (nombreBanco(c.banco); as b) {
+                  <span>{{ b }}</span>
+                }
+                @if (c.version_app) {
+                  <span>v{{ c.version_app }}</span>
+                }
+                @if (equipo(c.fabricante, c.modelo); as eq) {
+                  <span>{{ eq }}</span>
+                }
+              </span>
+              <span class="sc-cel__contacto" [title]="c.ultimo_contacto ?? ''">
+                Último contacto {{ hace(c.ultimo_contacto) }}
+                @if (c.ultimo_aviso) {
+                  · último aviso {{ hace(c.ultimo_aviso) }}
+                }
+              </span>
+              @if (e.tono !== 'ok') {
+                <span class="sc-cel__ayuda">{{ e.ayuda }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      <div class="sc__sin-dueno">
+        <h3>
+          <lucide-icon name="inbox" [size]="16" aria-hidden="true" />
+          Pagos sin dueño
+          @if (sinDueno().length) {
+            <span class="sc__n">{{ sinDueno().length }}</span>
+          }
+        </h3>
+        @if (!sinDueno().length) {
+          <p class="sc__vacio">Ningún pago sin dueño: todo lo que llegó casó con un cobro.</p>
+        } @else {
+          <p class="sc__ayuda">
+            Plata que llegó y no casó con ningún cobro (monto distinto, cobro vencido o pago doble).
+            Ábrelo en los avisos del negocio para asignarlo o devolverlo.
+          </p>
+          <ul class="sc__pagos">
+            @for (p of sinDueno(); track p.id_aviso) {
+              <li>
+                <button
+                  type="button"
+                  class="sc-pago"
+                  [disabled]="!p.id_negocio"
+                  (click)="p.id_negocio && abrirNegocio.emit(p.id_negocio)"
+                >
+                  <strong class="sc-pago__monto">{{ dinero(p.monto) }}</strong>
+                  <span class="sc-pago__quien">
+                    {{ p.pagador || 'Pagador sin nombre' }}
+                    <span class="sc-pago__negocio">{{ p.negocio || 'Sin negocio' }}</span>
+                  </span>
+                  <span class="sc-pago__cuando">{{ hace(p.recibido_en) }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  </section>
+}
