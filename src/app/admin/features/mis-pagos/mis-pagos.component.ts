@@ -874,7 +874,13 @@ export class MisPagosComponent implements OnInit {
     return !!c.breb && !c.es_retenedor;
   }
 
+  /**
+   * ¿Esta factura tiene un pago Bre-B recibido y aún sin aplicar? Lo dice el backend
+   * (`breb_pagado_sin_aplicar`, sobrevive a recargar) o lo vio esta misma pantalla. Un backend
+   * viejo no manda el campo y manda solo lo visto aquí.
+   */
   protected facturaBloqueada(f: FacturaPendiente): boolean {
+    if (f.breb_pagado_sin_aplicar === true) return true;
     return !!f.id_factura && this.brebSinAplicar().has(f.id_factura);
   }
 

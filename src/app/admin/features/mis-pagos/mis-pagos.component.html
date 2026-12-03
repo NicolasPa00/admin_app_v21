@@ -381,7 +381,7 @@
         Dos o más cobros: con Bre-B se pagan juntos en UNA transferencia (un solo monto). Es el
         único camino por Bre-B en ese caso: uno por factura cancelaría el cobro vivo del otro.
       -->
-      @if (brebOfrecido(c) && c.facturas.length > 1) {
+      @if (brebOfrecido(c) && c.facturas.length > 1 && !algunaBloqueada(c.facturas)) {
         <div class="mp__breb-todas">
           <div>
             <strong>Paga los {{ c.facturas.length }} cobros en una sola transferencia</strong>
@@ -441,7 +441,7 @@
                 <lucide-icon name="check-circle-2" [size]="16" aria-hidden="true" />
                 Recibimos tu pago por Bre-B; en unos minutos se verá aplicado.
               </p>
-            }
+            } @else {
             @if (brebOfrecido(c) && c.facturas.length === 1 && f.id_factura) {
               <div class="mp__breb">
                 <div class="mp__breb-texto">
@@ -457,7 +457,7 @@
                 <button
                   type="button"
                   class="btn btn--primary mp__btn-pagar"
-                  [disabled]="procesando() !== null || facturaBloqueada(f)"
+                  [disabled]="procesando() !== null"
                   (click)="abrirBreb([f])"
                 >
                   <lucide-icon name="zap" [size]="16" aria-hidden="true" />
@@ -524,7 +524,7 @@
 
               <div class="mp__acciones">
                 <button type="button" class="btn btn--primary mp__btn-pagar"
-                        [disabled]="procesando() !== null || facturaBloqueada(f)"
+                        [disabled]="procesando() !== null"
                         (click)="pagar(f, c.pasarelas)">
                   @if (procesando() === f.referencia) {
                     <lucide-icon name="loader-2" [size]="16" class="mp__spin" aria-hidden="true" />
@@ -540,6 +540,7 @@
                 El pago se procesa en la página segura de {{ m.marca }}. EscalApp nunca ve ni guarda
                 los datos de tu tarjeta.
               </p>
+            }
             }
           </div>
         </article>

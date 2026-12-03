@@ -102,8 +102,28 @@ describe('MisPagos · Bre-B', () => {
     cmp.brebConfirmado({ id_facturas: [41] } as PagoBreb);
     fixture.detectChanges();
     expect(el.textContent).toContain('Recibimos tu pago por Bre-B');
-    expect((botones('Pagar con Bre-B')[0] as HTMLButtonElement).disabled).toBe(true);
-    expect((botones('con Wompi')[0] as HTMLButtonElement).disabled).toBe(true);
+    expect(botones('Bre-B').length).toBe(0);
+    expect(botones('con Wompi').length).toBe(0);
+  });
+
+  it('si el backend dice breb_pagado_sin_aplicar (p. ej. tras recargar), tampoco hay botones', async () => {
+    await montar(
+      negocio({
+        facturas: [{ ...factura(41), breb_pagado_sin_aplicar: true }, factura(42)],
+      }),
+    );
+    expect(el.textContent).toContain(
+      'Recibimos tu pago por Bre-B; en unos minutos se verá aplicado',
+    );
+    // Ni «pagar todo» ni la pasarela de la factura bloqueada; la otra factura sí se puede pagar.
+    expect(botones('con Bre-B').length).toBe(0);
+    expect(botones('con Wompi').length).toBe(1);
+  });
+
+  it('sin el campo (backend viejo) todo se ofrece como antes', async () => {
+    await montar(negocio());
+    expect(el.textContent).not.toContain('Recibimos tu pago por Bre-B');
+    expect(botones('con Wompi').length).toBe(1);
   });
 
   it('el botón de pagar todo con Bre-B se apaga mientras se procesa otro pago', async () => {

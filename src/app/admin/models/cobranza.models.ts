@@ -157,6 +157,11 @@ export interface FacturaPendiente {
    */
   plan?: string;
   lineas?: LineaFactura[];
+  /**
+   * Hay un pago Bre-B de esta factura ya recibido (cobro PAGADO) que todavía no se aplicó a la
+   * mensualidad. Mientras tanto no se ofrece pagarla otra vez. Ausente en un backend anterior.
+   */
+  breb_pagado_sin_aplicar?: boolean;
 }
 
 /**
