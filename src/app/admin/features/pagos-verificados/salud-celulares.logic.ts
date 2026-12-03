@@ -6,7 +6,7 @@
  */
 import { CelularSalud, EstadoCelular } from '../../models/pagos-verificados.models';
 
-export type TonoCelular = 'ok' | 'error' | 'aviso';
+export type TonoCelular = 'ok' | 'error' | 'aviso' | 'neutro';
 
 export interface EstadoEnPalabras {
   etiqueta: string;
@@ -16,8 +16,8 @@ export interface EstadoEnPalabras {
 }
 
 /**
- * Rojo lo que deja de leer pagos (mudo o sin permiso); ámbar lo que funciona pero hay que
- * actualizar (versión vieja).
+ * Rojo lo que deja de leer pagos (mudo o sin permiso); ámbar lo que funciona a medias (versión
+ * vieja, avisos ocultos por Android). Un estado que no está aquí se pinta neutro.
  */
 export const ESTADOS_CELULAR: Readonly<Record<EstadoCelular, EstadoEnPalabras>> = Object.freeze({
   BIEN: { etiqueta: 'Bien', tono: 'ok', ayuda: 'Lee los avisos del banco y late a tiempo.' },
@@ -36,25 +36,43 @@ export const ESTADOS_CELULAR: Readonly<Record<EstadoCelular, EstadoEnPalabras>> 
     tono: 'aviso',
     ayuda: 'Funciona, pero tiene una versión anterior: pídele que actualice EscalApp Cobros.',
   },
+  SMS_OCULTOS: {
+    etiqueta: 'Avisos ocultos',
+    tono: 'aviso',
+    ayuda: 'Android oculta los avisos del banco: usa la app del banco en vez del SMS.',
+  },
 });
 
 export function estadoCelular(estado: string | null | undefined): EstadoEnPalabras {
   return (
     ESTADOS_CELULAR[estado as EstadoCelular] ?? {
       etiqueta: estado || 'Desconocido',
-      tono: 'aviso',
+      tono: 'neutro',
       ayuda: 'Estado que esta pantalla no conoce todavía.',
     }
   );
 }
 
-const PESO: Record<TonoCelular, number> = { error: 0, aviso: 1, ok: 2 };
+/**
+ * Orden de la lista. SMS_OCULTOS es ámbar como VIEJO pero pesa más: pierde pagos ya, mientras que
+ * una app vieja todavía los lee.
+ */
+const PESO_ESTADO: Readonly<Record<string, number>> = {
+  MUDO: 0,
+  SIN_PERMISO: 0,
+  SMS_OCULTOS: 1,
+  VIEJO: 2,
+  BIEN: 4,
+};
+const PESO_DESCONOCIDO = 3;
 
-/** Primero lo rojo, luego lo ámbar, luego lo que está bien; dentro de cada grupo, por negocio. */
+const peso = (estado: string | null | undefined) => PESO_ESTADO[estado ?? ''] ?? PESO_DESCONOCIDO;
+
+/** Primero lo rojo, luego los avisos ocultos, lo viejo, lo desconocido y lo que está bien; dentro de cada grupo, por negocio. */
 export function ordenarCelulares(lista: readonly CelularSalud[]): CelularSalud[] {
   return [...lista].sort(
     (a, b) =>
-      PESO[estadoCelular(a.estado).tono] - PESO[estadoCelular(b.estado).tono] ||
+      peso(a.estado) - peso(b.estado) ||
       (a.negocio ?? '').localeCompare(b.negocio ?? '', 'es') ||
       (a.nombre ?? '').localeCompare(b.nombre ?? '', 'es'),
   );

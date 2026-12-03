@@ -58,7 +58,7 @@
           @if (resumen().aviso) {
             <span class="sc__chip sc__chip--aviso">
               <lucide-icon name="triangle-alert" [size]="14" aria-hidden="true" />
-              {{ resumen().aviso }} por actualizar
+              {{ resumen().aviso }} a revisar
             </span>
           }
         }
@@ -99,6 +99,15 @@
                   · último aviso {{ hace(c.ultimo_aviso) }}
                 }
               </span>
+              @if (c.notif_ocultas_24h) {
+                <span class="sc-cel__ocultas">
+                  {{ c.notif_ocultas_24h }}
+                  {{ c.notif_ocultas_24h === 1 ? 'aviso oculto' : 'avisos ocultos' }}
+                  @if (c.notif_ocultas_desde) {
+                    desde {{ hace(c.notif_ocultas_desde) }}
+                  }
+                </span>
+              }
               @if (e.tono !== 'ok') {
                 <span class="sc-cel__ayuda">{{ e.ayuda }}</span>
               }

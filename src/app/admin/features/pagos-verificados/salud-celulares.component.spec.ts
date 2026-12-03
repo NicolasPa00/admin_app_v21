@@ -145,6 +145,45 @@ describe('SaludCelularesComponent', () => {
     expect(el.textContent).not.toContain('Mensualidades pagadas sin aplicar');
   });
 
+  it('SMS_OCULTOS va en ámbar con su ayuda y cuántos avisos ocultó Android', async () => {
+    await montar();
+    const d = salud();
+    d.celulares[1] = {
+      ...d.celulares[1],
+      estado: 'SMS_OCULTOS',
+      notif_ocultas_24h: 3,
+      notif_ocultas_desde: hace(120),
+    };
+    http.expectOne(URL_SALUD).flush({ success: true, data: d });
+    fixture.detectChanges();
+    const tarjeta = el.querySelector('li.sc-cel--aviso');
+    expect(tarjeta?.textContent).toContain('Avisos ocultos');
+    expect(tarjeta?.textContent).toContain(
+      'Android oculta los avisos del banco: usa la app del banco en vez del SMS',
+    );
+    expect(tarjeta?.textContent?.replace(/\s+/g, ' ')).toContain('3 avisos ocultos desde hace 2 h');
+  });
+
+  it('con la ventana vencida (0) no dice cuántos ocultó', async () => {
+    await montar();
+    const d = salud();
+    d.celulares[0] = { ...d.celulares[0], notif_ocultas_24h: 0, notif_ocultas_desde: null };
+    http.expectOne(URL_SALUD).flush({ success: true, data: d });
+    fixture.detectChanges();
+    expect(el.textContent).not.toContain('oculto');
+  });
+
+  it('un estado desconocido se pinta neutro y no rompe', async () => {
+    await montar();
+    const d = salud();
+    d.celulares[1] = { ...d.celulares[1], estado: 'ALGO_NUEVO' };
+    http.expectOne(URL_SALUD).flush({ success: true, data: d });
+    fixture.detectChanges();
+    const tarjeta = el.querySelector('li.sc-cel--neutro');
+    expect(tarjeta?.textContent).toContain('ALGO_NUEVO');
+    expect(el.querySelectorAll('li.sc-cel').length).toBe(2);
+  });
+
   it('pulsar un pago sin dueño pide abrir los avisos de su negocio', async () => {
     await montar();
     http.expectOne(URL_SALUD).flush({ success: true, data: salud() });
@@ -184,13 +223,17 @@ describe('salud-celulares.logic', () => {
     expect(nombreBanco('BANCOLOMBIA')).toBe('Bancolombia');
   });
 
-  it('ordena rojo, ámbar y bien', () => {
+  it('ordena rojo, avisos ocultos, viejo, desconocido y bien', () => {
     const base = salud().celulares[0];
     const lista = ordenarCelulares([
       { ...base, id_lector: 1, estado: 'BIEN' },
       { ...base, id_lector: 2, estado: 'VIEJO' },
       { ...base, id_lector: 3, estado: 'SIN_PERMISO' },
+      { ...base, id_lector: 4, estado: 'ALGO_NUEVO' },
+      { ...base, id_lector: 5, estado: 'SMS_OCULTOS' },
+      { ...base, id_lector: 6, estado: 'MUDO' },
     ]);
-    expect(lista.map((c) => c.id_lector)).toEqual([3, 2, 1]);
+    // Rojo (por negocio, ambos iguales: estable), luego SMS_OCULTOS > VIEJO > desconocido > BIEN.
+    expect(lista.map((c) => c.id_lector)).toEqual([3, 6, 5, 2, 4, 1]);
   });
 });

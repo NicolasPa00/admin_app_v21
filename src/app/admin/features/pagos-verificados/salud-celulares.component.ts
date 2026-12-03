@@ -92,9 +92,8 @@ export class SaludCelularesComponent implements OnInit {
 
   protected readonly resumen = computed(() => {
     const lista = this.celulares();
-    const mal = lista.filter((c) => estadoCelular(c.estado).tono === 'error').length;
-    const aviso = lista.filter((c) => estadoCelular(c.estado).tono === 'aviso').length;
-    return { total: lista.length, bien: lista.length - mal - aviso, mal, aviso };
+    const tono = (t: string) => lista.filter((c) => estadoCelular(c.estado).tono === t).length;
+    return { total: lista.length, bien: tono('ok'), mal: tono('error'), aviso: tono('aviso') };
   });
 
   ngOnInit(): void {

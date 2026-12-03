@@ -228,6 +228,17 @@
     }
   }
 
+  /* Un estado que la consola no conoce: ni bien ni mal, gris. */
+  &--neutro::before {
+    background: var(--color-text-muted);
+  }
+
+  &__ocultas {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-warning);
+  }
+
   &__fila {
     display: flex;
     align-items: center;
