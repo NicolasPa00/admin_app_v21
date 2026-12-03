@@ -275,6 +275,12 @@
     }
   }
 
+  &__aplicando {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
   &__spin {
     animation: pb-spin 1s linear infinite;
   }

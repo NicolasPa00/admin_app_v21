@@ -3,7 +3,12 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 
-import { PagoBrebComponent, SONDEO_BREB_MS, faseDeCobro } from './pago-breb.component';
+import {
+  ESPERA_APLICADO_MS,
+  PagoBrebComponent,
+  SONDEO_BREB_MS,
+  faseDeCobro,
+} from './pago-breb.component';
 import { FacturaPendiente, PagoBreb } from '../../models/cobranza.models';
 import { environment } from '../../../../environments/environment';
 
@@ -50,7 +55,7 @@ describe('PagoBrebComponent', () => {
     vi.useRealTimers();
   });
 
-  async function montar(inicial: PagoBreb = cobro()) {
+  async function crear(previo: PagoBreb | null = null) {
     await TestBed.configureTestingModule({
       imports: [PagoBrebComponent],
       providers: [provideHttpClient(), provideHttpClientTesting()],
@@ -58,9 +63,13 @@ describe('PagoBrebComponent', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(PagoBrebComponent);
     fixture.componentRef.setInput('facturas', [FACTURA]);
+    fixture.componentRef.setInput('previo', previo);
     el = fixture.nativeElement;
     fixture.detectChanges();
+  }
 
+  async function montar(inicial: PagoBreb = cobro()) {
+    await crear();
     const req = http.expectOne(`${API}/cobranza/breb`);
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ id_facturas: [41] });
@@ -74,6 +83,12 @@ describe('PagoBrebComponent', () => {
     return http.expectOne(`${API}/cobranza/breb/9`);
   }
 
+  function contar<T>(emisor: { subscribe: (fn: (v: T) => void) => unknown }): { n: number } {
+    const c = { n: 0 };
+    emisor.subscribe(() => c.n++);
+    return c;
+  }
+
   it('muestra el monto exacto, la advertencia y la llave', async () => {
     await montar();
     expect(el.textContent).toContain('Transfiere exactamente');
@@ -85,39 +100,84 @@ describe('PagoBrebComponent', () => {
     expect(fixture.componentInstance.sondeando).toBe(true);
   });
 
-  it('pregunta cada 5 s y se detiene al confirmarse, avisando una sola vez', async () => {
+  it('tras PAGADO sigue preguntando hasta verlo aplicado; solo entonces avisa «pagado»', async () => {
     await montar();
-    let avisos = 0;
-    fixture.componentInstance.pagado.subscribe(() => avisos++);
+    const confirmado = contar(fixture.componentInstance.confirmado);
+    const pagado = contar(fixture.componentInstance.pagado);
 
     siguienteConsulta().flush({ success: true, data: cobro() });
     siguienteConsulta().flush({ success: true, data: cobro({ estado: 'PAGADO' }) });
     fixture.detectChanges();
+    expect(confirmado.n).toBe(1);
+    expect(pagado.n).toBe(0);
+    expect(fixture.componentInstance.sondeando).toBe(true);
+    expect(el.textContent).toContain('Lo estamos aplicando');
 
-    expect(el.textContent).toContain('¡Recibimos tu pago!');
-    expect(avisos).toBe(1);
+    siguienteConsulta().flush({ success: true, data: cobro({ estado: 'PAGADO' }) });
+    siguienteConsulta().flush({ success: true, data: cobro({ estado: 'PAGADO', aplicado: true }) });
+    fixture.detectChanges();
+    expect(confirmado.n).toBe(1);
+    expect(pagado.n).toBe(1);
     expect(fixture.componentInstance.sondeando).toBe(false);
+    expect(el.textContent).toContain('¡Recibimos tu pago!');
 
     vi.advanceTimersByTime(SONDEO_BREB_MS * 3);
     http.expectNone(`${API}/cobranza/breb/9`);
   });
 
+  it('pagado sin aplicar por más de 60 s: deja de preguntar y no ofrece pagar de nuevo', async () => {
+    await montar();
+    const pagado = contar(fixture.componentInstance.pagado);
+    siguienteConsulta().flush({ success: true, data: cobro({ estado: 'PAGADO' }) });
+    // Sigue preguntando mientras no pase el tope.
+    const ciclos = ESPERA_APLICADO_MS / SONDEO_BREB_MS - 1;
+    for (let i = 0; i < ciclos; i++) {
+      siguienteConsulta().flush({ success: true, data: cobro({ estado: 'PAGADO' }) });
+    }
+    vi.advanceTimersByTime(SONDEO_BREB_MS);
+    http.expectNone(`${API}/cobranza/breb/9`);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.sondeando).toBe(false);
+    expect(pagado.n).toBe(0);
+    expect(el.textContent).toContain('en unos minutos se verá aplicado');
+    expect(el.textContent).not.toContain('Preparar de nuevo');
+  });
+
   it('al cerrar la ventana deja de preguntar', async () => {
     await montar();
-    let cerro = false;
-    fixture.componentInstance.cerrar.subscribe(() => (cerro = true));
+    const cerro = contar(fixture.componentInstance.cerrar);
     siguienteConsulta().flush({ success: true, data: cobro() });
 
     (el.querySelector('.pb__pie button') as HTMLButtonElement).click();
-    expect(cerro).toBe(true);
+    expect(cerro.n).toBe(1);
     expect(fixture.componentInstance.sondeando).toBe(false);
     vi.advanceTimersByTime(SONDEO_BREB_MS * 3);
     http.expectNone(`${API}/cobranza/breb/9`);
+  });
+
+  it('cerrar con una consulta en vuelo la cancela', async () => {
+    await montar();
+    vi.advanceTimersByTime(SONDEO_BREB_MS);
+    const req = http.expectOne(`${API}/cobranza/breb/9`);
+    (el.querySelector('.pb__pie button') as HTMLButtonElement).click();
+    expect(req.cancelled).toBe(true);
   });
 
   it('al destruirse limpia el intervalo', async () => {
     await montar();
     fixture.destroy();
+    vi.advanceTimersByTime(SONDEO_BREB_MS * 3);
+    http.expectNone(`${API}/cobranza/breb/9`);
+  });
+
+  it('destruido ANTES de que responda el POST: se cancela y no nace ningún intervalo', async () => {
+    await crear();
+    const req = http.expectOne(`${API}/cobranza/breb`);
+    const instancia = fixture.componentInstance;
+    fixture.destroy();
+    expect(req.cancelled).toBe(true);
+    expect(instancia.sondeando).toBe(false);
     vi.advanceTimersByTime(SONDEO_BREB_MS * 3);
     http.expectNone(`${API}/cobranza/breb/9`);
   });
@@ -146,6 +206,38 @@ describe('PagoBrebComponent', () => {
     expect(fixture.componentInstance.sondeando).toBe(false);
     expect(el.textContent).toContain('la estamos revisando');
   });
+
+  it('tres 4xx seguidos detienen el sondeo con un mensaje; un éxito en medio reinicia la cuenta', async () => {
+    await montar();
+    const no = { success: false, message: 'No encontramos ese pago.' };
+    const err404 = { status: 404, statusText: 'Not Found' };
+    siguienteConsulta().flush(no, err404);
+    siguienteConsulta().flush(no, err404);
+    siguienteConsulta().flush({ success: true, data: cobro() });
+    siguienteConsulta().flush(no, err404);
+    siguienteConsulta().flush(no, err404);
+    expect(fixture.componentInstance.sondeando).toBe(true);
+    siguienteConsulta().flush(no, err404);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.sondeando).toBe(false);
+    expect(el.textContent).toContain('No pudimos consultar este pago');
+    vi.advanceTimersByTime(SONDEO_BREB_MS * 3);
+    http.expectNone(`${API}/cobranza/breb/9`);
+  });
+
+  it('reutiliza el cobro vivo que ya tenía la pantalla: no pide otro, consulta el suyo', async () => {
+    await crear(cobro());
+    http.expectNone(`${API}/cobranza/breb`);
+    http.expectOne(`${API}/cobranza/breb/9`).flush({ success: true, data: cobro() });
+    fixture.detectChanges();
+    expect(el.querySelector('.pb__monto-valor')?.textContent).toContain('67.988');
+    expect(fixture.componentInstance.sondeando).toBe(true);
+  });
+
+  it('un cobro previo vencido no se reutiliza: se pide uno nuevo', async () => {
+    await crear(cobro({ estado: 'VENCIDO' }));
+    http.expectOne(`${API}/cobranza/breb`).flush({ success: true, data: cobro() });
+  });
 });
 
 describe('faseDeCobro', () => {
@@ -154,7 +246,8 @@ describe('faseDeCobro', () => {
 
   it('traduce cada estado', () => {
     expect(faseDeCobro({ ...base, estado: 'PENDIENTE' }, ahora)).toBe('esperando');
-    expect(faseDeCobro({ ...base, estado: 'PAGADO' }, ahora)).toBe('confirmado');
+    expect(faseDeCobro({ ...base, estado: 'PAGADO', aplicado: false }, ahora)).toBe('aplicando');
+    expect(faseDeCobro({ ...base, estado: 'PAGADO', aplicado: true }, ahora)).toBe('confirmado');
     expect(faseDeCobro({ ...base, estado: 'REVISAR' }, ahora)).toBe('revisar');
     expect(faseDeCobro({ ...base, estado: 'CANCELADO' }, ahora)).toBe('vencido');
     expect(

@@ -34,6 +34,26 @@
           </div>
         }
 
+        @case ('aplicando') {
+          @if (pago(); as p) {
+            <div class="pb__resultado pb__resultado--ok" role="status" aria-live="polite">
+              <lucide-icon name="check-circle-2" [size]="40" aria-hidden="true" />
+              <strong>Recibimos tu pago de {{ dinero(p.monto) }}</strong>
+              @if (esperaAgotada()) {
+                <span>
+                  Recibimos tu pago; en unos minutos se verá aplicado a tu plan. No tienes que pagar
+                  de nuevo.
+                </span>
+              } @else {
+                <span class="pb__aplicando">
+                  <lucide-icon name="loader-2" [size]="16" class="pb__spin" aria-hidden="true" />
+                  Lo estamos aplicando a tu plan…
+                </span>
+              }
+            </div>
+          }
+        }
+
         @case ('confirmado') {
           @if (pago(); as p) {
             <div class="pb__resultado pb__resultado--ok" role="status">
