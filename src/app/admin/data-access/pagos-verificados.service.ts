@@ -10,6 +10,7 @@ import {
   Buzon,
   CambiosBuzon,
   CambiosTotem,
+  DiarioCelular,
   QrLeido,
   SaludPagos,
   Totem,
@@ -29,6 +30,7 @@ import {
  *   POST  /admin/pagos/:id/totems              { nombre }
  *   PATCH /admin/pagos/:id/totems/:idTotem     { nombre?, activo?, regenerar? }
  *   GET   /admin/pagos/salud                   (celulares lectores, alarmas, pagos sin dueño)
+ *   GET   /admin/pagos/celulares/:id/diario?horas=   (diario de diagnóstico, Cobros 1.2.1)
  */
 @Injectable({ providedIn: 'root' })
 export class PagosVerificadosService {
@@ -111,5 +113,13 @@ export class PagosVerificadosService {
         err instanceof HttpErrorResponse && err.status === 404 ? of(null) : throwError(() => err),
       ),
     );
+  }
+
+  /** El diario de diagnóstico de un celular: eventos traducidos (más nuevos primero) y resumen de 24 h. */
+  diario(idLector: number, horas = 48): Observable<DiarioCelular> {
+    const params = new HttpParams().set('horas', String(horas));
+    return this.http
+      .get<ApiResponse<DiarioCelular>>(`${this.API}/celulares/${idLector}/diario`, { params })
+      .pipe(map((r) => r.data as DiarioCelular));
   }
 }

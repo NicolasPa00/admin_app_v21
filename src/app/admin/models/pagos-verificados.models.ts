@@ -150,6 +150,11 @@ export interface CelularSalud {
   notif_ocultas_24h?: number | null;
   /** Desde cuándo los oculta (el primero de la ventana). */
   notif_ocultas_desde?: string | null;
+  /**
+   * Veces que Android cerró la app en las últimas 24 h, según el diario del celular (Cobros
+   * 1.2.1). Opcional: un backend anterior no lo manda y una app anterior no lleva diario (0).
+   */
+  cierres_24h?: number | null;
   /** Un estado que esta consola aún no conozca se pinta neutro (ver `estadoCelular`). */
   estado: EstadoCelular | (string & {});
 }
@@ -189,4 +194,50 @@ export interface SaludPagos {
   sin_dueno: PagoSinDueno[];
   /** Opcional: un backend anterior no lo manda. */
   mensualidades_sin_aplicar?: MensualidadSinAplicar[];
+}
+
+// ── Diario de diagnóstico de un celular (Cobros 1.2.1, docs/cobros-1.2.1-diario.md §2.3) ──
+
+/** Para el color de la línea de tiempo: lo decide el backend, que es quien traduce. */
+export type NivelEventoDiario = 'bien' | 'info' | 'aviso' | 'malo';
+
+/** Un evento del diario, YA traducido a español llano por el backend (único diccionario). */
+export interface EventoDiario {
+  id_evento: number;
+  /** Hora del celular, en pared de Bogotá ('2026-12-03T08:32:10-05:00'). */
+  ocurrido_en: string | null;
+  recibido_en: string | null;
+  tipo: string;
+  titulo: string;
+  detalle: string | null;
+  /** Lo que mandó el celular tal cual (para soporte; no se pinta salvo en el `title`). */
+  detalle_original: string | null;
+  nivel: NivelEventoDiario | (string & {});
+}
+
+export interface ResumenDiario {
+  cierres_24h: number;
+  /** BATERIA | MEMORIA | USUARIO | FALLO | ACTUALIZACION | PERMISO | PROPIA | SISTEMA, o null. */
+  motivo_cierre_frecuente: string | null;
+  motivo_cierre_texto: string | null;
+  /** «Android cerró la app 7 veces en 24 h — casi siempre por ahorro de batería.» */
+  frase: string;
+  desconexiones_24h: number;
+  ultimo_inicio: string | null;
+}
+
+export interface DiarioCelular {
+  celular: {
+    id_lector: number;
+    id_negocio: number;
+    negocio: string | null;
+    nombre: string | null;
+    activo: boolean;
+    fabricante: string | null;
+    modelo: string | null;
+    version_app: string | null;
+  };
+  horas: number;
+  resumen: ResumenDiario;
+  eventos: EventoDiario[];
 }
