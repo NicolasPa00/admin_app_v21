@@ -336,7 +336,11 @@ export class PagoBrebComponent implements OnInit {
     if (!texto || texto === this.qrDe || !isPlatformBrowser(this.platformId)) return;
     this.qrDe = texto;
     try {
-      const QR = await import('qrcode');
+      // `qrcode` es CommonJS: en el build de producción el import dinámico solo trae `default`
+      // (en Node y en Vitest sí trae las funciones por nombre, por eso las pruebas no lo veían y
+      // en producción el QR no salía, 2026-12-03).
+      const modulo = await import('qrcode');
+      const QR = (modulo as unknown as { default?: typeof modulo }).default ?? modulo;
       const url = await QR.toDataURL(texto, { margin: 1, width: 240, errorCorrectionLevel: 'M' });
       if (this.qrDe === texto) this.qrImagen.set(url);
     } catch {
