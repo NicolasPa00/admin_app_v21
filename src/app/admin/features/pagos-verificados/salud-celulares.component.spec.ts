@@ -194,6 +194,61 @@ describe('SaludCelularesComponent', () => {
     expect(pedido).toBe(12);
   });
 
+  it('avisa cuántas veces Android cerró la app en 24 h; sin el campo no dice nada', async () => {
+    await montar();
+    const d = salud();
+    d.celulares[0] = { ...d.celulares[0], cierres_24h: 7 };
+    http.expectOne(URL_SALUD).flush({ success: true, data: d });
+    fixture.detectChanges();
+    const textos = [...el.querySelectorAll('li.sc-cel')].map((t) =>
+      t.textContent?.replace(/\s+/g, ' '),
+    );
+    expect(textos.filter((t) => t?.includes('Android la cerró 7 veces en 24 h')).length).toBe(1);
+    expect(el.querySelectorAll('.sc-cel__cierres').length).toBe(1);
+  });
+
+  it('«Ver diario» abre el diario de ese celular a todo el ancho y lo vuelve a cerrar', async () => {
+    await montar();
+    http.expectOne(URL_SALUD).flush({ success: true, data: salud() });
+    fixture.detectChanges();
+    expect(el.querySelector('app-diario-celular')).toBeNull();
+
+    // La primera tarjeta es la del mudo (id 2).
+    const boton = el.querySelector('li.sc-cel button.sc-cel__diario') as HTMLButtonElement;
+    expect(boton.textContent).toContain('Ver diario');
+    boton.click();
+    fixture.detectChanges();
+    expect(el.querySelector('app-diario-celular')).not.toBeNull();
+    expect(boton.textContent).toContain('Ocultar diario');
+    expect(boton.getAttribute('aria-expanded')).toBe('true');
+    http
+      .expectOne((r) => r.url === `${environment.apiUrl}/pagos/celulares/2/diario`)
+      .flush({
+        success: true,
+        data: {
+          celular: { id_lector: 2, nombre: 'Caja' },
+          horas: 48,
+          resumen: {
+            cierres_24h: 0,
+            motivo_cierre_frecuente: null,
+            motivo_cierre_texto: null,
+            frase: 'Android no cerró la app en las últimas 24 h.',
+            desconexiones_24h: 0,
+            ultimo_inicio: null,
+          },
+          eventos: [],
+        },
+      });
+    fixture.detectChanges();
+    expect(el.querySelector('app-diario-celular')?.textContent).toContain(
+      'Android no cerró la app en las últimas 24 h.',
+    );
+
+    boton.click();
+    fixture.detectChanges();
+    expect(el.querySelector('app-diario-celular')).toBeNull();
+  });
+
   it('otro error (500) se dice, no se esconde', async () => {
     await montar();
     http

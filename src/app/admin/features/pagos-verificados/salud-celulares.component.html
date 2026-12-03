@@ -108,12 +108,37 @@
                   }
                 </span>
               }
+              @if (c.cierres_24h) {
+                <span class="sc-cel__cierres">
+                  Android la cerró {{ c.cierres_24h }}
+                  {{ c.cierres_24h === 1 ? 'vez' : 'veces' }} en 24 h
+                </span>
+              }
               @if (e.tono !== 'ok') {
                 <span class="sc-cel__ayuda">{{ e.ayuda }}</span>
               }
+              <button
+                type="button"
+                class="btn btn--ghost btn--sm sc-cel__diario"
+                [attr.aria-expanded]="diarioDe() === c.id_lector"
+                [attr.aria-controls]="diarioDe() === c.id_lector ? 'sc-diario' : null"
+                (click)="alternarDiario(c)"
+              >
+                <lucide-icon name="history" [size]="14" aria-hidden="true" />
+                {{ diarioDe() === c.id_lector ? 'Ocultar diario' : 'Ver diario' }}
+              </button>
             </li>
           }
         </ul>
+      }
+
+      @if (celularDelDiario(); as c) {
+        <app-diario-celular
+          id="sc-diario"
+          [idLector]="c.id_lector"
+          [nombre]="c.nombre"
+          (cerrar)="diarioDe.set(null)"
+        />
       }
 
       <!-- El cliente pagó por Bre-B y su plan no se renovó: hay que aplicarlo a mano. -->

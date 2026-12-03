@@ -233,10 +233,16 @@
     background: var(--color-text-muted);
   }
 
-  &__ocultas {
+  &__ocultas,
+  &__cierres {
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--color-warning);
+  }
+
+  &__diario {
+    align-self: flex-start;
+    margin-top: 0.25rem;
   }
 
   &__fila {

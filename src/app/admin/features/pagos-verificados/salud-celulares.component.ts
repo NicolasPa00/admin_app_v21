@@ -13,6 +13,7 @@ import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-an
 import {
   CircleAlert,
   CircleCheck,
+  History,
   Inbox,
   Loader2,
   RefreshCw,
@@ -21,7 +22,8 @@ import {
 } from '../../../core/icons/phosphor';
 
 import { PagosVerificadosService } from '../../data-access/pagos-verificados.service';
-import { SaludPagos } from '../../models/pagos-verificados.models';
+import { CelularSalud, SaludPagos } from '../../models/pagos-verificados.models';
+import { DiarioCelularComponent } from './diario-celular.component';
 import { dinero } from './pagos-verificados.logic';
 import {
   equipo,
@@ -38,7 +40,8 @@ type EstadoCarga = 'cargando' | 'listo' | 'error' | 'no-disponible';
  *
  * Cada celular con EscalApp Cobros (el que lee los avisos del banco) con su estado, y los pagos
  * auténticos que no casaron con ningún cobro («Pagos sin dueño»). Datos de
- * `GET /admin/pagos/salud` (contrato Cobros 1.2 §2.1).
+ * `GET /admin/pagos/salud` (contrato Cobros 1.2 §2.1). Desde la 1.2.1, cada celular tiene «Ver
+ * diario» (`DiarioCelularComponent`) y avisa cuántas veces Android cerró la app en 24 h.
  *
  * Si el backend todavía no tiene el endpoint (404), la franja no aparece y nada más cambia: la
  * consola nueva puede salir antes que el backend.
@@ -47,7 +50,7 @@ type EstadoCarga = 'cargando' | 'listo' | 'error' | 'no-disponible';
   selector: 'app-salud-celulares',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, DiarioCelularComponent],
   providers: [
     {
       provide: LUCIDE_ICONS,
@@ -55,6 +58,7 @@ type EstadoCarga = 'cargando' | 'listo' | 'error' | 'no-disponible';
       useValue: new LucideIconProvider({
         CircleAlert,
         CircleCheck,
+        History,
         Inbox,
         Loader2,
         RefreshCw,
@@ -90,6 +94,12 @@ export class SaludCelularesComponent implements OnInit {
   /** Pagadas por Bre-B y sin convertir en días de servicio: el cliente pagó y no lo ve. */
   protected readonly sinAplicar = computed(() => this.datos()?.mensualidades_sin_aplicar ?? []);
 
+  /** El celular cuyo diario está abierto (uno a la vez, a todo el ancho bajo la lista). */
+  readonly diarioDe = signal<number | null>(null);
+  protected readonly celularDelDiario = computed(
+    () => this.celulares().find((c) => c.id_lector === this.diarioDe()) ?? null,
+  );
+
   protected readonly resumen = computed(() => {
     const lista = this.celulares();
     const tono = (t: string) => lista.filter((c) => estadoCelular(c.estado).tono === t).length;
@@ -122,6 +132,11 @@ export class SaludCelularesComponent implements OnInit {
         this.estado.set(this.datos() ? 'listo' : 'error');
       },
     });
+  }
+
+  /** «Ver diario» abre el de ese celular; pulsarlo otra vez lo cierra. */
+  alternarDiario(c: CelularSalud): void {
+    this.diarioDe.update((actual) => (actual === c.id_lector ? null : c.id_lector));
   }
 
   protected hace(iso: string | null | undefined): string {
