@@ -16,7 +16,7 @@ import { ActivatedRoute } from '@angular/router';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   Wallet, CreditCard, Loader2, AlertCircle, CheckCircle2, Clock, Plus, Minus, Check, X,
-  Receipt, Eye, FileText, Share2, Download, Mail, Send,
+  Receipt, Eye, FileText, Share2, Download, Mail, Send, Zap,
 } from '../../../core/icons/phosphor';
 
 import { CobranzaService } from '../../data-access/cobranza.service';
@@ -25,6 +25,7 @@ import { AuthService } from '../../../auth/data-access/auth.service';
 import { SelectorPlanesComponent } from './selector-planes.component';
 import { PagoAutomaticoComponent } from './pago-automatico.component';
 import { CicloPagoComponent } from './ciclo-pago.component';
+import { PagoBrebComponent } from './pago-breb.component';
 import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
 import {
   CobroNegocio,
@@ -109,6 +110,7 @@ type Tab = 'pagar' | 'plan' | 'historial';
     ModalCabeceraComponent,
     PagoAutomaticoComponent,
     CicloPagoComponent,
+    PagoBrebComponent,
   ],
   providers: [
     {
@@ -116,7 +118,7 @@ type Tab = 'pagar' | 'plan' | 'historial';
       multi: true,
       useValue: new LucideIconProvider({
         Wallet, CreditCard, Loader2, AlertCircle, CheckCircle2, Clock, Plus, Minus, Check, X,
-        Receipt, Eye, FileText, Share2, Download, Mail, Send,
+        Receipt, Eye, FileText, Share2, Download, Mail, Send, Zap,
       }),
     },
   ],
@@ -843,6 +845,37 @@ export class MisPagosComponent implements OnInit {
         this.toast.errorHttp(err, 'No pudimos iniciar el pago.');
       },
     });
+  }
+
+  // ── Bre-B ───────────────────────────────────────────────────
+  //
+  // Solo aparece donde el backend dice `breb: true` (Colombia + encendido por el super admin +
+  // cuenta de EscalApp con llave). La ventana pide el cobro y pregunta sola si ya llegó.
+
+  /** Las facturas que se están pagando por Bre-B (la ventana abierta), o null. */
+  protected readonly brebAbierto = signal<{ facturas: FacturaPendiente[]; moneda: string } | null>(
+    null,
+  );
+
+  protected abrirBreb(facturas: FacturaPendiente[]): void {
+    const pagables = facturas.filter((f) => !!f.id_factura);
+    if (!pagables.length) return;
+    this.brebAbierto.set({ facturas: pagables, moneda: pagables[0].moneda || 'COP' });
+  }
+
+  protected cerrarBreb(): void {
+    this.brebAbierto.set(null);
+  }
+
+  /** El banco confirmó: las facturas y la vigencia que están en pantalla ya no valen. */
+  protected brebPagado(): void {
+    this.toast.exito('Recibimos tu pago por Bre-B.');
+    this.cargar();
+  }
+
+  /** Lo que suman varias facturas, para el botón «Pagar las N en una transferencia». */
+  protected totalDe(facturas: FacturaPendiente[]): number {
+    return facturas.reduce((s, f) => s + Number(f.total ?? 0), 0);
   }
 
   /** ¿Plan en fechas? Solo entonces «sin facturas» es una buena noticia y merece el ✓ verde. */
