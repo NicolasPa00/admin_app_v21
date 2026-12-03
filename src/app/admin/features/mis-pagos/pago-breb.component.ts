@@ -2,15 +2,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  OnInit,
   PLATFORM_ID,
   computed,
+  effect,
   inject,
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
@@ -48,6 +49,12 @@ function mismasFacturas(a: readonly number[], b: readonly number[]): boolean {
   return x.length === y.length && x.every((v, i) => v === y[i]);
 }
 
+/** Cómo se presenta: ventana encima de la pantalla o panel dentro de ella (Mis pagos). */
+export type ModoBreb = 'modal' | 'en-linea';
+
+/** Para que dos paneles en la misma pantalla (dos negocios) no repitan ids. */
+let siguienteUid = 0;
+
 /** Lo que la ventana está mostrando. */
 export type FaseBreb =
   | 'preparando'
@@ -78,14 +85,17 @@ export function faseDeCobro(pago: PagoBreb, ahora = Date.now()): FaseBreb {
 }
 
 /**
- * PagoBrebComponent — la ventana de «Pagar con Bre-B» de «Mis pagos».
+ * PagoBrebComponent — «Pagar con Bre-B» de «Mis pagos», como ventana (`modo="modal"`) o como
+ * panel en la pantalla (`modo="en-linea"`, la primera opción de pago desde 2026-12-03). La lógica
+ * es una sola: cambia solo el marco.
  *
  * Pide el cobro (`POST /cobranza/breb`), muestra la llave, el QR de la cuenta de EscalApp y el
  * MONTO EXACTO, y pregunta cada 5 s si ya llegó (`GET /cobranza/breb/:id`). El pago lo confirma el
  * aviso del banco que lee nuestro celular con EscalApp Cobros: nadie aprieta «ya pagué».
  *
- * El sondeo se detiene al cerrar, al confirmarse, al vencer y al destruir el componente, y solo
- * corre en el navegador (en el servidor no hay ni intervalos ni petición).
+ * El cobro se pide una vez por juego de facturas (si la pantalla recarga y llegan las mismas, no se
+ * pide otro). El sondeo se detiene al cerrar, al confirmarse, al vencer y al destruir el
+ * componente, y solo corre en el navegador (en el servidor no hay ni intervalos ni petición).
  *
  * Diseño: `admin_ws/docs/diseno-escalapp-cobros-cuentas-y-mensualidades.md` §3.
  */
@@ -93,7 +103,7 @@ export function faseDeCobro(pago: PagoBreb, ahora = Date.now()): FaseBreb {
   selector: 'app-pago-breb',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule, ModalCabeceraComponent],
+  imports: [LucideAngularModule, ModalCabeceraComponent, NgTemplateOutlet],
   providers: [
     {
       provide: LUCIDE_ICONS,
@@ -114,7 +124,7 @@ export function faseDeCobro(pago: PagoBreb, ahora = Date.now()): FaseBreb {
   templateUrl: './pago-breb.component.html',
   styleUrl: './pago-breb.component.scss',
 })
-export class PagoBrebComponent implements OnInit {
+export class PagoBrebComponent {
   private readonly api = inject(CobranzaService);
   private readonly toast = inject(ToastService);
   private readonly platformId = inject(PLATFORM_ID);
@@ -123,6 +133,8 @@ export class PagoBrebComponent implements OnInit {
   /** Las facturas que se pagan juntas en UNA transferencia. */
   readonly facturas = input.required<FacturaPendiente[]>();
   readonly moneda = input('COP');
+  /** Ventana encima de la pantalla o panel dentro de ella. */
+  readonly modo = input<ModoBreb>('modal');
   /**
    * Un cobro vivo que la pantalla ya tenía para ESTAS facturas: se reutiliza (se consulta su
    * estado) en vez de pedir otro. Si venció o es de otras facturas, se ignora.
@@ -136,6 +148,10 @@ export class PagoBrebComponent implements OnInit {
   readonly confirmado = output<PagoBreb>();
   /** Se emite una vez, cuando el pago YA es días de servicio: la pantalla de atrás se recarga. */
   readonly pagado = output<PagoBreb>();
+  /** No se pudo preparar el cobro: la pantalla puede abrir las otras formas de pago. */
+  readonly fallo = output<void>();
+
+  protected readonly uid = `pb${++siguienteUid}`;
 
   protected readonly pago = signal<PagoBreb | null>(null);
   protected readonly error = signal<string | null>(null);
@@ -176,12 +192,21 @@ export class PagoBrebComponent implements OnInit {
   private cerrado = false;
   private qrDe: string | null = null;
 
+  /** Las facturas como texto («41,42»): cambia solo si cambia el juego, no si llegan objetos nuevos. */
+  private readonly claveFacturas = computed(() =>
+    [...this.idsFacturas()].sort((a, b) => a - b).join(','),
+  );
+  private clavePreparada: string | null = null;
+
   constructor() {
     this.destroyRef.onDestroy(() => this.soltarTodo());
-  }
-
-  ngOnInit(): void {
-    this.preparar(true);
+    // Un cobro por juego de facturas: al montar y solo de nuevo si el juego cambia.
+    effect(() => {
+      const clave = this.claveFacturas();
+      if (clave === this.clavePreparada) return;
+      this.clavePreparada = clave;
+      untracked(() => this.preparar(true));
+    });
   }
 
   private idsFacturas(): number[] {
@@ -233,6 +258,7 @@ export class PagoBrebComponent implements OnInit {
         error: (err) => {
           if (this.cerrado) return;
           this.error.set(err?.error?.message ?? 'No pudimos preparar el pago por Bre-B.');
+          this.fallo.emit();
         },
       });
   }

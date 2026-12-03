@@ -1,199 +1,251 @@
 <!--
   Pagar la mensualidad con Bre-B: llave, QR y MONTO EXACTO. El pago se confirma solo cuando llega
-  el aviso del banco; la ventana pregunta cada 5 s y deja de hacerlo al cerrar, confirmar o vencer.
+  el aviso del banco; se pregunta cada 5 s y se deja de hacerlo al cerrar, confirmar o vencer.
+  El mismo cuerpo va en ventana (`modo="modal"`) o en un panel dentro de Mis pagos (`en-linea`).
 -->
-<div class="pb__overlay" (click)="cerrarVentana()">
-  <aside
-    class="pb"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="pb-titulo"
-    (click)="$event.stopPropagation()"
-  >
-    <app-modal-cabecera
-      icono="wallet"
-      titulo="Pagar con Bre-B"
-      [subtitulo]="referencias()"
-      tituloId="pb-titulo"
-      (cerrar)="cerrarVentana()"
-    />
+@if (modo() === 'modal') {
+  <div class="pb__overlay" (click)="cerrarVentana()">
+    <aside
+      class="pb"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="uid + '-titulo'"
+      (click)="$event.stopPropagation()"
+    >
+      <app-modal-cabecera
+        icono="wallet"
+        titulo="Pagar con Bre-B"
+        [subtitulo]="referencias()"
+        [tituloId]="uid + '-titulo'"
+        (cerrar)="cerrarVentana()"
+      />
+
+      <div class="pb__scroll">
+        <ng-container [ngTemplateOutlet]="cuerpo" />
+      </div>
+
+      <footer class="pb__pie">
+        @if (fase() === 'error' || fase() === 'vencido') {
+          <button type="button" class="btn btn--outline" (click)="preparar()">
+            <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" />
+            Preparar de nuevo
+          </button>
+        }
+        <button
+          type="button"
+          class="btn"
+          [class.btn--primary]="fase() === 'confirmado'"
+          [class.btn--ghost]="fase() !== 'confirmado'"
+          (click)="cerrarVentana()"
+        >
+          {{ fase() === 'confirmado' ? 'Listo' : 'Cerrar' }}
+        </button>
+      </footer>
+    </aside>
+  </div>
+} @else {
+  <!-- Panel dentro de la pantalla: la primera forma de pago, con el QR a la vista. -->
+  <section class="pb pb--en-linea" [attr.aria-labelledby]="uid + '-titulo'">
+    <header class="pb__cab">
+      <span class="pb__cab-icono" aria-hidden="true">
+        <lucide-icon name="zap" [size]="20" />
+      </span>
+      <div class="pb__cab-texto">
+        <h3 class="pb__cab-tit" [id]="uid + '-titulo'">
+          Paga con Bre-B
+          <span class="pb__cab-badge">Sin comisión</span>
+        </h3>
+        <span class="pb__cab-sub">
+          @if (facturas().length > 1) {
+            Tus {{ facturas().length }} cobros en una sola transferencia ·
+          }
+          {{ referencias() }}
+        </span>
+      </div>
+    </header>
 
     <div class="pb__scroll">
-      @switch (fase()) {
-        @case ('preparando') {
-          <div class="pb__cargando" role="status">
-            <lucide-icon name="loader-2" [size]="20" class="pb__spin" aria-hidden="true" />
-            Preparando tu pago…
-          </div>
-        }
-
-        @case ('error') {
-          <div class="pb__alerta pb__alerta--error" role="alert">
-            <lucide-icon name="alert-circle" [size]="18" aria-hidden="true" />
-            <span>{{ error() }}</span>
-          </div>
-        }
-
-        @case ('aplicando') {
-          @if (pago(); as p) {
-            <div class="pb__resultado pb__resultado--ok" role="status" aria-live="polite">
-              <lucide-icon name="check-circle-2" [size]="40" aria-hidden="true" />
-              <strong>Recibimos tu pago de {{ dinero(p.monto) }}</strong>
-              @if (esperaAgotada()) {
-                <span>
-                  Recibimos tu pago; en unos minutos se verá aplicado a tu plan. No tienes que pagar
-                  de nuevo.
-                </span>
-              } @else {
-                <span class="pb__aplicando">
-                  <lucide-icon name="loader-2" [size]="16" class="pb__spin" aria-hidden="true" />
-                  Lo estamos aplicando a tu plan…
-                </span>
-              }
-            </div>
-          }
-        }
-
-        @case ('confirmado') {
-          @if (pago(); as p) {
-            <div class="pb__resultado pb__resultado--ok" role="status">
-              <lucide-icon name="check-circle-2" [size]="40" aria-hidden="true" />
-              <strong>¡Recibimos tu pago!</strong>
-              <span>
-                Llegaron {{ dinero(p.monto) }} a la cuenta de EscalApp. Tu plan queda al día en un
-                momento y la factura electrónica te llega al correo.
-              </span>
-            </div>
-          }
-        }
-
-        @case ('revisar') {
-          <div class="pb__resultado pb__resultado--aviso" role="status">
-            <lucide-icon name="triangle-alert" [size]="40" aria-hidden="true" />
-            <strong>Recibimos una transferencia y la estamos revisando</strong>
-            <span>
-              No coincidió del todo con este pago (el valor o la hora), así que una persona la
-              revisa a mano. No tienes que hacer nada más: te avisamos cuando quede aplicada.
-            </span>
-          </div>
-        }
-
-        @case ('vencido') {
-          <div class="pb__resultado pb__resultado--aviso" role="status">
-            <lucide-icon name="clock" [size]="40" aria-hidden="true" />
-            <strong>Este pago ya venció</strong>
-            <span>
-              Si ya transferiste, tranquilo: revisamos el pago a mano y lo aplicamos. Si todavía no,
-              prepara uno nuevo para ver el monto vigente.
-            </span>
-          </div>
-        }
-
-        @case ('esperando') {
-          @if (pago(); as p) {
-            <!-- Lo más importante de la ventana: el valor exacto, grande y copiable. -->
-            <section class="pb__monto" aria-labelledby="pb-monto-tit">
-              <span class="pb__monto-tit" id="pb-monto-tit">Transfiere exactamente</span>
-              <div class="pb__monto-fila">
-                <strong class="pb__monto-valor">{{ dinero(p.monto) }}</strong>
-                <button
-                  type="button"
-                  class="btn btn--outline btn--sm"
-                  (click)="copiar(p.monto, 'Monto')"
-                >
-                  <lucide-icon name="copy" [size]="16" aria-hidden="true" />
-                  Copiar
-                </button>
-              </div>
-              <p class="pb__monto-aviso">
-                <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
-                <span>
-                  Ni un peso más ni uno menos. Con otro valor no podemos reconocer tu pago solos y
-                  tendrá que revisarlo una persona.
-                </span>
-              </p>
-              @if (descuento() > 0) {
-                <p class="pb__monto-nota">
-                  Son {{ dinero(descuento()) }} menos que tu factura ({{
-                    dinero(p.total_facturas)
-                  }}): es a propósito, así distinguimos tu pago de otro del mismo valor. La
-                  diferencia corre por nuestra cuenta.
-                </p>
-              }
-            </section>
-
-            <div class="pb__destino">
-              <div class="pb__llave">
-                <span class="pb__etiqueta">Llave Bre-B</span>
-                <div class="pb__llave-fila">
-                  <code class="pb__llave-valor">{{ p.llave ?? '—' }}</code>
-                  @if (p.llave) {
-                    <button
-                      type="button"
-                      class="btn btn--outline btn--sm"
-                      (click)="copiar(p.llave, 'Llave')"
-                    >
-                      <lucide-icon name="copy" [size]="16" aria-hidden="true" />
-                      Copiar
-                    </button>
-                  }
-                </div>
-                @if (p.titular) {
-                  <span class="pb__meta">A nombre de {{ p.titular }}</span>
-                }
-
-                <ol class="pb__pasos">
-                  <li>Abre la app de tu banco y entra a Bre-B.</li>
-                  <li>Pega la llave o escanea el QR.</li>
-                  <li>Escribe el monto exacto y envía.</li>
-                </ol>
-              </div>
-
-              @if (p.qr) {
-                <figure class="pb__qr">
-                  @if (qrImagen(); as src) {
-                    <img [src]="src" width="176" height="176" alt="QR Bre-B de EscalApp" />
-                  } @else {
-                    <div class="pb__qr-hueco" aria-hidden="true">
-                      <lucide-icon name="qr-code" [size]="40" />
-                    </div>
-                  }
-                  <figcaption>El QR no trae el valor: escríbelo tú.</figcaption>
-                </figure>
-              }
-            </div>
-
-            <div class="pb__espera" role="status" aria-live="polite">
-              <lucide-icon name="loader-2" [size]="18" class="pb__spin" aria-hidden="true" />
-              <div>
-                <strong>Esperando tu transferencia…</strong>
-                <span>
-                  Te confirmamos solos apenas llegue. Puedes cerrar esta ventana: el pago se aplica
-                  igual. Vigente hasta el {{ fechaHora(p.vence_en) }}
-                </span>
-              </div>
-            </div>
-          }
-        }
-      }
+      <ng-container [ngTemplateOutlet]="cuerpo" />
     </div>
 
-    <footer class="pb__pie">
-      @if (fase() === 'error' || fase() === 'vencido') {
+    @if (fase() === 'error' || fase() === 'vencido') {
+      <footer class="pb__pie">
         <button type="button" class="btn btn--outline" (click)="preparar()">
           <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" />
           Preparar de nuevo
         </button>
+      </footer>
+    }
+  </section>
+}
+
+<ng-template #cuerpo>
+  @switch (fase()) {
+    @case ('preparando') {
+      <div class="pb__cargando" role="status">
+        <lucide-icon name="loader-2" [size]="20" class="pb__spin" aria-hidden="true" />
+        Preparando tu pago…
+      </div>
+    }
+
+    @case ('error') {
+      <div class="pb__alerta pb__alerta--error" role="alert">
+        <lucide-icon name="alert-circle" [size]="18" aria-hidden="true" />
+        <span>
+          {{ error() }}
+          @if (modo() === 'en-linea') {
+            Inténtalo de nuevo o paga con otra forma de pago aquí abajo.
+          }
+        </span>
+      </div>
+    }
+
+    @case ('aplicando') {
+      @if (pago(); as p) {
+        <div class="pb__resultado pb__resultado--ok" role="status" aria-live="polite">
+          <lucide-icon name="check-circle-2" [size]="40" aria-hidden="true" />
+          <strong>Recibimos tu pago de {{ dinero(p.monto) }}</strong>
+          @if (esperaAgotada()) {
+            <span>
+              Recibimos tu pago; en unos minutos se verá aplicado a tu plan. No tienes que pagar de
+              nuevo.
+            </span>
+          } @else {
+            <span class="pb__aplicando">
+              <lucide-icon name="loader-2" [size]="16" class="pb__spin" aria-hidden="true" />
+              Lo estamos aplicando a tu plan…
+            </span>
+          }
+        </div>
       }
-      <button
-        type="button"
-        class="btn"
-        [class.btn--primary]="fase() === 'confirmado'"
-        [class.btn--ghost]="fase() !== 'confirmado'"
-        (click)="cerrarVentana()"
-      >
-        {{ fase() === 'confirmado' ? 'Listo' : 'Cerrar' }}
-      </button>
-    </footer>
-  </aside>
-</div>
+    }
+
+    @case ('confirmado') {
+      @if (pago(); as p) {
+        <div class="pb__resultado pb__resultado--ok" role="status">
+          <lucide-icon name="check-circle-2" [size]="40" aria-hidden="true" />
+          <strong>¡Recibimos tu pago!</strong>
+          <span>
+            Llegaron {{ dinero(p.monto) }} a la cuenta de EscalApp. Tu plan queda al día en un
+            momento y la factura electrónica te llega al correo.
+          </span>
+        </div>
+      }
+    }
+
+    @case ('revisar') {
+      <div class="pb__resultado pb__resultado--aviso" role="status">
+        <lucide-icon name="triangle-alert" [size]="40" aria-hidden="true" />
+        <strong>Recibimos una transferencia y la estamos revisando</strong>
+        <span>
+          No coincidió del todo con este pago (el valor o la hora), así que una persona la revisa a
+          mano. No tienes que hacer nada más: te avisamos cuando quede aplicada.
+        </span>
+      </div>
+    }
+
+    @case ('vencido') {
+      <div class="pb__resultado pb__resultado--aviso" role="status">
+        <lucide-icon name="clock" [size]="40" aria-hidden="true" />
+        <strong>Este pago ya venció</strong>
+        <span>
+          Si ya transferiste, tranquilo: revisamos el pago a mano y lo aplicamos. Si todavía no,
+          prepara uno nuevo para ver el monto vigente.
+        </span>
+      </div>
+    }
+
+    @case ('esperando') {
+      @if (pago(); as p) {
+        <div class="pb__esperando">
+          <!-- Lo más importante: el valor exacto, grande y copiable. -->
+          <section class="pb__monto" [attr.aria-labelledby]="uid + '-monto'">
+            <span class="pb__monto-tit" [id]="uid + '-monto'">Transfiere exactamente</span>
+            <div class="pb__monto-fila">
+              <strong class="pb__monto-valor">{{ dinero(p.monto) }}</strong>
+              <button
+                type="button"
+                class="btn btn--outline btn--sm"
+                (click)="copiar(p.monto, 'Monto')"
+              >
+                <lucide-icon name="copy" [size]="16" aria-hidden="true" />
+                Copiar
+              </button>
+            </div>
+            <p class="pb__monto-aviso">
+              <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+              <span>
+                Ni un peso más ni uno menos. Con otro valor no podemos reconocer tu pago solos y
+                tendrá que revisarlo una persona.
+              </span>
+            </p>
+            @if (descuento() > 0) {
+              <p class="pb__monto-nota">
+                Son {{ dinero(descuento()) }} menos que tu factura ({{ dinero(p.total_facturas) }}):
+                es a propósito, así distinguimos tu pago de otro del mismo valor. La diferencia
+                corre por nuestra cuenta.
+              </p>
+            }
+          </section>
+
+          <div class="pb__destino">
+            <div class="pb__llave">
+              <span class="pb__etiqueta">Llave Bre-B</span>
+              <div class="pb__llave-fila">
+                <code class="pb__llave-valor">{{ p.llave ?? '—' }}</code>
+                @if (p.llave) {
+                  <button
+                    type="button"
+                    class="btn btn--outline btn--sm"
+                    (click)="copiar(p.llave, 'Llave')"
+                  >
+                    <lucide-icon name="copy" [size]="16" aria-hidden="true" />
+                    Copiar
+                  </button>
+                }
+              </div>
+              @if (p.titular) {
+                <span class="pb__meta">A nombre de {{ p.titular }}</span>
+              }
+
+              <ol class="pb__pasos">
+                <li>Abre la app de tu banco y entra a Bre-B.</li>
+                <li>Pega la llave o escanea el QR.</li>
+                <li>Escribe el monto exacto y envía.</li>
+              </ol>
+            </div>
+
+            @if (p.qr) {
+              <figure class="pb__qr">
+                @if (qrImagen(); as src) {
+                  <img [src]="src" width="176" height="176" alt="QR Bre-B de EscalApp" />
+                } @else {
+                  <div class="pb__qr-hueco" aria-hidden="true">
+                    <lucide-icon name="qr-code" [size]="40" />
+                  </div>
+                }
+                <figcaption>El QR no trae el valor: escríbelo tú.</figcaption>
+              </figure>
+            }
+          </div>
+
+          <div class="pb__espera" role="status" aria-live="polite">
+            <lucide-icon name="loader-2" [size]="18" class="pb__spin" aria-hidden="true" />
+            <div>
+              <strong>Esperando tu transferencia…</strong>
+              <span>
+                Te confirmamos solos apenas llegue.
+                {{
+                  modo() === 'en-linea'
+                    ? 'Puedes salir de esta pantalla: el pago se aplica igual.'
+                    : 'Puedes cerrar esta ventana: el pago se aplica igual.'
+                }}
+                Vigente hasta el {{ fechaHora(p.vence_en) }}
+              </span>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  }
+</ng-template>

@@ -55,7 +55,7 @@ describe('PagoBrebComponent', () => {
     vi.useRealTimers();
   });
 
-  async function crear(previo: PagoBreb | null = null) {
+  async function crear(previo: PagoBreb | null = null, modo: 'modal' | 'en-linea' = 'modal') {
     await TestBed.configureTestingModule({
       imports: [PagoBrebComponent],
       providers: [provideHttpClient(), provideHttpClientTesting()],
@@ -64,6 +64,7 @@ describe('PagoBrebComponent', () => {
     fixture = TestBed.createComponent(PagoBrebComponent);
     fixture.componentRef.setInput('facturas', [FACTURA]);
     fixture.componentRef.setInput('previo', previo);
+    fixture.componentRef.setInput('modo', modo);
     el = fixture.nativeElement;
     fixture.detectChanges();
   }
@@ -237,6 +238,67 @@ describe('PagoBrebComponent', () => {
   it('un cobro previo vencido no se reutiliza: se pide uno nuevo', async () => {
     await crear(cobro({ estado: 'VENCIDO' }));
     http.expectOne(`${API}/cobranza/breb`).flush({ success: true, data: cobro() });
+  });
+
+  describe('en línea', () => {
+    async function montarEnLinea(inicial: PagoBreb = cobro()) {
+      await crear(null, 'en-linea');
+      http.expectOne(`${API}/cobranza/breb`).flush({ success: true, data: inicial });
+      fixture.detectChanges();
+    }
+
+    it('es un panel de la pantalla, no una ventana: sin fondo, sin «Cerrar»', async () => {
+      await montarEnLinea();
+      expect(el.querySelector('[role="dialog"]')).toBeNull();
+      expect(el.querySelector('.pb__overlay')).toBeNull();
+      expect(el.querySelector('.pb--en-linea')).not.toBeNull();
+      expect(
+        [...el.querySelectorAll('button')].some((b) => b.textContent?.includes('Cerrar')),
+      ).toBe(false);
+      expect(el.textContent).toContain('Paga con Bre-B');
+      expect(el.textContent).toContain('Puedes salir de esta pantalla');
+      expect(fixture.componentInstance.sondeando).toBe(true);
+    });
+
+    it('si llegan las mismas facturas en objetos nuevos (recarga), no pide otro cobro', async () => {
+      await montarEnLinea();
+      fixture.componentRef.setInput('facturas', [{ ...FACTURA }]);
+      fixture.detectChanges();
+      http.expectNone(`${API}/cobranza/breb`);
+    });
+
+    it('si cambia el juego de facturas, pide el cobro de las nuevas', async () => {
+      await montarEnLinea();
+      fixture.componentRef.setInput('facturas', [FACTURA, { ...FACTURA, id_factura: 42 }]);
+      fixture.detectChanges();
+      const req = http.expectOne(`${API}/cobranza/breb`);
+      expect(req.request.body).toEqual({ id_facturas: [41, 42] });
+      req.flush({ success: true, data: cobro({ id_facturas: [41, 42] }) });
+    });
+
+    it('si el cobro no se puede preparar, avisa a la pantalla y ofrece reintentar', async () => {
+      await crear(null, 'en-linea');
+      const fallo = contar(fixture.componentInstance.fallo);
+      http
+        .expectOne(`${API}/cobranza/breb`)
+        .flush({ success: false, message: 'Sin llave' }, { status: 503, statusText: 'x' });
+      fixture.detectChanges();
+      expect(fallo.n).toBe(1);
+      expect(el.textContent).toContain('Sin llave');
+      expect(fixture.componentInstance.sondeando).toBe(false);
+      const reintentar = [...el.querySelectorAll('button')].find((b) =>
+        b.textContent?.includes('Preparar de nuevo'),
+      );
+      reintentar!.click();
+      http.expectOne(`${API}/cobranza/breb`).flush({ success: true, data: cobro() });
+    });
+
+    it('al destruirse (salir de la pantalla) deja de preguntar', async () => {
+      await montarEnLinea();
+      fixture.destroy();
+      vi.advanceTimersByTime(SONDEO_BREB_MS * 3);
+      http.expectNone(`${API}/cobranza/breb/9`);
+    });
   });
 });
 

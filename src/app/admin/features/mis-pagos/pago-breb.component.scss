@@ -1,4 +1,5 @@
-/* PagoBrebComponent — ventana «Pagar con Bre-B» de Mis pagos. Solo `--color-*` del panel. */
+/* PagoBrebComponent — «Pagar con Bre-B» de Mis pagos, en ventana o en línea. Solo `--color-*`
+   del panel (el blanco del QR es a propósito: los lectores lo necesitan). */
 :host {
   display: contents;
 }
@@ -283,6 +284,176 @@
 
   &__spin {
     animation: pb-spin 1s linear infinite;
+  }
+}
+
+// ── En línea: el panel es la primera forma de pago de Mis pagos ──────────────
+// Tarjeta con presencia (borde y fondo tocados por el color de la marca, sombra suave) y el QR
+// grande a la izquierda. Se adapta a su propio ancho, no al de la ventana.
+.pb--en-linea {
+  container-type: inline-size;
+  width: 100%;
+  max-height: none;
+  overflow: visible;
+  border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-primary) 6%, var(--color-surface)) 0%,
+    var(--color-surface) 9rem
+  );
+  box-shadow: var(--shadow-md);
+
+  .pb__scroll {
+    overflow: visible;
+    padding: 0.25rem 1.25rem 1.25rem;
+  }
+
+  .pb__pie {
+    justify-content: flex-start;
+    padding: 0 1.25rem 1.25rem;
+    border-top: 0;
+  }
+
+  // Dentro del panel el monto no es otra tarjeta: es el dato grande, sin marco propio.
+  .pb__monto {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .pb__monto-valor {
+    font-size: 2.25rem;
+  }
+
+  .pb__resultado {
+    padding: 1.25rem 1rem 1.5rem;
+  }
+}
+
+.pb__cab {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1.125rem 1.25rem 1rem;
+}
+
+.pb__cab-icono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md, 0.5rem);
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+.pb__cab-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.pb__cab-tit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.pb__cab-badge {
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-success);
+  background: var(--color-success-bg);
+}
+
+.pb__cab-sub {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.pb--en-linea .pb__esperando {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+// Ancho de sobra: QR a la izquierda, monto y llave a la derecha, la espera abajo a todo lo ancho.
+@container (min-width: 600px) {
+  .pb--en-linea .pb__esperando:has(.pb__qr) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'qr monto'
+      'qr llave'
+      'espera espera';
+    align-items: start;
+    column-gap: 1.5rem;
+    row-gap: 1.125rem;
+  }
+
+  .pb--en-linea .pb__destino {
+    display: contents;
+  }
+
+  .pb--en-linea .pb__qr {
+    grid-area: qr;
+  }
+
+  .pb--en-linea .pb__monto {
+    grid-area: monto;
+  }
+
+  .pb--en-linea .pb__llave {
+    grid-area: llave;
+  }
+
+  .pb--en-linea .pb__espera {
+    grid-area: espera;
+  }
+}
+
+.pb--en-linea .pb__qr {
+  padding: 0.75rem;
+  border-radius: var(--radius-lg, 0.75rem);
+  box-shadow: var(--shadow-sm);
+
+  img,
+  .pb__qr-hueco {
+    width: 208px;
+    height: 208px;
+  }
+
+  figcaption {
+    max-width: 208px;
+  }
+}
+
+// Angosto (celular): todo en columna, el QR centrado justo después del monto.
+@container (max-width: 599.98px) {
+  .pb--en-linea .pb__destino {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 1rem;
+  }
+
+  .pb--en-linea .pb__qr {
+    align-self: center;
+  }
+
+  .pb--en-linea .pb__monto-valor {
+    font-size: 1.875rem;
   }
 }
 
