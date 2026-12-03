@@ -466,6 +466,38 @@
     background: var(--color-primary);
   }
 
+  &__breb-no,
+  &__breb-recibido {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-md, 0.5rem);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+
+    lucide-icon {
+      flex: none;
+      margin-top: 0.0625rem;
+    }
+  }
+
+  &__breb-no {
+    background: var(--color-warning-bg);
+    color: var(--color-text-primary);
+
+    lucide-icon {
+      color: var(--color-warning);
+    }
+  }
+
+  &__breb-recibido {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+    font-weight: 600;
+  }
+
   &__breb-o {
     font-size: 0.75rem;
     font-weight: 600;

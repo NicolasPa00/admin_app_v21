@@ -33,6 +33,7 @@ import {
   ComplementoCliente,
   FacturaPendiente,
   PagoRealizado,
+  PagoBreb,
   PasarelaElegible,
   PlanDisponible,
   SimulacionCambio,
@@ -853,22 +854,70 @@ export class MisPagosComponent implements OnInit {
   // cuenta de EscalApp con llave). La ventana pide el cobro y pregunta sola si ya llegó.
 
   /** Las facturas que se están pagando por Bre-B (la ventana abierta), o null. */
-  protected readonly brebAbierto = signal<{ facturas: FacturaPendiente[]; moneda: string } | null>(
-    null,
-  );
+  protected readonly brebAbierto = signal<{
+    facturas: FacturaPendiente[];
+    moneda: string;
+    previo: PagoBreb | null;
+  } | null>(null);
+
+  /** El último cobro Bre-B vivo por juego de facturas: reabrir la ventana lo reutiliza. */
+  private readonly brebVivos = signal<Record<string, PagoBreb>>({});
+
+  /**
+   * Facturas con un pago Bre-B ya recibido y aún no aplicado. Sus botones de pago se apagan:
+   * pagarlas otra vez por la pasarela sería cobrar dos veces el mismo mes.
+   */
+  protected readonly brebSinAplicar = signal<ReadonlySet<number>>(new Set());
+
+  /** Bre-B se ofrece donde el backend lo dice y el negocio no retiene en la fuente. */
+  protected brebOfrecido(c: CobroNegocio): boolean {
+    return !!c.breb && !c.es_retenedor;
+  }
+
+  protected facturaBloqueada(f: FacturaPendiente): boolean {
+    return !!f.id_factura && this.brebSinAplicar().has(f.id_factura);
+  }
+
+  protected algunaBloqueada(facturas: FacturaPendiente[]): boolean {
+    return facturas.some((f) => this.facturaBloqueada(f));
+  }
+
+  private claveBreb(ids: number[]): string {
+    return [...ids].sort((a, b) => a - b).join(',');
+  }
 
   protected abrirBreb(facturas: FacturaPendiente[]): void {
     const pagables = facturas.filter((f) => !!f.id_factura);
-    if (!pagables.length) return;
-    this.brebAbierto.set({ facturas: pagables, moneda: pagables[0].moneda || 'COP' });
+    if (!pagables.length || this.algunaBloqueada(pagables)) return;
+    const clave = this.claveBreb(pagables.map((f) => f.id_factura!));
+    this.brebAbierto.set({
+      facturas: pagables,
+      moneda: pagables[0].moneda || 'COP',
+      previo: this.brebVivos()[clave] ?? null,
+    });
   }
 
   protected cerrarBreb(): void {
     this.brebAbierto.set(null);
   }
 
-  /** El banco confirmó: las facturas y la vigencia que están en pantalla ya no valen. */
-  protected brebPagado(): void {
+  protected brebPreparado(p: PagoBreb): void {
+    this.brebVivos.update((m) => ({ ...m, [this.claveBreb(p.id_facturas)]: p }));
+  }
+
+  /** El banco ya confirmó: se apagan los botones de esas facturas hasta verlo aplicado. */
+  protected brebConfirmado(p: PagoBreb): void {
+    this.brebSinAplicar.update((s) => new Set([...s, ...p.id_facturas]));
+    this.brebVivos.update((m) => {
+      const resto = { ...m };
+      delete resto[this.claveBreb(p.id_facturas)];
+      return resto;
+    });
+  }
+
+  /** Aplicado a la mensualidad: las facturas y la vigencia que están en pantalla ya no valen. */
+  protected brebPagado(p: PagoBreb): void {
+    this.brebSinAplicar.update((s) => new Set([...s].filter((id) => !p.id_facturas.includes(id))));
     this.toast.exito('Recibimos tu pago por Bre-B.');
     this.cargar();
   }
