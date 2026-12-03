@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { Observable, catchError, map, of, throwError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../../auth/models/auth.models';
@@ -11,6 +11,7 @@ import {
   CambiosBuzon,
   CambiosTotem,
   QrLeido,
+  SaludPagos,
   Totem,
 } from '../models/pagos-verificados.models';
 
@@ -27,6 +28,7 @@ import {
  *   GET   /admin/pagos/:id/totems
  *   POST  /admin/pagos/:id/totems              { nombre }
  *   PATCH /admin/pagos/:id/totems/:idTotem     { nombre?, activo?, regenerar? }
+ *   GET   /admin/pagos/salud                   (celulares lectores, alarmas, pagos sin dueño)
  */
 @Injectable({ providedIn: 'root' })
 export class PagosVerificadosService {
@@ -88,5 +90,25 @@ export class PagosVerificadosService {
     return this.http
       .patch<ApiResponse<Totem>>(`${this.API}/${idNegocio}/totems/${idTotem}`, cambios)
       .pipe(map((r) => r.data as Totem));
+  }
+
+  /**
+   * Salud de los celulares con EscalApp Cobros y los pagos sin dueño (contrato Cobros 1.2 §2.1).
+   * `null` si el backend todavía no tiene el endpoint (404): la pantalla simplemente no lo muestra.
+   */
+  salud(): Observable<SaludPagos | null> {
+    return this.http.get<ApiResponse<SaludPagos>>(`${this.API}/salud`).pipe(
+      map((r) => {
+        const d = r.data;
+        return {
+          celulares: d?.celulares ?? [],
+          alarmas_abiertas: d?.alarmas_abiertas ?? [],
+          sin_dueno: d?.sin_dueno ?? [],
+        };
+      }),
+      catchError((err: unknown) =>
+        err instanceof HttpErrorResponse && err.status === 404 ? of(null) : throwError(() => err),
+      ),
+    );
   }
 }
