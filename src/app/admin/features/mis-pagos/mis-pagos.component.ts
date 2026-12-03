@@ -10,13 +10,13 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   Wallet, CreditCard, Loader2, AlertCircle, CheckCircle2, Clock, Plus, Minus, Check, X,
-  Receipt, Eye, FileText, Share2, Download, Mail, Send, Zap,
+  Receipt, Eye, FileText, Share2, Download, Mail, Send, Zap, ChevronDown,
 } from '../../../core/icons/phosphor';
 
 import { CobranzaService } from '../../data-access/cobranza.service';
@@ -112,6 +112,7 @@ type Tab = 'pagar' | 'plan' | 'historial';
     PagoAutomaticoComponent,
     CicloPagoComponent,
     PagoBrebComponent,
+    NgTemplateOutlet,
   ],
   providers: [
     {
@@ -119,7 +120,7 @@ type Tab = 'pagar' | 'plan' | 'historial';
       multi: true,
       useValue: new LucideIconProvider({
         Wallet, CreditCard, Loader2, AlertCircle, CheckCircle2, Clock, Plus, Minus, Check, X,
-        Receipt, Eye, FileText, Share2, Download, Mail, Send, Zap,
+        Receipt, Eye, FileText, Share2, Download, Mail, Send, Zap, ChevronDown,
       }),
     },
   ],
@@ -851,16 +852,12 @@ export class MisPagosComponent implements OnInit {
   // ── Bre-B ───────────────────────────────────────────────────
   //
   // Solo aparece donde el backend dice `breb: true` (Colombia + encendido por el super admin +
-  // cuenta de EscalApp con llave). La ventana pide el cobro y pregunta sola si ya llegó.
+  // cuenta de EscalApp con llave). Desde 2026-12-03 es un panel EN LÍNEA y la primera forma de
+  // pago: el QR, la llave y el monto ya están a la vista, sin abrir nada. Pide el cobro al
+  // mostrarse (solo en el navegador) y pregunta solo si ya llegó. Las pasarelas pasan a «Otras
+  // formas de pago», debajo y cerradas.
 
-  /** Las facturas que se están pagando por Bre-B (la ventana abierta), o null. */
-  protected readonly brebAbierto = signal<{
-    facturas: FacturaPendiente[];
-    moneda: string;
-    previo: PagoBreb | null;
-  } | null>(null);
-
-  /** El último cobro Bre-B vivo por juego de facturas: reabrir la ventana lo reutiliza. */
+  /** El último cobro Bre-B vivo por juego de facturas: si el panel se vuelve a montar, lo reutiliza. */
   private readonly brebVivos = signal<Record<string, PagoBreb>>({});
 
   /**
@@ -869,9 +866,46 @@ export class MisPagosComponent implements OnInit {
    */
   protected readonly brebSinAplicar = signal<ReadonlySet<number>>(new Set());
 
+  /** Negocios cuyo cobro Bre-B no se pudo preparar: se les abren las otras formas de pago. */
+  protected readonly brebFallidos = signal<ReadonlySet<number>>(new Set());
+
   /** Bre-B se ofrece donde el backend lo dice y el negocio no retiene en la fuente. */
   protected brebOfrecido(c: CobroNegocio): boolean {
     return !!c.breb && !c.es_retenedor;
+  }
+
+  /** Las facturas que paga el panel: todas las pendientes juntas, en UNA transferencia. */
+  protected pagablesBreb(c: CobroNegocio): FacturaPendiente[] {
+    return c.facturas.filter((f) => !!f.id_factura);
+  }
+
+  /**
+   * ¿Se muestra el panel Bre-B? Con Bre-B encendido y algo que pagar, salvo que el backend ya
+   * sepa de un pago recibido sin aplicar (tras recargar): ahí cada factura lo dice por su lado.
+   * Un pago que este mismo panel vio llegar NO lo oculta: es el panel quien lo está contando.
+   */
+  protected brebEnLinea(c: CobroNegocio): boolean {
+    return (
+      this.brebOfrecido(c) &&
+      this.pagablesBreb(c).length > 0 &&
+      !c.facturas.some((f) => f.breb_pagado_sin_aplicar === true)
+    );
+  }
+
+  /** El cobro vivo de estas facturas que la pantalla ya conoce, para no pedir otro. */
+  protected brebPrevio(c: CobroNegocio): PagoBreb | null {
+    const ids = this.pagablesBreb(c).map((f) => f.id_factura!);
+    return this.brebVivos()[this.claveBreb(ids)] ?? null;
+  }
+
+  /** «Otras formas de pago» nace cerrada con Bre-B; se abre sola si Bre-B no se pudo preparar. */
+  protected otrasAbiertas(c: CobroVista): boolean {
+    return this.brebFallidos().has(this.idDe(c));
+  }
+
+  /** «Wompi · dLocal»: lo que hay dentro de «Otras formas de pago», para no abrirla a ciegas. */
+  protected nombresPasarelas(c: CobroNegocio): string {
+    return c.pasarelas.map((p) => this.marca(p.codigo, p.nombre).marca).join(' · ');
   }
 
   /**
@@ -884,31 +918,16 @@ export class MisPagosComponent implements OnInit {
     return !!f.id_factura && this.brebSinAplicar().has(f.id_factura);
   }
 
-  protected algunaBloqueada(facturas: FacturaPendiente[]): boolean {
-    return facturas.some((f) => this.facturaBloqueada(f));
-  }
-
   private claveBreb(ids: number[]): string {
     return [...ids].sort((a, b) => a - b).join(',');
   }
 
-  protected abrirBreb(facturas: FacturaPendiente[]): void {
-    const pagables = facturas.filter((f) => !!f.id_factura);
-    if (!pagables.length || this.algunaBloqueada(pagables)) return;
-    const clave = this.claveBreb(pagables.map((f) => f.id_factura!));
-    this.brebAbierto.set({
-      facturas: pagables,
-      moneda: pagables[0].moneda || 'COP',
-      previo: this.brebVivos()[clave] ?? null,
-    });
-  }
-
-  protected cerrarBreb(): void {
-    this.brebAbierto.set(null);
-  }
-
   protected brebPreparado(p: PagoBreb): void {
     this.brebVivos.update((m) => ({ ...m, [this.claveBreb(p.id_facturas)]: p }));
+  }
+
+  protected brebFallo(c: CobroVista): void {
+    this.brebFallidos.update((s) => new Set([...s, this.idDe(c)]));
   }
 
   /** El banco ya confirmó: se apagan los botones de esas facturas hasta verlo aplicado. */
@@ -926,11 +945,6 @@ export class MisPagosComponent implements OnInit {
     this.brebSinAplicar.update((s) => new Set([...s].filter((id) => !p.id_facturas.includes(id))));
     this.toast.exito('Recibimos tu pago por Bre-B.');
     this.cargar();
-  }
-
-  /** Lo que suman varias facturas, para el botón «Pagar las N en una transferencia». */
-  protected totalDe(facturas: FacturaPendiente[]): number {
-    return facturas.reduce((s, f) => s + Number(f.total ?? 0), 0);
   }
 
   /** ¿Plan en fechas? Solo entonces «sin facturas» es una buena noticia y merece el ✓ verde. */

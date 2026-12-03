@@ -332,6 +332,28 @@
       @if (tabDe(c) === 'pagar') {
       <div class="mp__panel">
 
+      <!--
+        Bre-B es la PRIMERA forma de pago cuando está encendido (va antes que el pago automático y
+        el anual, a pedido del dueño, 2026-12-03): un panel con el QR, la llave y el
+        monto a la vista. Cubre TODAS las facturas pendientes en una sola transferencia (un cobro
+        por factura cancelaría el cobro vivo de la otra). Las pasarelas quedan en cada factura,
+        dentro de «Otras formas de pago».
+      -->
+      @if (brebEnLinea(c)) {
+        <div class="mp__breb-linea">
+          <app-pago-breb
+            modo="en-linea"
+            [facturas]="pagablesBreb(c)"
+            [moneda]="c.facturas[0].moneda || 'COP'"
+            [previo]="brebPrevio(c)"
+            (preparado)="brebPreparado($event)"
+            (confirmado)="brebConfirmado($event)"
+            (pagado)="brebPagado($event)"
+            (fallo)="brebFallo(c)"
+          />
+        </div>
+      }
+
       <!-- Débito mensual OPCIONAL: quien lo activa no vuelve a pagar con el enlace de abajo. -->
       @if (!c.sin_plan) {
         <app-pago-automatico
@@ -377,28 +399,6 @@
         </p>
       }
 
-      <!--
-        Dos o más cobros: con Bre-B se pagan juntos en UNA transferencia (un solo monto). Es el
-        único camino por Bre-B en ese caso: uno por factura cancelaría el cobro vivo del otro.
-      -->
-      @if (brebOfrecido(c) && c.facturas.length > 1 && !algunaBloqueada(c.facturas)) {
-        <div class="mp__breb-todas">
-          <div>
-            <strong>Paga los {{ c.facturas.length }} cobros en una sola transferencia</strong>
-            <span class="mp__meta">Con Bre-B, sin comisión.</span>
-          </div>
-          <button
-            type="button"
-            class="btn btn--outline"
-            [disabled]="procesando() !== null || algunaBloqueada(c.facturas)"
-            (click)="abrirBreb(c.facturas)"
-          >
-            <lucide-icon name="zap" [size]="16" aria-hidden="true" />
-            Pagar {{ dinero(totalDe(c.facturas), c.facturas[0].moneda) }} con Bre-B
-          </button>
-        </div>
-      }
-
       @for (f of c.facturas; track f.referencia) {
         <article class="mp__factura">
           <!--
@@ -430,45 +430,46 @@
           <!--
             Elegir y después pagar. El select se abre en la pasarela recomendada para el país del
             negocio (lo decide el backend), así que quien no quiera elegir solo pulsa «Pagar».
+            Con Bre-B en el panel de arriba, las pasarelas van plegadas en «Otras formas de pago».
           -->
           <div class="mp__pago">
-            <!--
-              Bre-B va primero cuando está encendido: es lo que le conviene al cliente (sin
-              comisión) y a nosotros (sin pasarela). La pasarela de siempre sigue debajo.
-            -->
             @if (facturaBloqueada(f)) {
               <p class="mp__breb-recibido" role="status">
                 <lucide-icon name="check-circle-2" [size]="16" aria-hidden="true" />
                 Recibimos tu pago por Bre-B; en unos minutos se verá aplicado.
               </p>
-            } @else {
-            @if (brebOfrecido(c) && c.facturas.length === 1 && f.id_factura) {
-              <div class="mp__breb">
-                <div class="mp__breb-texto">
-                  <span class="mp__breb-tit">
-                    <lucide-icon name="zap" [size]="16" aria-hidden="true" />
-                    Bre-B
-                    <span class="mp__breb-badge">Sin comisión</span>
+            } @else if (brebEnLinea(c) && c.pasarelas.length) {
+              <details class="mp__otras" [open]="otrasAbiertas(c)">
+                <summary class="mp__otras-sum">
+                  <span class="mp__otras-texto">
+                    <span class="mp__otras-tit">Otras formas de pago</span>
+                    <span class="mp__meta">{{ nombresPasarelas(c) }}</span>
                   </span>
-                  <span class="mp__meta">
-                    Transfiere desde la app de tu banco a nuestra llave y te confirmamos solos.
-                  </span>
+                  <lucide-icon
+                    name="chevron-down"
+                    [size]="18"
+                    class="mp__otras-flecha"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div class="mp__otras-cuerpo">
+                  <ng-container
+                    [ngTemplateOutlet]="pasarelasTpl"
+                    [ngTemplateOutletContext]="{ $implicit: f, c: c }"
+                  />
                 </div>
-                <button
-                  type="button"
-                  class="btn btn--primary mp__btn-pagar"
-                  [disabled]="procesando() !== null"
-                  (click)="abrirBreb([f])"
-                >
-                  <lucide-icon name="zap" [size]="16" aria-hidden="true" />
-                  Pagar con Bre-B
-                </button>
-              </div>
-              @if (c.pasarelas.length) {
-                <span class="mp__breb-o">o paga con</span>
-              }
+              </details>
+            } @else if (!brebEnLinea(c)) {
+              <ng-container
+                [ngTemplateOutlet]="pasarelasTpl"
+                [ngTemplateOutletContext]="{ $implicit: f, c: c }"
+              />
             }
+          </div>
+        </article>
+      }
 
+      <ng-template #pasarelasTpl let-f let-c="c">
             @if (c.pasarelas.length === 0) {
               <span class="mp__meta">
                 El pago en línea no está disponible en este momento. Intenta de nuevo más tarde.
@@ -541,10 +542,7 @@
                 los datos de tu tarjeta.
               </p>
             }
-            }
-          </div>
-        </article>
-      }
+      </ng-template>
 
       </div>
       }
@@ -819,16 +817,5 @@
         </footer>
       </aside>
     </div>
-  }
-  @if (brebAbierto(); as b) {
-    <app-pago-breb
-      [facturas]="b.facturas"
-      [moneda]="b.moneda"
-      [previo]="b.previo"
-      (cerrar)="cerrarBreb()"
-      (preparado)="brebPreparado($event)"
-      (confirmado)="brebConfirmado($event)"
-      (pagado)="brebPagado($event)"
-    />
   }
 </div>

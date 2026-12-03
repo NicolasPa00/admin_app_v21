@@ -47,14 +47,55 @@ describe('MisPagos · Bre-B', () => {
   let fixture: ComponentFixture<MisPagosComponent>;
   let el: HTMLElement;
 
-  /** Responde todo lo que pidan los hijos (pago automático, ciclo…) con datos vacíos. */
-  function responderResto() {
+  function cobro(ids: number[], cambios: Partial<PagoBreb> = {}): PagoBreb {
+    return {
+      id_cobro: 9,
+      estado: 'PENDIENTE',
+      monto: 67988 * ids.length,
+      total_facturas: 67999 * ids.length,
+      vence_en: new Date(Date.now() + 72 * 3600_000).toISOString(),
+      id_facturas: ids,
+      referencias: ids.map((id) => `ESC-${id}`),
+      aplicado: false,
+      llave: '@escalapp',
+      titular: 'Nicolás P.',
+      qr: null,
+      ...cambios,
+    };
+  }
+
+  /** Lo que pidió el panel Bre-B al montarse (o [] si no se montó). */
+  let postsBreb: { body: unknown }[] = [];
+
+  /**
+   * Responde lo que pidan los hijos (pago automático, ciclo…) con datos vacíos, y el POST de
+   * Bre-B con un cobro de las facturas pedidas (o con un error, si `brebFalla`).
+   */
+  function responderResto(brebFalla = false) {
     for (const r of http.match(() => true)) {
-      if (!r.cancelled) r.flush({ success: true, data: null });
+      if (r.cancelled) continue;
+      if (r.request.url === `${API}/cobranza/breb` && r.request.method === 'POST') {
+        postsBreb.push({ body: r.request.body });
+        if (brebFalla) {
+          r.flush(
+            { success: false, message: 'Bre-B no está disponible.' },
+            {
+              status: 503,
+              statusText: 'Service Unavailable',
+            },
+          );
+        } else {
+          const ids = (r.request.body as { id_facturas: number[] }).id_facturas;
+          r.flush({ success: true, data: cobro(ids) });
+        }
+      } else {
+        r.flush({ success: true, data: null });
+      }
     }
   }
 
-  async function montar(c: CobroNegocio) {
+  async function montar(c: CobroNegocio, brebFalla = false) {
+    postsBreb = [];
     await TestBed.configureTestingModule({
       imports: [MisPagosComponent],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -65,33 +106,84 @@ describe('MisPagos · Bre-B', () => {
     fixture.detectChanges();
     http.expectOne(`${API}/cobranza/mis-cobros`).flush({ success: true, data: [c] });
     fixture.detectChanges();
-    responderResto();
+    responderResto(brebFalla);
+    fixture.detectChanges();
+    responderResto(brebFalla);
     fixture.detectChanges();
   }
 
   const botones = (texto: string) =>
     [...el.querySelectorAll('button')].filter((b) => b.textContent?.includes(texto));
 
+  const panel = () => el.querySelector('app-pago-breb');
+  const otras = () => [...el.querySelectorAll<HTMLDetailsElement>('details.mp__otras')];
+
   afterEach(() => {
     TestBed.resetTestingModule();
   });
 
-  it('ofrece «Pagar con Bre-B» si el backend dice breb y no retiene', async () => {
+  it('con Bre-B, lo primero es el panel en línea con el monto y la llave, sin abrir nada', async () => {
     await montar(negocio());
-    expect(botones('Pagar con Bre-B').length).toBe(1);
+    const p = panel();
+    expect(p).not.toBeNull();
+    // El panel va ANTES que la factura y su pasarela.
+    const factura = el.querySelector('.mp__factura')!;
+    expect(p!.compareDocumentPosition(factura) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(p!.textContent).toContain('Paga con Bre-B');
+    expect(p!.textContent).toContain('Transfiere exactamente');
+    expect(p!.textContent).toContain('@escalapp');
+    expect(p!.textContent).toContain('Esperando tu transferencia');
+    // Sin ventana modal.
+    expect(el.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it('pide UN cobro al mostrarse, aunque la pantalla vuelva a pintar', async () => {
+    await montar(negocio());
+    fixture.detectChanges();
+    fixture.detectChanges();
+    expect(postsBreb).toEqual([{ body: { id_facturas: [41] } }]);
+  });
+
+  it('las pasarelas quedan en «Otras formas de pago», cerrada', async () => {
+    await montar(negocio());
+    const d = otras();
+    expect(d.length).toBe(1);
+    expect(d[0].open).toBe(false);
+    expect(d[0].querySelector('summary')?.textContent).toContain('Otras formas de pago');
+    expect(d[0].textContent).toContain('con Wompi');
+  });
+
+  it('si Bre-B no se puede preparar: lo dice y abre las otras formas de pago', async () => {
+    await montar(negocio(), true);
+    expect(panel()?.textContent).toContain('Bre-B no está disponible.');
+    expect(panel()?.textContent).toContain('paga con otra forma de pago');
+    expect(otras()[0].open).toBe(true);
+    expect(botones('con Wompi').length).toBe(1);
+  });
+
+  it('sin Bre-B todo queda como antes: pasarelas a la vista, sin desplegable', async () => {
+    await montar(negocio({ breb: false }));
+    expect(panel()).toBeNull();
+    expect(otras().length).toBe(0);
+    expect(botones('con Wompi').length).toBe(1);
+    expect(postsBreb.length).toBe(0);
   });
 
   it('a un retenedor no le ofrece Bre-B: le explica por qué', async () => {
     await montar(negocio({ es_retenedor: true }));
-    expect(botones('Bre-B').length).toBe(0);
+    expect(panel()).toBeNull();
+    expect(postsBreb.length).toBe(0);
     expect(el.textContent).toContain('retiene en la fuente');
+    expect(otras().length).toBe(0);
+    expect(botones('con Wompi').length).toBe(1);
   });
 
-  it('con varias facturas solo ofrece pagarlas todas juntas', async () => {
+  it('con varias facturas, UN panel y UN cobro con todas juntas', async () => {
     await montar(negocio({ facturas: [factura(41), factura(42)] }));
-    expect(botones('Pagar con Bre-B').length).toBe(0);
-    expect(botones('con Bre-B').length).toBe(1);
-    expect(el.textContent).toContain('en una sola transferencia');
+    expect(el.querySelectorAll('app-pago-breb').length).toBe(1);
+    expect(postsBreb).toEqual([{ body: { id_facturas: [41, 42] } }]);
+    expect(panel()?.textContent).toContain('Tus 2 cobros en una sola transferencia');
+    expect(otras().length).toBe(2);
   });
 
   it('con un pago Bre-B recibido y sin aplicar, apaga los botones de pago de esa factura', async () => {
@@ -102,11 +194,11 @@ describe('MisPagos · Bre-B', () => {
     cmp.brebConfirmado({ id_facturas: [41] } as PagoBreb);
     fixture.detectChanges();
     expect(el.textContent).toContain('Recibimos tu pago por Bre-B');
-    expect(botones('Bre-B').length).toBe(0);
     expect(botones('con Wompi').length).toBe(0);
+    expect(otras().length).toBe(0);
   });
 
-  it('si el backend dice breb_pagado_sin_aplicar (p. ej. tras recargar), tampoco hay botones', async () => {
+  it('si el backend dice breb_pagado_sin_aplicar (p. ej. tras recargar), no hay panel ni pago doble', async () => {
     await montar(
       negocio({
         facturas: [{ ...factura(41), breb_pagado_sin_aplicar: true }, factura(42)],
@@ -115,22 +207,16 @@ describe('MisPagos · Bre-B', () => {
     expect(el.textContent).toContain(
       'Recibimos tu pago por Bre-B; en unos minutos se verá aplicado',
     );
-    // Ni «pagar todo» ni la pasarela de la factura bloqueada; la otra factura sí se puede pagar.
-    expect(botones('con Bre-B').length).toBe(0);
+    expect(panel()).toBeNull();
+    expect(postsBreb.length).toBe(0);
+    // La otra factura sí se puede pagar, con la pasarela a la vista.
     expect(botones('con Wompi').length).toBe(1);
   });
 
-  it('sin el campo (backend viejo) todo se ofrece como antes', async () => {
+  it('cuando el pago queda aplicado, avisa y recarga la pantalla', async () => {
     await montar(negocio());
-    expect(el.textContent).not.toContain('Recibimos tu pago por Bre-B');
-    expect(botones('con Wompi').length).toBe(1);
-  });
-
-  it('el botón de pagar todo con Bre-B se apaga mientras se procesa otro pago', async () => {
-    await montar(negocio({ facturas: [factura(41), factura(42)] }));
-    const cmp = fixture.componentInstance as unknown as { procesando: { set(v: string): void } };
-    cmp.procesando.set('ESC-41');
-    fixture.detectChanges();
-    expect((botones('con Bre-B')[0] as HTMLButtonElement).disabled).toBe(true);
+    const cmp = fixture.componentInstance as unknown as { brebPagado(p: PagoBreb): void };
+    cmp.brebPagado(cobro([41], { estado: 'PAGADO', aplicado: true }));
+    expect(http.match(`${API}/cobranza/mis-cobros`).length).toBe(1);
   });
 });
