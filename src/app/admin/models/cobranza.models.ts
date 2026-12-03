@@ -29,7 +29,7 @@ export interface FilaCartera {
   es_retenedor: boolean;
   /**
    * Mensualidad por Bre-B encendida para este cliente (`cob_suscripcion.breb_habilitado`).
-   * Opcional: el backend todavía no la manda en la cartera; sin ella la pantalla no adivina.
+   * Opcional: un backend anterior no la manda, y sin ella la pantalla no adivina.
    */
   breb_habilitado?: boolean;
   /** Hasta cuándo tiene acceso, según general.gener_negocio_plan. */
@@ -74,8 +74,6 @@ export interface Suscripcion {
   dia_cobro: number | null;
   reintentos: number;
   es_retenedor: boolean;
-  /** Ver `FilaCartera.breb_habilitado`: opcional hasta que el backend lo mande. */
-  breb_habilitado?: boolean;
   notas: string | null;
 }
 
@@ -95,6 +93,8 @@ export interface ResumenCobro {
   facturas: Factura[];
   pasarelas: PasarelaDisponible[];
   pais: string;
+  /** Mensualidad por Bre-B encendida para este negocio (`cob_suscripcion.breb_habilitado`). */
+  breb_habilitado?: boolean;
 }
 
 /**
@@ -340,6 +340,11 @@ export interface CobroNegocio {
    * admin la encendió para este cliente (`breb_habilitado`) y la cuenta de EscalApp tiene llave.
    */
   breb?: boolean;
+  /**
+   * Retiene en la fuente (persona jurídica): paga menos que el total, así que no puede usar el
+   * Bre-B automático, que exige el monto exacto. `null` si el negocio aún no tiene suscripción.
+   */
+  es_retenedor?: boolean | null;
 }
 
 /** Estado de un cobro Bre-B (`platform.pago_cobro.estado`). */

@@ -97,7 +97,6 @@ export class CobranzaService {
       .pipe(map((res) => res.data ?? null));
   }
 
-  /** «Mis pagos»: los negocios que administra el usuario de la sesión, con lo que deben. */
   /**
    * Prepara el pago de la mensualidad por Bre-B. Si ya hay uno vivo con esas mismas facturas el
    * backend devuelve ese (mismo monto): volver a la ventana no crea un segundo cobro.
@@ -123,6 +122,7 @@ export class CobranzaService {
       .pipe(map((res) => res.data ?? { habilitado }));
   }
 
+  /** «Mis pagos»: los negocios que administra el usuario de la sesión, con lo que deben. */
   getMisCobros(): Observable<CobroNegocio[]> {
     return this.http
       .get<ApiResponse<CobroNegocio[]>>(`${this.API}/cobranza/mis-cobros`)
