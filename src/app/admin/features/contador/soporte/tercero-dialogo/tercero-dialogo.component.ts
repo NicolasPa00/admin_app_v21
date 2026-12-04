@@ -38,13 +38,18 @@ interface Formulario {
   obligado_facturar: boolean | null;
 }
 
+/** Pasto (Nariño): de donde son los negocios que hoy emiten documento soporte. */
+const MUNICIPIO_POR_DEFECTO = '52001';
+/** La dirección es opcional en pantalla; el servidor y la DIAN piden una para el residente. */
+const SIN_DIRECCION = 'No informada';
+
 const VACIO: Formulario = {
   residente: true,
   tipo_persona: '2',
   tipo_documento: '31',
   numero_documento: '',
   nombre: '',
-  municipio_dane: '',
+  municipio_dane: MUNICIPIO_POR_DEFECTO,
   direccion: '',
   pais: '',
   ciudad: '',
@@ -101,7 +106,7 @@ export class TerceroDialogoComponent {
       f.obligado_facturar === null
     )
       return false;
-    if (f.residente) return /^\d{5}$/.test(f.municipio_dane) && f.direccion.trim().length >= 3;
+    if (f.residente) return /^\d{5}$/.test(f.municipio_dane);
     return (
       /^[A-Za-z]{2}$/.test(f.pais) && f.pais.toUpperCase() !== 'CO' && f.ciudad.trim().length >= 2
     );
@@ -121,7 +126,7 @@ export class TerceroDialogoComponent {
             tipo_documento: tercero.tipo_documento,
             numero_documento: tercero.numero_documento,
             nombre: tercero.nombre,
-            municipio_dane: tercero.municipio_dane ?? '',
+            municipio_dane: tercero.municipio_dane || MUNICIPIO_POR_DEFECTO,
             direccion: tercero.direccion ?? '',
             pais: tercero.residente ? '' : tercero.pais,
             ciudad: tercero.ciudad ?? '',
@@ -156,7 +161,7 @@ export class TerceroDialogoComponent {
       obligado_facturar: f.obligado_facturar === true,
       declaracion_texto_version: VERSION_DECLARACION,
       ...(f.residente
-        ? { municipio_dane: f.municipio_dane, direccion: f.direccion.trim() }
+        ? { municipio_dane: f.municipio_dane, direccion: f.direccion.trim() || SIN_DIRECCION }
         : {
             tipo_documento: f.tipo_documento,
             pais: f.pais.toUpperCase(),

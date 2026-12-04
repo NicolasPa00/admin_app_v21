@@ -93,10 +93,11 @@
           />
         </label>
         <label class="em-campo em-campo--ancho">
-          <span>Dirección</span>
+          <span>Dirección (opcional)</span>
           <input
             type="text"
             maxlength="200"
+            placeholder="Si se deja vacía va «No informada»"
             [value]="form().direccion"
             (input)="campo('direccion', $any($event.target).value)"
           />

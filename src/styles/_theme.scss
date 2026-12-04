@@ -139,6 +139,13 @@
   padding: 0;
 }
 
+// El `margin: 0` de arriba anula el `auto` con el que el navegador centra un `<dialog>` abierto con
+// showModal(): las ventanas del portal del contador salían pegadas a un lado. Cada diálogo puede
+// seguir poniendo su propio margen (p. ej. a pantalla completa en el celular).
+dialog {
+  margin: auto;
+}
+
 html,
 body {
   height: 100%;
