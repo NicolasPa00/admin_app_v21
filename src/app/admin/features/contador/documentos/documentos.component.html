@@ -83,6 +83,34 @@
           </button>
         }
         <!-- fin EMISION-FV-NOTAS -->
+        <div class="dc__rango" role="group" aria-label="Rango de fechas">
+          <lucide-icon name="calendar-range" [size]="16" aria-hidden="true" />
+          <label class="dc__fecha">
+            <span>Desde</span>
+            <input
+              type="date"
+              class="ct-select"
+              [value]="fDesde() ?? ''"
+              [max]="fHasta() ?? ''"
+              (change)="elegirFecha('desde', $any($event.target).value)"
+            />
+          </label>
+          <label class="dc__fecha">
+            <span>Hasta</span>
+            <input
+              type="date"
+              class="ct-select"
+              [value]="fHasta() ?? ''"
+              [min]="fDesde() ?? ''"
+              (change)="elegirFecha('hasta', $any($event.target).value)"
+            />
+          </label>
+          @if (fDesde() || fHasta()) {
+            <button type="button" class="btn btn--ghost btn--sm" (click)="quitarRango()">
+              Quitar fechas
+            </button>
+          }
+        </div>
         <select
           class="ct-select"
           aria-label="Tipo de documento"
@@ -112,6 +140,24 @@
       </div>
     </div>
 
+    @if (rango()) {
+      <div class="ct-banner ct-banner--nota" role="note">
+        <lucide-icon name="info" [size]="16" aria-hidden="true" />
+        <span
+          >Mostrando los documentos {{ lapso() }}. El mes de arriba no se tiene en cuenta mientras
+          haya fechas.</span
+        >
+      </div>
+    } @else if (rangoIncompleto()) {
+      <div class="ct-banner ct-banner--nota" role="note">
+        <lucide-icon name="info" [size]="16" aria-hidden="true" />
+        <span
+          >Elige las dos fechas, «desde» y «hasta», para filtrar por rango. Mientras tanto se ve
+          {{ mes() }}.</span
+        >
+      </div>
+    }
+
     @if (error(); as texto) {
       <div class="ct-estado" role="alert">
         <lucide-icon name="circle-alert" [size]="32" aria-hidden="true" />
@@ -128,12 +174,12 @@
     } @else if (items().length === 0) {
       <div class="ct-estado">
         <lucide-icon name="receipt-text" [size]="32" aria-hidden="true" />
-        @if (fEstado() || fTipo() || fQ()) {
+        @if (fEstado() || fTipo() || fQ() || rango()) {
           <p class="ct-estado-titulo">Ningún documento coincide con el filtro</p>
           <button
             type="button"
             class="btn btn--outline"
-            (click)="filtrar({ estado: null, tipo: null, q: null })"
+            (click)="filtrar({ estado: null, tipo: null, q: null, desde: null, hasta: null })"
           >
             Quitar filtros
           </button>

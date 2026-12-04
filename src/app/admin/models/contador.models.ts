@@ -215,6 +215,8 @@ export interface DocumentoFe {
 
 export interface DocumentosContador {
   configurada?: boolean;
+  /** El rango de días que se aplicó, si se pidió uno (manda sobre el mes). */
+  rango?: { desde: string; hasta: string } | null;
   items: DocumentoFe[];
   pagina?: number;
   por_pagina?: number;
@@ -224,6 +226,9 @@ export interface DocumentosContador {
 
 export interface FiltrosDocumentos {
   periodo: string;
+  /** Rango de días ('AAAA-MM-DD', ambos incluidos): si viene, manda sobre `periodo`. */
+  desde?: string;
+  hasta?: string;
   tipo?: TipoDocumentoFe | '';
   estado?: EstadoDocumentoFe | '';
   q?: string;

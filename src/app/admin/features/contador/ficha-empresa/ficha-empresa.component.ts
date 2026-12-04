@@ -241,6 +241,20 @@ export class FichaEmpresaComponent {
     if (menu && !menu.contains(evento.target as Node)) this.menuAbierto.set(false);
   }
 
+  /**
+   * El rango de días que tiene puesto Documentos (2026-12-04): el Excel de documentos baja lo que
+   * se está viendo. Sin rango completo y en orden, el mes.
+   */
+  private rangoDeDocumentos(): { desde: string; hasta: string } | null {
+    const q = (this.route.firstChild ?? this.route).snapshot.queryParamMap;
+    const desde = q.get('desde');
+    const hasta = q.get('hasta');
+    const dia = /^\d{4}-\d{2}-\d{2}$/;
+    return desde && hasta && dia.test(desde) && dia.test(hasta) && desde <= hasta
+      ? { desde, hasta }
+      : null;
+  }
+
   protected descargar(tipo: Descarga): void {
     const id = this.idNegocio();
     if (!id || this.descargando()) return;
@@ -251,7 +265,7 @@ export class FichaEmpresaComponent {
       tipo === 'ventas'
         ? this.contador.descargarVentas(id, periodo)
         : tipo === 'documentos'
-          ? this.contador.descargarReporteFe(id, periodo)
+          ? this.contador.descargarReporteFe(id, periodo, this.rangoDeDocumentos())
           : this.contador.descargarCompras(id, periodo);
     peticion.subscribe({
       next: (archivo) => {

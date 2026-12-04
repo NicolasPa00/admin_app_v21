@@ -110,11 +110,18 @@ export class ContadorService {
     );
   }
 
-  descargarReporteFe(idNegocio: number, periodo: string): Observable<ArchivoDescargado> {
+  /** Con `rango` baja los documentos de esos días en vez de los del mes (Documentos, 2026-12-04). */
+  descargarReporteFe(
+    idNegocio: number,
+    periodo: string,
+    rango: { desde: string; hasta: string } | null = null,
+  ): Observable<ArchivoDescargado> {
     return this.archivo(
       `${this.base(idNegocio)}/reporte.xlsx`,
-      { periodo },
-      `documentos-electronicos-${periodo}.xlsx`,
+      rango ? { periodo, desde: rango.desde, hasta: rango.hasta } : { periodo },
+      rango
+        ? `documentos-electronicos-${rango.desde}-a-${rango.hasta}.xlsx`
+        : `documentos-electronicos-${periodo}.xlsx`,
     );
   }
 
