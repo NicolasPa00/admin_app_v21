@@ -133,11 +133,13 @@
 }
 
 .imp__fila {
+  margin-right: 0.3rem;
   color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
 .imp__meta {
+  margin-left: 0.35rem;
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
 }
@@ -164,4 +166,65 @@
     max-height: 16rem;
     overflow-y: auto;
   }
+}
+
+// C1: la ayuda con el enlace a la plantilla, y las columnas que se reconocieron.
+.imp__ayuda-fila {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  min-width: 0;
+
+  .em-ayuda {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+}
+
+.imp__plantilla {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: none;
+  padding: 0.3rem 0.55rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    transform 160ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    }
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.imp__columnas {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
 }

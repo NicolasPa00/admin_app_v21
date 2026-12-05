@@ -12,6 +12,7 @@ import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-an
 import {
   CircleAlert,
   CircleCheck,
+  Download,
   Info,
   Loader2,
   TriangleAlert,
@@ -19,6 +20,7 @@ import {
 } from '../../../../../core/icons/phosphor';
 
 import { ModalCabeceraComponent } from '../../../../../shared/modal-cabecera/modal-cabecera.component';
+import { guardarArchivo } from '../../../../data-access/contador.service';
 import { nuevaLlave } from '../../emitir/emision.service';
 import { ContabilidadService } from '../contabilidad.service';
 import {
@@ -28,11 +30,11 @@ import {
   VistaPreviaPuc,
 } from '../contabilidad.models';
 import {
-  MAXIMO_ARCHIVO_BYTES,
   NATURALEZA,
   NIVEL,
   archivoABase64,
   errorDeContabilidad,
+  problemaDeArchivo,
 } from '../contabilidad-utils';
 
 /** Cuántas filas de cada lista se enseñan antes de «y N más». */
@@ -55,6 +57,7 @@ const MUESTRA = 60;
       useValue: new LucideIconProvider({
         CircleAlert,
         CircleCheck,
+        Download,
         Info,
         Loader2,
         TriangleAlert,
@@ -79,7 +82,7 @@ export class ImportarDialogoComponent {
   protected readonly MUESTRA = MUESTRA;
   protected readonly nombre = signal<string | null>(null);
   protected readonly vista = signal<VistaPreviaPuc | null>(null);
-  protected readonly ocupado = signal<'leyendo' | 'aplicando' | null>(null);
+  protected readonly ocupado = signal<'leyendo' | 'aplicando' | 'plantilla' | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly erroresDelServidor = signal<FilaImportacion[]>([]);
   private archivo: ArchivoPuc | null = null;
@@ -99,8 +102,23 @@ export class ImportarDialogoComponent {
   }
 
   protected cerrar(): void {
-    if (this.ocupado()) return;
+    if (this.ocupado() === 'leyendo' || this.ocupado() === 'aplicando') return;
     this.dialogo()?.nativeElement.close();
+  }
+
+  protected descargarPlantilla(): void {
+    if (this.ocupado()) return;
+    this.ocupado.set('plantilla');
+    this.api.plantilla(this.idNegocio(), 'puc.xlsx').subscribe({
+      next: (a) => {
+        this.ocupado.set(null);
+        guardarArchivo(a);
+      },
+      error: (err) => {
+        this.ocupado.set(null);
+        this.error.set(errorDeContabilidad(err, 'No se pudo descargar la plantilla.').message);
+      },
+    });
   }
 
   protected elegirArchivo(): void {
@@ -114,14 +132,9 @@ export class ImportarDialogoComponent {
     this.error.set(null);
     this.erroresDelServidor.set([]);
     this.nombre.set(f.name);
-    if (!/\.(xlsx|csv|txt)$/i.test(f.name)) {
-      this.error.set('Elige un archivo de Excel (.xlsx) o CSV.');
-      return;
-    }
-    if (f.size > MAXIMO_ARCHIVO_BYTES) {
-      this.error.set(
-        'El archivo pasa de 1,5 MB. Quita las columnas que no son código, nombre y naturaleza.',
-      );
+    const problema = problemaDeArchivo(f, 'código, nombre y naturaleza');
+    if (problema) {
+      this.error.set(problema);
       return;
     }
     this.ocupado.set('leyendo');

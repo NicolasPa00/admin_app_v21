@@ -12,6 +12,7 @@ import {
   ChevronDown,
   ChevronRight,
   CircleAlert,
+  Download,
   Layers,
   Loader2,
   Pencil,
@@ -25,6 +26,7 @@ import {
 
 import { ConfirmarDialogoComponent } from '../confirmar-dialogo/confirmar-dialogo.component';
 import { ToastService } from '../../../../../shared/toast/toast.service';
+import { guardarArchivo } from '../../../../data-access/contador.service';
 import { nuevaLlave } from '../../emitir/emision.service';
 import { ContabilidadEstado } from '../contabilidad-estado';
 import { ContabilidadService } from '../contabilidad.service';
@@ -68,6 +70,7 @@ interface FilaArbol {
         ChevronDown,
         ChevronRight,
         CircleAlert,
+        Download,
         Layers,
         Loader2,
         Pencil,
@@ -253,6 +256,25 @@ export class PlanCuentasComponent {
       error: (err) => {
         this.sembrando.set(false);
         this.toast.error(errorDeContabilidad(err, 'No se pudo crear el plan de cuentas.').message);
+      },
+    });
+  }
+
+  protected readonly bajandoPlantilla = signal(false);
+
+  /** Plantilla .xlsx del PUC (C1): código, nombre y naturaleza, con ejemplo e instrucciones. */
+  protected descargarPlantilla(): void {
+    const id = this.estado.idNegocio();
+    if (!id || this.bajandoPlantilla()) return;
+    this.bajandoPlantilla.set(true);
+    this.api.plantilla(id, 'puc.xlsx').subscribe({
+      next: (a) => {
+        this.bajandoPlantilla.set(false);
+        guardarArchivo(a);
+      },
+      error: (err) => {
+        this.bajandoPlantilla.set(false);
+        this.toast.error(errorDeContabilidad(err, 'No se pudo descargar la plantilla.').message);
       },
     });
   }

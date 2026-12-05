@@ -30,6 +30,13 @@
   }
 }
 
+.pc-opcion__botones {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
 .pc-opcion__icono {
   display: grid;
   place-items: center;

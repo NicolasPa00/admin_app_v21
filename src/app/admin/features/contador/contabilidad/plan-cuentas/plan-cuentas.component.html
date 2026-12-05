@@ -49,9 +49,19 @@
             El que ya usas en otro programa: código, nombre y naturaleza. Antes de guardar verás qué
             se crea y qué filas tienen errores.
           </p>
-          <button type="button" class="btn btn--outline" (click)="importar()">
-            Importar un archivo
-          </button>
+          <div class="pc-opcion__botones">
+            <button type="button" class="btn btn--outline" (click)="importar()">
+              Importar un archivo
+            </button>
+            <button
+              type="button"
+              class="btn btn--ghost"
+              [disabled]="bajandoPlantilla()"
+              (click)="descargarPlantilla()"
+            >
+              <lucide-icon name="download" [size]="16" aria-hidden="true" /> Plantilla
+            </button>
+          </div>
         </article>
       </div>
     </section>
@@ -68,6 +78,16 @@
         />
       </label>
       <div class="pc__acciones">
+        <button
+          type="button"
+          class="btn btn--outline"
+          [disabled]="bajandoPlantilla()"
+          (click)="descargarPlantilla()"
+        >
+          <lucide-icon name="download" [size]="16" aria-hidden="true" />
+          <span class="cb-texto-ancho">Plantilla</span>
+          <span class="sr-only">Descargar la plantilla del plan de cuentas</span>
+        </button>
         <button type="button" class="btn btn--outline" (click)="importar()">
           <lucide-icon name="upload" [size]="16" aria-hidden="true" />
           <span class="cb-texto-ancho">Importar</span>

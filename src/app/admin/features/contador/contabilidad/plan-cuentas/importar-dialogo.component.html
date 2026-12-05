@@ -9,7 +9,7 @@
     titulo="Importar mi plan de cuentas"
     subtitulo="Excel (.xlsx) o CSV: código, nombre y, si quieres, naturaleza"
     tituloId="imp-titulo"
-    [bloqueado]="!!ocupado()"
+    [bloqueado]="ocupado() === 'leyendo' || ocupado() === 'aplicando'"
     (cerrar)="cerrar()"
   />
 
@@ -51,11 +51,27 @@
       </span>
     </button>
 
-    <p class="em-ayuda" id="imp-ayuda">
-      Una cuenta por fila. Si la primera fila dice «Código» y «Nombre» se toma como cabecera; si no,
-      la columna 1 es el código, la 2 el nombre y la 3 la naturaleza (D o C, opcional). Lo que ya
-      existe solo cambia de nombre: nada se borra.
-    </p>
+    <div class="imp__ayuda-fila">
+      <p class="em-ayuda" id="imp-ayuda">
+        Una cuenta por fila. Se reconocen encabezados como «Código», «Cuenta», «Nombre de la cuenta»
+        o «Naturaleza»; sin encabezados, la columna 1 es el código, la 2 el nombre y la 3 la
+        naturaleza (D o C, opcional). Lo que ya existe solo cambia de nombre: nada se borra.
+      </p>
+      <button
+        type="button"
+        class="imp__plantilla"
+        [disabled]="!!ocupado()"
+        (click)="descargarPlantilla()"
+      >
+        <lucide-icon
+          [name]="ocupado() === 'plantilla' ? 'loader-2' : 'download'"
+          [size]="14"
+          [class.em-girar]="ocupado() === 'plantilla'"
+          aria-hidden="true"
+        />
+        Descargar la plantilla
+      </button>
+    </div>
 
     @if (vista(); as v) {
       <ul class="imp__resumen" aria-label="Resumen de la vista previa">
@@ -183,7 +199,12 @@
   </div>
 
   <footer class="em-pie">
-    <button type="button" class="btn btn--outline" [disabled]="!!ocupado()" (click)="cerrar()">
+    <button
+      type="button"
+      class="btn btn--outline"
+      [disabled]="ocupado() === 'leyendo' || ocupado() === 'aplicando'"
+      (click)="cerrar()"
+    >
       Cancelar
     </button>
     <button
