@@ -103,4 +103,16 @@
     width: 100%;
     justify-content: center;
   }
+
+  .tc-acciones {
+    width: 100%;
+    flex-direction: column;
+  }
+}
+
+.tc-acciones {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  min-width: 0;
 }

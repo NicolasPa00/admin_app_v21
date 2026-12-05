@@ -7,14 +7,23 @@ import {
   viewChild,
 } from '@angular/core';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
-import { Layers, Pencil, Plus, Search, UserPlus, Users } from '../../../../../core/icons/phosphor';
+import {
+  Layers,
+  Pencil,
+  Plus,
+  Search,
+  Upload,
+  UserPlus,
+  Users,
+} from '../../../../../core/icons/phosphor';
 
 import { ToastService } from '../../../../../shared/toast/toast.service';
 import { ContabilidadEstado } from '../contabilidad-estado';
-import { CentroCosto, TerceroContable } from '../contabilidad.models';
+import { CentroCosto, ResultadoImportarTerceros, TerceroContable } from '../contabilidad.models';
 import { TIPOS_DOCUMENTO } from '../contabilidad-utils';
 import { CentroDialogoComponent } from './centro-dialogo.component';
 import { TerceroContaDialogoComponent } from './tercero-conta-dialogo.component';
+import { ImportarTercerosDialogoComponent } from './importar-terceros-dialogo.component';
 
 const NOMBRE_DOCUMENTO = new Map(TIPOS_DOCUMENTO.map((d) => [d.codigo, d.texto]));
 
@@ -26,12 +35,17 @@ const NOMBRE_DOCUMENTO = new Map(TIPOS_DOCUMENTO.map((d) => [d.codigo, d.texto])
   selector: 'app-terceros-contables',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule, TerceroContaDialogoComponent, CentroDialogoComponent],
+  imports: [
+    LucideAngularModule,
+    TerceroContaDialogoComponent,
+    CentroDialogoComponent,
+    ImportarTercerosDialogoComponent,
+  ],
   providers: [
     {
       provide: LUCIDE_ICONS,
       multi: true,
-      useValue: new LucideIconProvider({ Layers, Pencil, Plus, Search, UserPlus, Users }),
+      useValue: new LucideIconProvider({ Layers, Pencil, Plus, Search, Upload, UserPlus, Users }),
     },
   ],
   templateUrl: './terceros.component.html',
@@ -47,6 +61,7 @@ export class TercerosContablesComponent {
 
   private readonly dialogoTercero = viewChild(TerceroContaDialogoComponent);
   private readonly dialogoCentro = viewChild(CentroDialogoComponent);
+  private readonly dialogoImportar = viewChild(ImportarTercerosDialogoComponent);
 
   protected readonly busqueda = signal('');
 
@@ -77,6 +92,17 @@ export class TercerosContablesComponent {
   protected terceroGuardado(t: TerceroContable): void {
     this.estado.ponerTercero(t);
     this.toast.exito(`Tercero ${t.nombre} guardado.`);
+  }
+
+  protected importar(): void {
+    this.dialogoImportar()?.abrir();
+  }
+
+  protected importados(r: ResultadoImportarTerceros): void {
+    this.toast.exito(
+      `Terceros importados: ${r.resumen.crear} nuevos y ${r.resumen.actualizar} actualizados.`,
+    );
+    this.estado.recargarTerceros().subscribe();
   }
 
   protected nuevoCentro(): void {

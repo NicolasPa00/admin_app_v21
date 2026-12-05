@@ -13,9 +13,14 @@
             A quién se le lleva auxiliar: clientes, proveedores, empleados, entidades.
           </p>
         </div>
-        <button type="button" class="btn btn--primary" (click)="nuevoTercero()">
-          <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Nuevo tercero
-        </button>
+        <div class="tc-acciones">
+          <button type="button" class="btn btn--outline" (click)="importar()">
+            <lucide-icon name="upload" [size]="16" aria-hidden="true" /> Importar terceros
+          </button>
+          <button type="button" class="btn btn--primary" (click)="nuevoTercero()">
+            <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Nuevo tercero
+          </button>
+        </div>
       </div>
 
       @if ((estado.terceros() ?? []).length > 0) {
@@ -37,7 +42,7 @@
           <p class="ct-estado-titulo">Sin terceros todavía</p>
           <p class="ct-estado-desc">
             Crea los que vayas a usar en las cuentas que piden tercero (clientes, proveedores,
-            retenciones).
+            retenciones), o impórtalos de un Excel o CSV de tu otro programa.
           </p>
         </div>
       } @else if (terceros().length === 0) {
@@ -133,3 +138,4 @@
 
 <app-tercero-conta-dialogo [idNegocio]="estado.idNegocio()!" (guardado)="terceroGuardado($event)" />
 <app-centro-dialogo [idNegocio]="estado.idNegocio()!" (guardado)="centroGuardado($event)" />
+<app-importar-terceros-dialogo [idNegocio]="estado.idNegocio()!" (importado)="importados($event)" />
