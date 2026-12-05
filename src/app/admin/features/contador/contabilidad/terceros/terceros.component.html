@@ -1,0 +1,135 @@
+<!-- Terceros contables y centros de costo (Contabilidad · C0). -->
+@if (estado.terceros() === null || estado.centros() === null) {
+  <div class="ct-skeleton" aria-busy="true" aria-label="Cargando terceros y centros de costo">
+    <div class="ct-sk ct-sk--alto"></div>
+  </div>
+} @else {
+  <div class="tc">
+    <section class="ct-card tc-bloque" aria-labelledby="tc-terceros">
+      <div class="tc-bloque__cabeza">
+        <div>
+          <h2 class="ct-card-title" id="tc-terceros">Terceros</h2>
+          <p class="ct-card-desc">
+            A quién se le lleva auxiliar: clientes, proveedores, empleados, entidades.
+          </p>
+        </div>
+        <button type="button" class="btn btn--primary" (click)="nuevoTercero()">
+          <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Nuevo tercero
+        </button>
+      </div>
+
+      @if ((estado.terceros() ?? []).length > 0) {
+        <label class="ct-buscar tc-buscar">
+          <lucide-icon name="search" [size]="16" aria-hidden="true" />
+          <input
+            type="search"
+            placeholder="Buscar por documento o nombre"
+            aria-label="Buscar tercero por documento o nombre"
+            [value]="busqueda()"
+            (input)="busqueda.set($any($event.target).value)"
+          />
+        </label>
+      }
+
+      @if ((estado.terceros() ?? []).length === 0) {
+        <div class="ct-estado">
+          <lucide-icon name="users" [size]="32" aria-hidden="true" />
+          <p class="ct-estado-titulo">Sin terceros todavía</p>
+          <p class="ct-estado-desc">
+            Crea los que vayas a usar en las cuentas que piden tercero (clientes, proveedores,
+            retenciones).
+          </p>
+        </div>
+      } @else if (terceros().length === 0) {
+        <p class="tc-nada">Ningún tercero coincide con «{{ busqueda() }}».</p>
+      } @else {
+        <div class="ct-tabla-wrap">
+          <table class="ct-tabla">
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Documento</th>
+                <th scope="col">Contacto</th>
+                <th scope="col"><span class="sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of terceros(); track t.id_tercero) {
+                <tr [class.is-anulado]="t.estado === 'I'">
+                  <td class="ct-ancho">
+                    <b class="ct-tachar">{{ t.nombre }}</b>
+                    <span class="ct-sub">
+                      {{ t.tipo_persona === '1' ? 'Persona jurídica' : 'Persona natural' }}
+                      @if (t.estado === 'I') {
+                        · Inactivo
+                      }
+                    </span>
+                  </td>
+                  <td data-label="Documento" class="ct-nowrap">{{ documento(t) }}</td>
+                  <td data-label="Contacto" class="tc-contacto">
+                    {{ t.correo || t.telefono || '—' }}
+                  </td>
+                  <td class="tc-accion">
+                    <button
+                      type="button"
+                      class="ct-icon-btn"
+                      [attr.aria-label]="'Editar ' + t.nombre"
+                      (click)="editarTercero(t)"
+                    >
+                      <lucide-icon name="pencil" [size]="14" aria-hidden="true" /> Editar
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="ct-card tc-bloque" aria-labelledby="tc-centros">
+      <div class="tc-bloque__cabeza">
+        <div>
+          <h2 class="ct-card-title" id="tc-centros">Centros de costo</h2>
+          <p class="ct-card-desc">Sedes, áreas o proyectos para repartir gastos e ingresos.</p>
+        </div>
+        <button type="button" class="btn btn--outline" (click)="nuevoCentro()">
+          <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Nuevo centro
+        </button>
+      </div>
+
+      @if (centros().length === 0) {
+        <div class="ct-estado">
+          <lucide-icon name="layers" [size]="32" aria-hidden="true" />
+          <p class="ct-estado-titulo">Sin centros de costo</p>
+          <p class="ct-estado-desc">Son opcionales: solo hacen falta si alguna cuenta los pide.</p>
+        </div>
+      } @else {
+        <ul class="tc-centros">
+          @for (c of centros(); track c.id_centro_costo) {
+            <li class="tc-centro" [class.tc-centro--inactivo]="c.estado === 'I'">
+              <span class="tc-centro__codigo">{{ c.codigo }}</span>
+              <span class="tc-centro__nombre">
+                {{ c.nombre }}
+                @if (c.estado === 'I') {
+                  <span class="ct-pill">Inactivo</span>
+                }
+              </span>
+              <button
+                type="button"
+                class="ct-icon-btn"
+                [attr.aria-label]="'Editar ' + c.codigo"
+                (click)="editarCentro(c)"
+              >
+                <lucide-icon name="pencil" [size]="14" aria-hidden="true" />
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+}
+
+<app-tercero-conta-dialogo [idNegocio]="estado.idNegocio()!" (guardado)="terceroGuardado($event)" />
+<app-centro-dialogo [idNegocio]="estado.idNegocio()!" (guardado)="centroGuardado($event)" />

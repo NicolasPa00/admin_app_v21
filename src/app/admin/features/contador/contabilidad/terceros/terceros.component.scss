@@ -1,0 +1,106 @@
+// Terceros y centros de costo: dos tarjetas; lado a lado cuando hay ancho.
+.tc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-md);
+  align-items: start;
+  min-width: 0;
+
+  @media (min-width: 1500px) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.tc-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+
+  // Los hijos no crecen en la columna (el buscador común trae un flex-basis pensado para filas).
+  > * {
+    flex: none;
+  }
+}
+
+.tc-bloque__cabeza {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  min-width: 0;
+
+  > div {
+    min-width: 0;
+    flex: 1 1 220px;
+  }
+}
+
+.tc-buscar {
+  max-width: 420px;
+}
+
+.tc-nada {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.tc-contacto {
+  overflow-wrap: anywhere;
+  color: var(--color-text-secondary);
+}
+
+.tc-accion {
+  text-align: right;
+}
+
+.tc-centros {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+
+.tc-centro {
+  display: grid;
+  grid-template-columns: minmax(4rem, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &--inactivo {
+    color: var(--color-text-muted);
+  }
+}
+
+.tc-centro__codigo {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-centro__nombre {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .tc-accion {
+    text-align: left;
+  }
+
+  .tc-bloque__cabeza .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -101,6 +101,7 @@ describe('FichaEmpresaComponent', () => {
       'Compras',
       'Soporte',
       'Nómina',
+      'Contabilidad',
     ]);
     // El texto de la alerta llega tal cual, con su enlace a Documentos filtrado.
     expect(el.textContent).toContain('2 documentos rechazados por la DIAN');
@@ -119,7 +120,7 @@ describe('FichaEmpresaComponent', () => {
         semaforo: 'VERDE',
       }),
     );
-    expect(pestanas).toEqual(['Resumen', 'Ventas y caja', 'Compras']);
+    expect(pestanas).toEqual(['Resumen', 'Ventas y caja', 'Compras', 'Contabilidad']);
     expect(el.textContent).toContain('No emite con EscalApp');
   });
 
@@ -127,7 +128,7 @@ describe('FichaEmpresaComponent', () => {
     const otro = resumen({ modulo: 'RESERVA', alertas: [], semaforo: 'VERDE' });
     otro.cifras = { ...otro.cifras!, soportado: false };
     const { pestanas, el } = await abrir('/admin/contador/empresa/41?periodo=2026-11', otro);
-    expect(pestanas).toEqual(['Resumen', 'Documentos', 'Soporte', 'Nómina']);
+    expect(pestanas).toEqual(['Resumen', 'Documentos', 'Soporte', 'Nómina', 'Contabilidad']);
     expect(el.textContent).toContain('módulo reserva');
   });
 

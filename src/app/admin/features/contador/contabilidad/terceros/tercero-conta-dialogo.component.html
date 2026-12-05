@@ -1,0 +1,146 @@
+<dialog
+  #dialogo
+  class="em-dialogo em-dialogo--estrecho"
+  aria-labelledby="tcd-titulo"
+  (cancel)="$event.preventDefault(); cerrar()"
+>
+  <app-modal-cabecera
+    [icono]="editando() ? 'pencil' : 'user-plus'"
+    [titulo]="editando() ? 'Editar tercero' : 'Nuevo tercero'"
+    subtitulo="Cliente, proveedor, empleado o entidad con auxiliar propio"
+    tituloId="tcd-titulo"
+    [bloqueado]="enviando()"
+    (cerrar)="cerrar()"
+  />
+
+  <form class="em-cuerpo" (submit)="$event.preventDefault(); guardar()">
+    <div class="em-rejilla">
+      <label class="em-campo">
+        <span>Tipo de documento</span>
+        <select (change)="campo('tipo_documento', $any($event.target).value)">
+          @for (d of TIPOS_DOCUMENTO; track d.codigo) {
+            <option [value]="d.codigo" [selected]="form().tipo_documento === d.codigo">
+              {{ d.texto }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label class="em-campo">
+        <span>{{ esNit() ? 'NIT (sin dígito de verificación)' : 'Número' }}</span>
+        <input
+          type="text"
+          maxlength="30"
+          autocomplete="off"
+          [attr.inputmode]="esNit() || form().tipo_documento === '13' ? 'numeric' : null"
+          [value]="form().numero_documento"
+          (input)="campo('numero_documento', $any($event.target).value)"
+        />
+      </label>
+
+      <label class="em-campo em-campo--ancho">
+        <span>Nombre o razón social</span>
+        <input
+          type="text"
+          maxlength="200"
+          autocomplete="off"
+          [value]="form().nombre"
+          (input)="campo('nombre', $any($event.target).value)"
+        />
+      </label>
+
+      <label class="em-campo">
+        <span>Tipo de persona</span>
+        <select (change)="campo('tipo_persona', $any($event.target).value)">
+          <option value="2" [selected]="form().tipo_persona === '2'">Persona natural</option>
+          <option value="1" [selected]="form().tipo_persona === '1'">Persona jurídica</option>
+        </select>
+      </label>
+
+      <label class="em-campo">
+        <span>Municipio DANE (opcional)</span>
+        <input
+          type="text"
+          inputmode="numeric"
+          maxlength="5"
+          placeholder="52001"
+          [attr.aria-invalid]="
+            form().municipio_dane && form().municipio_dane.length !== 5 ? 'true' : null
+          "
+          [value]="form().municipio_dane"
+          (input)="campo('municipio_dane', $any($event.target).value)"
+        />
+      </label>
+
+      <label class="em-campo em-campo--ancho">
+        <span>Dirección (opcional)</span>
+        <input
+          type="text"
+          maxlength="200"
+          [value]="form().direccion"
+          (input)="campo('direccion', $any($event.target).value)"
+        />
+      </label>
+
+      <label class="em-campo">
+        <span>Teléfono (opcional)</span>
+        <input
+          type="tel"
+          maxlength="30"
+          [value]="form().telefono"
+          (input)="campo('telefono', $any($event.target).value)"
+        />
+      </label>
+
+      <label class="em-campo">
+        <span>Correo (opcional)</span>
+        <input
+          type="email"
+          maxlength="160"
+          [value]="form().correo"
+          (input)="campo('correo', $any($event.target).value)"
+        />
+      </label>
+    </div>
+
+    @if (esNit()) {
+      <p class="em-ayuda">El dígito de verificación lo calcula EscalApp.</p>
+    }
+
+    @if (editando()) {
+      <label class="em-check">
+        <input
+          type="checkbox"
+          [checked]="form().activo"
+          (change)="campo('activo', $any($event.target).checked)"
+        />
+        <span>Activo (un tercero inactivo no se ofrece en los comprobantes)</span>
+      </label>
+    }
+
+    @if (error(); as texto) {
+      <div class="em-aviso em-aviso--error" role="alert">
+        <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+        <div>{{ texto }}</div>
+      </div>
+    }
+  </form>
+
+  <footer class="em-pie">
+    <button type="button" class="btn btn--outline" [disabled]="enviando()" (click)="cerrar()">
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [disabled]="!valido() || enviando()"
+      (click)="guardar()"
+    >
+      @if (enviando()) {
+        <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" /> Guardando…
+      } @else {
+        {{ editando() ? 'Guardar cambios' : 'Crear tercero' }}
+      }
+    </button>
+  </footer>
+</dialog>
