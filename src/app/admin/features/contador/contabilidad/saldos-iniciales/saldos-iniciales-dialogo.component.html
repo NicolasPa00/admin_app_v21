@@ -1,0 +1,285 @@
+<dialog
+  #dialogo
+  class="em-dialogo si"
+  aria-labelledby="si-titulo"
+  (cancel)="$event.preventDefault(); cerrar()"
+>
+  <app-modal-cabecera
+    icono="wallet"
+    titulo="Saldos iniciales"
+    subtitulo="Los saldos con que la empresa llega de otro programa, en un comprobante de apertura"
+    tituloId="si-titulo"
+    [bloqueado]="ocupado() === 'leyendo' || ocupado() === 'aplicando'"
+    (cerrar)="cerrar()"
+  />
+
+  <div class="em-cuerpo">
+    <div class="si__paso">
+      <label class="em-campo si__corte">
+        <span>Fecha de corte</span>
+        <input
+          type="date"
+          [value]="corte()"
+          [attr.aria-invalid]="!corteValido()"
+          aria-describedby="si-corte-ayuda"
+          [disabled]="ocupado() === 'aplicando'"
+          (change)="cambiarCorte($any($event.target).value)"
+        />
+      </label>
+      <p class="em-ayuda" id="si-corte-ayuda">
+        El último día con los saldos del otro programa (por ejemplo, el cierre del mes anterior). Es
+        la fecha del comprobante de apertura.
+      </p>
+    </div>
+
+    <input
+      #selector
+      type="file"
+      class="imp__oculto"
+      accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      tabindex="-1"
+      aria-hidden="true"
+      (change)="alElegir(selector)"
+    />
+
+    <button
+      type="button"
+      class="imp__zona"
+      [disabled]="!!ocupado() || !corteValido()"
+      (click)="elegirArchivo()"
+      aria-describedby="si-ayuda"
+    >
+      <span class="imp__zona-icono" aria-hidden="true">
+        <lucide-icon
+          [name]="ocupado() === 'leyendo' ? 'loader-2' : 'upload'"
+          [size]="22"
+          [class.em-girar]="ocupado() === 'leyendo'"
+        />
+      </span>
+      <span class="imp__zona-texto">
+        @if (ocupado() === 'leyendo') {
+          <b>Leyendo {{ nombre() }}…</b>
+        } @else if (nombre()) {
+          <b>{{ nombre() }}</b>
+          <span>Toca para elegir otro archivo</span>
+        } @else {
+          <b>Elegir el archivo de saldos</b>
+          <span>Excel .xlsx o CSV, hasta 1,5 MB</span>
+        }
+      </span>
+    </button>
+
+    <div class="imp__ayuda-fila">
+      <p class="em-ayuda" id="si-ayuda">
+        Una fila por cuenta de movimiento (y por tercero o centro cuando la cuenta los pide), con
+        débito y crédito o con una columna «Saldo». Solo clases 1, 2, 3, 8 y 9. Los terceros que no
+        existan se crean si la fila trae su nombre.
+      </p>
+      <button
+        type="button"
+        class="imp__plantilla"
+        [disabled]="!!ocupado()"
+        (click)="descargarPlantilla()"
+      >
+        <lucide-icon
+          [name]="ocupado() === 'plantilla' ? 'loader-2' : 'download'"
+          [size]="14"
+          [class.em-girar]="ocupado() === 'plantilla'"
+          aria-hidden="true"
+        />
+        Descargar la plantilla
+      </button>
+    </div>
+
+    @if (vista(); as v) {
+      <dl class="si__totales" aria-label="Totales del archivo">
+        <div>
+          <dt>Débitos</dt>
+          <dd>{{ formatoMonto(v.totales.debitos) }}</dd>
+        </div>
+        <div>
+          <dt>Créditos</dt>
+          <dd>{{ formatoMonto(v.totales.creditos) }}</dd>
+        </div>
+        @if (cuadre(); as c) {
+          <div class="si__dif" [class.si__dif--ok]="c.cuadra" [class.si__dif--mal]="!c.cuadra">
+            <dt>Diferencia</dt>
+            <dd>
+              @if (c.cuadra) {
+                <lucide-icon name="circle-check" [size]="16" aria-hidden="true" /> Cuadra
+              } @else {
+                {{ c.diferencia }}
+                <span class="si__dif-lado">de más en {{ c.sobra }}</span>
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+
+      <ul class="imp__resumen" aria-label="Resumen de la vista previa">
+        <li class="imp__cifra imp__cifra--ok">
+          <b>{{ v.resumen.lineas }}</b> {{ v.resumen.lineas === 1 ? 'línea' : 'líneas' }}
+        </li>
+        <li class="imp__cifra">
+          <b>{{ v.resumen.terceros_nuevos }}</b>
+          {{ v.resumen.terceros_nuevos === 1 ? 'tercero nuevo' : 'terceros nuevos' }}
+        </li>
+        @if (v.avisos.length) {
+          <li class="imp__cifra imp__cifra--aviso">
+            <b>{{ v.avisos.length }}</b> {{ v.avisos.length === 1 ? 'aviso' : 'avisos' }}
+          </li>
+        }
+        @if (v.resumen.errores) {
+          <li class="imp__cifra imp__cifra--error">
+            <b>{{ v.resumen.errores }}</b> con error
+          </li>
+        }
+      </ul>
+
+      @if (v.errores.length) {
+        <section class="em-aviso em-aviso--error" aria-labelledby="si-errores">
+          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+          <div>
+            <b id="si-errores">Corrige estas filas en el archivo y vuelve a elegirlo</b>
+            <ul class="imp__filas">
+              @for (e of v.errores.slice(0, MUESTRA); track e.fila) {
+                <li>
+                  <span class="imp__fila">Fila {{ e.fila }}</span>
+                  @if (e.cuenta) {
+                    <b>{{ e.cuenta }}</b>
+                  }
+                  {{ e.mensaje }}
+                </li>
+              }
+            </ul>
+            @if (v.errores.length > MUESTRA) {
+              <p class="imp__mas">y {{ v.errores.length - MUESTRA }} filas más con error.</p>
+            }
+          </div>
+        </section>
+      }
+
+      @if (v.avisos.length) {
+        <section class="em-aviso" aria-labelledby="si-avisos">
+          <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+          <div>
+            <b id="si-avisos">Para revisar (no impiden crear el borrador)</b>
+            <ul class="imp__filas">
+              @for (a of v.avisos.slice(0, MUESTRA); track $index) {
+                <li>{{ a.mensaje }}</li>
+              }
+            </ul>
+          </div>
+        </section>
+      }
+
+      @if (v.terceros_nuevos.length) {
+        <details class="imp__lista">
+          <summary>Terceros que se crean ({{ v.terceros_nuevos.length }})</summary>
+          <ul class="imp__filas">
+            @for (t of v.terceros_nuevos.slice(0, MUESTRA); track t.numero_documento) {
+              <li>
+                <b>{{ t.nombre }}</b>
+                <span class="imp__meta">
+                  {{ t.dv ? t.numero_documento + '-' + t.dv : t.numero_documento }}
+                </span>
+              </li>
+            }
+          </ul>
+        </details>
+      }
+
+      @if (v.lineas.length) {
+        <details class="imp__lista" [open]="!v.errores.length && v.lineas.length <= 12">
+          <summary>Líneas del comprobante ({{ v.resumen.lineas }})</summary>
+          <ul class="si__lineas">
+            @for (l of v.lineas.slice(0, MUESTRA); track $index) {
+              <li class="si__linea">
+                <span class="si__cuenta">
+                  <span
+                    ><b>{{ l.cuenta_codigo }}</b> {{ l.cuenta_nombre }}</span
+                  >
+                  <span class="imp__meta">
+                    {{ textoFilas(l.filas) }}
+                    @if (l.tercero_documento) {
+                      · {{ l.tercero_nombre }} ({{ l.tercero_documento }}){{
+                        l.tercero_nuevo ? ', nuevo' : ''
+                      }}
+                    }
+                    @if (l.centro_codigo) {
+                      · centro {{ l.centro_codigo }}
+                    }
+                  </span>
+                </span>
+                <span class="si__valor">
+                  @if (montoOVacio(l.debito)) {
+                    <span class="si__lado">D</span> {{ formatoMonto(l.debito) }}
+                  } @else {
+                    <span class="si__lado">C</span> {{ formatoMonto(l.credito) }}
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+          @if (v.resumen.lineas > MUESTRA) {
+            <p class="imp__mas">
+              y {{ v.resumen.lineas - MUESTRA }} líneas más: las verás todas en el borrador.
+            </p>
+          }
+        </details>
+      }
+
+      @if (!v.errores.length && v.lineas.length) {
+        <div class="em-aviso em-aviso--info" role="status">
+          <lucide-icon name="circle-check" [size]="16" aria-hidden="true" />
+          <div>
+            Se creará un comprobante <b>AP</b> en borrador con fecha
+            <b>{{ fechaContable(corte()) }}</b
+            >. Después lo revisas y lo contabilizas;
+            @if (cuadre()?.cuadra) {
+              ya cuadra.
+            } @else {
+              no se contabiliza hasta que cuadre.
+            }
+          </div>
+        </div>
+      }
+    }
+
+    @if (error(); as texto) {
+      <div class="em-aviso em-aviso--error" role="alert">
+        <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+        <div>
+          {{ texto }}
+          @if (erroresDelServidor().length) {
+            <ul class="imp__filas">
+              @for (e of erroresDelServidor().slice(0, MUESTRA); track e.fila) {
+                <li>
+                  <span class="imp__fila">Fila {{ e.fila }}</span> {{ e.mensaje }}
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <footer class="em-pie">
+    <button
+      type="button"
+      class="btn btn--outline"
+      [disabled]="ocupado() === 'leyendo' || ocupado() === 'aplicando'"
+      (click)="cerrar()"
+    >
+      Cancelar
+    </button>
+    <button type="button" class="btn btn--primary" [disabled]="!sePuedeCrear()" (click)="crear()">
+      @if (ocupado() === 'aplicando') {
+        <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" /> Creando…
+      } @else {
+        Crear el borrador de apertura
+      }
+    </button>
+  </footer>
+</dialog>

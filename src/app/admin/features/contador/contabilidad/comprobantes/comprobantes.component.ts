@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Subscription, distinctUntilChanged, map } from 'rxjs';
@@ -13,11 +20,14 @@ import {
   Pencil,
   ReceiptText,
   RefreshCw,
+  Wallet,
 } from '../../../../../core/icons/phosphor';
 
+import { ToastService } from '../../../../../shared/toast/toast.service';
 import { ContabilidadEstado } from '../contabilidad-estado';
+import { SaldosInicialesDialogoComponent } from '../saldos-iniciales/saldos-iniciales-dialogo.component';
 import { ContabilidadService } from '../contabilidad.service';
-import { EstadoComprobante, ListaComprobantes } from '../contabilidad.models';
+import { EstadoComprobante, ListaComprobantes, ResultadoSaldos } from '../contabilidad.models';
 import {
   ESTADO_COMPROBANTE,
   errorDeContabilidad,
@@ -38,7 +48,7 @@ const ESTADOS: (EstadoComprobante | 'todos')[] = ['todos', 'BORRADOR', 'CONTABIL
   selector: 'app-comprobantes',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule, RouterLink],
+  imports: [LucideAngularModule, RouterLink, SaldosInicialesDialogoComponent],
   providers: [
     {
       provide: LUCIDE_ICONS,
@@ -53,6 +63,7 @@ const ESTADOS: (EstadoComprobante | 'todos')[] = ['todos', 'BORRADOR', 'CONTABIL
         Pencil,
         ReceiptText,
         RefreshCw,
+        Wallet,
       }),
     },
   ],
@@ -68,6 +79,8 @@ export class ComprobantesComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   protected readonly estado = inject(ContabilidadEstado);
+  private readonly toast = inject(ToastService);
+  private readonly dialogoSaldos = viewChild(SaldosInicialesDialogoComponent);
 
   protected readonly ESTADOS = ESTADOS;
   protected readonly ESTADO_COMPROBANTE = ESTADO_COMPROBANTE;
@@ -155,6 +168,23 @@ export class ComprobantesComponent {
   protected numero(c: { tipo?: string; numero: number | null; estado: EstadoComprobante }): string {
     if (c.numero === null) return `${c.tipo ?? ''} · sin número`;
     return `${c.tipo}-${c.numero}`;
+  }
+
+  /** Saldos iniciales (C1): abre la carga desde Excel/CSV. */
+  protected saldosIniciales(): void {
+    this.dialogoSaldos()?.abrir();
+  }
+
+  /** El AP quedó en borrador: se abre para revisarlo y contabilizarlo. */
+  protected saldosCreados(r: ResultadoSaldos): void {
+    this.toast.exito(
+      `Comprobante de apertura creado en borrador con ${r.resumen.lineas} líneas. Revísalo y contabilízalo.`,
+    );
+    this.estado.recargarTerceros().subscribe();
+    this.router.navigate([r.id_comprobante], {
+      relativeTo: this.route,
+      queryParamsHandling: 'preserve',
+    });
   }
 
   protected etiquetaEstado(e: EstadoComprobante | 'todos'): string {

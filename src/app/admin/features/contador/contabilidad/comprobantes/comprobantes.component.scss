@@ -13,6 +13,13 @@
   }
 }
 
+.cp__acciones {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
 .cp__nuevo {
   text-decoration: none;
 }
@@ -62,8 +69,12 @@
     min-width: 0;
   }
 
-  .cp__nuevo {
+  .cp__acciones {
     width: 100%;
-    justify-content: center;
+    flex-direction: column;
+
+    .btn {
+      justify-content: center;
+    }
   }
 }

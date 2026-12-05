@@ -1,4 +1,4 @@
-<!-- Comprobantes (Contabilidad · C0). -->
+<!-- Comprobantes (Contabilidad · C0) y la entrada a los saldos iniciales (C1). -->
 <div class="cb-seccion cp">
   <div class="cp__filtros">
     <div class="cb-fechas">
@@ -33,9 +33,14 @@
         </select>
       </label>
     </div>
-    <a class="btn btn--primary cp__nuevo" routerLink="nuevo" queryParamsHandling="preserve">
-      <lucide-icon name="file-plus-2" [size]="16" aria-hidden="true" /> Nuevo comprobante
-    </a>
+    <div class="cp__acciones">
+      <button type="button" class="btn btn--outline" (click)="saldosIniciales()">
+        <lucide-icon name="wallet" [size]="16" aria-hidden="true" /> Saldos iniciales
+      </button>
+      <a class="btn btn--primary cp__nuevo" routerLink="nuevo" queryParamsHandling="preserve">
+        <lucide-icon name="file-plus-2" [size]="16" aria-hidden="true" /> Nuevo comprobante
+      </a>
+    </div>
   </div>
 
   <div class="ui-filtros" role="group" aria-label="Filtrar por estado">
@@ -77,8 +82,11 @@
         <p class="ct-estado-titulo">Sin comprobantes en estas fechas</p>
         <p class="ct-estado-desc">
           Registra el primero con «Nuevo comprobante». Se guarda como borrador hasta que lo
-          contabilices.
+          contabilices. ¿La empresa viene de otro programa? Empieza por sus saldos iniciales.
         </p>
+        <button type="button" class="btn btn--outline" (click)="saldosIniciales()">
+          <lucide-icon name="wallet" [size]="16" aria-hidden="true" /> Cargar saldos iniciales
+        </button>
       </div>
     } @else {
       <div class="ct-tabla-wrap" [attr.aria-busy]="cargando()">
@@ -157,3 +165,5 @@
     }
   }
 </div>
+
+<app-saldos-iniciales-dialogo [idNegocio]="estado.idNegocio()!" (creado)="saldosCreados($event)" />
