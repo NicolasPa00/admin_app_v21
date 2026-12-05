@@ -33,6 +33,12 @@
   --shadow-lg: 0 8px 24px rgba(33, 33, 66, 0.12);
   --shadow-elevated: 0 2px 8px rgba(33, 33, 66, 0.08);
   --shadow-featured: 0 4px 20px rgba(var(--color-primary-rgb), 0.15);
+  // Rediseño 2026-12 (opción B «Capas con sello», elegida por el dueño): la tarjeta normal no lleva
+  // borde, flota con un anillo de 1 px y una sombra larga teñida de azul noche.
+  --shadow-card: 0 0 0 1px rgba(33, 33, 66, 0.06), 0 1px 2px rgba(33, 33, 66, 0.05),
+    0 14px 30px -16px rgba(33, 33, 66, 0.3);
+  // Capa hundida: lo secundario DENTRO de una tarjeta (4,96:1 para el texto apagado encima).
+  --color-surface-sunken: color-mix(in oklab, #5d5497 7%, #f4f3f8);
 
   // --- Texto ---
   --color-text-primary: #212142;
@@ -71,6 +77,10 @@
   --color-warning: #9a4a00;
   --color-warning-rgb: 154, 74, 0;
   --color-warning-bg: #fff3e0;
+  // Informativo («en prueba», «por iniciar») y neutro («pausado»): sin juicio. Medidos en el
+  // rediseño 2026-12: ΔE2000 ≥ 14 entre los cinco estados (los fondos pastel daban 2,9).
+  --color-info: #35589a;
+  --color-neutral: #5b5874;
 
   // --- Acentos (para datos: gráficas y series) ---
   --color-accent-blue: #4a6fb3;
@@ -121,6 +131,11 @@
   --radius-lg: 16px;
   --radius-xl: 24px;
   --radius-full: 9999px;
+  // Escala del rediseño 2026-12, tres valores y nada más: pieza pequeña (sello, filtro, contador),
+  // capa interna (hundida, logo) y tarjeta.
+  --radius-pieza: 6px;
+  --radius-capa: 10px;
+  --radius-tarjeta: 14px;
 
   // --- Transiciones ---
   --transition-fast: 150ms ease;
@@ -378,63 +393,116 @@ body {
   }
 }
 
-// --- Badge ---
+// --- Sello de estado (antes «badge») ---
+//
+// Rediseño 2026-12, opción B. Ya no es una píldora pastel: fondo blanco, borde fino del color del
+// estado y, si hay, un ícono que diga qué pasa. La palabra va SIEMPRE (rojo y ámbar se confunden
+// con deuteranopia). `.es-sello` es el nombre nuevo; `.es-badge` se conserva para no tocar el
+// marcado de las 35 pantallas que ya lo usan.
+//
+// Regla de urgencia: solo lo que pide hacer algo YA va relleno (`--accion`: «Vence hoy»,
+// «Rechazado»). Así una lista de 50 filas llama la atención únicamente donde hay que actuar.
+.es-sello,
 .es-badge {
+  --estado: var(--color-neutral);
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  padding: 2px 10px;
-  font-size: var(--font-size-xs);
+  gap: 5px;
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: 0.78125rem; // 12,5 px
   font-weight: 600;
-  border-radius: var(--radius-full);
-  line-height: 1.4;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--estado);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-pieza);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--estado) 40%, white);
 
-  &--success {
-    background-color: var(--color-success-bg);
-    color: var(--color-success);
+  svg,
+  lucide-icon,
+  .es-sello__icono {
+    width: 13px;
+    height: 13px;
+    flex: none;
   }
-  &--warning {
-    background-color: var(--color-warning-bg);
-    color: var(--color-warning);
-  }
-  &--error {
-    background-color: var(--color-error-bg);
-    color: var(--color-error);
-  }
-  &--primary {
-    background-color: rgba(var(--color-primary-rgb), 0.12);
-    color: var(--color-primary);
-  }
-  // Informativo, sin juicio: «por iniciar» no es un error ni un aviso.
-  &--info {
-    background-color: color-mix(in srgb, var(--color-accent-blue) 12%, transparent);
-    color: var(--color-accent-blue);
+
+  &--success { --estado: var(--color-success); }
+  &--warning { --estado: var(--color-warning); }
+  &--error   { --estado: var(--color-error); }
+  &--info    { --estado: var(--color-info); }
+  &--neutral { --estado: var(--color-neutral); }
+  &--primary { --estado: var(--color-primary); }
+
+  &--accion {
+    color: #fff;
+    background-color: var(--estado);
+    box-shadow: none;
   }
 }
 
-// --- Card base ---
+// --- Tarjeta ---
+//
+// Tres alturas, cada una para una jerarquía (nunca la misma tarjeta para todo):
+//   .es-card                 normal: blanca, flota, sin borde.
+//   .es-card--destacada      el dato principal de la pantalla: cabecera azul noche + cuerpo blanco
+//                            (`__cab` y `__cuerpo`). Una, como mucho dos, por pantalla.
+//   .es-capa                 lo secundario DENTRO de una tarjeta: hundida, sin sombra.
+// Sin ícono en recuadro tintado arriba de cada tarjeta: si algo identifica la tarjeta es el logo
+// del negocio o el título.
 .es-card {
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+  border-radius: var(--radius-tarjeta);
+  box-shadow: var(--shadow-card);
 
-  &:hover {
-    box-shadow: var(--shadow-md);
-    border-color: var(--color-primary);
+  &--destacada {
+    overflow: hidden;
+  }
+
+  &__cab {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm) var(--spacing-md);
+    flex-wrap: wrap;
+    padding: 12px 20px;
+    background-color: var(--color-sidebar-bg);
+    color: #fff;
+
+    h2,
+    h3 {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 650;
+      color: inherit;
+    }
+  }
+
+  &__cab-extra {
+    margin-left: auto;
+    font-size: var(--font-size-sm);
+    color: var(--color-sidebar-text);
+  }
+
+  &__cuerpo {
+    padding: 14px 20px 16px;
   }
 }
 
-// --- Metric card ---
+.es-capa {
+  background-color: var(--color-surface-sunken);
+  border-radius: var(--radius-capa);
+  padding: 12px 14px;
+}
+
+// --- Indicador ---
 .es-metric {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-lg);
+  gap: var(--spacing-xs);
+  padding: 20px;
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-tarjeta);
+  box-shadow: var(--shadow-card);
 
   &__header {
     display: flex;
@@ -442,39 +510,43 @@ body {
     justify-content: space-between;
   }
 
+  // El ícono acompaña, no se enmarca: sin recuadro tintado.
   &__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-md);
-    background-color: rgba(var(--color-primary-rgb), 0.1);
-    color: var(--color-primary);
+    display: inline-flex;
+    color: var(--color-text-muted);
   }
 
   &__value {
-    font-size: var(--font-size-2xl);
-    font-weight: 800;
+    font-size: 2rem;
+    font-weight: 750;
+    letter-spacing: -0.025em;
     color: var(--color-text-primary);
-    line-height: 1.2;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
   }
 
   &__label {
     font-size: var(--font-size-sm);
+    font-weight: 500;
     color: var(--color-text-secondary);
   }
 
   &__trend {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
+    gap: 4px;
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
 
     &--up { color: var(--color-success); }
     &--down { color: var(--color-error); }
   }
+}
+
+// Cifras que se comparan en columna: todas del mismo ancho.
+.num {
+  font-variant-numeric: tabular-nums;
 }
 
 // --- Accesibilidad: reducir movimiento ---
