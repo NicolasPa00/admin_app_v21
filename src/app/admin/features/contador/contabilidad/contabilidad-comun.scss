@@ -1,0 +1,91 @@
+/*
+  Piezas comunes de las secciones de «Contabilidad» (se incluye con `styleUrls` junto a
+  `contador-comun.scss`). Tokens `--color-*` del admin; nada fijo.
+*/
+
+.cb-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+
+/* Botón de acción destructiva (eliminar, anular): relleno rojo, mismo tamaño que `.btn`. */
+.cb-peligro {
+  background: var(--color-error);
+  border-color: var(--color-error);
+  color: var(--color-on-primary);
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-error) 86%, var(--color-text-primary));
+    border-color: color-mix(in srgb, var(--color-error) 86%, var(--color-text-primary));
+  }
+}
+
+.ct-icon-btn--peligro:hover:not(:disabled) {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+/* Fechas desde / hasta en la barra de filtros. */
+.cb-fechas {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  min-width: 0;
+
+  .ct-campo {
+    flex: 1 1 140px;
+  }
+
+  input,
+  select {
+    font: inherit;
+    font-size: var(--font-size-sm);
+    height: 38px;
+    padding: 0 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--color-focus);
+      box-shadow: var(--focus-ring);
+    }
+
+    @media (pointer: coarse) {
+      height: 44px;
+      font-size: 16px;
+    }
+  }
+}
+
+/* Montos: cifras tabulares, negativos en rojo. */
+.cb-monto {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cb-negativo {
+  color: var(--color-error);
+}
+
+/* Código de cuenta (cifras alineadas, sin monoespaciada). */
+.cb-codigo {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Botón con texto que se esconde en el celular (queda el ícono y el aria-label). */
+@media (max-width: 520px) {
+  .cb-texto-ancho {
+    display: none;
+  }
+}
