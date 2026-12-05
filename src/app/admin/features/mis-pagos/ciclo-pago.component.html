@@ -1,0 +1,43 @@
+<section class="cp" [class.cp--anual]="esAnual()" aria-labelledby="cp-titulo">
+  <div class="cp__texto">
+    @if (esAnual()) {
+      <h3 id="cp-titulo" class="cp__titulo">Pagas por año, con 2 meses gratis</h3>
+      <p class="cp__sub">
+        Cada renovación cubre 12 meses y pagas 10. Puedes volver a pagar mes a mes desde tu próxima
+        renovación.
+      </p>
+    } @else {
+      <h3 id="cp-titulo" class="cp__titulo">Paga el año y te regalamos 2 meses</h3>
+      <p class="cp__sub">
+        Pagas 10 meses y usas 12, en cualquier plan. Empieza en tu próxima renovación. El
+        certificado digital y los mensajes que cobra Meta van aparte.
+      </p>
+    }
+  </div>
+  <div class="cp__acciones">
+    @if (confirmando()) {
+      <span class="cp__pregunta">{{
+        esAnual() ? '¿Volver a mensual?' : '¿Pasar a pago anual?'
+      }}</span>
+      <button type="button" class="btn btn--primary" [disabled]="guardando()" (click)="cambiar()">
+        @if (guardando()) {
+          <lucide-icon name="loader-2" [size]="16" class="girando" aria-hidden="true" />
+        }
+        Sí, cambiar
+      </button>
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [disabled]="guardando()"
+        (click)="confirmando.set(false)"
+      >
+        Cancelar
+      </button>
+    } @else {
+      <!-- Oferta, no la acción de la pantalla: un enlace (el principal es pagar). -->
+      <button type="button" class="btn btn--link" (click)="confirmando.set(true)">
+        {{ esAnual() ? 'Volver a mensual' : 'Pasar a pago anual' }}
+      </button>
+    }
+  </div>
+</section>

@@ -44,16 +44,16 @@
     </aside>
   </div>
 } @else {
-  <!-- Panel dentro de la pantalla: la primera forma de pago, con el QR a la vista. -->
-  <section class="pb pb--en-linea" [attr.aria-labelledby]="uid + '-titulo'">
+  <!--
+    Panel dentro de la pantalla: la primera forma de pago, con el QR a la vista. Es una `.es-card`
+    normal: lo destacado de «Pagar mi plan» es la factura, no la forma de pagarla.
+  -->
+  <section class="pb pb--en-linea es-card" [attr.aria-labelledby]="uid + '-titulo'">
     <header class="pb__cab">
-      <span class="pb__cab-icono" aria-hidden="true">
-        <lucide-icon name="zap" [size]="20" />
-      </span>
       <div class="pb__cab-texto">
         <h3 class="pb__cab-tit" [id]="uid + '-titulo'">
           Paga con Bre-B
-          <span class="pb__cab-badge">Sin comisión</span>
+          <span class="es-sello es-sello--success pb__cab-badge">Sin comisión</span>
         </h3>
         <span class="pb__cab-sub">
           @if (facturas().length > 1) {

@@ -2,7 +2,6 @@
   NegociosComponent — Gestión de negocios (clientes) · Super Admin
   ============================================================ -->
 <div class="neg">
-
   <!-- Encabezado -->
   <header class="neg__head">
     <div>
@@ -17,12 +16,24 @@
 
   <!-- Pestañas: un negocio inactivo no desaparece, pasa a «Inactivos» y desde ahí se reactiva -->
   <div class="neg__tabs ui-pestanas" role="tablist" aria-label="Estado del negocio">
-    <button type="button" role="tab" class="ui-pestana" [class.ui-pestana--on]="tab() === 'A'"
-            [attr.aria-selected]="tab() === 'A'" (click)="setTab('A')">
+    <button
+      type="button"
+      role="tab"
+      class="ui-pestana"
+      [class.ui-pestana--on]="tab() === 'A'"
+      [attr.aria-selected]="tab() === 'A'"
+      (click)="setTab('A')"
+    >
       Activos <span class="ui-pestana__n">{{ totalActivos() }}</span>
     </button>
-    <button type="button" role="tab" class="ui-pestana" [class.ui-pestana--on]="tab() === 'I'"
-            [attr.aria-selected]="tab() === 'I'" (click)="setTab('I')">
+    <button
+      type="button"
+      role="tab"
+      class="ui-pestana"
+      [class.ui-pestana--on]="tab() === 'I'"
+      [attr.aria-selected]="tab() === 'I'"
+      (click)="setTab('I')"
+    >
       Inactivos <span class="ui-pestana__n">{{ totalInactivos() }}</span>
     </button>
   </div>
@@ -40,10 +51,16 @@
         aria-label="Buscar negocios"
       />
     </div>
-    <select class="input neg__select" (change)="onVencimiento($event)" aria-label="Vencimiento del plan">
+    <select
+      class="input neg__select"
+      (change)="onVencimiento($event)"
+      aria-label="Vencimiento del plan"
+    >
       <option value="ALL" [selected]="vencimientoFilter() === 'ALL'">Todos los vencimientos</option>
       @for (o of opcionesVencimiento; track o.clave) {
-        <option [value]="o.clave" [selected]="vencimientoFilter() === o.clave">{{ o.nombre }}</option>
+        <option [value]="o.clave" [selected]="vencimientoFilter() === o.clave">
+          {{ o.nombre }}
+        </option>
       }
     </select>
     <select class="input neg__select" (change)="onTipo($event)" aria-label="Módulo">
@@ -57,7 +74,9 @@
   <!-- Estados -->
   @if (loadingState() === 'loading' || loadingState() === 'idle') {
     <div class="neg__skeleton" aria-busy="true">
-      @for (_ of [1,2,3,4]; track $index) { <div class="neg__skeleton-row"></div> }
+      @for (_ of [1, 2, 3, 4]; track $index) {
+        <div class="neg__skeleton-row"></div>
+      }
     </div>
   }
 
@@ -76,149 +95,175 @@
         {{ tab() === 'A' ? 'Sin negocios activos para mostrar' : 'No hay negocios inactivos' }}
       </p>
       <p class="neg__state-desc">
-        {{ tab() === 'A' ? 'Ajusta los filtros o registra un nuevo negocio.' : 'Aquí aparecen los negocios que inactives, listos para reactivar.' }}
+        {{
+          tab() === 'A'
+            ? 'Ajusta los filtros o registra un nuevo negocio.'
+            : 'Aquí aparecen los negocios que inactives, listos para reactivar.'
+        }}
       </p>
     </div>
   }
 
   @if (loadingState() === 'success' && filtered().length > 0) {
-    <div class="neg__table-wrap">
-      <table class="neg__table">
-        <thead>
-          <tr>
-            <th>Negocio</th>
-            <th class="neg__col-contact">Contacto</th>
-            <th>Plan</th>
-            <th>Vencimiento</th>
-            <th>Estado</th>
-            <th class="neg__col-actions">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (n of visibles(); track n.id_negocio) {
-            <tr [class.neg__row--inactive]="n.estado === 'I'"
-                [class.neg__row--sede]="n.id_negocio_padre !== null">
-              <td>
-                <div class="neg__biz">
-                  <!-- Una sede va sangrada bajo su matriz: la lista las ordena así (ver
-                       `agrupados` en el componente) y esta flecha es lo que lo hace legible. -->
-                  @if (n.id_negocio_padre !== null) {
-                    <span class="neg__sede-guia" aria-hidden="true">
-                      <lucide-icon name="corner-down-right" [size]="16" />
-                    </span>
-                  }
-                  <span
-                    class="neg__biz-icon"
-                    [style.background]="(n.tipo_color || '#5d5497') + '22'"
-                    [style.color]="n.tipo_color || '#5d5497'"
-                  >
-                    <lucide-icon [name]="n.id_negocio_padre !== null ? 'map-pin' : 'building-2'"
-                                 [size]="20" aria-hidden="true" />
-                  </span>
-                  <div class="neg__biz-text">
-                    <span class="neg__biz-name">
-                      {{ n.nombre }}
-                      @if (n.id_negocio_padre !== null) {
-                        <span class="neg__sede-tag">Sede</span>
-                      } @else if (n.total_sedes > 0) {
-                        <span class="neg__sede-tag neg__sede-tag--matriz">
-                          {{ n.total_sedes }} {{ n.total_sedes === 1 ? 'sede' : 'sedes' }}
-                        </span>
-                      }
-                    </span>
-                    <span class="neg__biz-type">
-                      @if (n.matriz_nombre) { Sede de {{ n.matriz_nombre }} · }
-                      {{ n.tipo_nombre ?? '—' }}@if (n.nit) { · NIT {{ n.nit }} }
-                    </span>
-                  </div>
-                </div>
-              </td>
-              <td class="neg__col-contact neg__contact">
-                @if (n.email_contacto) { <span>{{ n.email_contacto }}</span> }
-                @if (n.telefono) { <span class="neg__muted">{{ n.telefono }}</span> }
-                @if (!n.email_contacto && !n.telefono) { <span class="neg__muted">—</span> }
-              </td>
-
-              <!-- Plan: qué contrató. El juicio (al día / vencido) va en Vencimiento. -->
-              <td>
-                @if (n.plan; as p) {
-                  <span class="es-badge es-badge--primary">{{ p.nombre }}</span>
-                } @else {
-                  <span class="neg__muted">—</span>
-                }
-              </td>
-
-              <!-- Vencimiento: la fecha manda; cuando el negocio paga, se corre y el estado cambia -->
-              <td>
-                @if (venc(n); as v) {
-                  <div class="neg__venc">
-                    <span
-                      class="es-badge"
-                      [class.es-badge--success]="v.tono === 'success'"
-                      [class.es-badge--warning]="v.tono === 'warning'"
-                      [class.es-badge--error]="v.tono === 'error'"
-                      [class.es-badge--info]="v.tono === 'info'"
-                    >{{ v.etiqueta }}</span>
-                    <span class="neg__venc-fecha">
-                      @switch (v.clave) {
-                        @case ('PENDIENTE') { Inicia {{ formatearDia(v.inicio) }} }
-                        @case ('SIN_PLAN') { — }
-                        @case ('GRACIA') { Venció {{ formatearDia(v.fin) }} · bloqueo {{ formatearDia(v.limiteGracia) }} }
-                        @case ('VENCIDO') { Venció {{ formatearDia(v.fin) }} }
-                        @default { {{ v.fin ? 'Vence ' + formatearDia(v.fin) : 'Sin fecha de fin' }} }
-                      }
-                    </span>
-                  </div>
-                }
-              </td>
-
-              <td>
-                <span class="es-badge" [class.es-badge--success]="n.estado === 'A'" [class.es-badge--error]="n.estado === 'I'">
-                  {{ n.estado === 'A' ? 'Activo' : 'Inactivo' }}
-                </span>
-              </td>
-              <td>
-                <div class="neg__actions">
-                  <!-- Personal del negocio: quién trabaja ahí y con qué rol. Abre un modal aparte. -->
-                  <button type="button" class="neg__icon-btn" (click)="abrirPersonal(n)"
-                          title="Personal del negocio" aria-label="Ver personal del negocio">
-                    <lucide-icon name="user-round" [size]="16" aria-hidden="true" />
-                  </button>
-                  <button type="button" class="neg__icon-btn" (click)="openEdit(n)" title="Editar" aria-label="Editar negocio">
-                    <lucide-icon name="pencil" [size]="16" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    class="neg__icon-btn"
-                    [class.neg__icon-btn--danger]="n.estado === 'A'"
-                    [disabled]="actionId() === n.id_negocio"
-                    (click)="pedirCambioEstado(n)"
-                    [title]="n.estado === 'A' ? 'Desactivar' : 'Activar'"
-                    [attr.aria-label]="n.estado === 'A' ? 'Desactivar negocio' : 'Activar negocio'"
-                  >
-                    <lucide-icon name="power" [size]="16" aria-hidden="true" />
-                  </button>
-                  <!-- Sedes: solo en una matriz. Una sede no puede tener sedes (un solo nivel). -->
-                  @if (n.id_negocio_padre === null) {
-                    <button type="button" class="neg__icon-btn" (click)="abrirSedes(n)"
-                            title="Sedes del negocio" aria-label="Ver y añadir sedes">
-                      <lucide-icon name="map-pin" [size]="16" aria-hidden="true" />
-                    </button>
-                  }
-                  <button type="button" class="neg__icon-btn" (click)="abrirHistorial(n)"
-                          title="Historial" aria-label="Ver historial del negocio">
-                    <lucide-icon name="history" [size]="16" aria-hidden="true" />
-                  </button>
-                  <button type="button" class="neg__icon-btn neg__icon-btn--danger"
-                          (click)="pedirEliminar(n)" title="Eliminar" aria-label="Eliminar negocio">
-                    <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
-                  </button>
-                </div>
-              </td>
+    <div class="neg__table-wrap es-card">
+      <!-- Solo la tabla se desplaza (el paginador no): el borde derecho se desvanece mientras
+           quede tabla por ver, para que en el celular no parezca cortada. -->
+      <div class="neg__scroll">
+        <table class="neg__table">
+          <thead>
+            <tr>
+              <th>Negocio</th>
+              <th class="neg__col-contact">Contacto</th>
+              <th>Plan</th>
+              <th>Vencimiento</th>
+              <th>Estado</th>
+              <th class="neg__col-actions">Acciones</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (n of visibles(); track n.id_negocio) {
+              <tr
+                [class.neg__row--inactive]="n.estado === 'I'"
+                [class.neg__row--sede]="n.id_negocio_padre !== null"
+              >
+                <td>
+                  <div class="neg__biz">
+                    <!-- Una sede va sangrada bajo su matriz: la lista las ordena así (ver
+                       `agrupados` en el componente) y esta flecha es lo que lo hace legible. -->
+                    @if (n.id_negocio_padre !== null) {
+                      <span class="neg__sede-guia" aria-hidden="true">
+                        <lucide-icon name="corner-down-right" [size]="16" />
+                      </span>
+                    }
+                    <div class="neg__biz-text">
+                      <span class="neg__biz-name">
+                        {{ n.nombre }}
+                        @if (n.id_negocio_padre !== null) {
+                          <span class="es-sello es-sello--neutral neg__sede-tag">Sede</span>
+                        } @else if (n.total_sedes > 0) {
+                          <span class="es-sello es-sello--primary neg__sede-tag">
+                            {{ n.total_sedes }} {{ n.total_sedes === 1 ? 'sede' : 'sedes' }}
+                          </span>
+                        }
+                      </span>
+                      <!-- Sin tipo no se pinta «—»: la línea lleva solo lo que hay. -->
+                      @if (lineaTipo(n); as linea) {
+                        <span class="neg__biz-type">{{ linea }}</span>
+                      }
+                    </div>
+                  </div>
+                </td>
+                <td class="neg__col-contact neg__contact">
+                  @if (n.email_contacto) {
+                    <span>{{ n.email_contacto }}</span>
+                  }
+                  @if (n.telefono) {
+                    <span class="neg__muted">{{ n.telefono }}</span>
+                  }
+                  @if (!n.email_contacto && !n.telefono) {
+                    <span class="neg__muted">—</span>
+                  }
+                </td>
+
+                <!-- Plan: qué contrató. El juicio (al día / vencido) va en Vencimiento. -->
+                <td>
+                  @if (n.plan; as p) {
+                    <span class="neg__plan">{{ p.nombre }}</span>
+                  } @else {
+                    <span class="neg__muted">—</span>
+                  }
+                </td>
+
+                <!-- Vencimiento: la fecha manda; cuando el negocio paga, se corre y el estado cambia -->
+                <td>
+                  @if (venc(n); as v) {
+                    <div class="neg__venc">
+                      <span [class]="sello(v)">{{ v.etiqueta }}</span>
+                      <!-- Sin plan no hay fecha: no se pinta la línea (antes un «—» descuadraba). -->
+                      @if (v.clave !== 'SIN_PLAN') {
+                        <span class="neg__venc-fecha">{{ fechaVenc(v) }}</span>
+                      }
+                    </div>
+                  }
+                </td>
+
+                <td>
+                  <span
+                    class="es-sello"
+                    [class.es-sello--success]="n.estado === 'A'"
+                    [class.es-sello--neutral]="n.estado === 'I'"
+                  >
+                    {{ n.estado === 'A' ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+                <td>
+                  <ng-container
+                    [ngTemplateOutlet]="accionesTpl"
+                    [ngTemplateOutletContext]="{ $implicit: n }"
+                  />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!--
+        En el celular (≤ 640 px) cada fila es una tarjeta: nombre y tipo/plan arriba con el estado
+        a la derecha; abajo el vencimiento y las mismas acciones. Mismos datos que la tabla.
+      -->
+      <ul class="neg__fichas" aria-label="Negocios">
+        @for (n of visibles(); track n.id_negocio) {
+          <li
+            class="neg-ficha es-card"
+            [class.neg__row--inactive]="n.estado === 'I'"
+            [class.neg-ficha--sede]="n.id_negocio_padre !== null"
+          >
+            <div class="neg-ficha__arriba">
+              <div class="neg__biz-text">
+                <span class="neg__biz-name">
+                  {{ n.nombre }}
+                  @if (n.id_negocio_padre !== null) {
+                    <span class="es-sello es-sello--neutral neg__sede-tag">Sede</span>
+                  } @else if (n.total_sedes > 0) {
+                    <span class="es-sello es-sello--primary neg__sede-tag">
+                      {{ n.total_sedes }} {{ n.total_sedes === 1 ? 'sede' : 'sedes' }}
+                    </span>
+                  }
+                </span>
+                @if (lineaTipo(n); as linea) {
+                  <span class="neg__biz-type">{{ linea }}</span>
+                }
+                <!-- Sin plan no se repite aquí: ya lo dice el sello de abajo. -->
+                @if (n.plan) {
+                  <span class="neg__biz-type">Plan {{ n.plan.nombre }}</span>
+                }
+              </div>
+              <span
+                class="es-sello"
+                [class.es-sello--success]="n.estado === 'A'"
+                [class.es-sello--neutral]="n.estado === 'I'"
+              >
+                {{ n.estado === 'A' ? 'Activo' : 'Inactivo' }}
+              </span>
+            </div>
+            <div class="neg-ficha__abajo">
+              @if (venc(n); as v) {
+                <div class="neg__venc">
+                  <span [class]="sello(v)">{{ v.etiqueta }}</span>
+                  @if (v.clave !== 'SIN_PLAN') {
+                    <span class="neg__venc-fecha">{{ fechaVenc(v) }}</span>
+                  }
+                </div>
+              }
+              <ng-container
+                [ngTemplateOutlet]="accionesTpl"
+                [ngTemplateOutletContext]="{ $implicit: n }"
+              />
+            </div>
+          </li>
+        }
+      </ul>
       <app-paginador
         [pagina]="pagina()"
         [total]="filtered().length"
@@ -229,6 +274,114 @@
     </div>
   }
 </div>
+
+<!--
+  Acciones de una fila (tabla y tarjeta del celular): dos a la vista —personal y editar— y el
+  resto en «Más acciones», con su nombre escrito. Hacen exactamente lo mismo que antes.
+-->
+<ng-template #accionesTpl let-n>
+  <div class="neg__actions">
+    <!-- Personal del negocio: quién trabaja ahí y con qué rol. Abre un modal aparte. -->
+    <button
+      type="button"
+      class="neg__icon-btn"
+      (click)="abrirPersonal(n)"
+      title="Personal del negocio"
+      aria-label="Ver personal del negocio"
+    >
+      <lucide-icon name="user-round" [size]="16" aria-hidden="true" />
+    </button>
+    <button
+      type="button"
+      class="neg__icon-btn"
+      (click)="openEdit(n)"
+      title="Editar"
+      aria-label="Editar negocio"
+    >
+      <lucide-icon name="pencil" [size]="16" aria-hidden="true" />
+    </button>
+    <button
+      type="button"
+      class="neg__icon-btn"
+      [class.is-on]="menu()?.id === n.id_negocio"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="menu()?.id === n.id_negocio"
+      [attr.aria-controls]="menu()?.id === n.id_negocio ? 'neg-menu' : null"
+      title="Más acciones"
+      aria-label="Más acciones"
+      (click)="alternarMenu(n, $event)"
+      (keydown)="teclaBotonMenu(n, $event)"
+    >
+      <lucide-icon name="dots-three" [size]="18" aria-hidden="true" />
+    </button>
+  </div>
+</ng-template>
+
+<!--
+  «Más acciones»: un solo menú para toda la página, fijo junto al botón que lo abrió (así no lo
+  recorta la tabla desplazable). Flechas, Inicio y Fin recorren; Escape cierra y devuelve el foco
+  al botón; un clic fuera, Tab o desplazar la página lo cierran.
+-->
+@if (menu(); as m) {
+  @if (negocioDelMenu(); as n) {
+    <div
+      id="neg-menu"
+      class="neg-menu es-menu"
+      role="menu"
+      [attr.aria-label]="'Más acciones de ' + n.nombre"
+      [style.top.px]="m.top"
+      [style.left.px]="m.left"
+      [class.neg-menu--arriba]="m.arriba"
+      (keydown)="teclaMenu($event)"
+    >
+      <!-- Sedes: solo en una matriz. Una sede no puede tener sedes (un solo nivel). -->
+      @if (n.id_negocio_padre === null) {
+        <button
+          type="button"
+          role="menuitem"
+          tabindex="-1"
+          class="es-menu__item"
+          (click)="desdeMenu('sedes')"
+        >
+          <lucide-icon name="map-pin" [size]="16" aria-hidden="true" />
+          Sedes del negocio
+        </button>
+      }
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        class="es-menu__item"
+        (click)="desdeMenu('historial')"
+      >
+        <lucide-icon name="history" [size]="16" aria-hidden="true" />
+        Historial
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        class="es-menu__item"
+        [disabled]="actionId() === n.id_negocio"
+        (click)="desdeMenu('estado')"
+      >
+        <lucide-icon name="power" [size]="16" aria-hidden="true" />
+        {{ n.estado === 'A' ? 'Desactivar negocio' : 'Activar negocio' }}
+      </button>
+      <div class="es-menu__sep" role="separator"></div>
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        class="es-menu__item es-menu__item--peligro"
+        (click)="desdeMenu('eliminar')"
+      >
+        <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+        Eliminar negocio
+      </button>
+    </div>
+  }
+}
 
 <!-- ════════════ Modal: personal del negocio ════════════ -->
 @if (personalDe(); as n) {
@@ -243,9 +396,14 @@
   Cabecera y pie fijos; solo el cuerpo se desplaza, para que los botones no se escondan. -->
 @if (modalMode(); as mode) {
   <div class="neg-modal">
-    <div class="neg-modal__card" [class.neg-modal__card--wide]="mode === 'edit'"
-         [class.neg-modal__card--asistente]="mode === 'create'"
-         role="dialog" aria-modal="true" aria-labelledby="neg-modal-title">
+    <div
+      class="neg-modal__card"
+      [class.neg-modal__card--wide]="mode === 'edit'"
+      [class.neg-modal__card--asistente]="mode === 'create'"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="neg-modal-title"
+    >
       <app-modal-cabecera
         [icono]="mode === 'create' ? 'plus' : 'pencil'"
         [titulo]="mode === 'create' ? 'Registrar negocio' : 'Editar negocio'"
@@ -260,48 +418,77 @@
           <app-pasos [pasos]="pasosCrear" [indice]="crearPaso()" etiqueta="Pasos del registro" />
 
           @switch (crearPaso()) {
-
             <!-- ── Paso 1: datos del negocio ── -->
             @case (0) {
               <h3 class="neg-modal__section neg-modal__section--first">Datos del negocio</h3>
               <div class="neg-form__grid">
                 <div class="neg-form__field neg-form__field--full">
                   <label class="neg-form__label" for="neg-nombre">Nombre del negocio *</label>
-                  <input id="neg-nombre" class="input" [value]="createForm().nombre" (input)="updateCreate('nombre', $event)" placeholder="Ej. La Parrilla de Juan" />
+                  <input
+                    id="neg-nombre"
+                    class="input"
+                    [value]="createForm().nombre"
+                    (input)="updateCreate('nombre', $event)"
+                    placeholder="Ej. La Parrilla de Juan"
+                  />
                 </div>
                 <div class="neg-form__field">
                   <label class="neg-form__label" for="neg-rubro">Tipo de negocio *</label>
                   <select id="neg-rubro" class="input" (change)="updateCreate('id_rubro', $event)">
-                    <option value="" disabled [selected]="!createForm().id_rubro">Selecciona…</option>
+                    <option value="" disabled [selected]="!createForm().id_rubro">
+                      Selecciona…
+                    </option>
                     @for (g of rubrosPorModulo(); track g.modulo) {
                       <optgroup [label]="'Aplicativo ' + g.modulo">
                         @for (r of g.rubros; track r.id_tipo_negocio) {
-                          <option [value]="r.id_tipo_negocio" [selected]="createForm().id_rubro === '' + r.id_tipo_negocio">{{ r.etiqueta }}</option>
+                          <option
+                            [value]="r.id_tipo_negocio"
+                            [selected]="createForm().id_rubro === '' + r.id_tipo_negocio"
+                          >
+                            {{ r.etiqueta }}
+                          </option>
                         }
                       </optgroup>
                     }
                   </select>
                   <small class="neg-form__hint neg-form__hint--block">
-                    El oficio queda en la ficha del cliente; el aplicativo es el software que se le monta.
+                    El oficio queda en la ficha del cliente; el aplicativo es el software que se le
+                    monta.
                   </small>
                 </div>
                 <div class="neg-form__field">
                   <label class="neg-form__label" for="neg-pais">País *</label>
                   <select id="neg-pais" class="input" (change)="updateCreate('pais', $event)">
                     @for (p of paises; track p.codigo) {
-                      <option [value]="p.codigo" [selected]="p.codigo === createForm().pais">{{ p.nombre }}</option>
+                      <option [value]="p.codigo" [selected]="p.codigo === createForm().pais">
+                        {{ p.nombre }}
+                      </option>
                     }
                   </select>
-                  <small class="neg-form__hint neg-form__hint--block">Decide el indicativo con el que se guardan los teléfonos de sus clientes.</small>
+                  <small class="neg-form__hint neg-form__hint--block"
+                    >Decide el indicativo con el que se guardan los teléfonos de sus
+                    clientes.</small
+                  >
                 </div>
                 <div class="neg-form__field">
                   <label class="neg-form__label" for="neg-nit">NIT</label>
-                  <input id="neg-nit" class="input" [value]="createForm().nit" (input)="updateCreate('nit', $event)" />
+                  <input
+                    id="neg-nit"
+                    class="input"
+                    [value]="createForm().nit"
+                    (input)="updateCreate('nit', $event)"
+                  />
                 </div>
                 <div class="neg-form__field">
                   <label class="neg-form__label" for="neg-email">Email de contacto</label>
-                  <input id="neg-email" class="input" type="email" [value]="createForm().email_contacto" (input)="updateCreate('email_contacto', $event)"
-                         [attr.aria-invalid]="negocioEmailInvalido() ? 'true' : null" />
+                  <input
+                    id="neg-email"
+                    class="input"
+                    type="email"
+                    [value]="createForm().email_contacto"
+                    (input)="updateCreate('email_contacto', $event)"
+                    [attr.aria-invalid]="negocioEmailInvalido() ? 'true' : null"
+                  />
                   @if (negocioEmailInvalido()) {
                     <small class="neg-form__error">Revisa el formato del correo.</small>
                   }
@@ -317,7 +504,12 @@
                 </div>
                 <div class="neg-form__field">
                   <label class="neg-form__label" for="neg-direccion">Dirección</label>
-                  <input id="neg-direccion" class="input" [value]="createForm().direccion" (input)="updateCreate('direccion', $event)" />
+                  <input
+                    id="neg-direccion"
+                    class="input"
+                    [value]="createForm().direccion"
+                    (input)="updateCreate('direccion', $event)"
+                  />
                 </div>
               </div>
             }
@@ -327,17 +519,21 @@
               <div class="neg-user-mode">
                 <h3 class="neg-modal__section neg-modal__section--first">Usuario administrador</h3>
                 <div class="neg-user-mode__tabs" role="group" aria-label="Modo de usuario">
-                  <button type="button"
-                          class="neg-user-mode__tab"
-                          [class.neg-user-mode__tab--active]="userMode() === 'nuevo'"
-                          (click)="setUserMode('nuevo')">
+                  <button
+                    type="button"
+                    class="neg-user-mode__tab"
+                    [class.neg-user-mode__tab--active]="userMode() === 'nuevo'"
+                    (click)="setUserMode('nuevo')"
+                  >
                     <lucide-icon name="user-plus" [size]="14" aria-hidden="true" />
                     Nuevo
                   </button>
-                  <button type="button"
-                          class="neg-user-mode__tab"
-                          [class.neg-user-mode__tab--active]="userMode() === 'existente'"
-                          (click)="setUserMode('existente')">
+                  <button
+                    type="button"
+                    class="neg-user-mode__tab"
+                    [class.neg-user-mode__tab--active]="userMode() === 'existente'"
+                    (click)="setUserMode('existente')"
+                  >
                     <lucide-icon name="user-round" [size]="14" aria-hidden="true" />
                     Existente
                   </button>
@@ -348,15 +544,30 @@
                 <div class="neg-form__grid">
                   <div class="neg-form__field">
                     <label class="neg-form__label" for="neg-a-nombre">Primer nombre *</label>
-                    <input id="neg-a-nombre" class="input" [value]="createForm().a_primer_nombre" (input)="updateCreate('a_primer_nombre', $event)" />
+                    <input
+                      id="neg-a-nombre"
+                      class="input"
+                      [value]="createForm().a_primer_nombre"
+                      (input)="updateCreate('a_primer_nombre', $event)"
+                    />
                   </div>
                   <div class="neg-form__field">
                     <label class="neg-form__label" for="neg-a-apellido">Primer apellido *</label>
-                    <input id="neg-a-apellido" class="input" [value]="createForm().a_primer_apellido" (input)="updateCreate('a_primer_apellido', $event)" />
+                    <input
+                      id="neg-a-apellido"
+                      class="input"
+                      [value]="createForm().a_primer_apellido"
+                      (input)="updateCreate('a_primer_apellido', $event)"
+                    />
                   </div>
                   <div class="neg-form__field">
                     <label class="neg-form__label" for="neg-a-id">Identificación *</label>
-                    <input id="neg-a-id" class="input" [value]="createForm().a_num_identificacion" (input)="updateCreate('a_num_identificacion', $event)" />
+                    <input
+                      id="neg-a-id"
+                      class="input"
+                      [value]="createForm().a_num_identificacion"
+                      (input)="updateCreate('a_num_identificacion', $event)"
+                    />
                   </div>
                   <div class="neg-form__field">
                     <label class="neg-form__label" for="neg-a-email">
@@ -387,19 +598,50 @@
                   </div>
                   <div class="neg-form__field">
                     <label class="neg-form__label" for="neg-a-pass">Contraseña temporal *</label>
-                    <input id="neg-a-pass" class="input" type="text" [value]="createForm().a_password" (input)="updateCreate('a_password', $event)" placeholder="Mín. 8, una mayúscula y un número" />
+                    <input
+                      id="neg-a-pass"
+                      class="input"
+                      type="text"
+                      [value]="createForm().a_password"
+                      (input)="updateCreate('a_password', $event)"
+                      placeholder="Mín. 8, una mayúscula y un número"
+                    />
                   </div>
-                  <ul class="pwd-checks neg-form__field--full" aria-label="Requisitos de la contraseña">
-                    <li class="pwd-checks__item" [class.pwd-checks__item--ok]="passwordChecks().length">
-                      <lucide-icon [name]="passwordChecks().length ? 'check' : 'x'" [size]="14" aria-hidden="true" />
+                  <ul
+                    class="pwd-checks neg-form__field--full"
+                    aria-label="Requisitos de la contraseña"
+                  >
+                    <li
+                      class="pwd-checks__item"
+                      [class.pwd-checks__item--ok]="passwordChecks().length"
+                    >
+                      <lucide-icon
+                        [name]="passwordChecks().length ? 'check' : 'x'"
+                        [size]="14"
+                        aria-hidden="true"
+                      />
                       Mínimo 8 caracteres
                     </li>
-                    <li class="pwd-checks__item" [class.pwd-checks__item--ok]="passwordChecks().upper">
-                      <lucide-icon [name]="passwordChecks().upper ? 'check' : 'x'" [size]="14" aria-hidden="true" />
+                    <li
+                      class="pwd-checks__item"
+                      [class.pwd-checks__item--ok]="passwordChecks().upper"
+                    >
+                      <lucide-icon
+                        [name]="passwordChecks().upper ? 'check' : 'x'"
+                        [size]="14"
+                        aria-hidden="true"
+                      />
                       Al menos una mayúscula
                     </li>
-                    <li class="pwd-checks__item" [class.pwd-checks__item--ok]="passwordChecks().number">
-                      <lucide-icon [name]="passwordChecks().number ? 'check' : 'x'" [size]="14" aria-hidden="true" />
+                    <li
+                      class="pwd-checks__item"
+                      [class.pwd-checks__item--ok]="passwordChecks().number"
+                    >
+                      <lucide-icon
+                        [name]="passwordChecks().number ? 'check' : 'x'"
+                        [size]="14"
+                        aria-hidden="true"
+                      />
                       Al menos un número
                     </li>
                   </ul>
@@ -422,35 +664,70 @@
                       />
                       @if (searchLoading()) {
                         <p class="neg-user-search__loading">
-                          <lucide-icon name="loader-2" [size]="14" class="neg__spin" aria-hidden="true" /> Buscando…
+                          <lucide-icon
+                            name="loader-2"
+                            [size]="14"
+                            class="neg__spin"
+                            aria-hidden="true"
+                          />
+                          Buscando…
                         </p>
                       }
-                      @if (!searchLoading() && usuarioResults().length > 0 && !usuarioSeleccionado()) {
+                      @if (
+                        !searchLoading() && usuarioResults().length > 0 && !usuarioSeleccionado()
+                      ) {
                         <ul class="neg-user-results" role="listbox">
                           @for (u of usuarioResults(); track u.id_usuario) {
-                            <li class="neg-user-results__item" role="option" (click)="selectUsuario(u)" (keydown.enter)="selectUsuario(u)" tabindex="0">
-                              <span class="neg-user-results__name">{{ u.primer_nombre }} {{ u.primer_apellido }}</span>
-                              <span class="neg-user-results__meta">{{ u.email || 'Sin correo' }} · {{ u.num_identificacion }}</span>
+                            <li
+                              class="neg-user-results__item"
+                              role="option"
+                              (click)="selectUsuario(u)"
+                              (keydown.enter)="selectUsuario(u)"
+                              tabindex="0"
+                            >
+                              <span class="neg-user-results__name"
+                                >{{ u.primer_nombre }} {{ u.primer_apellido }}</span
+                              >
+                              <span class="neg-user-results__meta"
+                                >{{ u.email || 'Sin correo' }} · {{ u.num_identificacion }}</span
+                              >
                             </li>
                           }
                         </ul>
                       }
-                      @if (!searchLoading() && usuarioQuery().trim().length >= 2 && usuarioResults().length === 0 && !usuarioSeleccionado()) {
-                        <p class="neg-user-search__loading">Sin resultados para "{{ usuarioQuery() }}"</p>
+                      @if (
+                        !searchLoading() &&
+                        usuarioQuery().trim().length >= 2 &&
+                        usuarioResults().length === 0 &&
+                        !usuarioSeleccionado()
+                      ) {
+                        <p class="neg-user-search__loading">
+                          Sin resultados para "{{ usuarioQuery() }}"
+                        </p>
                       }
                     </div>
                     @if (usuarioSeleccionado(); as u) {
                       <div class="neg-user-selected">
                         <div class="neg-user-selected__info">
-                          <span class="neg-user-selected__name">{{ u.primer_nombre }} {{ u.primer_apellido }}</span>
-                          <span class="neg-user-selected__meta">{{ u.email || 'Sin correo' }} · {{ u.num_identificacion }}</span>
+                          <span class="neg-user-selected__name"
+                            >{{ u.primer_nombre }} {{ u.primer_apellido }}</span
+                          >
+                          <span class="neg-user-selected__meta"
+                            >{{ u.email || 'Sin correo' }} · {{ u.num_identificacion }}</span
+                          >
                         </div>
-                        <button type="button" class="neg-user-selected__clear" (click)="clearUsuario()" aria-label="Quitar usuario seleccionado">
+                        <button
+                          type="button"
+                          class="neg-user-selected__clear"
+                          (click)="clearUsuario()"
+                          aria-label="Quitar usuario seleccionado"
+                        >
                           <lucide-icon name="x" [size]="14" aria-hidden="true" />
                         </button>
                       </div>
                       <small class="neg-form__hint neg-form__hint--block">
-                        Se suma como administrador de este negocio; sus otros negocios y roles no cambian.
+                        Se suma como administrador de este negocio; sus otros negocios y roles no
+                        cambian.
                       </small>
                     }
                   </div>
@@ -465,7 +742,9 @@
                 <div class="neg-form__field neg-form__field--full">
                   <label class="neg-form__label" for="neg-plan">Plan asignado</label>
                   <select id="neg-plan" class="input" (change)="updateCreate('id_plan', $event)">
-                    <option value="" [selected]="!createForm().id_plan">Sin plan · prueba de {{ diasPrueba }} días</option>
+                    <option value="" [selected]="!createForm().id_plan">
+                      Sin plan · prueba de {{ diasPrueba }} días
+                    </option>
                     @for (p of planes(); track p.id_plan) {
                       <option [value]="p.id_plan" [selected]="esPlanCreate(p.id_plan)">
                         {{ p.nombre }} — {{ formatPrecio(p) }} / mes
@@ -475,12 +754,27 @@
                 </div>
                 <div class="neg-form__field">
                   <label class="neg-form__label" for="neg-inicio">Fecha de inicio *</label>
-                  <input id="neg-inicio" class="input" type="date" [value]="createForm().fecha_inicio" (input)="updateCreate('fecha_inicio', $event)" />
+                  <input
+                    id="neg-inicio"
+                    class="input"
+                    type="date"
+                    [value]="createForm().fecha_inicio"
+                    (input)="updateCreate('fecha_inicio', $event)"
+                  />
                 </div>
                 <div class="neg-form__field">
                   @if (createForm().id_plan) {
                     <label class="neg-form__label" for="neg-meses">Duración (meses) *</label>
-                    <input id="neg-meses" class="input" type="number" min="1" max="60" step="1" [value]="createForm().meses" (input)="updateCreate('meses', $event)" />
+                    <input
+                      id="neg-meses"
+                      class="input"
+                      type="number"
+                      min="1"
+                      max="60"
+                      step="1"
+                      [value]="createForm().meses"
+                      (input)="updateCreate('meses', $event)"
+                    />
                   } @else {
                     <span class="neg-form__label">Duración</span>
                     <span class="neg-form__static">{{ diasPrueba }} días de prueba</span>
@@ -490,11 +784,20 @@
 
               @if (createVigencia(); as v) {
                 <div class="neg-vig" role="status" aria-live="polite">
-                  <lucide-icon name="calendar-range" [size]="20" class="neg-vig__icon" aria-hidden="true" />
+                  <lucide-icon
+                    name="calendar-range"
+                    [size]="20"
+                    class="neg-vig__icon"
+                    aria-hidden="true"
+                  />
                   <div class="neg-vig__rango">
-                    <span class="neg-vig__punto"><small>Inicia</small><strong>{{ formatearDia(v.inicio) }}</strong></span>
+                    <span class="neg-vig__punto"
+                      ><small>Inicia</small><strong>{{ formatearDia(v.inicio) }}</strong></span
+                    >
                     <span class="neg-vig__flecha" aria-hidden="true">→</span>
-                    <span class="neg-vig__punto"><small>Termina</small><strong>{{ formatearDia(v.fin) }}</strong></span>
+                    <span class="neg-vig__punto"
+                      ><small>Termina</small><strong>{{ formatearDia(v.fin) }}</strong></span
+                    >
                   </div>
                   <p class="neg-vig__nota">
                     @if (createForm().id_plan) {
@@ -505,24 +808,30 @@
                   </p>
                 </div>
               } @else {
-                <p class="neg-form__error">Indica la fecha de inicio y una duración de 1 a 60 meses.</p>
+                <p class="neg-form__error">
+                  Indica la fecha de inicio y una duración de 1 a 60 meses.
+                </p>
               }
 
               <div class="neg-total">
                 <div class="neg-total__fila neg-total__fila--total">
                   <span>Total mensual</span>
-                  <strong>{{ resumenCrear().plan ? formatPrecio(resumenCrear().plan!) : '$0 (prueba)' }}</strong>
+                  <strong>{{
+                    resumenCrear().plan ? formatPrecio(resumenCrear().plan!) : '$0 (prueba)'
+                  }}</strong>
                 </div>
                 <p class="neg-total__nota">
-                  Los complementos (usuarios y cajas adicionales) se añaden al editar el negocio, cuando
-                  ya tiene su suscripción de cobro.
+                  Los complementos (usuarios y cajas adicionales) se añaden al editar el negocio,
+                  cuando ya tiene su suscripción de cobro.
                 </p>
               </div>
             }
 
             <!-- ── Paso 4: resumen y confirmación ── -->
             @case (3) {
-              <h3 class="neg-modal__section neg-modal__section--first">Revisa antes de registrar</h3>
+              <h3 class="neg-modal__section neg-modal__section--first">
+                Revisa antes de registrar
+              </h3>
 
               <dl class="neg-resumen">
                 <div class="neg-resumen__grupo">
@@ -530,11 +839,18 @@
                   <dd>
                     <strong>{{ createForm().nombre }}</strong>
                     <span>{{ resumenCrear().rubro }} · aplicativo {{ resumenCrear().modulo }}</span>
-                    <span>{{ resumenCrear().pais }}@if (createForm().nit) { · NIT {{ createForm().nit }} }</span>
+                    <span
+                      >{{ resumenCrear().pais }}
+                      @if (createForm().nit) {
+                        · NIT {{ createForm().nit }}
+                      }
+                    </span>
                     @if (createForm().email_contacto || createForm().telefono) {
                       <span>{{ createForm().email_contacto }} {{ createForm().telefono }}</span>
                     }
-                    @if (createForm().direccion) { <span>{{ createForm().direccion }}</span> }
+                    @if (createForm().direccion) {
+                      <span>{{ createForm().direccion }}</span>
+                    }
                   </dd>
                 </div>
                 <div class="neg-resumen__grupo">
@@ -544,18 +860,29 @@
                     @if (userMode() === 'existente') {
                       <span>Usuario existente: se suma a este negocio y conserva los demás.</span>
                     } @else {
-                      <span>Usuario nuevo · CC {{ createForm().a_num_identificacion }}@if (createForm().a_email) { · {{ createForm().a_email }} }</span>
+                      <span
+                        >Usuario nuevo · CC {{ createForm().a_num_identificacion }}
+                        @if (createForm().a_email) {
+                          · {{ createForm().a_email }}
+                        }
+                      </span>
                     }
                   </dd>
                 </div>
                 <div class="neg-resumen__grupo">
                   <dt>Plan</dt>
                   <dd>
-                    <strong>{{ resumenCrear().plan ? resumenCrear().plan!.nombre : 'Prueba de ' + diasPrueba + ' días' }}</strong>
+                    <strong>{{
+                      resumenCrear().plan
+                        ? resumenCrear().plan!.nombre
+                        : 'Prueba de ' + diasPrueba + ' días'
+                    }}</strong>
                     @if (createVigencia(); as v) {
                       <span>Del {{ formatearDia(v.inicio) }} al {{ formatearDia(v.fin) }}</span>
                     }
-                    @if (resumenCrear().plan; as pl) { <span>{{ formatPrecio(pl) }} al mes</span> }
+                    @if (resumenCrear().plan; as pl) {
+                      <span>{{ formatPrecio(pl) }} al mes</span>
+                    }
                   </dd>
                 </div>
               </dl>
@@ -566,17 +893,31 @@
         <!-- ─── EDITAR: dos pestañas ─── -->
         @if (mode === 'edit' && editForm(); as f) {
           <div class="neg-tabs ui-pestanas" role="tablist" aria-label="Secciones del negocio">
-            <button type="button" role="tab" class="ui-pestana"
-                    [class.ui-pestana--on]="editTab() === 'datos'"
-                    [attr.aria-selected]="editTab() === 'datos'" (click)="editTab.set('datos')">
+            <button
+              type="button"
+              role="tab"
+              class="ui-pestana"
+              [class.ui-pestana--on]="editTab() === 'datos'"
+              [attr.aria-selected]="editTab() === 'datos'"
+              (click)="editTab.set('datos')"
+            >
               Datos generales
             </button>
-            <button type="button" role="tab" class="ui-pestana"
-                    [class.ui-pestana--on]="editTab() === 'plan'"
-                    [attr.aria-selected]="editTab() === 'plan'" (click)="editTab.set('plan')">
+            <button
+              type="button"
+              role="tab"
+              class="ui-pestana"
+              [class.ui-pestana--on]="editTab() === 'plan'"
+              [attr.aria-selected]="editTab() === 'plan'"
+              (click)="editTab.set('plan')"
+            >
               Plan y vigencia
               @if (planModificado() || complementosModificados()) {
-                <span class="neg-tabs__punto" title="Cambios sin guardar" aria-label="Cambios sin guardar"></span>
+                <span
+                  class="neg-tabs__punto"
+                  title="Cambios sin guardar"
+                  aria-label="Cambios sin guardar"
+                ></span>
               }
             </button>
           </div>
@@ -585,7 +926,12 @@
             <div class="neg-form__grid">
               <div class="neg-form__field neg-form__field--full">
                 <label class="neg-form__label" for="neg-e-nombre">Nombre del negocio *</label>
-                <input id="neg-e-nombre" class="input" [value]="f.nombre" (input)="updateEdit('nombre', $event)" />
+                <input
+                  id="neg-e-nombre"
+                  class="input"
+                  [value]="f.nombre"
+                  (input)="updateEdit('nombre', $event)"
+                />
               </div>
               <div class="neg-form__field">
                 <label class="neg-form__label" for="neg-e-rubro">Tipo de negocio</label>
@@ -593,7 +939,12 @@
                   @for (g of rubrosEditPorModulo(); track g.modulo) {
                     <optgroup [label]="'Aplicativo ' + g.modulo">
                       @for (r of g.rubros; track r.id_tipo_negocio) {
-                        <option [value]="r.id_tipo_negocio" [selected]="esRubroEdit(r.id_tipo_negocio)">{{ r.etiqueta }}</option>
+                        <option
+                          [value]="r.id_tipo_negocio"
+                          [selected]="esRubroEdit(r.id_tipo_negocio)"
+                        >
+                          {{ r.etiqueta }}
+                        </option>
                       }
                     </optgroup>
                   }
@@ -606,18 +957,33 @@
                 <label class="neg-form__label" for="neg-e-pais">País *</label>
                 <select id="neg-e-pais" class="input" (change)="updateEdit('pais', $event)">
                   @for (p of paises; track p.codigo) {
-                    <option [value]="p.codigo" [selected]="p.codigo === f.pais">{{ p.nombre }}</option>
+                    <option [value]="p.codigo" [selected]="p.codigo === f.pais">
+                      {{ p.nombre }}
+                    </option>
                   }
                 </select>
-                <small class="neg-form__hint neg-form__hint--block">Decide el indicativo con el que se guardan los teléfonos de sus clientes.</small>
+                <small class="neg-form__hint neg-form__hint--block"
+                  >Decide el indicativo con el que se guardan los teléfonos de sus clientes.</small
+                >
               </div>
               <div class="neg-form__field">
                 <label class="neg-form__label" for="neg-e-nit">NIT</label>
-                <input id="neg-e-nit" class="input" [value]="f.nit" (input)="updateEdit('nit', $event)" />
+                <input
+                  id="neg-e-nit"
+                  class="input"
+                  [value]="f.nit"
+                  (input)="updateEdit('nit', $event)"
+                />
               </div>
               <div class="neg-form__field">
                 <label class="neg-form__label" for="neg-e-email">Email de contacto</label>
-                <input id="neg-e-email" class="input" type="email" [value]="f.email_contacto" (input)="updateEdit('email_contacto', $event)" />
+                <input
+                  id="neg-e-email"
+                  class="input"
+                  type="email"
+                  [value]="f.email_contacto"
+                  (input)="updateEdit('email_contacto', $event)"
+                />
               </div>
               <div class="neg-form__field">
                 <label class="neg-form__label" for="neg-e-telefono">Teléfono</label>
@@ -630,34 +996,43 @@
               </div>
               <div class="neg-form__field">
                 <label class="neg-form__label" for="neg-e-direccion">Dirección</label>
-                <input id="neg-e-direccion" class="input" [value]="f.direccion" (input)="updateEdit('direccion', $event)" />
+                <input
+                  id="neg-e-direccion"
+                  class="input"
+                  [value]="f.direccion"
+                  (input)="updateEdit('direccion', $event)"
+                />
               </div>
             </div>
           } @else {
             <!-- Plan y vigencia: el plan es del negocio, por eso se gestiona aquí, directo -->
             @if (editNegocio(); as n) {
               @if (vencPlan(n.plan); as va) {
-                <div class="neg-plan-actual" [class]="'neg-plan-actual neg-plan-actual--' + va.tono">
+                <div class="neg-plan-actual es-capa">
                   <div class="neg-plan-actual__top">
                     <span class="neg-plan-actual__titulo">Actual</span>
                     @if (n.plan) {
-                      <span class="es-badge es-badge--primary">{{ n.plan.nombre }}</span>
+                      <span class="neg-plan-actual__plan">{{ n.plan.nombre }}</span>
                     }
-                    <span
-                      class="es-badge"
-                      [class.es-badge--success]="va.tono === 'success'"
-                      [class.es-badge--warning]="va.tono === 'warning'"
-                      [class.es-badge--error]="va.tono === 'error'"
-                      [class.es-badge--info]="va.tono === 'info'"
-                    >{{ va.etiqueta }}</span>
+                    <span [class]="sello(va)">{{ va.etiqueta }}</span>
                   </div>
                   @if (n.plan) {
                     <div class="neg-vig__rango">
-                      <span class="neg-vig__punto"><small>Inicia</small><strong>{{ formatearDia(va.inicio) }}</strong></span>
+                      <span class="neg-vig__punto"
+                        ><small>Inicia</small><strong>{{ formatearDia(va.inicio) }}</strong></span
+                      >
                       <span class="neg-vig__flecha" aria-hidden="true">→</span>
-                      <span class="neg-vig__punto"><small>Vence</small><strong>{{ va.fin ? formatearDia(va.fin) : 'Sin fecha de fin' }}</strong></span>
+                      <span class="neg-vig__punto"
+                        ><small>Vence</small
+                        ><strong>{{
+                          va.fin ? formatearDia(va.fin) : 'Sin fecha de fin'
+                        }}</strong></span
+                      >
                       @if (va.fin) {
-                        <span class="neg-vig__punto"><small>Bloqueo tras gracia</small><strong>{{ formatearDia(va.limiteGracia) }}</strong></span>
+                        <span class="neg-vig__punto"
+                          ><small>Bloqueo tras gracia</small
+                          ><strong>{{ formatearDia(va.limiteGracia) }}</strong></span
+                        >
                       }
                     </div>
                   } @else {
@@ -675,9 +1050,13 @@
                   <label class="neg-form__label" for="neg-c-plan">Plan</label>
                   <select id="neg-c-plan" class="input" (change)="updatePlan('id_plan', $event)">
                     @if (!editNegocio()?.plan) {
-                      <option [value]="planNinguno" [selected]="c.id_plan === planNinguno">Sin plan asignado</option>
+                      <option [value]="planNinguno" [selected]="c.id_plan === planNinguno">
+                        Sin plan asignado
+                      </option>
                     }
-                    <option value="" [selected]="c.id_plan === ''">Prueba de {{ diasPrueba }} días (Plan Básico)</option>
+                    <option value="" [selected]="c.id_plan === ''">
+                      Prueba de {{ diasPrueba }} días (Plan Básico)
+                    </option>
                     @for (pl of planes(); track pl.id_plan) {
                       <option [value]="pl.id_plan" [selected]="esPlanEdit(pl.id_plan)">
                         {{ pl.nombre }} — {{ formatPrecio(pl) }} / mes
@@ -688,12 +1067,27 @@
                 @if (c.id_plan !== planNinguno) {
                   <div class="neg-form__field">
                     <label class="neg-form__label" for="neg-c-inicio">Fecha de inicio *</label>
-                    <input id="neg-c-inicio" class="input" type="date" [value]="c.fecha_inicio" (input)="updatePlan('fecha_inicio', $event)" />
+                    <input
+                      id="neg-c-inicio"
+                      class="input"
+                      type="date"
+                      [value]="c.fecha_inicio"
+                      (input)="updatePlan('fecha_inicio', $event)"
+                    />
                   </div>
                   <div class="neg-form__field">
                     @if (c.id_plan) {
                       <label class="neg-form__label" for="neg-c-meses">Duración (meses) *</label>
-                      <input id="neg-c-meses" class="input" type="number" min="1" max="60" step="1" [value]="c.meses" (input)="updatePlan('meses', $event)" />
+                      <input
+                        id="neg-c-meses"
+                        class="input"
+                        type="number"
+                        min="1"
+                        max="60"
+                        step="1"
+                        [value]="c.meses"
+                        (input)="updatePlan('meses', $event)"
+                      />
                     } @else {
                       <span class="neg-form__label">Duración</span>
                       <span class="neg-form__static">{{ diasPrueba }} días de prueba</span>
@@ -705,23 +1099,37 @@
               @if (aplicaPlan()) {
                 @if (cambioVigencia(); as v) {
                   <div class="neg-vig" role="status" aria-live="polite">
-                    <lucide-icon name="calendar-range" [size]="20" class="neg-vig__icon" aria-hidden="true" />
+                    <lucide-icon
+                      name="calendar-range"
+                      [size]="20"
+                      class="neg-vig__icon"
+                      aria-hidden="true"
+                    />
                     <div class="neg-vig__rango">
-                      <span class="neg-vig__punto"><small>Nueva vigencia · inicia</small><strong>{{ formatearDia(v.inicio) }}</strong></span>
+                      <span class="neg-vig__punto"
+                        ><small>Nueva vigencia · inicia</small
+                        ><strong>{{ formatearDia(v.inicio) }}</strong></span
+                      >
                       <span class="neg-vig__flecha" aria-hidden="true">→</span>
-                      <span class="neg-vig__punto"><small>Vence</small><strong>{{ formatearDia(v.fin) }}</strong></span>
+                      <span class="neg-vig__punto"
+                        ><small>Vence</small><strong>{{ formatearDia(v.fin) }}</strong></span
+                      >
                     </div>
-                    <p class="neg-vig__nota">Se aplica al guardar y reemplaza la vigencia actual.</p>
+                    <p class="neg-vig__nota">
+                      Se aplica al guardar y reemplaza la vigencia actual.
+                    </p>
                   </div>
                 } @else {
-                  <p class="neg-form__error">Indica la fecha de inicio y una duración de 1 a 60 meses.</p>
+                  <p class="neg-form__error">
+                    Indica la fecha de inicio y una duración de 1 a 60 meses.
+                  </p>
                 }
 
                 @if (cambioDejaHueco()) {
                   <p class="neg-plan-cambio__aviso" role="alert">
                     <lucide-icon name="triangle-alert" [size]="15" aria-hidden="true" />
-                    El plan actual se cierra al guardar: hasta el {{ formatearDia(c.fecha_inicio) }} el
-                    negocio quedará sin plan activo.
+                    El plan actual se cierra al guardar: hasta el
+                    {{ formatearDia(c.fecha_inicio) }} el negocio quedará sin plan activo.
                   </p>
                 }
               } @else if (editNegocio()?.plan) {
@@ -759,7 +1167,13 @@
                     <div class="neg-comp__linea">
                       <strong>{{ c.nombre }}</strong>
                       <span>· {{ formatPrecioValor(c.precio) }} c/u al mes ·</span>
-                      <strong>{{ subtotalDe(c.codigo) === null ? '…' : formatPrecioValor(subtotalDe(c.codigo)!) }}/mes</strong>
+                      <strong
+                        >{{
+                          subtotalDe(c.codigo) === null
+                            ? '…'
+                            : formatPrecioValor(subtotalDe(c.codigo)!)
+                        }}/mes</strong
+                      >
                       @if (c.cortesia > 0) {
                         <span class="es-badge es-badge--info">{{ c.cortesia }} de cortesía</span>
                       }
@@ -774,7 +1188,9 @@
                           placeholder="0"
                           [max]="c.cantidad_maxima"
                           [value]="c.cantidad || ''"
-                          (input)="cambiarComplemento(c.codigo, 'cantidad', $any($event.target).value)"
+                          (input)="
+                            cambiarComplemento(c.codigo, 'cantidad', $any($event.target).value)
+                          "
                         />
                       </label>
                       <label class="neg-comp__campo">
@@ -786,7 +1202,13 @@
                           placeholder="0"
                           [max]="c.cantidad"
                           [value]="c.cantidad_facturable || ''"
-                          (input)="cambiarComplemento(c.codigo, 'cantidad_facturable', $any($event.target).value)"
+                          (input)="
+                            cambiarComplemento(
+                              c.codigo,
+                              'cantidad_facturable',
+                              $any($event.target).value
+                            )
+                          "
                         />
                       </label>
                     </div>
@@ -797,10 +1219,14 @@
               @if (limites(); as l) {
                 <p class="neg-comp__limites">
                   Con lo asignado hoy:
-                  <strong>{{ l.usuarios.total ?? '∞' }}</strong> usuarios
-                  ({{ l.usuarios.incluidos ?? '∞' }} del plan + {{ l.usuarios.adicionales }}) ·
-                  <strong>{{ l.cajas.total ?? '∞' }}</strong> cajas
-                  ({{ l.cajas.incluidos ?? '∞' }} del plan + {{ l.cajas.adicionales }})
+                  <strong>{{ l.usuarios.total ?? '∞' }}</strong> usuarios ({{
+                    l.usuarios.incluidos ?? '∞'
+                  }}
+                  del plan + {{ l.usuarios.adicionales }}) ·
+                  <strong>{{ l.cajas.total ?? '∞' }}</strong> cajas ({{
+                    l.cajas.incluidos ?? '∞'
+                  }}
+                  del plan + {{ l.cajas.adicionales }})
                 </p>
               }
             }
@@ -812,7 +1238,8 @@
                   <span>Plan</span><span>{{ formatPrecioValor(t.precio_plan) }}</span>
                 </div>
                 <div class="neg-total__fila">
-                  <span>Complementos</span><span>{{ formatPrecioValor(totalComplementos() ?? 0) }}</span>
+                  <span>Complementos</span
+                  ><span>{{ formatPrecioValor(totalComplementos() ?? 0) }}</span>
                 </div>
                 <div class="neg-total__fila neg-total__fila--total">
                   <span>Total mensual que quedará</span>
@@ -838,28 +1265,54 @@
       }
 
       <footer class="neg-modal__foot">
-        <button type="button" class="btn btn--outline" (click)="closeModal()" [disabled]="saving()">Cancelar</button>
+        <button type="button" class="btn btn--outline" (click)="closeModal()" [disabled]="saving()">
+          Cancelar
+        </button>
         @if (mode === 'create') {
           @if (crearPaso() > 0) {
-            <button type="button" class="btn btn--outline" (click)="pasoAnterior()" [disabled]="saving()">Atrás</button>
+            <button
+              type="button"
+              class="btn btn--outline"
+              (click)="pasoAnterior()"
+              [disabled]="saving()"
+            >
+              Atrás
+            </button>
           }
           @if (crearPaso() < pasosCrear.length - 1) {
-            <button type="button" class="btn btn--primary" [disabled]="!pasoCrearValido()" (click)="pasoSiguiente()">
+            <button
+              type="button"
+              class="btn btn--primary"
+              [disabled]="!pasoCrearValido()"
+              (click)="pasoSiguiente()"
+            >
               Siguiente
             </button>
           } @else {
-            <button type="button" class="btn btn--primary" [disabled]="!createValid() || saving()" (click)="submitCreate()">
+            <button
+              type="button"
+              class="btn btn--primary"
+              [disabled]="!createValid() || saving()"
+              (click)="submitCreate()"
+            >
               @if (saving()) {
-                <lucide-icon name="loader-2" [size]="16" class="neg__spin" aria-hidden="true" /> Registrando…
+                <lucide-icon name="loader-2" [size]="16" class="neg__spin" aria-hidden="true" />
+                Registrando…
               } @else {
                 <lucide-icon name="check" [size]="16" aria-hidden="true" /> Registrar negocio
               }
             </button>
           }
         } @else {
-          <button type="button" class="btn btn--primary" [disabled]="!editValid() || saving()" (click)="submitEdit()">
+          <button
+            type="button"
+            class="btn btn--primary"
+            [disabled]="!editValid() || saving()"
+            (click)="submitEdit()"
+          >
             @if (saving()) {
-              <lucide-icon name="loader-2" [size]="16" class="neg__spin" aria-hidden="true" /> Guardando…
+              <lucide-icon name="loader-2" [size]="16" class="neg__spin" aria-hidden="true" />
+              Guardando…
             } @else {
               <lucide-icon name="check" [size]="16" aria-hidden="true" /> Guardar cambios
             }
@@ -881,25 +1334,35 @@
       aria-describedby="neg-est-desc"
       (click)="$event.stopPropagation()"
     >
-      <app-modal-cabecera icono="power"
-                          [titulo]="n.estado === 'A' ? 'Desactivar negocio' : 'Activar negocio'"
-                          tituloId="neg-est-title" [bloqueado]="actionId() !== null"
-                          (cerrar)="cancelarCambioEstado()" />
+      <app-modal-cabecera
+        icono="power"
+        [titulo]="n.estado === 'A' ? 'Desactivar negocio' : 'Activar negocio'"
+        tituloId="neg-est-title"
+        [bloqueado]="actionId() !== null"
+        (cerrar)="cancelarCambioEstado()"
+      />
 
       <div class="neg-modal__body" id="neg-est-desc">
         @if (n.estado === 'A') {
           <p class="neg-confirm__lead">
-            <strong>{{ n.nombre }}</strong> y sus usuarios perderán acceso a su cuenta hasta que lo reactives.
+            <strong>{{ n.nombre }}</strong> y sus usuarios perderán acceso a su cuenta hasta que lo
+            reactives.
           </p>
           <p class="neg-confirm__note">
-            Sus datos, plan y configuración no cambian. Pasa a la pestaña «Inactivos», desde donde se reactiva.
+            Sus datos, plan y configuración no cambian. Pasa a la pestaña «Inactivos», desde donde
+            se reactiva.
           </p>
           <label class="neg-form__label neg-confirm__motivo" for="neg-est-motivo">
             Motivo <span class="neg-form__optional">(opcional, queda en el historial)</span>
           </label>
-          <input id="neg-est-motivo" class="input" maxlength="300" [value]="motivoEstado()"
-                 (input)="motivoEstado.set($any($event.target).value)"
-                 placeholder="Ej. dejó de pagar, pidió pausa…" />
+          <input
+            id="neg-est-motivo"
+            class="input"
+            maxlength="300"
+            [value]="motivoEstado()"
+            (input)="motivoEstado.set($any($event.target).value)"
+            placeholder="Ej. dejó de pagar, pidió pausa…"
+          />
         } @else {
           <p class="neg-confirm__lead">
             <strong>{{ n.nombre }}</strong> y sus usuarios podrán volver a entrar a su cuenta.
@@ -908,7 +1371,12 @@
       </div>
 
       <footer class="neg-modal__foot">
-        <button type="button" class="btn btn--outline" (click)="cancelarCambioEstado()" [disabled]="actionId() !== null">
+        <button
+          type="button"
+          class="btn btn--outline"
+          (click)="cancelarCambioEstado()"
+          [disabled]="actionId() !== null"
+        >
           Cancelar
         </button>
         <button
@@ -941,9 +1409,13 @@
       aria-labelledby="neg-del-title"
       (click)="$event.stopPropagation()"
     >
-      <app-modal-cabecera icono="trash-2" [titulo]="'Eliminar «' + n.nombre + '»'"
-                          tituloId="neg-del-title" [bloqueado]="eliminando()"
-                          (cerrar)="cancelarEliminar()" />
+      <app-modal-cabecera
+        icono="trash-2"
+        [titulo]="'Eliminar «' + n.nombre + '»'"
+        tituloId="neg-del-title"
+        [bloqueado]="eliminando()"
+        (cerrar)="cancelarEliminar()"
+      />
 
       <div class="neg-modal__body">
         <div class="neg__alert neg-del__warn" role="alert">
@@ -955,7 +1427,9 @@
         </div>
 
         @switch (eliminacionEstado()) {
-          @case ('loading') { <p class="neg-comp__vacio">Calculando lo que se eliminaría…</p> }
+          @case ('loading') {
+            <p class="neg-comp__vacio">Calculando lo que se eliminaría…</p>
+          }
           @case ('error') {
             <p class="neg-comp__vacio">
               No se pudo calcular lo que se eliminaría, así que no se puede continuar.
@@ -991,11 +1465,21 @@
                         <strong>{{ u.nombre || 'Sin nombre' }}</strong>
                         <small>{{ u.identificacion }}</small>
                       </span>
-                      <span class="es-badge" [class.es-badge--error]="u.accion === 'eliminar'" [class.es-badge--info]="u.accion === 'desvincular'">
+                      <span
+                        class="es-badge"
+                        [class.es-badge--error]="u.accion === 'eliminar'"
+                        [class.es-badge--info]="u.accion === 'desvincular'"
+                      >
                         @if (u.accion === 'eliminar') {
                           Se elimina
                         } @else {
-                          Se desvincula · sigue en {{ u.otros_negocios > 0 ? u.otros_negocios + (u.otros_negocios === 1 ? ' otro negocio' : ' otros negocios') : 'la plataforma' }}
+                          Se desvincula · sigue en
+                          {{
+                            u.otros_negocios > 0
+                              ? u.otros_negocios +
+                                (u.otros_negocios === 1 ? ' otro negocio' : ' otros negocios')
+                              : 'la plataforma'
+                          }}
                         }
                       </span>
                     </li>
@@ -1052,17 +1536,33 @@
       </div>
 
       <footer class="neg-modal__foot neg-del__foot">
-        <button type="button" class="btn btn--outline" (click)="cancelarEliminar()" [disabled]="eliminando()">
+        <button
+          type="button"
+          class="btn btn--outline"
+          (click)="cancelarEliminar()"
+          [disabled]="eliminando()"
+        >
           Cancelar
         </button>
         @if (n.estado === 'A') {
-          <button type="button" class="btn btn--secondary" (click)="inactivarEnVezDeEliminar()" [disabled]="eliminando()">
+          <button
+            type="button"
+            class="btn btn--secondary"
+            (click)="inactivarEnVezDeEliminar()"
+            [disabled]="eliminando()"
+          >
             <lucide-icon name="power" [size]="16" aria-hidden="true" /> Inactivar en su lugar
           </button>
         }
-        <button type="button" class="btn neg-btn--danger" [disabled]="!confirmacionOk() || eliminando()" (click)="confirmarEliminar()">
+        <button
+          type="button"
+          class="btn neg-btn--danger"
+          [disabled]="!confirmacionOk() || eliminando()"
+          (click)="confirmarEliminar()"
+        >
           @if (eliminando()) {
-            <lucide-icon name="loader-2" [size]="16" class="neg__spin" aria-hidden="true" /> Eliminando…
+            <lucide-icon name="loader-2" [size]="16" class="neg__spin" aria-hidden="true" />
+            Eliminando…
           } @else {
             <lucide-icon name="trash-2" [size]="16" aria-hidden="true" /> Eliminar definitivamente
           }
@@ -1082,8 +1582,13 @@
       aria-labelledby="neg-his-title"
       (click)="$event.stopPropagation()"
     >
-      <app-modal-cabecera icono="history" titulo="Historial" tituloId="neg-his-title"
-                          [subtitulo]="n.nombre" (cerrar)="cerrarHistorial()" />
+      <app-modal-cabecera
+        icono="history"
+        titulo="Historial"
+        tituloId="neg-his-title"
+        [subtitulo]="n.nombre"
+        (cerrar)="cerrarHistorial()"
+      />
       <div class="neg-modal__body">
         <ng-container *ngTemplateOutlet="lineaTiempo" />
       </div>
@@ -1106,12 +1611,21 @@
       aria-labelledby="neg-sedes-title"
       (click)="$event.stopPropagation()"
     >
-      <app-modal-cabecera icono="map-pin" titulo="Sedes" tituloId="neg-sedes-title"
-                          [subtitulo]="matriz.nombre" (cerrar)="cerrarSedes()" />
+      <app-modal-cabecera
+        icono="map-pin"
+        titulo="Sedes"
+        tituloId="neg-sedes-title"
+        [subtitulo]="matriz.nombre"
+        (cerrar)="cerrarSedes()"
+      />
       <div class="neg-modal__body">
         @switch (sedesEstado()) {
-          @case ('loading') { <p class="neg-comp__vacio">Cargando sedes…</p> }
-          @case ('error') { <p class="neg-comp__vacio">No se pudieron cargar las sedes.</p> }
+          @case ('loading') {
+            <p class="neg-comp__vacio">Cargando sedes…</p>
+          }
+          @case ('error') {
+            <p class="neg-comp__vacio">No se pudieron cargar las sedes.</p>
+          }
           @default {
             @if (sedesInfo(); as info) {
               @if (info.sedes.length === 0) {
@@ -1122,18 +1636,27 @@
               } @else {
                 <ul class="neg-sedes">
                   @for (s of info.sedes; track s.id_negocio) {
-                    <li class="neg-sedes__item" [class.neg-sedes__item--inactive]="s.estado === 'I'">
+                    <li
+                      class="neg-sedes__item"
+                      [class.neg-sedes__item--inactive]="s.estado === 'I'"
+                    >
                       <div class="neg-sedes__texto">
                         <span class="neg-sedes__nombre">{{ s.nombre }}</span>
                         <span class="neg-sedes__meta">
-                          @if (s.direccion) { {{ s.direccion }} · }
+                          @if (s.direccion) {
+                            {{ s.direccion }} ·
+                          }
                           {{ s.plan_nombre ?? 'Sin plan' }}
-                          @if (s.plan_fecha_fin) { · hasta {{ formatearDia(s.plan_fecha_fin) }} }
+                          @if (s.plan_fecha_fin) {
+                            · hasta {{ formatearDia(s.plan_fecha_fin) }}
+                          }
                         </span>
                       </div>
-                      <span class="es-badge"
-                            [class.es-badge--success]="s.estado === 'A'"
-                            [class.es-badge--error]="s.estado === 'I'">
+                      <span
+                        class="es-badge"
+                        [class.es-badge--success]="s.estado === 'A'"
+                        [class.es-badge--error]="s.estado === 'I'"
+                      >
                         {{ s.estado === 'A' ? 'Activa' : 'Inactiva' }}
                       </span>
                     </li>
@@ -1152,7 +1675,11 @@
               }
 
               @if (!sedeFormAbierto()) {
-                <button type="button" class="btn btn--primary neg-sedes__add" (click)="abrirFormSede()">
+                <button
+                  type="button"
+                  class="btn btn--primary neg-sedes__add"
+                  (click)="abrirFormSede()"
+                >
                   <lucide-icon name="plus" [size]="16" aria-hidden="true" />
                   Añadir sede
                 </button>
@@ -1162,77 +1689,116 @@
                      formulario de verdad y la recarga de página se llevaba el modal por delante. -->
                 <form class="neg-sedes__form" (submit)="$event.preventDefault(); submitSede()">
                   <p class="neg-sedes__nota">
-                    Hereda de la matriz el aplicativo, el país, los colores y los interruptores.
-                    La administran las mismas personas que la matriz.
+                    Hereda de la matriz el aplicativo, el país, los colores y los interruptores. La
+                    administran las mismas personas que la matriz.
                   </p>
 
                   <div class="neg-form__grid">
                     <div class="neg-form__field neg-form__field--full">
                       <label class="neg-form__label" for="sede-nombre">Nombre de la sede *</label>
-                      <input id="sede-nombre" class="input" [value]="sedeForm().nombre"
-                             (input)="setSedeField('nombre', $any($event.target).value)"
-                             placeholder="Ej. Sede Norte" autocomplete="off" />
+                      <input
+                        id="sede-nombre"
+                        class="input"
+                        [value]="sedeForm().nombre"
+                        (input)="setSedeField('nombre', $any($event.target).value)"
+                        placeholder="Ej. Sede Norte"
+                        autocomplete="off"
+                      />
                     </div>
 
                     <div class="neg-form__field neg-form__field--full">
                       <label class="neg-form__label" for="sede-direccion">Dirección</label>
-                      <input id="sede-direccion" class="input" [value]="sedeForm().direccion"
-                             (input)="setSedeField('direccion', $any($event.target).value)"
-                             autocomplete="off" />
+                      <input
+                        id="sede-direccion"
+                        class="input"
+                        [value]="sedeForm().direccion"
+                        (input)="setSedeField('direccion', $any($event.target).value)"
+                        autocomplete="off"
+                      />
                     </div>
 
                     <div class="neg-form__field">
                       <label class="neg-form__label" for="sede-telefono">Teléfono</label>
-                      <input id="sede-telefono" class="input" [value]="sedeForm().telefono"
-                             (input)="setSedeField('telefono', $any($event.target).value)"
-                             autocomplete="off" />
+                      <input
+                        id="sede-telefono"
+                        class="input"
+                        [value]="sedeForm().telefono"
+                        (input)="setSedeField('telefono', $any($event.target).value)"
+                        autocomplete="off"
+                      />
                     </div>
 
                     <div class="neg-form__field">
                       <label class="neg-form__label" for="sede-email">Correo de contacto</label>
-                      <input id="sede-email" type="email" class="input" [value]="sedeForm().email_contacto"
-                             (input)="setSedeField('email_contacto', $any($event.target).value)"
-                             autocomplete="off" />
+                      <input
+                        id="sede-email"
+                        type="email"
+                        class="input"
+                        [value]="sedeForm().email_contacto"
+                        (input)="setSedeField('email_contacto', $any($event.target).value)"
+                        autocomplete="off"
+                      />
                     </div>
 
                     <!-- El plan es PROPIO de la sede: se cobra aparte y vence por su cuenta. -->
                     <div class="neg-form__field">
                       <label class="neg-form__label" for="sede-plan">Plan</label>
-                      <select id="sede-plan" class="input"
-                              (change)="setSedeField('id_plan', $any($event.target).value)">
+                      <select
+                        id="sede-plan"
+                        class="input"
+                        (change)="setSedeField('id_plan', $any($event.target).value)"
+                      >
                         <option value="" [selected]="sedeForm().id_plan === ''">
                           Sin plan — prueba de {{ diasPrueba }} días
                         </option>
                         @for (p of planes(); track p.id_plan) {
-                          <option [value]="p.id_plan" [selected]="sedeForm().id_plan === (p.id_plan + '')">
+                          <option
+                            [value]="p.id_plan"
+                            [selected]="sedeForm().id_plan === p.id_plan + ''"
+                          >
                             {{ p.nombre }}
                           </option>
                         }
                       </select>
                       <small class="neg-form__hint neg-form__hint--block">
-                        La sede se cobra por separado: su vigencia es suya y no depende de la matriz.
+                        La sede se cobra por separado: su vigencia es suya y no depende de la
+                        matriz.
                       </small>
                     </div>
 
                     @if (sedeForm().id_plan) {
                       <div class="neg-form__field">
                         <label class="neg-form__label" for="sede-meses">Meses</label>
-                        <input id="sede-meses" type="number" min="1" max="60" class="input"
-                               [value]="sedeForm().meses"
-                               (input)="setSedeField('meses', $any($event.target).value)" />
+                        <input
+                          id="sede-meses"
+                          type="number"
+                          min="1"
+                          max="60"
+                          class="input"
+                          [value]="sedeForm().meses"
+                          (input)="setSedeField('meses', $any($event.target).value)"
+                        />
                       </div>
                     }
 
                     <div class="neg-form__field">
                       <label class="neg-form__label" for="sede-inicio">Inicia</label>
-                      <input id="sede-inicio" type="date" class="input" [value]="sedeForm().fecha_inicio"
-                             (input)="setSedeField('fecha_inicio', $any($event.target).value)" />
+                      <input
+                        id="sede-inicio"
+                        type="date"
+                        class="input"
+                        [value]="sedeForm().fecha_inicio"
+                        (input)="setSedeField('fecha_inicio', $any($event.target).value)"
+                      />
                     </div>
                   </div>
 
                   <label class="neg-sedes__check">
-                    <input type="checkbox" [checked]="sedeForm().clonar"
-                           (change)="setSedeField('clonar', $any($event.target).checked)" />
+                    <input
+                      type="checkbox"
+                      [checked]="sedeForm().clonar"
+                      (change)="setSedeField('clonar', $any($event.target).checked)"
+                    />
                     <span>Copiar la configuración de la matriz</span>
                   </label>
 
@@ -1244,11 +1810,18 @@
                   }
 
                   <div class="neg-sedes__acciones">
-                    <button type="button" class="btn btn--outline" (click)="sedeFormAbierto.set(false)">
+                    <button
+                      type="button"
+                      class="btn btn--outline"
+                      (click)="sedeFormAbierto.set(false)"
+                    >
                       Cancelar
                     </button>
-                    <button type="submit" class="btn btn--primary"
-                            [disabled]="!sedeNombreOk() || sedeGuardando()">
+                    <button
+                      type="submit"
+                      class="btn btn--primary"
+                      [disabled]="!sedeNombreOk() || sedeGuardando()"
+                    >
                       @if (sedeGuardando()) {
                         <lucide-icon name="loader-2" [size]="16" class="spin" aria-hidden="true" />
                         Creando…
@@ -1273,15 +1846,24 @@
 <!-- Línea de tiempo: quién inactivó, reactivó o eliminó, y cuándo. La usan el modal de editar y el de historial. -->
 <ng-template #lineaTiempo>
   @switch (historialEstado()) {
-    @case ('loading') { <p class="neg-comp__vacio">Cargando historial…</p> }
-    @case ('error') { <p class="neg-comp__vacio">No se pudo cargar el historial.</p> }
+    @case ('loading') {
+      <p class="neg-comp__vacio">Cargando historial…</p>
+    }
+    @case ('error') {
+      <p class="neg-comp__vacio">No se pudo cargar el historial.</p>
+    }
     @default {
       @if (historial().length === 0) {
         <p class="neg-comp__vacio">Sin cambios registrados todavía.</p>
       } @else {
         <ol class="neg-tl">
           @for (e of historial(); track e.id_evento) {
-            <li class="neg-tl__item" [class.neg-tl__item--bad]="e.accion === 'negocio_inactivado' || e.accion === 'negocio_eliminado'">
+            <li
+              class="neg-tl__item"
+              [class.neg-tl__item--bad]="
+                e.accion === 'negocio_inactivado' || e.accion === 'negocio_eliminado'
+              "
+            >
               <span class="neg-tl__accion">{{ etiquetaEvento(e) }}</span>
               <span class="neg-tl__meta">
                 {{ e.usuario_nombre || 'Sistema' }} · {{ fechaEvento(e.fecha) }}

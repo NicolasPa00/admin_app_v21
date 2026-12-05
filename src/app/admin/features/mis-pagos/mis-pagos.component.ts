@@ -15,8 +15,25 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
-  Wallet, CreditCard, Loader2, AlertCircle, CheckCircle2, Clock, Plus, Minus, Check, X,
-  Receipt, Eye, FileText, Share2, Download, Mail, Send, Zap, ChevronDown,
+  Wallet,
+  CreditCard,
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  Plus,
+  Minus,
+  Check,
+  X,
+  Receipt,
+  Eye,
+  FileText,
+  Share2,
+  Download,
+  Mail,
+  Send,
+  Zap,
+  ChevronDown,
 } from '../../../core/icons/phosphor';
 
 import { CobranzaService } from '../../data-access/cobranza.service';
@@ -39,12 +56,20 @@ import {
   SimulacionCambio,
 } from '../../models/cobranza.models';
 import { LoadingState } from '../../models/admin.models';
-import { Vencimiento, evaluarVencimiento } from '../../../core/utils/estado-plan';
+import {
+  Vencimiento,
+  VarianteSello,
+  claseSello,
+  esVencimientoUrgente,
+  evaluarVencimiento,
+  varianteSello,
+} from '../../../core/utils/estado-plan';
 import { hoyBogota } from '../../../core/utils/vigencia';
 import { environment } from '../../../../environments/environment';
 import { ToastService } from '../../../shared/toast/toast.service';
 import {
   EstadoNegocioSelector,
+  MAX_FICHAS_SELECTOR,
   NegocioSelector,
   SelectorNegocioComponent,
 } from '../../../shared/selector-negocio/selector-negocio.component';
@@ -56,11 +81,15 @@ import {
 } from '../../../core/utils/pasarelas';
 
 /** Tono del plan → punto del chip. `info` (plan por iniciar) no dice ni bien ni mal: neutro. */
-const ESTADO_SELECTOR: Record<Vencimiento['tono'], EstadoNegocioSelector> = {
+/** Días antes del vencimiento en que se genera el cobro de la mensualidad. */
+const DIAS_ANTES_DEL_COBRO = 5;
+
+const ESTADO_SELECTOR: Record<VarianteSello, EstadoNegocioSelector> = {
   success: 'ok',
   warning: 'aviso',
   error: 'error',
   info: 'neutro',
+  neutral: 'neutro',
 };
 
 /** Un negocio con su vigencia ya traducida a estado, etiqueta y tono. */
@@ -119,8 +148,25 @@ type Tab = 'pagar' | 'plan' | 'historial';
       provide: LUCIDE_ICONS,
       multi: true,
       useValue: new LucideIconProvider({
-        Wallet, CreditCard, Loader2, AlertCircle, CheckCircle2, Clock, Plus, Minus, Check, X,
-        Receipt, Eye, FileText, Share2, Download, Mail, Send, Zap, ChevronDown,
+        Wallet,
+        CreditCard,
+        Loader2,
+        AlertCircle,
+        CheckCircle2,
+        Clock,
+        Plus,
+        Minus,
+        Check,
+        X,
+        Receipt,
+        Eye,
+        FileText,
+        Share2,
+        Download,
+        Mail,
+        Send,
+        Zap,
+        ChevronDown,
       }),
     },
   ],
@@ -193,17 +239,27 @@ export class MisPagosComponent implements OnInit {
 
   /**
    * Los chips: el punto es el estado del plan de ese negocio; el número, sus cobros pendientes.
-   * Un negocio sin plan lleva punto de aviso y «Sin plan»: no está vencido, le falta contratar.
+   * El color sale del mismo mapa que el sello (`varianteSello`): «Sin plan» es rojo en todas partes.
    */
   protected readonly opcionesNegocio = computed<NegocioSelector[]>(() =>
     this.vistas().map((c) => ({
       id: this.idDe(c),
       nombre: c.negocio,
-      estado: c.sin_plan ? 'aviso' : ESTADO_SELECTOR[c.vencimiento.tono],
+      estado: ESTADO_SELECTOR[varianteSello(c.sin_plan ? null : c.vencimiento)],
       contador: c.facturas.length,
       titulo: c.sin_plan ? 'Sin plan' : c.vencimiento.etiqueta,
+      urgente: !c.sin_plan && esVencimientoUrgente(c.vencimiento),
     })),
   );
+
+  /**
+   * ¿El selector va como tira de pestañas? Solo de 2 a 6 negocios: con más es un campo con
+   * buscador (combobox), y entonces el panel de abajo no es un `tabpanel` de ninguna pestaña.
+   */
+  protected readonly conPestanasNegocio = computed(() => {
+    const n = this.vistas().length;
+    return n > 1 && n <= MAX_FICHAS_SELECTOR;
+  });
 
   protected elegirNegocio(id: number): void {
     this.negocioElegido.set(id);
@@ -387,7 +443,12 @@ export class MisPagosComponent implements OnInit {
   private simular(c: CobroVista): void {
     const seq = ++this.simulacionSeq;
     this.simulacion.set(null);
-    if (!c.id_negocio || !this.hayCambios(c) || !this.estaAlDia(c.vencimiento) || !this.subeDePrecio(c)) {
+    if (
+      !c.id_negocio ||
+      !this.hayCambios(c) ||
+      !this.estaAlDia(c.vencimiento) ||
+      !this.subeDePrecio(c)
+    ) {
       return;
     }
 
@@ -431,6 +492,12 @@ export class MisPagosComponent implements OnInit {
     return c.planes?.find((p) => p.id_plan === c.id_plan);
   }
 
+  /** « (3 días)» para el aviso de subida de plan, pegado a «actual» y antes de la coma. */
+  protected textoDias(v: Vencimiento): string {
+    const dias = this.diasRestantes(v);
+    return dias ? ` (${dias} ${dias === 1 ? 'día' : 'días'})` : '';
+  }
+
   /** Días que le quedan al plan vigente (ya calculados por `evaluarVencimiento`). 0 si no hay. */
   protected diasRestantes(v: Vencimiento): number {
     return this.estaAlDia(v) ? Math.max(0, v.dias ?? 0) : 0;
@@ -454,24 +521,22 @@ export class MisPagosComponent implements OnInit {
     this.avisoPlan.set(null);
     this.error.set(null);
 
-    this.api
-      .cambiarMiPlan(c.id_negocio, this.cambioPedido(c))
-      .subscribe({
-        next: (r) => {
-          this.cambiandoPlan.set(false);
-          if (r?.mensaje) this.avisoPlan.set(r.mensaje);
-          this.toast.exito('Guardamos tu cambio de plan.');
-          // Si subir generó un cobro, lo siguiente que tiene que hacer es pagarlo: se le lleva
-          // a la pestaña donde está, en vez de dejarle buscarlo.
-          // Sin plan vigente el cambio se sumó a la mensualidad pendiente: también toca pagarla.
-          if (r?.aplica === 'ajuste' || !this.estaAlDia(c.vencimiento)) this.verTab(c, 'pagar');
-          this.cargar();
-        },
-        error: (err) => {
-          this.cambiandoPlan.set(false);
-          this.toast.errorHttp(err, 'No se pudo cambiar el plan.');
-        },
-      });
+    this.api.cambiarMiPlan(c.id_negocio, this.cambioPedido(c)).subscribe({
+      next: (r) => {
+        this.cambiandoPlan.set(false);
+        if (r?.mensaje) this.avisoPlan.set(r.mensaje);
+        this.toast.exito('Guardamos tu cambio de plan.');
+        // Si subir generó un cobro, lo siguiente que tiene que hacer es pagarlo: se le lleva
+        // a la pestaña donde está, en vez de dejarle buscarlo.
+        // Sin plan vigente el cambio se sumó a la mensualidad pendiente: también toca pagarla.
+        if (r?.aplica === 'ajuste' || !this.estaAlDia(c.vencimiento)) this.verTab(c, 'pagar');
+        this.cargar();
+      },
+      error: (err) => {
+        this.cambiandoPlan.set(false);
+        this.toast.errorHttp(err, 'No se pudo cambiar el plan.');
+      },
+    });
   }
 
   /** Plan en el que se está pulsando «Elegir» en un negocio sin plan (bloquea solo ese botón). */
@@ -945,6 +1010,45 @@ export class MisPagosComponent implements OnInit {
     this.brebSinAplicar.update((s) => new Set([...s].filter((id) => !p.id_facturas.includes(id))));
     this.toast.exito('Recibimos tu pago por Bre-B.');
     this.cargar();
+  }
+
+  /** Clases del sello del plan: el mismo mapa en Inicio, Negocios y Mis pagos (`null` = sin plan). */
+  protected readonly sello = claseSello;
+
+  /**
+   * ¿Va la destacada «Tu mensualidad»? En «Pagar mi plan», con plan y sin facturas pendientes: si
+   * hay una factura, la destacada es ella (nunca dos destacadas a la vez).
+   */
+  protected muestraMensualidad(c: CobroVista): boolean {
+    return !c.sin_plan && this.tabDe(c) === 'pagar' && c.facturas.length === 0;
+  }
+
+  /**
+   * «Vence el …» de la cabecera de «Tu mensualidad»: solo con plan pago, en fechas y con fecha de
+   * fin. En la prueba la fecha va bajo la cifra («Termina el …»).
+   */
+  protected venceEl(c: CobroVista): string {
+    const v = c.vencimiento;
+    if (c.es_prueba || !this.estaAlDia(v) || !v.fin) return '';
+    return this.diaLargo(v.fin);
+  }
+
+  /** Días que le quedan a la prueba gratuita (la cifra grande), o 0 si no aplica o no se sabe. */
+  protected diasDePrueba(c: CobroVista): number {
+    const v = c.vencimiento;
+    if (!c.es_prueba || !this.estaAlDia(v) || v.dias === null || v.dias < 1) return 0;
+    return v.dias;
+  }
+
+  /** La línea bajo la cifra. Nunca inventa: si no hay fecha, cae al texto de la vigencia. */
+  protected notaMensualidad(c: CobroVista): string {
+    const v = c.vencimiento;
+    if (this.estaAlDia(v) && v.fin) {
+      if (c.es_prueba) return `Termina el ${this.diaLargo(v.fin)}`;
+      return `Cobramos ${DIAS_ANTES_DEL_COBRO} días antes del vencimiento · sin facturas pendientes`;
+    }
+    const vigencia = this.detalleVigencia(v, !!c.es_prueba);
+    return this.estaAlDia(v) && !c.es_prueba ? `${vigencia} · sin facturas pendientes` : vigencia;
   }
 
   /** ¿Plan en fechas? Solo entonces «sin facturas» es una buena noticia y merece el ✓ verde. */

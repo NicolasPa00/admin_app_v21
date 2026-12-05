@@ -36,101 +36,39 @@ import { ToastService } from '../../../shared/toast/toast.service';
     },
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <section class="cp" [class.cp--anual]="esAnual()" aria-labelledby="cp-titulo">
-      <span class="cp__icono" aria-hidden="true">
-        <lucide-icon name="calendar-check" [size]="20" />
-      </span>
-      <div class="cp__texto">
-        @if (esAnual()) {
-          <h3 id="cp-titulo" class="cp__titulo">Pagas por año, con 2 meses gratis</h3>
-          <p class="cp__sub">
-            Cada renovación cubre 12 meses y pagas 10. Puedes volver a pagar mes a mes desde tu
-            próxima renovación.
-          </p>
-        } @else {
-          <h3 id="cp-titulo" class="cp__titulo">Paga el año y te regalamos 2 meses</h3>
-          <p class="cp__sub">
-            Pagas 10 meses y usas 12, en cualquier plan. Empieza en tu próxima renovación. El
-            certificado digital y los mensajes que cobra Meta van aparte.
-          </p>
-        }
-      </div>
-      <div class="cp__acciones">
-        @if (confirmando()) {
-          <span class="cp__pregunta">{{ esAnual() ? '¿Volver a mensual?' : '¿Pasar a pago anual?' }}</span>
-          <button type="button" class="btn btn-primary" [disabled]="guardando()" (click)="cambiar()">
-            @if (guardando()) {
-              <lucide-icon name="loader-2" [size]="16" class="girando" aria-hidden="true" />
-            }
-            Sí, cambiar
-          </button>
-          <button
-            type="button"
-            class="btn btn-secondary"
-            [disabled]="guardando()"
-            (click)="confirmando.set(false)"
-          >
-            Cancelar
-          </button>
-        } @else {
-          <button
-            type="button"
-            [class]="esAnual() ? 'btn btn-secondary' : 'btn btn-primary'"
-            (click)="confirmando.set(true)"
-          >
-            {{ esAnual() ? 'Volver a mensual' : 'Pasar a pago anual' }}
-          </button>
-        }
-      </div>
-    </section>
-  `,
+  templateUrl: './ciclo-pago.component.html',
   styles: `
     :host {
       display: block;
       margin: 0 1.125rem 1rem;
     }
+    /* Rediseño 2026-12 (ronda 4): ya no es una capa igual a «Pago automático» sino una línea de
+       texto bajo ella, con su botón como enlace. Sin capa ni raya: el aire la separa. */
     .cp {
       display: flex;
-      align-items: center;
-      gap: 0.875rem;
+      align-items: baseline;
+      gap: 0.25rem 1rem;
       flex-wrap: wrap;
-      padding: 1rem 1.125rem;
-      border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
-      border-radius: 0.75rem;
-      background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
+      padding: 0 1.125rem;
     }
-    .cp--anual {
-      border-color: color-mix(in srgb, var(--color-success) 35%, var(--color-border));
-      background: color-mix(in srgb, var(--color-success) 5%, var(--color-surface));
-    }
-    .cp__icono {
-      display: grid;
-      place-items: center;
-      width: 2.5rem;
-      height: 2.5rem;
-      flex: none;
-      border-radius: 0.625rem;
-      color: var(--color-primary);
-      background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
-    }
-    .cp--anual .cp__icono {
+    .cp--anual .cp__titulo {
       color: var(--color-success);
-      background: color-mix(in srgb, var(--color-success) 12%, var(--color-surface));
     }
     .cp__texto {
-      flex: 1 1 16rem;
+      flex: 1 1 18rem;
       min-width: 0;
     }
     .cp__titulo {
+      display: inline;
       margin: 0;
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--color-text);
+      font-size: var(--font-size-sm, 0.875rem);
+      font-weight: 600;
+      color: var(--color-text-primary);
     }
     .cp__sub {
-      margin: 0.25rem 0 0;
-      font-size: var(--font-size-sm, 0.875rem);
+      display: inline;
+      margin: 0 0 0 0.375rem;
+      font-size: 0.8125rem;
       color: var(--color-text-secondary);
     }
     .cp__acciones {
@@ -140,9 +78,10 @@ import { ToastService } from '../../../shared/toast/toast.service';
       flex-wrap: wrap;
     }
     .cp__pregunta {
+      line-height: 1.4;
       font-size: var(--font-size-sm, 0.875rem);
       font-weight: 600;
-      color: var(--color-text);
+      color: var(--color-text-primary);
     }
     .girando {
       animation: girar 0.9s linear infinite;
@@ -164,6 +103,7 @@ export class CicloPagoComponent {
   /** Tras cambiar: «Mis pagos» recarga para enseñar el cobro con su nuevo total. */
   readonly actualizado = output<void>();
 
+  /** ¿Ya paga por año? Cambia el título y el texto del botón (que siempre es secundario). */
   protected readonly esAnual = computed(() => this.ciclo() === 'anual');
   protected readonly confirmando = signal(false);
   protected readonly guardando = signal(false);

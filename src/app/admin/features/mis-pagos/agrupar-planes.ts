@@ -90,6 +90,9 @@ export const FAMILIAS: readonly InfoFamilia[] = [
   },
 ];
 
+/** Las tarjetas que incluyen el asistente de WhatsApp (sus textos lo dicen). */
+export const FAMILIAS_CON_ASISTENTE: readonly FamiliaId[] = ['avanzado', 'empresarial'];
+
 /**
  * LA tabla de mapeo: `gener_plan.codigo` → tarjeta y paquete de facturación.
  * `tramo: null` = sin facturación. Un plan nuevo se añade aquí, en una línea.
@@ -128,7 +131,9 @@ const ORDEN_TRAMO = (t: Tramo | null): number => (t === null ? -1 : TRAMOS.index
  * Agrupa los planes que devuelve el backend.
  * Una tarjeta sin ninguna opción con precio (p. ej. Empresarial en Chile) no aparece.
  */
-export function agruparPlanes(planes: readonly PlanDisponible[] | null | undefined): PlanesAgrupados {
+export function agruparPlanes(
+  planes: readonly PlanDisponible[] | null | undefined,
+): PlanesAgrupados {
   const porFamilia = new Map<FamiliaId, OpcionPlan[]>();
   const otros: PlanDisponible[] = [];
 
@@ -166,7 +171,11 @@ export function familiaDe(plan: PlanDisponible | undefined): FamiliaId | null {
  */
 export function opcionInicial(
   tarjeta: TarjetaPlan,
-  { idPlanMarcado, idPlanActual, tramoLocal }: {
+  {
+    idPlanMarcado,
+    idPlanActual,
+    tramoLocal,
+  }: {
     idPlanMarcado: number | null;
     idPlanActual: number | null;
     tramoLocal?: Tramo | null | undefined;

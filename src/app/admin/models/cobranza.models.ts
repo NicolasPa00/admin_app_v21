@@ -235,6 +235,8 @@ export interface PlanDisponible {
   precio: number;
   moneda: string;
   ciclo: CicloCobro;
+  /** Marca del catálogo para destacar el plan al contratar el primero. Hoy el backend no la manda. */
+  recomendado?: boolean;
 }
 
 /**
@@ -512,7 +514,10 @@ export interface PagoAutomatico {
   reintentos: number;
   plan_vence: string | null;
   /** Solo al activar: si debía, se intentó cobrar en el acto. */
-  cobro_inmediato?: { estado: 'aprobada' | 'rechazada' | 'pendiente' | 'error'; mensaje: string | null } | null;
+  cobro_inmediato?: {
+    estado: 'aprobada' | 'rechazada' | 'pendiente' | 'error';
+    mensaje: string | null;
+  } | null;
 }
 
 /** Lo que el navegador necesita para abrir el widget de Wompi y pedir las dos aceptaciones. */

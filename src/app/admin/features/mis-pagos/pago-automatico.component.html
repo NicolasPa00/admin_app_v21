@@ -1,31 +1,32 @@
 @if (visible(); as _) {
   @let e = estado()!;
-  <section
-    class="pa"
-    [class.pa--activo]="e.activo && !cobroFallido()"
-    [class.pa--atencion]="cobroFallido()"
-    aria-labelledby="pa-titulo"
-  >
+  <section class="pa es-capa" aria-labelledby="pa-titulo">
     <div class="pa__cab">
-      <span class="pa__icono" aria-hidden="true">
-        <lucide-icon [name]="e.activo ? 'refresh-cw' : 'credit-card'" [size]="18" />
-      </span>
       <div class="pa__textos">
         <h3 id="pa-titulo" class="pa__titulo">
           Pago automático
           @if (cobroFallido()) {
-            <span class="pa__chip pa__chip--atencion">Reintentando</span>
+            <span class="es-sello es-sello--warning pa__chip">
+              <lucide-icon name="refresh-cw" [size]="13" aria-hidden="true" />
+              Reintentando
+            </span>
           } @else if (e.activo) {
-            <span class="pa__chip">Activo</span>
+            <span class="es-sello es-sello--success pa__chip">
+              <lucide-icon name="refresh-cw" [size]="13" aria-hidden="true" />
+              Activo
+            </span>
           }
         </h3>
 
         @if (e.activo) {
           <p class="pa__texto">
-            Tu mensualidad se cobra sola a tu <strong class="pa__nocorte">{{ e.metodo?.descripcion }}</strong>.
+            Tu mensualidad se cobra sola a tu
+            <strong class="pa__nocorte">{{ e.metodo?.descripcion }}</strong
+            >.
             <!-- Con un cobro fallido la fecha es la del reintento y la dice el aviso de abajo. -->
             @if (e.proximo_cobro && !cobroFallido()) {
-              Próximo cobro: <strong class="pa__nocorte">{{ fecha(e.proximo_cobro) }}</strong>.
+              Próximo cobro: <strong class="pa__nocorte">{{ fecha(e.proximo_cobro) }}</strong
+              >.
             }
           </p>
         } @else if (e.disponible) {
@@ -44,9 +45,12 @@
             <button type="button" class="btn btn--outline" (click)="empezarAutorizacion()">
               Cambiar tarjeta
             </button>
-            <button type="button" class="btn btn--ghost" (click)="pedirDesactivar()">Desactivar</button>
+            <button type="button" class="btn btn--ghost" (click)="pedirDesactivar()">
+              Desactivar
+            </button>
           } @else if (e.disponible) {
-            <button type="button" class="btn btn--primary" (click)="empezarAutorizacion()">
+            <!-- Oferta, no la acción de la pantalla: botón secundario (el principal es pagar). -->
+            <button type="button" class="btn btn--secondary" (click)="empezarAutorizacion()">
               Activar pago automático
             </button>
           }
@@ -58,7 +62,9 @@
       <p class="pa__aviso" role="alert">
         <lucide-icon name="alert-circle" [size]="16" aria-hidden="true" />
         El último cobro a tu {{ e.metodo?.descripcion }} no pasó.
-        @if (e.proximo_cobro) { Lo reintentaremos el {{ fecha(e.proximo_cobro) }}. }
+        @if (e.proximo_cobro) {
+          Lo reintentaremos el {{ fecha(e.proximo_cobro) }}.
+        }
         Si tu tarjeta cambió, regístrala de nuevo o paga abajo con PSE o Nequi.
       </p>
     }
@@ -80,17 +86,33 @@
           </p>
 
           <label class="pa__check">
-            <input type="checkbox" [checked]="autorizaDebito()" (change)="autorizaDebito.set($any($event.target).checked)" />
+            <input
+              type="checkbox"
+              [checked]="autorizaDebito()"
+              (change)="autorizaDebito.set($any($event.target).checked)"
+            />
             <span>
               Autorizo a EscalApp a cobrar cada mes la mensualidad de
-              <strong>{{ nombreNegocio() || 'mi negocio' }}</strong> a este medio de pago, hasta que lo
-              desactive en esta pantalla.
+              <strong>{{ nombreNegocio() || 'mi negocio' }}</strong> a este medio de pago, hasta que
+              lo desactive en esta pantalla.
             </span>
           </label>
 
           <div class="pa__pie">
-            <button type="button" class="btn btn--ghost" (click)="cancelar()" [disabled]="ocupado()">Cancelar</button>
-            <button type="button" class="btn btn--primary" (click)="registrarTarjeta()" [disabled]="!puedeRegistrar()">
+            <button
+              type="button"
+              class="btn btn--ghost"
+              (click)="cancelar()"
+              [disabled]="ocupado()"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              class="btn btn--primary"
+              (click)="registrarTarjeta()"
+              [disabled]="!puedeRegistrar()"
+            >
               @if (ocupado()) {
                 <lucide-icon name="loader-2" [size]="16" class="pa__giro" aria-hidden="true" />
               }
@@ -105,12 +127,19 @@
     @if (paso() === 'desactivar') {
       <div class="pa__paso">
         <p class="pa__texto">
-          ¿Desactivar el pago automático? Tu {{ e.metodo?.descripcion }} dejará de cobrarse cada mes y
-          te enviaremos el enlace para pagar antes de cada vencimiento.
+          ¿Desactivar el pago automático? Tu {{ e.metodo?.descripcion }} dejará de cobrarse cada mes
+          y te enviaremos el enlace para pagar antes de cada vencimiento.
         </p>
         <div class="pa__pie">
-          <button type="button" class="btn btn--ghost" (click)="cancelar()" [disabled]="ocupado()">No, mantenerlo</button>
-          <button type="button" class="btn btn--outline pa__btn-peligro" (click)="desactivar()" [disabled]="ocupado()">
+          <button type="button" class="btn btn--ghost" (click)="cancelar()" [disabled]="ocupado()">
+            No, mantenerlo
+          </button>
+          <button
+            type="button"
+            class="btn btn--outline pa__btn-peligro"
+            (click)="desactivar()"
+            [disabled]="ocupado()"
+          >
             @if (ocupado()) {
               <lucide-icon name="loader-2" [size]="16" class="pa__giro" aria-hidden="true" />
             }

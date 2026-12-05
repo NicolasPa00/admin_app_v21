@@ -9,76 +9,7 @@
   width: 100%;
 }
 
-// ── KPIs (fila de métricas, solo Super Admin) ───────────────
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--spacing-lg);
-  margin-bottom: var(--spacing-xl);
-
-  @media (max-width: 1100px) { grid-template-columns: repeat(2, 1fr); }
-  @media (max-width: 560px)  { grid-template-columns: 1fr; }
-}
-
-.kpi {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--spacing-lg);
-
-  &:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
-}
-
-.kpi__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--spacing-sm);
-}
-
-.kpi__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md);
-  flex-shrink: 0;
-
-  &--blue   { background: rgba(var(--color-accent-blue-rgb), 0.12);   color: var(--color-accent-blue); }
-  &--green  { background: rgba(var(--color-accent-green-rgb), 0.12);  color: var(--color-accent-green); }
-  &--purple { background: rgba(var(--color-accent-purple-rgb), 0.12); color: var(--color-accent-purple); }
-  &--orange { background: rgba(var(--color-accent-orange-rgb), 0.12); color: var(--color-accent-orange); }
-}
-
-.kpi__value {
-  font-size: var(--font-size-3xl);
-  font-weight: 800;
-  color: var(--color-text-primary);
-  line-height: 1.1;
-  margin: 0;
-}
-
-.kpi__label {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  margin: 0;
-}
-
-.kpi__trend {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin: var(--spacing-xs) 0 0;
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-
-  lucide-icon { flex-shrink: 0; }
-
-  &--up   { color: var(--color-success); }
-  &--down { color: var(--color-error); }
-  &--flat { color: var(--color-text-muted); }
-}
+// La fila de KPIs (comentada en la plantilla) usará `.es-metric` del tema si vuelve.
 
 // ── Encabezado de sección ───────────────────────────────────
 .dashboard__section-header {
@@ -103,17 +34,99 @@
   margin: 4px 0 0;
 }
 
-.dashboard__role-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 12px;
-  border-radius: var(--radius-full);
-  background: rgba(var(--color-primary-rgb), 0.12);
-  color: var(--color-primary);
+// ── Cifras del super admin ──────────────────────────────────
+// Una sola `.es-card` con cuatro celdas separadas por una raya vertical: un resumen, no cuatro
+// tarjetas que compiten con las de los negocios.
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: var(--spacing-xl);
+  overflow: hidden;
+}
+
+.cifras__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 14px 20px;
+
+  & + & {
+    box-shadow: inset 1px 0 0 var(--color-border);
+  }
+}
+
+.cifras__rot {
   font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.cifras__valor {
+  font-size: 1.5rem;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+}
+
+.cifras__item--alerta .cifras__valor {
+  color: var(--color-error);
+}
+
+// En el celular, dos por fila: la raya vertical solo entre las dos de cada fila y una horizontal
+// entre las filas.
+@media (max-width: 600px) {
+  .cifras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cifras__item {
+    padding: 12px 16px;
+
+    & + & {
+      box-shadow: none;
+    }
+
+    &:nth-child(even) {
+      box-shadow: inset 1px 0 0 var(--color-border);
+    }
+
+    &:nth-child(n + 3) {
+      box-shadow: inset 0 1px 0 var(--color-border);
+    }
+
+    &:nth-child(4) {
+      box-shadow:
+        inset 1px 0 0 var(--color-border),
+        inset 0 1px 0 var(--color-border);
+    }
+  }
+}
+
+// ── Grupos por urgencia ─────────────────────────────────────
+.dashboard__grupo + .dashboard__grupo {
+  margin-top: var(--spacing-xl);
+}
+
+// Solo para el lector de pantalla (rótulo del único grupo).
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dashboard__grupo-rot {
+  margin: 0 0 var(--spacing-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
 }
 
 // ── Grid responsive ─────────────────────────────────────────
@@ -131,142 +144,124 @@
 }
 
 // ── Tarjeta de negocio ──────────────────────────────────────
+// Piel de `.es-card` (blanca, flota con sombra teñida, sin borde). La tarjeta NO se pulsa —lo que
+// se pulsa es «Administrar»—, así que no se eleva al pasar el ratón ni marca un segundo foco.
 .neg-card {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
-  // Altura uniforme: contenido fijo (header + 3 filas de datos + footer).
-  min-height: 264px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--spacing-xl);
-  transition:
-    box-shadow 200ms var(--ease-out),
-    border-color var(--transition-fast),
-    transform 200ms var(--ease-out);
-
-  // Se eleva un poco al pasar el ratón. Solo con ratón: en una pantalla táctil el «hover» se queda
-  // pegado después de tocar.
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      box-shadow: 0 8px 24px rgba(var(--color-primary-rgb), 0.12);
-      border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
-      transform: translateY(-2px);
-    }
-  }
-
-  // Con teclado, la tarjeta entera marca dónde está el foco, no solo el botón.
-  &:focus-within {
-    border-color: var(--color-primary);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &:hover { transform: none; }
-  }
+  gap: 16px;
+  padding: 20px;
 }
 
-.neg-card__header {
+// Sin avatar: el nombre (16/700) es el ancla. Debajo, el oficio y el renglón del plan.
+.neg-card__cab {
   display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
+  flex-direction: column;
+  gap: 10px;
 }
 
-.neg-card__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-lg);
-  background: rgba(var(--color-primary-rgb), 0.12);
-  color: var(--color-primary);
-  flex-shrink: 0;
-}
-
-.neg-card__heading {
+.neg-card__titulos {
   min-width: 0;
 }
 
 .neg-card__name {
-  font-size: var(--font-size-lg);
+  margin: 0;
+  font-size: var(--font-size-base); // 16 px: título de tarjeta
   font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
   color: var(--color-text-primary);
-  margin: 0;
-  line-height: 1.25;
-  // Una sola línea con ellipsis para que la cabecera no altere la altura.
-  white-space: nowrap;
+  // Hasta dos líneas: un nombre largo se lee entero casi siempre; el `title` guarda el resto.
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
+// El oficio, en frase normal; el ícono del módulo lo acompaña en el mismo gris.
 .neg-card__type {
-  display: inline-block;
-  margin-top: 2px;
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  color: var(--color-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.neg-card__meta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-  margin: 0;
-  flex: 1;
-}
-
-.neg-card__meta-row {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  min-width: 0;
-  font-size: var(--font-size-sm);
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 0.8125rem;
   color: var(--color-text-secondary);
 
-  lucide-icon { flex-shrink: 0; color: var(--color-text-muted); }
+  lucide-icon {
+    flex-shrink: 0;
+  }
+}
 
-  // Valores largos (email) se truncan en vez de crecer la tarjeta.
+// El sello y su fecha en UN renglón siempre: así las filas de la rejilla alinean. El sello no se
+// encoge; si la fecha no cabe, se recorta con puntos suspensivos (el `title` la guarda entera).
+.neg-card__plan {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+
+  > :first-child {
+    flex: none;
+  }
+}
+
+.neg-card__plan-txt {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+// Datos: lista de etiqueta y valor, sin capa ni raya; la separa de la cabecera el aire (16 px, el
+// `gap` de la tarjeta). Pesa menos que el estado, que es lo que se viene a mirar.
+.neg-card__meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 0;
+  flex: 1;
+  align-content: start;
+}
+
+// Cada fila se funde en la rejilla: etiquetas en una columna, valores en otra, por línea base.
+.neg-card__meta-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+
+  dt {
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+
   dd {
     margin: 0;
     min-width: 0;
-    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+    color: var(--color-text-secondary);
+    // Valores largos (email) se truncan en vez de crecer la tarjeta.
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 }
 
-// La etiqueta en gris y el valor en tinta: así «NIT» y el número no se leen como una sola cosa.
-.neg-card__meta-label {
-  flex-shrink: 0;
-  color: var(--color-text-muted);
-}
-
-// Texto para datos sin valor ("Sin definir").
-.neg-card__meta-empty {
-  font-style: italic;
-  color: var(--color-text-muted, var(--color-text-secondary));
-  opacity: 0.85;
-}
-
+// Sin lista de datos, el botón sigue al fondo: las tarjetas de una fila alinean su pie.
 .neg-card__footer {
   margin-top: auto;
-  padding-top: var(--spacing-sm);
-  border-top: 1px solid var(--color-border);
 }
 
+// El botón es lo que se pulsa: ahí van el hover y la flecha que avanza.
 .neg-card__enter-btn {
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-xs);
-  min-height: 40px;
 
-  // La flecha avanza un poco al pasar el ratón: dice «esto te lleva al negocio».
   lucide-icon:last-child {
     transition: transform 200ms var(--ease-out);
   }
@@ -275,41 +270,6 @@
     &:hover:not(:disabled) lucide-icon:last-child {
       transform: translateX(3px);
     }
-  }
-}
-
-// ── Identificador del plan en la tarjeta ────────────────────
-.neg-card__plan {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--spacing-xs) var(--spacing-sm);
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-
-  &--warning { background: var(--color-warning-bg); }
-  &--error   { background: var(--color-error-bg); }
-  &--info    { background: color-mix(in srgb, var(--color-accent-blue) 8%, transparent); }
-}
-
-.neg-card__plan-txt {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-}
-
-// Vencido / sin plan / por iniciar: la tarjeta se ve apagada, pero sigue siendo clicable para
-// que el aviso explique por qué.
-.neg-card--bloqueado {
-  .neg-card__icon {
-    background: var(--color-error-bg);
-    color: var(--color-error);
-  }
-
-  .neg-card__enter-btn {
-    background-color: var(--color-text-secondary);
-
-    &:hover:not(:disabled) { background-color: var(--color-text-primary); }
   }
 }
 
@@ -332,62 +292,8 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  // Fondo, radio y sombra los pone `.es-card`; aquí solo la sombra larga de lo que flota.
   box-shadow: var(--shadow-lg);
-}
-
-.dash-modal__head {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-lg) var(--spacing-lg) 0;
-}
-
-.dash-modal__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  border-radius: var(--radius-full);
-
-  &--warning { background: var(--color-warning-bg); color: var(--color-warning); }
-  &--error   { background: var(--color-error-bg);   color: var(--color-error); }
-  &--info    {
-    background: color-mix(in srgb, var(--color-accent-blue) 12%, transparent);
-    color: var(--color-accent-blue);
-  }
-  &--success { background: var(--color-success-bg); color: var(--color-success); }
-}
-
-.dash-modal__title {
-  flex: 1;
-  margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--color-text-primary);
-}
-
-.dash-modal__close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-
-  &:hover { border-color: var(--color-primary); color: var(--color-primary); }
-  &:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 }
 
 .dash-modal__body {
@@ -420,7 +326,9 @@
   padding: 0 var(--spacing-lg) var(--spacing-lg);
 
   @media (max-width: 480px) {
-    .btn { flex: 1 1 auto; }
+    .btn {
+      flex: 1 1 auto;
+    }
   }
 }
 
@@ -441,7 +349,9 @@
 
   &--error {
     color: var(--color-error);
-    lucide-icon { opacity: 0.7; }
+    lucide-icon {
+      opacity: 0.7;
+    }
   }
 }
 
@@ -460,18 +370,21 @@
 // ── Skeleton UI ─────────────────────────────────────────────
 
 @keyframes skeleton-pulse {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.4; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
 }
 
 .skeleton-card {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
-  padding: var(--spacing-lg);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  min-height: 264px;
+  padding: 20px;
   animation: skeleton-pulse 1.6s ease-in-out infinite;
 
   @media (prefers-reduced-motion: reduce) {
@@ -481,31 +394,28 @@
 }
 
 .skeleton {
-  background: var(--color-border);
-  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-pieza);
 
   &--header {
-    height: 52px;
-    width: 52px;
-    border-radius: var(--radius-md);
+    height: 22px;
+    width: 70%;
   }
 
   &--title {
-    height: 22px;
-    width: 70%;
-    border-radius: var(--radius-sm);
+    height: 24px;
+    width: 40%;
   }
 
   &--text {
-    height: 14px;
+    height: 84px;
     width: 100%;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-capa);
   }
 
   &--actions {
-    height: 38px;
+    height: 40px;
     width: 100%;
-    border-radius: var(--radius-md);
     margin-top: auto;
   }
 }

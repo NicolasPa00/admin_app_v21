@@ -60,12 +60,47 @@
   pointer-events: none;
 }
 
-.neg__search-input { padding-left: 2.75rem; }
+// Búsqueda y listas a la misma altura (36 px, como el botón normal).
+.neg__search-input,
+.neg__select {
+  height: 36px;
+  padding-block: 0;
+}
+
+.neg__search-input {
+  padding-left: 2.75rem;
+}
 
 .neg__select {
   width: auto;
   min-width: 150px;
   cursor: pointer;
+}
+
+// Tableta angosta: la búsqueda a lo ancho y las dos listas lado a lado, sin escalonar.
+@media (max-width: 600px) {
+  .neg__filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-sm);
+  }
+
+  .neg__search {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .neg__select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+// Más angosto: «Todos los vencimientos» ya no cabe en media fila sin cortarse. Uno por fila.
+@media (max-width: 480px) {
+  .neg__filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 // ── Alerta ──────────────────────────────────────────────────
@@ -83,11 +118,38 @@
 }
 
 // ── Tabla ───────────────────────────────────────────────────
+// La tabla vive en una `.es-card` (blanca, flota, sin borde). Encabezado en la capa hundida y filas
+// separadas por una línea fina: la lista se lee de un vistazo sin parecer una hoja de cálculo.
 .neg__table-wrap {
+  overflow: hidden;
+}
+
+// Solo la tabla se desplaza. Mientras quede tabla a la derecha, el borde se desvanece (40 px);
+// al llegar al final, o si cabe entera, no hay desvanecido. Lo mueve el propio desplazamiento
+// (animación ligada al scroll): sin JavaScript. Sin soporte, simplemente no hay desvanecido.
+@property --neg-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes neg-fade {
+  from {
+    --neg-fade: 40px;
+  }
+  to {
+    --neg-fade: 0px;
+  }
+}
+
+.neg__scroll {
   overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  mask-image: linear-gradient(to left, transparent 0, black var(--neg-fade));
+
+  @supports (animation-timeline: scroll()) {
+    animation: neg-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
 }
 
 .neg__table {
@@ -97,96 +159,239 @@
 
   thead th {
     text-align: left;
-    padding: var(--spacing-md);
+    padding: 12px var(--spacing-md);
     font-size: var(--font-size-xs);
-    font-weight: 700;
-    color: var(--color-text-muted);
-    border-bottom: 1px solid var(--color-border);
+    font-weight: 600;
+    color: var(--color-text-secondary);
     white-space: nowrap;
-    background: var(--color-bg);
+    background: var(--color-surface-sunken);
   }
 
+  // Todas las celdas arriba y con el mismo relleno: así los sellos de Vencimiento y Estado y el
+  // nombre empiezan en la misma línea, haya o no una segunda línea debajo.
   tbody td {
-    padding: var(--spacing-md);
-    border-bottom: 1px solid var(--color-border);
-    vertical-align: middle;
+    padding: 14px var(--spacing-md);
+    border-top: 1px solid var(--color-border);
+    vertical-align: top;
+    line-height: 24px;
     color: var(--color-text-primary);
   }
 
-  tbody tr:last-child td { border-bottom: none; }
-  tbody tr { transition: background var(--transition-fast); }
-  tbody tr:hover { background: var(--color-surface-hover); }
+  // Un sello suelto en la celda se apoya arriba, igual que el de Vencimiento (que va en columna).
+  tbody td > .es-sello {
+    vertical-align: top;
+  }
+
+  tbody tr:first-child td {
+    border-top: none;
+  }
+  // 56 px como mínimo por fila (en una tabla, `height` es altura mínima).
+  tbody tr {
+    height: 56px;
+    transition: background-color 150ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    tbody tr:hover {
+      background: var(--color-surface-hover);
+    }
+  }
 }
 
-.neg__row--inactive { opacity: 0.62; }
+.neg__row--inactive {
+  opacity: 0.62;
+}
 
-.neg__col-actions { text-align: right; width: 1%; }
+.neg__col-actions {
+  text-align: right;
+  width: 1%;
+}
 
 // ── Celda negocio ───────────────────────────────────────────
 .neg__biz {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--spacing-sm);
   min-width: 0;
 }
 
-.neg__biz-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  border-radius: var(--radius-md);
+.neg__biz-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.neg__biz-name {
+  font-weight: 650;
+  color: var(--color-text-primary);
+}
+.neg__biz-type {
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  color: var(--color-text-secondary);
 }
 
-.neg__biz-text { display: flex; flex-direction: column; min-width: 0; }
-.neg__biz-name { font-weight: 600; color: var(--color-text-primary); }
-.neg__biz-type { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+// El plan contratado es un dato, no un estado: texto, sin sello.
+.neg__plan {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
 
 .neg__contact {
   color: var(--color-text-secondary);
 
-  span { display: block; }
+  span {
+    display: block;
+  }
+  span + span {
+    font-size: var(--font-size-xs);
+    line-height: 1.4;
+  }
 }
 
-.neg__muted { color: var(--color-text-muted); }
+.neg__muted {
+  color: var(--color-text-muted);
+}
 
 // ── Acciones ────────────────────────────────────────────────
+// Dos a la vista (personal y editar) y «···» con el resto. Sin borde, para que la columna no pese
+// más que los datos. El fondo aparece al pasar el ratón y el botón cede un poco al pulsarlo.
 .neg__actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--spacing-xs);
+  gap: 2px;
+  // Los botones (36 px) se centran sobre la primera línea (24 px) del resto de la fila.
+  margin-block: -6px;
 }
 
 .neg__icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-pieza);
+  background: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 160ms var(--ease-out);
 
-  &:hover:not(:disabled) {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-    background: var(--color-surface-hover);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      color: var(--color-primary);
+      background: var(--color-surface-sunken);
+    }
   }
 
-  &--danger:hover:not(:disabled) {
-    border-color: var(--color-error);
-    color: var(--color-error);
-    background: var(--color-error-bg);
+  // «···» con su menú abierto: se queda marcado mientras el menú está a la vista.
+  &.is-on {
+    color: var(--color-text-primary);
+    background: var(--color-surface-sunken);
   }
 
-  &:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-  &:disabled { opacity: 0.45; cursor: not-allowed; }
+  &:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  // Con el dedo: 44 × 44 como mínimo.
+  @media (pointer: coarse) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+// El menú «Más acciones»: la superficie y las opciones son `.es-menu` del tema; aquí solo dónde se
+// pinta (fijo junto al botón que lo abrió) y su ancho.
+.neg-menu {
+  position: fixed;
+  z-index: 400;
+  width: 232px;
+
+  &--arriba {
+    transform-origin: bottom right;
+  }
+}
+
+// ── Tarjetas del celular ────────────────────────────────────
+// En el escritorio no se pintan; a 640 px o menos reemplazan a la tabla (mismos datos y acciones).
+.neg__fichas {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.neg-ficha {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.neg-ficha--sede {
+  margin-left: var(--spacing-md);
+}
+
+.neg-ficha__arriba {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+
+  > .es-sello {
+    flex: none;
+  }
+
+  .neg__biz-name {
+    overflow-wrap: anywhere;
+  }
+}
+
+.neg-ficha__abajo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding-top: 10px;
+  box-shadow: inset 0 1px 0 var(--color-border);
+
+  .neg__actions {
+    margin-block: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  // La tarjeta de la tabla se vuelve un contenedor sin piel: cada negocio es su propia tarjeta.
+  .neg__table-wrap {
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  .neg__scroll {
+    display: none;
+  }
+
+  .neg__fichas {
+    display: grid;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+  }
 }
 
 // ── Estados / skeleton ──────────────────────────────────────
@@ -200,26 +405,58 @@
   text-align: center;
   color: var(--color-text-secondary);
 
-  lucide-icon { opacity: 0.4; }
-  &--error { color: var(--color-error); lucide-icon { opacity: 0.7; } }
+  lucide-icon {
+    opacity: 0.4;
+  }
+  &--error {
+    color: var(--color-error);
+    lucide-icon {
+      opacity: 0.7;
+    }
+  }
 }
 
-.neg__state-title { font-size: var(--font-size-lg); font-weight: 600; color: var(--color-text-primary); margin: 0; }
-.neg__state-desc { font-size: var(--font-size-sm); margin: 0; }
+.neg__state-title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+.neg__state-desc {
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
 
-@keyframes neg-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+@keyframes neg-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
 
-.neg__skeleton { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.neg__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
 .neg__skeleton-row {
   height: 56px;
-  border-radius: var(--radius-md);
-  background: var(--color-border);
+  border-radius: var(--radius-capa);
+  background: var(--color-surface-sunken);
   animation: neg-pulse 1.6s ease-in-out infinite;
-  @media (prefers-reduced-motion: reduce) { animation: none; opacity: 0.6; }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 0.6;
+  }
 }
 
 @media (max-width: 760px) {
-  .neg__col-contact { display: none; }
+  .neg__col-contact {
+    display: none;
+  }
 }
 
 // ════════════ Modal ════════════
@@ -248,9 +485,8 @@
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xl, var(--shadow-lg));
+  border-radius: var(--radius-tarjeta);
+  box-shadow: var(--shadow-lg);
 }
 
 .neg-modal__head {
@@ -277,12 +513,22 @@
 }
 
 @media (max-width: 520px) {
-  .neg-modal { padding: var(--spacing-sm); }
-  .neg-modal__card { max-height: calc(100dvh - 2 * var(--spacing-sm)); }
+  .neg-modal {
+    padding: var(--spacing-sm);
+  }
+  .neg-modal__card {
+    max-height: calc(100dvh - 2 * var(--spacing-sm));
+  }
   .neg-modal__head,
-  .neg-modal__foot { padding-inline: var(--spacing-md); }
-  .neg-modal__body { padding-inline: var(--spacing-md); }
-  .neg-modal__alert { margin-inline: var(--spacing-md); }
+  .neg-modal__foot {
+    padding-inline: var(--spacing-md);
+  }
+  .neg-modal__body {
+    padding-inline: var(--spacing-md);
+  }
+  .neg-modal__alert {
+    margin-inline: var(--spacing-md);
+  }
 }
 
 // ── Confirmar activar/desactivar ─────────────────────────────
@@ -345,8 +591,10 @@
   background-color: var(--color-error);
   color: #ffffff;
 
-  &:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--color-error) 85%, #000000);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--color-error) 85%, #000000);
+    }
   }
 }
 
@@ -371,14 +619,18 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--spacing-md);
 
-  @media (max-width: 520px) { grid-template-columns: 1fr; }
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
 }
 
 .neg-form__field {
   display: flex;
   flex-direction: column;
 
-  &--full { grid-column: 1 / -1; }
+  &--full {
+    grid-column: 1 / -1;
+  }
 }
 
 .neg-form__label {
@@ -457,7 +709,9 @@
   background: color-mix(in srgb, var(--color-primary) 6%, transparent);
 }
 
-.neg-vig__icon { color: var(--color-primary); }
+.neg-vig__icon {
+  color: var(--color-primary);
+}
 
 .neg-vig__rango {
   display: flex;
@@ -482,7 +736,9 @@
   }
 }
 
-.neg-vig__flecha { color: var(--color-text-muted); }
+.neg-vig__flecha {
+  color: var(--color-text-muted);
+}
 
 .neg-vig__nota {
   grid-column: 2;
@@ -492,20 +748,11 @@
 }
 
 // ── Plan actual y cambio de plan (modal de edición) ─────────
+// El plan actual va en la capa hundida (`.es-capa`); el sello dice el estado, sin raya lateral.
 .neg-plan-actual {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-sm);
-  padding: var(--spacing-md);
-  border: 1px solid var(--color-border);
-  border-left-width: 4px;
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-
-  &--success { border-left-color: var(--color-success); }
-  &--warning { border-left-color: var(--color-warning); }
-  &--error   { border-left-color: var(--color-error); }
-  &--info    { border-left-color: var(--color-accent-blue); }
 }
 
 .neg-plan-actual__top {
@@ -513,6 +760,11 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--spacing-sm);
+}
+
+.neg-plan-actual__plan {
+  font-weight: 650;
+  color: var(--color-text-primary);
 }
 
 .neg-plan-actual__titulo {
@@ -536,12 +788,13 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 2px;
 }
 
 .neg__venc-fecha {
   font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+  line-height: 1.4;
+  color: var(--color-text-secondary);
   white-space: nowrap;
 }
 
@@ -556,7 +809,10 @@
   color: var(--color-warning);
   font-size: var(--font-size-sm);
 
-  lucide-icon { flex-shrink: 0; margin-top: 2px; }
+  lucide-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
 }
 
 .neg-link {
@@ -572,11 +828,21 @@
   text-decoration: underline;
   cursor: pointer;
 
-  &:hover { color: var(--color-primary-hover); }
-  &:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--color-primary-hover);
+    }
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+    border-radius: var(--radius-sm);
+  }
 }
 
-.neg__spin { animation: neg-spin 0.8s linear infinite; }
+.neg__spin {
+  animation: neg-spin 0.8s linear infinite;
+}
 
 // ── Checklist de requisitos de contraseña ───────────────────
 .pwd-checks {
@@ -596,21 +862,37 @@
   color: var(--color-text-muted);
   transition: color var(--transition-fast);
 
-  lucide-icon { color: var(--color-text-muted); flex-shrink: 0; }
+  lucide-icon {
+    color: var(--color-text-muted);
+    flex-shrink: 0;
+  }
 
   &--ok {
     color: var(--color-success, #16a34a);
-    lucide-icon { color: var(--color-success, #16a34a); }
+    lucide-icon {
+      color: var(--color-success, #16a34a);
+    }
   }
 }
-@keyframes neg-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .neg__spin { animation: none; } }
+@keyframes neg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neg__spin {
+    animation: none;
+  }
+}
 
 // ════════════ Toggle usuario nuevo / existente ════════════
 .neg-user-mode {
   margin-top: var(--spacing-lg);
 
-  .neg-modal__section { margin-top: 0; margin-bottom: var(--spacing-sm); }
+  .neg-modal__section {
+    margin-top: 0;
+    margin-bottom: var(--spacing-sm);
+  }
 }
 
 .neg-user-mode__tabs {
@@ -634,13 +916,17 @@
   background: var(--color-surface);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast),
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
     border-color var(--transition-fast);
 
-  &:hover:not(&--active) {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-    background: var(--color-surface-hover);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(&--active) {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      background: var(--color-surface-hover);
+    }
   }
 
   &--active {
@@ -649,7 +935,10 @@
     border-color: var(--color-primary);
   }
 
-  &:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
 }
 
 // ════════════ Búsqueda de usuario existente ════════════
@@ -693,7 +982,15 @@
   transition: background var(--transition-fast);
   outline: none;
 
-  &:hover, &:focus { background: var(--color-surface-hover); }
+  &:focus {
+    background: var(--color-surface-hover);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--color-surface-hover);
+    }
+  }
 }
 
 .neg-user-results__name {
@@ -751,18 +1048,24 @@
   background: var(--color-surface);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast),
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
     border-color var(--transition-fast);
 
-  &:hover {
-    background: var(--color-error-bg);
-    color: var(--color-error);
-    border-color: var(--color-error);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--color-error-bg);
+      color: var(--color-error);
+      border-color: var(--color-error);
+    }
   }
 
-  &:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
 }
-
 
 /* Complementos, compactos: por cada uno una línea de texto (nombre · precio c/u · subtotal) y debajo
    sus dos cantidades. El precio y el subtotal vienen del backend. */
@@ -790,7 +1093,9 @@
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
 
-    strong { color: var(--color-text-primary); }
+    strong {
+      color: var(--color-text-primary);
+    }
   }
 
   &__campos {
@@ -812,7 +1117,10 @@
     }
   }
 
-  &__num { width: 84px; text-align: center; }
+  &__num {
+    width: 84px;
+    text-align: center;
+  }
 
   &__limites,
   &__vacio {
@@ -830,9 +1138,15 @@
 
 // ════════════ Anchos de los modales ════════════
 // Cada ancho es un tope de escritorio, pero nunca más que el dispositivo (calc(100vw - 2rem)).
-.neg-modal__card--wide { width: min(860px, calc(100vw - 2rem)); }
-.neg-modal__card--asistente { width: min(760px, calc(100vw - 2rem)); }
-.neg-modal__card--md { width: min(560px, calc(100vw - 2rem)); }
+.neg-modal__card--wide {
+  width: min(860px, calc(100vw - 2rem));
+}
+.neg-modal__card--asistente {
+  width: min(760px, calc(100vw - 2rem));
+}
+.neg-modal__card--md {
+  width: min(560px, calc(100vw - 2rem));
+}
 
 // ════════════ Pestañas del modal de editar ════════════
 .neg-tabs {
@@ -847,7 +1161,9 @@
 }
 
 // El primer título de una sección pega arriba.
-.neg-modal__section--first { margin-top: var(--spacing-sm); }
+.neg-modal__section--first {
+  margin-top: var(--spacing-sm);
+}
 
 // ════════════ Total mensual ════════════
 .neg-total {
@@ -873,7 +1189,9 @@
       font-weight: 600;
     }
 
-    & + &--total { border-top: 1px solid var(--color-border); }
+    & + &--total {
+      border-top: 1px solid var(--color-border);
+    }
   }
 
   &__nota {
@@ -899,7 +1217,10 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
 
-    @media (max-width: 520px) { grid-template-columns: 1fr; gap: var(--spacing-xs); }
+    @media (max-width: 520px) {
+      grid-template-columns: 1fr;
+      gap: var(--spacing-xs);
+    }
 
     dt {
       font-size: var(--font-size-xs);
@@ -917,16 +1238,27 @@
       color: var(--color-text-secondary);
       overflow-wrap: anywhere;
 
-      strong { color: var(--color-text-primary); }
+      strong {
+        color: var(--color-text-primary);
+      }
     }
   }
 }
 
 // ════════════ Confirmar / eliminar ════════════
-.neg-confirm__motivo { display: block; margin-top: var(--spacing-md); }
+.neg-confirm__motivo {
+  display: block;
+  margin-top: var(--spacing-md);
+}
 
-.neg-del__warn { margin-bottom: var(--spacing-md); align-items: flex-start; }
-.neg-del__warn lucide-icon { flex-shrink: 0; margin-top: 2px; }
+.neg-del__warn {
+  margin-bottom: var(--spacing-md);
+  align-items: flex-start;
+}
+.neg-del__warn lucide-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
 
 .neg-del__lista {
   list-style: none;
@@ -946,13 +1278,24 @@
   padding: var(--spacing-xs) var(--spacing-md);
   font-size: var(--font-size-sm);
 
-  & + & { border-top: 1px solid var(--color-border); }
+  & + & {
+    border-top: 1px solid var(--color-border);
+  }
 
-  span:first-child { display: flex; flex-direction: column; min-width: 0; }
-  small { color: var(--color-text-secondary); font-size: var(--font-size-xs); }
+  span:first-child {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  small {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+  }
 }
 
-.neg-del__n { font-variant-numeric: tabular-nums; }
+.neg-del__n {
+  font-variant-numeric: tabular-nums;
+}
 
 .neg-del__config {
   margin: 0;
@@ -971,7 +1314,9 @@
 }
 
 // Tres botones en el pie: en móvil se apilan para que ninguno quede truncado.
-.neg-del__foot { flex-wrap: wrap; }
+.neg-del__foot {
+  flex-wrap: wrap;
+}
 
 // ════════════ Línea de tiempo del historial ════════════
 .neg-tl {
@@ -1002,12 +1347,25 @@
     border: 2px solid var(--color-surface);
   }
 
-  &--bad::before { background: var(--color-error); }
+  &--bad::before {
+    background: var(--color-error);
+  }
 }
 
-.neg-tl__accion { font-size: var(--font-size-sm); font-weight: 600; color: var(--color-text-primary); }
-.neg-tl__meta { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
-.neg-tl__motivo { font-size: var(--font-size-xs); color: var(--color-text-secondary); font-style: italic; }
+.neg-tl__accion {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.neg-tl__meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+.neg-tl__motivo {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
 
 // ── Sedes ────────────────────────────────────────────────────
 //
@@ -1029,21 +1387,13 @@
   opacity: 0.6;
 }
 
+// Piel de `.es-sello`; aquí solo el sitio junto al nombre.
 .neg__sede-tag {
-  display: inline-block;
   margin-left: var(--spacing-xs);
-  padding: 1px 6px;
-  border-radius: var(--radius-sm);
+  min-height: 20px;
+  padding: 0 6px;
   font-size: var(--font-size-xs);
-  font-weight: 600;
-  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-  color: var(--color-primary);
   vertical-align: middle;
-}
-
-.neg__sede-tag--matriz {
-  background: color-mix(in srgb, var(--color-text-secondary) 12%, transparent);
-  color: var(--color-text-secondary);
 }
 
 // ── Modal de sedes ───────────────────────────────────────────
@@ -1066,7 +1416,9 @@
     background: var(--color-bg);
   }
 
-  &__item--inactive { opacity: 0.62; }
+  &__item--inactive {
+    opacity: 0.62;
+  }
 
   &__texto {
     display: flex;
@@ -1150,8 +1502,12 @@
     flex-direction: column;
     align-items: flex-start;
   }
-  .neg-sedes__acciones { flex-direction: column-reverse; }
-  .neg-sedes__acciones .btn { width: 100%; }
+  .neg-sedes__acciones {
+    flex-direction: column-reverse;
+  }
+  .neg-sedes__acciones .btn {
+    width: 100%;
+  }
 }
 
 // El aviso de «esta matriz tiene sedes, no se puede eliminar». Mismo tono de aviso que el resto
@@ -1167,5 +1523,8 @@
   color: var(--color-warning);
   font-size: var(--font-size-sm);
 
-  lucide-icon { flex-shrink: 0; margin-top: 2px; }
+  lucide-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
 }

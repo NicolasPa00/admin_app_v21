@@ -79,7 +79,9 @@
   }
 
   /* ── Tabla ── */
-  &__tabla-wrap { overflow-x: auto; }
+  &__tabla-wrap {
+    overflow-x: auto;
+  }
 
   &__tabla {
     width: 100%;
@@ -104,7 +106,9 @@
     }
   }
 
-  &__fila--inactiva td { opacity: 0.65; }
+  &__fila--inactiva td {
+    opacity: 0.65;
+  }
 
   /* Un <td> con display:flex rompe los bordes: spans en bloque. */
   &__nombre {
@@ -130,9 +134,18 @@
     background: color-mix(in srgb, var(--color-text-secondary) 12%, transparent);
     color: var(--color-text-secondary);
 
-    &--ok    { background: var(--color-success-bg); color: var(--color-success); }
-    &--off   { background: var(--color-error-bg);   color: var(--color-error); }
-    &--admin { background: color-mix(in srgb, var(--color-primary) 12%, transparent); color: var(--color-primary); }
+    &--ok {
+      background: var(--color-success-bg);
+      color: var(--color-success);
+    }
+    &--off {
+      background: var(--color-error-bg);
+      color: var(--color-error);
+    }
+    &--admin {
+      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+      color: var(--color-primary);
+    }
   }
 
   &__acciones {
@@ -152,10 +165,23 @@
     color: var(--color-text-secondary);
     cursor: pointer;
 
-    &:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); }
-    &:disabled { opacity: 0.6; cursor: progress; }
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        border-color: var(--color-primary);
+        color: var(--color-primary);
+      }
+    }
+    &:disabled {
+      opacity: 0.6;
+      cursor: progress;
+    }
 
-    &--danger:hover:not(:disabled) { border-color: var(--color-error); color: var(--color-error); }
+    @media (hover: hover) and (pointer: fine) {
+      &--danger:hover:not(:disabled) {
+        border-color: var(--color-error);
+        color: var(--color-error);
+      }
+    }
   }
 
   /* ── Edición de ficha ── */
@@ -218,11 +244,15 @@
     gap: 0.5rem;
   }
 
-  &__spin { animation: pers-spin 1s linear infinite; }
+  &__spin {
+    animation: pers-spin 1s linear infinite;
+  }
 }
 
 @keyframes pers-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 // «X de Y usuarios»: informativo; en el tope o por encima se tiñe de aviso.
@@ -239,13 +269,17 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
 
-  strong { color: var(--color-text-primary); }
+  strong {
+    color: var(--color-text-primary);
+  }
 
   &--lleno {
     border-color: var(--color-warning);
     background: var(--color-warning-bg);
     color: var(--color-warning);
 
-    strong { color: inherit; }
+    strong {
+      color: inherit;
+    }
   }
 }

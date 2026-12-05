@@ -35,8 +35,19 @@
   --shadow-featured: 0 4px 20px rgba(var(--color-primary-rgb), 0.15);
   // Rediseño 2026-12 (opción B «Capas con sello», elegida por el dueño): la tarjeta normal no lleva
   // borde, flota con un anillo de 1 px y una sombra larga teñida de azul noche.
-  --shadow-card: 0 0 0 1px rgba(33, 33, 66, 0.06), 0 1px 2px rgba(33, 33, 66, 0.05),
+  --shadow-card:
+    0 0 0 1px rgba(33, 33, 66, 0.06), 0 1px 2px rgba(33, 33, 66, 0.05),
     0 14px 30px -16px rgba(33, 33, 66, 0.3);
+  // La misma tarjeta cuando se puede pulsar y el ratón está encima: sube un poco más.
+  --shadow-card-hover:
+    0 0 0 1px rgba(33, 33, 66, 0.08), 0 2px 4px rgba(33, 33, 66, 0.06),
+    0 22px 40px -18px rgba(33, 33, 66, 0.38);
+  // Pieza pequeña que se apoya sobre la tarjeta (el avatar del negocio): anillo de 1 px y una
+  // sombra corta, para que tenga cuerpo sin flotar como una tarjeta.
+  --shadow-pieza: 0 0 0 1px rgba(33, 33, 66, 0.08), 0 4px 10px -4px rgba(33, 33, 66, 0.35);
+  // Lo que de verdad flota sobre la página (un menú, una lista desplegable): anillo y sombra
+  // larga, más marcada que la de una tarjeta para que se lea encima de ella.
+  --shadow-flotante: 0 0 0 1px rgba(33, 33, 66, 0.08), 0 16px 34px -12px rgba(33, 33, 66, 0.35);
   // Capa hundida: lo secundario DENTRO de una tarjeta (4,96:1 para el texto apagado encima).
   --color-surface-sunken: color-mix(in oklab, #5d5497 7%, #f4f3f8);
 
@@ -94,7 +105,9 @@
 
   // --- Focus ---
   --color-focus: #5d5497;
-  --focus-ring: 0 0 0 3px rgba(var(--color-primary-rgb), 0.35);
+  // Anillo sólido con separación (revisión 2026-12-04): el halo violeta al 35 % daba 1,6:1 contra
+  // el fondo y no se veía. La franja del color de la superficie lo despega del control.
+  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-primary);
   --focus-ring-error: 0 0 0 3px rgba(var(--color-error-rgb), 0.15);
 
   // --- Movimiento ---
@@ -102,13 +115,15 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   // --- Tipografía ---
-  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+  --font-family:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,
+    'Helvetica Neue', sans-serif;
   // Marca: la palabra «EscalApp» en el admin. Misma pila que --es-font-sans de la landing, pero
   // como token PROPIO del admin: los dos sistemas de tokens (--es-* y --color-*/--font-*) no se
   // fusionan. Usar `.marca` o `font-family: var(--font-marca)`.
-  --font-marca: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+  --font-marca:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,
+    'Helvetica Neue', sans-serif;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
@@ -185,7 +200,8 @@ body {
   background-color: var(--color-bg);
   color: var(--color-text-primary);
   line-height: 1.5;
-  transition: background-color var(--transition-normal),
+  transition:
+    background-color var(--transition-normal),
     color var(--transition-normal);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -204,23 +220,29 @@ body {
   align-items: center;
   justify-content: center;
   gap: var(--spacing-sm);
+  // Dos alturas en toda la consola (revisión 2026-12-04): 36 px el normal y 40 px `--lg`.
+  min-height: 36px;
   padding: var(--spacing-sm) var(--spacing-lg);
   font-size: var(--font-size-sm);
   font-family: var(--font-family);
   font-weight: 600;
+  line-height: 1.25;
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
   background-color: var(--color-primary);
   color: var(--color-on-primary);
-  transition: background-color var(--transition-fast),
+  transition:
+    background-color var(--transition-fast),
     color var(--transition-fast),
     box-shadow var(--transition-fast),
     opacity var(--transition-fast),
     transform 160ms var(--ease-out);
 
-  &:hover:not(:disabled) {
-    background-color: var(--color-primary-hover);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background-color: var(--color-primary-hover);
+    }
   }
 
   // Se hunde un poco al pulsarlo: confirma que el botón oyó el clic.
@@ -239,8 +261,10 @@ body {
     background-color: var(--color-primary);
     color: var(--color-on-primary);
 
-    &:hover:not(:disabled) {
-      background-color: var(--color-primary-hover);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background-color: var(--color-primary-hover);
+      }
     }
   }
 
@@ -249,10 +273,38 @@ body {
     color: var(--color-primary);
     border: 1px solid var(--color-primary);
 
-    &:hover:not(:disabled) {
-      background-color: var(--color-primary);
-      color: var(--color-on-primary);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background-color: var(--color-primary);
+        color: var(--color-on-primary);
+      }
     }
+  }
+
+  // Secundario: misma presencia que el principal pero sin relleno (superficie, anillo del borde
+  // fuerte y texto violeta). Para la segunda acción de una zona, o la que no conviene empujar.
+  &--secondary {
+    background-color: var(--color-surface);
+    color: var(--color-primary);
+    box-shadow: inset 0 0 0 1px var(--color-border-strong);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background-color: var(--color-surface-hover);
+        color: var(--color-primary-hover);
+        box-shadow: inset 0 0 0 1px var(--color-primary-light);
+      }
+    }
+
+    &:focus-visible {
+      box-shadow:
+        inset 0 0 0 1px var(--color-border-strong),
+        var(--focus-ring);
+    }
+  }
+
+  &--lg {
+    min-height: 40px;
   }
 
   // Sin fondo ni borde: para lo secundario que acompaña a un botón principal («Anular»,
@@ -261,14 +313,45 @@ body {
     background-color: transparent;
     color: var(--color-text-secondary);
 
-    &:hover:not(:disabled) {
-      background-color: var(--color-surface-hover);
-      color: var(--color-text-primary);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background-color: var(--color-surface-hover);
+        color: var(--color-text-primary);
+      }
+    }
+  }
+
+  // Con piel de enlace: texto violeta subrayado, sin caja. Para una oferta que acompaña sin
+  // competir con la acción de la zona («Pasar a pago anual»). Conserva la altura táctil del botón.
+  &--link {
+    min-height: 0;
+    padding: 4px 0;
+    background-color: transparent;
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background-color: transparent;
+        color: var(--color-primary-hover);
+        text-decoration-thickness: 2px;
+      }
+    }
+
+    &:focus-visible {
+      border-radius: var(--radius-pieza);
+    }
+
+    @media (pointer: coarse) {
+      min-height: 44px;
     }
   }
 
   // Para botones dentro de una tabla o de una fila, donde el tamaño normal aplasta la fila.
   &--sm {
+    min-height: 32px;
     padding: 6px var(--spacing-md);
     font-size: var(--font-size-sm);
     gap: 6px;
@@ -278,6 +361,14 @@ body {
     opacity: 0.5;
     cursor: not-allowed;
   }
+}
+
+// Dentro de una celda de tabla, los 36 px del botón normal agrandaban la fila (Cobranza, Nómina,
+// Personal del negocio): ahí el botón toma la medida de `--sm` aunque no lo diga el marcado.
+:where(td) .btn:not(.btn--lg) {
+  min-height: 32px;
+  padding: 6px var(--spacing-md);
+  gap: 6px;
 }
 
 // --- Input base ---
@@ -291,7 +382,8 @@ body {
   // El borde del campo un escalón más fuerte que el de las tarjetas: así se ve dónde se escribe.
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
-  transition: border-color var(--transition-fast),
+  transition:
+    border-color var(--transition-fast),
     box-shadow var(--transition-fast);
 
   &::placeholder {
@@ -332,7 +424,8 @@ body {
   color: var(--color-text-primary);
   cursor: pointer;
   font-size: 1.2rem;
-  transition: background-color var(--transition-fast),
+  transition:
+    background-color var(--transition-fast),
     border-color var(--transition-fast);
 
   &:hover {
@@ -366,8 +459,10 @@ body {
   font-family: var(--font-family);
   font-size: var(--font-size-sm);
   font-weight: 600;
-  transition: background-color var(--transition-fast),
-    color var(--transition-fast), border-color var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
 
   &:hover {
     background-color: var(--color-surface-hover);
@@ -427,12 +522,24 @@ body {
     flex: none;
   }
 
-  &--success { --estado: var(--color-success); }
-  &--warning { --estado: var(--color-warning); }
-  &--error   { --estado: var(--color-error); }
-  &--info    { --estado: var(--color-info); }
-  &--neutral { --estado: var(--color-neutral); }
-  &--primary { --estado: var(--color-primary); }
+  &--success {
+    --estado: var(--color-success);
+  }
+  &--warning {
+    --estado: var(--color-warning);
+  }
+  &--error {
+    --estado: var(--color-error);
+  }
+  &--info {
+    --estado: var(--color-info);
+  }
+  &--neutral {
+    --estado: var(--color-neutral);
+  }
+  &--primary {
+    --estado: var(--color-primary);
+  }
 
   &--accion {
     color: #fff;
@@ -459,10 +566,14 @@ body {
     overflow: hidden;
   }
 
+  // Título a la izquierda y el dato extra a la derecha; si no caben en una línea, el extra baja
+  // alineado a la izquierda (space-between + wrap, sin `margin-left: auto`, que lo dejaba colgado
+  // a la derecha en el celular).
   &__cab {
     display: flex;
-    align-items: center;
-    gap: var(--spacing-sm) var(--spacing-md);
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px var(--spacing-md);
     flex-wrap: wrap;
     padding: 12px 20px;
     background-color: var(--color-sidebar-bg);
@@ -478,7 +589,6 @@ body {
   }
 
   &__cab-extra {
-    margin-left: auto;
     font-size: var(--font-size-sm);
     color: var(--color-sidebar-text);
   }
@@ -539,14 +649,96 @@ body {
     font-weight: 650;
     font-variant-numeric: tabular-nums;
 
-    &--up { color: var(--color-success); }
-    &--down { color: var(--color-error); }
+    &--up {
+      color: var(--color-success);
+    }
+    &--down {
+      color: var(--color-error);
+    }
   }
 }
 
 // Cifras que se comparan en columna: todas del mismo ancho.
 .num {
   font-variant-numeric: tabular-nums;
+}
+
+// --- Menú flotante ---
+//
+// Rediseño 2026-12 (ronda 3). La superficie de lo que se abre encima de la página: el menú «Más
+// acciones» de Negocios y la lista del selector de negocios con buscador. Blanca, con la sombra
+// `--shadow-flotante` (la única sombra de algo que de verdad flota) y opciones de 36 px con su
+// nombre escrito. Lo peligroso va al final, en rojo, tras `.es-menu__sep`.
+// Entra con un desplazamiento corto desde su botón; sin movimiento si el sistema lo pide.
+.es-menu {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-capa);
+  box-shadow: var(--shadow-flotante);
+  transform-origin: top right;
+  animation: es-menu-entra 160ms var(--ease-out);
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-pieza);
+    background: none;
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+
+    lucide-icon,
+    svg {
+      flex: none;
+      color: var(--color-text-secondary);
+    }
+
+    &:focus-visible,
+    &.is-activa {
+      outline: none;
+      background-color: var(--color-surface-sunken);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background-color: var(--color-surface-sunken);
+      }
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    &--peligro,
+    &--peligro lucide-icon,
+    &--peligro svg {
+      color: var(--color-error);
+    }
+  }
+
+  &__sep {
+    height: 1px;
+    margin: 4px 2px;
+    background-color: var(--color-border);
+  }
+}
+
+@keyframes es-menu-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
 }
 
 // --- Accesibilidad: reducir movimiento ---

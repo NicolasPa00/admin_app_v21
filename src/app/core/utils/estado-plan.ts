@@ -93,9 +93,15 @@ function estadoDe(plan: PlanConVencimiento): NonNullable<PlanConVencimiento['est
 export function evaluarVencimiento(plan: PlanConVencimiento | null | undefined): Vencimiento {
   if (!plan) {
     return {
-      clave: 'SIN_PLAN', etiqueta: 'Sin plan', tono: 'error',
-      puedeEntrar: false, requiereAviso: true,
-      inicio: '', fin: '', limiteGracia: '', dias: null,
+      clave: 'SIN_PLAN',
+      etiqueta: 'Sin plan',
+      tono: 'error',
+      puedeEntrar: false,
+      requiereAviso: true,
+      inicio: '',
+      fin: '',
+      limiteGracia: '',
+      dias: null,
     };
   }
 
@@ -103,7 +109,9 @@ export function evaluarVencimiento(plan: PlanConVencimiento | null | undefined):
   const fin = diaBogota(plan.fecha_fin);
   const limiteGracia = plan.fecha_limite_gracia
     ? diaBogota(plan.fecha_limite_gracia)
-    : fin ? sumarPeriodo(fin, { dias: DIAS_GRACIA_PLAN }) : '';
+    : fin
+      ? sumarPeriodo(fin, { dias: DIAS_GRACIA_PLAN })
+      : '';
   const base = { inicio, fin, limiteGracia };
 
   switch (estadoDe(plan)) {
@@ -111,13 +119,23 @@ export function evaluarVencimiento(plan: PlanConVencimiento | null | undefined):
       const dias = plan.dias_restantes ?? (fin ? diasEntre(hoyBogota(), fin) + 1 : null);
       if (dias !== null && dias <= DIAS_AVISO_VENCIMIENTO) {
         return {
-          ...base, clave: 'POR_VENCER', etiqueta: `Vence en ${plural(dias, 'día', 'días')}`,
-          tono: 'warning', puedeEntrar: true, requiereAviso: false, dias,
+          ...base,
+          clave: 'POR_VENCER',
+          etiqueta: `Vence en ${plural(dias, 'día', 'días')}`,
+          tono: 'warning',
+          puedeEntrar: true,
+          requiereAviso: false,
+          dias,
         };
       }
       return {
-        ...base, clave: 'AL_DIA', etiqueta: fin ? 'Al día' : 'Sin vencimiento',
-        tono: 'success', puedeEntrar: true, requiereAviso: false, dias,
+        ...base,
+        clave: 'AL_DIA',
+        etiqueta: fin ? 'Al día' : 'Sin vencimiento',
+        tono: 'success',
+        puedeEntrar: true,
+        requiereAviso: false,
+        dias,
       };
     }
     case 'GRACIA': {
@@ -125,26 +143,106 @@ export function evaluarVencimiento(plan: PlanConVencimiento | null | undefined):
       // está vencido y lo que importa es cuántos días le quedan (decisión del usuario, 2026-09-15).
       const dias = plan.dias_gracia_restantes ?? null;
       return {
-        ...base, clave: 'GRACIA',
-        etiqueta: dias !== null ? `Vencido · ${plural(dias, 'día', 'días')} de plazo` : 'Vencido · con plazo',
-        tono: 'warning', puedeEntrar: true, requiereAviso: true, dias,
+        ...base,
+        clave: 'GRACIA',
+        etiqueta:
+          dias !== null
+            ? `Vencido · ${plural(dias, 'día', 'días')} de plazo`
+            : 'Vencido · con plazo',
+        tono: 'warning',
+        puedeEntrar: true,
+        requiereAviso: true,
+        dias,
       };
     }
     case 'VENCIDO':
       return {
-        ...base, clave: 'VENCIDO', etiqueta: 'Vencido', tono: 'error',
-        puedeEntrar: false, requiereAviso: true, dias: null,
+        ...base,
+        clave: 'VENCIDO',
+        etiqueta: 'Vencido',
+        tono: 'error',
+        puedeEntrar: false,
+        requiereAviso: true,
+        dias: null,
       };
     case 'PENDIENTE':
       return {
-        ...base, clave: 'PENDIENTE', etiqueta: 'Por iniciar', tono: 'info',
-        puedeEntrar: false, requiereAviso: true,
+        ...base,
+        clave: 'PENDIENTE',
+        etiqueta: 'Por iniciar',
+        tono: 'info',
+        puedeEntrar: false,
+        requiereAviso: true,
         dias: inicio ? diasEntre(hoyBogota(), inicio) : null,
       };
     default:
       return {
-        ...base, clave: 'SIN_PLAN', etiqueta: 'Sin plan', tono: 'error',
-        puedeEntrar: false, requiereAviso: true, dias: null,
+        ...base,
+        clave: 'SIN_PLAN',
+        etiqueta: 'Sin plan',
+        tono: 'error',
+        puedeEntrar: false,
+        requiereAviso: true,
+        dias: null,
       };
   }
+}
+
+/**
+ * ¿El estado pide hacer algo YA? Rediseño 2026-12 (opción B): solo esos sellos van rellenos
+ * (`.es-sello--accion`), para que una lista larga llame la atención únicamente donde hay que actuar.
+ *   - GRACIA: venció y los días de plazo corren; si no se paga, se bloquea.
+ *   - VENCIDO: acceso bloqueado.
+ *   - POR_VENCER con 1 día o menos: «vence hoy / mañana».
+ * «Sin plan» NO va relleno (decisión de piel, ronda 3): es un estado de partida, no una alarma que
+ * corre; va con borde rojo y su texto «No tiene un plan activo» lo explica. «Por iniciar» tampoco:
+ * el plan existe y arranca solo en su fecha.
+ */
+export function esVencimientoUrgente(v: Vencimiento | null | undefined): boolean {
+  if (!v) return false;
+  if (v.clave === 'GRACIA' || v.clave === 'VENCIDO') return true;
+  return v.clave === 'POR_VENCER' && v.dias !== null && v.dias <= 1;
+}
+
+/** Variante de `.es-sello` (sin el prefijo): la misma en Inicio, Negocios y Mis pagos. */
+export type VarianteSello = 'success' | 'warning' | 'error' | 'info' | 'neutral';
+
+/**
+ * El ÚNICO mapa de estado del plan → sello. Antes cada pantalla elegía su color y «Sin plan» salía
+ * rojo en Inicio y Negocios y ámbar en Mis pagos (revisión del rediseño, 2026-12-04).
+ *   - «Sin vencimiento» (al día, pero sin fecha de fin) NO es un éxito: es un dato → neutro.
+ */
+export const VARIANTE_SELLO: Readonly<Record<ClaveVencimiento, VarianteSello>> = {
+  AL_DIA: 'success',
+  POR_VENCER: 'warning',
+  GRACIA: 'warning',
+  VENCIDO: 'error',
+  PENDIENTE: 'info',
+  SIN_PLAN: 'error',
+};
+
+/** Variante del sello de un vencimiento. `null` = el negocio no tiene plan. */
+export function varianteSello(v: Vencimiento | null | undefined): VarianteSello {
+  if (!v) return VARIANTE_SELLO.SIN_PLAN;
+  if (v.clave === 'AL_DIA' && !v.fin) return 'neutral';
+  return VARIANTE_SELLO[v.clave];
+}
+
+/**
+ * Clases completas del sello: `'es-sello es-sello--error es-sello--accion'`. Úsese con `[class]`
+ * en las tres pantallas, para que ninguna vuelva a decidir el color por su cuenta.
+ */
+export function claseSello(v: Vencimiento | null | undefined): string {
+  const urgente = esVencimientoUrgente(v);
+  return `es-sello es-sello--${varianteSello(v)}${urgente ? ' es-sello--accion' : ''}`;
+}
+
+/**
+ * Texto en frase normal: mayúscula solo en la primera palabra. El catálogo de tipos guarda los
+ * nombres en MAYÚSCULAS; con `titlecase` salía «Tecnologia Y Videojuegos». Solo cambia mayúsculas:
+ * NO pone tildes, así que lo que el catálogo guarda sin tilde sale sin tilde. Vacío si no hay texto.
+ */
+export function enFrase(texto: string | null | undefined): string {
+  const t = (texto ?? '').trim().toLocaleLowerCase('es');
+  return t ? t.charAt(0).toLocaleUpperCase('es') + t.slice(1) : '';
 }

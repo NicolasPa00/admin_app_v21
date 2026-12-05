@@ -4,6 +4,8 @@ import { PlanDisponible } from '../../models/cobranza.models';
 import {
   DOCUMENTOS_POR_TRAMO,
   NOMBRE_TRAMO,
+  CODIGOS,
+  FAMILIAS_CON_ASISTENTE,
   OpcionPlan,
   Tramo,
   agruparPlanes,
@@ -39,6 +41,26 @@ export class SelectorPlanesComponent {
   readonly elegir = output<number>();
 
   protected readonly agrupado = computed(() => agruparPlanes(this.planes()));
+
+  /**
+   * La tarjeta «Recomendado», solo al contratar el primer plan (negocio sin plan). Regla:
+   *   1. si algún plan trae la marca `recomendado` del catálogo, su tarjeta;
+   *   2. si no, la tarjeta más barata que incluye el asistente de WhatsApp.
+   * No dice «el más elegido» ni nada que no sepamos. `null` = ninguna (o al cambiar de plan).
+   */
+  protected readonly recomendada = computed<string | null>(() => {
+    if (this.modo() !== 'contratar') return null;
+    const tarjetas = this.agrupado().tarjetas;
+    const marcado = this.planes().find((p) => p.recomendado && p.codigo && CODIGOS[p.codigo]);
+    if (marcado) return CODIGOS[marcado.codigo!].familia;
+    let mejor: { id: string; precio: number } | null = null;
+    for (const t of tarjetas) {
+      if (!FAMILIAS_CON_ASISTENTE.includes(t.id)) continue;
+      const precio = Math.min(...t.opciones.map((o) => Number(o.plan.precio)));
+      if (!mejor || precio < mejor.precio) mejor = { id: t.id, precio };
+    }
+    return mejor?.id ?? null;
+  });
 
   /**
    * El paquete que el cliente fue tocando en cada tarjeta, por si todavía no la ha elegido:
