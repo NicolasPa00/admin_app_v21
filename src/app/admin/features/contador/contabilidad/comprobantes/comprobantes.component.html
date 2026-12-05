@@ -1,0 +1,159 @@
+<!-- Comprobantes (Contabilidad · C0). -->
+<div class="cb-seccion cp">
+  <div class="cp__filtros">
+    <div class="cb-fechas">
+      <label class="ct-campo">
+        <span>Desde</span>
+        <input
+          type="date"
+          [value]="filtros().desde"
+          (change)="filtrar({ desde: $any($event.target).value || null })"
+        />
+      </label>
+      <label class="ct-campo">
+        <span>Hasta</span>
+        <input
+          type="date"
+          [value]="filtros().hasta"
+          (change)="filtrar({ hasta: $any($event.target).value || null })"
+        />
+      </label>
+      <label class="ct-campo">
+        <span>Tipo</span>
+        <select (change)="filtrar({ tipo: $any($event.target).value || null })">
+          <option value="" [selected]="!filtros().id_tipo_comprobante">Todos los tipos</option>
+          @for (t of estado.tipos() ?? []; track t.id_tipo_comprobante) {
+            <option
+              [value]="t.id_tipo_comprobante"
+              [selected]="t.id_tipo_comprobante === filtros().id_tipo_comprobante"
+            >
+              {{ t.codigo }} · {{ t.nombre }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+    <a class="btn btn--primary cp__nuevo" routerLink="nuevo" queryParamsHandling="preserve">
+      <lucide-icon name="file-plus-2" [size]="16" aria-hidden="true" /> Nuevo comprobante
+    </a>
+  </div>
+
+  <div class="ui-filtros" role="group" aria-label="Filtrar por estado">
+    @for (e of ESTADOS; track e) {
+      <button
+        type="button"
+        class="ui-filtro"
+        [class.ui-filtro--on]="(filtros().estado ?? 'todos') === e"
+        [attr.aria-pressed]="(filtros().estado ?? 'todos') === e"
+        (click)="filtrar({ estado: e === 'todos' ? null : e })"
+      >
+        {{ etiquetaEstado(e) }}
+      </button>
+    }
+  </div>
+
+  @if (rangoInvalido()) {
+    <div class="ct-banner ct-banner--error" role="alert">
+      <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+      <span>La fecha «desde» va antes de «hasta».</span>
+    </div>
+  } @else if (error(); as texto) {
+    <div class="ct-estado" role="alert">
+      <lucide-icon name="circle-alert" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">No se pudieron cargar los comprobantes</p>
+      <p class="ct-estado-desc">{{ texto }}</p>
+      <button type="button" class="btn btn--primary" (click)="cargar()">
+        <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
+      </button>
+    </div>
+  } @else if (cargando() && !datos()) {
+    <div class="ct-skeleton" aria-busy="true" aria-label="Cargando los comprobantes">
+      <div class="ct-sk ct-sk--alto"></div>
+    </div>
+  } @else if (datos(); as d) {
+    @if (d.items.length === 0) {
+      <div class="ct-estado">
+        <lucide-icon name="receipt-text" [size]="32" aria-hidden="true" />
+        <p class="ct-estado-titulo">Sin comprobantes en estas fechas</p>
+        <p class="ct-estado-desc">
+          Registra el primero con «Nuevo comprobante». Se guarda como borrador hasta que lo
+          contabilices.
+        </p>
+      </div>
+    } @else {
+      <div class="ct-tabla-wrap" [attr.aria-busy]="cargando()">
+        <table class="ct-tabla cp-tabla">
+          <thead>
+            <tr>
+              <th scope="col">Comprobante</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Descripción</th>
+              <th scope="col" class="ct-num">Débitos</th>
+              <th scope="col" class="ct-num">Créditos</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of d.items; track c.id_comprobante) {
+              <tr [class.is-anulado]="c.estado === 'ANULADO'">
+                <td class="ct-ancho cp-numero">
+                  <a
+                    class="cp-enlace"
+                    [routerLink]="[c.id_comprobante]"
+                    queryParamsHandling="preserve"
+                  >
+                    <b class="ct-tachar">{{ numero(c) }}</b>
+                  </a>
+                  <span class="ct-sub">{{ c.tipo_nombre }} · {{ c.lineas }} líneas</span>
+                </td>
+                <td data-label="Fecha" class="ct-nowrap">{{ fechaContable(c.fecha) }}</td>
+                <td data-label="Descripción" class="ct-ancho cp-desc">
+                  {{ c.descripcion || '—' }}
+                </td>
+                <td data-label="Débitos" class="ct-num">{{ formatoMonto(c.debitos) }}</td>
+                <td data-label="Créditos" class="ct-num">{{ formatoMonto(c.creditos) }}</td>
+                <td data-label="Estado">
+                  <span
+                    class="ct-pill"
+                    [class.ct-pill--ok]="c.estado === 'CONTABILIZADO'"
+                    [class.ct-pill--anulado]="c.estado === 'ANULADO'"
+                    [class.ct-pill--aviso]="c.estado === 'BORRADOR'"
+                  >
+                    <lucide-icon
+                      [name]="ESTADO_COMPROBANTE[c.estado].icono"
+                      [size]="12"
+                      aria-hidden="true"
+                    />
+                    {{ ESTADO_COMPROBANTE[c.estado].texto }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (paginas() > 1) {
+        <nav class="cp-paginas" aria-label="Páginas de comprobantes">
+          <button
+            type="button"
+            class="ct-icon-btn"
+            [disabled]="d.pagina <= 1"
+            (click)="filtrar({ pagina: d.pagina - 1 })"
+          >
+            <lucide-icon name="chevron-left" [size]="14" aria-hidden="true" /> Anterior
+          </button>
+          <span>Página {{ d.pagina }} de {{ paginas() }} · {{ d.total }} comprobantes</span>
+          <button
+            type="button"
+            class="ct-icon-btn"
+            [disabled]="d.pagina >= paginas()"
+            (click)="filtrar({ pagina: d.pagina + 1 })"
+          >
+            Siguiente <lucide-icon name="chevron-right" [size]="14" aria-hidden="true" />
+          </button>
+        </nav>
+      }
+    }
+  }
+</div>

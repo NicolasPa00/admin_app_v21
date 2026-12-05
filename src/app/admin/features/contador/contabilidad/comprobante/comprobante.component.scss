@@ -1,0 +1,559 @@
+// Comprobante contable. Las líneas se acomodan al ANCHO DE SU TARJETA (container queries), no al de
+// la ventana: con el menú lateral abierto a 1280 px la tarjeta mide ~940 px y es esa la que manda.
+//   · ≥ 860 px de tarjeta: una fila por línea, con cabecera de columnas.
+//   · menos: cada línea es una tarjeta con sus etiquetas (cuenta arriba, valores, detalle).
+
+.cbt__cabeza {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.cbt__volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-primary);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+    border-radius: var(--radius-sm);
+  }
+}
+
+// ── Encabezado ──
+.cbt-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+
+.cbt-ficha,
+.cbt-encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  border-top: 3px solid var(--color-primary);
+}
+
+.cbt-ficha--anulado {
+  border-top-color: var(--color-error);
+}
+
+.cbt-ficha__fila {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.cbt-ficha__titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.cbt-ficha__numero {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.cbt-datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 0.6rem 1.25rem;
+  margin: 0;
+  min-width: 0;
+
+  div {
+    min-width: 0;
+  }
+
+  dt {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  dd {
+    margin: 0.1rem 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  &__ancho {
+    grid-column: 1 / -1;
+  }
+}
+
+.cbt-campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 2fr);
+  gap: 0.75rem 1rem;
+  min-width: 0;
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+    .cbt-campos__ancho {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 480px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cbt-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 38px;
+  padding: 0 0.65rem;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--color-focus);
+    box-shadow: var(--focus-ring);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+
+  @media (pointer: coarse) {
+    height: 44px;
+    font-size: 16px;
+  }
+}
+
+.cbt-ayuda {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+// ── Líneas ──
+.cbt-lineas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  container-type: inline-size;
+  container-name: lineas;
+}
+
+.ln-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+// Tarjeta (por defecto: el celular y las tarjetas estrechas).
+.ln {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px;
+  grid-template-areas:
+    'cuenta cuenta quitar'
+    'tercero centro centro'
+    'debito credito credito'
+    'detalle detalle detalle'
+    'problema problema problema';
+  gap: 0.55rem 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  min-width: 0;
+  transition: border-color var(--transition-fast);
+
+  &--error {
+    border-color: color-mix(in srgb, var(--color-error) 45%, var(--color-border));
+  }
+
+  &--cabeza {
+    display: none;
+  }
+}
+
+.ln__celda {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.ln__l {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.ln__pide {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.ln__cuenta {
+  grid-area: cuenta;
+}
+.ln__tercero {
+  grid-area: tercero;
+}
+.ln__centro {
+  grid-area: centro;
+}
+.ln__detalle {
+  grid-area: detalle;
+}
+.ln__debito {
+  grid-area: debito;
+}
+.ln__credito {
+  grid-area: credito;
+}
+.ln__acciones {
+  grid-area: quitar;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.cbt-input.ln__monto {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ln__quitar {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      color: var(--color-error);
+      border-color: var(--color-error);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  @media (pointer: coarse) {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.ln__problema,
+.ln__sugerencia {
+  grid-area: problema;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  min-width: 0;
+}
+
+.ln__problema {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.ln__cuadrar {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+    border-radius: var(--radius-sm);
+  }
+}
+
+@container lineas (max-width: 420px) {
+  .ln {
+    grid-template-areas:
+      'cuenta cuenta quitar'
+      'tercero tercero tercero'
+      'centro centro centro'
+      'debito credito credito'
+      'detalle detalle detalle'
+      'problema problema problema';
+  }
+}
+
+// Fila de tabla cuando la tarjeta es ancha.
+@container lineas (min-width: 860px) {
+  .ln-lista {
+    gap: 0;
+  }
+
+  .ln {
+    grid-template-columns:
+      minmax(0, 2.2fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.1fr)
+      minmax(9.5rem, 1.15fr) minmax(9.5rem, 1.15fr) 40px;
+    grid-template-areas:
+      'cuenta tercero centro detalle debito credito quitar'
+      'problema problema problema problema problema problema problema';
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    padding: 0.3rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-border);
+    border-radius: 0;
+    background: transparent;
+
+    &--error {
+      background: color-mix(in srgb, var(--color-error) 4%, transparent);
+    }
+
+    &--cabeza {
+      display: grid;
+      padding-top: 0;
+      font-size: var(--font-size-xs);
+      font-weight: 700;
+      color: var(--color-text-muted);
+
+      > span:nth-child(1) {
+        grid-area: cuenta;
+      }
+      > span:nth-child(2) {
+        grid-area: tercero;
+      }
+      > span:nth-child(3) {
+        grid-area: centro;
+      }
+      > span:nth-child(4) {
+        grid-area: detalle;
+      }
+      > span:nth-child(5) {
+        grid-area: debito;
+      }
+      > span:nth-child(6) {
+        grid-area: credito;
+      }
+      > span:nth-child(7) {
+        grid-area: quitar;
+      }
+    }
+  }
+
+  .ln__num {
+    text-align: right;
+  }
+
+  .ln__l {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .ln__celda {
+    position: relative;
+  }
+
+  .ln__problema,
+  .ln__sugerencia {
+    padding-bottom: 0.2rem;
+  }
+}
+
+.cbt-agregar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  height: 44px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    transform 160ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: color-mix(in srgb, var(--color-primary) 5%, transparent);
+    }
+  }
+
+  &:active {
+    transform: scale(0.99);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+// ── Barra de totales: pegada abajo mientras se escriben las líneas ──
+.cbt-barra {
+  position: sticky;
+  bottom: calc(var(--inf-h, 0px) + env(safe-area-inset-bottom, 0px) + 0.75rem);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1.1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  min-width: 0;
+  transition: border-color var(--transition-normal);
+
+  &--cuadra {
+    border-color: color-mix(in srgb, var(--color-success) 45%, var(--color-border));
+  }
+}
+
+.cbt-totales {
+  display: flex;
+  gap: 0.5rem 1.5rem;
+  flex-wrap: wrap;
+  margin: 0;
+  min-width: 0;
+
+  div {
+    min-width: 0;
+  }
+
+  dt {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  dd {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0.1rem 0 0;
+    font-size: 1.125rem;
+    font-weight: 800;
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+.cbt-barra--cuadra .cbt-totales__dif dd {
+  color: var(--color-success);
+}
+
+.cbt-botones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.cbt-falta {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  text-align: right;
+}
+
+.cbt__eliminar {
+  color: var(--color-error);
+}
+
+@media (max-width: 600px) {
+  .cbt-barra {
+    padding: 0.75rem;
+  }
+
+  .cbt-totales {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+
+    dd {
+      font-size: var(--font-size-base);
+    }
+  }
+
+  .cbt-botones {
+    width: 100%;
+
+    .btn--primary,
+    .btn--outline {
+      flex: 1 1 0;
+      justify-content: center;
+      min-height: 44px;
+    }
+  }
+
+  .cbt-falta {
+    text-align: left;
+  }
+}
