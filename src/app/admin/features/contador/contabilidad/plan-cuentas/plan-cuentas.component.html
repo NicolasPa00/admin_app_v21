@@ -1,0 +1,261 @@
+<!-- Plan de cuentas (Contabilidad · C0). -->
+<div class="cb-seccion pc">
+  @if (cargando()) {
+    <div class="ct-skeleton" aria-busy="true" aria-label="Cargando el plan de cuentas">
+      <div class="ct-sk ct-sk--bajo"></div>
+      <div class="ct-sk ct-sk--alto"></div>
+    </div>
+  } @else if (cuentas().length === 0) {
+    <section class="pc-vacio" aria-labelledby="pc-vacio-titulo">
+      <div class="pc-vacio__cabeza">
+        <h2 class="ct-card-title" id="pc-vacio-titulo">
+          Esta empresa aún no tiene plan de cuentas
+        </h2>
+        <p class="ct-card-desc">
+          Elige cómo empezar. Después puedes crear subcuentas y auxiliares, o importar otra vez para
+          añadir lo que falte.
+        </p>
+      </div>
+      <div class="pc-vacio__opciones">
+        <article class="ct-card pc-opcion">
+          <span class="pc-opcion__icono" aria-hidden="true">
+            <lucide-icon name="book-open" [size]="22" />
+          </span>
+          <h3 class="pc-opcion__titulo">Usar el PUC de comerciantes (Decreto 2650)</h3>
+          <p class="pc-opcion__texto">
+            Copia el plan único de cuentas hasta subcuentas, y los tipos de comprobante de uso
+            común: CD, RC, CE, AP, AJ y VD. Revísalo con tu criterio antes de registrar.
+          </p>
+          <button
+            type="button"
+            class="btn btn--primary"
+            [disabled]="sembrando()"
+            (click)="sembrar()"
+          >
+            @if (sembrando()) {
+              <lucide-icon name="loader-2" [size]="16" class="ct-girar" aria-hidden="true" />
+              Creando…
+            } @else {
+              Usar el PUC de comerciantes
+            }
+          </button>
+        </article>
+        <article class="ct-card pc-opcion">
+          <span class="pc-opcion__icono" aria-hidden="true">
+            <lucide-icon name="upload" [size]="22" />
+          </span>
+          <h3 class="pc-opcion__titulo">Importar mi plan de cuentas (Excel/CSV)</h3>
+          <p class="pc-opcion__texto">
+            El que ya usas en otro programa: código, nombre y naturaleza. Antes de guardar verás qué
+            se crea y qué filas tienen errores.
+          </p>
+          <button type="button" class="btn btn--outline" (click)="importar()">
+            Importar un archivo
+          </button>
+        </article>
+      </div>
+    </section>
+  } @else {
+    <div class="ct-toolbar">
+      <label class="ct-buscar">
+        <lucide-icon name="search" [size]="16" aria-hidden="true" />
+        <input
+          type="search"
+          placeholder="Buscar por código o nombre"
+          aria-label="Buscar cuenta por código o nombre"
+          [value]="busqueda()"
+          (input)="busqueda.set($any($event.target).value)"
+        />
+      </label>
+      <div class="pc__acciones">
+        <button type="button" class="btn btn--outline" (click)="importar()">
+          <lucide-icon name="upload" [size]="16" aria-hidden="true" />
+          <span class="cb-texto-ancho">Importar</span>
+          <span class="sr-only">Importar plan de cuentas</span>
+        </button>
+        <button type="button" class="btn btn--primary" (click)="nueva()">
+          <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Nueva cuenta
+        </button>
+      </div>
+    </div>
+
+    <div class="pc__barra">
+      <div class="ui-filtros" role="group" aria-label="Filtrar por estado">
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="filtro() === 'A'"
+          [attr.aria-pressed]="filtro() === 'A'"
+          (click)="filtro.set('A')"
+        >
+          Activas
+        </button>
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="filtro() === 'I'"
+          [attr.aria-pressed]="filtro() === 'I'"
+          (click)="filtro.set('I')"
+        >
+          Inactivas <span class="ui-filtro__n">{{ cifras().inactivas }}</span>
+        </button>
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="filtro() === 'todas'"
+          [attr.aria-pressed]="filtro() === 'todas'"
+          (click)="filtro.set('todas')"
+        >
+          Todas <span class="ui-filtro__n">{{ cifras().total }}</span>
+        </button>
+      </div>
+      @if (!busqueda()) {
+        <div class="pc__plegar" role="group" aria-label="Desplegar el árbol">
+          <span class="pc__plegar-etiqueta">Ver hasta</span>
+          <button type="button" class="ct-icon-btn" (click)="abrirHasta(1)">Clases</button>
+          <button type="button" class="ct-icon-btn" (click)="abrirHasta(2)">Grupos</button>
+          <button type="button" class="ct-icon-btn" (click)="abrirHasta(4)">Subcuentas</button>
+          <button type="button" class="ct-icon-btn" (click)="abrirHasta(6)">Todo</button>
+        </div>
+      }
+    </div>
+
+    <p class="pc__resumen">
+      {{ cifras().total }} cuentas · {{ cifras().auxiliares }} reciben movimientos
+    </p>
+
+    @if (filas().length === 0) {
+      <div class="ct-estado">
+        <lucide-icon name="search" [size]="32" aria-hidden="true" />
+        <p class="ct-estado-titulo">Ninguna cuenta coincide</p>
+        <p class="ct-estado-desc">Prueba con el código (por ejemplo 1105) o parte del nombre.</p>
+      </div>
+    } @else {
+      <div class="ct-tabla-wrap">
+        <table class="ct-tabla pc-tabla">
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col">Nombre</th>
+              <th scope="col">Naturaleza</th>
+              <th scope="col">Pide</th>
+              <th scope="col"><span class="sr-only">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of filas(); track f.cuenta.id_cuenta) {
+              <tr
+                [class.pc-fila--mayor]="f.cuenta.nivel <= 2"
+                [class.is-anulado]="f.cuenta.estado === 'I'"
+              >
+                <td class="pc-codigo ct-ancho">
+                  <span
+                    class="pc-codigo__dentro"
+                    [style.padding-left]="busqueda() ? '0' : sangria(f.cuenta)"
+                  >
+                    @if (f.tieneHijas && !busqueda()) {
+                      <button
+                        type="button"
+                        class="pc-plegar"
+                        [attr.aria-expanded]="f.abierta"
+                        [attr.aria-label]="(f.abierta ? 'Plegar ' : 'Desplegar ') + f.cuenta.codigo"
+                        (click)="alternar(f.cuenta)"
+                      >
+                        <lucide-icon
+                          [name]="f.abierta ? 'chevron-down' : 'chevron-right'"
+                          [size]="16"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    } @else {
+                      <span class="pc-plegar pc-plegar--hueco" aria-hidden="true"></span>
+                    }
+                    <span class="cb-codigo">{{ f.cuenta.codigo }}</span>
+                    <span class="pc-nombre-movil">{{ f.cuenta.nombre }}</span>
+                  </span>
+                </td>
+                <td class="pc-nombre ct-ancho">
+                  <span class="ct-tachar">{{ f.cuenta.nombre }}</span>
+                  <span class="ct-sub">
+                    {{ NIVEL[f.cuenta.nivel] }}
+                    @if (f.cuenta.es_movimiento) {
+                      · Recibe movimientos
+                    }
+                    @if (f.cuenta.estado === 'I') {
+                      · Inactiva
+                    }
+                  </span>
+                </td>
+                <td data-label="Naturaleza" class="ct-nowrap">
+                  {{ NATURALEZA[f.cuenta.naturaleza] }}
+                </td>
+                <td data-label="Pide">
+                  @if (f.cuenta.exige_tercero) {
+                    <span class="ct-pill ct-pill--info">Tercero</span>
+                  }
+                  @if (f.cuenta.exige_centro_costo) {
+                    <span class="ct-pill ct-pill--info">Centro de costo</span>
+                  }
+                  @if (!f.cuenta.exige_tercero && !f.cuenta.exige_centro_costo) {
+                    <span class="ct-muted">—</span>
+                  }
+                </td>
+                <td class="pc-acciones ct-ancho">
+                  @if (!f.cuenta.tiene_movimientos || !f.cuenta.es_movimiento) {
+                    <button
+                      type="button"
+                      class="ct-icon-btn"
+                      title="Crear una subcuenta o auxiliar dentro de esta cuenta"
+                      [attr.aria-label]="'Nueva subcuenta de ' + f.cuenta.codigo"
+                      (click)="nueva(f.cuenta)"
+                    >
+                      <lucide-icon name="plus" [size]="14" aria-hidden="true" /> Subcuenta
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="ct-icon-btn"
+                    [attr.aria-label]="'Editar ' + f.cuenta.codigo"
+                    (click)="editar(f.cuenta)"
+                  >
+                    <lucide-icon name="pencil" [size]="14" aria-hidden="true" /> Editar
+                  </button>
+                  @if (!f.tieneHijas) {
+                    <button
+                      type="button"
+                      class="ct-icon-btn ct-icon-btn--peligro"
+                      [attr.aria-label]="'Eliminar ' + f.cuenta.codigo"
+                      (click)="pedirEliminar(f.cuenta)"
+                    >
+                      <lucide-icon name="trash-2" [size]="14" aria-hidden="true" />
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (busqueda() && filas().length >= 400) {
+        <p class="pc__resumen">Se muestran las primeras 400. Escribe más para afinar.</p>
+      }
+    }
+  }
+</div>
+
+<app-cuenta-dialogo
+  [idNegocio]="estado.idNegocio()!"
+  [cuentas]="cuentas()"
+  (guardada)="guardada($event)"
+/>
+<app-importar-dialogo [idNegocio]="estado.idNegocio()!" (importado)="importado($event)" />
+
+<app-confirmar-dialogo
+  titulo="Eliminar cuenta"
+  [subtitulo]="porEliminar() ? porEliminar()!.codigo + ' · ' + porEliminar()!.nombre : ''"
+  accion="Eliminar"
+  (confirmado)="confirmarEliminar()"
+>
+  Si la cuenta nunca se ha usado, se borra. Si ya tiene movimientos no se puede borrar:
+  <b>queda inactiva</b> y deja de ofrecerse en los comprobantes nuevos.
+</app-confirmar-dialogo>

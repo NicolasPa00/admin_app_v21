@@ -1,0 +1,202 @@
+<dialog
+  #dialogo
+  class="em-dialogo"
+  aria-labelledby="imp-titulo"
+  (cancel)="$event.preventDefault(); cerrar()"
+>
+  <app-modal-cabecera
+    icono="file-text"
+    titulo="Importar mi plan de cuentas"
+    subtitulo="Excel (.xlsx) o CSV: código, nombre y, si quieres, naturaleza"
+    tituloId="imp-titulo"
+    [bloqueado]="!!ocupado()"
+    (cerrar)="cerrar()"
+  />
+
+  <div class="em-cuerpo">
+    <input
+      #selector
+      type="file"
+      class="imp__oculto"
+      accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      tabindex="-1"
+      aria-hidden="true"
+      (change)="alElegir(selector)"
+    />
+
+    <button
+      type="button"
+      class="imp__zona"
+      [disabled]="!!ocupado()"
+      (click)="elegirArchivo()"
+      [attr.aria-describedby]="'imp-ayuda'"
+    >
+      <span class="imp__zona-icono" aria-hidden="true">
+        <lucide-icon
+          [name]="ocupado() === 'leyendo' ? 'loader-2' : 'upload'"
+          [size]="22"
+          [class.em-girar]="ocupado() === 'leyendo'"
+        />
+      </span>
+      <span class="imp__zona-texto">
+        @if (ocupado() === 'leyendo') {
+          <b>Leyendo {{ nombre() }}…</b>
+        } @else if (nombre()) {
+          <b>{{ nombre() }}</b>
+          <span>Toca para elegir otro archivo</span>
+        } @else {
+          <b>Elegir el archivo</b>
+          <span>Excel .xlsx o CSV separado por punto y coma o coma, hasta 1,5 MB</span>
+        }
+      </span>
+    </button>
+
+    <p class="em-ayuda" id="imp-ayuda">
+      Una cuenta por fila. Si la primera fila dice «Código» y «Nombre» se toma como cabecera; si no,
+      la columna 1 es el código, la 2 el nombre y la 3 la naturaleza (D o C, opcional). Lo que ya
+      existe solo cambia de nombre: nada se borra.
+    </p>
+
+    @if (vista(); as v) {
+      <ul class="imp__resumen" aria-label="Resumen de la vista previa">
+        <li class="imp__cifra imp__cifra--ok">
+          <b>{{ v.resumen.crear }}</b> por crear
+        </li>
+        <li class="imp__cifra">
+          <b>{{ v.resumen.actualizar_nombre }}</b> cambian de nombre
+        </li>
+        <li class="imp__cifra">
+          <b>{{ v.resumen.sin_cambio }}</b> sin cambio
+        </li>
+        @if (v.resumen.avisos) {
+          <li class="imp__cifra imp__cifra--aviso">
+            <b>{{ v.resumen.avisos }}</b> avisos
+          </li>
+        }
+        @if (v.resumen.errores) {
+          <li class="imp__cifra imp__cifra--error">
+            <b>{{ v.resumen.errores }}</b> con error
+          </li>
+        }
+      </ul>
+
+      @if (v.errores.length) {
+        <section class="em-aviso em-aviso--error" aria-labelledby="imp-errores">
+          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+          <div>
+            <b id="imp-errores">Corrige estas filas en el archivo y vuelve a elegirlo</b>
+            <ul class="imp__filas">
+              @for (e of v.errores.slice(0, MUESTRA); track e.fila) {
+                <li>
+                  <span class="imp__fila">Fila {{ e.fila }}</span>
+                  @if (e.codigo) {
+                    <b>{{ e.codigo }}</b>
+                  }
+                  {{ e.mensaje }}
+                </li>
+              }
+            </ul>
+            @if (v.errores.length > MUESTRA) {
+              <p class="imp__mas">y {{ v.errores.length - MUESTRA }} filas más con error.</p>
+            }
+          </div>
+        </section>
+      }
+
+      @if (v.avisos.length) {
+        <section class="em-aviso" aria-labelledby="imp-avisos">
+          <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+          <div>
+            <b id="imp-avisos">Avisos (no impiden importar)</b>
+            <ul class="imp__filas">
+              @for (a of v.avisos.slice(0, MUESTRA); track a.fila) {
+                <li>
+                  <span class="imp__fila">Fila {{ a.fila }}</span> <b>{{ a.codigo }}</b>
+                  {{ a.mensaje }}
+                </li>
+              }
+            </ul>
+          </div>
+        </section>
+      }
+
+      @if (v.crear.length) {
+        <details class="imp__lista" [open]="!v.errores.length && v.crear.length <= 25">
+          <summary>Cuentas que se crean ({{ v.crear.length }})</summary>
+          <ul class="imp__filas">
+            @for (c of v.crear.slice(0, MUESTRA); track c.codigo) {
+              <li>
+                <b>{{ c.codigo }}</b> {{ c.nombre }}
+                <span class="imp__meta">
+                  {{ c.nivel ? NIVEL[c.nivel] : '' }} · {{ NATURALEZA[c.naturaleza] }}
+                </span>
+              </li>
+            }
+          </ul>
+          @if (v.crear.length > MUESTRA) {
+            <p class="imp__mas">y {{ v.crear.length - MUESTRA }} más.</p>
+          }
+        </details>
+      }
+
+      @if (v.actualizar.length) {
+        <details class="imp__lista">
+          <summary>Cuentas que cambian de nombre ({{ v.actualizar.length }})</summary>
+          <ul class="imp__filas">
+            @for (c of v.actualizar.slice(0, MUESTRA); track c.codigo) {
+              <li>
+                <b>{{ c.codigo }}</b> <s>{{ c.nombre_actual }}</s> → {{ c.nombre }}
+              </li>
+            }
+          </ul>
+          @if (v.actualizar.length > MUESTRA) {
+            <p class="imp__mas">y {{ v.actualizar.length - MUESTRA }} más.</p>
+          }
+        </details>
+      }
+
+      @if (!v.errores.length && !cambios(v)) {
+        <div class="em-aviso em-aviso--info" role="status">
+          <lucide-icon name="circle-check" [size]="16" aria-hidden="true" />
+          <div>El archivo no trae nada nuevo: el plan de cuentas ya está igual.</div>
+        </div>
+      }
+    }
+
+    @if (error(); as texto) {
+      <div class="em-aviso em-aviso--error" role="alert">
+        <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+        <div>
+          {{ texto }}
+          @if (erroresDelServidor().length) {
+            <ul class="imp__filas">
+              @for (e of erroresDelServidor().slice(0, MUESTRA); track e.fila) {
+                <li>
+                  <span class="imp__fila">Fila {{ e.fila }}</span> {{ e.mensaje }}
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <footer class="em-pie">
+    <button type="button" class="btn btn--outline" [disabled]="!!ocupado()" (click)="cerrar()">
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [disabled]="!vista() || vista()!.resumen.errores > 0 || !cambios(vista()!) || !!ocupado()"
+      (click)="aplicar()"
+    >
+      @if (ocupado() === 'aplicando') {
+        <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" /> Importando…
+      } @else {
+        Importar {{ vista() ? cambios(vista()!) : '' }} cambios
+      }
+    </button>
+  </footer>
+</dialog>

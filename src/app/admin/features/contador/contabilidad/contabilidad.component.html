@@ -1,0 +1,29 @@
+<!-- Pestaña «Contabilidad» (ADR-036, C0). Secciones en botoncitos; cada una en su ruta. -->
+<div class="cb">
+  <nav class="ui-filtros cb__nav" aria-label="Secciones de la contabilidad">
+    @for (s of SECCIONES; track s.ruta) {
+      <a
+        class="ui-filtro"
+        [routerLink]="s.ruta"
+        queryParamsHandling="preserve"
+        routerLinkActive="ui-filtro--on"
+        ariaCurrentWhenActive="page"
+      >
+        <lucide-icon [name]="s.icono" [size]="16" aria-hidden="true" /> {{ s.texto }}
+      </a>
+    }
+  </nav>
+
+  @if (error(); as texto) {
+    <div class="ct-estado" role="alert">
+      <lucide-icon name="circle-alert" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">No se pudo abrir la contabilidad</p>
+      <p class="ct-estado-desc">{{ texto }}</p>
+      <button type="button" class="btn btn--primary" (click)="cargar()">
+        <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
+      </button>
+    </div>
+  } @else {
+    <router-outlet />
+  }
+</div>

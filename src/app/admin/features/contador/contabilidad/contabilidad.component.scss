@@ -1,0 +1,15 @@
+// Pestaña «Contabilidad»: el contenedor y los botoncitos de sección (enlaces, no botones).
+.cb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+
+.cb__nav {
+  align-self: flex-start;
+
+  a.ui-filtro {
+    text-decoration: none;
+  }
+}

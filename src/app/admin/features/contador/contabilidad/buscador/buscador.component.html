@@ -1,0 +1,41 @@
+<input
+  type="text"
+  class="bsc__input"
+  role="combobox"
+  autocomplete="off"
+  spellcheck="false"
+  [attr.aria-label]="etiqueta()"
+  [attr.aria-expanded]="abierto()"
+  [attr.aria-controls]="id + '-lista'"
+  aria-autocomplete="list"
+  [attr.aria-activedescendant]="abierto() && coincidencias().length ? id + '-' + activa() : null"
+  [attr.aria-invalid]="invalido() ? 'true' : null"
+  [placeholder]="placeholder()"
+  [disabled]="deshabilitado()"
+  [value]="texto()"
+  [title]="texto()"
+  (input)="alEscribir($any($event.target).value)"
+  (focus)="alEnfocar($event)"
+  (keydown)="tecla($event)"
+/>
+@if (abierto() && !deshabilitado()) {
+  <ul class="bsc__lista" role="listbox" [id]="id + '-lista'" [attr.aria-label]="etiqueta()">
+    @for (o of coincidencias(); track o.id; let i = $index) {
+      <li
+        role="option"
+        class="bsc__opcion"
+        [id]="id + '-' + i"
+        [class.bsc__opcion--activa]="i === activa()"
+        [attr.aria-selected]="o.id === valor()"
+        (mousedown)="$event.preventDefault()"
+        (click)="elegir(o)"
+        (mouseenter)="activa.set(i)"
+      >
+        <b>{{ o.clave }}</b>
+        <span>{{ o.texto }}</span>
+      </li>
+    } @empty {
+      <li class="bsc__vacio" role="presentation">{{ vacio() }}</li>
+    }
+  </ul>
+}

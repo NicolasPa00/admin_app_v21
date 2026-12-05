@@ -1,0 +1,132 @@
+<dialog
+  #dialogo
+  class="em-dialogo em-dialogo--estrecho"
+  aria-labelledby="cta-titulo"
+  (cancel)="$event.preventDefault(); cerrar()"
+>
+  <app-modal-cabecera
+    [icono]="editando() ? 'pencil' : 'plus'"
+    [titulo]="titulo()"
+    [subtitulo]="editando() ? editando()!.nombre : 'Subcuenta o auxiliar del plan de cuentas'"
+    tituloId="cta-titulo"
+    [bloqueado]="enviando()"
+    (cerrar)="cerrar()"
+  />
+
+  <form class="em-cuerpo" (submit)="$event.preventDefault(); guardar()">
+    <div class="em-rejilla">
+      <label class="em-campo">
+        <span>Código</span>
+        <input
+          id="cta-codigo"
+          type="text"
+          inputmode="numeric"
+          maxlength="20"
+          autocomplete="off"
+          [readOnly]="!!editando()"
+          [value]="form().codigo"
+          [attr.aria-invalid]="avisoCodigo() ? 'true' : null"
+          [attr.aria-describedby]="'cta-codigo-ayuda'"
+          (input)="escribirCodigo($any($event.target))"
+        />
+      </label>
+
+      <label class="em-campo">
+        <span>Naturaleza</span>
+        <select
+          [disabled]="!!editando()?.tiene_movimientos"
+          (change)="campo('naturaleza', $any($event.target).value)"
+        >
+          @if (!editando()) {
+            <option value="" [selected]="form().naturaleza === ''">La de la cuenta mayor</option>
+          }
+          <option value="D" [selected]="form().naturaleza === 'D'">Débito</option>
+          <option value="C" [selected]="form().naturaleza === 'C'">Crédito</option>
+        </select>
+      </label>
+
+      <label class="em-campo em-campo--ancho">
+        <span>Nombre</span>
+        <input
+          type="text"
+          maxlength="200"
+          autocomplete="off"
+          [value]="form().nombre"
+          (input)="campo('nombre', $any($event.target).value)"
+        />
+      </label>
+    </div>
+
+    <p class="em-ayuda" id="cta-codigo-ayuda" aria-live="polite">
+      @if (avisoCodigo(); as aviso) {
+        <span class="cta-aviso">{{ aviso }}</span>
+      } @else if (editando()) {
+        El código no se cambia.
+        @if (editando()!.tiene_movimientos) {
+          La naturaleza tampoco: la cuenta ya tiene movimientos.
+        }
+      } @else if (descripcionNivel(); as d) {
+        {{ d }}
+      } @else if (largoSugerido(); as largo) {
+        Una hija de esta cuenta lleva {{ largo }} dígitos.
+      } @else {
+        1 dígito clase, 2 grupo, 4 cuenta, 6 subcuenta, 8 o más auxiliar.
+      }
+    </p>
+
+    <div class="em-seccion" role="group" aria-label="Qué pide la cuenta en cada línea">
+      <h3>En cada línea con esta cuenta</h3>
+      <label class="em-check">
+        <input
+          type="checkbox"
+          [checked]="form().exige_tercero"
+          (change)="campo('exige_tercero', $any($event.target).checked)"
+        />
+        <span>Pedir el tercero (clientes, proveedores, retenciones…)</span>
+      </label>
+      <label class="em-check">
+        <input
+          type="checkbox"
+          [checked]="form().exige_centro_costo"
+          (change)="campo('exige_centro_costo', $any($event.target).checked)"
+        />
+        <span>Pedir el centro de costo</span>
+      </label>
+      @if (editando()) {
+        <label class="em-check">
+          <input
+            type="checkbox"
+            [checked]="form().activa"
+            (change)="campo('activa', $any($event.target).checked)"
+          />
+          <span>Activa (una cuenta inactiva no se puede usar en comprobantes nuevos)</span>
+        </label>
+      }
+    </div>
+
+    @if (error(); as texto) {
+      <div class="em-aviso em-aviso--error" role="alert">
+        <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+        <div>{{ texto }}</div>
+      </div>
+    }
+  </form>
+
+  <footer class="em-pie">
+    <button type="button" class="btn btn--outline" [disabled]="enviando()" (click)="cerrar()">
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--primary"
+      [disabled]="!valido() || enviando()"
+      (click)="guardar()"
+    >
+      @if (enviando()) {
+        <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" /> Guardando…
+      } @else {
+        {{ editando() ? 'Guardar cambios' : 'Crear cuenta' }}
+      }
+    </button>
+  </footer>
+</dialog>
