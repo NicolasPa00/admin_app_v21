@@ -3,6 +3,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import {
   LineaFormulario,
+  corteSugerido,
+  cuadreDeSaldos,
+  problemaDeArchivo,
+  textoFilas,
   aCentavos,
   aTexto,
   bytesABase64,
@@ -267,5 +271,48 @@ describe('errores del servidor', () => {
 
   it('sin conexión lo dice así', () => {
     expect(errorDeContabilidad(http(0, null), 'x').message).toMatch(/conexión/);
+  });
+});
+
+describe('C1: importadores y saldos iniciales', () => {
+  it('problemaDeArchivo: tipo, vacío, .xls antiguo y tamaño', () => {
+    expect(problemaDeArchivo({ name: 'saldos.xlsx', size: 1000 }, 'x')).toBeNull();
+    expect(problemaDeArchivo({ name: 'SALDOS.CSV', size: 10 }, 'x')).toBeNull();
+    expect(problemaDeArchivo({ name: 'saldos.xls', size: 10 }, 'x')).toMatch(/\.xls antiguo/);
+    expect(problemaDeArchivo({ name: 'saldos.pdf', size: 10 }, 'x')).toMatch(
+      /Excel \(\.xlsx\) o CSV/,
+    );
+    expect(problemaDeArchivo({ name: 'a.csv', size: 0 }, 'x')).toBe('El archivo está vacío.');
+    expect(problemaDeArchivo({ name: 'a.csv', size: 1_500_001 }, 'cuenta y saldo')).toBe(
+      'El archivo pasa de 1,5 MB. Quita las columnas que no son cuenta y saldo.',
+    );
+  });
+
+  it('cuadreDeSaldos: al centavo, con el lado que sobra', () => {
+    expect(cuadreDeSaldos({ debitos: '10070300.80', creditos: '10070300.80' })).toEqual({
+      cuadra: true,
+      diferencia: '0,00',
+      sobra: null,
+    });
+    expect(cuadreDeSaldos({ debitos: '1.30', creditos: '60.05' })).toEqual({
+      cuadra: false,
+      diferencia: '58,75',
+      sobra: 'créditos',
+    });
+    // 0,30 exacto, no 0,30000000000000004.
+    expect(cuadreDeSaldos({ debitos: '1000000.30', creditos: '1000000.00' })).toEqual({
+      cuadra: false,
+      diferencia: '0,30',
+      sobra: 'débitos',
+    });
+  });
+
+  it('textoFilas y corteSugerido', () => {
+    expect(textoFilas([4])).toBe('Fila 4');
+    expect(textoFilas([2, 9])).toBe('Filas 2 y 9');
+    expect(textoFilas([2, 5, 9])).toBe('Filas 2, 5 y 9');
+    expect(corteSugerido('2026-12-04')).toBe('2026-11-30');
+    expect(corteSugerido('2026-01-15')).toBe('2025-12-31');
+    expect(corteSugerido('2028-03-01')).toBe('2028-02-29');
   });
 });

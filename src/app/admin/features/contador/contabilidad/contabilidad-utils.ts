@@ -337,3 +337,63 @@ export function bytesABase64(bytes: Uint8Array): string {
 export async function archivoABase64(archivo: Blob): Promise<string> {
   return bytesABase64(new Uint8Array(await archivo.arrayBuffer()));
 }
+
+/**
+ * ¿Se puede mandar este archivo a un importador? Devuelve el problema en palabras de la contadora,
+ * o null. `que` completa el consejo del tamaño («las columnas que no son …»).
+ */
+export function problemaDeArchivo(f: { name: string; size: number }, que: string): string | null {
+  if (!/\.(xlsx|csv|txt)$/i.test(f.name)) {
+    return /\.xls$/i.test(f.name)
+      ? 'El formato .xls antiguo no se puede leer: ábrelo en Excel y guárdalo como .xlsx o CSV.'
+      : 'Elige un archivo de Excel (.xlsx) o CSV.';
+  }
+  if (f.size === 0) return 'El archivo está vacío.';
+  if (f.size > MAXIMO_ARCHIVO_BYTES) {
+    return `El archivo pasa de 1,5 MB. Quita las columnas que no son ${que}.`;
+  }
+  return null;
+}
+
+// ── Saldos iniciales (C1) ────────────────────────────────
+
+/** Cómo quedan débitos y créditos del archivo: cuadra, o cuánto y de qué lado sobra. */
+export interface CuadreSaldos {
+  cuadra: boolean;
+  /** Valor absoluto de la diferencia, ya formateado («1.234,50»). */
+  diferencia: string;
+  /** El lado que pesa más, o null si cuadra. */
+  sobra: 'débitos' | 'créditos' | null;
+}
+
+export function cuadreDeSaldos(t: { debitos: Monto; creditos: Monto }): CuadreSaldos {
+  const d = aCentavos(t.debitos) - aCentavos(t.creditos);
+  return {
+    cuadra: d === 0n,
+    diferencia: formatoMonto(d < 0n ? -d : d),
+    sobra: d === 0n ? null : d > 0n ? 'débitos' : 'créditos',
+  };
+}
+
+/** «Filas 3 y 9» / «Fila 3» para una línea que reúne varias filas del archivo. */
+export function textoFilas(filas: number[]): string {
+  if (filas.length <= 1) return `Fila ${filas[0] ?? ''}`.trim();
+  return `Filas ${filas.slice(0, -1).join(', ')} y ${filas[filas.length - 1]}`;
+}
+
+/** Último día del mes anterior a `hoy` (AAAA-MM-DD): la fecha de corte que casi siempre se usa. */
+export function corteSugerido(hoy: string): string {
+  const [y, m] = hoy.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1, 0));
+  return d.toISOString().slice(0, 10);
+}
+
+/** Nombre legible de los campos que cambian al reimportar un tercero. */
+export const CAMPO_TERCERO: Record<string, string> = {
+  dv: 'DV',
+  nombre: 'nombre',
+  correo: 'correo',
+  telefono: 'teléfono',
+  direccion: 'dirección',
+  municipio_dane: 'municipio',
+};

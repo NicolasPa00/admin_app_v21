@@ -344,3 +344,117 @@ export interface RangoFechas {
   desde: string;
   hasta: string;
 }
+
+// ── C1 · Llegar desde otro programa (terceros, saldos iniciales, plantillas) ──
+
+export type NombrePlantilla = 'puc.xlsx' | 'terceros.xlsx' | 'saldos-iniciales.xlsx';
+
+/** Error de una fila de los importadores de C1 (`documento` en terceros, `cuenta` en saldos). */
+export interface FilaConError {
+  fila: number;
+  mensaje: string;
+  documento?: string;
+  cuenta?: string;
+}
+
+/** Un tercero tal como lo validó el servidor (lo que se va a crear o a dejar). */
+export interface TerceroImportado {
+  fila: number;
+  tipo_documento: TipoDocumentoTercero;
+  numero_documento: string;
+  dv: string | null;
+  nombre: string;
+  correo: string | null;
+  telefono: string | null;
+  direccion: string | null;
+  municipio_dane: string | null;
+}
+
+export interface VistaPreviaTerceros {
+  /** Campo → encabezado del archivo que se reconoció para él. */
+  columnas: Record<string, string>;
+  resumen: {
+    filas: number;
+    crear: number;
+    actualizar: number;
+    sin_cambio: number;
+    errores: number;
+  };
+  crear: TerceroImportado[];
+  actualizar: (TerceroImportado & {
+    id_tercero: number;
+    cambios: string[];
+    nombre_actual: string;
+  })[];
+  errores: FilaConError[];
+}
+
+export interface ResultadoImportarTerceros {
+  resumen: VistaPreviaTerceros['resumen'];
+}
+
+export interface ArchivoSaldos extends ArchivoPuc {
+  fecha_corte: string;
+  descripcion?: string;
+}
+
+export interface LineaSaldo {
+  filas: number[];
+  cuenta_codigo: string;
+  cuenta_nombre: string;
+  naturaleza: Naturaleza;
+  tercero_documento: string | null;
+  tercero_nombre: string | null;
+  tercero_nuevo: boolean;
+  centro_codigo: string | null;
+  debito: Monto;
+  credito: Monto;
+}
+
+export interface AvisoSaldos {
+  /** null = aviso del archivo entero, no de una fila. */
+  fila: number | null;
+  mensaje: string;
+}
+
+export interface TotalesSaldos {
+  debitos: Monto;
+  creditos: Monto;
+  diferencia: Monto;
+  cuadra: boolean;
+}
+
+export interface VistaPreviaSaldos {
+  fecha_corte: string;
+  columnas: Record<string, string>;
+  /** El archivo trae columna «Saldo» (manda sobre débito/crédito). */
+  usa_saldo: boolean;
+  resumen: {
+    filas: number;
+    lineas: number;
+    terceros_nuevos: number;
+    errores: number;
+    avisos: number;
+  };
+  totales: TotalesSaldos;
+  /** Las primeras 500 líneas del comprobante; `lineas_truncadas` dice si hay más. */
+  lineas: LineaSaldo[];
+  lineas_truncadas: boolean;
+  terceros_nuevos: {
+    tipo_documento: TipoDocumentoTercero;
+    numero_documento: string;
+    dv: string | null;
+    nombre: string;
+  }[];
+  aperturas_contabilizadas: { id_comprobante: number; numero: number; fecha: string }[];
+  errores: FilaConError[];
+  avisos: AvisoSaldos[];
+}
+
+export interface ResultadoSaldos {
+  id_comprobante: number;
+  fecha_corte: string;
+  resumen: VistaPreviaSaldos['resumen'];
+  totales: TotalesSaldos;
+  avisos: AvisoSaldos[];
+}

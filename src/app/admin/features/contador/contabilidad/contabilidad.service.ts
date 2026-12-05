@@ -8,6 +8,12 @@ import { nombreDeDisposicion } from '../../../data-access/contador.service';
 import { ArchivoDescargado } from '../../../models/contador.models';
 import {
   ArchivoPuc,
+  ArchivoSaldos,
+  NombrePlantilla,
+  ResultadoImportarTerceros,
+  ResultadoSaldos,
+  VistaPreviaSaldos,
+  VistaPreviaTerceros,
   Auxiliar,
   BalancePrueba,
   CentroCosto,
@@ -31,12 +37,12 @@ import {
 } from './contabilidad.models';
 
 /**
- * Contabilidad nativa · C0 (ADR-036) desde el Portal del contador.
+ * Contabilidad nativa · C0 y C1 (ADR-036) desde el Portal del contador.
  * Base: `/admin/contador/empresas/:id_negocio/contabilidad`.
  *
  * Toda escritura lleva `Idempotency-Key` (la crea quien llama con `nuevaLlave()` y la reutiliza
- * en los reintentos de la MISMA acción; un 4xx la libera en el servidor). La única que no la
- * lleva es la vista previa del PUC, que no escribe. No hay DELETE: borrar es `POST …/eliminar`.
+ * en los reintentos de la MISMA acción; un 4xx la libera en el servidor). Las únicas que no la
+ * llevan son las vistas previas de los importadores, que no escriben. No hay DELETE: borrar es `POST …/eliminar`.
  */
 @Injectable({ providedIn: 'root' })
 export class ContabilidadService {
@@ -97,6 +103,50 @@ export class ContabilidadService {
     llave: string,
   ): Observable<ResultadoImportar> {
     return this.escribir('POST', `${this.base(idNegocio)}/cuentas/importar`, archivo, llave);
+  }
+
+  // ── C1: llegar desde otro programa ──
+
+  /** Plantilla .xlsx de un importador (con fila de ejemplo y hoja de instrucciones). */
+  plantilla(idNegocio: number, nombre: NombrePlantilla): Observable<ArchivoDescargado> {
+    return this.archivo(
+      `${this.base(idNegocio)}/plantillas/${nombre}`,
+      new HttpParams(),
+      `plantilla-${nombre}`,
+    );
+  }
+
+  /** No escribe: sin Idempotency-Key. */
+  vistaPreviaTerceros(idNegocio: number, archivo: ArchivoPuc): Observable<VistaPreviaTerceros> {
+    return this.previa<VistaPreviaTerceros>(
+      `${this.base(idNegocio)}/terceros/importar/vista-previa`,
+      archivo,
+    );
+  }
+
+  importarTerceros(
+    idNegocio: number,
+    archivo: ArchivoPuc,
+    llave: string,
+  ): Observable<ResultadoImportarTerceros> {
+    return this.escribir('POST', `${this.base(idNegocio)}/terceros/importar`, archivo, llave);
+  }
+
+  /** No escribe: sin Idempotency-Key. */
+  vistaPreviaSaldos(idNegocio: number, archivo: ArchivoSaldos): Observable<VistaPreviaSaldos> {
+    return this.previa<VistaPreviaSaldos>(
+      `${this.base(idNegocio)}/saldos-iniciales/vista-previa`,
+      archivo,
+    );
+  }
+
+  /** Crea el comprobante AP en BORRADOR; devuelve su id para abrirlo. */
+  aplicarSaldos(
+    idNegocio: number,
+    archivo: ArchivoSaldos,
+    llave: string,
+  ): Observable<ResultadoSaldos> {
+    return this.escribir('POST', `${this.base(idNegocio)}/saldos-iniciales`, archivo, llave);
   }
 
   // ── Terceros y centros de costo ──
@@ -302,6 +352,10 @@ export class ContabilidadService {
 
   private base(idNegocio: number): string {
     return `${this.API}/${idNegocio}/contabilidad`;
+  }
+
+  private previa<T>(url: string, cuerpo: unknown): Observable<T> {
+    return this.http.post<ApiResponse<T>>(url, cuerpo).pipe(map((r) => r.data as T));
   }
 
   private leer<T>(url: string, params?: HttpParams): Observable<T> {

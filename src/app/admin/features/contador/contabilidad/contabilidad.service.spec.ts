@@ -58,6 +58,16 @@ describe('ContabilidadService', () => {
       [(k) => api.contabilizar(41, 9, k), 'POST', 'comprobantes/9/contabilizar'],
       [(k) => api.anular(41, 9, 'Error de digitación', k), 'POST', 'comprobantes/9/anular'],
       [(k) => api.eliminarComprobante(41, 9, k), 'POST', 'comprobantes/9/eliminar'],
+      [
+        (k) => api.importarTerceros(41, { archivo_base64: 'YQ==', nombre_archivo: 't.csv' }, k),
+        'POST',
+        'terceros/importar',
+      ],
+      [
+        (k) => api.aplicarSaldos(41, { archivo_base64: 'YQ==', fecha_corte: '2026-10-31' }, k),
+        'POST',
+        'saldos-iniciales',
+      ],
     ];
     for (const [i, [llamar, metodo, ruta]] of casos.entries()) {
       // Una llave distinta por caso: se comprueba que viaja justo la que se pasó.
@@ -149,5 +159,43 @@ describe('ContabilidadService', () => {
       headers: { 'Content-Disposition': 'attachment; filename="auxiliar-1105.xlsx"' },
     });
     expect(nombre).toBe('auxiliar-1105.xlsx');
+  });
+
+  it('C1: las vistas previas no llevan Idempotency-Key y mandan el archivo y la fecha de corte', () => {
+    api.vistaPreviaTerceros(41, { archivo_base64: 'YQ==', nombre_archivo: 't.csv' }).subscribe();
+    const t = http.expectOne(`${BASE}/terceros/importar/vista-previa`);
+    expect(t.request.method).toBe('POST');
+    expect(t.request.headers.has('Idempotency-Key')).toBe(false);
+    t.flush({ success: true, data: {} });
+
+    api
+      .vistaPreviaSaldos(41, {
+        archivo_base64: 'YQ==',
+        nombre_archivo: 's.csv',
+        fecha_corte: '2026-10-31',
+      })
+      .subscribe();
+    const s = http.expectOne(`${BASE}/saldos-iniciales/vista-previa`);
+    expect(s.request.headers.has('Idempotency-Key')).toBe(false);
+    expect(s.request.body).toEqual({
+      archivo_base64: 'YQ==',
+      nombre_archivo: 's.csv',
+      fecha_corte: '2026-10-31',
+    });
+    s.flush({ success: true, data: {} });
+  });
+
+  it('C1: la plantilla baja como archivo, con el nombre del servidor o uno por defecto', () => {
+    const nombres: string[] = [];
+    api.plantilla(41, 'saldos-iniciales.xlsx').subscribe((a) => nombres.push(a.nombre));
+    const a = http.expectOne(`${BASE}/plantillas/saldos-iniciales.xlsx`);
+    expect(a.request.method).toBe('GET');
+    expect(a.request.responseType).toBe('blob');
+    a.flush(new Blob(['x']), {
+      headers: { 'Content-Disposition': 'attachment; filename="plantilla-saldos-iniciales.xlsx"' },
+    });
+    api.plantilla(41, 'puc.xlsx').subscribe((x) => nombres.push(x.nombre));
+    http.expectOne(`${BASE}/plantillas/puc.xlsx`).flush(new Blob(['x']));
+    expect(nombres).toEqual(['plantilla-saldos-iniciales.xlsx', 'plantilla-puc.xlsx']);
   });
 });
