@@ -13,7 +13,9 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
   template: `
     @if (total() > 0) {
       <nav class="pag" aria-label="Paginación">
-        <span class="pag__info">{{ desde() }}–{{ hasta() }} de {{ total() }}</span>
+        <span class="pag__info"
+          >{{ miles(desde()) }}–{{ miles(hasta()) }} de {{ miles(total()) }}</span
+        >
 
         <div class="pag__nums">
           <button
@@ -36,7 +38,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
                 [attr.aria-current]="p === pagina() ? 'page' : null"
                 (click)="cambiarPagina.emit(p)"
               >
-                {{ p }}
+                {{ miles(p) }}
               </button>
             }
           }
@@ -145,6 +147,11 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 export class PaginadorComponent {
   readonly pagina = input.required<number>();
   readonly total = input.required<number>();
+
+  /** Cifras en es-CO (327.244), sin depender de registrar el locale en Angular. */
+  protected miles(n: number | string): string {
+    return typeof n === 'number' ? n.toLocaleString('es-CO') : n;
+  }
   readonly tamano = input(10);
   /** Las filas por página que se ofrecen en «Filas». */
   readonly tamanos = input<number[]>([10, 25, 50]);

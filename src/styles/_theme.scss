@@ -446,35 +446,52 @@ a.btn:not(.btn--link) {
   }
 }
 
-// --- Botón-ícono de barra superior (ghost sobre superficie clara) ---
-// Global para que la campana de notificaciones y el header del shell
-// compartan exactamente el mismo estilo (la encapsulación de Angular
-// impide que un componente padre estilice el botón interno del hijo).
+// --- Botón-ícono de barra superior ---
+// Global para que la campana de notificaciones y el header del shell compartan exactamente el
+// mismo estilo (la encapsulación de Angular impide que un componente padre estilice el botón
+// interno del hijo). Rediseño 2026-12 (tanda 3): 36×36, sin borde y sin relleno — la barra es
+// callada. El hover (solo con ratón) y el estado abierto son un fondo hundido. Con el dedo, 44.
 .topbar-icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--spacing-xs);
-  height: 40px;
-  min-width: 40px;
-  padding: 0 var(--spacing-sm);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface);
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pieza);
+  background-color: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
   font-family: var(--font-family);
   font-size: var(--font-size-sm);
   font-weight: 600;
   transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast),
-    border-color var(--transition-fast);
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 160ms var(--ease-out);
 
-  &:hover {
-    background-color: var(--color-surface-hover);
-    color: var(--color-primary);
-    border-color: var(--color-primary);
+  lucide-icon {
+    display: flex;
+    line-height: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background-color: var(--color-surface-sunken);
+      color: var(--color-text-primary);
+    }
+  }
+
+  &[aria-expanded='true'] {
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text-primary);
+  }
+
+  &:active {
+    transform: scale(0.94);
   }
 
   &:focus-visible {
@@ -482,15 +499,21 @@ a.btn:not(.btn--link) {
     box-shadow: var(--focus-ring);
   }
 
+  @media (pointer: coarse) {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+  }
+
   &--primary {
     background-color: var(--color-primary);
     color: var(--color-on-primary);
-    border-color: var(--color-primary);
 
-    &:hover {
-      background-color: var(--color-primary-hover);
-      color: var(--color-on-primary);
-      border-color: var(--color-primary-hover);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background-color: var(--color-primary-hover);
+        color: var(--color-on-primary);
+      }
     }
   }
 }
@@ -686,6 +709,10 @@ a.btn:not(.btn--link) {
   box-shadow: var(--shadow-flotante);
   transform-origin: top right;
   animation: es-menu-entra 160ms var(--ease-out);
+  // Explícita: sin ella el valor calculado es `all` y cualquier cambio futuro se animaría solo.
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
 
   &__item {
     display: flex;
@@ -1117,4 +1144,226 @@ app-admin-layout select:not([multiple]):not([size]) {
   &:disabled {
     cursor: not-allowed;
   }
+}
+
+// ============================================================
+// ── Tanda 3 ── (2026-12-05)
+// ============================================================
+
+// --- Tabla que en el celular se vuelve tarjetas ---
+// Generaliza el `ct-tabla` del contador (contador-comun.scss) sin tocarlo. Cada <td> lleva
+// `data-label` (la etiqueta que se pinta encima del valor). `.es-ancho` ocupa las dos columnas
+// (título de la tarjeta, acciones); `.es-sec` se esconde (columnas que sobran en el celular).
+@media (max-width: 720px) {
+  .es-tabla--apilada {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    tbody {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px 12px;
+      height: auto;
+      padding: 14px 16px;
+      background: var(--color-surface);
+      border-radius: var(--radius-tarjeta);
+      box-shadow: var(--shadow-card);
+    }
+
+    tbody td {
+      min-width: 0;
+      padding: 0;
+      border: none;
+    }
+
+    tbody td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+    }
+
+    .es-ancho {
+      grid-column: 1 / -1;
+    }
+
+    .es-sec {
+      display: none;
+    }
+
+    td.num {
+      text-align: left;
+    }
+
+    tbody tr:hover td {
+      background: transparent;
+    }
+  }
+
+  // La envoltura deja de ser tarjeta: las tarjetas son las filas.
+  .es-card:has(> .es-tabla-envoltura > .es-tabla--apilada),
+  .es-card:has(> .es-tabla--apilada),
+  .es-tabla-envoltura:has(> .es-tabla--apilada) {
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+}
+
+// --- Estado vacío ---
+// Centrado, sin borde punteado (el punteado es un tic). Ícono suelto en gris, título y nota.
+.es-vacio {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+
+  lucide-icon {
+    margin-bottom: 4px;
+    color: var(--color-text-muted);
+  }
+
+  &__titulo {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 650;
+    color: var(--color-text-primary);
+  }
+}
+
+// --- Celda de meta en la tabla apilada ---
+// Un dato de apoyo (el plan de un negocio, el usuario de un cambio) que en el celular no merece
+// etiqueta propia pero tampoco debe perderse: va como una línea gris de 12 px bajo el título.
+@media (max-width: 720px) {
+  .es-tabla--apilada .es-meta {
+    grid-column: 1 / -1;
+    margin-top: -6px;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+
+    &::before {
+      display: none !important;
+    }
+  }
+}
+
+// --- Cifras secundarias en una sola tarjeta ---
+// Varias cifras del mismo rango no son tarjetas aparte: una `.es-card` con rejilla interna y
+// separadores de 1 px (el hueco de 1 px deja ver el borde del fondo). El número de columnas va en
+// `--cifras-cols` (4 por defecto) y debe dividir el número de celdas; en el celular, dos.
+.es-cifras {
+  display: grid;
+  grid-template-columns: repeat(var(--cifras-cols, 4), minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  background-color: var(--color-border);
+  border-radius: var(--radius-tarjeta);
+  box-shadow: var(--shadow-card);
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 16px 20px;
+    background-color: var(--color-surface);
+  }
+
+  &__valor {
+    font-size: 1.5rem;
+    font-weight: 750;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  &__rot {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+
+  &__nota {
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    &__item {
+      padding: 12px 14px;
+    }
+
+    &__valor {
+      font-size: 1.25rem;
+    }
+  }
+}
+
+// Dentro de una tarjeta que ya tiene su sombra: sin sombra ni radio propios, solo los separadores.
+.es-cifras--plana {
+  border-radius: var(--radius-capa);
+  box-shadow: none;
+}
+
+// Título de grupo dentro o encima de un bloque de cifras (12/600, mayúscula solo inicial).
+.es-grupo-rot {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+// Zona táctil mínima para botones pequeños (sellos que se pulsan, «Limpiar», enlaces de acción):
+// amplía el área sin cambiar cómo se ven.
+.es-tactil {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -8px -4px;
+  }
+}
+
+// --- Menú «Más acciones»: tan ancho como su opción más larga ---
+// `MenuAcciones` calcula `left` para un menú de 240 px alineado al borde derecho de su botón. Si
+// una opción es más larga («Configuración del asistente»), el menú crece hacia la IZQUIERDA (el
+// `translate` lo corre lo que sobra de 240) y ninguna opción parte en dos líneas. Tope: 20rem o
+// el ancho de la pantalla. Va en `translate`, no en `transform`, para no pisar la animación.
+.es-menu--fijo {
+  width: max-content;
+  min-width: 240px;
+  max-width: min(20rem, calc(100vw - 16px));
+  translate: calc(240px - 100%) 0;
+}
+
+// --- Filtros de rango con marco ---
+// `.ui-filtros` pinta su bandeja con `--color-bg`, el mismo lavanda de la página: sobre la página
+// los botoncitos inactivos quedaban como texto suelto y solo el activo parecía un control. Con
+// este modificador la bandeja es blanca con un borde de 1 px (como un campo), y el grupo se lee
+// como UN control de filtro. Solo para filtros que van sueltos sobre la página.
+.ui-filtros.es-filtros-marco {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  border-radius: var(--radius-capa);
 }

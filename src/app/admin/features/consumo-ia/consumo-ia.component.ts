@@ -96,8 +96,17 @@ function techo(valor: number): number {
       provide: LUCIDE_ICONS,
       multi: true,
       useValue: new LucideIconProvider({
-        Gauge, RefreshCw, AlertCircle, TriangleAlert, CircleCheck, Wallet, Plus, Trash2, Info,
-        MessageCircle, Bot,
+        Gauge,
+        RefreshCw,
+        AlertCircle,
+        TriangleAlert,
+        CircleCheck,
+        Wallet,
+        Plus,
+        Trash2,
+        Info,
+        MessageCircle,
+        Bot,
       }),
     },
   ],
@@ -128,8 +137,26 @@ export class ConsumoIaComponent implements OnInit {
   /** Pestaña visible. Se recuerda en este navegador: es comodidad, no estado que importe. */
   protected readonly pestana = signal<Pestana>(this.leerPestana());
 
+  /** Nombre del mes en curso, para la cabecera del total («diciembre»). */
+  protected readonly mesActual = signal(
+    new Intl.DateTimeFormat('es-CO', { month: 'long', timeZone: 'America/Bogota' }).format(
+      new Date(),
+    ),
+  );
+
   ngOnInit(): void {
     this.cargar();
+  }
+
+  /** El sello «Registra el saldo» lleva al formulario de abajo y le pasa el foco. */
+  protected irASaldo(e: Event): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    const destino = document.getElementById('saldo-recargas');
+    if (!destino) return;
+    e.preventDefault();
+    this.formTipo.set('SALDO');
+    destino.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    destino.focus({ preventScroll: true });
   }
 
   protected cambiarPestana(p: Pestana): void {
@@ -376,12 +403,12 @@ export class ConsumoIaComponent implements OnInit {
   // Dólares y pesos conviven en esta pantalla, y «$» a secas es ambiguo en Colombia: los dólares
   // llevan siempre «US$» delante y los pesos «COP» detrás. Nunca un importe sin su moneda.
 
-  /** Dólares (`US$1.36`): centavos casi siempre; menos de un centavo se dice así. */
+  /** Dólares en es-CO (`US$1,36`): centavos casi siempre; menos de un centavo se dice así. */
   protected usd(valor: number | null | undefined): string {
     const v = Number(valor ?? 0);
-    if (v === 0) return 'US$0.00';
-    if (Math.abs(v) < 0.01) return v < 0 ? '−US$0.01' : '< US$0.01';
-    const cifra = new Intl.NumberFormat('en-US', {
+    if (v === 0) return 'US$0,00';
+    if (Math.abs(v) < 0.01) return v < 0 ? '−US$0,01' : '< US$0,01';
+    const cifra = new Intl.NumberFormat('es-CO', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(Math.abs(v));
@@ -392,14 +419,33 @@ export class ConsumoIaComponent implements OnInit {
   protected usdFino(valor: number | null | undefined): string {
     const v = Number(valor ?? 0);
     if (v === 0) return 'US$0';
-    return `US$${v < 0.1 ? v.toFixed(4) : v.toFixed(2)}`;
+    const decimales = v < 0.1 ? 4 : 2;
+    const cifra = new Intl.NumberFormat('es-CO', {
+      minimumFractionDigits: decimales,
+      maximumFractionDigits: decimales,
+    }).format(v);
+    return `US$${cifra}`;
   }
 
-  /** Pesos colombianos sin centavos (`$9.622 COP`). */
+  /**
+   * Pesos colombianos sin centavos (`$9.622`): la misma forma que en el resto de la consola. Los
+   * dólares ya llevan «US$», así que «$» a secas no se confunde; la moneda se dice una vez por
+   * bloque (en el título o en la pestaña).
+   */
   protected cop(valor: number | null | undefined): string {
     const v = Math.round(Number(valor ?? 0));
     const cifra = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 }).format(Math.abs(v));
-    return `${v < 0 ? '−' : ''}$${cifra} COP`;
+    return `${v < 0 ? '−' : ''}$${cifra}`;
+  }
+
+  /** El total que suma dólares y pesos: aquí la moneda se escribe (`$9.548 COP`). */
+  protected copConMoneda(valor: number | null | undefined): string {
+    return `${this.cop(valor)} COP`;
+  }
+
+  /** Barra de un ranking: se escala (transform), no se le cambia el ancho. */
+  protected escalaX(valor: number, max: number): string {
+    return `scaleX(${Math.max(0, Math.min(100, this.ancho(valor, max))) / 100})`;
   }
 
   /** Costo en la moneda de la cuenta de Meta. */

@@ -1,8 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   OnInit,
   PLATFORM_ID,
+  afterRenderEffect,
   computed,
   inject,
   signal,
@@ -29,7 +31,12 @@ import { AsistenteConocimientoComponent } from './asistente-conocimiento.compone
 import { AsistenteConfigComponent } from './asistente-config.component';
 
 type Pestana = 'conversaciones' | 'conocimiento' | 'configuracion' | 'inquilinos';
-const PESTANAS: readonly Pestana[] = ['conversaciones', 'conocimiento', 'configuracion', 'inquilinos'];
+const PESTANAS: readonly Pestana[] = [
+  'conversaciones',
+  'conocimiento',
+  'configuracion',
+  'inquilinos',
+];
 
 /**
  * WhatsappComponent — el WhatsApp de EscalApp (+57 318 033 2988), administrado desde aquí.
@@ -67,10 +74,17 @@ const PESTANAS: readonly Pestana[] = ['conversaciones', 'conocimiento', 'configu
       provide: LUCIDE_ICONS,
       multi: true,
       useValue: new LucideIconProvider({
-        AlertCircle, BookOpen, Loader2, MessageCircle, Settings, Smartphone, Users,
+        AlertCircle,
+        BookOpen,
+        Loader2,
+        MessageCircle,
+        Settings,
+        Smartphone,
+        Users,
       }),
     },
   ],
+  host: { '(window:resize)': 'medirDesborde()' },
   templateUrl: './whatsapp.component.html',
   styleUrl: './whatsapp.component.scss',
 })
@@ -79,6 +93,7 @@ export class WhatsappComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly _resumen = signal<ResumenAsistenteEscalapp | null>(null);
   readonly resumen = this._resumen.asReadonly();
@@ -92,6 +107,43 @@ export class WhatsappComponent implements OnInit {
     const n = this._resumen()?.numero;
     return n && n.estado === 'A' ? n.numero_e164 || 'conectado' : null;
   });
+
+  constructor() {
+    // En el celular las cuatro pestañas no caben y la fila se desplaza: la activa (p. ej.
+    // «Inquilinos», a la que se salta sola sin configurar) se trae a la vista. Solo se mueve la
+    // fila, nunca la página.
+    afterRenderEffect(() => {
+      this.pestana();
+      this.traerPestanaActiva();
+      // La fuente llega después del primer pintado y ensancha las pestañas: se vuelve a medir.
+      void document.fonts?.ready.then(() => this.traerPestanaActiva());
+    });
+  }
+
+  /** ¿Queda pestaña escondida a la izquierda / a la derecha? Pinta el desvanecido de ese lado. */
+  readonly masIzquierda = signal(false);
+  readonly masDerecha = signal(false);
+
+  /** Lleva la activa a la vista lo justo (como `scrollIntoView({ inline: 'nearest' })`, pero
+   *  sin mover la página) y deja 24 px para que el desvanecido no la tape. */
+  private traerPestanaActiva(): void {
+    const fila = this.host.nativeElement.querySelector<HTMLElement>('.wae-pestanas');
+    const activa = fila?.querySelector<HTMLElement>('.ui-pestana--on');
+    if (fila && activa && fila.scrollWidth > fila.clientWidth) {
+      const f = fila.getBoundingClientRect();
+      const a = activa.getBoundingClientRect();
+      if (a.right > f.right - 24) fila.scrollLeft += a.right - f.right + 24;
+      else if (a.left < f.left + 24) fila.scrollLeft -= f.left - a.left + 24;
+    }
+    this.medirDesborde();
+  }
+
+  medirDesborde(): void {
+    const fila = this.host.nativeElement.querySelector<HTMLElement>('.wae-pestanas');
+    if (!fila) return;
+    this.masIzquierda.set(fila.scrollLeft > 1);
+    this.masDerecha.set(fila.scrollLeft + fila.clientWidth < fila.scrollWidth - 1);
+  }
 
   ngOnInit(): void {
     // En el servidor no hay sesión: la consulta fallaría y la página saldría con el error pintado.

@@ -9,70 +9,132 @@
       <h1 class="cob__title">Cobranza</h1>
       <p class="cob__subtitle">Mensualidades de los negocios suscritos</p>
     </div>
-    <div class="cob__acciones-head">
-      <!-- Confirmar un pago de Wompi por su id: en local ni el webhook ni la vuelta con ?id=
-           llegan, y en producción sirve cuando un cliente pagó y el webhook se perdió. -->
-      <form class="cob__verificar" (submit)="$event.preventDefault(); verificarPagoWompi()">
-        <input class="input" type="text" maxlength="120" placeholder="Id de transacción Wompi"
-               aria-label="Id de transacción de Wompi"
-               [value]="fIdTransaccion()"
-               (input)="fIdTransaccion.set($any($event.target).value)" />
-        <button type="submit" class="btn btn--ghost"
-                [disabled]="guardando() || !fIdTransaccion().trim()">
-          <lucide-icon name="check-circle-2" [size]="16" aria-hidden="true" />
-          Verificar pago
-        </button>
-      </form>
-      <button type="button" class="btn btn--ghost" (click)="cargar()" [disabled]="guardando()">
-        <lucide-icon name="rotate-ccw" [size]="16" aria-hidden="true" />
-        Actualizar
-      </button>
-    </div>
+    <button
+      type="button"
+      class="es-accion-fila"
+      (click)="cargar()"
+      [disabled]="guardando()"
+      aria-label="Actualizar la cartera"
+    >
+      <lucide-icon name="rotate-ccw" [size]="18" aria-hidden="true" />
+    </button>
   </header>
 
-  <!-- Indicadores -->
+  <!-- Indicadores: la deuda manda; al lado, cuántos al día y cuántos con saldo. -->
   <section class="cob__kpis" aria-label="Resumen de cobranza">
-    <article class="cob__kpi">
-      <span class="cob__kpi-label">Negocios al día</span>
-      <strong class="cob__kpi-value">{{ activos() }}</strong>
-    </article>
-
-    <article class="cob__kpi" [class.is-alert]="morosos() > 0">
-      <span class="cob__kpi-label">Con saldo pendiente</span>
-      <strong class="cob__kpi-value">{{ morosos() }}</strong>
-    </article>
-
-    <article class="cob__kpi">
-      <span class="cob__kpi-label">Deuda total</span>
-      <strong class="cob__kpi-value">{{ dinero(totalDeuda()) }}</strong>
-    </article>
-
-    @if (mesActual(); as mes) {
-      <article class="cob__kpi">
-        <span class="cob__kpi-label">Facturado {{ mes.mes }}</span>
-        <strong class="cob__kpi-value">{{ dinero(mes.facturado) }}</strong>
-        <!--
-          El neto no es un detalle: entre lo facturado y esto están la comisión de la pasarela
-          y la retención en la fuente del cliente empresa. Verlo aquí evita la conversación de
-          «el banco no cuadra».
-        -->
-        <span class="cob__kpi-foot">
-          <lucide-icon name="trending-up" [size]="13" aria-hidden="true" />
-          Neto {{ dinero(mes.neto) }}
-          @if (fugaMes() > 0) {
-            · −{{ dinero(fugaMes()) }} en comisiones y retenciones
+    <article class="cob__hero es-card es-card--destacada">
+      <header class="es-card__cab">
+        <h2>Por cobrar</h2>
+        @if (mesActual(); as mes) {
+          <span class="es-card__cab-extra"
+            >Facturado {{ mes.mes }}: {{ dinero(mes.facturado) }}</span
+          >
+        }
+      </header>
+      <div class="es-card__cuerpo">
+        <!-- «Por cobrar» ya nombra la cifra: la etiqueta «Deuda total» solo para el lector. -->
+        <p class="cob__hero-valor num" [class.is-deuda]="totalDeuda() > 0">
+          <span class="visualmente-oculto">Deuda total: </span>{{ dinero(totalDeuda()) }}
+        </p>
+        <p class="cob__hero-nota num">
+          {{ morosos() }} {{ morosos() === 1 ? 'negocio' : 'negocios' }} con saldo
+          @if (mesActual(); as mes) {
+            <!--
+              El neto no es un detalle: entre lo facturado y esto están la comisión de la pasarela
+              y la retención en la fuente del cliente empresa. Verlo aquí evita la conversación de
+              «el banco no cuadra».
+            -->
+            · Neto {{ mes.mes }} {{ dinero(mes.neto) }}
+            @if (fugaMes() > 0) {
+              · −{{ dinero(fugaMes()) }} en comisiones y retenciones
+            }
           }
-        </span>
-      </article>
-    }
+        </p>
+      </div>
+    </article>
+
+    <!-- Los dos indicadores con la misma forma: etiqueta, cifra anclada abajo y una línea de
+         contexto, para que las cifras queden en la misma línea que la de la destacada. -->
+    <article class="es-metric cob__metric">
+      <div class="es-metric__header">
+        <span class="es-metric__label">Negocios al día</span>
+      </div>
+      <strong class="es-metric__value num">{{ activos() }}</strong>
+      <span class="cob__metric-nota num">de {{ cartera().length }} con suscripción</span>
+    </article>
+
+    <article class="es-metric cob__metric">
+      <div class="es-metric__header">
+        <span class="es-metric__label">Con saldo pendiente</span>
+        @if (morosos() > 0) {
+          <span class="es-sello es-sello--warning es-sello--accion">Por cobrar</span>
+        }
+      </div>
+      <strong class="es-metric__value num">{{ morosos() }}</strong>
+      <span class="cob__metric-nota num">
+        @if (facturasPendientes() > 0) {
+          {{ facturasPendientes() }}
+          {{ facturasPendientes() === 1 ? 'factura pendiente' : 'facturas pendientes' }}
+        } @else {
+          Ninguna factura pendiente
+        }
+      </span>
+    </article>
   </section>
+
+  <!--
+    Confirmar un pago de Wompi por su id: en local ni el webhook ni la vuelta con ?id= llegan, y en
+    producción sirve cuando un cliente pagó y el webhook se perdió. Es la tarea rara: va plegada.
+  -->
+  <details class="cob__verificar es-capa">
+    <summary>
+      <lucide-icon
+        name="chevron-right"
+        [size]="16"
+        class="cob__verificar-flecha"
+        aria-hidden="true"
+      />
+      Verificar un pago de Wompi
+    </summary>
+    <form class="cob__verificar-form" (submit)="$event.preventDefault(); verificarPagoWompi()">
+      <input
+        class="input"
+        type="text"
+        maxlength="120"
+        placeholder="Id de transacción Wompi"
+        aria-label="Id de transacción de Wompi"
+        aria-describedby="cob-verificar-ayuda"
+        [attr.aria-invalid]="faltaIdTransaccion() || null"
+        [value]="fIdTransaccion()"
+        (input)="fIdTransaccion.set($any($event.target).value); faltaIdTransaccion.set(false)"
+      />
+      <button type="submit" class="btn btn--secondary btn--sm" [disabled]="guardando()">
+        <lucide-icon name="check-circle-2" [size]="16" aria-hidden="true" />
+        Verificar pago
+      </button>
+      <p
+        id="cob-verificar-ayuda"
+        class="cob__verificar-ayuda"
+        [class.is-error]="faltaIdTransaccion()"
+        [attr.role]="faltaIdTransaccion() ? 'alert' : null"
+      >
+        @if (faltaIdTransaccion()) {
+          Pega primero el id de la transacción.
+        } @else {
+          Pega el id que muestra Wompi en el comprobante (por ejemplo, 12345-1700000000-12345).
+        }
+      </p>
+    </form>
+  </details>
 
   <!-- Filtros -->
   <div class="cob__filters">
     <label class="cob__search">
-      <lucide-icon name="search" [size]="16" aria-hidden="true" />
+      <lucide-icon name="search" [size]="16" class="cob__search-icono" aria-hidden="true" />
       <input
-        class="input" type="search" placeholder="Buscar negocio…"
+        class="input"
+        type="search"
+        placeholder="Buscar negocio…"
         [value]="busqueda()"
         (input)="busqueda.set($any($event.target).value)"
         (keydown.enter)="aplicarFiltros()"
@@ -80,29 +142,38 @@
       />
     </label>
 
-    <!-- [selected] por opción, no [value] en el select: con @for, el value se aplica antes de
-         que existan las opciones y no selecciona nada. -->
-    <select class="input cob__select" aria-label="Filtrar por estado"
-            (change)="fEstado.set($any($event.target).value); aplicarFiltros()">
-      <option value="" [selected]="fEstado() === ''">Todos los estados</option>
-      @for (o of opcionesEstado; track o.valor) {
-        <option [value]="o.valor" [selected]="fEstado() === o.valor">{{ o.etiqueta }}</option>
-      }
-    </select>
+    <div class="cob__filtros-fila">
+      <!-- [selected] por opción, no [value] en el select: con @for, el value se aplica antes de
+           que existan las opciones y no selecciona nada. -->
+      <select
+        class="input cob__select"
+        aria-label="Filtrar por estado"
+        (change)="fEstado.set($any($event.target).value); aplicarFiltros()"
+      >
+        <option value="" [selected]="fEstado() === ''">Todos los estados</option>
+        @for (o of opcionesEstado; track o.valor) {
+          <option [value]="o.valor" [selected]="fEstado() === o.valor">{{ o.etiqueta }}</option>
+        }
+      </select>
 
-    <button type="button" class="btn btn--ghost" (click)="limpiarFiltros()">Limpiar</button>
+      <button type="button" class="btn btn--link es-tactil" (click)="limpiarFiltros()">
+        Limpiar
+      </button>
+    </div>
   </div>
 
   <!-- Avisos -->
   @if (linkPago(); as url) {
-    <p class="cob__aviso" role="status">
+    <p class="cob__aviso es-capa" role="status">
       <lucide-icon name="credit-card" [size]="16" aria-hidden="true" />
-      Link de pago para el cliente:
-      <a [href]="url" target="_blank" rel="noopener noreferrer">{{ url }}</a>
+      <span>
+        Link de pago para el cliente:
+        <a [href]="url" target="_blank" rel="noopener noreferrer">{{ url }}</a>
+      </span>
     </p>
   }
   @if (error(); as texto) {
-    <p class="cob__error" role="alert">
+    <p class="cob__error es-capa" role="alert">
       <lucide-icon name="alert-circle" [size]="16" aria-hidden="true" />
       {{ texto }}
     </p>
@@ -118,296 +189,408 @@
     <!-- El error ya se muestra arriba. Sin esta rama caía en la de «vacío» y la pantalla afirmaba
          que no hay suscripciones cuando lo que pasó es que no se pudieron cargar. -->
   } @else if (cartera().length === 0) {
-    <p class="cob__vacio">
-      <lucide-icon name="wallet" [size]="18" aria-hidden="true" />
-      Ningún negocio tiene suscripción de cobro configurada todavía.
-    </p>
+    <div class="es-card">
+      <div class="es-vacio">
+        <lucide-icon name="wallet" [size]="28" aria-hidden="true" />
+        <p class="es-vacio__titulo">Sin suscripciones</p>
+        <p>Ningún negocio tiene suscripción de cobro configurada todavía.</p>
+      </div>
+    </div>
   } @else {
-    <div class="cob__tabla-wrap">
-      <table class="cob__tabla">
-        <thead>
-          <tr>
-            <th scope="col"></th>
-            <th scope="col">Negocio</th>
-            <th scope="col">Plan</th>
-            <th scope="col">Cobro</th>
-            <th scope="col">Estado</th>
-            <th scope="col">Acceso hasta</th>
-            <th scope="col" class="is-num">Deuda</th>
-            <th scope="col"></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (fila of filasPagina(); track fila.id_suscripcion) {
-            <tr class="cob__fila" [class.is-open]="expandido() === fila.id_negocio">
-              <td>
-                <button type="button" class="cob__toggle"
-                        (click)="alternarDetalle(fila)"
-                        [attr.aria-expanded]="expandido() === fila.id_negocio"
-                        [attr.aria-label]="'Ver facturas de ' + fila.negocio">
-                  <lucide-icon
-                    [name]="expandido() === fila.id_negocio ? 'chevron-down' : 'chevron-right'"
-                    [size]="16" aria-hidden="true" />
-                </button>
-              </td>
-
-              <!-- Un <td> con display:flex rompe los bordes de celda: spans en bloque. -->
-              <td>
-                <span class="cob__negocio">{{ fila.negocio }}</span>
-                @if (fila.email_contacto) {
-                  <span class="cob__meta">{{ fila.email_contacto }}</span>
-                }
-              </td>
-
-              <td>
-                <span>{{ fila.plan }}</span>
-                <span class="cob__meta">{{ fila.ciclo }} · {{ fila.moneda }}</span>
-              </td>
-
-              <td>
-                <span>{{ fila.pasarela }}</span>
-                @if (fila.es_retenedor) {
-                  <!-- No es decorativo: a este cliente NO se le puede debitar el 100%. -->
-                  <span class="cob__chip cob__chip--info">retiene en la fuente</span>
-                }
-              </td>
-
-              <td>
-                @let est = estadoVisible(fila);
-                <span class="cob__chip" [class]="'cob__chip--' + est.clase">{{ est.texto }}</span>
-              </td>
-
-              <td>{{ fecha(fila.plan_hasta) }}</td>
-
-              <td class="is-num">
-                @if (fila.facturas_pendientes > 0) {
-                  <strong class="cob__deuda">{{ dinero(fila.deuda, fila.moneda) }}</strong>
-                  <span class="cob__meta">
-                    {{ fila.facturas_pendientes }} pendiente(s) desde {{ fecha(fila.pendiente_desde) }}
-                  </span>
-                } @else {
-                  <span class="cob__meta">Sin saldo</span>
-                }
-              </td>
-
-              <td>
-                <!-- Solo con el plan vencido o por vencer: es la ventana del cobro automático. -->
-                <button type="button" class="btn btn--sm"
-                        (click)="generarFactura(fila)"
-                        [disabled]="guardando() || !puedeGenerar(fila)"
-                        [title]="puedeGenerar(fila)
-                          ? 'Generar el cobro de la renovación'
-                          : 'El plan está vigente: el cobro se genera solo, 5 días antes de vencer'">
-                  <lucide-icon name="file-plus-2" [size]="15" aria-hidden="true" />
-                  Generar cobro
-                </button>
-              </td>
+    <p class="cob__nota">
+      Con el plan vigente, el cobro se genera solo 5 días antes de vencer. «Generar cobro» aparece
+      cuando el plan está vencido o por vencer.
+    </p>
+    <div class="cob__tabla-card es-card">
+      <div class="es-tabla-envoltura">
+        <table class="es-tabla es-tabla--apilada cob__tabla">
+          <thead>
+            <tr>
+              <th scope="col"><span class="visualmente-oculto">Detalle</span></th>
+              <th scope="col">Negocio</th>
+              <th scope="col">Plan</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acceso hasta</th>
+              <th scope="col" class="num">Deuda</th>
+              @if (hayCobroGenerable()) {
+                <th scope="col">Cobro</th>
+              }
             </tr>
+          </thead>
+          <tbody>
+            @for (fila of filasPagina(); track fila.id_suscripcion) {
+              @let est = estadoVisible(fila);
+              <tr class="cob__fila" [class.is-open]="expandido() === fila.id_negocio">
+                <td class="cob__toggle-celda">
+                  <button
+                    type="button"
+                    class="es-accion-fila cob__toggle"
+                    [class.is-on]="expandido() === fila.id_negocio"
+                    (click)="alternarDetalle(fila)"
+                    [attr.aria-expanded]="expandido() === fila.id_negocio"
+                    [attr.aria-label]="'Ver facturas de ' + fila.negocio"
+                  >
+                    <lucide-icon name="chevron-right" [size]="16" aria-hidden="true" />
+                  </button>
+                </td>
 
-            <!-- Detalle: las facturas del negocio -->
-            @if (expandido() === fila.id_negocio) {
-              <tr class="cob__detalle">
-                <td colspan="8">
-                  <!-- Mensualidad por Bre-B (sin comisión): se enciende cliente por cliente. -->
-                  @let breb = brebDe(fila);
-                  <div class="cob__breb">
-                    <label class="cob__switch">
-                      <input
-                        type="checkbox"
-                        role="switch"
-                        [checked]="breb === true"
-                        [indeterminate]="breb === null"
-                        [disabled]="
-                          cambiandoBreb() !== null || (breb !== true && !puedeEncenderBreb(fila))
-                        "
-                        (change)="cambiarBreb(fila, $any($event.target).checked)"
-                      />
-                      <span>
-                        <lucide-icon name="zap" [size]="15" aria-hidden="true" />
-                        Pago por Bre-B
-                      </span>
-                    </label>
-                    <span class="cob__meta">
-                      @if (cambiandoBreb() === fila.id_negocio) {
-                        Guardando…
-                      } @else if (breb !== true && !puedeEncenderBreb(fila)) {
-                        Retiene en la fuente: paga menos que el total, así que no puede usar Bre-B.
-                      } @else if (breb === null) {
-                        Sin dato del estado actual: al tocarlo queda como lo dejes.
-                      } @else if (breb) {
-                        @if (fila.es_retenedor) {
-                          Encendido, pero retiene en la fuente: conviene apagarlo.
-                        } @else {
-                          Encendido: ve «Pagar con Bre-B», sin comisión, en Mis pagos.
-                        }
-                      } @else {
-                        Apagado: paga solo con la pasarela.
-                      }
-                    </span>
-                  </div>
-
-                  @if (cargandoDetalle()) {
-                    <p class="cob__vacio">
-                      <lucide-icon name="loader-2" [size]="16" class="cob__spin" aria-hidden="true" />
-                      Cargando facturas…
-                    </p>
-                  } @else if (detalle(); as d) {
-                    @if (d.precio === null) {
-                      <p class="cob__error" role="alert">
-                        <lucide-icon name="alert-circle" [size]="16" aria-hidden="true" />
-                        No hay precio configurado para {{ d.suscripcion?.moneda }} en este plan:
-                        no se pueden generar cobros hasta fijarlo.
-                      </p>
-                    }
-
-                    @if (d.facturas.length === 0) {
-                      <p class="cob__vacio">Sin facturas todavía.</p>
-                    } @else {
-                      <table class="cob__subtabla">
-                        <thead>
-                          <tr>
-                            <th scope="col">Referencia</th>
-                            <th scope="col">Período</th>
-                            <th scope="col" class="is-num">Total</th>
-                            <th scope="col" class="is-num">Neto recibido</th>
-                            <th scope="col">Estado</th>
-                            <th scope="col">Pago</th>
-                            <th scope="col"></th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          @for (f of d.facturas; track f.id_factura) {
-                            <tr>
-                              <td>
-                                <span class="cob__ref">{{ f.referencia }}</span>
-                                @if (f.numero_factura) {
-                                  <span class="cob__meta">FE {{ f.numero_factura }}</span>
-                                }
-                              </td>
-                              <td>{{ fecha(f.periodo_inicio) }} → {{ fecha(f.periodo_fin) }}</td>
-                              <td class="is-num">{{ dinero(f.total, f.moneda) }}</td>
-                              <td class="is-num">
-                                @if (f.estado === 'pagada') {
-                                  {{ dinero(f.neto_recibido, f.moneda) }}
-                                } @else {
-                                  <span class="cob__meta">—</span>
-                                }
-                              </td>
-                              <td>
-                                <span class="cob__chip" [class]="'cob__chip--' + f.estado">{{ f.estado }}</span>
-                              </td>
-                              <td>
-                                @if (f.fecha_pago) {
-                                  <span>{{ fecha(f.fecha_pago) }}</span>
-                                  <span class="cob__meta">{{ f.medio_pago_texto }}</span>
-                                } @else {
-                                  <span class="cob__meta">—</span>
-                                }
-                              </td>
-                              <td>
-                                @if (f.estado === 'pendiente') {
-                                  <!--
-                                    Solo para pasarelas de verdad: en modo manual no hay a quién
-                                    llamar, el cobro lo confirma una persona.
-                                  -->
-                                  @if (f.pasarela !== 'manual') {
-                                    <button type="button" class="btn btn--sm" (click)="cobrarPorPasarela(f)"
-                                            [disabled]="guardando()">
-                                      <lucide-icon name="credit-card" [size]="15" aria-hidden="true" />
-                                      Cobrar por {{ f.pasarela }}
-                                    </button>
-                                  }
-                                  <button type="button" class="btn btn--sm" (click)="abrirPago(f)"
-                                          [disabled]="guardando()">
-                                    <lucide-icon name="check-circle-2" [size]="15" aria-hidden="true" />
-                                    Registrar pago
-                                  </button>
-                                  <button type="button" class="btn btn--sm btn--ghost" (click)="anular(f)"
-                                          [disabled]="guardando()">
-                                    <lucide-icon name="ban" [size]="15" aria-hidden="true" />
-                                    Anular
-                                  </button>
-                                }
-                              </td>
-                            </tr>
-
-                            <!-- Formulario de confirmación de transferencia -->
-                            @if (pagando()?.id_factura === f.id_factura) {
-                              <tr>
-                                <td colspan="7">
-                                  <form class="cob__form" (submit)="$event.preventDefault(); confirmarPago()">
-                                    <p class="cob__form-titulo">
-                                      Confirmar el pago de {{ f.referencia }} ({{ dinero(f.total, f.moneda) }})
-                                    </p>
-
-                                    <label class="cob__campo">
-                                      <span>Fecha del pago</span>
-                                      <input class="input" type="date" [value]="fFecha()"
-                                             (input)="fFecha.set($any($event.target).value)" />
-                                    </label>
-
-                                    <label class="cob__campo">
-                                      <span>Medio</span>
-                                      <input class="input" type="text" maxlength="120"
-                                             placeholder="Transferencia Bancolombia"
-                                             [value]="fMedio()"
-                                             (input)="fMedio.set($any($event.target).value)" />
-                                    </label>
-
-                                    <label class="cob__campo">
-                                      <span>Comisión</span>
-                                      <input class="input" type="number" min="0" step="1"
-                                             placeholder="0"
-                                             [value]="fComision() === '0' ? '' : fComision()"
-                                             (input)="fComision.set($any($event.target).value)" />
-                                    </label>
-
-                                    <!--
-                                      La retención se TECLEA porque la practica el cliente y solo
-                                      se sabe al ver lo que consignó. No la calculamos nosotros.
-                                    -->
-                                    <label class="cob__campo">
-                                      <span>Retención en la fuente</span>
-                                      <input class="input" type="number" min="0" step="1"
-                                             placeholder="0"
-                                             [value]="fRetencion() === '0' ? '' : fRetencion()"
-                                             (input)="fRetencion.set($any($event.target).value)" />
-                                    </label>
-
-                                    <label class="cob__campo">
-                                      <span>N.º de factura</span>
-                                      <input class="input" type="text" maxlength="40"
-                                             placeholder="EA-001"
-                                             [value]="fNumeroFactura()"
-                                             (input)="fNumeroFactura.set($any($event.target).value)" />
-                                    </label>
-
-                                    <div class="cob__form-acciones">
-                                      <button type="submit" class="btn" [disabled]="guardando()">
-                                        @if (guardando()) {
-                                          <lucide-icon name="loader-2" [size]="15" class="cob__spin" aria-hidden="true" />
-                                        }
-                                        Confirmar y extender el plan
-                                      </button>
-                                      <button type="button" class="btn btn--ghost" (click)="cancelarPago()">
-                                        Cancelar
-                                      </button>
-                                    </div>
-                                  </form>
-                                </td>
-                              </tr>
-                            }
-                          }
-                        </tbody>
-                      </table>
-                    }
+                <!-- Un <td> con display:flex rompe los bordes de celda: spans en bloque. -->
+                <td class="es-ancho">
+                  <span class="cob__negocio">{{ fila.negocio }}</span>
+                  @if (fila.email_contacto) {
+                    <span class="cob__meta">{{ fila.email_contacto }}</span>
                   }
                 </td>
+
+                <!-- La pasarela es un dato del plan: va en su segunda línea (una columna menos). -->
+                <td class="es-meta cob__plan" data-label="Plan">
+                  <span>{{ fila.plan }}</span>
+                  <span class="cob__meta cob__meta--cap">
+                    {{ fila.ciclo }} · {{ fila.moneda }} · {{ nombrePasarela(fila.pasarela) }}
+                  </span>
+                  @if (fila.es_retenedor) {
+                    <!-- No es decorativo: a este cliente NO se le puede debitar el 100%. -->
+                    <span class="cob__meta">Retiene en la fuente</span>
+                  }
+                </td>
+
+                <!-- Sin saldo, en el celular sobran las etiquetas «Estado» y «Deuda»: el sello y
+                     «Sin saldo» se explican solos. -->
+                <td [attr.data-label]="fila.facturas_pendientes > 0 ? 'Estado' : null">
+                  <span
+                    [class]="'es-sello es-sello--' + est.tono"
+                    [class.es-sello--accion]="est.accion"
+                    >{{ est.texto }}</span
+                  >
+                </td>
+
+                <td
+                  data-label="Acceso hasta"
+                  class="cob__c-acceso"
+                  [class.es-sec]="!fila.plan_hasta"
+                >
+                  {{ fecha(fila.plan_hasta) }}
+                </td>
+
+                <td class="num" [attr.data-label]="fila.facturas_pendientes > 0 ? 'Deuda' : null">
+                  @if (fila.facturas_pendientes > 0) {
+                    <strong class="cob__deuda">{{ dinero(fila.deuda, fila.moneda) }}</strong>
+                    <span class="cob__meta">
+                      {{ fila.facturas_pendientes }} pendiente(s) desde
+                      {{ fecha(fila.pendiente_desde) }}
+                    </span>
+                  } @else {
+                    <span class="cob__sin-saldo">Sin saldo</span>
+                  }
+                </td>
+
+                @if (hayCobroGenerable()) {
+                  <td
+                    class="es-ancho cob__accion cob__c-accion"
+                    [class.es-sec]="!puedeGenerar(fila)"
+                  >
+                    <!-- Solo con el plan vencido o por vencer: es la ventana del cobro automático. -->
+                    @if (puedeGenerar(fila)) {
+                      <button
+                        type="button"
+                        class="btn btn--sm"
+                        [class.btn--secondary]="!est.accion"
+                        (click)="generarFactura(fila)"
+                        [disabled]="guardando()"
+                      >
+                        <lucide-icon name="file-plus-2" [size]="15" aria-hidden="true" />
+                        Generar cobro
+                      </button>
+                    } @else {
+                      <span class="cob__meta">Se genera solo</span>
+                    }
+                  </td>
+                }
               </tr>
+
+              <!-- Detalle: las facturas del negocio -->
+              @if (expandido() === fila.id_negocio) {
+                <tr class="cob__detalle">
+                  <td [attr.colspan]="columnas()" class="es-ancho">
+                    <div class="cob__detalle-capa es-capa">
+                      <!-- Mensualidad por Bre-B (sin comisión): se enciende cliente por cliente. -->
+                      @let breb = brebDe(fila);
+                      <div class="cob__breb">
+                        <label class="cob__switch">
+                          <input
+                            type="checkbox"
+                            role="switch"
+                            [checked]="breb === true"
+                            [indeterminate]="breb === null"
+                            [disabled]="
+                              cambiandoBreb() !== null ||
+                              (breb !== true && !puedeEncenderBreb(fila))
+                            "
+                            (change)="cambiarBreb(fila, $any($event.target).checked)"
+                          />
+                          <span>
+                            <lucide-icon name="zap" [size]="15" aria-hidden="true" />
+                            Pago por Bre-B
+                          </span>
+                        </label>
+                        <span class="cob__meta">
+                          @if (cambiandoBreb() === fila.id_negocio) {
+                            Guardando…
+                          } @else if (breb !== true && !puedeEncenderBreb(fila)) {
+                            Retiene en la fuente: paga menos que el total, así que no puede usar
+                            Bre-B.
+                          } @else if (breb === null) {
+                            Sin dato del estado actual: al tocarlo queda como lo dejes.
+                          } @else if (breb) {
+                            @if (fila.es_retenedor) {
+                              Encendido, pero retiene en la fuente: conviene apagarlo.
+                            } @else {
+                              Encendido: ve «Pagar con Bre-B», sin comisión, en Mis pagos.
+                            }
+                          } @else {
+                            Apagado: paga solo con la pasarela.
+                          }
+                        </span>
+                      </div>
+
+                      @if (cargandoDetalle()) {
+                        <p class="cob__vacio">
+                          <lucide-icon
+                            name="loader-2"
+                            [size]="16"
+                            class="cob__spin"
+                            aria-hidden="true"
+                          />
+                          Cargando facturas…
+                        </p>
+                      } @else if (detalle(); as d) {
+                        @if (d.precio === null) {
+                          <p class="cob__error es-capa" role="alert">
+                            <lucide-icon name="alert-circle" [size]="16" aria-hidden="true" />
+                            No hay precio configurado para {{ d.suscripcion?.moneda }} en este plan:
+                            no se pueden generar cobros hasta fijarlo.
+                          </p>
+                        }
+
+                        @if (d.facturas.length === 0) {
+                          <p class="cob__vacio">Sin facturas todavía.</p>
+                        } @else {
+                          <table class="es-tabla es-tabla--apilada cob__subtabla">
+                            <thead>
+                              <tr>
+                                <th scope="col">Referencia</th>
+                                <th scope="col">Período</th>
+                                <th scope="col" class="num">Total</th>
+                                <th scope="col" class="num">Neto recibido</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col">Pago</th>
+                                <th scope="col">
+                                  <span class="visualmente-oculto">Acciones</span>
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              @for (f of d.facturas; track f.id_factura) {
+                                @let ef = estadoFactura(f.estado);
+                                <tr>
+                                  <td class="es-ancho">
+                                    <span class="cob__ref">{{ f.referencia }}</span>
+                                    @if (f.numero_factura) {
+                                      <span class="cob__meta">FE {{ f.numero_factura }}</span>
+                                    }
+                                  </td>
+                                  <td class="es-ancho num" data-label="Período">
+                                    {{ fecha(f.periodo_inicio) }} → {{ fecha(f.periodo_fin) }}
+                                  </td>
+                                  <td class="num" data-label="Total">
+                                    {{ dinero(f.total, f.moneda) }}
+                                  </td>
+                                  <td class="num" data-label="Neto recibido">
+                                    @if (f.estado === 'pagada') {
+                                      {{ dinero(f.neto_recibido, f.moneda) }}
+                                    } @else {
+                                      <span class="cob__meta">—</span>
+                                    }
+                                  </td>
+                                  <td data-label="Estado">
+                                    <span
+                                      [class]="'es-sello es-sello--' + ef.tono"
+                                      [class.cob__anulada]="f.estado === 'anulada'"
+                                      >{{ ef.texto }}</span
+                                    >
+                                  </td>
+                                  <td data-label="Pago">
+                                    @if (f.fecha_pago) {
+                                      <span class="num">{{ fecha(f.fecha_pago) }}</span>
+                                      <span class="cob__meta">{{ f.medio_pago_texto }}</span>
+                                    } @else {
+                                      <span class="cob__meta">—</span>
+                                    }
+                                  </td>
+                                  <td class="es-ancho">
+                                    @if (f.estado === 'pendiente') {
+                                      <div class="es-acciones-fila">
+                                        <button
+                                          type="button"
+                                          class="btn btn--sm"
+                                          (click)="abrirPago(f)"
+                                          [disabled]="guardando()"
+                                        >
+                                          <lucide-icon
+                                            name="check-circle-2"
+                                            [size]="15"
+                                            aria-hidden="true"
+                                          />
+                                          Registrar pago
+                                        </button>
+                                        <button
+                                          type="button"
+                                          class="es-accion-fila"
+                                          [class.is-on]="menu.esDe(f.id_factura)"
+                                          aria-haspopup="menu"
+                                          [attr.aria-expanded]="menu.esDe(f.id_factura)"
+                                          [attr.aria-controls]="
+                                            menu.esDe(f.id_factura) ? 'cob-menu' : null
+                                          "
+                                          [attr.aria-label]="'Más acciones de ' + f.referencia"
+                                          [disabled]="guardando()"
+                                          (click)="
+                                            menu.alternar(f.id_factura, $event, opcionesMenu(f))
+                                          "
+                                          (keydown)="
+                                            menu.teclaBoton(f.id_factura, $event, opcionesMenu(f))
+                                          "
+                                        >
+                                          <lucide-icon
+                                            name="dots-three"
+                                            [size]="18"
+                                            aria-hidden="true"
+                                          />
+                                        </button>
+                                      </div>
+                                    }
+                                  </td>
+                                </tr>
+
+                                <!-- Formulario de confirmación de transferencia -->
+                                @if (pagando()?.id_factura === f.id_factura) {
+                                  <tr class="cob__form-fila">
+                                    <td colspan="7" class="es-ancho">
+                                      <form
+                                        class="cob__form"
+                                        (submit)="$event.preventDefault(); confirmarPago()"
+                                      >
+                                        <p class="cob__form-titulo">
+                                          Confirmar el pago de {{ f.referencia }} ({{
+                                            dinero(f.total, f.moneda)
+                                          }})
+                                        </p>
+
+                                        <label class="cob__campo">
+                                          <span>Fecha del pago</span>
+                                          <input
+                                            class="input"
+                                            type="date"
+                                            [value]="fFecha()"
+                                            (input)="fFecha.set($any($event.target).value)"
+                                          />
+                                        </label>
+
+                                        <label class="cob__campo">
+                                          <span>Medio</span>
+                                          <input
+                                            class="input"
+                                            type="text"
+                                            maxlength="120"
+                                            placeholder="Transferencia Bancolombia"
+                                            [value]="fMedio()"
+                                            (input)="fMedio.set($any($event.target).value)"
+                                          />
+                                        </label>
+
+                                        <label class="cob__campo">
+                                          <span>Comisión</span>
+                                          <input
+                                            class="input"
+                                            type="number"
+                                            min="0"
+                                            step="1"
+                                            placeholder="0"
+                                            [value]="fComision() === '0' ? '' : fComision()"
+                                            (input)="fComision.set($any($event.target).value)"
+                                          />
+                                        </label>
+
+                                        <!--
+                                          La retención se TECLEA porque la practica el cliente y solo
+                                          se sabe al ver lo que consignó. No la calculamos nosotros.
+                                        -->
+                                        <label class="cob__campo">
+                                          <span>Retención en la fuente</span>
+                                          <input
+                                            class="input"
+                                            type="number"
+                                            min="0"
+                                            step="1"
+                                            placeholder="0"
+                                            [value]="fRetencion() === '0' ? '' : fRetencion()"
+                                            (input)="fRetencion.set($any($event.target).value)"
+                                          />
+                                        </label>
+
+                                        <label class="cob__campo">
+                                          <span>N.º de factura</span>
+                                          <input
+                                            class="input"
+                                            type="text"
+                                            maxlength="40"
+                                            placeholder="EA-001"
+                                            [value]="fNumeroFactura()"
+                                            (input)="fNumeroFactura.set($any($event.target).value)"
+                                          />
+                                        </label>
+
+                                        <div class="cob__form-acciones">
+                                          <button
+                                            type="submit"
+                                            class="btn"
+                                            [disabled]="guardando()"
+                                          >
+                                            @if (guardando()) {
+                                              <lucide-icon
+                                                name="loader-2"
+                                                [size]="15"
+                                                class="cob__spin"
+                                                aria-hidden="true"
+                                              />
+                                            }
+                                            Confirmar y extender el plan
+                                          </button>
+                                          <button
+                                            type="button"
+                                            class="btn btn--ghost"
+                                            (click)="cancelarPago()"
+                                          >
+                                            Cancelar
+                                          </button>
+                                        </div>
+                                      </form>
+                                    </td>
+                                  </tr>
+                                }
+                              }
+                            </tbody>
+                          </table>
+                        }
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
             }
-          }
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
       <app-paginador
         [pagina]="pagina()"
         [total]="cartera().length"
@@ -418,3 +601,47 @@
     </div>
   }
 </div>
+
+<!-- «Más acciones» de una factura pendiente: cobrar por la pasarela y, al final, anular. -->
+@if (menu.abierto(); as mm) {
+  @if (facturaDelMenu(); as f) {
+    <div
+      id="cob-menu"
+      class="es-menu es-menu--fijo"
+      role="menu"
+      [attr.aria-label]="'Más acciones de ' + f.referencia"
+      [style.top.px]="mm.top"
+      [style.left.px]="mm.left"
+      [class.es-menu--arriba]="mm.arriba"
+      (keydown)="menu.tecla($event)"
+    >
+      <!--
+        Solo para pasarelas de verdad: en modo manual no hay a quién llamar, el cobro lo confirma
+        una persona.
+      -->
+      @if (f.pasarela !== 'manual') {
+        <button
+          type="button"
+          role="menuitem"
+          tabindex="-1"
+          class="es-menu__item"
+          (click)="desdeMenu('cobrar')"
+        >
+          <lucide-icon name="credit-card" [size]="16" aria-hidden="true" />
+          Cobrar por {{ nombrePasarela(f.pasarela) }}
+        </button>
+        <div class="es-menu__sep" role="separator"></div>
+      }
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        class="es-menu__item es-menu__item--peligro"
+        (click)="desdeMenu('anular')"
+      >
+        <lucide-icon name="ban" [size]="16" aria-hidden="true" />
+        Anular factura
+      </button>
+    </div>
+  }
+}

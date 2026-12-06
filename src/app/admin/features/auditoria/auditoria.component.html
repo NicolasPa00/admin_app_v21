@@ -7,17 +7,21 @@
   <header class="aud__head">
     <div>
       <h1 class="aud__title">Auditoría</h1>
-      <p class="aud__subtitle">Historial de cambios y eventos de la plataforma</p>
+      <p class="aud__subtitle">
+        Historial de cambios y eventos de la plataforma ·
+        <span class="aud__count num"
+          >{{ fmtNumero(total()) }} {{ pestania() === 'datos' ? 'cambios' : 'eventos' }}</span
+        >
+      </p>
     </div>
-    <span class="aud__count">
-      {{ total() }} {{ pestania() === 'datos' ? 'cambios' : 'eventos' }}
-    </span>
   </header>
 
   <!-- Pestañas -->
   <div class="aud__tabs ui-pestanas" role="tablist">
     <button
-      type="button" role="tab" class="ui-pestana"
+      type="button"
+      role="tab"
+      class="ui-pestana"
       [class.ui-pestana--on]="pestania() === 'datos'"
       [attr.aria-selected]="pestania() === 'datos'"
       (click)="cambiarPestania('datos')"
@@ -26,7 +30,9 @@
       Cambios de datos
     </button>
     <button
-      type="button" role="tab" class="ui-pestana"
+      type="button"
+      role="tab"
+      class="ui-pestana"
       [class.ui-pestana--on]="pestania() === 'eventos'"
       [attr.aria-selected]="pestania() === 'eventos'"
       (click)="cambiarPestania('eventos')"
@@ -36,74 +42,142 @@
     </button>
   </div>
 
-  <!-- Filtros -->
-  <div class="aud__filters">
-    <select class="input aud__select" [value]="fNegocio()"
-            (change)="fNegocio.set($any($event.target).value)" aria-label="Filtrar por negocio">
-      <option value="" [selected]="fNegocio() === ''">Todos los negocios</option>
-      @for (n of catalogo().negocios; track n.id_negocio) {
-        <option [value]="n.id_negocio" [selected]="fNegocio() === '' + n.id_negocio">{{ n.nombre }}</option>
+  <!--
+    Filtros. En el celular van plegados («Filtros · N activos»): abiertos ocupaban la primera
+    pantalla entera. En escritorio siempre a la vista (el resumen no se pinta).
+  -->
+  <details
+    class="aud__plegable"
+    [open]="filtrosAbiertos()"
+    (toggle)="filtrosAbiertos.set($any($event.target).open)"
+  >
+    <summary class="aud__plegable-resumen">
+      <lucide-icon name="filter" [size]="16" aria-hidden="true" />
+      Filtros
+      @if (filtrosActivos()) {
+        <span class="aud__plegable-n num">· {{ filtrosActivos() }} activos</span>
       }
-    </select>
-
-    @if (pestania() === 'datos') {
-      <select class="input aud__select" [value]="fTabla()"
-              (change)="fTabla.set($any($event.target).value)" aria-label="Filtrar por tabla">
-        <option value="" [selected]="fTabla() === ''">Todas las tablas</option>
-        @for (t of catalogo().tablas; track t.esquema + '.' + t.tabla) {
-          <option [value]="t.esquema + '.' + t.tabla"
-                  [selected]="fTabla() === t.esquema + '.' + t.tabla">
-            {{ tablaLabel(t.esquema, t.tabla) }}
+      <lucide-icon
+        name="chevron-down"
+        [size]="16"
+        class="aud__plegable-flecha"
+        aria-hidden="true"
+      />
+    </summary>
+    <div class="aud__filters">
+      <select
+        class="input aud__select"
+        [value]="fNegocio()"
+        (change)="fNegocio.set($any($event.target).value)"
+        aria-label="Filtrar por negocio"
+      >
+        <option value="" [selected]="fNegocio() === ''">Todos los negocios</option>
+        @for (n of catalogo().negocios; track n.id_negocio) {
+          <option [value]="n.id_negocio" [selected]="fNegocio() === '' + n.id_negocio">
+            {{ n.nombre }}
           </option>
         }
       </select>
 
-      <select class="input aud__select aud__select--sm" [value]="fOperacion()"
-              (change)="fOperacion.set($any($event.target).value)" aria-label="Filtrar por operación">
-        <option value="" [selected]="fOperacion() === ''">Toda operación</option>
-        <option value="I" [selected]="fOperacion() === 'I'">Creación</option>
-        <option value="U" [selected]="fOperacion() === 'U'">Modificación</option>
-        <option value="D" [selected]="fOperacion() === 'D'">Eliminación</option>
-        <option value="B" [selected]="fOperacion() === 'B'">Baseline</option>
-      </select>
-    } @else {
-      <select class="input aud__select aud__select--sm" [value]="fModulo()"
-              (change)="onModuloChange($any($event.target).value)" aria-label="Filtrar por módulo">
-        <option value="" [selected]="fModulo() === ''">Todo módulo</option>
-        @for (m of catalogo().modulos; track m.modulo) {
-          <option [value]="m.modulo" [selected]="fModulo() === m.modulo">{{ m.modulo }}</option>
-        }
-      </select>
+      @if (pestania() === 'datos') {
+        <select
+          class="input aud__select"
+          [value]="fTabla()"
+          (change)="fTabla.set($any($event.target).value)"
+          aria-label="Filtrar por tabla"
+        >
+          <option value="" [selected]="fTabla() === ''">Todas las tablas</option>
+          @for (t of catalogo().tablas; track t.esquema + '.' + t.tabla) {
+            <option
+              [value]="t.esquema + '.' + t.tabla"
+              [selected]="fTabla() === t.esquema + '.' + t.tabla"
+            >
+              {{ tablaLabel(t.esquema, t.tabla) }}
+            </option>
+          }
+        </select>
 
-      <select class="input aud__select" [value]="fAccion()"
-              (change)="fAccion.set($any($event.target).value)"
-              [disabled]="!fModulo()" aria-label="Filtrar por acción">
-        <option value="" [selected]="fAccion() === ''">Toda acción</option>
-        @for (a of accionesModulo(); track a) {
-          <option [value]="a" [selected]="fAccion() === a">{{ a }}</option>
-        }
-      </select>
-    }
-
-    <input type="date" class="input aud__date" [value]="fDesde()"
-           (change)="fDesde.set($any($event.target).value)" aria-label="Desde" />
-    <input type="date" class="input aud__date" [value]="fHasta()"
-           (change)="fHasta.set($any($event.target).value)" aria-label="Hasta" />
-
-    <button type="button" class="btn btn--primary" (click)="aplicarFiltros()">Filtrar</button>
-    <button type="button" class="btn aud__btn-clear" (click)="limpiarFiltros()" title="Limpiar filtros">
-      <lucide-icon name="rotate-ccw" [size]="16" aria-hidden="true" />
-    </button>
-    <button type="button" class="btn aud__btn-export" (click)="exportar()"
-            [disabled]="exportando()" title="Exportar CSV">
-      @if (exportando()) {
-        <lucide-icon name="loader-2" [size]="16" class="aud__spin" aria-hidden="true" />
+        <select
+          class="input aud__select aud__select--sm"
+          [value]="fOperacion()"
+          (change)="fOperacion.set($any($event.target).value)"
+          aria-label="Filtrar por operación"
+        >
+          <option value="" [selected]="fOperacion() === ''">Toda operación</option>
+          <option value="I" [selected]="fOperacion() === 'I'">Creación</option>
+          <option value="U" [selected]="fOperacion() === 'U'">Modificación</option>
+          <option value="D" [selected]="fOperacion() === 'D'">Eliminación</option>
+          <option value="B" [selected]="fOperacion() === 'B'">Baseline</option>
+        </select>
       } @else {
-        <lucide-icon name="download" [size]="16" aria-hidden="true" />
+        <select
+          class="input aud__select aud__select--sm"
+          [value]="fModulo()"
+          (change)="onModuloChange($any($event.target).value)"
+          aria-label="Filtrar por módulo"
+        >
+          <option value="" [selected]="fModulo() === ''">Todo módulo</option>
+          @for (m of catalogo().modulos; track m.modulo) {
+            <option [value]="m.modulo" [selected]="fModulo() === m.modulo">{{ m.modulo }}</option>
+          }
+        </select>
+
+        <select
+          class="input aud__select"
+          [value]="fAccion()"
+          (change)="fAccion.set($any($event.target).value)"
+          [disabled]="!fModulo()"
+          aria-label="Filtrar por acción"
+        >
+          <option value="" [selected]="fAccion() === ''">Toda acción</option>
+          @for (a of accionesModulo(); track a) {
+            <option [value]="a" [selected]="fAccion() === a">{{ a }}</option>
+          }
+        </select>
       }
-      CSV
-    </button>
-  </div>
+
+      <label class="aud__fecha">
+        <span>Desde</span>
+        <input
+          type="date"
+          class="input aud__date"
+          aria-label="Desde"
+          [value]="fDesde()"
+          (change)="fDesde.set($any($event.target).value)"
+        />
+      </label>
+      <label class="aud__fecha">
+        <span>Hasta</span>
+        <input
+          type="date"
+          class="input aud__date"
+          aria-label="Hasta"
+          [value]="fHasta()"
+          (change)="fHasta.set($any($event.target).value)"
+        />
+      </label>
+
+      <div class="aud__filtros-acciones">
+        <button type="button" class="btn" (click)="aplicarFiltros()">Filtrar</button>
+        <button type="button" class="btn btn--link es-tactil" (click)="limpiarFiltros()">
+          Limpiar
+        </button>
+        <button
+          type="button"
+          class="btn btn--secondary aud__btn-export"
+          (click)="exportar()"
+          [disabled]="exportando()"
+        >
+          @if (exportando()) {
+            <lucide-icon name="loader-2" [size]="16" class="aud__spin" aria-hidden="true" />
+          } @else {
+            <lucide-icon name="download" [size]="16" aria-hidden="true" />
+          }
+          Exportar CSV
+        </button>
+      </div>
+    </div>
+  </details>
 
   <!-- Estados -->
   @if (estado() === 'loading') {
@@ -113,159 +187,239 @@
       }
     </div>
   } @else if (estado() === 'error') {
-    <div class="aud__state aud__state--error" role="alert">
+    <div class="aud__state aud__state--error es-card" role="alert">
       <lucide-icon name="alert-circle" [size]="32" aria-hidden="true" />
       <p class="aud__state-title">No se pudo cargar la auditoría</p>
       <button type="button" class="btn btn--primary" (click)="cargar()">Reintentar</button>
     </div>
   } @else if (total() === 0) {
-    <div class="aud__state" role="status">
-      <lucide-icon name="history" [size]="32" aria-hidden="true" />
-      <p class="aud__state-title">Sin registros para mostrar</p>
-      <p class="aud__state-desc">Ajusta los filtros o el rango de fechas.</p>
+    <div class="es-card" role="status">
+      <div class="es-vacio">
+        <lucide-icon name="history" [size]="28" aria-hidden="true" />
+        <p class="es-vacio__titulo">Sin registros para mostrar</p>
+        <p>Ajusta los filtros o el rango de fechas.</p>
+      </div>
     </div>
   } @else {
-    <div class="aud__table-wrap">
-      @if (pestania() === 'datos') {
-        <!-- ══ Tabla: cambios de datos ══ -->
-        <table class="aud__table">
-          <thead>
-            <tr>
-              <th class="aud__col-fecha">Fecha</th>
-              <th>Tabla</th>
-              <th class="aud__col-op">Operación</th>
-              <th>Registro</th>
-              <th>Negocio</th>
-              <th>Usuario</th>
-              <th class="aud__col-toggle"></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (d of datos(); track d.id_audit) {
-              <tr class="aud__row" [class.is-open]="expandida() === d.id_audit"
-                  (click)="toggleDetalle(d.id_audit)">
-                <td class="aud__col-fecha">{{ fmtFecha(d.fecha) }}</td>
-                <td><span class="aud__mono">{{ tablaLabel(d.esquema, d.tabla) }}</span></td>
-                <td class="aud__col-op">
-                  <span class="aud__badge aud__badge--{{ d.operacion }}">{{ opLabel(d.operacion) }}</span>
-                </td>
-                <td class="aud__mono">#{{ d.pk_registro ?? '—' }}</td>
-                <td>{{ d.negocio_nombre ?? (d.id_negocio ? '#' + d.id_negocio : '—') }}</td>
-                <td>{{ d.usuario_nombre || (d.id_usuario ? '#' + d.id_usuario : '—') }}</td>
-                <td class="aud__col-toggle">
-                  <lucide-icon name="chevron-down" [size]="16" class="aud__chevron" aria-hidden="true" />
-                </td>
+    <div class="aud__table-wrap es-card">
+      <div class="es-tabla-envoltura">
+        @if (pestania() === 'datos') {
+          <!-- ══ Tabla: cambios de datos ══ -->
+          <table class="es-tabla es-tabla--apilada aud__table">
+            <thead>
+              <tr>
+                <th class="aud__col-toggle"><span class="visualmente-oculto">Detalle</span></th>
+                <th class="aud__col-op">Operación</th>
+                <th class="aud__col-fecha">Fecha</th>
+                <th>Tabla</th>
+                <th>Registro</th>
+                <th>Negocio</th>
+                <th>Usuario</th>
               </tr>
-              @if (expandida() === d.id_audit) {
-                <tr class="aud__detail-row">
-                  <td colspan="7">
-                    <div class="aud__detail">
-                      @if (d.datos_antes) {
-                        <div class="aud__detail-col">
-                          <h4 class="aud__detail-title">Antes</h4>
-                          <div class="aud__campos">
-                            @for (c of campos(d.datos_antes); track c.clave) {
-                              <div class="aud__campo">
-                                <p class="aud__campo-clave">{{ c.clave }}</p>
-                                <p class="aud__campo-valor">{{ c.valor }}</p>
-                              </div>
-                            }
-                          </div>
-                        </div>
+            </thead>
+            <tbody>
+              @for (d of datos(); track d.id_audit) {
+                <tr
+                  class="aud__row"
+                  [class.is-open]="expandida() === d.id_audit"
+                  (click)="toggleDetalle(d.id_audit)"
+                >
+                  <td class="aud__col-toggle">
+                    <button
+                      type="button"
+                      class="es-accion-fila aud__toggle"
+                      [class.is-on]="expandida() === d.id_audit"
+                      [attr.aria-expanded]="expandida() === d.id_audit"
+                      [attr.aria-label]="
+                        'Ver el detalle del cambio en ' + tablaLabel(d.esquema, d.tabla)
+                      "
+                      (click)="$event.stopPropagation(); toggleDetalle(d.id_audit)"
+                    >
+                      <lucide-icon
+                        name="chevron-right"
+                        [size]="16"
+                        class="aud__chevron"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </td>
+                  <td class="aud__col-op aud__c-op">
+                    <!-- Es historia, no algo por hacer: sin relleno, y sin rojo (borrar es rutina). -->
+                    <span [class]="'es-sello es-sello--' + opTono(d.operacion)">
+                      @if (d.operacion === 'D') {
+                        <lucide-icon name="trash-2" [size]="13" aria-hidden="true" />
                       }
-                      @if (d.datos_despues) {
-                        <div class="aud__detail-col">
-                          <h4 class="aud__detail-title">{{ d.datos_antes ? 'Después' : 'Datos' }}</h4>
-                          <div class="aud__campos">
-                            @for (c of campos(d.datos_despues); track c.clave) {
-                              <div class="aud__campo">
-                                <p class="aud__campo-clave">{{ c.clave }}</p>
-                                <p class="aud__campo-valor">{{ c.valor }}</p>
-                              </div>
-                            }
-                          </div>
-                        </div>
-                      }
-                    </div>
+                      {{ opLabel(d.operacion) }}
+                    </span>
+                  </td>
+                  <td class="aud__col-fecha aud__c-fecha">{{ fmtFecha(d.fecha) }}</td>
+                  <td data-label="Tabla">{{ tablaLabel(d.esquema, d.tabla) }}</td>
+                  <td class="aud__mono" data-label="Registro" [title]="d.pk_registro ?? ''">
+                    #{{ corto(d.pk_registro) }}
+                  </td>
+                  <td data-label="Negocio">
+                    {{ d.negocio_nombre ?? (d.id_negocio ? '#' + d.id_negocio : '—') }}
+                  </td>
+                  <td data-label="Usuario">
+                    {{ d.usuario_nombre || (d.id_usuario ? '#' + d.id_usuario : '—') }}
                   </td>
                 </tr>
-              }
-            }
-          </tbody>
-        </table>
-      } @else {
-        <!-- ══ Tabla: eventos ══ -->
-        <table class="aud__table">
-          <thead>
-            <tr>
-              <th class="aud__col-fecha">Fecha</th>
-              <th>Módulo</th>
-              <th>Acción</th>
-              <th>Resultado</th>
-              <th>Negocio</th>
-              <th>Usuario</th>
-              <th>IP</th>
-              <th class="aud__col-toggle"></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (e of eventos(); track e.id_evento) {
-              <tr class="aud__row" [class.is-open]="expandida() === e.id_evento"
-                  (click)="toggleDetalle(e.id_evento)">
-                <td class="aud__col-fecha">{{ fmtFecha(e.fecha) }}</td>
-                <td><span class="aud__mono">{{ e.modulo }}</span></td>
-                <td><span class="aud__mono">{{ e.accion }}</span></td>
-                <td>
-                  <span class="aud__badge"
-                        [class.aud__badge--ok]="e.resultado === 'ok'"
-                        [class.aud__badge--err]="e.resultado !== 'ok'">
-                    {{ e.resultado }}
-                  </span>
-                </td>
-                <td>{{ e.negocio_nombre ?? (e.id_negocio ? '#' + e.id_negocio : '—') }}</td>
-                <td>{{ e.usuario_nombre || (e.id_usuario ? '#' + e.id_usuario : '—') }}</td>
-                <td class="aud__mono">{{ e.ip ?? '—' }}</td>
-                <td class="aud__col-toggle">
-                  <lucide-icon name="chevron-down" [size]="16" class="aud__chevron" aria-hidden="true" />
-                </td>
-              </tr>
-              @if (expandida() === e.id_evento) {
-                <tr class="aud__detail-row">
-                  <td colspan="8">
-                    <div class="aud__detail">
-                      <div class="aud__detail-col">
-                        <h4 class="aud__detail-title">Detalle</h4>
-                        <div class="aud__campos">
-                          @for (c of campos(e.detalle); track c.clave) {
-                            <div class="aud__campo">
-                              <p class="aud__campo-clave">{{ c.clave }}</p>
-                              <p class="aud__campo-valor">{{ c.valor }}</p>
+                @if (expandida() === d.id_audit) {
+                  <tr class="aud__detail-row">
+                    <td colspan="7" class="es-ancho">
+                      <p class="aud__detail-meta">
+                        Registro <span class="aud__mono">#{{ d.pk_registro ?? '—' }}</span> ·
+                        {{
+                          d.usuario_nombre ||
+                            (d.id_usuario ? 'Usuario #' + d.id_usuario : 'Sin usuario')
+                        }}
+                      </p>
+                      <div class="aud__detail">
+                        @if (d.datos_antes) {
+                          <div class="aud__detail-col">
+                            <h4 class="aud__detail-title">Antes</h4>
+                            <div class="aud__campos">
+                              @for (c of campos(d.datos_antes); track c.clave) {
+                                <div class="aud__campo">
+                                  <p class="aud__campo-clave">{{ c.clave }}</p>
+                                  <p class="aud__campo-valor">{{ c.valor }}</p>
+                                </div>
+                              }
                             </div>
-                          } @empty {
-                            <p class="aud__campos-vacio">Sin datos adicionales.</p>
-                          }
+                          </div>
+                        }
+                        @if (d.datos_despues) {
+                          <div class="aud__detail-col">
+                            <h4 class="aud__detail-title">
+                              {{ d.datos_antes ? 'Después' : 'Datos' }}
+                            </h4>
+                            <div class="aud__campos">
+                              @for (c of campos(d.datos_despues); track c.clave) {
+                                <div class="aud__campo">
+                                  <p class="aud__campo-clave">{{ c.clave }}</p>
+                                  <p class="aud__campo-valor">{{ c.valor }}</p>
+                                </div>
+                              }
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        } @else {
+          <!-- ══ Tabla: eventos ══ -->
+          <table class="es-tabla es-tabla--apilada aud__table">
+            <thead>
+              <tr>
+                <th class="aud__col-toggle"><span class="visualmente-oculto">Detalle</span></th>
+                <th>Resultado</th>
+                <th class="aud__col-fecha">Fecha</th>
+                <th>Módulo</th>
+                <th>Acción</th>
+                <th>Negocio</th>
+                <th>Usuario</th>
+                <th>IP</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (e of eventos(); track e.id_evento) {
+                <tr
+                  class="aud__row"
+                  [class.is-open]="expandida() === e.id_evento"
+                  (click)="toggleDetalle(e.id_evento)"
+                >
+                  <td class="aud__col-toggle">
+                    <button
+                      type="button"
+                      class="es-accion-fila aud__toggle"
+                      [class.is-on]="expandida() === e.id_evento"
+                      [attr.aria-expanded]="expandida() === e.id_evento"
+                      [attr.aria-label]="'Ver el detalle del evento ' + e.accion"
+                      (click)="$event.stopPropagation(); toggleDetalle(e.id_evento)"
+                    >
+                      <lucide-icon
+                        name="chevron-right"
+                        [size]="16"
+                        class="aud__chevron"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </td>
+                  <td class="aud__c-op">
+                    <span
+                      class="es-sello"
+                      [class.es-sello--success]="e.resultado === 'ok'"
+                      [class.es-sello--error]="e.resultado !== 'ok'"
+                    >
+                      {{ e.resultado === 'ok' ? 'Correcto' : e.resultado }}
+                    </span>
+                  </td>
+                  <td class="aud__col-fecha aud__c-fecha">{{ fmtFecha(e.fecha) }}</td>
+                  <td data-label="Módulo">
+                    <span class="aud__mono">{{ e.modulo }}</span>
+                  </td>
+                  <td data-label="Acción">
+                    <span class="aud__mono">{{ e.accion }}</span>
+                  </td>
+                  <td data-label="Negocio">
+                    {{ e.negocio_nombre ?? (e.id_negocio ? '#' + e.id_negocio : '—') }}
+                  </td>
+                  <td data-label="Usuario">
+                    {{ e.usuario_nombre || (e.id_usuario ? '#' + e.id_usuario : '—') }}
+                  </td>
+                  <td class="aud__mono es-sec">{{ e.ip ?? '—' }}</td>
+                </tr>
+                @if (expandida() === e.id_evento) {
+                  <tr class="aud__detail-row">
+                    <td colspan="8" class="es-ancho">
+                      <p class="aud__detail-meta">
+                        {{
+                          e.negocio_nombre ??
+                            (e.id_negocio ? 'Negocio #' + e.id_negocio : 'Sin negocio')
+                        }}
+                        ·
+                        {{
+                          e.usuario_nombre ||
+                            (e.id_usuario ? 'Usuario #' + e.id_usuario : 'Sin usuario')
+                        }}
+                        · IP <span class="aud__mono">{{ e.ip ?? '—' }}</span>
+                      </p>
+                      <div class="aud__detail">
+                        <div class="aud__detail-col">
+                          <h4 class="aud__detail-title">Detalle</h4>
+                          <div class="aud__campos">
+                            @for (c of campos(e.detalle); track c.clave) {
+                              <div class="aud__campo">
+                                <p class="aud__campo-clave">{{ c.clave }}</p>
+                                <p class="aud__campo-valor">{{ c.valor }}</p>
+                              </div>
+                            } @empty {
+                              <p class="aud__campos-vacio">Sin datos adicionales.</p>
+                            }
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </td>
-                </tr>
+                    </td>
+                  </tr>
+                }
               }
-            }
-          </tbody>
-        </table>
-      }
-    </div>
+            </tbody>
+          </table>
+        }
+      </div>
 
-    <!-- Paginación -->
-    <div class="aud__pager">
-      <button type="button" class="btn aud__pager-btn" (click)="irPagina(-1)" [disabled]="page() === 1">
-        <lucide-icon name="chevron-left" [size]="16" aria-hidden="true" />
-      </button>
-      <span class="aud__pager-info">Página {{ page() }} de {{ totalPaginas() }}</span>
-      <button type="button" class="btn aud__pager-btn" (click)="irPagina(1)"
-              [disabled]="page() >= totalPaginas()">
-        <lucide-icon name="chevron-right" [size]="16" aria-hidden="true" />
-      </button>
+      <!-- El paginador va DENTRO de la tarjeta, como en Cobranza, Embudo e Intelligence. -->
+      <app-paginador
+        [pagina]="page()"
+        [total]="total()"
+        [tamano]="LIMIT"
+        [tamanos]="[LIMIT]"
+        (cambiarPagina)="irAPagina($event)"
+      />
     </div>
   }
 </div>

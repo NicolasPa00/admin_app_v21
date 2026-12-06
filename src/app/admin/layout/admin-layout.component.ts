@@ -48,6 +48,9 @@ import {
   ShieldCheck,
   Coins,
   ChevronRight,
+  ChevronDown,
+  ChevronLeft,
+  ArrowLeft,
 } from '../../core/icons/phosphor';
 
 import { AuthService } from '../../auth/data-access/auth.service';
@@ -213,9 +216,15 @@ const ATAJOS_MOVIL = 4;
         ShieldCheck,
         Coins,
         ChevronRight,
+        ChevronDown,
+        ChevronLeft,
+        ArrowLeft,
       }),
     },
   ],
+  host: {
+    '(document:pointerdown)': 'clicFueraCuenta($event)',
+  },
   templateUrl: './admin-layout.component.html',
   styleUrl: './admin-layout.component.scss',
 })
@@ -744,6 +753,126 @@ export class AdminLayoutComponent {
     if (url.includes('/tipos-negocio')) return 'Roles del negocio';
     return 'Inicio';
   });
+
+  /**
+   * Subrutas con su propia miga: «WhatsApp › Tu número», «Mis empresas › Ficha de la empresa».
+   * El padre es la pantalla de primer nivel (`pageTitle`) y va como enlace. Null en las de primer
+   * nivel, donde la miga dice solo el nombre.
+   */
+  protected readonly subruta = computed<{ ruta: string; titulo: string } | null>(() => {
+    const camino = this.currentUrl().split(/[?#]/)[0];
+    if (camino.includes('/admin/whatsapp/numero')) {
+      return { ruta: '/admin/whatsapp', titulo: 'Tu número' };
+    }
+    if (camino.includes('/admin/contador/empresa/')) {
+      return { ruta: '/admin/contador', titulo: 'Ficha de la empresa' };
+    }
+    return null;
+  });
+
+  /** El rol que se lee bajo el nombre: el más alto que tenga, con mayúscula solo al inicio. */
+  protected readonly rolTexto = computed(() => {
+    const u = this.user();
+    if (!u) return '';
+    if (esSuperAdmin(u)) return 'Super administrador';
+    if (this.soloContador()) return 'Contador';
+    const roles = [
+      ...(u.roles_globales ?? []),
+      ...(u.negocios ?? []).flatMap((n) => n.roles ?? []),
+    ].map((r) => r.descripcion.trim().toUpperCase());
+    if (roles.includes('ADMINISTRADOR')) return 'Administrador';
+    const primero = roles[0];
+    if (!primero) return 'Usuario';
+    const bajo = primero.toLowerCase();
+    return bajo.charAt(0).toUpperCase() + bajo.slice(1);
+  });
+
+  /**
+   * La segunda línea del menú de la cuenta: el rol y, si la persona lleva un solo negocio, cuál
+   * («Administrador · Restaurante Demo»). Con varios negocios o sin ninguno (super admin), solo el
+   * rol: una lista larga no cabe ahí y el selector de cada pantalla ya la tiene.
+   */
+  protected readonly rolYNegocio = computed(() => {
+    const rol = this.rolTexto();
+    const negocios = this.user()?.negocios ?? [];
+    const uno = negocios.length === 1 ? negocios[0].nombre?.trim() : '';
+    return uno ? `${rol} · ${uno}` : rol;
+  });
+
+  // ── Menú de la cuenta (avatar) ──────────────────────────────
+  private readonly cuentaBoton = viewChild<ElementRef<HTMLButtonElement>>('cuentaBoton');
+  protected readonly cuentaAbierta = signal(false);
+
+  protected alternarCuenta(foco: 'primero' | 'ultimo' = 'primero'): void {
+    if (this.cuentaAbierta()) {
+      this.cerrarCuenta(true);
+      return;
+    }
+    this.cuentaAbierta.set(true);
+    setTimeout(() => {
+      const lista = this.itemsCuenta();
+      (foco === 'ultimo' ? lista[lista.length - 1] : lista[0])?.focus();
+    });
+  }
+
+  protected cerrarCuenta(devolverFoco: boolean): void {
+    if (!this.cuentaAbierta()) return;
+    this.cuentaAbierta.set(false);
+    if (devolverFoco) this.cuentaBoton()?.nativeElement.focus();
+  }
+
+  /** Flecha abajo / arriba en el botón abre el menú en la primera / última opción. */
+  protected teclaBotonCuenta(ev: KeyboardEvent): void {
+    if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+    ev.preventDefault();
+    if (!this.cuentaAbierta()) this.alternarCuenta(ev.key === 'ArrowUp' ? 'ultimo' : 'primero');
+  }
+
+  /**
+   * Teclado dentro del menú: flechas, Inicio y Fin recorren; Escape y Tab cierran y devuelven el
+   * foco al avatar (Tab no debe mandar a quien navega con teclado al principio del documento).
+   */
+  protected teclaCuenta(ev: KeyboardEvent): void {
+    const lista = this.itemsCuenta();
+    const i = lista.indexOf(document.activeElement as HTMLElement);
+    let destino: number;
+    switch (ev.key) {
+      case 'ArrowDown':
+        destino = (i + 1) % lista.length;
+        break;
+      case 'ArrowUp':
+        destino = i <= 0 ? lista.length - 1 : i - 1;
+        break;
+      case 'Home':
+        destino = 0;
+        break;
+      case 'End':
+        destino = lista.length - 1;
+        break;
+      case 'Escape':
+      case 'Tab':
+        ev.preventDefault();
+        this.cerrarCuenta(true);
+        return;
+      default:
+        return;
+    }
+    ev.preventDefault();
+    lista[destino]?.focus();
+  }
+
+  protected clicFueraCuenta(ev: Event): void {
+    if (!this.cuentaAbierta()) return;
+    const zona = this.host.nativeElement.querySelector('.adm__cuenta');
+    if (zona?.contains(ev.target as Node)) return;
+    this.cerrarCuenta(false);
+  }
+
+  private itemsCuenta(): HTMLElement[] {
+    return Array.from(
+      this.host.nativeElement.querySelectorAll<HTMLElement>('#adm-cuenta-menu [role="menuitem"]'),
+    );
+  }
 
   // ── Acciones ────────────────────────────────────────────────
   protected toggleCollapsed(): void {

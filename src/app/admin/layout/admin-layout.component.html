@@ -158,8 +158,9 @@
           <lucide-icon name="menu" [size]="20" aria-hidden="true" />
         </button>
 
-        <!-- «Grupo › Pantalla». En tableta y celular solo la pantalla (el CSS esconde el grupo). -->
-        <nav class="adm__breadcrumb" aria-label="Ruta de navegación">
+        <!-- «Grupo › Pantalla», y en una subruta «Grupo › Padre › Subpantalla» con el padre como
+             enlace. En tableta y celular solo la última (el CSS esconde las demás). -->
+        <nav class="adm__breadcrumb" aria-label="Estás en">
           <ol class="adm__breadcrumb-lista">
             @if (grupoActual(); as grupo) {
               <li>
@@ -172,26 +173,68 @@
                 />
               </li>
             }
-            <li>
-              <span class="adm__breadcrumb-current" aria-current="page">{{ pageTitle() }}</span>
-            </li>
+            @if (subruta(); as sub) {
+              <li>
+                <a class="adm__breadcrumb-padre" [routerLink]="sub.ruta">{{ pageTitle() }}</a>
+                <lucide-icon
+                  class="adm__breadcrumb-sep"
+                  name="chevron-right"
+                  [size]="14"
+                  aria-hidden="true"
+                />
+              </li>
+              <li>
+                <span class="adm__breadcrumb-current" aria-current="page">{{ sub.titulo }}</span>
+              </li>
+            } @else {
+              <li>
+                <span class="adm__breadcrumb-current" aria-current="page">{{ pageTitle() }}</span>
+              </li>
+            }
           </ol>
         </nav>
+
+        <!-- Celular (≤767 px): el NOMBRE DE LA PANTALLA, el último tramo de la miga. Poner aquí la
+             sección del menú («Cobros», «Mi cuenta») se leía como un título equivocado encima del
+             h1. En una subruta, una flecha de vuelta al padre (44 px, se toca con el dedo) y el
+             nombre de la subpantalla. -->
+        <div class="adm__movil-titulo">
+          @if (subruta(); as sub) {
+            <a
+              class="adm__movil-volver"
+              [routerLink]="sub.ruta"
+              [attr.aria-label]="'Volver a ' + pageTitle()"
+            >
+              <lucide-icon name="chevron-left" [size]="20" aria-hidden="true" />
+            </a>
+            <span class="adm__movil-pantalla">{{ sub.titulo }}</span>
+          } @else {
+            <img
+              class="adm__movil-isotipo"
+              [src]="assets.getAssetPath('marca/isotipo-color.svg')"
+              alt=""
+              width="24"
+              height="24"
+            />
+            <span class="adm__movil-pantalla">{{ pageTitle() }}</span>
+          }
+        </div>
       </div>
 
+      <!-- La derecha: «?» · campana · cuenta. Callada: botones sin borde; el peso está en el menú
+           lateral y en el h1 de la página. -->
       <div class="adm__header-right">
         <!-- Ayuda de ESTA pantalla, como el «?» de las verticales: /ayuda/ir traduce la ruta al
              módulo de ayuda (el mapeo vive en la base). Pestaña nueva para no perder lo que se
              está llenando. -->
         <a
-          class="topbar-icon-btn"
+          class="topbar-icon-btn adm__ayuda"
           [href]="enlaceAyuda()"
           target="_blank"
           rel="noopener"
-          title="Ayuda de esta pantalla"
           aria-label="Ayuda de esta pantalla"
         >
-          <lucide-icon name="circle-help" [size]="20" />
+          <lucide-icon name="circle-help" [size]="20" aria-hidden="true" />
         </a>
 
         <!-- Notificaciones. No para quien solo es contador (ver `soloContador`). -->
@@ -199,11 +242,91 @@
           <app-notificaciones-bell />
         }
 
-        <!-- Identidad del usuario (navegación y logout viven en el sidebar) -->
+        <!-- La cuenta: el círculo con las iniciales, y en escritorio ancho el nombre y el rol.
+             Abre un menú con lo mismo del pie del lateral (Configuración, Cerrar sesión) y, si es
+             una impersonación, «Volver a mi cuenta»: en el celular evita abrir «Más» para salir. -->
         @if (user()) {
-          <div class="adm__user" aria-label="Sesión activa">
-            <span class="adm__avatar" aria-hidden="true">{{ initials() }}</span>
-            <span class="adm__user-name">{{ displayName() }}</span>
+          <div class="adm__cuenta">
+            <button
+              #cuentaBoton
+              type="button"
+              class="adm__user"
+              aria-haspopup="menu"
+              [attr.aria-expanded]="cuentaAbierta()"
+              aria-controls="adm-cuenta-menu"
+              [attr.aria-label]="'Tu cuenta: ' + displayName() + ', ' + rolTexto()"
+              (click)="alternarCuenta()"
+              (keydown)="teclaBotonCuenta($event)"
+            >
+              <span class="adm__avatar" aria-hidden="true">{{ initials() }}</span>
+              <span class="adm__user-texto" aria-hidden="true">
+                <span class="adm__user-name">{{ displayName() }}</span>
+                <span class="adm__user-rol">{{ rolTexto() }}</span>
+              </span>
+              <lucide-icon
+                class="adm__user-caret"
+                name="chevron-down"
+                [size]="14"
+                aria-hidden="true"
+              />
+            </button>
+
+            @if (cuentaAbierta()) {
+              <div
+                id="adm-cuenta-menu"
+                class="es-menu adm__cuenta-menu"
+                role="menu"
+                aria-label="Tu cuenta"
+                (keydown)="teclaCuenta($event)"
+              >
+                <!-- Lo que el botón NO dice: el correo con el que entra y, si lleva un solo
+                     negocio, cuál. El nombre se queda porque por debajo de 1100 px el botón es
+                     solo el círculo de las iniciales. -->
+                <div class="adm__cuenta-cab" aria-hidden="true">
+                  <span class="adm__cuenta-nombre">{{ displayName() }}</span>
+                  @if (user()?.email; as correo) {
+                    <span class="adm__cuenta-correo">{{ correo }}</span>
+                  }
+                  <span
+                    class="adm__cuenta-rol"
+                    [class.adm__cuenta-rol--repite]="rolYNegocio() === rolTexto()"
+                    >{{ rolYNegocio() }}</span
+                  >
+                </div>
+                @if (isImpersonating()) {
+                  <button
+                    type="button"
+                    class="es-menu__item"
+                    role="menuitem"
+                    (click)="cerrarCuenta(false); stopImpersonation()"
+                  >
+                    <lucide-icon name="arrow-left" [size]="16" aria-hidden="true" />
+                    Volver a mi cuenta
+                  </button>
+                }
+                @if (configVisible()) {
+                  <a
+                    class="es-menu__item"
+                    role="menuitem"
+                    routerLink="/admin/configuracion"
+                    (click)="cerrarCuenta(false)"
+                  >
+                    <lucide-icon name="settings" [size]="16" aria-hidden="true" />
+                    Configuración
+                  </a>
+                }
+                <div class="es-menu__sep" role="separator"></div>
+                <button
+                  type="button"
+                  class="es-menu__item"
+                  role="menuitem"
+                  (click)="cerrarCuenta(false); logout()"
+                >
+                  <lucide-icon name="log-out" [size]="16" aria-hidden="true" />
+                  Cerrar sesión
+                </button>
+              </div>
+            }
           </div>
         }
       </div>
@@ -277,7 +400,7 @@
   <!-- ── Barra inferior (solo móvil) ──────────────────────────
        En el teléfono el menú lateral desaparece: la navegación baja al borde donde llega el
        pulgar y el contenido recupera el ancho completo. Misma lista filtrada por rol. -->
-  <nav class="adm__inferior" aria-label="Navegación principal">
+  <nav class="adm__inferior" aria-label="Accesos rápidos">
     @for (item of principalesMovil(); track item.route) {
       <a
         class="adm__inferior-item"

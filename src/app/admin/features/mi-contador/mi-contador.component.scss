@@ -9,7 +9,7 @@
 .mc {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
   min-width: 0;
 }
 
@@ -19,6 +19,7 @@
   gap: 16px;
   align-items: flex-end;
   justify-content: space-between;
+  margin-bottom: 4px;
 }
 
 .mc-titulo {
@@ -70,7 +71,7 @@
   font-weight: 400;
   color: var(--color-text-primary);
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md, 8px);
   resize: vertical;
 
@@ -91,20 +92,23 @@
   gap: 8px;
   align-items: center;
   margin: 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-md, 8px);
   font-size: var(--font-size-sm, 14px);
+  color: var(--color-text-primary);
 
   &--ok {
-    color: var(--color-success);
     background-color: var(--color-success-bg);
-    border: 1px solid color-mix(in srgb, var(--color-success) 40%, transparent);
+
+    > lucide-icon {
+      color: var(--color-success);
+    }
   }
 
   &--error {
-    color: var(--color-error);
     background-color: var(--color-error-bg);
-    border: 1px solid color-mix(in srgb, var(--color-error) 40%, transparent);
+
+    > lucide-icon {
+      color: var(--color-error);
+    }
   }
 }
 
@@ -115,10 +119,15 @@
   width: 28px;
   height: 28px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-pieza);
   background: transparent;
-  color: inherit;
+  color: var(--color-text-secondary);
   cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
 }
 
 .mc-lista {
@@ -130,28 +139,14 @@
   list-style: none;
 }
 
+// Sin raya de color arriba (variante del tic «borde lateral»): el estado lo dice el sello.
 .mc-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   height: 100%;
   min-width: 0;
-  padding: 18px;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-top: 4px solid var(--color-border);
-  border-radius: var(--radius-lg, 12px);
-  box-shadow: var(--shadow-card, 0 1px 3px rgb(0 0 0 / 0.06));
-
-  &--ok {
-    border-top-color: var(--color-success);
-  }
-  &--aviso {
-    border-top-color: var(--color-warning, var(--color-primary));
-  }
-  &--error {
-    border-top-color: var(--color-error);
-  }
+  padding: 20px;
 }
 
 .mc-card-head {
@@ -186,32 +181,12 @@
 
 .mc-estado {
   flex: none;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: var(--font-size-xs, 12px);
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--color-text-secondary);
-  background-color: var(--color-bg);
-
-  &--ok {
-    color: var(--color-success);
-    background-color: var(--color-success-bg);
-  }
-  &--aviso {
-    color: var(--color-warning, var(--color-text-primary));
-    background-color: var(--color-warning-bg, var(--color-bg));
-  }
-  &--error {
-    color: var(--color-error);
-    background-color: var(--color-error-bg);
-  }
 }
 
 .mc-cifras {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
-  gap: 10px;
+  gap: 10px 16px;
   margin: 0;
 
   div {
@@ -244,19 +219,10 @@
 .mc-acciones {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   justify-content: flex-end;
   margin-top: auto;
-}
-
-.mc-peligro {
-  color: var(--color-error);
-  border-color: color-mix(in srgb, var(--color-error) 50%, transparent);
-}
-
-.mc-peligro-lleno {
-  background-color: var(--color-error);
-  border-color: var(--color-error);
 }
 
 .mc-actividad {
@@ -294,30 +260,37 @@
   color: var(--color-text-secondary);
 }
 
-.mc-vacio {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 40px 16px;
-  text-align: center;
-  color: var(--color-text-secondary);
-  background-color: var(--color-surface);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-lg, 12px);
-}
-
-.mc-vacio-titulo {
-  margin: 0;
-  font-size: var(--font-size-md, 16px);
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
 .mc-vacio-desc {
   margin: 0;
   max-width: 60ch;
   font-size: var(--font-size-sm, 14px);
+  line-height: 1.5;
+}
+
+.mc-vacio-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+
+  // `.es-vacio lucide-icon` pinta en gris tenue todo ícono del vacío; el de los botones debe
+  // seguir el color del botón (en el primario quedaba casi invisible).
+  lucide-icon {
+    margin-bottom: 0;
+    color: inherit;
+  }
+
+  // En el celular, uno bajo el otro a todo el ancho, el principal primero.
+  @media (max-width: 480px) {
+    flex-direction: column-reverse;
+    justify-self: stretch;
+    width: 100%;
+
+    .btn {
+      width: 100%;
+    }
+  }
 }
 
 .mc-skeleton {
@@ -328,7 +301,7 @@
 
 .mc-sk {
   height: 160px;
-  border-radius: var(--radius-lg, 12px);
+  border-radius: var(--radius-tarjeta);
   background: linear-gradient(90deg, var(--color-bg), var(--color-surface), var(--color-bg));
   background-size: 200% 100%;
   animation: mc-brillo 1.4s ease-in-out infinite;
@@ -350,11 +323,11 @@
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg, 12px);
+  border: 0;
+  border-radius: var(--radius-tarjeta);
   background-color: var(--color-surface);
   color: var(--color-text-primary);
-  box-shadow: var(--shadow-elevated);
+  box-shadow: var(--shadow-flotante);
 
   &::backdrop {
     background: rgb(15 13 35 / 0.45);
@@ -414,12 +387,19 @@
   justify-content: flex-end;
 }
 
+// A 390: el negocio a todo el ancho y debajo los dos botones 50/50, el principal a la derecha.
 @media (max-width: 480px) {
   .mc-head-acciones {
     width: 100%;
 
+    .mc-campo--negocio {
+      flex: 1 1 100%;
+    }
+
     .btn {
-      flex: 1 1 auto;
+      flex: 1 1 0;
+      min-width: 0;
+      padding-inline: 10px;
     }
   }
 }

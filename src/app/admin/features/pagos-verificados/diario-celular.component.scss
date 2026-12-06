@@ -9,10 +9,10 @@
   flex-direction: column;
   gap: 0.75rem;
   min-width: 0;
-  padding: 0.875rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
+  /* Una capa hundida dentro de la tarjeta de Salud (como `.es-capa`, con más aire). */
+  padding: 14px 16px;
+  border-radius: var(--radius-capa);
+  background: var(--color-surface-sunken);
 
   &__head {
     display: flex;
@@ -61,7 +61,7 @@
     align-items: flex-start;
     gap: 0.5rem;
     padding: 0.625rem 0.75rem;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-pieza);
     background: var(--color-error-bg);
     color: var(--color-error);
     font-size: 0.875rem;
@@ -71,15 +71,13 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    padding: 0.625rem 0.75rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-border);
+    padding: 10px 12px;
+    border-radius: var(--radius-pieza);
     background: var(--color-surface);
     font-size: 0.875rem;
     color: var(--color-text);
 
     &--malo {
-      border-color: color-mix(in srgb, var(--color-error) 35%, var(--color-border));
       background: var(--color-error-bg);
 
       strong {
@@ -88,7 +86,6 @@
     }
 
     &--aviso {
-      border-color: color-mix(in srgb, var(--color-warning) 40%, var(--color-border));
       background: var(--color-warning-bg);
     }
 

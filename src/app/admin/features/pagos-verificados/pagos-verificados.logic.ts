@@ -215,15 +215,14 @@ export function montoNumero(monto: number | string | null | undefined): number |
   return Number.isFinite(n) ? n : null;
 }
 
-/** «$ 35.000» en pesos colombianos, sin decimales. */
+/** «$35.000» en pesos colombianos, sin decimales y sin espacio tras el signo (como en toda la consola). */
 export function dinero(valor: number | string | null | undefined): string {
   const n = montoNumero(valor);
   if (n == null) return '—';
-  return new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    maximumFractionDigits: 0,
-  }).format(n);
+  const cifra = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 }).format(
+    Math.abs(Math.round(n)),
+  );
+  return (n < 0 ? '-' : '') + '$' + cifra;
 }
 
 /** Fecha y hora en Bogotá, con segundos (la latencia se mide en segundos). */

@@ -13,25 +13,26 @@
       aquí tiene que reconocer lo mismo.
 -->
 <div class="bdj">
-  <!-- ── Barra superior: identidad y negocios ──────────────────── -->
+  <!-- ── Barra superior: identidad, negocios y acciones ────────── -->
   <header class="bdj__top">
     <div class="bdj__marca">
-      <span class="bdj__marca-icono" aria-hidden="true">
-        <lucide-icon name="message-circle" [size]="18" />
-      </span>
-      <div class="bdj__marca-texto">
+      <!-- Dentro de /admin/whatsapp la página ya tiene su h1: aquí baja a h2. -->
+      @if (negocioFijo() === null) {
         <h1 class="bdj__title">Conversaciones</h1>
-        <p class="bdj__subtitle">Lo que el asistente habla con tus clientes</p>
-      </div>
+      } @else {
+        <h2 class="bdj__title bdj__title--h2">Conversaciones</h2>
+      }
+      <p class="bdj__subtitle">Lo que el asistente habla con tus clientes</p>
     </div>
 
     <!-- Los negocios. Solo con más de uno: una sola pastilla no filtra nada. -->
     @if (variosNegocios()) {
-      <div class="bdj__negocios" role="group" aria-label="Filtrar por negocio">
+      <div class="bdj__negocios ui-filtros" role="group" aria-label="Filtrar por negocio">
         <button
           type="button"
-          class="bdj__chip"
-          [class.bdj__chip--on]="negocioActivo() === null"
+          class="ui-filtro"
+          [class.ui-filtro--on]="negocioActivo() === null"
+          [attr.aria-pressed]="negocioActivo() === null"
           (click)="filtrarPorNegocio(null)"
         >
           Todos
@@ -39,103 +40,127 @@
         @for (n of negocios(); track n.id_negocio) {
           <button
             type="button"
-            class="bdj__chip"
-            [class.bdj__chip--on]="negocioActivo() === n.id_negocio"
+            class="ui-filtro"
+            [class.ui-filtro--on]="negocioActivo() === n.id_negocio"
+            [attr.aria-pressed]="negocioActivo() === n.id_negocio"
             (click)="filtrarPorNegocio(n.id_negocio)"
           >
-            <lucide-icon name="building-2" [size]="13" aria-hidden="true" />
             {{ n.nombre }}
           </button>
         }
       </div>
     }
 
+    <!--
+      Una fila: el estado del asistente (sello), la pausa y «···» con lo que se usa poco
+      (configuración, informe, número). Rediseño 2026-12, tanda 3.
+    -->
     <div class="bdj__top-acciones">
-      @if (mostrarGestionarNumero()) {
-        <button type="button" class="bdj__chip" (click)="gestionarNumero.emit()">
-          <lucide-icon name="smartphone" [size]="14" aria-hidden="true" />
-          Gestionar número
-        </button>
-      }
-      <!-- Pausa de emergencia: un clic y el asistente deja de contestar (2026-10-04). -->
-      @if (config(); as cfg) {
-        <button
-          type="button"
-          class="bdj__chip"
-          [class.bdj__chip--pausa]="!pausado()"
-          [class.bdj__chip--on]="pausado()"
-          [disabled]="!cfg.puede_editar || cambiandoPausa()"
-          [attr.aria-pressed]="pausado()"
-          [title]="cfg.puede_editar ? '' : 'Solo un administrador del negocio puede pausar el asistente'"
-          (click)="alternarPausa()"
-        >
-          <lucide-icon [name]="pausado() ? 'play' : 'pause'" [size]="14" aria-hidden="true" />
-          {{ pausado() ? 'Reanudar asistente' : 'Pausar asistente' }}
-        </button>
-      }
-      <!-- Los ajustes del asistente viven en su propia ventana (pedido del dueño, 2026-10-02):
-           en la cabecera le quitaban altura a los mensajes. -->
-      @if (config() && !sinAjustesDeNegocio()) {
-        <button
-          type="button"
-          class="bdj__chip"
-          aria-haspopup="dialog"
-          [attr.aria-expanded]="configAbierta()"
-          (click)="configAbierta.set(true)"
-        >
-          <lucide-icon name="settings" [size]="14" aria-hidden="true" />
-          Configuración del asistente
-        </button>
-      }
-      <!-- Informe con las conversaciones reales (fase 3): para quien puede actuar sobre él. -->
-      @if (config()?.puede_editar) {
-        <button
-          type="button"
-          class="bdj__chip"
-          [class.bdj__chip--on]="informeAbierto()"
-          [attr.aria-expanded]="informeAbierto()"
-          (click)="alternarInforme()"
-        >
-          <lucide-icon name="chart-column" [size]="14" aria-hidden="true" />
-          Informe
-        </button>
-      }
       <!-- ¿Qué le falta al asistente para atender bien? Revisión del backend, con dónde se arregla. -->
       @if (!sinAjustesDeNegocio() && preparacion(); as prep) {
         <button
           type="button"
-          class="bdj__chip"
-          [class.bdj__chip--on]="prepAbierta()"
-          [class.bdj__chip--alerta]="prep.criticos > 0"
+          class="es-sello bdj__prep-sello"
+          [class.es-sello--success]="prep.pendientes === 0"
+          [class.es-sello--warning]="prep.pendientes > 0 && prep.criticos === 0"
+          [class.es-sello--error]="prep.criticos > 0"
+          [class.es-sello--accion]="prep.criticos > 0"
+          aria-haspopup="dialog"
           [attr.aria-expanded]="prepAbierta()"
+          [attr.aria-label]="
+            prep.pendientes > 0 ? 'Al asistente le faltan datos: ' + prep.pendientes : null
+          "
           (click)="prepAbierta() ? cerrarPreparacion() : prepAbierta.set(true)"
         >
+          <!-- Corto para que la fila quepa en el panel (sello, pausa, actualizar y «···»); el
+               nombre accesible lo dice entero. -->
           @if (prep.pendientes > 0) {
-            Al asistente le faltan datos
-            <span class="bdj__contador" [class.bdj__contador--alerta]="prep.criticos > 0">{{
-              prep.pendientes
-            }}</span>
+            <lucide-icon name="triangle-alert" [size]="13" aria-hidden="true" />
+            Le faltan datos
+            <span class="num">{{ prep.pendientes }}</span>
           } @else {
-            <lucide-icon name="check" [size]="14" aria-hidden="true" />
+            <lucide-icon name="check" [size]="13" aria-hidden="true" />
             Asistente listo
           }
         </button>
       }
-      <button type="button" class="bdj__icono" (click)="cargar()" aria-label="Actualizar">
+      <span class="bdj__hueco"></span>
+      <!-- Pausa de emergencia: un clic y el asistente deja de contestar (2026-10-04). Botón con
+           texto (rediseño 2026-12, ronda 3): como ícono suelto junto a «Actualizar» no se
+           reconocía y se podía pulsar por error. En pausa se esconde: la franja de abajo dice
+           «en pausa» y trae «Reanudar», que es lo único urgente. -->
+      @if (config(); as cfg) {
+        @if (!pausado()) {
+          <button
+            type="button"
+            class="btn btn--secondary btn--sm bdj__pausar"
+            [disabled]="!cfg.puede_editar || cambiandoPausa()"
+            [attr.aria-label]="
+              cfg.puede_editar
+                ? 'Pausar asistente'
+                : 'Pausar asistente (solo un administrador del negocio puede pausarlo)'
+            "
+            [title]="
+              cfg.puede_editar
+                ? 'Pausar asistente'
+                : 'Solo un administrador del negocio puede pausar el asistente'
+            "
+            (click)="alternarPausa()"
+          >
+            <lucide-icon name="pause" [size]="16" aria-hidden="true" />
+            Pausar
+          </button>
+        }
+      }
+      <button
+        type="button"
+        class="es-accion-fila"
+        (click)="cargar()"
+        aria-label="Actualizar conversaciones"
+      >
         <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" />
       </button>
+      <!-- «···»: solo si hay al menos una de las tres; ninguna función se pierde. -->
+      @if (opcionesMas() > 0) {
+        <button
+          type="button"
+          class="es-accion-fila bdj__mas"
+          [class.is-on]="menu.esDe(1)"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="menu.esDe(1)"
+          [attr.aria-controls]="menu.esDe(1) ? 'bdj-menu' : null"
+          aria-label="Más acciones del asistente"
+          (click)="menu.alternar(1, $event, opcionesMas())"
+          (keydown)="menu.teclaBoton(1, $event, opcionesMas())"
+        >
+          <lucide-icon name="dots-three" [size]="18" aria-hidden="true" />
+        </button>
+      }
     </div>
     @if (pausado()) {
       <div class="bdj__pausa" role="status">
         <lucide-icon name="pause" [size]="16" aria-hidden="true" />
         <!-- Un solo renglón (2026-11-11): en un portátil la franja de dos líneas le quitaba al
              chat casi 60 px. Lo que no cabe se corta con «…»; el título lo da completo. -->
-        <span class="bdj__pausa-texto"
-              title="El asistente no le contesta a nadie y los mensajes nuevos quedan en «Esperan respuesta».">
-          <strong>El asistente está en pausa</strong><span class="bdj__pausa-detalle">@if (config()?.asistente_pausado_en; as desde) {Desde las {{ desde | date: 'h:mm a' }} · }No le contesta a nadie; lo nuevo queda en «Esperan respuesta».</span>
+        <span
+          class="bdj__pausa-texto"
+          title="El asistente no le contesta a nadie y los mensajes nuevos quedan en «Esperan respuesta»."
+        >
+          <strong>El asistente está en pausa</strong
+          ><span class="bdj__pausa-detalle">
+            @if (config()?.asistente_pausado_en; as desde) {
+              Desde las {{ desde | date: 'h:mm a' }} ·
+            }
+            No le contesta a nadie; lo nuevo queda en «Esperan respuesta».</span
+          >
         </span>
         @if (config()?.puede_editar) {
-          <button type="button" class="bdj__pausa-boton" [disabled]="cambiandoPausa()" (click)="alternarPausa()">
+          <button
+            type="button"
+            class="bdj__pausa-boton"
+            [disabled]="cambiandoPausa()"
+            (click)="alternarPausa()"
+          >
             <lucide-icon name="play" [size]="14" aria-hidden="true" />
             Reanudar
           </button>
@@ -188,9 +213,13 @@
         </p>
       } @else if (visibles().length === 0) {
         <p class="bdj__vacio">
-          {{ busqueda() ? 'Nada coincide con esa búsqueda.'
-             : soloEscaladas() ? 'Nada esperando respuesta. Todo lo lleva el asistente.'
-             : 'Todavía no hay conversaciones.' }}
+          {{
+            busqueda()
+              ? 'Nada coincide con esa búsqueda.'
+              : soloEscaladas()
+                ? 'Nada esperando respuesta. Todo lo lleva el asistente.'
+                : 'Todavía no hay conversaciones.'
+          }}
         </p>
       } @else {
         <ul class="bdj__lista">
@@ -215,7 +244,7 @@
                   <span class="bdj__item-fila">
                     <span class="bdj__item-quien">{{ quien(c) }}</span>
                     <span class="bdj__item-fecha">
-                      {{ (c.ultimo_mensaje_en || c.creado_en) | date: 'dd/MM HH:mm' }}
+                      {{ c.ultimo_mensaje_en || c.creado_en | date: 'dd/MM HH:mm' }}
                     </span>
                   </span>
                   <span class="bdj__item-fila">
@@ -224,8 +253,10 @@
                          no se pinta: «1» al lado de un mensaje sin responder no dice nada que
                          no diga ya el propio mensaje. Desde dos, sí: es alguien insistiendo. -->
                     @if ((c.sin_responder ?? 0) > 1) {
-                      <span class="bdj__item-cuenta"
-                            [attr.title]="c.sin_responder + ' mensajes sin responder'">
+                      <span
+                        class="bdj__item-cuenta"
+                        [attr.title]="c.sin_responder + ' mensajes sin responder'"
+                      >
                         {{ c.sin_responder! > 99 ? '99+' : c.sin_responder }}
                       </span>
                     } @else if (c.escalada) {
@@ -236,8 +267,11 @@
                     <!-- Cuánto queda para contestar con texto libre (2026-11-10). Cerrada, no se
                          pinta nada: la mayoría de los chats viejos lo están y sería ruido. -->
                     @if (ventanaDeLista(c); as v) {
-                      <span class="bdj__item-ventana" [attr.data-nivel]="v.nivel"
-                            [title]="'Puedes responder durante ' + v.texto + ' más'">
+                      <span
+                        class="bdj__item-ventana"
+                        [attr.data-nivel]="v.nivel"
+                        [title]="'Puedes responder durante ' + v.texto + ' más'"
+                      >
                         <lucide-icon name="timer" [size]="11" aria-hidden="true" />
                         {{ v.texto }}
                       </span>
@@ -278,17 +312,31 @@
            abre a pantalla completa, con su banda y el nombre, en vez de dejar la vista en blanco. -->
       <div class="bdj__esqueleto" role="status" aria-label="Cargando la conversación">
         <header class="bdj__hilo-head">
-          <button type="button" class="bdj__volver" (click)="cerrar()" aria-label="Volver a las conversaciones">
+          <button
+            type="button"
+            class="bdj__volver"
+            (click)="cerrar()"
+            aria-label="Volver a las conversaciones"
+          >
             <lucide-icon name="arrow-left" [size]="20" aria-hidden="true" />
           </button>
           <span class="bdj__avatar bdj__avatar--grande">
-            @if (inicial(c)) { {{ inicial(c) }} } @else { <lucide-icon name="user" [size]="16" aria-hidden="true" /> }
+            @if (inicial(c)) {
+              {{ inicial(c) }}
+            } @else {
+              <lucide-icon name="user" [size]="16" aria-hidden="true" />
+            }
           </span>
           <div class="bdj__hilo-quien">
             <strong>{{ quien(c) }}</strong>
             <span>Cargando…</span>
           </div>
-          <button type="button" class="bdj__icono bdj__icono--claro" (click)="cerrar()" aria-label="Cerrar">
+          <button
+            type="button"
+            class="bdj__icono bdj__icono--claro"
+            (click)="cerrar()"
+            aria-label="Cerrar"
+          >
             <lucide-icon name="x" [size]="16" aria-hidden="true" />
           </button>
         </header>
@@ -305,13 +353,9 @@
         </div>
       </div>
     } @else if (!detalle()) {
-      <div class="bdj__placeholder">
-        <!-- Marca de agua: solo decoración. El chat abierto sí lleva el papel con garabatos. -->
-        <span class="bdj__marca-agua marca" aria-hidden="true">EscalApp</span>
-        <span class="bdj__placeholder-icono" aria-hidden="true">
-          <lucide-icon name="message-square" [size]="28" />
-        </span>
-        <p>Elige una conversación para leerla y responder.</p>
+      <div class="bdj__placeholder es-vacio">
+        <lucide-icon name="message-square" [size]="28" aria-hidden="true" />
+        <p class="es-vacio__titulo">Elige una conversación</p>
         <span class="bdj__placeholder-nota">
           Cuando el asistente no sabe qué contestar, la conversación aparece aquí marcada.
         </span>
@@ -322,7 +366,12 @@
       <header class="bdj__hilo-head">
         <!-- Volver a la lista. Solo se ve con el chat a pantalla completa (teléfono y tableta):
              ahí la flecha a la izquierda es lo que cualquiera busca, no la X de la esquina. -->
-        <button type="button" class="bdj__volver" (click)="cerrar()" aria-label="Volver a las conversaciones">
+        <button
+          type="button"
+          class="bdj__volver"
+          (click)="cerrar()"
+          aria-label="Volver a las conversaciones"
+        >
           <lucide-icon name="arrow-left" [size]="20" aria-hidden="true" />
         </button>
         <span class="bdj__avatar bdj__avatar--grande">
@@ -336,7 +385,9 @@
           <strong>{{ quien(d.conversacion) }}</strong>
           <span>
             {{ contacto(d.conversacion) }}
-            @if (d.conversacion.negocio) { · {{ d.conversacion.negocio }} }
+            @if (d.conversacion.negocio) {
+              · {{ d.conversacion.negocio }}
+            }
           </span>
         </div>
 
@@ -345,14 +396,22 @@
              hora. Desde 2026-11-11 vive DENTRO de la banda —una pastilla y la barra como filo
              inferior— y no en un renglón propio: era alto robado a los mensajes. -->
         @if (ventanaViva().abierta) {
-          <span class="bdj__ventana" [attr.data-nivel]="ventanaViva().nivel" role="timer"
-                [attr.aria-label]="'Ventana de 24 horas: quedan ' + textoVentana()"
-                [title]="'Puedes responder con texto libre durante ' + textoVentana() + ' más'">
+          <span
+            class="bdj__ventana"
+            [attr.data-nivel]="ventanaViva().nivel"
+            role="timer"
+            [attr.aria-label]="'Ventana de 24 horas: quedan ' + textoVentana()"
+            [title]="'Puedes responder con texto libre durante ' + textoVentana() + ' más'"
+          >
             <lucide-icon name="timer" [size]="14" aria-hidden="true" />
             <strong>{{ textoVentana() }}</strong>
             <span class="bdj__ventana-texto">para responder</span>
           </span>
-          <span class="bdj__ventana-barra" [attr.data-nivel]="ventanaViva().nivel" aria-hidden="true">
+          <span
+            class="bdj__ventana-barra"
+            [attr.data-nivel]="ventanaViva().nivel"
+            aria-hidden="true"
+          >
             <span [style.width.%]="ventanaViva().fraccion * 100"></span>
           </span>
         }
@@ -384,7 +443,7 @@
             title="Reportar a este usuario: el asistente dejará de contestarle"
           >
             <lucide-icon name="ban" [size]="15" aria-hidden="true" />
-            Reportar usuario
+            <span class="bdj__accion-rotulo">Reportar usuario</span>
           </button>
         } @else if (d.conversacion.bloqueada_por === 'negocio') {
           <button
@@ -398,7 +457,12 @@
           </button>
         }
 
-        <button type="button" class="bdj__icono bdj__icono--claro" (click)="cerrar()" aria-label="Cerrar">
+        <button
+          type="button"
+          class="bdj__icono bdj__icono--claro"
+          (click)="cerrar()"
+          aria-label="Cerrar"
+        >
           <lucide-icon name="x" [size]="16" aria-hidden="true" />
         </button>
       </header>
@@ -447,9 +511,19 @@
         </div>
       }
 
-      <div class="bdj__mensajes" #mensajes (dragover)="$event.preventDefault()" (drop)="alSoltar($event)">
+      <div
+        class="bdj__mensajes"
+        #mensajes
+        (dragover)="$event.preventDefault()"
+        (drop)="alSoltar($event)"
+      >
         @if (hayAnteriores()) {
-          <button type="button" class="bdj__anteriores" (click)="cargarAnteriores()" [disabled]="cargandoAnteriores()">
+          <button
+            type="button"
+            class="bdj__anteriores"
+            (click)="cargarAnteriores()"
+            [disabled]="cargandoAnteriores()"
+          >
             @if (cargandoAnteriores()) {
               <lucide-icon name="loader-2" [size]="13" class="bdj__spin" aria-hidden="true" />
               Cargando…
@@ -462,14 +536,22 @@
         @for (it of lineaDeTiempo(); track it.clave) {
           @if (it.tipo === 'msg') {
             @let m = it.m;
-            <div class="bdj__msg" [class.bdj__msg--suyo]="esDeLaPersona(m)"
-                 [attr.data-mensaje]="m.id_mensaje">
+            <div
+              class="bdj__msg"
+              [class.bdj__msg--suyo]="esDeLaPersona(m)"
+              [attr.data-mensaje]="m.id_mensaje"
+            >
               @if (m.cita; as c) {
                 <!-- Respondió a un mensaje (2026-11-11): la cita va encima, como en WhatsApp. Tocarla
                      lleva al original si ya está cargado en el hilo. -->
-                <button type="button" class="bdj__cita" [class.bdj__cita--cliente]="c.direccion === 'entrante'"
-                        [disabled]="!c.encontrado" (click)="irACita(c)"
-                        [attr.aria-label]="'Responde a: ' + textoCita(c)">
+                <button
+                  type="button"
+                  class="bdj__cita"
+                  [class.bdj__cita--cliente]="c.direccion === 'entrante'"
+                  [disabled]="!c.encontrado"
+                  (click)="irACita(c)"
+                  [attr.aria-label]="'Responde a: ' + textoCita(c)"
+                >
                   <span class="bdj__cita-quien">{{ quienCita(c) }}</span>
                   <span class="bdj__cita-texto">{{ textoCita(c) }}</span>
                 </button>
@@ -477,15 +559,30 @@
               @if (m.media; as a) {
                 <!-- Foto, sticker, audio… que mandó el cliente: se trae de WhatsApp al abrir el
                      chat (no se guarda copia; WhatsApp lo conserva 7 días). -->
-                <div class="bdj__archivo" [class.bdj__archivo--subiendo]="m.local?.estado === 'subiendo'">
+                <div
+                  class="bdj__archivo"
+                  [class.bdj__archivo--subiendo]="m.local?.estado === 'subiendo'"
+                >
                   @if (m.local?.url || urlArchivo(m); as url) {
                     @if (a.tipo === 'image' || a.tipo === 'sticker') {
                       <!-- Se abre en el visor, encima del chat (2026-11-11). Antes: otra pestaña. -->
-                      <button type="button" class="bdj__archivo-ver" (click)="verMedio(m)" title="Ver en grande">
+                      <button
+                        type="button"
+                        class="bdj__archivo-ver"
+                        (click)="verMedio(m)"
+                        title="Ver en grande"
+                      >
                         <img
                           [src]="url"
                           [class.bdj__archivo-sticker]="a.tipo === 'sticker'"
-                          [alt]="a.caption || (a.tipo === 'sticker' ? 'Sticker' : esDeLaPersona(m) ? 'Foto del cliente' : 'Foto enviada')"
+                          [alt]="
+                            a.caption ||
+                            (a.tipo === 'sticker'
+                              ? 'Sticker'
+                              : esDeLaPersona(m)
+                                ? 'Foto del cliente'
+                                : 'Foto enviada')
+                          "
                         />
                       </button>
                     } @else if (a.tipo === 'audio') {
@@ -499,9 +596,19 @@
                     } @else if (a.tipo === 'video') {
                       <!-- El primer cuadro con un botón de reproducir, como en WhatsApp: se mira
                            en el visor, en grande, no en la miniatura de la burbuja. -->
-                      <button type="button" class="bdj__archivo-ver bdj__archivo-video" (click)="verMedio(m)"
-                              aria-label="Ver el video">
-                        <video [src]="url" preload="metadata" muted playsinline tabindex="-1"></video>
+                      <button
+                        type="button"
+                        class="bdj__archivo-ver bdj__archivo-video"
+                        (click)="verMedio(m)"
+                        aria-label="Ver el video"
+                      >
+                        <video
+                          [src]="url"
+                          preload="metadata"
+                          muted
+                          playsinline
+                          tabindex="-1"
+                        ></video>
                         <span class="bdj__archivo-play" aria-hidden="true">
                           <lucide-icon name="play" [size]="22" />
                         </span>
@@ -520,7 +627,12 @@
                       {{ a.nombre || nombreDeArchivo(a.tipo) }}
                     </span>
                   } @else if (a.tipo === 'document') {
-                    <button type="button" class="bdj__archivo-doc" (click)="abrirDocumento(m)" [disabled]="cargandoArchivo(m)">
+                    <button
+                      type="button"
+                      class="bdj__archivo-doc"
+                      (click)="abrirDocumento(m)"
+                      [disabled]="cargandoArchivo(m)"
+                    >
                       <lucide-icon name="file-text" [size]="15" aria-hidden="true" />
                       {{ cargandoArchivo(m) ? 'Abriendo…' : a.nombre || 'Abrir documento' }}
                     </button>
@@ -565,7 +677,10 @@
                     {{ s.texto }}
                   </p>
                 } @else {
-                  <p class="bdj__msg-texto" [innerHTML]="formatoWhatsapp(m.texto_boton || m.contenido)"></p>
+                  <p
+                    class="bdj__msg-texto"
+                    [innerHTML]="formatoWhatsapp(m.texto_boton || m.contenido)"
+                  ></p>
                 }
               }
               @if (m.botones?.length) {
@@ -574,7 +689,11 @@
                 <div class="bdj__msg-botones" aria-label="Botones que vio el cliente">
                   @for (b of m.botones; track $index) {
                     <span class="bdj__msg-boton" [class.bdj__msg-boton--form]="b.formulario">
-                      <lucide-icon [name]="b.formulario ? 'clipboard-list' : 'reply'" [size]="13" aria-hidden="true" />
+                      <lucide-icon
+                        [name]="b.formulario ? 'clipboard-list' : 'reply'"
+                        [size]="13"
+                        aria-hidden="true"
+                      />
                       {{ b.etiqueta }}
                     </span>
                   }
@@ -589,7 +708,8 @@
                   <em
                     class="bdj__msg-entrega"
                     [class.bdj__msg-entrega--mal]="m.estado_entrega === 'fallido'"
-                  >· {{ et }}</em>
+                    >· {{ et }}</em
+                  >
                 }
               </span>
             </div>
@@ -599,7 +719,8 @@
             @let r = it.r;
             <div class="bdj__evento" role="status">
               <lucide-icon name="bot-message-square" [size]="13" aria-hidden="true" />
-              El asistente retomó la conversación ({{ textoRetomada(r) }}) · {{ r.fecha | date: 'dd/MM HH:mm' }}
+              El asistente retomó la conversación ({{ textoRetomada(r) }}) ·
+              {{ r.fecha | date: 'dd/MM HH:mm' }}
             </div>
           }
         }
@@ -607,32 +728,60 @@
 
       <!-- El visor de fotos y videos (2026-11-11). Un <dialog> modal: foco atrapado, Escape y capa
            superior los pone el navegador. Flechas (o ← →) para pasar entre los de este chat. -->
-      <dialog #visor class="bdj-visor" aria-label="Foto o video de la conversación"
-              (close)="visorId.set(null)" (keydown)="alTeclearVisor($event)" (click)="alClicVisor($event)">
+      <dialog
+        #visor
+        class="bdj-visor"
+        aria-label="Foto o video de la conversación"
+        (close)="visorId.set(null)"
+        (keydown)="alTeclearVisor($event)"
+        (click)="alClicVisor($event)"
+      >
         @if (visorActual(); as v) {
           @let url = urlDeMedio(v);
           <header class="bdj-visor__barra">
             <div class="bdj-visor__quien">
-              <strong>{{ esDeLaPersona(v) ? quien(d.conversacion) : (d.conversacion.negocio || 'Tu negocio') }}</strong>
+              <strong>{{
+                esDeLaPersona(v) ? quien(d.conversacion) : d.conversacion.negocio || 'Tu negocio'
+              }}</strong>
               <span>{{ v.creado_en | date: "d 'de' MMMM, h:mm a" }}</span>
             </div>
             @if (medios().length > 1) {
-              <span class="bdj-visor__cuenta">{{ visorIndice() + 1 }} de {{ medios().length }}</span>
+              <span class="bdj-visor__cuenta"
+                >{{ visorIndice() + 1 }} de {{ medios().length }}</span
+              >
             }
             @if (url) {
-              <a class="bdj-visor__boton" [href]="url" [download]="nombreDescarga(v)" title="Descargar" aria-label="Descargar">
+              <a
+                class="bdj-visor__boton"
+                [href]="url"
+                [download]="nombreDescarga(v)"
+                title="Descargar"
+                aria-label="Descargar"
+              >
                 <lucide-icon name="download" [size]="20" aria-hidden="true" />
               </a>
             }
-            <button type="button" class="bdj-visor__boton" (click)="cerrarVisor()" title="Cerrar (Esc)" aria-label="Cerrar" autofocus>
+            <button
+              type="button"
+              class="bdj-visor__boton"
+              (click)="cerrarVisor()"
+              title="Cerrar (Esc)"
+              aria-label="Cerrar"
+              autofocus
+            >
               <lucide-icon name="x" [size]="22" aria-hidden="true" />
             </button>
           </header>
 
           <div class="bdj-visor__escena">
             @if (medios().length > 1) {
-              <button type="button" class="bdj-visor__flecha bdj-visor__flecha--antes" (click)="moverVisor(-1)"
-                      [disabled]="visorIndice() === 0" aria-label="Anterior">
+              <button
+                type="button"
+                class="bdj-visor__flecha bdj-visor__flecha--antes"
+                (click)="moverVisor(-1)"
+                [disabled]="visorIndice() === 0"
+                aria-label="Anterior"
+              >
                 <lucide-icon name="chevron-left" [size]="26" aria-hidden="true" />
               </button>
             }
@@ -649,8 +798,13 @@
               </figure>
             }
             @if (medios().length > 1) {
-              <button type="button" class="bdj-visor__flecha bdj-visor__flecha--despues" (click)="moverVisor(1)"
-                      [disabled]="visorIndice() === medios().length - 1" aria-label="Siguiente">
+              <button
+                type="button"
+                class="bdj-visor__flecha bdj-visor__flecha--despues"
+                (click)="moverVisor(1)"
+                [disabled]="visorIndice() === medios().length - 1"
+                aria-label="Siguiente"
+              >
                 <lucide-icon name="chevron-right" [size]="26" aria-hidden="true" />
               </button>
             }
@@ -669,10 +823,10 @@
             <div>
               @if (d.ventana.ultimo_entrante_en) {
                 <strong>No puedes escribirle ahora.</strong>
-                Pasaron más de 24 horas desde su último mensaje
-                ({{ d.ventana.ultimo_entrante_en | date: 'dd/MM HH:mm' }}) y WhatsApp solo
-                permite texto libre dentro de ese plazo. Podrás responder en cuanto vuelva a
-                escribir.
+                Pasaron más de 24 horas desde su último mensaje ({{
+                  d.ventana.ultimo_entrante_en | date: 'dd/MM HH:mm'
+                }}) y WhatsApp solo permite texto libre dentro de ese plazo. Podrás responder en
+                cuanto vuelva a escribir.
               } @else {
                 <strong>No puedes escribirle todavía.</strong>
                 Esta persona aún no ha escrito, y WhatsApp no permite que el negocio inicie una
@@ -691,8 +845,13 @@
           @if (mostrandoRapidas()) {
             <div class="bdj__rapidas" role="listbox" aria-label="Respuestas rápidas">
               <div class="bdj__rapidas-cabeza">
-                <span><lucide-icon name="reply" [size]="13" aria-hidden="true" /> Respuestas rápidas</span>
-                <button type="button" class="bdj__enlace" (click)="abrirGestionRapidas()">Administrar</button>
+                <span
+                  ><lucide-icon name="reply" [size]="13" aria-hidden="true" /> Respuestas
+                  rápidas</span
+                >
+                <button type="button" class="bdj__enlace" (click)="abrirGestionRapidas()">
+                  Administrar
+                </button>
               </div>
               @for (r of sugerenciasRapidas(); track r.id_respuesta; let i = $index) {
                 <button
@@ -715,7 +874,9 @@
                     Aún no tienes respuestas rápidas. Guarda los mensajes que más repites y
                     escríbelos con «/» y su atajo.
                   }
-                  <button type="button" class="bdj__enlace" (click)="abrirGestionRapidas()">Crear una</button>
+                  <button type="button" class="bdj__enlace" (click)="abrirGestionRapidas()">
+                    Crear una
+                  </button>
                 </p>
               }
             </div>
@@ -727,7 +888,14 @@
                 <p class="bdj__emojis-grupo">{{ g.grupo }}</p>
                 <div class="bdj__emojis-lista">
                   @for (e of g.lista; track $index) {
-                    <button type="button" class="bdj__emoji" (mousedown)="$event.preventDefault()" (click)="ponerEmoji(e)">{{ e }}</button>
+                    <button
+                      type="button"
+                      class="bdj__emoji"
+                      (mousedown)="$event.preventDefault()"
+                      (click)="ponerEmoji(e)"
+                    >
+                      {{ e }}
+                    </button>
                   }
                 </div>
               }
@@ -741,13 +909,23 @@
               } @else if (adj.tipo === 'video' && adj.url) {
                 <video [src]="adj.url" muted></video>
               } @else {
-                <span class="bdj__adjunto-icono"><lucide-icon name="file-text" [size]="20" aria-hidden="true" /></span>
+                <span class="bdj__adjunto-icono"
+                  ><lucide-icon name="file-text" [size]="20" aria-hidden="true"
+                /></span>
               }
               <span class="bdj__adjunto-datos">
                 <strong>{{ adj.archivo.name }}</strong>
-                <span>{{ tamanoLegible(adj.archivo.size) }} · el texto que escribas va como pie</span>
+                <span
+                  >{{ tamanoLegible(adj.archivo.size) }} · el texto que escribas va como pie</span
+                >
               </span>
-              <button type="button" class="bdj__icono" (click)="quitarAdjunto()" aria-label="Quitar archivo" title="Quitar archivo">
+              <button
+                type="button"
+                class="bdj__icono"
+                (click)="quitarAdjunto()"
+                aria-label="Quitar archivo"
+                title="Quitar archivo"
+              >
                 <lucide-icon name="x" [size]="15" aria-hidden="true" />
               </button>
             </div>
@@ -755,25 +933,54 @@
 
           <div class="bdj__caja">
             <div class="bdj__herramientas">
-              <button type="button" class="bdj__herramienta" [class.bdj__herramienta--on]="emojisAbierto()"
-                      data-abre-emojis (click)="alternarEmojis()" aria-label="Emojis" title="Emojis">
+              <button
+                type="button"
+                class="bdj__herramienta"
+                [class.bdj__herramienta--on]="emojisAbierto()"
+                data-abre-emojis
+                (click)="alternarEmojis()"
+                aria-label="Emojis"
+                title="Emojis"
+              >
                 <span class="bdj__herramienta-emoji" aria-hidden="true">🙂</span>
               </button>
-              <button type="button" class="bdj__herramienta" (click)="elegirArchivo()" [disabled]="enviando()"
-                      aria-label="Adjuntar foto, video o documento" title="Adjuntar foto, video o documento">
+              <button
+                type="button"
+                class="bdj__herramienta"
+                (click)="elegirArchivo()"
+                [disabled]="enviando()"
+                aria-label="Adjuntar foto, video o documento"
+                title="Adjuntar foto, video o documento"
+              >
                 <lucide-icon name="paperclip" [size]="18" aria-hidden="true" />
               </button>
-              <button type="button" class="bdj__herramienta" [class.bdj__herramienta--on]="rapidasAbierto()"
-                      (click)="alternarRapidas()" aria-label="Respuestas rápidas" title="Respuestas rápidas (escribe «/»)">
+              <button
+                type="button"
+                class="bdj__herramienta"
+                [class.bdj__herramienta--on]="rapidasAbierto()"
+                (click)="alternarRapidas()"
+                aria-label="Respuestas rápidas"
+                title="Respuestas rápidas (escribe «/»)"
+              >
                 <lucide-icon name="reply" [size]="17" aria-hidden="true" />
               </button>
-              <input #selectorArchivo type="file" class="bdj__oculto" [accept]="aceptaArchivos" (change)="alElegirArchivo($event)" />
+              <input
+                #selectorArchivo
+                type="file"
+                class="bdj__oculto"
+                [accept]="aceptaArchivos"
+                (change)="alElegirArchivo($event)"
+              />
             </div>
             <textarea
               #cajaTexto
               class="bdj__texto"
               rows="1"
-              [placeholder]="adjunto() ? 'Añade un pie (opcional)' : 'Escribe un mensaje o «/» para una respuesta rápida'"
+              [placeholder]="
+                adjunto()
+                  ? 'Añade un pie (opcional)'
+                  : 'Escribe un mensaje o «/» para una respuesta rápida'
+              "
               [ngModel]="borrador()"
               (ngModelChange)="borrador.set($event)"
               (keydown)="alTeclear($event)"
@@ -828,38 +1035,87 @@
           <label class="bdj-modal__label" for="bdj-rap-atajo">Atajo</label>
           <div class="bdj-rap__atajo">
             <span aria-hidden="true">/</span>
-            <input id="bdj-rap-atajo" class="bdj-modal__campo" maxlength="40" placeholder="envios"
-                   [ngModel]="rapidaAtajo()" (ngModelChange)="rapidaAtajo.set($event)" [disabled]="guardandoRapida()" />
+            <input
+              id="bdj-rap-atajo"
+              class="bdj-modal__campo"
+              maxlength="40"
+              placeholder="envios"
+              [ngModel]="rapidaAtajo()"
+              (ngModelChange)="rapidaAtajo.set($event)"
+              [disabled]="guardandoRapida()"
+            />
           </div>
           <label class="bdj-modal__label" for="bdj-rap-texto">Mensaje</label>
-          <textarea id="bdj-rap-texto" class="bdj-modal__texto" rows="4" maxlength="4096"
-                    placeholder="Hola {nombre} 👋 Hacemos envíos a todo el país con Servientrega…"
-                    [ngModel]="rapidaTexto()" (ngModelChange)="rapidaTexto.set($event)" [disabled]="guardandoRapida()"></textarea>
-          <p class="bdj-rap__ayuda">Escribe <code>{{ '{' }}nombre{{ '}' }}</code> y se cambia por el nombre del cliente.</p>
+          <textarea
+            id="bdj-rap-texto"
+            class="bdj-modal__texto"
+            rows="4"
+            maxlength="4096"
+            placeholder="Hola {nombre} 👋 Hacemos envíos a todo el país con Servientrega…"
+            [ngModel]="rapidaTexto()"
+            (ngModelChange)="rapidaTexto.set($event)"
+            [disabled]="guardandoRapida()"
+          ></textarea>
+          <p class="bdj-rap__ayuda">
+            Escribe <code>{{ '{' }}nombre{{ '}' }}</code> y se cambia por el nombre del cliente.
+          </p>
           @if (errorRapida(); as err) {
             <p class="bdj__error" role="alert">{{ err }}</p>
           }
           <div class="bdj-rap__botones">
             @if (rapidaEditando() !== null) {
-              <button type="button" class="bdj__btn-secundario" (click)="nuevaRapida()" [disabled]="guardandoRapida()">Cancelar edición</button>
+              <button
+                type="button"
+                class="bdj__btn-secundario"
+                (click)="nuevaRapida()"
+                [disabled]="guardandoRapida()"
+              >
+                Cancelar edición
+              </button>
             }
-            <button type="button" class="bdj__btn-primario" (click)="guardarRapida()" [disabled]="guardandoRapida()">
-              {{ guardandoRapida() ? 'Guardando…' : rapidaEditando() !== null ? 'Guardar cambios' : 'Añadir respuesta' }}
+            <button
+              type="button"
+              class="bdj__btn-primario"
+              (click)="guardarRapida()"
+              [disabled]="guardandoRapida()"
+            >
+              {{
+                guardandoRapida()
+                  ? 'Guardando…'
+                  : rapidaEditando() !== null
+                    ? 'Guardar cambios'
+                    : 'Añadir respuesta'
+              }}
             </button>
           </div>
         </div>
 
         <ul class="bdj-rap__lista">
           @for (r of respuestasRapidas(); track r.id_respuesta) {
-            <li class="bdj-rap__item" [class.bdj-rap__item--editando]="rapidaEditando() === r.id_respuesta">
+            <li
+              class="bdj-rap__item"
+              [class.bdj-rap__item--editando]="rapidaEditando() === r.id_respuesta"
+            >
               <span class="bdj-rap__item-texto">
                 <strong>/{{ r.atajo }}</strong>
                 <span>{{ r.texto }}</span>
               </span>
-              <button type="button" class="bdj__icono" (click)="editarRapida(r)" aria-label="Editar" title="Editar">
+              <button
+                type="button"
+                class="bdj__icono"
+                (click)="editarRapida(r)"
+                aria-label="Editar"
+                title="Editar"
+              >
                 <lucide-icon name="pencil" [size]="15" aria-hidden="true" />
               </button>
-              <button type="button" class="bdj__icono" (click)="eliminarRapida(r)" aria-label="Eliminar" title="Eliminar">
+              <button
+                type="button"
+                class="bdj__icono"
+                (click)="eliminarRapida(r)"
+                aria-label="Eliminar"
+                title="Eliminar"
+              >
                 <lucide-icon name="trash-2" [size]="15" aria-hidden="true" />
               </button>
             </li>
@@ -874,7 +1130,11 @@
 
 <!-- ── Modal «Reportar usuario»: reporta Y bloquea ──────────────── -->
 @if (confirmandoBloqueo() && detalle(); as d) {
-  <div class="bdj-modal" (click)="alternarConfirmarBloqueo()" (keydown.escape)="alternarConfirmarBloqueo()">
+  <div
+    class="bdj-modal"
+    (click)="alternarConfirmarBloqueo()"
+    (keydown.escape)="alternarConfirmarBloqueo()"
+  >
     <div
       class="bdj-modal__card"
       role="alertdialog"
@@ -916,10 +1176,20 @@
       </div>
 
       <footer class="bdj-modal__pie">
-        <button type="button" class="bdj__btn-secundario" (click)="alternarConfirmarBloqueo()" [disabled]="bloqueando()">
+        <button
+          type="button"
+          class="bdj__btn-secundario"
+          (click)="alternarConfirmarBloqueo()"
+          [disabled]="bloqueando()"
+        >
           Cancelar
         </button>
-        <button type="button" class="bdj__btn-peligro" (click)="bloquear()" [disabled]="bloqueando()">
+        <button
+          type="button"
+          class="bdj__btn-peligro"
+          (click)="bloquear()"
+          [disabled]="bloqueando()"
+        >
           {{ bloqueando() ? 'Reportando…' : 'Reportar y bloquear' }}
         </button>
       </footer>
@@ -929,7 +1199,11 @@
 
 <!-- ── Ventana «Configuración del asistente» ─────────────────────── -->
 @if (configAbierta()) {
-  <div class="bdj-modal" (click)="configAbierta.set(false)" (keydown.escape)="configAbierta.set(false)">
+  <div
+    class="bdj-modal"
+    (click)="configAbierta.set(false)"
+    (keydown.escape)="configAbierta.set(false)"
+  >
     <div
       class="bdj-modal__card bdj-cfg"
       role="dialog"
@@ -947,13 +1221,17 @@
       <div class="bdj-modal__body">
         @if (config(); as cfg) {
           @if (!cfg.puede_editar) {
-            <p class="bdj-cfg__aviso">Solo un administrador de este negocio puede cambiar estos ajustes.</p>
+            <p class="bdj-cfg__aviso">
+              Solo un administrador de este negocio puede cambiar estos ajustes.
+            </p>
           }
         }
         <!-- Cómo se presenta: nombre, trato a los clientes, emojis y bienvenida (2026-11-03). Va
              primero porque es lo que el cliente ve en el primer mensaje. -->
         <h3 class="bdj-cfg__titulo" id="pa-titulo">Cómo se presenta tu asistente</h3>
-        <p class="bdj-cfg__ayuda">Su nombre, cómo les dice a tus clientes y el saludo con tus palabras.</p>
+        <p class="bdj-cfg__ayuda">
+          Su nombre, cómo les dice a tus clientes y el saludo con tus palabras.
+        </p>
         @if (config(); as cfg) {
           <app-personalidad-asistente
             [idNegocio]="cfg.id_negocio"
@@ -966,7 +1244,10 @@
         }
 
         <h3 class="bdj-cfg__titulo">Cuándo vuelve el asistente</h3>
-        <p class="bdj-cfg__ayuda">Cuando alguien del negocio contesta, el asistente se calla en ese chat. Aquí decides si vuelve solo y tras cuántos minutos.</p>
+        <p class="bdj-cfg__ayuda">
+          Cuando alguien del negocio contesta, el asistente se calla en ese chat. Aquí decides si
+          vuelve solo y tras cuántos minutos.
+        </p>
         <!-- El asistente vuelve solo: decisión del negocio (ADR-023, Enmienda 2). «Nunca» es el
              valor de fábrica. Solo con un negocio determinado, y solo un administrador lo cambia. -->
         @if (config(); as cfg) {
@@ -1093,7 +1374,9 @@
           </div>
         }
         <h3 class="bdj-cfg__titulo">Valor del domicilio</h3>
-        <p class="bdj-cfg__ayuda">Un rango y, si hace falta, una nota (por ejemplo, fuera de la ciudad).</p>
+        <p class="bdj-cfg__ayuda">
+          Un rango y, si hace falta, una nota (por ejemplo, fuera de la ciudad).
+        </p>
         <!-- Lo que el asistente contesta a «¿cuánto vale el domicilio?»: un rango, no barrio por barrio. -->
         @if (config(); as cfg) {
           <div class="bdj__auto" role="group" aria-label="Valor del domicilio">
@@ -1143,7 +1426,7 @@
             }
           </div>
         }
-  
+
         <h3 class="bdj-cfg__titulo">Inventario</h3>
         <p class="bdj-cfg__ayuda">
           Si el asistente deja de ofrecer lo que no tiene insumos. Es aparte del control de
@@ -1164,16 +1447,16 @@
             </label>
             <p class="bdj__info-etq">
               @if (miraStock()) {
-                El asistente dirá «hoy se agotó» de todo producto al que le falte algún insumo de
-                su receta.
+                El asistente dirá «hoy se agotó» de todo producto al que le falte algún insumo de su
+                receta.
                 @if (!cajaControlaInventario()) {
                   Ojo: el restaurante tiene apagado el control de inventario, así que las
                   existencias no bajan solas con las ventas; el asistente se guía por lo que esté
                   escrito en Inventario.
                 }
               } @else {
-                El asistente no mira las existencias. Lo que desactives en Productos lo sigue
-                dando por agotado.
+                El asistente no mira las existencias. Lo que desactives en Productos lo sigue dando
+                por agotado.
                 @if (cajaControlaInventario()) {
                   Ojo: el restaurante sí controla inventario, así que el asistente puede ofrecer
                   algo que luego no se pueda tomar por falta de insumos.
@@ -1189,8 +1472,8 @@
             <label class="bdj__info-etq" for="bdj-info-asistente">
               Lo que el asistente puede decirle a tus clientes: número de Nequi o cuenta para
               transferir, si reciben efectivo o datáfono, zonas a las que llegan… (el valor del
-              domicilio va en su propio apartado, arriba). Sin esto, el asistente le pasa la pregunta
-              a una persona.
+              domicilio va en su propio apartado, arriba). Sin esto, el asistente le pasa la
+              pregunta a una persona.
             </label>
             <textarea
               id="bdj-info-asistente"
@@ -1217,7 +1500,6 @@
             </div>
           </div>
         }
-  
       </div>
     </div>
   </div>
@@ -1255,30 +1537,55 @@
               <span class="bdj-rev__paso" aria-hidden="true">1</span>
               <div class="bdj-rev__titulos">
                 <h3 id="bdj-rev-datos" class="bdj-rev__titulo">Datos del negocio</h3>
-                <p class="bdj-rev__ayuda">Horario, pagos, domicilio y lo demás que el asistente le dice al cliente.</p>
+                <p class="bdj-rev__ayuda">
+                  Horario, pagos, domicilio y lo demás que el asistente le dice al cliente.
+                </p>
               </div>
-              <span class="bdj-rev__estado" [class.bdj-rev__estado--ok]="prep.pendientes === 0">
-                {{ prep.pendientes === 0 ? 'Completo' : prep.pendientes + (prep.pendientes === 1 ? ' pendiente' : ' pendientes') }}
+              <span
+                class="es-sello bdj-rev__estado"
+                [class.es-sello--success]="prep.pendientes === 0"
+                [class.es-sello--warning]="prep.pendientes > 0"
+              >
+                {{
+                  prep.pendientes === 0
+                    ? 'Completo'
+                    : prep.pendientes + (prep.pendientes === 1 ? ' pendiente' : ' pendientes')
+                }}
               </span>
             </header>
             @if (puntosPendientes().length > 0) {
               <ul class="bdj__prep-lista">
                 @for (p of puntosPendientes(); track p.clave) {
-                  <li class="bdj__prep-punto" [class.bdj__prep-punto--falta]="p.estado === 'falta'">
+                  <li
+                    class="bdj__prep-punto es-capa"
+                    [class.bdj__prep-punto--falta]="p.estado === 'falta'"
+                  >
                     <span class="bdj__prep-marca" aria-hidden="true">
-                      <lucide-icon [name]="p.estado === 'falta' ? 'triangle-alert' : 'alert-circle'" [size]="16" />
+                      <lucide-icon
+                        [name]="p.estado === 'falta' ? 'triangle-alert' : 'alert-circle'"
+                        [size]="16"
+                      />
                     </span>
                     <div>
                       <p class="bdj__prep-nombre">
                         {{ p.titulo }}
-                        <span class="bdj__prep-nivel">{{ p.estado === 'falta' ? 'Necesario' : 'Recomendado' }}</span>
+                        <span
+                          class="es-sello bdj__prep-nivel"
+                          [class.es-sello--error]="p.estado === 'falta'"
+                          [class.es-sello--warning]="p.estado !== 'falta'"
+                          >{{ p.estado === 'falta' ? 'Necesario' : 'Recomendado' }}</span
+                        >
                       </p>
                       @if (p.por_que) {
                         <p class="bdj__prep-texto">{{ p.por_que }}</p>
                       }
                       <p class="bdj__prep-donde">Dónde: {{ p.donde }}</p>
                       @if (p.clave === 'info_asistente') {
-                        <button type="button" class="bdj__auto-guardar" (click)="cerrarPreparacion(); configAbierta.set(true)">
+                        <button
+                          type="button"
+                          class="btn btn--sm bdj__prep-accion"
+                          (click)="cerrarPreparacion(); configAbierta.set(true)"
+                        >
                           Escribirla ahora
                         </button>
                       }
@@ -1290,7 +1597,8 @@
             @if (puntosListos() > 0) {
               <p class="bdj__prep-ok">
                 <lucide-icon name="check" [size]="14" aria-hidden="true" />
-                {{ puntosListos() }} {{ puntosListos() === 1 ? 'punto ya está listo' : 'puntos ya están listos' }}
+                {{ puntosListos() }}
+                {{ puntosListos() === 1 ? 'punto ya está listo' : 'puntos ya están listos' }}
               </p>
             }
           </section>
@@ -1302,7 +1610,9 @@
               <header class="bdj-rev__cabeza">
                 <span class="bdj-rev__paso" aria-hidden="true">2</span>
                 <div class="bdj-rev__titulos">
-                  <h3 id="bdj-rev-carta" class="bdj-rev__titulo">¿Tu carta está lista para el asistente?</h3>
+                  <h3 id="bdj-rev-carta" class="bdj-rev__titulo">
+                    ¿Tu carta está lista para el asistente?
+                  </h3>
                   <p class="bdj-rev__ayuda">
                     Revisamos nombres, precios y descripciones, y probamos si el asistente encuentra
                     los productos cuando un cliente los pide como se piden de verdad.
@@ -1314,7 +1624,13 @@
                   [disabled]="diagnosticando()"
                   (click)="revisarCartaAFondo()"
                 >
-                  {{ diagnosticando() ? 'Revisando…' : diagnostico() ? 'Revisar otra vez' : 'Revisar la carta a fondo' }}
+                  {{
+                    diagnosticando()
+                      ? 'Revisando…'
+                      : diagnostico()
+                        ? 'Revisar otra vez'
+                        : 'Revisar la carta a fondo'
+                  }}
                 </button>
               </header>
 
@@ -1323,7 +1639,13 @@
                   <p class="bdj-hist__viendo" role="status">
                     <lucide-icon name="history" [size]="14" aria-hidden="true" />
                     Estás viendo la revisión del {{ fechaAnalisis(a.creado_en) }}
-                    <button type="button" class="bdj-hist__volver" (click)="volverAlUltimo('revision')">Ver la última</button>
+                    <button
+                      type="button"
+                      class="bdj-hist__volver"
+                      (click)="volverAlUltimo('revision')"
+                    >
+                      Ver la última
+                    </button>
                   </p>
                 } @else if (d.creado_en) {
                   <p class="bdj-hist__cuando">Revisada el {{ fechaAnalisis(d.creado_en) }}</p>
@@ -1338,7 +1660,8 @@
                   </p>
                 } @else {
                   <p class="bdj__diag-resumen">
-                    {{ d.hallazgos.length }} {{ d.hallazgos.length === 1 ? 'punto' : 'puntos' }} por mejorar
+                    {{ d.hallazgos.length }} {{ d.hallazgos.length === 1 ? 'punto' : 'puntos' }} por
+                    mejorar
                     @if (d.pruebas.hecha) {
                       · probamos {{ d.pruebas.total }} formas de pedir y {{ d.pruebas.fallidas }}
                       {{ d.pruebas.fallidas === 1 ? 'no encontró' : 'no encontraron' }} el producto
@@ -1346,14 +1669,22 @@
                   </p>
                   <ul class="bdj__prep-lista">
                     @for (h of d.hallazgos; track h.clave) {
-                      <li class="bdj__prep-punto" [class.bdj__prep-punto--falta]="h.estado === 'falta'">
+                      <li
+                        class="bdj__prep-punto"
+                        [class.bdj__prep-punto--falta]="h.estado === 'falta'"
+                      >
                         <span class="bdj__prep-marca" aria-hidden="true">
-                          <lucide-icon [name]="h.estado === 'falta' ? 'triangle-alert' : 'alert-circle'" [size]="16" />
+                          <lucide-icon
+                            [name]="h.estado === 'falta' ? 'triangle-alert' : 'alert-circle'"
+                            [size]="16"
+                          />
                         </span>
                         <div>
                           <p class="bdj__prep-nombre">
                             {{ h.titulo }}
-                            <span class="bdj__prep-nivel">{{ h.estado === 'falta' ? 'Necesario' : 'Recomendado' }}</span>
+                            <span class="bdj__prep-nivel">{{
+                              h.estado === 'falta' ? 'Necesario' : 'Recomendado'
+                            }}</span>
                           </p>
                           <p class="bdj__prep-texto">{{ h.por_que }}</p>
                           @if (h.detalles.length > 0) {
@@ -1362,7 +1693,9 @@
                                 <li>{{ x }}</li>
                               }
                               @if (h.total > h.detalles.length) {
-                                <li class="bdj__diag-mas">y {{ h.total - h.detalles.length }} más</li>
+                                <li class="bdj__diag-mas">
+                                  y {{ h.total - h.detalles.length }} más
+                                </li>
                               }
                             </ul>
                           }
@@ -1382,8 +1715,8 @@
                   <div class="bdj-rev__titulos">
                     <h3 id="bdj-rev-ia" class="bdj-rev__titulo">¿Cómo debería quedar la carta?</h3>
                     <p class="bdj-rev__ayuda">
-                      La inteligencia artificial revisa la carta y propone nombres y ajustes concretos.
-                      Son sugerencias: nada cambia hasta que lo edites en Menú.
+                      La inteligencia artificial revisa la carta y propone nombres y ajustes
+                      concretos. Son sugerencias: nada cambia hasta que lo edites en Menú.
                     </p>
                   </div>
                   <button
@@ -1433,7 +1766,9 @@
                     <p class="bdj-hist__viendo" role="status">
                       <lucide-icon name="history" [size]="14" aria-hidden="true" />
                       Estás viendo el análisis del {{ fechaAnalisis(a.creado_en) }}
-                      <button type="button" class="bdj-hist__volver" (click)="volverAlUltimo('ia')">Ver el último</button>
+                      <button type="button" class="bdj-hist__volver" (click)="volverAlUltimo('ia')">
+                        Ver el último
+                      </button>
                     </p>
                   } @else if (r.creado_en) {
                     <p class="bdj-hist__cuando">
@@ -1449,7 +1784,10 @@
                   @if (r.cambios.length > 0) {
                     <ul class="bdj__ia-cambios">
                       @for (c of r.cambios; track $index) {
-                        <li class="bdj__ia-cambio" [class.bdj__ia-cambio--alta]="c.prioridad === 'alta'">
+                        <li
+                          class="bdj__ia-cambio"
+                          [class.bdj__ia-cambio--alta]="c.prioridad === 'alta'"
+                        >
                           <p class="bdj__ia-linea">
                             <span class="bdj__prep-nivel">{{ ACCION_TEXTO[c.accion] }}</span>
                             <span class="bdj__ia-hoy">{{ c.producto }}</span>
@@ -1491,8 +1829,15 @@
                   (click)="historialAbierto.set(!historialAbierto())"
                 >
                   <lucide-icon name="history" [size]="16" aria-hidden="true" />
-                  <span id="bdj-hist-titulo">Análisis anteriores ({{ historialAnalisis().length }})</span>
-                  <lucide-icon class="bdj-hist__flecha" name="chevron-down" [size]="16" aria-hidden="true" />
+                  <span id="bdj-hist-titulo"
+                    >Análisis anteriores ({{ historialAnalisis().length }})</span
+                  >
+                  <lucide-icon
+                    class="bdj-hist__flecha"
+                    name="chevron-down"
+                    [size]="16"
+                    aria-hidden="true"
+                  />
                 </button>
                 @if (historialAbierto()) {
                   <ul id="bdj-hist-lista" class="bdj-hist__lista">
@@ -1505,10 +1850,18 @@
                           [disabled]="abriendoAnalisis() !== null"
                           (click)="verAnalisis(a)"
                         >
-                          <lucide-icon [name]="a.tipo === 'ia' ? 'sparkles' : 'file-text'" [size]="16" aria-hidden="true" />
+                          <lucide-icon
+                            [name]="a.tipo === 'ia' ? 'sparkles' : 'file-text'"
+                            [size]="16"
+                            aria-hidden="true"
+                          />
                           <span class="bdj-hist__txt">{{ resumenAnalisis(a) }}</span>
                           <span class="bdj-hist__fecha">
-                            {{ abriendoAnalisis() === a.id_analisis ? 'Abriendo…' : fechaAnalisis(a.creado_en) }}
+                            {{
+                              abriendoAnalisis() === a.id_analisis
+                                ? 'Abriendo…'
+                                : fechaAnalisis(a.creado_en)
+                            }}
                           </span>
                         </button>
                       </li>
@@ -1526,7 +1879,11 @@
 
 <!-- ── Ventana «Informe»: cómo le fue al asistente con las conversaciones reales ───── -->
 @if (informeAbierto()) {
-  <div class="bdj-modal" (click)="informeAbierto.set(false)" (keydown.escape)="informeAbierto.set(false)">
+  <div
+    class="bdj-modal"
+    (click)="informeAbierto.set(false)"
+    (keydown.escape)="informeAbierto.set(false)"
+  >
     <div
       class="bdj-modal__card bdj-rev"
       role="dialog"
@@ -1563,23 +1920,31 @@
           </p>
         } @else if (informe(); as inf) {
           @if (!inf.con_actividad) {
-            <p class="bdj__prep-texto">El asistente no tuvo conversaciones en los últimos {{ inf.dias }} días.</p>
+            <p class="bdj__prep-texto">
+              El asistente no tuvo conversaciones en los últimos {{ inf.dias }} días.
+            </p>
           } @else {
             <div class="bdj__informe-cifras">
               <div class="bdj__informe-cifra">
                 <span class="bdj__informe-numero">{{ inf.actual.conversaciones }}</span>
                 <span class="bdj__informe-nombre">conversaciones</span>
-                <span class="bdj__informe-nota">{{ variacion(inf.actual.conversaciones, inf.anterior.conversaciones) }}</span>
+                <span class="bdj__informe-nota">{{
+                  variacion(inf.actual.conversaciones, inf.anterior.conversaciones)
+                }}</span>
               </div>
               <div class="bdj__informe-cifra">
                 <span class="bdj__informe-numero">{{ inf.actual.pedidos.total }}</span>
                 <span class="bdj__informe-nombre">pedidos tomados por el asistente</span>
-                <span class="bdj__informe-nota">{{ variacion(inf.actual.pedidos.total, inf.anterior.pedidos.total) }}</span>
+                <span class="bdj__informe-nota">{{
+                  variacion(inf.actual.pedidos.total, inf.anterior.pedidos.total)
+                }}</span>
               </div>
               <div class="bdj__informe-cifra">
                 <span class="bdj__informe-numero">{{ inf.actual.pedidos.de_carta }}</span>
                 <span class="bdj__informe-nombre">desde la carta digital</span>
-                <span class="bdj__informe-nota">{{ inf.actual.pedidos.por_chat }} conversando por chat</span>
+                <span class="bdj__informe-nota"
+                  >{{ inf.actual.pedidos.por_chat }} conversando por chat</span
+                >
               </div>
               <div class="bdj__informe-cifra">
                 <span class="bdj__informe-numero">{{ inf.a_persona.total }}</span>
@@ -1593,12 +1958,12 @@
               <!-- El gasto en IA es de EscalApp: el backend solo lo manda al super admin. -->
               @if (inf.costo; as c) {
                 <div class="bdj__informe-cifra bdj__informe-cifra--interna">
-                  <span class="bdj__informe-numero">US$ {{ c.usd | number: '1.2-2' }}</span>
+                  <span class="bdj__informe-numero">{{ usd(c.usd) }}</span>
                   <span class="bdj__informe-nombre">gasto en IA (solo lo ves tú)</span>
                   <span class="bdj__informe-nota">
-                    ≈ US$ {{ c.usd_proyeccion_mes | number: '1.2-2' }} al mes
+                    ≈ {{ usd(c.usd_proyeccion_mes) }} al mes
                     @if (c.usd_por_pedido !== null) {
-                      · US$ {{ c.usd_por_pedido | number: '1.3-3' }} por pedido
+                      · {{ usd(c.usd_por_pedido, 3) }} por pedido
                     }
                   </span>
                 </div>
@@ -1638,5 +2003,61 @@
         }
       </div>
     </div>
+  </div>
+}
+
+<!--
+  «Más acciones» del asistente: un solo menú, fijo junto a «···». Flechas, Inicio y Fin recorren;
+  Escape cierra y devuelve el foco; un clic fuera, Tab o desplazar lo cierran.
+-->
+@if (menu.abierto(); as m) {
+  <div
+    id="bdj-menu"
+    class="es-menu es-menu--fijo bdj-menu"
+    role="menu"
+    aria-label="Más acciones del asistente"
+    [style.top.px]="m.top"
+    [style.left.px]="m.left"
+    [class.es-menu--arriba]="m.arriba"
+    (keydown)="menu.tecla($event)"
+  >
+    @if (config() && !sinAjustesDeNegocio()) {
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        class="es-menu__item"
+        aria-haspopup="dialog"
+        (click)="menu.cerrar(false); configAbierta.set(true)"
+      >
+        <lucide-icon name="settings" [size]="16" aria-hidden="true" />
+        Configuración del asistente
+      </button>
+    }
+    @if (config()?.puede_editar) {
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        class="es-menu__item"
+        aria-haspopup="dialog"
+        (click)="menu.cerrar(false); alternarInforme()"
+      >
+        <lucide-icon name="chart-column" [size]="16" aria-hidden="true" />
+        Informe
+      </button>
+    }
+    @if (mostrarGestionarNumero()) {
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        class="es-menu__item"
+        (click)="menu.cerrar(false); gestionarNumero.emit()"
+      >
+        <lucide-icon name="smartphone" [size]="16" aria-hidden="true" />
+        Gestionar número
+      </button>
+    }
   </div>
 }

@@ -2,11 +2,11 @@
   <p>
     Lo que el asistente sabe <strong>además</strong> de los planes, los precios y los tipos de
     negocio (esos salen solos del sistema): las visitas, la capacitación, una promoción, una
-    pregunta que se repite. Lo consulta cuando la pregunta lo pide. <strong>Guardar es
-    publicar</strong>: el siguiente mensaje ya lo usa.
+    pregunta que se repite. Lo consulta cuando la pregunta lo pide.
+    <strong>Guardar es publicar</strong>: el siguiente mensaje ya lo usa.
   </p>
   @if (editando() === null) {
-    <button type="button" class="ac-boton ac-boton--primario" (click)="nueva()">
+    <button type="button" class="btn" (click)="nueva()">
       <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Nueva entrada
     </button>
   }
@@ -17,31 +17,37 @@
 }
 
 @if (estado() === 'cargando') {
-  <p class="ac-vacio">
-    <lucide-icon name="loader-2" [size]="18" class="ac-spin" aria-hidden="true" /> Cargando…
-  </p>
+  <div class="es-card es-vacio" role="status">
+    <lucide-icon name="loader-2" [size]="24" class="ac-spin" aria-hidden="true" />
+    Cargando…
+  </div>
 } @else if (estado() === 'error') {
-  <p class="ac-vacio">
-    No se pudo cargar el conocimiento.
-    <button type="button" class="ac-boton" (click)="cargar()">Reintentar</button>
-  </p>
+  <div class="es-card es-vacio" role="alert">
+    <lucide-icon name="alert-circle" [size]="28" aria-hidden="true" />
+    <p class="es-vacio__titulo">No se pudo cargar el conocimiento</p>
+    <button type="button" class="btn btn--secondary btn--sm" (click)="cargar()">Reintentar</button>
+  </div>
 } @else if (entradas().length === 0 && editando() === null) {
-  <p class="ac-vacio">
-    Todavía no hay nada. Empieza por lo que más preguntan y no está en la página: si hacen visitas,
-    si capacitan al personal, cómo es el soporte.
-  </p>
+  <div class="es-card es-vacio">
+    <lucide-icon name="book-open" [size]="28" aria-hidden="true" />
+    <p class="es-vacio__titulo">Todavía no hay nada</p>
+    <p class="ac-vacio__nota">
+      Empieza por lo que más preguntan y no está en la página: si hacen visitas, si capacitan al
+      personal, cómo es el soporte.
+    </p>
+  </div>
 } @else {
   <ul class="ac-lista">
     @for (e of entradas(); track e.id_conocimiento) {
       @if (editando() === e.id_conocimiento) {
         <li class="ac-lista__formulario"><ng-container *ngTemplateOutlet="formulario" /></li>
       } @else {
-        <li class="ac-entrada" [class.ac-entrada--apagada]="!e.activo || e.vencida">
+        <li class="ac-entrada es-card" [class.ac-entrada--apagada]="!e.activo || e.vencida">
           <div class="ac-entrada__cabeza">
-            <span class="ac-chip" [attr.data-tipo]="e.tipo">{{ etiquetaTipo(e.tipo) }}</span>
+            <span class="es-sello" [class]="claseTipo(e.tipo)">{{ etiquetaTipo(e.tipo) }}</span>
             <h3>{{ e.titulo }}</h3>
             @if (e.vencida) {
-              <span class="ac-marca ac-marca--alerta">Vencida el {{ e.vigente_hasta }}</span>
+              <span class="es-sello es-sello--warning">Vencida el {{ e.vigente_hasta }}</span>
             } @else if (e.vigente_hasta) {
               <span class="ac-marca">Hasta el {{ e.vigente_hasta }}</span>
             }
@@ -61,15 +67,23 @@
             <span class="ac-hueco"></span>
             @if (confirmandoBorrar() === e.id_conocimiento) {
               <span class="ac-confirmar">¿Eliminarla?</span>
-              <button type="button" class="ac-boton ac-boton--peligro" (click)="borrar(e)">Sí, eliminar</button>
-              <button type="button" class="ac-boton" (click)="confirmandoBorrar.set(null)">No</button>
+              <button type="button" class="btn btn--peligro btn--sm" (click)="borrar(e)">
+                Sí, eliminar
+              </button>
+              <button
+                type="button"
+                class="btn btn--secondary btn--sm"
+                (click)="confirmandoBorrar.set(null)"
+              >
+                No
+              </button>
             } @else {
-              <button type="button" class="ac-boton" (click)="editar(e)">
+              <button type="button" class="btn btn--secondary btn--sm" (click)="editar(e)">
                 <lucide-icon name="pencil" [size]="14" aria-hidden="true" /> Editar
               </button>
               <button
                 type="button"
-                class="ac-boton ac-boton--icono"
+                class="es-accion-fila ac-borrar"
                 (click)="confirmandoBorrar.set(e.id_conocimiento)"
                 [attr.aria-label]="'Eliminar ' + e.titulo"
               >
@@ -84,13 +98,15 @@
 }
 
 <ng-template #formulario>
-  <form class="ac-form" (ngSubmit)="guardar()">
+  <form class="ac-form es-card" (ngSubmit)="guardar()">
     <div class="ac-form__fila">
       <label class="ac-campo ac-campo--tipo">
         <span>Tipo</span>
         <select [ngModel]="borrador().tipo" (ngModelChange)="campo('tipo', $event)" name="tipo">
           @for (t of TIPOS; track t.valor) {
-            <option [value]="t.valor" [selected]="t.valor === borrador().tipo">{{ t.etiqueta }}</option>
+            <option [value]="t.valor" [selected]="t.valor === borrador().tipo">
+              {{ t.etiqueta }}
+            </option>
           }
         </select>
         <small>{{ ayudaTipo() }}</small>
@@ -120,7 +136,10 @@
         (ngModelChange)="campo('contenido', $event)"
         required
       ></textarea>
-      <small class="ac-contador" [class.ac-contador--alerta]="borrador().contenido.length > MAX_CONTENIDO - 100">
+      <small
+        class="ac-contador"
+        [class.ac-contador--alerta]="borrador().contenido.length > MAX_CONTENIDO - 100"
+      >
         {{ borrador().contenido.length }} / {{ MAX_CONTENIDO }}
       </small>
     </label>
@@ -179,10 +198,10 @@
         <span>Activa: el asistente puede usarla</span>
       </label>
       <span class="ac-hueco"></span>
-      <button type="button" class="ac-boton" (click)="cancelar()">
+      <button type="button" class="btn btn--secondary" (click)="cancelar()">
         <lucide-icon name="x" [size]="14" aria-hidden="true" /> Cancelar
       </button>
-      <button type="submit" class="ac-boton ac-boton--primario" [disabled]="!valido() || guardando()">
+      <button type="submit" class="btn" [disabled]="!valido() || guardando()">
         @if (guardando()) {
           <lucide-icon name="loader-2" [size]="14" class="ac-spin" aria-hidden="true" />
         } @else {

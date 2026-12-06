@@ -6,15 +6,18 @@ import {
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   CircleAlert,
+  ChevronDown,
   CircleCheck,
   Clock,
   Copy,
+  DotsThree,
   ExternalLink,
   Inbox,
   KeyRound,
@@ -51,6 +54,7 @@ import {
 import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
 import { SaludCelularesComponent } from './salud-celulares.component';
 import { ToastService } from '../../../shared/toast/toast.service';
+import { MenuAcciones } from '../../../shared/menu-acciones/menu-acciones';
 import {
   FiltroAvisos,
   UMBRAL_TOTEM_SEG,
@@ -107,15 +111,21 @@ const VALIDADORES: Record<Lista, (t: string) => Validacion> = {
   templateUrl: './pagos-verificados.component.html',
   styleUrl: './pagos-verificados.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:pointerdown)': 'menu.clicFuera($event)',
+    '(window:resize)': 'menu.cerrar(false)',
+  },
   providers: [
     {
       provide: LUCIDE_ICONS,
       multi: true,
       useValue: new LucideIconProvider({
         CircleAlert,
+        ChevronDown,
         CircleCheck,
         Clock,
         Copy,
+        DotsThree,
         ExternalLink,
         Inbox,
         KeyRound,
@@ -245,6 +255,40 @@ export class PagosVerificadosComponent implements OnInit {
 
   // ── Sin negocio ───────────────────────────────────────────────
   readonly sinNegocio = signal<AvisoSinNegocio[]>([]);
+  /** Errores de carga, en línea en su bloque (sin toast: el toast es para lo que hizo el usuario). */
+  readonly errorAvisos = signal<string | null>(null);
+  readonly errorTotems = signal<string | null>(null);
+  readonly errorSinNegocio = signal<string | null>(null);
+
+  // ── «Más acciones» de un tótem ──
+  protected readonly menu = new MenuAcciones('pv-menu');
+
+  protected readonly totemDelMenu = computed(() => {
+    const m = this.menu.abierto();
+    return m ? (this.totems().find((t) => t.id_totem === m.id) ?? null) : null;
+  });
+
+  protected desdeMenu(accion: 'regenerar' | 'alternar'): void {
+    const t = this.totemDelMenu();
+    if (!t) return;
+    this.menu.cerrar(false);
+    if (accion === 'regenerar') this.pedirRegenerar(t);
+    else this.alternarTotem(t);
+  }
+
+  /** Sello del estado de un aviso (solo presentación). */
+  protected tonoEstado(estado: string | null | undefined): { tono: string; accion: boolean } {
+    switch (estado) {
+      case 'CONCILIADO':
+        return { tono: 'success', accion: false };
+      case 'REVISAR':
+        return { tono: 'warning', accion: true };
+      case 'LIBRE':
+        return { tono: 'warning', accion: false };
+      default:
+        return { tono: 'neutral', accion: false };
+    }
+  }
   readonly cargandoSinNegocio = signal(false);
   private sinNegocioCargado = false;
 
@@ -471,6 +515,7 @@ export class PagosVerificadosComponent implements OnInit {
     const id = this.idNegocio();
     if (!id) return;
     this.cargandoAvisos.set(true);
+    this.errorAvisos.set(null);
     this.api.avisos(id, 200).subscribe({
       next: (a) => {
         if (this.idNegocio() !== id) return;
@@ -481,14 +526,40 @@ export class PagosVerificadosComponent implements OnInit {
         if (this.idNegocio() !== id) return;
         this.avisos.set([]);
         this.cargandoAvisos.set(false);
-        this.toast.errorHttp(err, 'No se pudieron cargar los avisos.');
+        // Error de carga: se dice en línea, en su bloque (el toast queda para lo que hace el usuario).
+        this.errorAvisos.set(err?.error?.message ?? 'No se pudieron cargar los avisos.');
       },
     });
   }
 
+  private readonly salud = viewChild(SaludCelularesComponent);
+
+  /** El único «Actualizar» de la página: la sección abierta y la salud de los celulares. */
   refrescar(): void {
+    this.salud()?.cargar();
+    if (!this.idNegocio()) return;
+    if (this.seccion() === 'sin-negocio') {
+      this.cargarSinNegocio();
+      return;
+    }
     this.cargarBuzon();
     this.cargarAvisos();
+  }
+
+  /**
+   * «Reintentar» del aviso de error: sin negocios cargados, vuelve a pedir la lista. En los dos
+   * casos recarga también la salud de los celulares (es el único «Reintentar» de la página: la
+   * tarjeta de salud se esconde mientras la página ya está diciendo que falló).
+   */
+  reintentar(): void {
+    if (!this.negocios().length) {
+      this.salud()?.cargar();
+      this.errorCarga.set(null);
+      this.cargandoNegocios.set(true);
+      this.ngOnInit();
+      return;
+    }
+    this.refrescar();
   }
 
   // ── Tótems ────────────────────────────────────────────────────
@@ -497,6 +568,7 @@ export class PagosVerificadosComponent implements OnInit {
     const id = this.idNegocio();
     if (!id) return;
     this.cargandoTotems.set(true);
+    this.errorTotems.set(null);
     this.api.totems(id).subscribe({
       next: (t) => {
         if (this.idNegocio() !== id) return;
@@ -507,7 +579,7 @@ export class PagosVerificadosComponent implements OnInit {
         if (this.idNegocio() !== id) return;
         this.totems.set([]);
         this.cargandoTotems.set(false);
-        this.toast.errorHttp(err, 'No se pudieron cargar los tótems.');
+        this.errorTotems.set(err?.error?.message ?? 'No se pudieron cargar los tótems.');
       },
     });
   }
@@ -567,6 +639,7 @@ export class PagosVerificadosComponent implements OnInit {
 
   cargarSinNegocio(): void {
     this.cargandoSinNegocio.set(true);
+    this.errorSinNegocio.set(null);
     this.api.avisosSinNegocio(100).subscribe({
       next: (a) => {
         this.sinNegocio.set(a);
@@ -575,7 +648,9 @@ export class PagosVerificadosComponent implements OnInit {
       },
       error: (err) => {
         this.cargandoSinNegocio.set(false);
-        this.toast.errorHttp(err, 'No se pudieron cargar los avisos sin negocio.');
+        this.errorSinNegocio.set(
+          err?.error?.message ?? 'No se pudieron cargar los avisos sin negocio.',
+        );
       },
     });
   }

@@ -93,8 +93,13 @@ describe('MiContadorComponent', () => {
     expect(texto).toContain('Mi contador');
     expect(texto).toContain('Contadora 123');
     expect(texto).toContain('Creado por tu negocio');
-    expect(texto).toContain('Suspender');
     expect(texto).not.toContain('Otra'); // está en «Solicitudes»
+    // Rediseño 2026-12: «Suspender» vive en «Más acciones» (···) de la tarjeta.
+    (f.nativeElement.querySelector('.mc-acciones .es-accion-fila') as HTMLElement).click();
+    f.detectChanges();
+    expect((f.nativeElement as HTMLElement).querySelector('#mc-menu')?.textContent).toContain(
+      'Suspender',
+    );
   });
 
   it('el texto al aceptar dice lo que puede y lo que no', () => {

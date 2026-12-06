@@ -5,7 +5,6 @@
   en gráficas. Los nombres de los inquilinos se pueden ocultar con el botón del ranking.
 -->
 <div class="est">
-
   <!-- ── Cabecera ── -->
   <header class="est__head">
     <div>
@@ -16,34 +15,39 @@
     </div>
 
     <div class="est__head-actions">
-      <div class="ui-filtros" role="group" aria-label="Rango de tiempo">
+      <div
+        class="ui-filtros es-filtros-marco est__rangos"
+        role="group"
+        aria-label="Rango de tiempo"
+      >
         @for (r of rangos; track r.valor) {
           <button
             type="button"
             class="ui-filtro"
             [class.ui-filtro--on]="rango() === r.valor"
             [attr.aria-pressed]="rango() === r.valor"
+            [attr.aria-label]="r.label"
             (click)="cambiarRango(r.valor)"
           >
-            {{ r.label }}
+            <span class="est__rango-largo">{{ r.label }}</span>
+            <span class="est__rango-corto" aria-hidden="true">{{ r.corto }}</span>
           </button>
         }
       </div>
 
       <button
         type="button"
-        class="btn btn--outline est__refresh"
+        class="es-accion-fila"
         (click)="cargar()"
         [disabled]="estado() === 'loading'"
         aria-label="Actualizar estadísticas"
       >
         <lucide-icon
           name="refresh-cw"
-          [size]="16"
+          [size]="18"
           [class.est__spin]="estado() === 'loading'"
           aria-hidden="true"
         />
-        Actualizar
       </button>
     </div>
   </header>
@@ -53,7 +57,7 @@
     <div class="est__skeleton" aria-busy="true" aria-label="Cargando estadísticas">
       <div class="est__sk est__sk--hero"></div>
       <div class="est__sk-grid">
-        @for (_ of [1,2,3,4,5,6,7,8]; track $index) {
+        @for (_ of [1, 2, 3, 4, 5, 6, 7, 8]; track $index) {
           <div class="est__sk est__sk--tile"></div>
         }
       </div>
@@ -63,7 +67,7 @@
 
   <!-- ── ESTADO: error ── -->
   @if (estado() === 'error') {
-    <div class="est__state" role="alert">
+    <div class="est__state es-card" role="alert">
       <lucide-icon name="alert-circle" [size]="36" aria-hidden="true" />
       <p class="est__state-title">No se pudieron cargar las estadísticas</p>
       <p class="est__state-desc">Revisa la conexión con el servidor e intenta de nuevo.</p>
@@ -73,71 +77,96 @@
 
   <!-- ── ESTADO: con datos ── -->
   @if (estado() === 'success' && datos(); as d) {
-
-    <!-- Titular: las cuatro cifras que se leen desde lejos -->
-    <section class="est__hero" aria-label="Cifras principales">
-      <p class="est__hero-caption">
-        <lucide-icon name="trending-up" [size]="16" aria-hidden="true" />
+    <!--
+      Titular: las ventas mandan (la cifra que se lee desde la puerta); las otras tres van debajo,
+      en una capa. Sin degradado: cabecera azul noche + cuerpo blanco, como el resto del panel.
+    -->
+    @let h = hero();
+    <section class="est__hero es-card es-card--destacada" aria-label="Cifras principales">
+      <header class="es-card__cab">
+        <h2>
+          @if (rango() === 'todo') {
+            Desde el {{ fmtFecha(d.periodo.inicio_operacion) }}
+          } @else {
+            Del {{ fmtFecha(d.periodo.desde) }} al {{ fmtFecha(d.periodo.hasta) }}
+          }
+        </h2>
         @if (rango() === 'todo') {
-          <span>
-            {{ diasOperacion() }} días en operación · desde el
-            {{ fmtFecha(d.periodo.inicio_operacion) }}
-          </span>
-        } @else {
-          <span>Del {{ fmtFecha(d.periodo.desde) }} al {{ fmtFecha(d.periodo.hasta) }}</span>
+          <span class="es-card__cab-extra num"
+            >{{ fmtEntero(diasOperacion()) }} días en operación</span
+          >
         }
-      </p>
-
-      <div class="est__hero-grid">
-        @for (h of hero(); track h.label) {
-          <article class="est__hero-item">
-            <p class="est__hero-value">{{ h.valor }}</p>
-            <p class="est__hero-label">{{ h.label }}</p>
-            <p class="est__hero-note">{{ h.nota }}</p>
-          </article>
-        }
+      </header>
+      <div class="es-card__cuerpo est__hero-cuerpo">
+        <div class="est__hero-principal">
+          <p class="est__hero-label">{{ h[2].label }}</p>
+          <p class="est__hero-value num">{{ h[2].valor }}</p>
+          <p class="est__hero-note num">{{ h[2].nota }}</p>
+        </div>
+        <dl class="est__hero-capa es-capa">
+          @for (i of [0, 1, 3]; track i) {
+            <div>
+              <dt>{{ h[i].label }}</dt>
+              <dd class="est__hero-cifra num">{{ h[i].valor }}</dd>
+              <dd class="est__hero-nota2">{{ h[i].nota }}</dd>
+            </div>
+          }
+        </dl>
       </div>
     </section>
 
-    <!-- Detalle por módulo -->
-    <section class="est__tiles" aria-label="Actividad por módulo">
-      @for (t of tarjetas(); track t.label) {
-        <article class="est__tile">
-          <span class="est__tile-icon" aria-hidden="true">
-            <lucide-icon [name]="t.icon" [size]="18" />
-          </span>
-          <div>
-            <p class="est__tile-value">{{ t.valor }}</p>
-            <p class="est__tile-label">{{ t.label }}</p>
-          </div>
-        </article>
+    <!--
+      Detalle: ocho cifras del mismo rango no son ocho tarjetas. Una sola tarjeta con dos grupos
+      (lo que se opera y cómo se usa) y una rejilla con separadores de 1 px.
+    -->
+    <section class="es-card est__detalle" aria-label="Actividad por módulo">
+      @for (g of gruposDetalle(); track g.titulo) {
+        <div class="est__grupo">
+          <h2 class="es-grupo-rot">{{ g.titulo }}</h2>
+          <dl class="es-cifras es-cifras--plana">
+            @for (t of g.cifras; track t.label) {
+              <div class="es-cifras__item">
+                <dt class="es-cifras__rot">{{ t.label }}</dt>
+                <dd class="es-cifras__valor num">{{ t.valor }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
       }
     </section>
 
     <!-- ── Gráfica grande: crecimiento mes a mes ── -->
-    <article class="est__card">
+    <article class="est__card es-card">
       <header class="est__card-head">
         <div>
           <h2 class="est__card-title">Crecimiento mes a mes</h2>
           <p class="est__card-desc">
-            {{ metrica() === 'monto'
-              ? 'Dinero cobrado cada mes, sumando todos los negocios.'
-              : 'Operaciones gestionadas cada mes, sumando todos los negocios.' }}
+            {{
+              metrica() === 'monto'
+                ? 'Dinero cobrado cada mes, sumando todos los negocios.'
+                : 'Operaciones gestionadas cada mes, sumando todos los negocios.'
+            }}
           </p>
         </div>
-        <div class="ui-filtros" role="group" aria-label="Métrica de la gráfica">
+        <div class="es-segmentado" role="radiogroup" aria-label="Métrica de la gráfica">
           <button
-            type="button" class="ui-filtro"
-            [class.ui-filtro--on]="metrica() === 'transacciones'"
-            [attr.aria-pressed]="metrica() === 'transacciones'"
+            type="button"
+            class="es-segmentado__opcion"
+            role="radio"
+            [attr.aria-checked]="metrica() === 'transacciones'"
             (click)="cambiarMetrica('transacciones')"
-          >Operaciones</button>
+          >
+            Operaciones
+          </button>
           <button
-            type="button" class="ui-filtro"
-            [class.ui-filtro--on]="metrica() === 'monto'"
-            [attr.aria-pressed]="metrica() === 'monto'"
+            type="button"
+            class="es-segmentado__opcion"
+            role="radio"
+            [attr.aria-checked]="metrica() === 'monto'"
             (click)="cambiarMetrica('monto')"
-          >Ventas</button>
+          >
+            Ventas
+          </button>
         </div>
       </header>
 
@@ -148,25 +177,27 @@
             [attr.viewBox]="'0 0 ' + anchoArea() + ' ' + altoArea"
             [attr.height]="altoArea"
             role="img"
-            [attr.aria-label]="metrica() === 'monto'
-              ? 'Gráfica de área: ventas cobradas por mes'
-              : 'Gráfica de área: operaciones gestionadas por mes'"
+            [attr.aria-label]="
+              metrica() === 'monto'
+                ? 'Gráfica de área: ventas cobradas por mes'
+                : 'Gráfica de área: operaciones gestionadas por mes'
+            "
             (mousemove)="moverSobreArea($event)"
             (touchstart)="moverSobreArea($event)"
             (touchmove)="moverSobreArea($event)"
             (mouseleave)="salirDelArea()"
           >
-            <defs>
-              <linearGradient id="estAreaFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" class="est__stop-top" />
-                <stop offset="100%" class="est__stop-bottom" />
-              </linearGradient>
-            </defs>
-
             @for (t of area().ticks; track t.y) {
-              <line class="est__grid" x1="58" [attr.x2]="anchoArea() - 16"
-                    [attr.y1]="t.y" [attr.y2]="t.y" />
-              <text class="est__axis" x="50" [attr.y]="t.y + 4" text-anchor="end">{{ t.label }}</text>
+              <line
+                class="est__grid"
+                x1="58"
+                [attr.x2]="anchoArea() - 16"
+                [attr.y1]="t.y"
+                [attr.y2]="t.y"
+              />
+              <text class="est__axis" x="50" [attr.y]="t.y + 4" text-anchor="end">
+                {{ t.label }}
+              </text>
             }
 
             <path class="est__area-fill" [attr.d]="area().relleno" />
@@ -177,14 +208,25 @@
             }
 
             @if (puntoHover(); as h) {
-              <line class="est__crosshair" [attr.x1]="h.x" [attr.x2]="h.x"
-                    [attr.y1]="16" [attr.y2]="area().baseY" />
+              <line
+                class="est__crosshair"
+                [attr.x1]="h.x"
+                [attr.x2]="h.x"
+                [attr.y1]="16"
+                [attr.y2]="area().baseY"
+              />
               <circle class="est__dot est__dot--activo" [attr.cx]="h.x" [attr.cy]="h.y" r="6" />
             }
 
-            @for (e of area().etiquetas; track e.x) {
-              <text class="est__axis" [attr.x]="e.x" [attr.y]="altoArea - 8"
-                    text-anchor="middle">{{ e.label }}</text>
+            @for (e of area().etiquetas; track e.x; let ultima = $last) {
+              <text
+                class="est__axis"
+                [attr.x]="e.x"
+                [attr.y]="altoArea - 8"
+                [attr.text-anchor]="ultima ? 'end' : 'middle'"
+              >
+                {{ e.label }}
+              </text>
             }
           </svg>
 
@@ -198,8 +240,8 @@
               <span class="est__tt-mes">{{ fmtMes(h.mes) }}</span>
               <strong>{{ valorMetrica(h.valor) }}</strong>
               <span class="est__tt-extra">
-                {{ fmtEntero(h.transacciones) }} operaciones ·
-                {{ h.negocios }} {{ h.negocios === 1 ? 'negocio' : 'negocios' }}
+                {{ fmtEntero(h.transacciones) }} operaciones · {{ h.negocios }}
+                {{ h.negocios === 1 ? 'negocio' : 'negocios' }}
               </span>
             </div>
           }
@@ -211,8 +253,7 @@
 
     <!-- ── Dos columnas: reparto por vertical + base de clientes ── -->
     <div class="est__row">
-
-      <article class="est__card">
+      <article class="est__card es-card">
         <header class="est__card-head">
           <div>
             <h2 class="est__card-title">Qué se usa</h2>
@@ -223,15 +264,20 @@
         @if (donut().total > 0) {
           <div class="est__donut-wrap">
             <div class="est__donut-box">
-              <svg class="est__donut" viewBox="0 0 140 140" role="img"
-                   aria-label="Gráfica de anillo: operaciones por módulo">
+              <svg
+                class="est__donut"
+                viewBox="0 0 140 140"
+                role="img"
+                aria-label="Gráfica de anillo: operaciones por módulo"
+              >
                 <circle class="est__donut-track" cx="70" cy="70" [attr.r]="donut().r" />
                 @for (s of donut().segmentos; track s.key) {
                   <circle
                     class="est__donut-seg"
-                    cx="70" cy="70"
+                    cx="70"
+                    cy="70"
                     [attr.r]="donut().r"
-                    [attr.stroke]="s.color"
+                    [style.stroke]="s.color"
                     [attr.stroke-dasharray]="s.dash"
                     [attr.stroke-dashoffset]="s.offset"
                     transform="rotate(-90 70 70)"
@@ -247,10 +293,14 @@
             <ul class="est__legend">
               @for (s of donut().segmentos; track s.key) {
                 <li>
-                  <span class="est__legend-dot" [style.background]="s.color" aria-hidden="true"></span>
+                  <span
+                    class="est__legend-dot"
+                    [style.background]="s.color"
+                    aria-hidden="true"
+                  ></span>
                   <span class="est__legend-name">{{ s.label }}</span>
-                  <span class="est__legend-pct">{{ fmtPct(s.pct) }}</span>
-                  <span class="est__legend-val">{{ fmtEntero(s.valor) }}</span>
+                  <span class="est__legend-pct num">{{ fmtPct(s.pct) }}</span>
+                  <span class="est__legend-val num">{{ fmtEntero(s.valor) }}</span>
                 </li>
               }
             </ul>
@@ -259,10 +309,13 @@
           <ul class="est__verticales">
             @for (v of verticalesConNegocios(); track v.vertical) {
               <li>
-                <span class="est__legend-dot" [style.background]="verticalColor(v.vertical)"
-                      aria-hidden="true"></span>
-                {{ v.negocios }} {{ v.negocios === 1 ? 'negocio' : 'negocios' }}
-                en {{ verticalLabel(v.vertical) }}
+                <span
+                  class="est__legend-dot"
+                  [style.background]="verticalColor(v.vertical)"
+                  aria-hidden="true"
+                ></span>
+                {{ v.negocios }} {{ v.negocios === 1 ? 'negocio' : 'negocios' }} en
+                {{ verticalLabel(v.vertical) }}
               </li>
             }
           </ul>
@@ -271,7 +324,7 @@
         }
       </article>
 
-      <article class="est__card">
+      <article class="est__card es-card">
         <header class="est__card-head">
           <div>
             <h2 class="est__card-title">Negocios en el sistema</h2>
@@ -287,7 +340,7 @@
                 <span class="est__bar-track">
                   <span class="est__bar-fill" [style.width.%]="a.pct"></span>
                 </span>
-                <span class="est__bar-value">
+                <span class="est__bar-value num">
                   {{ a.acumulado }}
                   @if (a.nuevos > 0) {
                     <small>+{{ a.nuevos }}</small>
@@ -304,8 +357,7 @@
 
     <!-- ── Dos columnas: ritmo de uso ── -->
     <div class="est__row">
-
-      <article class="est__card">
+      <article class="est__card es-card">
         <header class="est__card-head">
           <div>
             <h2 class="est__card-title">A qué hora se trabaja</h2>
@@ -319,9 +371,16 @@
           </div>
         </header>
 
-        <div class="est__cols" role="img" aria-label="Gráfica de barras: operaciones por hora del día">
+        <div
+          class="est__cols"
+          role="img"
+          aria-label="Gráfica de barras: operaciones por hora del día"
+        >
           @for (h of horas(); track h.hora) {
-            <div class="est__col" [attr.title]="h.label + ' · ' + fmtEntero(h.valor) + ' operaciones'">
+            <div
+              class="est__col"
+              [attr.title]="h.label + ' · ' + fmtEntero(h.valor) + ' operaciones'"
+            >
               <span class="est__col-bar" [style.height.%]="h.pct"></span>
               @if (h.hora % 3 === 0) {
                 <span class="est__col-tick">{{ h.hora }}</span>
@@ -331,7 +390,7 @@
         </div>
       </article>
 
-      <article class="est__card">
+      <article class="est__card es-card">
         <header class="est__card-head">
           <div>
             <h2 class="est__card-title">Qué días se mueve más</h2>
@@ -347,7 +406,7 @@
                 <span class="est__bar-track">
                   <span class="est__bar-fill" [style.width.%]="d2.pct"></span>
                 </span>
-                <span class="est__bar-value">{{ fmtEntero(d2.valor) }}</span>
+                <span class="est__bar-value num">{{ fmtEntero(d2.valor) }}</span>
               </li>
             }
           </ul>
@@ -358,7 +417,7 @@
     </div>
 
     <!-- ── Ranking de inquilinos ── -->
-    <article class="est__card">
+    <article class="est__card es-card">
       <header class="est__card-head">
         <div>
           <h2 class="est__card-title">Los negocios que más mueven</h2>
@@ -366,37 +425,38 @@
             Operaciones y dinero cobrado por cada inquilino en el rango elegido.
           </p>
         </div>
-        <button type="button" class="btn btn--ghost est__anon" (click)="alternarAnonimo()">
+        <button type="button" class="btn btn--link es-tactil est__anon" (click)="alternarAnonimo()">
           <lucide-icon [name]="anonimo() ? 'eye' : 'eye-off'" [size]="16" aria-hidden="true" />
           {{ anonimo() ? 'Mostrar nombres' : 'Ocultar nombres' }}
         </button>
       </header>
 
       @if (top().length > 0) {
-        <div class="est__tabla-wrap">
-          <table class="est__tabla">
+        <div class="es-tabla-envoltura est__tabla-wrap">
+          <table class="es-tabla es-tabla--apilada est__tabla">
             <thead>
               <tr>
                 <th scope="col">Negocio</th>
                 <th scope="col">Módulo</th>
-                <th scope="col" class="est__num">Operaciones</th>
-                <th scope="col" class="est__num">Cobrado</th>
+                <th scope="col" class="num">Operaciones</th>
+                <th scope="col" class="num">Cobrado</th>
                 <th scope="col">Activo desde</th>
               </tr>
             </thead>
             <tbody>
               @for (n of top(); track n.id_negocio) {
                 <tr>
-                  <td>
+                  <td class="es-ancho">
                     <span class="est__td-nombre">{{ n.etiqueta }}</span>
                     <span class="est__bar-track est__bar-track--mini">
                       <span class="est__bar-fill" [style.width.%]="n.pct"></span>
                     </span>
                   </td>
-                  <td><span class="es-badge es-badge--primary">{{ n.tipo ?? '—' }}</span></td>
-                  <td class="est__num">{{ fmtEntero(n.transacciones) }}</td>
-                  <td class="est__num">{{ fmtMoneda(n.monto) }}</td>
-                  <td>{{ fmtFecha(n.desde) }}</td>
+                  <!-- El módulo es un dato, no un estado: texto, no sello. -->
+                  <td class="est__modulo" data-label="Módulo">{{ fmtTipo(n.tipo) }}</td>
+                  <td class="num" data-label="Operaciones">{{ fmtEntero(n.transacciones) }}</td>
+                  <td class="num" data-label="Cobrado">{{ fmtMoneda(n.monto) }}</td>
+                  <td data-label="Activo desde">{{ fmtFecha(n.desde) }}</td>
                 </tr>
               }
             </tbody>

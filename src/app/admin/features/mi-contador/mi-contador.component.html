@@ -22,29 +22,33 @@
           </select>
         </label>
       }
-      <button
-        type="button"
-        class="btn btn--outline"
-        [disabled]="!idNegocio()"
-        (click)="abrir({ tipo: 'invitar' })"
-      >
-        <lucide-icon name="mail" [size]="16" aria-hidden="true" /> Invitar por correo
-      </button>
-      <button
-        type="button"
-        class="btn btn--primary"
-        [disabled]="!idNegocio()"
-        (click)="abrir({ tipo: 'crear' })"
-      >
-        <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Crear contador
-      </button>
+      <!-- Con el vacío a la vista, las dos acciones viven solo allí (ronda 3): repetidas arriba
+           y abajo se leían como cuatro botones. -->
+      @if (!vacioALaVista()) {
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [disabled]="!idNegocio()"
+          (click)="abrir({ tipo: 'invitar' })"
+        >
+          <lucide-icon name="mail" [size]="16" aria-hidden="true" /> Invitar por correo
+        </button>
+        <button
+          type="button"
+          class="btn btn--primary"
+          [disabled]="!idNegocio()"
+          (click)="abrir({ tipo: 'crear' })"
+        >
+          <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Crear contador
+        </button>
+      }
     </div>
   </header>
 
   @if (!idNegocio()) {
-    <div class="mc-vacio">
-      <lucide-icon name="user-check" [size]="32" aria-hidden="true" />
-      <p class="mc-vacio-titulo">No administras ningún negocio</p>
+    <div class="es-card es-vacio">
+      <lucide-icon name="user-check" [size]="28" aria-hidden="true" />
+      <p class="es-vacio__titulo">No administras ningún negocio</p>
       <p class="mc-vacio-desc">«Mi contador» lo maneja el administrador del negocio.</p>
     </div>
   } @else {
@@ -58,7 +62,9 @@
         (click)="elegirPestana('contadores')"
       >
         <lucide-icon name="user-check" [size]="16" aria-hidden="true" /> Contadores
-        <span class="ui-pestana__n">{{ contadores().length }}</span>
+        @if (contadores().length > 0) {
+          <span class="ui-pestana__n">{{ contadores().length }}</span>
+        }
       </button>
       <button
         type="button"
@@ -69,12 +75,14 @@
         (click)="elegirPestana('solicitudes')"
       >
         <lucide-icon name="mail" [size]="16" aria-hidden="true" /> Solicitudes
-        <span class="ui-pestana__n">{{ solicitudes().length }}</span>
+        @if (solicitudes().length > 0) {
+          <span class="ui-pestana__n">{{ solicitudes().length }}</span>
+        }
       </button>
     </nav>
 
     @if (aviso(); as texto) {
-      <p class="mc-aviso mc-aviso--ok" role="status">
+      <p class="mc-aviso mc-aviso--ok es-capa" role="status">
         <lucide-icon name="check" [size]="16" aria-hidden="true" /> {{ texto }}
         <button
           type="button"
@@ -87,9 +95,9 @@
       </p>
     }
     @if (error(); as texto) {
-      <p class="mc-aviso mc-aviso--error" role="alert">
+      <p class="mc-aviso mc-aviso--error es-capa" role="alert">
         <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" /> {{ texto }}
-        <button type="button" class="btn btn--ghost" (click)="cargar()">
+        <button type="button" class="btn btn--secondary btn--sm" (click)="cargar()">
           <lucide-icon name="refresh-cw" [size]="14" aria-hidden="true" /> Reintentar
         </button>
       </p>
@@ -102,19 +110,28 @@
       </div>
     } @else if (pestana() === 'contadores') {
       @if (contadores().length === 0) {
-        <div class="mc-vacio">
-          <lucide-icon name="user-check" [size]="32" aria-hidden="true" />
-          <p class="mc-vacio-titulo">Tu negocio todavía no tiene contador en EscalApp</p>
+        <div class="es-card es-vacio">
+          <lucide-icon name="user-check" [size]="28" aria-hidden="true" />
+          <p class="es-vacio__titulo">Tu negocio todavía no tiene contador en EscalApp</p>
           <p class="mc-vacio-desc">
             Si tu contador ya tiene cuenta, invítalo por correo. Si no, créale una: le llega un
             enlace para elegir su contraseña.
           </p>
+          <!-- El vacío lleva a actuar: las mismas dos acciones de la cabecera. -->
+          <div class="mc-vacio-acciones">
+            <button type="button" class="btn btn--secondary" (click)="abrir({ tipo: 'invitar' })">
+              <lucide-icon name="mail" [size]="16" aria-hidden="true" /> Invitar por correo
+            </button>
+            <button type="button" class="btn" (click)="abrir({ tipo: 'crear' })">
+              <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Crear contador
+            </button>
+          </div>
         </div>
       } @else {
         <ul class="mc-lista">
           @for (v of contadores(); track v.id_vinculo) {
             <li>
-              <article class="mc-card" [class]="'mc-card mc-card--' + ESTADO[v.estado].tono">
+              <article class="mc-card es-card">
                 <header class="mc-card-head">
                   <div class="mc-identidad">
                     <h2 class="mc-nombre">{{ v.nombre || v.correo }}</h2>
@@ -131,12 +148,12 @@
                       }
                     </p>
                   </div>
-                  <span class="mc-estado" [class]="'mc-estado mc-estado--' + ESTADO[v.estado].tono">
+                  <span class="es-sello mc-estado" [class]="claseEstado(ESTADO[v.estado].tono)">
                     {{ ESTADO[v.estado].texto }}
                   </span>
                 </header>
 
-                <dl class="mc-cifras">
+                <dl class="mc-cifras es-capa">
                   <div>
                     <dt>{{ v.estado === 'INVITADO' ? 'Invitado el' : 'Desde' }}</dt>
                     <dd>{{ diaCorto(v.desde) }}</dd>
@@ -164,51 +181,36 @@
                   @if (v.estado !== 'INVITADO') {
                     <button
                       type="button"
-                      class="btn btn--ghost"
+                      class="btn btn--secondary btn--sm"
                       (click)="verActividad(v)"
                       [attr.aria-expanded]="actividadDe() === v.id_vinculo"
                     >
                       <lucide-icon name="history" [size]="16" aria-hidden="true" /> Actividad
                     </button>
                   }
-                  @if (v.modo === 'LIGADO' && v.estado === 'ACTIVO') {
-                    <button
-                      type="button"
-                      class="btn btn--ghost"
-                      (click)="accionDirecta(v, 'restablecer-clave')"
-                      [disabled]="ocupado() === v.id_vinculo"
-                    >
-                      <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Enviarle
-                      código de contraseña
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn--ghost"
-                      (click)="abrir({ tipo: 'directa', v, accion: 'suspender' })"
-                    >
-                      <lucide-icon name="pause" [size]="16" aria-hidden="true" /> Suspender
-                    </button>
-                  }
                   @if (v.modo === 'LIGADO' && v.estado === 'SUSPENDIDO') {
                     <button
                       type="button"
-                      class="btn btn--ghost"
+                      class="btn btn--secondary btn--sm"
                       (click)="accionDirecta(v, 'reactivar')"
                       [disabled]="ocupado() === v.id_vinculo"
                     >
                       <lucide-icon name="play" [size]="16" aria-hidden="true" /> Reactivar
                     </button>
                   }
-                  @if (
-                    v.estado === 'ACTIVO' || v.estado === 'SUSPENDIDO' || v.estado === 'INVITADO'
-                  ) {
+                  @if (opcionesMas(v) > 0) {
                     <button
                       type="button"
-                      class="btn btn--outline mc-peligro"
-                      (click)="abrir({ tipo: 'revocar', v })"
+                      class="es-accion-fila"
+                      [class.is-on]="menu.esDe(v.id_vinculo)"
+                      aria-haspopup="menu"
+                      [attr.aria-expanded]="menu.esDe(v.id_vinculo)"
+                      [attr.aria-controls]="menu.esDe(v.id_vinculo) ? 'mc-menu' : null"
+                      [attr.aria-label]="'Más acciones de ' + (v.nombre || v.correo)"
+                      (click)="menu.alternar(v.id_vinculo, $event, opcionesMas(v))"
+                      (keydown)="menu.teclaBoton(v.id_vinculo, $event, opcionesMas(v))"
                     >
-                      <lucide-icon name="ban" [size]="16" aria-hidden="true" />
-                      {{ v.estado === 'INVITADO' ? 'Cancelar invitación' : 'Quitar acceso' }}
+                      <lucide-icon name="dots-three" [size]="18" aria-hidden="true" />
                     </button>
                   }
                 </footer>
@@ -243,9 +245,9 @@
       }
     } @else {
       @if (solicitudes().length === 0) {
-        <div class="mc-vacio">
-          <lucide-icon name="mail" [size]="32" aria-hidden="true" />
-          <p class="mc-vacio-titulo">No hay solicitudes</p>
+        <div class="es-card es-vacio">
+          <lucide-icon name="mail" [size]="28" aria-hidden="true" />
+          <p class="es-vacio__titulo">No hay solicitudes</p>
           <p class="mc-vacio-desc">
             Cuando un contador con cuenta propia pida acceso con el NIT de tu negocio, aparecerá
             aquí. Sin tu aceptación no ve nada.
@@ -255,7 +257,7 @@
         <ul class="mc-lista">
           @for (v of solicitudes(); track v.id_vinculo) {
             <li>
-              <article class="mc-card mc-card--aviso">
+              <article class="mc-card es-card">
                 <header class="mc-card-head">
                   <div class="mc-identidad">
                     <h2 class="mc-nombre">{{ v.nombre }}</h2>
@@ -270,19 +272,21 @@
                       <span>Pidió acceso el {{ diaCorto(v.desde) }}</span>
                     </p>
                   </div>
-                  <span class="mc-estado mc-estado--aviso">{{ ESTADO[v.estado].texto }}</span>
+                  <span class="es-sello es-sello--warning mc-estado">{{
+                    ESTADO[v.estado].texto
+                  }}</span>
                 </header>
                 <footer class="mc-acciones">
                   <button
                     type="button"
-                    class="btn btn--outline"
+                    class="btn btn--secondary btn--sm"
                     (click)="abrir({ tipo: 'directa', v, accion: 'rechazar' })"
                   >
                     <lucide-icon name="x" [size]="16" aria-hidden="true" /> Rechazar
                   </button>
                   <button
                     type="button"
-                    class="btn btn--primary"
+                    class="btn btn--primary btn--sm"
                     (click)="abrir({ tipo: 'aceptar', v })"
                   >
                     <lucide-icon name="check" [size]="16" aria-hidden="true" /> Aceptar
@@ -293,6 +297,64 @@
           }
         </ul>
       }
+    }
+  }
+
+  <!--
+    «Más acciones» de un contador: un solo menú para la página, fijo junto a «···». Flechas, Inicio
+    y Fin recorren; Escape cierra y devuelve el foco; un clic fuera, Tab o desplazar lo cierran.
+  -->
+  @if (menu.abierto(); as m) {
+    @if (vinculoDelMenu(); as v) {
+      <div
+        id="mc-menu"
+        class="es-menu es-menu--fijo"
+        role="menu"
+        [attr.aria-label]="'Más acciones de ' + (v.nombre || v.correo)"
+        [style.top.px]="m.top"
+        [style.left.px]="m.left"
+        [class.es-menu--arriba]="m.arriba"
+        (keydown)="menu.tecla($event)"
+      >
+        @if (ligadoActivo(v)) {
+          <button
+            type="button"
+            role="menuitem"
+            tabindex="-1"
+            class="es-menu__item"
+            [disabled]="ocupado() === v.id_vinculo"
+            (click)="desdeMenu('clave')"
+          >
+            <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" />
+            Enviarle código de contraseña
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            tabindex="-1"
+            class="es-menu__item"
+            (click)="desdeMenu('suspender')"
+          >
+            <lucide-icon name="pause" [size]="16" aria-hidden="true" />
+            Suspender
+          </button>
+        }
+        @if (revocable(v)) {
+          @if (ligadoActivo(v)) {
+            <div class="es-menu__sep" role="separator"></div>
+          }
+          <button
+            type="button"
+            role="menuitem"
+            tabindex="-1"
+            class="es-menu__item es-menu__item--peligro"
+            (click)="desdeMenu('revocar')"
+          >
+            <lucide-icon name="ban" [size]="16" aria-hidden="true" />
+            {{ v.estado === 'INVITADO' ? 'Cancelar invitación' : 'Quitar acceso' }}
+          </button>
+        }
+      </div>
     }
   }
 
@@ -472,17 +534,22 @@
         }
 
         @if (errorDialogo(); as texto) {
-          <p class="mc-aviso mc-aviso--error" role="alert">{{ texto }}</p>
+          <p class="mc-aviso mc-aviso--error es-capa" role="alert">{{ texto }}</p>
         }
 
         <div class="mc-dialogo-acciones">
-          <button type="button" class="btn btn--outline" (click)="cerrar()" [disabled]="enviando()">
+          <button
+            type="button"
+            class="btn btn--secondary"
+            (click)="cerrar()"
+            [disabled]="enviando()"
+          >
             Volver
           </button>
           <button
             type="submit"
             class="btn btn--primary"
-            [class.mc-peligro-lleno]="d.tipo === 'revocar' || d.tipo === 'directa'"
+            [class.btn--peligro]="d.tipo === 'revocar' || d.tipo === 'directa'"
             [disabled]="enviando()"
           >
             @switch (d.tipo) {

@@ -192,9 +192,15 @@ describe('WhatsappInquilinosComponent con negocio conectado (bandeja)', () => {
 describe('WhatsappInquilinosComponent — «Gestionar número»', () => {
   const enlace = (el: HTMLElement) =>
     Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Gestionar número'));
+  // Rediseño 2026-12: vive en «Más acciones» (···) de la barra de la Bandeja.
+  const abrirMas = async (v: { el: HTMLElement; esperar: () => Promise<void> }) => {
+    (v.el.querySelector('.bdj__top .bdj__mas') as HTMLElement | null)?.click();
+    await v.esperar();
+  };
 
   it('con el número conectado aparece con su engranaje y lleva a la vista de número', async () => {
     const v = await montar(WhatsappInquilinosComponent, [negocio(1, 'Prueba Barbería', ['asistente_ia'])], true);
+    await abrirMas(v);
     const boton = enlace(v.el);
     expect(boton).toBeTruthy();
     expect(boton!.querySelector('lucide-icon svg')).toBeTruthy();
@@ -212,7 +218,8 @@ describe('WhatsappInquilinosComponent — «Gestionar número»', () => {
   it('con un negocio: va en la cabecera de la Bandeja y no hay fila de arriba', async () => {
     const uno = await montar(WhatsappInquilinosComponent, [negocio(1, 'Prueba Barbería', ['asistente_ia'])], true);
     expect(uno.el.querySelector('.wa__barra')).toBeFalsy();
-    expect(enlace(uno.el)?.closest('.bdj__top')).toBeTruthy();
+    await abrirMas(uno);
+    expect(enlace(uno.el)?.closest('#bdj-menu')).toBeTruthy();
   });
 
   it('con varios negocios: la fila de arriba solo lleva los negocios', async () => {
@@ -224,7 +231,8 @@ describe('WhatsappInquilinosComponent — «Gestionar número»', () => {
     const barra = varios.el.querySelector('.wa__barra') as HTMLElement;
     expect(barra.querySelector('[role="tab"]')).toBeTruthy();
     expect(enlace(barra)).toBeFalsy();
-    expect(enlace(varios.el)?.closest('.bdj__top')).toBeTruthy();
+    await abrirMas(varios);
+    expect(enlace(varios.el)?.closest('#bdj-menu')).toBeTruthy();
   });
 
   it('sin conectar no aparece (ya está en esa vista)', async () => {

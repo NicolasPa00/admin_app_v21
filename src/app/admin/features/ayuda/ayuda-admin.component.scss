@@ -1,4 +1,4 @@
-// El panel usa el índigo corporativo (`--color-*` de `src/styles/_theme.scss`), NO el violeta de
+// El panel usa la identidad EscalApp (`--color-*` de `src/styles/_theme.scss`), NO los `--es-*` de
 // la landing. El centro de ayuda público sí usa `--es-*`: son dos sistemas y no se puentean
 // (CLAUDE.md). Las dos superficies comparten modelo de datos, no paleta.
 
@@ -10,64 +10,46 @@
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 
   h1 { margin: 0 0 4px; font-size: 1.5rem; font-weight: 700; }
   p { margin: 0; color: var(--color-text-secondary); font-size: 0.875rem; }
   code {
-    background: var(--color-surface-hover);
+    background: var(--color-surface-sunken);
     padding: 1px 5px;
-    border-radius: 4px;
+    border-radius: var(--radius-pieza);
     font-size: 0.85em;
   }
 }
 
-.aa-pestanas {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1px solid var(--color-border);
-  margin-bottom: 18px;
-
-  button {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 10px 16px;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    background: transparent;
-    color: var(--color-text-secondary);
-    font-family: inherit;
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-
-    &:hover { color: var(--color-primary); }
-  }
-
-  &__activa {
-    color: var(--color-primary) !important;
-    border-bottom-color: var(--color-primary);
-  }
-}
+.aa-pestanas { margin-bottom: 20px; }
 
 .aa-aviso {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
   margin-bottom: 16px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-  color: var(--color-primary);
+  background: var(--color-success-bg);
+  color: var(--color-text-primary);
   font-size: 0.875rem;
 
+  > lucide-icon { flex: none; color: var(--color-success); }
   span { flex: 1 1 auto; }
-  button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 2px; }
+  button {
+    display: inline-flex;
+    border: 0;
+    border-radius: var(--radius-pieza);
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    padding: 4px;
+
+    &:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  }
 
   &--error {
     background: var(--color-error-bg);
-    color: var(--color-error);
+    > lucide-icon { color: var(--color-error); }
   }
 }
 
@@ -81,17 +63,15 @@
 }
 
 .aa-arbol {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  padding: 14px;
+  padding: 14px 10px;
   position: sticky;
   top: 16px;
 
   h2 {
     margin: 0 0 8px;
+    padding: 0 8px;
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--color-text-secondary);
   }
 
@@ -100,8 +80,10 @@
     align-items: center;
     justify-content: space-between;
     margin-top: 18px;
+    padding: 0 0 0 8px;
+    margin-bottom: 6px;
 
-    h2 { margin: 0; }
+    h2 { margin: 0; padding: 0; }
   }
 }
 
@@ -111,51 +93,73 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 
   li { display: flex; align-items: center; gap: 2px; }
 
   button:first-child {
+    position: relative;
     flex: 1 1 auto;
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 7px 8px;
+    gap: 10px;
+    min-height: 36px;
+    padding: 6px 10px;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-pieza);
     background: transparent;
-    color: var(--color-text);
+    color: var(--color-text-primary);
     font-family: inherit;
     font-size: 0.875rem;
     text-align: left;
     cursor: pointer;
+    transition: background-color 150ms ease;
 
-    &:hover { background: var(--color-bg); }
+    lucide-icon { flex: none; color: var(--color-text-secondary); }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover { background: var(--color-surface-sunken); }
+    }
+
+    &:focus-visible { outline: none; box-shadow: var(--focus-ring); }
   }
 
   &__nombre { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+  // El conteo es un dato: cifra suelta a la derecha, sin píldora.
   &__cuenta {
     flex: 0 0 auto;
-    font-size: 0.7rem;
-    font-weight: 700;
+    font-size: 0.75rem;
+    font-weight: 600;
     color: var(--color-text-secondary);
-    background: var(--color-surface-hover);
-    border-radius: 999px;
-    padding: 1px 7px;
 
     // Un cero en gris claro: es información («aquí falta contenido»), no una alarma.
-    &--cero { opacity: 0.45; }
+    &--cero { color: var(--color-text-muted); }
   }
 
+  // La elegida: fondo hundido y una marca violeta de 3 px a la izquierda (como la hoja «Más»).
   &__activo {
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent) !important;
-    color: var(--color-primary) !important;
+    background: var(--color-surface-sunken) !important;
     font-weight: 650;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      border-radius: 0 2px 2px 0;
+      background: var(--color-primary);
+    }
+
+    lucide-icon { color: var(--color-primary) !important; }
   }
 
   &__inactivo { opacity: 0.5; text-decoration: line-through; }
+
+  &__editar { width: 32px; height: 32px; }
 }
 
 // ── Panel ───────────────────────────────────────────────────────────────────────────────────
@@ -163,10 +167,7 @@
 .aa-panel { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
 
 .aa-ficha {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  padding: 18px;
+  padding: 20px;
 
   h2 {
     display: flex;
@@ -175,6 +176,8 @@
     margin: 0 0 12px;
     font-size: 1rem;
     font-weight: 700;
+
+    lucide-icon { color: var(--color-text-secondary); }
   }
 
   &__cabecera {
@@ -185,7 +188,7 @@
     flex-wrap: wrap;
     margin-bottom: 14px;
 
-    h2 { margin: 0; }
+    h2 { margin: 0; font-size: 1rem; font-weight: 700; }
   }
 }
 
@@ -202,32 +205,33 @@
     display: flex;
     flex-direction: column;
     gap: 5px;
-    font-size: 0.8125rem;
+    font-size: var(--font-size-xs);
     font-weight: 600;
-    color: var(--color-text-secondary);
+    color: var(--color-text-primary);
 
-    > span small { font-weight: 400; opacity: 0.75; }
+    > span small { font-weight: 400; color: var(--color-text-secondary); }
   }
 
   input,
   select,
   textarea {
     width: 100%;
+    min-height: 38px;
     padding: 8px 10px;
-    border: 1px solid var(--color-border);
-    border-radius: 7px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pieza);
     background: var(--color-surface);
     font-family: inherit;
     font-size: 0.875rem;
     font-weight: 400;
-    color: var(--color-text);
+    color: var(--color-text-primary);
 
     &:focus-visible {
       outline: none;
       border-color: var(--color-primary);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 15%, transparent);
+      box-shadow: var(--focus-ring);
     }
-    &:disabled { background: var(--color-bg); opacity: 0.7; }
+    &:disabled { background: var(--color-surface-sunken); border-color: transparent; color: var(--color-text-secondary); }
   }
 
   textarea { resize: vertical; }
@@ -238,17 +242,17 @@
   flex-direction: column;
   gap: 5px;
   margin-top: 14px;
-  font-size: 0.8125rem;
+  font-size: var(--font-size-xs);
   font-weight: 600;
-  color: var(--color-text-secondary);
+  color: var(--color-text-primary);
 
-  > span small { font-weight: 400; opacity: 0.75; }
+  > span small { font-weight: 400; color: var(--color-text-secondary); }
 
   textarea {
     width: 100%;
     padding: 10px;
-    border: 1px solid var(--color-border);
-    border-radius: 7px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pieza);
     font-family: var(--es-font-mono, monospace);
     font-size: 0.8125rem;
     font-weight: 400;
@@ -266,16 +270,18 @@
   &--centro { text-align: center; padding: 28px 16px; }
 
   code {
-    background: var(--color-surface-hover);
+    background: var(--color-surface-sunken);
     padding: 0 4px;
     border-radius: 3px;
   }
 }
 
+.aa-vacio__nota { margin: 0; }
+
 .aa-previa {
   margin-top: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius-capa);
+  background: var(--color-surface-sunken);
   padding: 10px 12px;
 
   summary { cursor: pointer; font-size: 0.8125rem; font-weight: 600; color: var(--color-primary); }
@@ -296,9 +302,8 @@
     blockquote {
       margin: 0.8em 0;
       padding: 8px 12px;
-      border: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
-      background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
-      border-radius: 8px;
+      background: var(--color-surface);
+      border-radius: var(--radius-pieza);
     }
   }
 }
@@ -324,13 +329,10 @@
   align-items: center;
   gap: 10px;
   padding: 16px;
-  border: 1px dashed var(--color-border);
-  border-radius: 8px;
-  background: var(--color-bg);
   color: var(--color-text-secondary);
   font-size: 0.8125rem;
 
-  lucide-icon { color: var(--color-primary); flex: 0 0 auto; }
+  lucide-icon { color: var(--color-text-muted); flex: 0 0 auto; }
 }
 
 .aa-pasos {
@@ -353,19 +355,17 @@
     div { display: flex; gap: 6px; flex-wrap: wrap; }
   }
 
+  // Cada paso es una capa hundida (.es-capa); los campos van blancos encima.
   li {
     counter-increment: paso;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
     padding: 10px;
-    background: var(--color-bg);
 
     textarea {
       width: 100%;
-      margin-top: 7px;
+      margin-top: 8px;
       padding: 7px 9px;
-      border: 1px solid var(--color-border);
-      border-radius: 6px;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-pieza);
       background: var(--color-surface);
       font-family: inherit;
       font-size: 0.8125rem;
@@ -374,14 +374,15 @@
     }
   }
 
-  &__fila { display: flex; align-items: center; gap: 5px; }
+  &__fila { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
 
   &__tiempo {
     flex: 0 0 72px;
     width: 72px;
+    margin-right: 4px;
     padding: 6px 8px;
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pieza);
     background: var(--color-surface);
     font-family: var(--es-font-mono, monospace);
     font-size: 0.8125rem;
@@ -390,11 +391,12 @@
   }
 
   &__titulo {
-    flex: 1 1 auto;
+    flex: 1 1 160px;
     min-width: 0;
+    margin-right: 4px;
     padding: 6px 9px;
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pieza);
     background: var(--color-surface);
     font-family: inherit;
     font-size: 0.875rem;
@@ -402,71 +404,10 @@
 }
 
 // ── Botones ─────────────────────────────────────────────────────────────────────────────────
+// Los botones son los globales (`.btn`, `--secondary`, `--sm`, `.es-accion-fila`).
 
-.aa-boton {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 16px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-family: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-
-  &:hover { background: var(--color-primary-hover); }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  &--suave {
-    background: var(--color-surface);
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
-
-    &:hover { background: var(--color-bg); }
-  }
-
-  // Destacado porque es la acción que más se repite al preparar un tutorial.
-  &--marcar { padding: 7px 12px; font-size: 0.8125rem; }
-}
-
-.aa-mini {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  font-family: inherit;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-
-  &:hover { border-color: var(--color-primary); color: var(--color-primary); }
-}
-
-.aa-lapiz {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 auto;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-
-  &:hover { background: var(--color-surface); border-color: var(--color-border); color: var(--color-primary); }
-  &:disabled { opacity: 0.3; cursor: not-allowed; }
-  &--borrar:hover { color: var(--color-error); border-color: color-mix(in srgb, var(--color-error) 35%, transparent); }
-}
+// Quitar un paso: rojo, se reconoce antes de tocarlo.
+.aa-borrar { color: var(--color-error); }
 
 .aa-acciones {
   display: flex;
@@ -477,77 +418,45 @@
   border-top: 1px solid var(--color-border);
 }
 
-// ── Tabla ───────────────────────────────────────────────────────────────────────────────────
+.aa-tabla-card { overflow: hidden; }
 
 .aa-tabla {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
+  &__inactiva td:not(:last-child) { opacity: 0.55; }
 
-  th {
-    text-align: left;
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--color-border);
-    font-size: 0.75rem;
-    color: var(--color-text-secondary);
-  }
-
-  td {
-    padding: 10px;
-    border-bottom: 1px solid var(--color-border);
-    vertical-align: middle;
-  }
-
-  &__inactiva { opacity: 0.55; }
+  &__acciones { width: 1%; white-space: nowrap; }
 }
 
 // El flex va en un span DENTRO del td: un `<td>` con display:flex rompe los bordes de celda
 // (gotcha de CLAUDE.md).
 .aa-celda {
   display: block;
+  min-width: 0;
 
   strong { display: block; font-weight: 650; }
   small { display: block; color: var(--color-text-secondary); font-size: 0.75rem; }
-
-  &--acciones { display: flex; gap: 2px; }
 }
 
-.aa-chip {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--color-surface-hover);
+// Dónde está el video: un dato, no un estado.
+.aa-dato {
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--color-text-secondary);
-  font-size: 0.6875rem;
-  font-weight: 600;
 
-  &--ok {
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-    color: var(--color-primary);
-  }
-  &--aviso { background: var(--color-warning-bg); color: var(--color-warning); }
+  &--apagado { color: var(--color-text-muted); }
 }
 
 // ── KPIs de «qué grabar» ────────────────────────────────────────────────────────────────────
 
 .aa-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
   gap: 12px;
   margin-bottom: 18px;
+
+  .es-metric__value { font-size: 1.75rem; }
 }
 
-.aa-kpi {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  padding: 14px 16px;
-
-  strong { display: block; font-size: 1.75rem; font-weight: 750; line-height: 1.1; }
-  span { font-size: 0.75rem; color: var(--color-text-secondary); }
-
-  &--aviso strong { color: var(--color-warning); }
-}
+.aa-kpi--aviso .es-metric__value { color: var(--color-warning); }
 
 .aa-estado { padding: 40px; text-align: center; color: var(--color-text-secondary); }
 
@@ -563,4 +472,21 @@
 @media (max-width: 860px) {
   .aa-columnas { grid-template-columns: minmax(0, 1fr); }
   .aa-arbol { position: static; }
+}
+
+// En el celular la tabla de tutoriales se vuelve tarjetas (`.es-tabla--apilada`): el título
+// arriba, Estado | Video debajo, y lápiz y «···» en la esquina de la tarjeta.
+@media (max-width: 720px) {
+  .aa-tabla-card .es-tabla--apilada {
+    tbody tr { position: relative; }
+    td.es-ancho { padding-right: 84px; }
+    td.aa-tabla__acciones {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: auto;
+    }
+  }
+
+  .aa-cabecera > .btn { width: 100%; }
 }

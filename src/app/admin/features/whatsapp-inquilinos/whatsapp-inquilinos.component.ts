@@ -110,7 +110,9 @@ interface NegocioWhatsapp {
       <div class="wa__cargando wa__cargando--error" role="alert">
         <lucide-icon name="alert-circle" [size]="20" aria-hidden="true" />
         <span>No se pudieron cargar tus negocios.</span>
-        <button type="button" class="wa__pill" (click)="cargar()">Reintentar</button>
+        <button type="button" class="btn btn--secondary btn--sm" (click)="cargar()">
+          Reintentar
+        </button>
       </div>
     } @else {
       <!-- Título → subtítulo → chips → contenido, igual que Facturación. Sobre las conversaciones
@@ -131,7 +133,11 @@ interface NegocioWhatsapp {
             </p>
           </div>
           @if (actual()?.conectado) {
-            <button type="button" class="wa__pill" (click)="vista.set('conversaciones')">
+            <button
+              type="button"
+              class="btn btn--secondary btn--sm"
+              (click)="vista.set('conversaciones')"
+            >
               <lucide-icon name="message-circle" [size]="15" aria-hidden="true" />
               Ver conversaciones
             </button>
@@ -159,10 +165,8 @@ interface NegocioWhatsapp {
       @for (id of claveVista(); track id) {
         @if (!habilitado()) {
           <!-- Sin la feature en su plan: no hay nada que conectar. Se ofrece mejorar el plan. -->
-          <section class="wa__ancho-canal wa__mejora" aria-labelledby="wa-mejora-titulo">
-            <span class="wa__mejora-icono" aria-hidden="true">
-              <lucide-icon name="sparkles" [size]="22" />
-            </span>
+          <section class="wa__ancho-canal wa__mejora es-card" aria-labelledby="wa-mejora-titulo">
+            <lucide-icon class="wa__mejora-icono" name="sparkles" [size]="24" aria-hidden="true" />
             <h2 id="wa-mejora-titulo" class="wa__mejora-titulo">Mejora tu plan para usar WhatsApp</h2>
             <p class="wa__mejora-texto">
               {{ actual()?.nombre }} todavía no incluye el asistente de WhatsApp. Con un plan que lo
@@ -177,7 +181,7 @@ interface NegocioWhatsapp {
               }
             </ul>
             <a
-              class="wa__cta"
+              class="btn btn--lg wa__cta"
               routerLink="/admin/mis-pagos"
               [queryParams]="{ negocio: seleccion() }"
             >
@@ -193,10 +197,8 @@ interface NegocioWhatsapp {
           />
         } @else if (actual()?.administra === false) {
           <!-- Cajero en un negocio sin número conectado: no puede conectarlo, solo avisar. -->
-          <section class="wa__ancho-canal wa__mejora" aria-labelledby="wa-sin-numero-titulo">
-            <span class="wa__mejora-icono" aria-hidden="true">
-              <lucide-icon name="smartphone" [size]="22" />
-            </span>
+          <section class="wa__ancho-canal wa__mejora es-card" aria-labelledby="wa-sin-numero-titulo">
+            <lucide-icon class="wa__mejora-icono" name="smartphone" [size]="24" aria-hidden="true" />
             <h2 id="wa-sin-numero-titulo" class="wa__mejora-titulo">Aún no hay WhatsApp conectado</h2>
             <p class="wa__mejora-texto">
               {{ actual()?.nombre }} todavía no tiene su número conectado. Pídele al administrador del
@@ -254,7 +256,7 @@ interface NegocioWhatsapp {
       justify-content: space-between;
       gap: 1rem;
       flex-wrap: wrap;
-      margin-bottom: 0.75rem;
+      margin-bottom: 1.5rem;
     }
     /* El título de página de toda la consola (estándar 2026-10-14). */
     .wa__titulo {
@@ -271,36 +273,30 @@ interface NegocioWhatsapp {
     /* Chips en la vista de conexión: separados del contenido como las tarjetas entre sí. */
     .wa__barra.wa__ancho-canal { margin-bottom: 1.25rem; }
 
-    /* Card de mejora de plan. */
+    /* Mejorar el plan: tarjeta (.es-card) con el ícono suelto, sin recuadro tintado. */
     .wa__mejora {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       gap: 0.75rem;
-      padding: 1.5rem;
-      border: 1px solid var(--color-border);
-      border-radius: 0.875rem;
-      background: var(--color-surface);
+      padding: 2rem;
     }
     .wa__mejora-icono {
-      display: inline-grid;
-      place-items: center;
-      width: 2.75rem;
-      height: 2.75rem;
-      border-radius: 50%;
-      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+      display: inline-flex;
       color: var(--color-primary);
     }
     .wa__mejora-titulo {
       margin: 0;
       font-size: 1.125rem;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--color-text-primary);
     }
     .wa__mejora-texto {
       margin: 0;
+      max-width: 52ch;
       font-size: 0.9375rem;
+      line-height: 1.5;
       color: var(--color-text-secondary);
     }
     /* Un bloque centrado cuyo contenido se lee alineado a la izquierda. */
@@ -323,38 +319,13 @@ interface NegocioWhatsapp {
     }
     .wa__beneficios lucide-icon { color: var(--color-success); margin-top: 0.15rem; flex: none; }
     .wa__cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.6rem 1.1rem;
-      border-radius: 0.625rem;
-      background: var(--color-primary);
-      color: var(--color-on-primary);
+      margin-top: 0.25rem;
       font-size: 0.9375rem;
-      font-weight: 600;
-      text-decoration: none;
     }
-    .wa__cta:hover { background: color-mix(in srgb, var(--color-primary) 88%, #000); }
-    .wa__cta:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
-    .wa__pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.375rem;
-      padding: 0.375rem 0.75rem;
-      border: 1px solid var(--color-border);
-      border-radius: 999px;
-      background: var(--color-surface);
-      color: var(--color-text-secondary);
-      font: inherit;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .wa__pill:hover {
-      border-color: var(--color-primary);
-      color: var(--color-primary);
+    @media (max-width: 30rem) {
+      .wa__mejora { padding: 1.5rem 1.25rem; }
+      .wa__cta { width: 100%; }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

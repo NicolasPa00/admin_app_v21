@@ -3,128 +3,131 @@
   Fase 1: Tipos de negocio
   ============================================================ -->
 <div class="reg">
-
   <header class="reg__head">
     <div>
       <h1 class="reg__title">Tipos de negocio</h1>
       <p class="reg__subtitle">
-        Crea las verticales disponibles en la plataforma. Luego podrás registrar
-        negocios (clientes) de cada tipo.
+        Crea las verticales disponibles en la plataforma. Luego podrás registrar negocios (clientes)
+        de cada tipo.
       </p>
     </div>
   </header>
 
   <div class="reg__layout">
-
     <!-- ── Formulario de creación ── -->
-    <section class="reg__panel">
-      <h2 class="reg__panel-title">
-        <lucide-icon name="plus" [size]="18" aria-hidden="true" />
-        Nuevo tipo de negocio
-      </h2>
+    <section class="reg__panel es-card">
+      <h2 class="reg__panel-title">Nuevo tipo de negocio</h2>
 
       <!-- El cuerpo es lo que se desplaza si no cabe; el botón de crear queda siempre a la vista. -->
       <div class="reg__panel-body">
-      <div class="reg__form-grid">
-      <div class="reg__form-col">
-      <div class="reg__field">
-        <label class="reg__label" for="tn-nombre">Nombre *</label>
-        <input
-          id="tn-nombre"
-          type="text"
-          class="input"
-          placeholder="Ej. Restaurante, Barbería, Gimnasio…"
-          [value]="nombre()"
-          (input)="setNombre($event)"
-        />
-      </div>
+        <div class="reg__form-grid">
+          <div class="reg__form-col">
+            <div class="reg__field">
+              <label class="reg__label" for="tn-nombre">Nombre *</label>
+              <input
+                id="tn-nombre"
+                type="text"
+                class="input"
+                placeholder="Ej. Restaurante, Barbería, Gimnasio…"
+                [value]="nombre()"
+                (input)="setNombre($event)"
+              />
+            </div>
 
-      <div class="reg__field">
-        <label class="reg__label" for="tn-modulo">Aplicativo *</label>
-        <select id="tn-modulo" class="input" (change)="setModulo($event)">
-          <option value="" [selected]="idModulo() === ''" disabled>Elige el aplicativo…</option>
-          @for (m of modulos(); track m.id) {
-            <option [value]="m.id" [selected]="idModulo() === '' + m.id">{{ m.nombre }}</option>
-          }
-        </select>
-        <small class="reg__hint">
-          El software que se le monta a este tipo de negocio. Sin aplicativo no se puede ofrecer.
-        </small>
-      </div>
+            <div class="reg__field">
+              <label class="reg__label" for="tn-modulo">Aplicativo *</label>
+              <select id="tn-modulo" class="input" (change)="setModulo($event)">
+                <option value="" [selected]="idModulo() === ''" disabled>
+                  Elige el aplicativo…
+                </option>
+                @for (m of modulos(); track m.id) {
+                  <option [value]="m.id" [selected]="idModulo() === '' + m.id">
+                    {{ m.nombre }}
+                  </option>
+                }
+              </select>
+              <small class="reg__hint">
+                El software que se le monta a este tipo de negocio. Sin aplicativo no se puede
+                ofrecer.
+              </small>
+            </div>
 
-      <div class="reg__field">
-        <label class="reg__label" for="tn-desc">Descripción</label>
-        <textarea
-          id="tn-desc"
-          class="input reg__textarea"
-          rows="2"
-          placeholder="Breve descripción del tipo de negocio"
-          [value]="descripcion()"
-          (input)="setDescripcion($event)"
-        ></textarea>
-      </div>
+            <div class="reg__field">
+              <label class="reg__label" for="tn-desc">Descripción</label>
+              <textarea
+                id="tn-desc"
+                class="input reg__textarea"
+                rows="2"
+                placeholder="Breve descripción del tipo de negocio"
+                [value]="descripcion()"
+                (input)="setDescripcion($event)"
+              ></textarea>
+            </div>
 
-      <div class="reg__field">
-        <label class="reg__label" for="tn-color">
-          <lucide-icon name="palette" [size]="14" aria-hidden="true" /> Color de acento
-        </label>
-        <div class="reg__color-row">
-          <input
-            id="tn-color"
-            type="color"
-            class="reg__color"
-            [value]="color()"
-            (input)="setColor($event)"
-          />
-          <span class="reg__color-hex">{{ color() }}</span>
+            <div class="reg__field">
+              <label class="reg__label" for="tn-color">
+                <lucide-icon name="palette" [size]="14" aria-hidden="true" /> Color de acento
+              </label>
+              <div class="reg__color-row">
+                <input
+                  id="tn-color"
+                  type="color"
+                  class="reg__color"
+                  [value]="color()"
+                  (input)="setColor($event)"
+                />
+                <span class="reg__color-hex">{{ color() }}</span>
+              </div>
+              <small class="reg__hint">Solo para la vista previa del tipo.</small>
+            </div>
+
+            <!-- Preview -->
+            <div class="reg__preview es-capa">
+              <span class="reg__preview-label">Vista previa</span>
+              <div class="reg__preview-chip">
+                <span
+                  class="reg__preview-icon"
+                  [style.background]="color() + '22'"
+                  [style.color]="color()"
+                >
+                  <lucide-icon [name]="icono()" [size]="22" aria-hidden="true" />
+                </span>
+                <span class="reg__preview-name">{{ nombre() || 'Nuevo tipo' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="reg__form-col">
+            <div class="reg__field">
+              <label class="reg__label">
+                <lucide-icon name="tag" [size]="14" aria-hidden="true" /> Ícono
+              </label>
+              <div class="reg__icon-grid" role="radiogroup" aria-label="Ícono del tipo">
+                @for (ic of iconos; track ic) {
+                  <button
+                    type="button"
+                    role="radio"
+                    class="reg__icon-btn"
+                    [class.is-selected]="icono() === ic"
+                    [attr.aria-checked]="icono() === ic"
+                    [attr.aria-label]="nombreIcono(ic)"
+                    [title]="nombreIcono(ic)"
+                    (click)="selectIcono(ic)"
+                  >
+                    <lucide-icon [name]="ic" [size]="20" aria-hidden="true" />
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-
-      <!-- Preview -->
-      <div class="reg__preview">
-        <span class="reg__preview-label">Vista previa</span>
-        <div class="reg__preview-chip">
-          <span
-            class="reg__preview-icon"
-            [style.background]="color() + '22'"
-            [style.color]="color()"
-          >
-            <lucide-icon [name]="icono()" [size]="22" aria-hidden="true" />
-          </span>
-          <span class="reg__preview-name">{{ nombre() || 'Nuevo tipo' }}</span>
-        </div>
-      </div>
-      </div>
-
-      <div class="reg__form-col">
-      <div class="reg__field">
-        <label class="reg__label">
-          <lucide-icon name="tag" [size]="14" aria-hidden="true" /> Ícono
-        </label>
-        <div class="reg__icon-grid" role="radiogroup" aria-label="Ícono del tipo">
-          @for (ic of iconos; track ic) {
-            <button
-              type="button"
-              class="reg__icon-btn"
-              [class.is-selected]="icono() === ic"
-              [attr.aria-pressed]="icono() === ic"
-              (click)="selectIcono(ic)"
-              [title]="ic"
-            >
-              <lucide-icon [name]="ic" [size]="20" aria-hidden="true" />
-            </button>
-          }
-        </div>
-      </div>
-
-      </div>
-      </div>
       </div>
 
       <button
         type="button"
-        class="btn btn--primary reg__submit"
+        class="btn btn--primary btn--lg reg__submit"
         [disabled]="!nombreValido() || saving()"
+        [attr.aria-describedby]="falta() ? 'reg-falta' : null"
         (click)="submit()"
       >
         @if (saving()) {
@@ -135,14 +138,17 @@
           Crear tipo de negocio
         }
       </button>
+      @if (falta(); as texto) {
+        <p id="reg-falta" class="reg__falta">{{ texto }}</p>
+      }
     </section>
 
     <!-- ── Listado de tipos existentes ── -->
-    <section class="reg__panel reg__panel--list">
+    <section class="reg__panel reg__panel--list es-card">
       <h2 class="reg__panel-title">
         Tipos existentes
         @if (loadingState() === 'success') {
-          <span class="reg__count">{{ tipos().length }}</span>
+          <span class="reg__count num">{{ tipos().length }} tipos</span>
         }
       </h2>
 
@@ -161,17 +167,21 @@
           <ul class="reg__list">
             @for (t of tipos(); track t.id_tipo_negocio) {
               <li class="reg__list-item">
-                <span
-                  class="reg__preview-icon"
-                  [style.background]="colorDe(t) + '22'"
-                  [style.color]="colorDe(t)"
-                >
-                  <lucide-icon [name]="iconoDe(t)" [size]="20" aria-hidden="true" />
-                </span>
+                <lucide-icon
+                  class="reg__list-icon"
+                  [name]="iconoDe(t)"
+                  [size]="20"
+                  aria-hidden="true"
+                />
+                <!-- La descripción («Barbería») como título. La clave guardada (BARBERIA) solo
+                     cuando dice algo distinto: «BARBERIA» bajo «Barbería» era el mismo nombre en
+                     mayúsculas (ronda 3). -->
                 <div class="reg__list-text">
-                  <span class="reg__list-name">{{ t.nombre }}</span>
-                  @if (t.descripcion) {
-                    <span class="reg__list-desc">{{ t.descripcion }}</span>
+                  <span class="reg__list-name">{{ t.descripcion || t.nombre }}</span>
+                  @if (claveDistinta(t)) {
+                    <span class="reg__list-clave"
+                      >Clave: <span class="reg__clave-valor">{{ t.nombre }}</span></span
+                    >
                   }
                 </div>
                 <!-- Qué aplicativo lo atiende. Sin él, el tipo no se ofrece. -->
@@ -184,6 +194,5 @@
         }
       }
     </section>
-
   </div>
 </div>

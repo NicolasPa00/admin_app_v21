@@ -8,24 +8,28 @@
 
   <div class="cfg__layout">
 
-    <!-- ── Sidebar de navegación ─────────────────────────────── -->
-    <nav class="cfg__nav" aria-label="Secciones de configuración">
+    <!-- Dos secciones: pestañas encima de la tarjeta (antes, una barra lateral de 220 px). -->
+    <nav class="cfg__nav ui-pestanas" role="tablist" aria-label="Secciones de configuración">
       <button
         type="button"
-        class="cfg__nav-item"
-        [class.active]="activeSection() === 'personal'"
+        role="tab"
+        class="ui-pestana"
+        [class.ui-pestana--on]="activeSection() === 'personal'"
+        [attr.aria-selected]="activeSection() === 'personal'"
         (click)="setSection('personal')"
       >
-        <lucide-icon name="user" [size]="17" aria-hidden="true" />
+        <lucide-icon name="user" [size]="16" aria-hidden="true" />
         Información personal
       </button>
       <button
         type="button"
-        class="cfg__nav-item"
-        [class.active]="activeSection() === 'password'"
+        role="tab"
+        class="ui-pestana"
+        [class.ui-pestana--on]="activeSection() === 'password'"
+        [attr.aria-selected]="activeSection() === 'password'"
         (click)="setSection('password')"
       >
-        <lucide-icon name="lock" [size]="17" aria-hidden="true" />
+        <lucide-icon name="lock" [size]="16" aria-hidden="true" />
         Cambiar contraseña
       </button>
       <!-- «Mis negocios» comentada (2026-09-24): la información ya aparece en otras secciones.
@@ -42,7 +46,7 @@
     </nav>
 
     <!-- ── Panel de contenido ────────────────────────────────── -->
-    <section class="cfg__content">
+    <section class="cfg__content es-card" role="tabpanel">
 
       <!-- ══ Información personal ══ -->
       @if (activeSection() === 'personal') {
@@ -113,11 +117,14 @@
             </div>
 
             <div class="cfg__field">
-              <label class="cfg__label" for="email">Email</label>
+              <label class="cfg__label cfg__label--fijo" for="email">
+                Email
+                <lucide-icon name="lock" [size]="14" aria-hidden="true" />
+              </label>
               <input
                 id="email"
                 type="email"
-                class="input"
+                class="input cfg__fijo"
                 [value]="email()"
                 readonly
                 aria-readonly="true"

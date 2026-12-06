@@ -2,21 +2,32 @@ import {
   Component,
   OnInit,
   ChangeDetectionStrategy,
+  PLATFORM_ID,
   inject,
   signal,
   computed,
 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
-  History, Database, Zap, AlertCircle, ChevronLeft, ChevronRight,
-  ChevronDown, Download, Loader2, RotateCcw,
+  History,
+  Database,
+  Zap,
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  Download,
+  Filter,
+  Loader2,
+  RotateCcw,
+  Trash2,
 } from '../../../core/icons/phosphor';
 
 import { AuditoriaService } from '../../data-access/auditoria.service';
-import {
-  AuditCatalogo, AuditDato, AuditEvento, AuditFiltros,
-} from '../../models/auditoria.models';
+import { AuditCatalogo, AuditDato, AuditEvento, AuditFiltros } from '../../models/auditoria.models';
 import { LoadingState } from '../../models/admin.models';
+import { PaginadorComponent } from '../../../shared/paginador/paginador.component';
 
 type Pestania = 'datos' | 'eventos';
 
@@ -84,14 +95,24 @@ const TABLAS: Record<string, string> = {
   selector: 'app-auditoria',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, PaginadorComponent],
   providers: [
     {
       provide: LUCIDE_ICONS,
       multi: true,
       useValue: new LucideIconProvider({
-        History, Database, Zap, AlertCircle, ChevronLeft, ChevronRight,
-        ChevronDown, Download, Loader2, RotateCcw,
+        History,
+        Database,
+        Zap,
+        AlertCircle,
+        ChevronLeft,
+        ChevronRight,
+        ChevronDown,
+        Download,
+        Filter,
+        Loader2,
+        RotateCcw,
+        Trash2,
       }),
     },
   ],
@@ -118,16 +139,29 @@ export class AuditoriaComponent implements OnInit {
 
   // ── Filtros (valores actuales de los selects/inputs) ────
   protected readonly fNegocio = signal('');
-  protected readonly fTabla = signal('');    // 'esquema.tabla'
+  protected readonly fTabla = signal(''); // 'esquema.tabla'
   protected readonly fOperacion = signal('');
   protected readonly fModulo = signal('');
   protected readonly fAccion = signal('');
   protected readonly fDesde = signal('');
   protected readonly fHasta = signal('');
 
-  protected readonly totalPaginas = computed(() =>
-    Math.max(1, Math.ceil(this.total() / LIMIT)),
+  private readonly platformId = inject(PLATFORM_ID);
+  /** En el celular los filtros arrancan plegados; en escritorio, abiertos. */
+  protected readonly filtrosAbiertos = signal(true);
+  protected readonly filtrosActivos = computed(
+    () =>
+      [
+        this.fNegocio(),
+        this.fDesde(),
+        this.fHasta(),
+        ...(this.pestania() === 'datos'
+          ? [this.fTabla(), this.fOperacion()]
+          : [this.fModulo(), this.fAccion()]),
+      ].filter(Boolean).length,
   );
+
+  protected readonly totalPaginas = computed(() => Math.max(1, Math.ceil(this.total() / LIMIT)));
 
   /** Acciones disponibles para el módulo seleccionado. */
   protected readonly accionesModulo = computed(() => {
@@ -136,6 +170,9 @@ export class AuditoriaComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId) && window.matchMedia('(max-width: 720px)').matches) {
+      this.filtrosAbiertos.set(false);
+    }
     this.api.getCatalogo().subscribe({
       next: (cat) => this.catalogo.set(cat),
       error: () => {}, // el catálogo es auxiliar: la vista funciona sin él
@@ -218,6 +255,15 @@ export class AuditoriaComponent implements OnInit {
     this.cargar();
   }
 
+  /** Desde el paginador compartido: va a la página pedida (misma carga que las flechas). */
+  protected irAPagina(p: number): void {
+    if (p < 1 || p > this.totalPaginas() || p === this.page()) return;
+    this.page.set(p);
+    this.cargar();
+  }
+
+  protected readonly LIMIT = LIMIT;
+
   protected toggleDetalle(id: number): void {
     this.expandida.set(this.expandida() === id ? null : id);
   }
@@ -241,12 +287,46 @@ export class AuditoriaComponent implements OnInit {
     return OPERACIONES[op] ?? op;
   }
 
+  /** «5 dic 2026 · 00:38:20» en hora de Bogotá; si es de hoy, solo la hora. */
   protected fmtFecha(iso: string): string {
-    return new Date(iso).toLocaleString('es-CO', {
-      timeZone: 'America/Bogota',
-      day: '2-digit', month: 'short', year: 'numeric',
-      hour: '2-digit', minute: '2-digit', second: '2-digit',
+    const f = new Date(iso);
+    if (Number.isNaN(f.getTime())) return '—';
+    const zona = { timeZone: 'America/Bogota' } as const;
+    const hora = f.toLocaleTimeString('es-CO', {
+      ...zona,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
     });
+    const dia = (d: Date) => d.toLocaleDateString('en-CA', zona);
+    if (dia(f) === dia(new Date())) return hora;
+    const partes = new Intl.DateTimeFormat('es-CO', {
+      ...zona,
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).formatToParts(f);
+    const v = (t: string) => partes.find((p) => p.type === t)?.value ?? '';
+    return `${v('day')} ${v('month').replace('.', '')} ${v('year')} · ${hora}`;
+  }
+
+  /** 327244 → «327.244». */
+  protected fmtNumero(n: number): string {
+    return Number(n || 0).toLocaleString('es-CO');
+  }
+
+  /** Un UUID entero no cabe en la fila: 8 caracteres + «…» (el completo, en el detalle). */
+  protected corto(pk: string | number | null | undefined): string {
+    if (pk === null || pk === undefined) return '—';
+    const t = String(pk);
+    return t.length > 12 ? `${t.slice(0, 8)}…` : t;
+  }
+
+  /** Sello de la operación: es historia, no algo por hacer (nunca relleno). */
+  protected opTono(op: string): string {
+    // El rojo queda para los errores: eliminar un registro es una operación de rutina.
+    return op === 'I' ? 'success' : op === 'U' ? 'info' : 'neutral';
   }
 
   protected tablaLabel(esquema: string, tabla: string): string {

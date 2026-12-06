@@ -1,10 +1,10 @@
 <!--
   Terceros (Super Admin): lo que se les paga a OpenAI (IA) y a Meta (WhatsApp).
-  Arriba el total del mes en pesos; debajo una pestaña por proveedor, cada una en su moneda
-  (OpenAI en dólares, Meta en pesos), marcada siempre con su etiqueta USD / COP.
+  Arriba, destacado, el total del mes en pesos; debajo una pestaña por proveedor, cada una en su
+  moneda (OpenAI en dólares, Meta en pesos). La moneda se dice UNA vez por bloque, en el texto o
+  en la cifra («US$3,07», «$9.548 COP»), no con una etiqueta en cada título.
 -->
 <div class="cia">
-
   <!-- ── Cabecera ── -->
   <header class="cia__head">
     <div>
@@ -16,7 +16,7 @@
     </div>
 
     <div class="cia__head-actions">
-      <div class="ui-filtros" role="group" aria-label="Periodo">
+      <div class="ui-filtros es-filtros-marco cia__rangos" role="group" aria-label="Periodo">
         @for (v of ventanas; track v) {
           <button
             type="button"
@@ -31,18 +31,17 @@
       </div>
       <button
         type="button"
-        class="btn btn--outline cia__refresh"
+        class="es-accion-fila"
         (click)="cargar(true)"
         [disabled]="estado() === 'loading'"
         aria-label="Actualizar consumo"
       >
         <lucide-icon
           name="refresh-cw"
-          [size]="16"
+          [size]="18"
           [class.cia__spin]="estado() === 'loading'"
           aria-hidden="true"
         />
-        Actualizar
       </button>
     </div>
   </header>
@@ -56,59 +55,64 @@
   }
 
   @if (estado() === 'error') {
-    <div class="cia__state" role="alert">
-      <lucide-icon name="alert-circle" [size]="36" aria-hidden="true" />
-      <p class="cia__state-title">No se pudo cargar el consumo</p>
-      <p class="cia__state-desc">Revisa la conexión con el servidor e intenta de nuevo.</p>
-      <button type="button" class="btn btn--primary" (click)="cargar()">Reintentar</button>
+    <div class="es-card" role="alert">
+      <div class="es-vacio">
+        <lucide-icon name="alert-circle" [size]="28" aria-hidden="true" />
+        <p class="es-vacio__titulo">No se pudo cargar el consumo</p>
+        <p class="cia__vacio-nota">Revisa la conexión con el servidor e intenta de nuevo.</p>
+        <button type="button" class="btn btn--secondary btn--sm" (click)="cargar()">
+          Reintentar
+        </button>
+      </div>
     </div>
   }
 
   @if (estado() !== 'error' && datos(); as d) {
-
-    <!-- ── Total del mes (lo único que mezcla monedas, y por eso va en pesos) ── -->
-    <section class="cia__total" aria-label="Pagado a terceros este mes">
-      <div class="cia__total-main">
-        <p class="cia__total-label">
-          Pagado a terceros este mes <span class="cia__cur cia__cur--cop">COP</span>
-        </p>
+    <!-- ── Total del mes: la cifra de la pantalla (lo único que mezcla monedas, por eso en pesos) ── -->
+    <section class="cia__total es-card es-card--destacada" aria-label="Pagado a terceros este mes">
+      <header class="es-card__cab">
+        <h2>Pagado a terceros este mes · {{ mesActual() }}</h2>
+        <span class="es-card__cab-extra">OpenAI y Meta, en pesos</span>
+      </header>
+      <div class="es-card__cuerpo cia__total-cuerpo">
         @if (d.terceros.total_mes_cop !== null) {
-          <p class="cia__total-value">{{ cop(d.terceros.total_mes_cop) }}</p>
+          <!-- La única cifra que suma dos monedas: aquí sí se dice «COP». -->
+          <p class="cia__total-value num">{{ copConMoneda(d.terceros.total_mes_cop) }}</p>
         } @else {
-          <p class="cia__total-value cia__total-value--vacio">—</p>
+          <p class="cia__total-value cia__total-value--vacio">Sin dato</p>
         }
-      </div>
 
-      <div class="cia__total-parts">
-        <div class="cia__total-part">
-          <span class="cia__total-part-label">
-            <lucide-icon name="bot" [size]="14" aria-hidden="true" /> OpenAI
-          </span>
-          <span class="cia__total-part-value">
-            {{ usd(d.terceros.openai_mes_usd) }}
-            @if (d.terceros.openai_mes_cop !== null) {
-              <small>≈ {{ cop(d.terceros.openai_mes_cop) }}</small>
-            }
-          </span>
-        </div>
-        <div class="cia__total-part">
-          <span class="cia__total-part-label">
-            <lucide-icon name="message-circle" [size]="14" aria-hidden="true" /> WhatsApp
-          </span>
-          <span class="cia__total-part-value">
-            {{ d.terceros.whatsapp_mes_cop !== null ? cop(d.terceros.whatsapp_mes_cop) : 'Meta no contestó' }}
-          </span>
-        </div>
-      </div>
+        <dl class="cia__total-parts es-capa">
+          <div>
+            <dt>OpenAI</dt>
+            <dd class="num">
+              {{ usd(d.terceros.openai_mes_usd) }}
+              @if (d.terceros.openai_mes_cop !== null) {
+                <small>≈ {{ cop(d.terceros.openai_mes_cop) }}</small>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>WhatsApp</dt>
+            <dd class="num">
+              {{
+                d.terceros.whatsapp_mes_cop !== null
+                  ? cop(d.terceros.whatsapp_mes_cop)
+                  : 'Meta no contestó'
+              }}
+            </dd>
+          </div>
+        </dl>
 
-      <p class="cia__trm">
-        @if (d.trm) {
-          Dólares pasados a pesos con la TRM del {{ d.trm.vigente_desde }}: {{ cop(d.trm.valor) }}
-          por dólar. Es una referencia: el banco cobra la tarjeta a su propia tasa.
-        } @else {
-          Sin TRM del día: no se pueden sumar los dólares de OpenAI con los pesos de Meta.
-        }
-      </p>
+        <p class="cia__trm">
+          @if (d.trm) {
+            Dólares pasados a pesos con la TRM del {{ d.trm.vigente_desde }}: {{ cop(d.trm.valor) }}
+            por dólar. Es una referencia: el banco cobra la tarjeta a su propia tasa.
+          } @else {
+            Sin TRM del día: no se pueden sumar los dólares de OpenAI con los pesos de Meta.
+          }
+        </p>
+      </div>
     </section>
 
     <!-- ── Pestañas ── -->
@@ -125,7 +129,7 @@
       >
         <lucide-icon name="bot" [size]="16" aria-hidden="true" />
         OpenAI
-        <span class="cia__cur cia__cur--usd">USD</span>
+        <span class="cia__tab-moneda">· USD</span>
         @if (alertaOpenai()) {
           <span class="cia__tab-alerta" title="Hay un aviso en esta pestaña">
             <lucide-icon name="triangle-alert" [size]="14" aria-hidden="true" />
@@ -145,7 +149,7 @@
       >
         <lucide-icon name="message-circle" [size]="16" aria-hidden="true" />
         WhatsApp · Meta
-        <span class="cia__cur cia__cur--cop">COP</span>
+        <span class="cia__tab-moneda">· COP</span>
         @if (alertaMeta()) {
           <span class="cia__tab-alerta" title="Hay un aviso en esta pestaña">
             <lucide-icon name="triangle-alert" [size]="14" aria-hidden="true" />
@@ -158,12 +162,14 @@
     <!-- ══════════════ Pestaña OpenAI ══════════════ -->
     @if (pestana() === 'openai') {
       <div class="cia__panel" role="tabpanel" id="panel-openai" aria-labelledby="tab-openai">
-
         @if (d.aviso_oficial; as aviso) {
-          <div class="cia__banner cia__banner--aviso" role="status">
+          <div class="cia__banner cia__banner--aviso es-capa" role="status">
             <lucide-icon name="triangle-alert" [size]="18" aria-hidden="true" />
             <div>
-              <strong>OpenAI no contestó; se muestra solo lo que gastó el bot según nuestra cuenta.</strong>
+              <strong
+                >OpenAI no contestó; se muestra solo lo que gastó el bot según nuestra
+                cuenta.</strong
+              >
               <span>
                 Puede faltar gasto hecho fuera del bot.
                 @if (aviso.code === 'OPENAI_ADMIN_KEY_FALTA') {
@@ -178,67 +184,113 @@
           </div>
         }
 
-        <section class="cia__hero" aria-label="Saldo y gasto de OpenAI">
-          <article class="cia__hero-item">
-            <p class="cia__hero-label">Saldo estimado <span class="cia__cur cia__cur--hero">USD</span></p>
-            @if (d.saldo; as s) {
-              <p class="cia__hero-value">{{ usd(s.saldo_estimado) }}</p>
-              <p class="cia__hero-note">
+        <!--
+          Saldo y gasto: cuatro indicadores. Sin saldo de partida, los dos primeros no tienen cifra:
+          se funden en una capa que explica qué falta y lleva al formulario (la única acción
+          pendiente de la pantalla), en vez de dos rayas sueltas.
+        -->
+        <section class="cia__metricas" aria-label="Saldo y gasto de OpenAI">
+          @if (d.saldo; as s) {
+            <article class="es-metric cia__metrica">
+              <div class="es-metric__header">
+                <p class="es-metric__label">Saldo estimado</p>
+              </div>
+              <p class="cia__metrica-valor num">{{ usd(s.saldo_estimado) }}</p>
+              <p class="cia__metrica-nota num">
                 {{ usd(s.saldo_partida) }} el {{ fechaHora(s.fecha_partida) }}
-                @if (s.recargas_posteriores > 0) { + {{ usd(s.recargas_posteriores) }} en recargas }
+                @if (s.recargas_posteriores > 0) {
+                  + {{ usd(s.recargas_posteriores) }} en recargas
+                }
                 − {{ usd(s.gasto_desde_partida) }} gastado después
               </p>
-            } @else {
-              <p class="cia__hero-value cia__hero-value--vacio">—</p>
-              <p class="cia__hero-note">Registra abajo el saldo que ves en OpenAI para empezar.</p>
-            }
-          </article>
+            </article>
 
-          <article class="cia__hero-item">
-            <p class="cia__hero-label">Te alcanza para</p>
-            @if (d.saldo?.dias_restantes != null) {
-              <p class="cia__hero-value">
-                {{ entero(d.saldo!.dias_restantes) }}
-                <span class="cia__hero-unit">{{ d.saldo!.dias_restantes === 1 ? 'día' : 'días' }}</span>
+            <article class="es-metric cia__metrica">
+              <div class="es-metric__header">
+                <p class="es-metric__label">Te alcanza para</p>
+              </div>
+              @if (s.dias_restantes != null) {
+                <p
+                  class="cia__metrica-valor num"
+                  [class.cia__metrica-valor--aviso]="estadoSaldo() === 'aviso'"
+                  [class.cia__metrica-valor--critico]="estadoSaldo() === 'critico'"
+                >
+                  {{ entero(s.dias_restantes) }}
+                  <span class="cia__metrica-unidad">{{
+                    s.dias_restantes === 1 ? 'día' : 'días'
+                  }}</span>
+                </p>
+                <p class="cia__metrica-nota num">
+                  al ritmo de la última semana ({{ usd(d.promedio_diario_7d) }}/día)
+                </p>
+              } @else {
+                <p class="cia__metrica-valor cia__metrica-valor--vacio">Sin dato</p>
+                <p class="cia__metrica-nota">Aún no hay gasto con qué estimarlo</p>
+              }
+            </article>
+          } @else {
+            <div class="es-capa cia__sin-saldo">
+              <p class="cia__sin-saldo-tit">
+                <lucide-icon name="wallet" [size]="16" aria-hidden="true" />
+                Sin saldo de partida
               </p>
-              <p class="cia__hero-note">al ritmo de la última semana ({{ usd(d.promedio_diario_7d) }}/día)</p>
-            } @else {
-              <p class="cia__hero-value cia__hero-value--vacio">—</p>
-              <p class="cia__hero-note">
-                {{ d.saldo ? 'Aún no hay gasto con qué estimarlo' : 'Necesita el saldo de partida' }}
+              <p class="cia__metrica-nota">
+                Sin él no se puede estimar cuánto queda ni para cuántos días alcanza. Registra abajo
+                el saldo que ves en OpenAI para empezar.
               </p>
-            }
-          </article>
+              <a
+                class="btn btn--secondary btn--sm cia__sin-saldo-btn"
+                href="#saldo-recargas"
+                (click)="irASaldo($event)"
+              >
+                Registrar el saldo
+              </a>
+            </div>
+          }
 
-          <article class="cia__hero-item">
-            <p class="cia__hero-label">Hoy <span class="cia__cur cia__cur--hero">USD</span></p>
-            <p class="cia__hero-value">{{ usd(d.resumen.hoy) }}</p>
-            <p class="cia__hero-note">
-              {{ d.reparto_dias === 'aproximado' ? 'desde las 7 p. m. de ayer (día de OpenAI)' : 'desde la medianoche, hora de Colombia' }}
+          <article class="es-metric cia__metrica">
+            <div class="es-metric__header">
+              <p class="es-metric__label">Hoy</p>
+            </div>
+            <p class="cia__metrica-valor num">{{ usd(d.resumen.hoy) }}</p>
+            <p class="cia__metrica-nota">
+              {{
+                d.reparto_dias === 'aproximado'
+                  ? 'desde las 7 p. m. de ayer (día de OpenAI)'
+                  : 'desde la medianoche, hora de Colombia'
+              }}
             </p>
           </article>
 
-          <article class="cia__hero-item">
-            <p class="cia__hero-label">Este mes <span class="cia__cur cia__cur--hero">USD</span></p>
-            <p class="cia__hero-value">{{ usd(d.resumen.mes) }}</p>
-            <p class="cia__hero-note">a este ritmo, ~{{ usd(d.resumen.proyeccion_mes) }} cada 30 días</p>
+          <article class="es-metric cia__metrica">
+            <div class="es-metric__header">
+              <p class="es-metric__label">Este mes</p>
+            </div>
+            <p class="cia__metrica-valor num">{{ usd(d.resumen.mes) }}</p>
+            <p class="cia__metrica-nota num">
+              a este ritmo, ~{{ usd(d.resumen.proyeccion_mes) }} cada 30 días
+            </p>
           </article>
         </section>
 
         @if (estadoSaldo(); as e) {
           @if (e !== 'ok') {
             <div
-              class="cia__banner"
+              class="cia__banner es-capa"
               [class.cia__banner--aviso]="e === 'aviso'"
               [class.cia__banner--critico]="e === 'critico'"
               role="alert"
             >
-              <lucide-icon [name]="e === 'critico' ? 'alert-circle' : 'triangle-alert'" [size]="18" aria-hidden="true" />
+              <lucide-icon
+                [name]="e === 'critico' ? 'alert-circle' : 'triangle-alert'"
+                [size]="18"
+                aria-hidden="true"
+              />
               <div>
                 <strong>{{ e === 'critico' ? 'Saldo casi agotado' : 'Saldo bajo' }}:</strong>
                 <span>
-                  al ritmo actual alcanza para unos {{ d.saldo!.dias_restantes }} días. Cuando se acabe,
-                  el bot deja de contestar con IA. Recarga en OpenAI y regístralo abajo.
+                  al ritmo actual alcanza para unos {{ d.saldo!.dias_restantes }} días. Cuando se
+                  acabe, el bot deja de contestar con IA. Recarga en OpenAI y regístralo abajo.
                 </span>
               </div>
             </div>
@@ -246,12 +298,16 @@
         }
 
         <!-- Gasto por día -->
-        <article class="cia__card">
+        <article class="cia__card es-card">
           <header class="cia__card-head">
             <div>
-              <h2 class="cia__card-title">Gasto por día <span class="cia__cur cia__cur--usd">USD</span></h2>
+              <h2 class="cia__card-title">Gasto por día (USD)</h2>
               <p class="cia__card-desc">
-                {{ d.aviso_oficial ? 'Lo que gastó el bot, según nuestra cuenta.' : 'Lo que cobra OpenAI cada día.' }}
+                {{
+                  d.aviso_oficial
+                    ? 'Lo que gastó el bot, según nuestra cuenta.'
+                    : 'Lo que cobra OpenAI cada día.'
+                }}
                 @if (d.reparto_dias === 'aproximado') {
                   OpenAI no entregó el detalle por hora: por ahora los días se cortan a las 7 p. m.
                   de Colombia, como los cuenta OpenAI.
@@ -261,7 +317,9 @@
               </p>
             </div>
             <div class="cia__card-total">
-              <span>{{ usd(d.aviso_oficial ? d.resumen.periodo_interno : d.resumen.periodo_oficial) }}</span>
+              <span class="num">{{
+                usd(d.aviso_oficial ? d.resumen.periodo_interno : d.resumen.periodo_oficial)
+              }}</span>
               <small>en {{ d.periodo.dias }} días</small>
             </div>
           </header>
@@ -307,11 +365,17 @@
                 >
                   <strong>{{ dia(p.fecha) }}</strong>
                   @if (p.oficial !== null) {
-                    <span>Cobrado por OpenAI: <b>{{ usd(p.oficial) }}</b></span>
+                    <span
+                      >Cobrado por OpenAI: <b>{{ usd(p.oficial) }}</b></span
+                    >
                   }
-                  <span>Del bot (cuenta interna): <b>{{ usd(p.interno) }}</b></span>
+                  <span
+                    >Del bot (cuenta interna): <b>{{ usd(p.interno) }}</b></span
+                  >
                   @if (d.trm && p.oficial !== null) {
-                    <span>En pesos: <b>≈ {{ cop(p.oficial * d.trm.valor) }}</b></span>
+                    <span
+                      >En pesos: <b>≈ {{ cop(p.oficial * d.trm.valor) }}</b></span
+                    >
                   }
                 </div>
               }
@@ -325,8 +389,8 @@
           </div>
 
           @if (d.resumen.periodo_oficial !== null) {
-            <p class="cia__footnote">
-              <lucide-icon name="info" [size]="14" aria-hidden="true" />
+            <p class="cia__footnote es-capa">
+              <lucide-icon name="info" [size]="16" aria-hidden="true" />
               <span>
                 De {{ usd(d.resumen.periodo_oficial) }} cobrados, el bot registró
                 {{ usd(d.resumen.periodo_interno) }}.
@@ -339,40 +403,233 @@
           }
         </article>
 
-        <div class="cia__duo">
-          <article class="cia__card">
-            <header class="cia__card-head">
-              <div>
-                <h2 class="cia__card-title">Por negocio <span class="cia__cur cia__cur--usd">USD</span></h2>
-                <p class="cia__card-desc">Lo que cuesta atender a cada cliente, según nuestra cuenta.</p>
-              </div>
-            </header>
-            @if (d.por_negocio.length === 0) {
-              <p class="cia__empty">Ningún negocio usó IA en este periodo.</p>
-            } @else {
-              <ul class="cia__rank">
-                @for (n of d.por_negocio; track n.id_negocio) {
-                  <li class="cia__rank-item">
-                    <div class="cia__rank-top">
-                      <span class="cia__rank-name">{{ n.negocio ?? 'Negocio ' + n.id_negocio }}</span>
-                      <span class="cia__rank-value">{{ usd(n.costo_usd) }}</span>
-                    </div>
-                    <div class="cia__rank-track">
-                      <div class="cia__rank-fill" [style.width.%]="ancho(n.costo_usd, maxNegocio())"></div>
-                    </div>
-                    <p class="cia__rank-meta">
-                      {{ entero(n.conversaciones) }} conversaciones · {{ usdFino(n.costo_por_conversacion) }} c/u
-                    </p>
-                  </li>
-                }
-              </ul>
-            }
-          </article>
+        <!--
+          Resumen del asistente: sube encima del detalle por negocio. Cuatro cifras del mismo
+          periodo en UNA tarjeta con separadores, no cuatro tarjetas iguales.
+        -->
+        <section class="cia__resumen-ia" aria-labelledby="cia-resumen-ia">
+          <h2 class="es-grupo-rot" id="cia-resumen-ia">El asistente en el periodo</h2>
+          <dl class="es-cifras">
+            <div class="es-cifras__item">
+              <dt class="es-cifras__rot">Mensajes contestados</dt>
+              <dd class="es-cifras__valor num">{{ entero(d.turnos.total) }}</dd>
+            </div>
+            <div class="es-cifras__item">
+              <dt class="es-cifras__rot">Contestados <b>sin gastar IA</b></dt>
+              <dd class="es-cifras__valor num">
+                {{ pctSinIa() === null ? 'Sin dato' : pctSinIa() + ' %' }}
+              </dd>
+            </div>
+            <div class="es-cifras__item">
+              <dt class="es-cifras__rot">Conversaciones que usaron IA</dt>
+              <dd class="es-cifras__valor num">{{ entero(d.conversaciones.con_ia) }}</dd>
+            </div>
+            <div class="es-cifras__item">
+              <dt class="es-cifras__rot">Costo promedio por conversación</dt>
+              <dd class="es-cifras__valor num">{{ usdFino(d.conversaciones.costo_promedio) }}</dd>
+            </div>
+          </dl>
+        </section>
 
-          <article class="cia__card">
+        <!--
+          Dos columnas que se equilibran: «Por negocio» (corta) y «Saldo y recargas» a la izquierda,
+          «En qué se va» (larga) a la derecha. Antes «Saldo» iba sola abajo y dejaba un hueco de
+          ~280 px bajo «Por negocio».
+        -->
+        <div class="cia__duo">
+          <div class="cia__col">
+            <article class="cia__card es-card">
+              <header class="cia__card-head">
+                <div>
+                  <h2 class="cia__card-title">Por negocio (USD)</h2>
+                  <p class="cia__card-desc">
+                    Lo que cuesta atender a cada cliente, según nuestra cuenta.
+                  </p>
+                </div>
+              </header>
+              @if (d.por_negocio.length === 0) {
+                <p class="cia__empty">Ningún negocio usó IA en este periodo.</p>
+              } @else {
+                <ul class="cia__rank">
+                  @for (n of d.por_negocio; track n.id_negocio) {
+                    <li class="cia__rank-item">
+                      <div class="cia__rank-top">
+                        <span class="cia__rank-name">{{
+                          n.negocio ?? 'Negocio ' + n.id_negocio
+                        }}</span>
+                        <span class="cia__rank-value num">{{ usd(n.costo_usd) }}</span>
+                      </div>
+                      <div class="cia__rank-track">
+                        <div
+                          class="cia__rank-fill"
+                          [style.transform]="escalaX(n.costo_usd, maxNegocio())"
+                        ></div>
+                      </div>
+                      <p class="cia__rank-meta num">
+                        {{ entero(n.conversaciones) }} conversaciones ·
+                        {{ usdFino(n.costo_por_conversacion) }} c/u
+                      </p>
+                    </li>
+                  }
+                </ul>
+              }
+            </article>
+
+            <!-- Saldo y recargas -->
+            <article class="cia__card es-card" id="saldo-recargas" tabindex="-1">
+              <header class="cia__card-head">
+                <div>
+                  <h2 class="cia__card-title">Saldo y recargas (USD)</h2>
+                  <p class="cia__card-desc">
+                    OpenAI no deja consultar el saldo desde el sistema, así que se calcula con lo
+                    que registres aquí. Todo en dólares, como lo muestra OpenAI.
+                  </p>
+                </div>
+              </header>
+
+              <form class="cia__form" (submit)="$event.preventDefault(); guardarMovimiento()">
+                <div
+                  class="es-segmentado cia__seg"
+                  role="radiogroup"
+                  aria-label="Tipo de movimiento"
+                >
+                  <button
+                    type="button"
+                    role="radio"
+                    class="es-segmentado__opcion"
+                    [attr.aria-checked]="formTipo() === 'SALDO'"
+                    (click)="formTipo.set('SALDO')"
+                  >
+                    Saldo actual
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    class="es-segmentado__opcion"
+                    [attr.aria-checked]="formTipo() === 'RECARGA'"
+                    (click)="formTipo.set('RECARGA')"
+                  >
+                    Recarga
+                  </button>
+                </div>
+
+                <p class="cia__form-help">
+                  @if (formTipo() === 'SALDO') {
+                    Copia el <b>Credit balance</b> que muestra OpenAI en su página de inicio. Desde
+                    ese momento solo se resta lo que se gaste después. Sirve para empezar y para
+                    corregir el cálculo cuando quieras: siempre se parte del más reciente. Déjalo
+                    con la fecha de ahora.
+                  } @else {
+                    Plata que le metiste a OpenAI <b>después</b> del último saldo registrado. Si ya
+                    está incluida en el saldo que copiaste, no la registres aparte.
+                  }
+                </p>
+
+                <div class="cia__form-row">
+                  <label class="cia__field">
+                    <span>Monto (USD)</span>
+                    <span class="cia__input-moneda">
+                      <span aria-hidden="true">US$</span>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        placeholder="10.00"
+                        [value]="formMonto()"
+                        (input)="formMonto.set(leerInput($event))"
+                        required
+                      />
+                    </span>
+                  </label>
+                  <label class="cia__field">
+                    <span>Fecha y hora <small>(vacío = ahora)</small></span>
+                    <input
+                      type="datetime-local"
+                      [value]="formFecha()"
+                      (input)="formFecha.set(leerInput($event))"
+                    />
+                  </label>
+                  <label class="cia__field cia__field--ancho">
+                    <span>Nota <small>(opcional)</small></span>
+                    <input
+                      type="text"
+                      maxlength="200"
+                      placeholder="Ej.: recarga con tarjeta de la empresa"
+                      [value]="formNota()"
+                      (input)="formNota.set(leerInput($event))"
+                    />
+                  </label>
+                  <div class="cia__form-enviar">
+                    <button
+                      type="submit"
+                      class="btn btn--primary cia__form-btn"
+                      [disabled]="guardando() || !formMonto()"
+                      [attr.aria-describedby]="!formMonto() ? 'cia-falta' : null"
+                    >
+                      <lucide-icon name="plus" [size]="16" aria-hidden="true" />
+                      {{ formTipo() === 'SALDO' ? 'Registrar saldo' : 'Registrar recarga' }}
+                    </button>
+                    @if (!formMonto()) {
+                      <p class="cia__falta" id="cia-falta">Falta el monto en dólares.</p>
+                    }
+                  </div>
+                </div>
+              </form>
+
+              @if (d.movimientos.length > 0) {
+                <div class="es-tabla-envoltura cia__table-wrap">
+                  <table class="es-tabla es-tabla--densa es-tabla--apilada">
+                    <thead>
+                      <tr>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Tipo</th>
+                        <th scope="col" class="num">Monto (USD)</th>
+                        <th scope="col">Nota</th>
+                        <th scope="col"><span class="sr-only">Acciones</span></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (m of d.movimientos; track m.id_recarga) {
+                        <tr>
+                          <td class="es-ancho cia__mov-fecha num" data-label="Fecha">
+                            {{ fechaHora(m.fecha) }}
+                          </td>
+                          <td class="cia__tipo" data-label="Tipo">
+                            {{ m.tipo === 'SALDO' ? 'Saldo' : 'Recarga' }}
+                          </td>
+                          <td class="num cia__monto" data-label="Monto (USD)">
+                            {{ usd(m.monto_usd) }}
+                          </td>
+                          <td class="es-ancho cia__nota" data-label="Nota">
+                            {{ m.nota || '—' }}
+                            @if (m.registrado_por) {
+                              <small>· {{ m.registrado_por }}</small>
+                            }
+                          </td>
+                          <td class="es-ancho cia__acciones">
+                            <button
+                              type="button"
+                              class="btn btn--secondary btn--sm"
+                              [class.cia__confirmar]="porAnular() === m.id_recarga"
+                              (click)="anular(m.id_recarga)"
+                              (blur)="porAnular() === m.id_recarga && porAnular.set(null)"
+                            >
+                              <lucide-icon name="trash-2" [size]="14" aria-hidden="true" />
+                              {{ porAnular() === m.id_recarga ? '¿Anular?' : 'Anular' }}
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </article>
+          </div>
+
+          <article class="cia__card es-card">
             <header class="cia__card-head">
               <div>
-                <h2 class="cia__card-title">En qué se va <span class="cia__cur cia__cur--usd">USD</span></h2>
+                <h2 class="cia__card-title">En qué se va (USD)</h2>
                 <p class="cia__card-desc">Cómo reparte OpenAI la factura del periodo.</p>
               </div>
             </header>
@@ -388,10 +645,13 @@
                       <span class="cia__rank-name">
                         {{ c.parte }} <small>{{ c.modelo }}</small>
                       </span>
-                      <span class="cia__rank-value">{{ usd(c.usd) }}</span>
+                      <span class="cia__rank-value num">{{ usd(c.usd) }}</span>
                     </div>
                     <div class="cia__rank-track">
-                      <div class="cia__rank-fill" [style.width.%]="ancho(c.usd, maxConcepto())"></div>
+                      <div
+                        class="cia__rank-fill"
+                        [style.transform]="escalaX(c.usd, maxConcepto())"
+                      ></div>
                     </div>
                   </li>
                 }
@@ -399,160 +659,12 @@
             }
           </article>
         </div>
-
-        <section class="cia__tiles" aria-label="Mensajes contestados">
-          <article class="cia__tile">
-            <p class="cia__tile-value">{{ entero(d.turnos.total) }}</p>
-            <p class="cia__tile-label">mensajes contestados por el asistente</p>
-          </article>
-          <article class="cia__tile">
-            <p class="cia__tile-value">{{ pctSinIa() === null ? '—' : pctSinIa() + ' %' }}</p>
-            <p class="cia__tile-label">contestados <b>sin gastar IA</b> (respuestas automáticas)</p>
-          </article>
-          <article class="cia__tile">
-            <p class="cia__tile-value">{{ entero(d.conversaciones.con_ia) }}</p>
-            <p class="cia__tile-label">conversaciones que usaron IA</p>
-          </article>
-          <article class="cia__tile">
-            <p class="cia__tile-value">{{ usdFino(d.conversaciones.costo_promedio) }}</p>
-            <p class="cia__tile-label">costo promedio por conversación</p>
-          </article>
-        </section>
-
-        <!-- Saldo y recargas -->
-        <article class="cia__card">
-          <header class="cia__card-head">
-            <div>
-              <h2 class="cia__card-title">Saldo y recargas <span class="cia__cur cia__cur--usd">USD</span></h2>
-              <p class="cia__card-desc">
-                OpenAI no deja consultar el saldo desde el sistema, así que se calcula con lo que
-                registres aquí. Todo en dólares, como lo muestra OpenAI.
-              </p>
-            </div>
-          </header>
-
-          <form class="cia__form" (submit)="$event.preventDefault(); guardarMovimiento()">
-            <div class="cia__seg cia__seg--form" role="group" aria-label="Tipo de movimiento">
-              <button
-                type="button"
-                class="cia__seg-btn"
-                [class.is-active]="formTipo() === 'SALDO'"
-                [attr.aria-pressed]="formTipo() === 'SALDO'"
-                (click)="formTipo.set('SALDO')"
-              >Saldo actual</button>
-              <button
-                type="button"
-                class="cia__seg-btn"
-                [class.is-active]="formTipo() === 'RECARGA'"
-                [attr.aria-pressed]="formTipo() === 'RECARGA'"
-                (click)="formTipo.set('RECARGA')"
-              >Recarga</button>
-            </div>
-
-            <p class="cia__form-help">
-              @if (formTipo() === 'SALDO') {
-                Copia el <b>Credit balance</b> que muestra OpenAI en su página de inicio. Desde ese
-                momento solo se resta lo que se gaste después. Sirve para empezar y para corregir
-                el cálculo cuando quieras: siempre se parte del más reciente. Déjalo con la fecha
-                de ahora.
-              } @else {
-                Plata que le metiste a OpenAI <b>después</b> del último saldo registrado. Si ya
-                está incluida en el saldo que copiaste, no la registres aparte.
-              }
-            </p>
-
-            <div class="cia__form-row">
-              <label class="cia__field">
-                <span>Monto <span class="cia__cur cia__cur--usd">USD</span></span>
-                <span class="cia__input-moneda">
-                  <span aria-hidden="true">US$</span>
-                  <input
-                    type="text"
-                    inputmode="decimal"
-                    placeholder="10.00"
-                    [value]="formMonto()"
-                    (input)="formMonto.set(leerInput($event))"
-                    required
-                  />
-                </span>
-              </label>
-              <label class="cia__field">
-                <span>Fecha y hora <small>(vacío = ahora)</small></span>
-                <input
-                  type="datetime-local"
-                  [value]="formFecha()"
-                  (input)="formFecha.set(leerInput($event))"
-                />
-              </label>
-              <label class="cia__field cia__field--ancho">
-                <span>Nota <small>(opcional)</small></span>
-                <input
-                  type="text"
-                  maxlength="200"
-                  placeholder="Ej.: recarga con tarjeta de la empresa"
-                  [value]="formNota()"
-                  (input)="formNota.set(leerInput($event))"
-                />
-              </label>
-              <button type="submit" class="btn btn--primary cia__form-btn" [disabled]="guardando() || !formMonto()">
-                <lucide-icon name="plus" [size]="16" aria-hidden="true" />
-                {{ formTipo() === 'SALDO' ? 'Registrar saldo' : 'Registrar recarga' }}
-              </button>
-            </div>
-          </form>
-
-          @if (d.movimientos.length > 0) {
-            <div class="cia__table-wrap">
-              <table class="cia__table">
-                <thead>
-                  <tr>
-                    <th>Fecha</th>
-                    <th>Tipo</th>
-                    <th class="cia__num">Monto (USD)</th>
-                    <th>Nota</th>
-                    <th><span class="sr-only">Acciones</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (m of d.movimientos; track m.id_recarga) {
-                    <tr>
-                      <td>{{ fechaHora(m.fecha) }}</td>
-                      <td>
-                        <span class="cia__pill" [class.cia__pill--saldo]="m.tipo === 'SALDO'">
-                          {{ m.tipo === 'SALDO' ? 'Saldo' : 'Recarga' }}
-                        </span>
-                      </td>
-                      <td class="cia__num">{{ usd(m.monto_usd) }}</td>
-                      <td class="cia__nota">
-                        {{ m.nota || '—' }}
-                        @if (m.registrado_por) { <small>· {{ m.registrado_por }}</small> }
-                      </td>
-                      <td class="cia__acciones">
-                        <button
-                          type="button"
-                          class="btn btn--ghost btn--sm"
-                          [class.cia__confirmar]="porAnular() === m.id_recarga"
-                          (click)="anular(m.id_recarga)"
-                          (blur)="porAnular() === m.id_recarga && porAnular.set(null)"
-                        >
-                          <lucide-icon name="trash-2" [size]="14" aria-hidden="true" />
-                          {{ porAnular() === m.id_recarga ? '¿Anular?' : 'Anular' }}
-                        </button>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          }
-        </article>
       </div>
     }
 
     <!-- ══════════════ Pestaña WhatsApp · Meta ══════════════ -->
     @if (pestana() === 'meta') {
       <div class="cia__panel" role="tabpanel" id="panel-meta" aria-labelledby="tab-meta">
-
         <p class="cia__panel-intro">
           Meta cobra en <b>pesos colombianos</b> por cada mensaje que envía el negocio. Las primeras
           1.000 respuestas a clientes de cada número son gratis cada mes. Cada cuenta paga lo suyo:
@@ -560,7 +672,7 @@
         </p>
 
         @if (d.aviso_whatsapp; as aviso) {
-          <div class="cia__banner cia__banner--aviso" role="status">
+          <div class="cia__banner cia__banner--aviso es-capa" role="status">
             <lucide-icon name="triangle-alert" [size]="18" aria-hidden="true" />
             <div>
               <strong>Meta no contestó.</strong>
@@ -570,34 +682,43 @@
         }
 
         @if (d.whatsapp; as w) {
-          <section class="cia__hero" aria-label="Mensajes y costo de WhatsApp">
-            <article class="cia__hero-item">
-              <p class="cia__hero-label">Mensajes este mes</p>
-              <p class="cia__hero-value">{{ entero(mensajesMes()) }}</p>
-              <p class="cia__hero-note">enviados por todos los números</p>
+          <section class="cia__metricas" aria-label="Mensajes y costo de WhatsApp">
+            <article class="es-metric cia__metrica">
+              <p class="es-metric__label">Mensajes este mes</p>
+              <p class="cia__metrica-valor num">{{ entero(mensajesMes()) }}</p>
+              <p class="cia__metrica-nota">enviados por todos los números</p>
             </article>
-            <article class="cia__hero-item">
-              <p class="cia__hero-label">Cobrado a EscalApp <span class="cia__cur cia__cur--hero">COP</span></p>
-              <p class="cia__hero-value">{{ cop(w.totales.costo_escalapp_mes_cop) }}</p>
-              <p class="cia__hero-note">este mes, lo pagas tú</p>
+            <article class="es-metric cia__metrica">
+              <p class="es-metric__label">Cobrado a EscalApp</p>
+              <p class="cia__metrica-valor num">{{ cop(w.totales.costo_escalapp_mes_cop) }}</p>
+              <p class="cia__metrica-nota">este mes, lo pagas tú</p>
             </article>
-            <article class="cia__hero-item">
-              <p class="cia__hero-label">Cobrado a clientes <span class="cia__cur cia__cur--hero">COP</span></p>
-              <p class="cia__hero-value">{{ cop(w.totales.costo_clientes_mes_cop) }}</p>
-              <p class="cia__hero-note">este mes, en sus propias cuentas</p>
+            <article class="es-metric cia__metrica">
+              <p class="es-metric__label">Cobrado a clientes</p>
+              <p class="cia__metrica-valor num">{{ cop(w.totales.costo_clientes_mes_cop) }}</p>
+              <p class="cia__metrica-nota">este mes, en sus propias cuentas</p>
             </article>
-            <article class="cia__hero-item">
-              <p class="cia__hero-label">Números cerca del límite gratis</p>
-              <p class="cia__hero-value">{{ numerosEnRiesgo().length }}</p>
-              <p class="cia__hero-note">
-                {{ numerosEnRiesgo().length ? 'mira los avisos de abajo' : 'todos dentro de los 1.000 gratis' }}
+            <article class="es-metric cia__metrica">
+              <div class="es-metric__header">
+                <p class="es-metric__label">Números cerca del límite gratis</p>
+                @if (numerosEnRiesgo().length) {
+                  <span class="es-sello es-sello--warning">Revisar</span>
+                }
+              </div>
+              <p class="cia__metrica-valor num">{{ numerosEnRiesgo().length }}</p>
+              <p class="cia__metrica-nota">
+                {{
+                  numerosEnRiesgo().length
+                    ? 'mira los avisos de abajo'
+                    : 'todos dentro de los 1.000 gratis'
+                }}
               </p>
             </article>
           </section>
 
           @for (n of numerosEnRiesgo(); track n.telefono) {
             <div
-              class="cia__banner"
+              class="cia__banner es-capa"
               [class.cia__banner--aviso]="estadoCuota(n) === 'aviso'"
               [class.cia__banner--critico]="estadoCuota(n) === 'pasada'"
               role="alert"
@@ -611,10 +732,12 @@
                 <strong>{{ n.negocio ?? n.cuenta }}:</strong>
                 @if (estadoCuota(n) === 'pasada') {
                   <span>
-                    pasó los {{ entero(n.gratis_limite) }} mensajes gratis del mes
-                    ({{ entero(n.servicio_mes) }}). Desde aquí Meta cobra cada mensaje
+                    pasó los {{ entero(n.gratis_limite) }} mensajes gratis del mes ({{
+                      entero(n.servicio_mes)
+                    }}). Desde aquí Meta cobra cada mensaje
                     @if (n.paga === 'cliente') {
-                      a la cuenta del cliente: si no tiene tarjeta, los mensajes pueden empezar a fallar.
+                      a la cuenta del cliente: si no tiene tarjeta, los mensajes pueden empezar a
+                      fallar.
                     } @else {
                       a la cuenta de EscalApp.
                     }
@@ -634,16 +757,17 @@
             </div>
           }
 
-          <article class="cia__card">
+          <article class="cia__card es-card">
             <header class="cia__card-head">
               <div>
                 <h2 class="cia__card-title">Mensajes enviados por día</h2>
                 <p class="cia__card-desc">
-                  Todos los números juntos, según Meta. Los días se cortan a la medianoche de Colombia.
+                  Todos los números juntos, según Meta. Los días se cortan a la medianoche de
+                  Colombia.
                 </p>
               </div>
               <div class="cia__card-total">
-                <span>{{ entero(w.totales.mensajes_periodo) }}</span>
+                <span class="num">{{ entero(w.totales.mensajes_periodo) }}</span>
                 <small>mensajes en {{ d.periodo.dias }} días</small>
               </div>
             </header>
@@ -655,7 +779,9 @@
                 }
               </div>
               <div class="cia__plot">
-                <div class="cia__grid" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="cia__grid" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
                 <div class="cia__bars" role="list" aria-label="Mensajes de WhatsApp por día">
                   @for (p of serieWa(); track p.fecha; let i = $index) {
                     <div
@@ -683,8 +809,12 @@
                     role="status"
                   >
                     <strong>{{ dia(p.fecha) }} · {{ entero(p.valor) }} mensajes</strong>
-                    <span>Cuenta de EscalApp: <b>{{ entero(p.escalapp) }}</b></span>
-                    <span>Cuentas de clientes: <b>{{ entero(p.clientes) }}</b></span>
+                    <span
+                      >Cuenta de EscalApp: <b>{{ entero(p.escalapp) }}</b></span
+                    >
+                    <span
+                      >Cuentas de clientes: <b>{{ entero(p.clientes) }}</b></span
+                    >
                   </div>
                 }
               </div>
@@ -698,18 +828,16 @@
 
           <div class="cia__duo">
             @for (c of w.cuentas; track c.nombre) {
-              <article class="cia__card">
+              <article class="cia__card es-card">
                 <header class="cia__card-head">
                   <div>
                     <h2 class="cia__card-title">{{ c.nombre }}</h2>
                     <p class="cia__card-desc">
-                      <span class="cia__pill" [class.cia__pill--saldo]="c.paga === 'escalapp'">
-                        {{ c.paga === 'escalapp' ? 'La pagas tú' : 'La paga el cliente' }}
-                      </span>
+                      {{ c.paga === 'escalapp' ? 'La pagas tú' : 'La paga el cliente' }}
                     </p>
                   </div>
                   <div class="cia__card-total">
-                    <span>{{ moneda(c.costo_mes, c.moneda) }}</span>
+                    <span class="num">{{ moneda(c.costo_mes, c.moneda) }}</span>
                     <small>cobrado este mes</small>
                   </div>
                 </header>
@@ -725,9 +853,9 @@
                       <li class="cia__rank-item">
                         <div class="cia__rank-top">
                           <span class="cia__rank-name">
-                            {{ n.negocio ?? c.nombre }} <small>{{ n.telefono }}</small>
+                            {{ n.negocio ?? c.nombre }} <small class="num">{{ n.telefono }}</small>
                           </span>
-                          <span class="cia__rank-value">
+                          <span class="cia__rank-value num">
                             {{ entero(n.servicio_mes) }} / {{ entero(n.gratis_limite) }}
                           </span>
                         </div>
@@ -736,7 +864,7 @@
                             class="cia__rank-fill"
                             [class.cia__rank-fill--aviso]="estadoCuota(n) === 'aviso'"
                             [class.cia__rank-fill--critico]="estadoCuota(n) === 'pasada'"
-                            [style.width.%]="pctCuota(n)"
+                            [style.transform]="'scaleX(' + pctCuota(n) / 100 + ')'"
                           ></div>
                         </div>
                         <p class="cia__rank-meta">
@@ -745,7 +873,8 @@
                             · <b>{{ entero(n.cobrados_mes) }} cobrados</b>
                           }
                           @if (estadoCuota(n) !== 'ok') {
-                            · {{ estadoCuota(n) === 'pasada' ? 'cuota agotada' : 'cerca del límite' }}
+                            ·
+                            {{ estadoCuota(n) === 'pasada' ? 'cuota agotada' : 'cerca del límite' }}
                           }
                         </p>
                       </li>
@@ -753,15 +882,19 @@
                   </ul>
 
                   @if (c.por_categoria.length) {
-                    <ul class="cia__cats">
-                      @for (k of c.por_categoria; track k.categoria + k.tipo) {
-                        <li>
-                          <span>{{ categoriaMeta(k.categoria, k.tipo) }}</span>
-                          <b>{{ entero(k.mensajes) }}</b>
-                        </li>
-                      }
-                    </ul>
-                    <p class="cia__rank-meta">Mensajes de los últimos {{ d.periodo.dias }} días, por tipo.</p>
+                    <div class="cia__cats es-capa">
+                      <ul>
+                        @for (k of c.por_categoria; track k.categoria + k.tipo) {
+                          <li>
+                            <span>{{ categoriaMeta(k.categoria, k.tipo) }}</span>
+                            <b class="num">{{ entero(k.mensajes) }}</b>
+                          </li>
+                        }
+                      </ul>
+                      <p class="cia__rank-meta">
+                        Mensajes de los últimos {{ d.periodo.dias }} días, por tipo.
+                      </p>
+                    </div>
                   }
                 }
               </article>

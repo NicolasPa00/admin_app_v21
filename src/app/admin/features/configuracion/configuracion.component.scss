@@ -25,75 +25,34 @@
   color: var(--color-text-secondary);
 }
 
-// ── Dos columnas ──────────────────────────────────────────────
+// ── Pestañas encima de la tarjeta (rediseño 2026-12) ──────────
+// Antes, una barra lateral de 220 px para solo dos secciones. Una columna; el margen de página lo
+// pone el layout (el `padding` que se sumaba en el celular dejaba la tarjeta 16 px más metida).
 .cfg__layout {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: var(--spacing-xl);
-  width: 100%;
-  flex: 1;
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-    padding: var(--spacing-md);
-    gap: var(--spacing-md);
-  }
-}
-
-// ── Sidebar nav ───────────────────────────────────────────────
-.cfg__nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-
-  @media (max-width: 768px) {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: var(--spacing-xs);
-  }
+  gap: var(--spacing-lg);
+  width: 100%;
 }
 
-.cfg__nav-item {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-sm) var(--spacing-md);
-  border: none;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-family: var(--font-family);
-  font-weight: 500;
-  cursor: pointer;
-  text-align: left;
-  transition: background var(--transition-fast), color var(--transition-fast);
-
-  &:hover {
-    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
-    color: var(--color-primary);
-  }
-
-  &.active {
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-    color: var(--color-primary);
-    font-weight: 600;
+// En el celular las dos pestañas no caben con ícono («Cambiar contraseña» quedaba cortada): sin
+// ícono caben las dos enteras.
+@media (max-width: 480px) {
+  .cfg__nav .ui-pestana > lucide-icon {
+    display: none;
   }
 }
 
 // ── Contenido ─────────────────────────────────────────────────
 .cfg__content {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
 .cfg__section {
-  padding: var(--spacing-xl);
+  padding: 24px;
 
   @media (max-width: 600px) {
-    padding: var(--spacing-md);
+    padding: 20px;
   }
 }
 
@@ -107,38 +66,68 @@
 .cfg__section-desc {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
-  margin: 0 0 var(--spacing-xl);
+  margin: 0 0 var(--spacing-lg);
 }
 
 // ── Formularios ───────────────────────────────────────────────
+// Rejilla con tope de 880 px EN LA REJILLA (no en la tarjeta): a 1440 un campo no mide 800 px.
 .cfg__form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--spacing-md) var(--spacing-lg);
+  max-width: 880px;
 
-  &--narrow { max-width: 420px; }
+  &--narrow {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 420px;
+  }
 }
 
+// Las filas de dos campos se funden en la rejilla.
 .cfg__row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--spacing-md);
+  display: contents;
+}
 
-  @media (max-width: 520px) {
-    grid-template-columns: 1fr;
-  }
+.cfg__msg,
+.cfg__actions {
+  grid-column: 1 / -1;
 }
 
 .cfg__field {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
+  min-width: 0;
 }
 
 .cfg__label {
   font-size: var(--font-size-xs);
   font-weight: 600;
   color: var(--color-text-primary);
+}
+
+.cfg__label--fijo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  lucide-icon {
+    display: flex;
+    color: var(--color-text-muted);
+  }
+}
+
+// El email no se edita aquí: se lee como dato fijo (hundido, sin el relieve del campo).
+.input.cfg__fijo {
+  background: var(--color-surface-sunken);
+  box-shadow: none;
+  border-color: transparent;
+  color: var(--color-text-secondary);
+  cursor: default;
+
+  &:focus {
+    box-shadow: none;
+  }
 }
 
 .cfg__hint {
@@ -149,7 +138,9 @@
 .cfg__pw-wrap {
   position: relative;
 
-  .input { padding-right: 2.5rem; }
+  .input {
+    padding-right: 2.5rem;
+  }
 }
 
 .cfg__pw-eye {
@@ -165,7 +156,17 @@
   align-items: center;
   padding: 4px;
 
-  &:hover { color: var(--color-primary); }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--color-primary);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+    border-radius: var(--radius-pieza);
+  }
 }
 
 .cfg__msg {
@@ -176,14 +177,26 @@
   border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
 
-  &--ok  { background: var(--color-success-bg); color: var(--color-success); }
-  &--err { background: var(--color-error-bg);   color: var(--color-error); }
+  &--ok {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+  }
+  &--err {
+    background: var(--color-error-bg);
+    color: var(--color-error);
+  }
 }
 
 .cfg__actions {
   display: flex;
   gap: var(--spacing-sm);
   padding-top: var(--spacing-sm);
+
+  @media (max-width: 600px) {
+    .btn {
+      width: 100%;
+    }
+  }
 }
 
 .cfg__loading {
@@ -253,10 +266,22 @@
   font-weight: 700;
   white-space: nowrap;
 
-  &--vigente  { background: var(--color-success-bg); color: var(--color-success); }
-  &--proximo  { background: #fff3e0; color: var(--color-warning); }
-  &--vencido  { background: var(--color-error-bg);   color: var(--color-error); }
-  &--sin-plan { background: var(--color-border);      color: var(--color-text-secondary); }
+  &--vigente {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+  }
+  &--proximo {
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+  }
+  &--vencido {
+    background: var(--color-error-bg);
+    color: var(--color-error);
+  }
+  &--sin-plan {
+    background: var(--color-border);
+    color: var(--color-text-secondary);
+  }
 }
 
 .neg-card__plan {
@@ -274,9 +299,19 @@
   gap: var(--spacing-sm);
   font-size: var(--font-size-sm);
 
-  lucide-icon { color: var(--color-text-secondary); flex-shrink: 0; }
-  dt { color: var(--color-text-secondary); min-width: 90px; }
-  dd { color: var(--color-text-primary); font-weight: 500; margin: 0; }
+  lucide-icon {
+    color: var(--color-text-secondary);
+    flex-shrink: 0;
+  }
+  dt {
+    color: var(--color-text-secondary);
+    min-width: 90px;
+  }
+  dd {
+    color: var(--color-text-primary);
+    font-weight: 500;
+    margin: 0;
+  }
 }
 
 .neg-card__days {
@@ -284,7 +319,9 @@
   color: var(--color-success);
   font-size: var(--font-size-xs);
 
-  &--warn { color: var(--color-warning); }
+  &--warn {
+    color: var(--color-warning);
+  }
 }
 
 .neg-card__no-plan {

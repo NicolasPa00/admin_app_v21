@@ -1,8 +1,7 @@
 /*
-  Conectar WhatsApp (F8-D).
-
-  Mismo criterio que facturacion.component.scss: todo sale de `--color-*` y `color-mix` sobre
-  `var(--color-primary)`, nada de verde-WhatsApp fijo — la paleta es dinámica por inquilino.
+  Conectar WhatsApp (F8-D). Rediseño 2026-12 (opción B): tarjetas `.es-card`, avisos en `.es-capa`,
+  botones globales (`.btn`, `--secondary`, `--peligro`) y el estado del número en sello. Solo
+  tokens `--color-*`; nada de verde-WhatsApp fijo.
 */
 .cw {
   display: flex;
@@ -17,6 +16,7 @@
     justify-content: space-between;
     gap: 1rem;
     flex-wrap: wrap;
+    margin-bottom: 0.25rem;
   }
 
   &__title {
@@ -34,8 +34,8 @@
 
   &__input {
     padding: 0.5rem 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pieza);
     background: var(--color-surface);
     color: var(--color-text-primary);
     font-size: 0.875rem;
@@ -43,23 +43,28 @@
 
   &__opciones {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
     gap: 1rem;
   }
 
   &__card {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    padding: 1.25rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.875rem;
-    background: var(--color-surface);
+    gap: 0.875rem;
+    padding: 1.5rem;
+    min-width: 0;
 
-    &--ok {
-      border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
-      background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
+    @media (max-width: 37.5rem) {
+      padding: 1.25rem;
     }
+  }
+
+  &__card-cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
   }
 
   &__card-title {
@@ -70,61 +75,48 @@
     font-size: 1rem;
     font-weight: 700;
     color: var(--color-text-primary);
+
+    lucide-icon {
+      color: var(--color-text-secondary);
+    }
   }
 
   &__ayuda {
     margin: 0;
     font-size: 0.875rem;
-    line-height: 1.5;
-    color: var(--color-text-muted);
+    line-height: 1.55;
+    color: var(--color-text-secondary);
 
     &--pendiente {
       display: flex;
-      align-items: center;
-      gap: 0.375rem;
-      color: color-mix(in srgb, var(--color-text-muted) 70%, orange);
+      align-items: flex-start;
+      gap: 0.5rem;
+      color: var(--color-text-primary);
+
+      lucide-icon {
+        flex: none;
+        margin-top: 0.125rem;
+        color: var(--color-warning);
+      }
     }
   }
 
+  /* Los botones de las tarjetas son `.btn` globales; aquí solo su sitio en la tarjeta. */
   &__boton {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
     margin-top: auto;
-    box-sizing: border-box;
-    min-height: 2.5rem;
-    padding: 0.625rem 1rem;
-    /* Borde de 1px en TODAS las variantes: con `none` el botón sólido medía 2px menos que el
-       de contorno y, lado a lado, las dos tarjetas no quedaban a la misma altura. */
-    border: 1px solid transparent;
-    border-radius: 0.5rem;
-    line-height: 1.25;
-    background: var(--color-primary);
-    color: var(--color-on-primary, #fff);
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-    text-decoration: none;
 
-    &:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    &--outline {
-      background: transparent;
-      border: 1px solid var(--color-primary);
-      color: var(--color-primary);
+    /* Desconectar fuera de la confirmación: secundario, con el texto en rojo. */
+    &--peligro,
+    &--peligro lucide-icon {
+      color: var(--color-error);
     }
 
     &--peligro {
-      background: transparent;
-      border: 1px solid #dc2626;
-      color: #dc2626;
-
-      &:hover:not(:disabled) {
-        background: color-mix(in srgb, #dc2626 8%, transparent);
+      @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:disabled) {
+          color: var(--color-error);
+          box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-error) 45%, transparent);
+        }
       }
     }
   }
@@ -135,22 +127,22 @@
     display: flex;
     flex-direction: column;
     gap: 0.375rem;
-    font-size: 0.8125rem;
-    line-height: 1.45;
-    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
 
-    strong { color: var(--color-text-primary); }
+    strong {
+      color: var(--color-text-primary);
+    }
   }
 
   /* «Antes de empezar»: lo que evita el tropiezo del primer cliente real. */
   &__antes {
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
-    padding: 0.75rem 0.875rem;
-    border-radius: 0.625rem;
-    background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
-    font-size: 0.8125rem;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+    font-size: 0.875rem;
     color: var(--color-text-primary);
   }
 
@@ -159,21 +151,23 @@
     display: flex;
     flex-direction: column;
     gap: 0.625rem;
-    padding: 0.75rem 0.875rem;
-    border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
-    border-radius: 0.625rem;
-    font-size: 0.8125rem;
-    line-height: 1.45;
+    padding: 0.875rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
     color: var(--color-text-primary);
 
-    .cw__boton { margin-top: 0; align-self: flex-start; }
+    .cw__boton {
+      margin-top: 0;
+      align-self: flex-start;
+    }
   }
 
   &__aviso--caido {
-    margin-bottom: 0.75rem;
-    border-color: #fca5a5;
-    background: #fef2f2;
-    color: #7f1d1d;
+    background: var(--color-error-bg);
+
+    strong {
+      color: var(--color-error);
+    }
   }
 
   &__card--apagada {
@@ -183,11 +177,13 @@
   /* Los dos caminos de «Tu propio número». */
   &__caminos {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
     gap: 0.625rem;
     margin-top: auto;
 
-    .cw__boton { margin-top: 0; }
+    .cw__boton {
+      margin-top: 0;
+    }
   }
 
   &__camino {
@@ -203,11 +199,11 @@
 
   &__camino-sub {
     font-size: 0.75rem;
-    font-weight: 400;
+    font-weight: 500;
     opacity: 0.85;
   }
 
-  /* Ayuda al final de la vista. */
+  /* Ayuda al final de la vista: una capa callada, sin borde punteado. */
   &__soporte {
     display: flex;
     align-items: center;
@@ -215,9 +211,10 @@
     flex-wrap: wrap;
     gap: 0.75rem 1rem;
     padding: 1rem 1.25rem;
-    border: 1px dashed var(--color-border);
-    border-radius: 0.875rem;
-    background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
+
+    .cw__boton {
+      margin-top: 0;
+    }
   }
 
   &__soporte-texto {
@@ -226,63 +223,72 @@
     gap: 0.125rem;
     min-width: 0;
     font-size: 0.875rem;
-    color: var(--color-text-muted);
+    color: var(--color-text-secondary);
 
-    strong { color: var(--color-text-primary); }
+    strong {
+      color: var(--color-text-primary);
+    }
   }
 
   /* Confirmación de dos pasos antes de desconectar — nunca en el primer clic. */
   &__confirmar {
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
-    padding: 0.875rem;
-    border: 1px solid color-mix(in srgb, #dc2626 35%, var(--color-border));
-    border-radius: 0.625rem;
-    background: color-mix(in srgb, #dc2626 6%, var(--color-surface));
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    background: var(--color-error-bg);
   }
 
   &__confirmar-texto {
     display: flex;
     align-items: flex-start;
-    gap: 0.375rem;
+    gap: 0.5rem;
     margin: 0;
-    font-size: 0.8125rem;
-    line-height: 1.4;
+    font-size: 0.875rem;
+    line-height: 1.45;
     color: var(--color-text-primary);
 
-    lucide-icon { flex-shrink: 0; color: #dc2626; margin-top: 0.125rem; }
+    lucide-icon {
+      flex-shrink: 0;
+      color: var(--color-error);
+      margin-top: 0.125rem;
+    }
   }
 
   &__confirmar-botones {
     display: flex;
     gap: 0.5rem;
 
-    .cw__boton { margin-top: 0; flex: 1; }
+    .cw__boton {
+      margin-top: 0;
+      flex: 1;
+    }
   }
 
   &__alerta {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.75rem 1rem;
-    border-radius: 0.625rem;
     font-size: 0.875rem;
 
     &--error {
-      background: color-mix(in srgb, #dc2626 12%, var(--color-surface));
-      color: #dc2626;
+      background: var(--color-error-bg);
+      color: var(--color-text-primary);
+
+      lucide-icon {
+        flex: none;
+        color: var(--color-error);
+      }
     }
   }
 
-  &__cargando,
-  &__vacio {
+  &__cargando {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0.5rem;
     padding: 3rem 1rem;
-    color: var(--color-text-muted);
+    color: var(--color-text-secondary);
   }
 
   &__spin {
@@ -293,5 +299,11 @@
 @keyframes cw-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cw__spin {
+    animation: none;
   }
 }

@@ -192,4 +192,21 @@ describe('AdminLayoutComponent — menú por grupos', () => {
     expect(pie?.getAttribute('aria-label')).toBe('Cuenta');
     http.match(() => true);
   });
+
+  it('el avatar abre el menú de la cuenta con nombre, rol, Configuración y Cerrar sesión', async () => {
+    const { el, fixture, http } = await montar(usuario([['ADMINISTRADOR']]));
+    const boton = el.querySelector('.adm__user') as HTMLButtonElement;
+    expect(boton.tagName).toBe('BUTTON');
+    expect(boton.getAttribute('aria-haspopup')).toBe('menu');
+    boton.click();
+    fixture.detectChanges();
+    const menu = el.querySelector('#adm-cuenta-menu');
+    expect(menu?.textContent).toContain('Ana Ruiz');
+    expect(menu?.textContent).toContain('Administrador');
+    const opciones = [...(menu?.querySelectorAll('[role="menuitem"]') ?? [])].map((n) =>
+      n.textContent?.trim(),
+    );
+    expect(opciones).toEqual(['Configuración', 'Cerrar sesión']);
+    http.match(() => true);
+  });
 });

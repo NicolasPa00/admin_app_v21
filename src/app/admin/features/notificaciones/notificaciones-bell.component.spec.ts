@@ -7,7 +7,11 @@ import { NotificacionService } from '../../data-access/notificacion.service';
 import { ConversacionEsperando } from '../../models/notificacion.models';
 import { NotificacionesBellComponent } from './notificaciones-bell.component';
 
-const espera = (id: string, negocio: number, over: Partial<ConversacionEsperando> = {}): ConversacionEsperando => ({
+const espera = (
+  id: string,
+  negocio: number,
+  over: Partial<ConversacionEsperando> = {},
+): ConversacionEsperando => ({
   id_conversacion: id,
   id_negocio: negocio,
   negocio: `Negocio ${negocio}`,
@@ -68,7 +72,7 @@ describe('Campana — conversaciones que esperan respuesta', () => {
     const items = Array.from(v.el.querySelectorAll('.notif-item--espera'));
     expect(items).toHaveLength(2);
     expect(items[0].querySelector('.notif-item__title')?.textContent?.trim()).toBe('Ana Prueba');
-    expect(items[1].querySelector('.notif-item__title')?.textContent?.trim()).toBe('+573104445566');
+    expect(items[1].querySelector('.notif-item__title')?.textContent?.trim()).toBe('+57 310 444 5566');
 
     const router = TestBed.inject(Router);
     const ir = vi.spyOn(router, 'navigate').mockResolvedValue(true);
@@ -87,5 +91,19 @@ describe('Campana — conversaciones que esperan respuesta', () => {
     v.abrir();
     expect(v.el.textContent).toContain('Sin notificaciones');
     expect(v.el.querySelector('.notif-item--espera')).toBeFalsy();
+  });
+
+  it('con más de 99 pendientes la insignia dice «99+»', async () => {
+    const v = await montar([espera('a', 1)], 120, 5);
+    expect((v.el.querySelector('.notif-badge') as HTMLElement).textContent?.trim()).toBe('99+');
+  });
+
+  it('Escape cierra el panel', async () => {
+    const v = await montar([espera('a', 1)]);
+    v.abrir();
+    expect(v.el.querySelector('.notif-dropdown')).toBeTruthy();
+    v.el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    v.fixture.detectChanges();
+    expect(v.el.querySelector('.notif-dropdown')).toBeFalsy();
   });
 });

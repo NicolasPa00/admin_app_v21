@@ -11,8 +11,22 @@ import {
 } from '@angular/core';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
-  ChartColumn, Building2, Receipt, Wallet, Users, CalendarCheck, MessageCircle,
-  Package, LogIn, Store, AlertCircle, Loader2, RefreshCw, Eye, EyeOff, TrendingUp,
+  ChartColumn,
+  Building2,
+  Receipt,
+  Wallet,
+  Users,
+  CalendarCheck,
+  MessageCircle,
+  Package,
+  LogIn,
+  Store,
+  AlertCircle,
+  Loader2,
+  RefreshCw,
+  Eye,
+  EyeOff,
+  TrendingUp,
 } from '../../../core/icons/phosphor';
 
 import { EstadisticasService } from '../../data-access/estadisticas.service';
@@ -36,28 +50,24 @@ const AREA_PAD = { top: 16, right: 16, bottom: 30, left: 62 };
  * Nombre y color de cada vertical.
  *
  * Los colores son una paleta CATEGÓRICA: identifican al aplicativo, no su tamaño, así que el
- * orden es fijo y no se recicla ni se reordena al filtrar. Cuatro de los cinco son tokens del
- * admin (`--color-accent-*` y el índigo de marca); el cian es el único hue nuevo, y entra porque
- * hacen falta cinco slots distinguibles. La combinación está verificada para daltonismo
- * (separación CVD ΔE ≥ 8 en el par más cercano, naranja↔verde) y contraste ≥ 3:1 sobre la
- * superficie clara — no cambiarlos a ojo.
+ * orden es fijo y no se recicla ni se reordena al filtrar. Desde el rediseño 2026-12 son SOLO
+ * tokens del panel (el violeta de marca, los acentos y los de estado informativo y neutro): nada
+ * de índigo ni rosa sueltos. Van como `var(--…)` y se pintan con `[style.*]`, que sí resuelve
+ * variables (un atributo de presentación del SVG no siempre lo hace).
  */
 const VERTICALES: Record<Vertical, { label: string; color: string }> = {
-  restaurante: { label: 'Restaurante', color: '#4F46E5' },
-  reserva:     { label: 'Reservas',    color: '#38A169' },
-  celulares:   { label: 'Celulares',   color: '#D53F8C' },
-  parqueadero: { label: 'Parqueadero', color: '#C05621' },
-  gym:         { label: 'Gimnasio',    color: '#7B1FA2' },
-  tienda:      { label: 'Tienda',      color: '#0891B2' },
-  otro:        { label: 'Otros',       color: '#64748B' },
+  restaurante: { label: 'Restaurante', color: 'var(--color-primary)' },
+  reserva: { label: 'Reservas', color: 'var(--color-accent-green)' },
+  celulares: { label: 'Celulares', color: 'var(--color-accent-orange)' },
+  parqueadero: { label: 'Parqueadero', color: 'var(--color-info)' },
+  gym: { label: 'Gimnasio', color: 'var(--color-accent-blue)' },
+  tienda: { label: 'Tienda', color: 'var(--color-sidebar-bg)' },
+  otro: { label: 'Otros', color: 'var(--color-neutral)' },
 };
 
 const DIAS = ['', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
-const MESES = [
-  'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-  'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
-];
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 /** Techo «redondo» para el eje Y: 1, 2, 2.5, 5 o 10 × 10^n. */
 function niceMax(value: number): number {
@@ -100,9 +110,10 @@ function smoothPath(pts: Array<{ x: number; y: number }>): string {
   }
   let d = `M${pts[0].x},${pts[0].y}`;
   for (let i = 0; i < n - 1; i++) {
-    d += ` C${pts[i].x + dx[i] / 3},${pts[i].y + (t[i] * dx[i]) / 3}`
-      + ` ${pts[i + 1].x - dx[i] / 3},${pts[i + 1].y - (t[i + 1] * dx[i]) / 3}`
-      + ` ${pts[i + 1].x},${pts[i + 1].y}`;
+    d +=
+      ` C${pts[i].x + dx[i] / 3},${pts[i].y + (t[i] * dx[i]) / 3}` +
+      ` ${pts[i + 1].x - dx[i] / 3},${pts[i + 1].y - (t[i + 1] * dx[i]) / 3}` +
+      ` ${pts[i + 1].x},${pts[i + 1].y}`;
   }
   return d;
 }
@@ -133,8 +144,22 @@ function smoothPath(pts: Array<{ x: number; y: number }>): string {
       provide: LUCIDE_ICONS,
       multi: true,
       useValue: new LucideIconProvider({
-        ChartColumn, Building2, Receipt, Wallet, Users, CalendarCheck, MessageCircle,
-        Package, LogIn, Store, AlertCircle, Loader2, RefreshCw, Eye, EyeOff, TrendingUp,
+        ChartColumn,
+        Building2,
+        Receipt,
+        Wallet,
+        Users,
+        CalendarCheck,
+        MessageCircle,
+        Package,
+        LogIn,
+        Store,
+        AlertCircle,
+        Loader2,
+        RefreshCw,
+        Eye,
+        EyeOff,
+        TrendingUp,
       }),
     },
   ],
@@ -152,11 +177,11 @@ export class EstadisticasComponent implements OnInit {
   /** Oculta los nombres de los inquilinos para poder enseñar el ranking a un tercero. */
   protected readonly anonimo = signal(false);
 
-  protected readonly rangos: Array<{ valor: RangoPreset; label: string }> = [
-    { valor: 'todo', label: 'Todo el historial' },
-    { valor: '12m', label: 'Últimos 12 meses' },
-    { valor: '90d', label: 'Últimos 90 días' },
-    { valor: '30d', label: 'Últimos 30 días' },
+  protected readonly rangos: Array<{ valor: RangoPreset; label: string; corto: string }> = [
+    { valor: 'todo', label: 'Todo el historial', corto: 'Todo' },
+    { valor: '12m', label: 'Últimos 12 meses', corto: '12 meses' },
+    { valor: '90d', label: 'Últimos 90 días', corto: '90 d' },
+    { valor: '30d', label: 'Últimos 30 días', corto: '30 d' },
   ];
 
   ngOnInit(): void {
@@ -206,10 +231,26 @@ export class EstadisticasComponent implements OnInit {
     const r = this.datos()?.resumen;
     if (!r) return [];
     return [
-      { label: 'Negocios en el sistema', valor: this.fmtEntero(r.negocios_activos), nota: `${r.verticales} verticales activos` },
-      { label: 'Operaciones gestionadas', valor: this.fmtEntero(r.transacciones), nota: 'pedidos, citas y ventas' },
-      { label: 'Ventas procesadas', valor: this.fmtCompacto(r.monto_cobrado), nota: `ticket promedio ${this.fmtMoneda(r.ticket_promedio)}` },
-      { label: 'Clientes atendidos', valor: this.fmtEntero(r.clientes), nota: 'personas en los directorios' },
+      {
+        label: 'Negocios en el sistema',
+        valor: this.fmtEntero(r.negocios_activos),
+        nota: `${r.verticales} verticales activos`,
+      },
+      {
+        label: 'Operaciones gestionadas',
+        valor: this.fmtEntero(r.transacciones),
+        nota: 'pedidos, citas y ventas',
+      },
+      {
+        label: 'Ventas procesadas',
+        valor: this.fmtCompacto(r.monto_cobrado),
+        nota: `ticket promedio ${this.fmtMoneda(r.ticket_promedio)}`,
+      },
+      {
+        label: 'Clientes atendidos',
+        valor: this.fmtEntero(r.clientes),
+        nota: 'personas en los directorios',
+      },
     ];
   });
 
@@ -221,19 +262,35 @@ export class EstadisticasComponent implements OnInit {
     return Math.max(1, Math.round(ms / 86_400_000));
   });
 
-  // ── Tarjetas de detalle ─────────────────────────────────────────────────
-  protected readonly tarjetas = computed(() => {
+  // ── Detalle: dos grupos de cuatro cifras ─────────────────────────────────
+  protected readonly gruposDetalle = computed(() => {
     const r = this.datos()?.resumen;
     if (!r) return [];
     return [
-      { icon: 'receipt', label: 'Pedidos de restaurante', valor: this.fmtEntero(r.pedidos) },
-      { icon: 'package', label: 'Productos despachados', valor: this.fmtEntero(r.items_vendidos) },
-      { icon: 'calendar-check', label: 'Citas y reservas agendadas', valor: this.fmtEntero(r.agendamientos) },
-      { icon: 'message-circle', label: 'Mensajes atendidos por el asistente', valor: this.fmtEntero(r.mensajes_asistente) },
-      { icon: 'users', label: 'Personas trabajando en el sistema', valor: this.fmtEntero(r.usuarios) },
-      { icon: 'log-in', label: 'Inicios de sesión', valor: this.fmtEntero(r.sesiones) },
-      { icon: 'store', label: 'Productos y servicios publicados', valor: this.fmtEntero(r.productos_catalogo + r.servicios_catalogo) },
-      { icon: 'wallet', label: 'Operaciones cobradas', valor: this.fmtEntero(r.transacciones_cobradas) },
+      {
+        titulo: 'Operación',
+        cifras: [
+          { label: 'Pedidos de restaurante', valor: this.fmtEntero(r.pedidos) },
+          { label: 'Productos despachados', valor: this.fmtEntero(r.items_vendidos) },
+          { label: 'Citas y reservas agendadas', valor: this.fmtEntero(r.agendamientos) },
+          { label: 'Operaciones cobradas', valor: this.fmtEntero(r.transacciones_cobradas) },
+        ],
+      },
+      {
+        titulo: 'Uso',
+        cifras: [
+          {
+            label: 'Mensajes atendidos por el asistente',
+            valor: this.fmtEntero(r.mensajes_asistente),
+          },
+          { label: 'Personas trabajando en el sistema', valor: this.fmtEntero(r.usuarios) },
+          { label: 'Inicios de sesión', valor: this.fmtEntero(r.sesiones) },
+          {
+            label: 'Productos y servicios publicados',
+            valor: this.fmtEntero(r.productos_catalogo + r.servicios_catalogo),
+          },
+        ],
+      },
     ];
   });
 
@@ -287,13 +344,22 @@ export class EstadisticasComponent implements OnInit {
       label: esMonto ? this.fmtCompacto((max * k) / 4) : this.fmtEntero((max * k) / 4),
     }));
 
-    // Como mucho seis etiquetas en el eje X: con una por mes se solapan en cuanto el historial
-    // pasa de medio año.
-    const cuantas = Math.min(n, 6);
+    // Etiquetas del eje X a paso fijo (cada mes, cada dos, cada tres…), contadas desde el último
+    // mes hacia atrás para que el mes en curso siempre lleve la suya. Como mucho seis; en el
+    // celular (gráfica de menos de 480 px) cuatro y cortas: «ene ’26», «mar»…
+    const estrecho = w < 480;
+    const maximo = estrecho ? 4 : 6;
+    const paso = Math.max(1, Math.ceil(n / maximo));
     const etiquetas: Array<{ x: number; label: string }> = [];
-    for (let k = 0; k < cuantas; k++) {
-      const idx = cuantas === 1 ? 0 : Math.round((k * (n - 1)) / (cuantas - 1));
-      etiquetas.push({ x: puntos[idx].x, label: this.fmtMes(puntos[idx].mes) });
+    let primera = true;
+    for (let idx = 0; idx < n; idx++) {
+      if ((n - 1 - idx) % paso !== 0) continue;
+      const mes = puntos[idx].mes;
+      etiquetas.push({
+        x: puntos[idx].x,
+        label: estrecho ? this.fmtMesCorto(mes, primera) : this.fmtMes(mes),
+      });
+      primera = false;
     }
 
     return { puntos, linea, relleno, ticks, etiquetas, baseY, hayDatos: n > 0 };
@@ -429,16 +495,15 @@ export class EstadisticasComponent implements OnInit {
 
   // ── Presentación ────────────────────────────────────────────────────────
   private readonly enteroFmt = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
-  private readonly monedaFmt = new Intl.NumberFormat('es-CO', {
-    style: 'currency', currency: 'COP', maximumFractionDigits: 0,
-  });
 
   protected fmtEntero(v: number): string {
     return this.enteroFmt.format(Math.round(Number(v) || 0));
   }
 
+  /** Pesos en es-CO, sin espacio tras el signo: `$20.700` (la misma forma en toda la consola). */
   protected fmtMoneda(v: number): string {
-    return this.monedaFmt.format(Number(v) || 0);
+    const n = Math.round(Number(v) || 0);
+    return `${n < 0 ? '-' : ''}$${this.enteroFmt.format(Math.abs(n))}`;
   }
 
   /** Dinero resumido: `$173,5 M`. Los totales de la plataforma no caben en una tarjeta. */
@@ -454,7 +519,7 @@ export class EstadisticasComponent implements OnInit {
   }
 
   protected fmtPct(v: number): string {
-    return `${(Number(v) || 0).toLocaleString('es-CO', { maximumFractionDigits: 1 })}%`;
+    return `${(Number(v) || 0).toLocaleString('es-CO', { maximumFractionDigits: 1 })} %`;
   }
 
   /** `2026-04` → `abr 2026`. */
@@ -465,10 +530,27 @@ export class EstadisticasComponent implements OnInit {
     return `${MESES[idx]} ${anio}`;
   }
 
+  /** `2026-04` → `abr`; con el año (`ene ’26`) en enero o en la primera etiqueta. */
+  protected fmtMesCorto(mes: string, conAnio: boolean): string {
+    const [anio, m] = (mes ?? '').split('-');
+    const idx = Number(m) - 1;
+    if (!anio || idx < 0 || idx > 11) return mes ?? '';
+    return idx === 0 || conAnio ? `${MESES[idx]} ’${anio.slice(2)}` : MESES[idx];
+  }
+
+  /** `RESTAURANTE` → `Restaurante`: el módulo se lee como dato, no como sello en mayúsculas. */
+  protected fmtTipo(tipo: string | null | undefined): string {
+    if (!tipo) return '—';
+    const t = tipo.toLowerCase().replace(/_/g, ' ');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
   protected fmtFecha(iso: string | null): string {
     if (!iso) return '—';
     return new Date(`${iso}T00:00:00`).toLocaleDateString('es-CO', {
-      day: 'numeric', month: 'long', year: 'numeric',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
     });
   }
 

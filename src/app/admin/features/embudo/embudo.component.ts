@@ -7,13 +7,12 @@ import {
   signal,
 } from '@angular/core';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
-import {
-  AlertCircle, Phone, RefreshCw, Users,
-} from '../../../core/icons/phosphor';
+import { AlertCircle, Phone, RefreshCw, Users } from '../../../core/icons/phosphor';
 
 import { EstadisticasService } from '../../data-access/estadisticas.service';
 import { Embudo, EstadoEmbudo, NegocioEmbudo } from '../../models/embudo.models';
 import { LoadingState } from '../../models/admin.models';
+import { PaginadorComponent, paginar } from '../../../shared/paginador/paginador.component';
 
 type Rango = 'todo' | '90' | '30';
 
@@ -25,6 +24,45 @@ const ESTADOS: Record<EstadoEmbudo, { label: string; tono: 'ok' | 'aviso' | 'mal
   cliente_vencido: { label: 'Plan vencido', tono: 'aviso' },
   prueba_vencida: { label: 'Prueba vencida', tono: 'mal' },
   baja: { label: 'Baja', tono: 'mal' },
+};
+
+/**
+ * Tildes de las palabras que salen en las claves de oficio (se guardan en mayúsculas y sin tilde:
+ * «SERVICIO TECNICO CELULARES»). Solo presentación: el dato no cambia.
+ */
+const TILDES: Record<string, string> = {
+  tecnico: 'técnico',
+  tecnica: 'técnica',
+  tecnologia: 'tecnología',
+  estetica: 'estética',
+  barberia: 'barbería',
+  peluqueria: 'peluquería',
+  panaderia: 'panadería',
+  pasteleria: 'pastelería',
+  cafeteria: 'cafetería',
+  heladeria: 'heladería',
+  pizzeria: 'pizzería',
+  papeleria: 'papelería',
+  ferreteria: 'ferretería',
+  drogueria: 'droguería',
+  carniceria: 'carnicería',
+  licoreria: 'licorería',
+  joyeria: 'joyería',
+  optica: 'óptica',
+  gestion: 'gestión',
+  clinica: 'clínica',
+  odontologia: 'odontología',
+  veterinaria: 'veterinaria',
+  electronica: 'electrónica',
+  telefonia: 'telefonía',
+  accesorios: 'accesorios',
+  gimnasio: 'gimnasio',
+  musica: 'música',
+  fotografia: 'fotografía',
+  lavanderia: 'lavandería',
+  floristeria: 'floristería',
+  rapida: 'rápida',
+  comidas: 'comidas',
 };
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -39,7 +77,7 @@ const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'o
 @Component({
   selector: 'app-embudo',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, PaginadorComponent],
   templateUrl: './embudo.component.html',
   styleUrl: './embudo.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -83,7 +121,8 @@ export class EmbudoComponent implements OnInit {
     return pasos.map((p, i) => ({
       ...p,
       pct: k.registrados ? Math.round((p.n / k.registrados) * 100) : 0,
-      ancho: k.registrados ? Math.max(4, (p.n / k.registrados) * 100) : 0,
+      // Con cero, sin barra: el ancho mínimo pintaba un punto violeta que parecía «algo».
+      ancho: k.registrados && p.n ? Math.max(4, (p.n / k.registrados) * 100) : 0,
       caida: i > 0 && pasos[i - 1].n ? Math.round((1 - p.n / pasos[i - 1].n) * 100) : null,
     }));
   });
@@ -108,6 +147,33 @@ export class EmbudoComponent implements OnInit {
     return f === 'todos' ? lista : lista.filter((n) => n.estado === f);
   });
 
+  // ── Paginación en el cliente (antes eran 46 filas seguidas: 4.600 px de página) ──
+  private readonly _pagina = signal(1);
+  readonly tamano = signal(10);
+
+  readonly pagina = computed(() => {
+    const ultima = Math.max(1, Math.ceil(this.negociosFiltrados().length / this.tamano()));
+    return Math.min(this._pagina(), ultima);
+  });
+
+  readonly negociosPagina = computed(() =>
+    paginar(this.negociosFiltrados(), this.pagina(), this.tamano()),
+  );
+
+  irAPagina(p: number): void {
+    this._pagina.set(p);
+  }
+
+  cambiarTamano(t: number): void {
+    this.tamano.set(t);
+    this._pagina.set(1);
+  }
+
+  /** «Embudo de …» en la cabecera de la tarjeta destacada. */
+  readonly rangoTexto = computed(() =>
+    this._rango() === 'todo' ? 'todo el historial' : `los últimos ${this._rango()} días`,
+  );
+
   ngOnInit(): void {
     this.cargar();
   }
@@ -129,12 +195,14 @@ export class EmbudoComponent implements OnInit {
     if (r === this._rango()) return;
     this._rango.set(r);
     this._filtro.set('todos');
+    this._pagina.set(1);
     this._datos.set(null);
     this.cargar();
   }
 
   cambiarFiltro(f: EstadoEmbudo | 'todos'): void {
     this._filtro.set(f);
+    this._pagina.set(1);
   }
 
   etiquetaEstado(e: EstadoEmbudo): string {
@@ -143,6 +211,46 @@ export class EmbudoComponent implements OnInit {
 
   tonoEstado(e: EstadoEmbudo): string {
     return ESTADOS[e].tono;
+  }
+
+  /**
+   * Sello del estado. «Prueba vencida» es un hecho, no una acción: va gris (antes 28 de 46 filas
+   * en rojo, todo gritaba). Relleno solo para la prueba que vence en 3 días o menos.
+   */
+  /** La única tarea que pesa más que las otras: el negocio dejó de usar EscalApp. */
+  riesgoDeBaja(n: NegocioEmbudo): boolean {
+    return !!n.alerta && n.alerta.includes('riesgo de baja');
+  }
+
+  /** El texto de la tarea; con el sello «Riesgo de baja» delante no se repite al final. */
+  textoAlerta(n: NegocioEmbudo): string {
+    const t = n.alerta ?? '';
+    return this.riesgoDeBaja(n) ? t.replace(/:\s*riesgo de baja\s*$/, '') : t;
+  }
+
+  selloEstado(n: NegocioEmbudo): { tono: string; accion: boolean } {
+    switch (n.estado) {
+      case 'cliente':
+        return { tono: 'success', accion: false };
+      case 'en_prueba':
+        return { tono: 'info', accion: n.dias_prueba !== null && n.dias_prueba <= 3 };
+      case 'cliente_vencido':
+        return { tono: 'warning', accion: false };
+      default:
+        return { tono: 'neutral', accion: false };
+    }
+  }
+
+  /** `SERVICIO TECNICO CELULARES` → `Servicio técnico celulares`: mayúscula solo al inicio. */
+  oficio(rubro: string | null | undefined): string | null {
+    if (!rubro) return null;
+    const t = rubro
+      .toLowerCase()
+      .replace(/_/g, ' ')
+      .split(' ')
+      .map((w) => TILDES[w] ?? w)
+      .join(' ');
+    return t.charAt(0).toUpperCase() + t.slice(1);
   }
 
   fecha(iso: string | null): string {
@@ -166,10 +274,10 @@ export class EmbudoComponent implements OnInit {
     return n.dias_sin_uso === 1 ? 'Ayer' : `Hace ${n.dias_sin_uso} días`;
   }
 
+  /** Pesos en es-CO, sin espacio tras el signo: `$20.700` (la misma forma en toda la consola). */
   dinero(v: number): string {
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency', currency: 'COP', maximumFractionDigits: 0,
-    }).format(v);
+    const n = Math.round(Number(v) || 0);
+    return `${n < 0 ? '-' : ''}$${n === 0 ? '0' : Math.abs(n).toLocaleString('es-CO')}`;
   }
 
   private fechas(r: Rango): { desde: string | null } {

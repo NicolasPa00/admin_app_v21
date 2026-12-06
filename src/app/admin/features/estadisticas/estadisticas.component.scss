@@ -2,8 +2,7 @@
   EstadisticasComponent — «EscalApp en números» (Super Admin).
 
   Tokens: los del admin (`--color-*`, `_theme.scss`). Los colores de serie los pone el
-  componente en línea (paleta categórica verificada, ver el .ts) porque identifican al vertical
-  y no al estado: ni son tokens de marca ni deben cambiar con la paleta del inquilino.
+  componente en línea (paleta categórica de tokens, ver el .ts) porque identifican al vertical.
 */
 :host {
   display: block;
@@ -21,10 +20,11 @@
   /* ── Cabecera ─────────────────────────────────────────── */
   &__head {
     display: flex;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
     flex-wrap: wrap;
+    margin-bottom: 4px;
   }
 
   &__title {
@@ -51,112 +51,132 @@
     max-width: 100%;
   }
 
-  /* Los cuatro rangos. Un solo control de filtro en toda la vista, a propósito. */
-  &__refresh { font-size: var(--font-size-sm); padding: 0.45rem 0.9rem; }
-
-  &__spin { animation: est-spin 0.9s linear infinite; }
-
-  /* ── Titular ──────────────────────────────────────────── */
-  &__hero {
-    padding: 1.25rem 1.5rem 1.5rem;
-    border-radius: var(--radius-lg);
-    background:
-      linear-gradient(135deg,
-        color-mix(in srgb, var(--color-primary) 96%, transparent),
-        color-mix(in srgb, var(--color-primary-hover) 92%, transparent));
-    color: #fff;
-    box-shadow: var(--shadow-md);
+  /* Los cuatro rangos. Un solo control de filtro en toda la vista, a propósito. En una fila; si
+     no cabe, se desplaza de lado con un desvanecido en el borde. */
+  &__rangos {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
-  &__hero-caption {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin: 0 0 1.1rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.82);
+  &__rango-corto {
+    display: none;
   }
 
-  &__hero-grid {
+  &__spin {
+    animation: est-spin 0.9s linear infinite;
+  }
+
+  /* ── Titular (destacada) ──────────────────────────────── */
+  &__hero-cuerpo {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 1.25rem;
-  }
-
-  &__hero-item { min-width: 0; }
-
-  &__hero-value {
-    margin: 0;
-    font-size: 2.125rem;
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: center;
+    gap: 24px;
+    padding: 20px;
   }
 
   &__hero-label {
-    margin: 0.3rem 0 0;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.92);
-  }
-
-  &__hero-note {
-    margin: 0.15rem 0 0;
-    font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.68);
-  }
-
-  /* ── Tarjetas de detalle ──────────────────────────────── */
-  &__tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-    gap: 0.75rem;
-  }
-
-  &__tile {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.9rem 1rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-  }
-
-  &__tile-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 34px;
-    width: 34px;
-    height: 34px;
-    border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-    color: var(--color-primary);
-  }
-
-  &__tile-value {
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: 800;
-    line-height: 1.2;
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+
+  &__hero-value {
+    margin: 2px 0 4px;
+    font-size: 2rem;
+    font-weight: 750;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
     color: var(--color-text-primary);
   }
 
-  &__tile-label {
-    margin: 0.1rem 0 0;
-    font-size: 0.75rem;
+  &__hero-note {
+    margin: 0;
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
-    line-height: 1.35;
+  }
+
+  &__hero-capa {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 14px 16px;
+
+    > div {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    dt {
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  &__hero-cifra {
+    font-size: 1.375rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: var(--color-text-primary);
+  }
+
+  &__hero-nota2 {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
+  /* ── Detalle: una tarjeta, dos grupos de cifras ──────── */
+  &__detalle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 20px;
+  }
+
+  &__grupo {
+    min-width: 0;
+
+    /* Un solo sistema de líneas: sin el fondo-borde ni el radio de `.es-cifras` (dejaban ver
+       esquinas de tarjeta), solo separadores de 1 px ENTRE celdas (izquierda y arriba). */
+    .es-cifras {
+      --cifras-cols: 2;
+      gap: 0;
+      background: none;
+      border-radius: 0;
+      overflow: visible;
+    }
+
+    .es-cifras__item {
+      background: none;
+    }
+
+    .es-cifras__item:nth-child(2n + 1) {
+      padding-left: 0;
+    }
+
+    .es-cifras__item:nth-child(2n) {
+      border-left: 1px solid var(--color-border);
+    }
+
+    .es-cifras__item:nth-child(n + 3) {
+      border-top: 1px solid var(--color-border);
+    }
   }
 
   /* ── Tarjeta de gráfica ───────────────────────────────── */
   &__card {
-    padding: 1.1rem 1.25rem 1.25rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    padding: 20px;
     min-width: 0;
   }
 
@@ -212,11 +232,10 @@
     font-size: 0.6875rem;
   }
 
-  &__stop-top { stop-color: var(--est-serie); stop-opacity: 0.28; }
-  &__stop-bottom { stop-color: var(--est-serie); stop-opacity: 0.02; }
-
+  /* Relleno plano y tenue bajo la línea: sin degradado. */
   &__area-fill {
-    fill: url(#estAreaFill);
+    fill: var(--est-serie);
+    fill-opacity: 0.08;
     stroke: none;
   }
 
@@ -234,7 +253,9 @@
     stroke-width: 2;
   }
 
-  &__dot--activo { stroke-width: 3; }
+  &__dot--activo {
+    stroke-width: 3;
+  }
 
   &__crosshair {
     stroke: var(--color-text-muted);
@@ -249,22 +270,31 @@
     flex-direction: column;
     gap: 1px;
     padding: 0.5rem 0.7rem;
-    background: var(--color-text-primary);
-    color: #fff;
-    border-radius: var(--radius-sm);
+    background: var(--color-sidebar-bg);
+    color: var(--color-on-primary);
+    border-radius: var(--radius-pieza);
     font-size: 0.75rem;
     white-space: nowrap;
     pointer-events: none;
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-flotante);
     z-index: 2;
 
-    &.flip { transform: translate(-100%, -115%) translateX(-10px); }
+    &.flip {
+      transform: translate(-100%, -115%) translateX(-10px);
+    }
 
-    strong { font-size: 0.9375rem; font-weight: 700; }
+    strong {
+      font-size: 0.9375rem;
+      font-weight: 700;
+    }
   }
 
-  &__tt-mes { color: rgba(255, 255, 255, 0.7); }
-  &__tt-extra { color: rgba(255, 255, 255, 0.7); }
+  &__tt-mes {
+    color: var(--color-sidebar-text);
+  }
+  &__tt-extra {
+    color: var(--color-sidebar-text);
+  }
 
   /* ── Anillo ───────────────────────────────────────────── */
   &__donut-wrap {
@@ -288,7 +318,7 @@
 
   &__donut-track {
     fill: none;
-    stroke: color-mix(in srgb, var(--color-text-primary) 7%, transparent);
+    stroke: var(--color-surface-sunken);
     stroke-width: var(--est-anillo);
   }
 
@@ -353,8 +383,14 @@
     white-space: nowrap;
   }
 
-  &__legend-pct { font-weight: 700; color: var(--color-text-primary); }
-  &__legend-val { color: var(--color-text-muted); font-size: 0.75rem; }
+  &__legend-pct {
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+  &__legend-val {
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+  }
 
   &__verticales {
     list-style: none;
@@ -367,7 +403,11 @@
     font-size: 0.75rem;
     color: var(--color-text-secondary);
 
-    li { display: inline-flex; align-items: center; gap: 0.4rem; }
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
   }
 
   /* ── Barras horizontales ──────────────────────────────── */
@@ -380,7 +420,10 @@
     gap: 0.45rem;
   }
 
-  &__bars--meses { max-height: 17rem; overflow-y: auto; }
+  &__bars--meses {
+    max-height: 17rem;
+    overflow-y: auto;
+  }
 
   &__bar-row {
     display: grid;
@@ -399,9 +442,9 @@
 
   &__bar-track {
     display: block;
-    height: 10px;
-    border-radius: var(--radius-full);
-    background: color-mix(in srgb, var(--color-text-primary) 6%, transparent);
+    height: 8px;
+    border-radius: 4px;
+    background: var(--color-surface-sunken);
     overflow: hidden;
 
     &--mini {
@@ -414,8 +457,8 @@
   &__bar-fill {
     display: block;
     height: 100%;
-    border-radius: var(--radius-full);
-    background: var(--est-serie);
+    border-radius: 4px;
+    background: var(--color-primary);
     min-width: 3px;
   }
 
@@ -428,6 +471,7 @@
     small {
       display: inline-block;
       margin-left: 0.25rem;
+      font-size: 0.75rem;
       font-weight: 600;
       color: var(--color-success);
     }
@@ -475,32 +519,10 @@
     text-align: center;
   }
 
-  /* ── Tabla del ranking ────────────────────────────────── */
-  &__tabla-wrap { overflow-x: auto; }
-
-  &__tabla {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.8125rem;
-
-    th {
-      text-align: left;
-      padding: 0 0.6rem 0.5rem;
-      font-size: 0.6875rem;
-      font-weight: 700;
-      color: var(--color-text-muted);
-      border-bottom: 1px solid var(--color-border);
-      white-space: nowrap;
-    }
-
-    td {
-      padding: 0.6rem;
-      border-bottom: 1px solid var(--color-border);
-      color: var(--color-text-secondary);
-      vertical-align: middle;
-    }
-
-    tbody tr:last-child td { border-bottom: none; }
+  /* ── Tabla del ranking (`.es-tabla`) ─────────────────── */
+  &__tabla-wrap {
+    margin: 0 -20px -20px;
+    border-radius: 0 0 var(--radius-tarjeta) var(--radius-tarjeta);
   }
 
   &__td-nombre {
@@ -509,10 +531,10 @@
     color: var(--color-text-primary);
   }
 
-  &__num {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+  &__modulo {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
   }
 
   /* ── Estados ──────────────────────────────────────────── */
@@ -530,9 +552,6 @@
     align-items: center;
     gap: 0.5rem;
     padding: 3rem 1rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
     color: var(--color-error);
     text-align: center;
   }
@@ -556,19 +575,25 @@
   }
 
   &__sk {
-    border-radius: var(--radius-lg);
-    background: color-mix(in srgb, var(--color-text-primary) 6%, transparent);
+    border-radius: var(--radius-tarjeta);
+    background: var(--color-surface-sunken);
     animation: est-pulse 1.4s ease-in-out infinite;
 
-    &--hero { height: 10.5rem; }
-    &--tile { height: 4.1rem; border-radius: var(--radius-md); }
-    &--chart { height: 19rem; }
+    &--hero {
+      height: 10.5rem;
+    }
+    &--tile {
+      height: 6.5rem;
+    }
+    &--chart {
+      height: 19rem;
+    }
   }
 
   &__sk-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+    gap: 12px;
   }
 
   &__nota {
@@ -581,20 +606,90 @@
 }
 
 @keyframes est-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes est-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .est__spin, .est__sk { animation: none; }
+  .est__spin,
+  .est__sk {
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .est__detalle {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .est__hero-cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 720px) {
+  .est__head-actions {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  .est__rangos {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .est__tabla-wrap {
+    margin: 0;
+  }
+  /* La tarjeta del ranking sigue siendo tarjeta (lleva título y botón); sus filas, capas. */
+  .est__card.es-card:has(> .es-tabla-envoltura) {
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+  .est__tabla tbody tr {
+    background: var(--color-surface-sunken);
+    box-shadow: none;
+    border-radius: var(--radius-capa);
+  }
+  .est__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 640px) {
-  .est__hero { padding: 1rem 1.1rem 1.25rem; }
-  .est__hero-value { font-size: 1.75rem; }
-  .est__bar-row { grid-template-columns: 4rem 1fr 3.6rem; }
+  .est__card {
+    padding: 16px;
+  }
+  .est__bar-row {
+    grid-template-columns: 4rem 1fr 3.6rem;
+  }
+  .est__hero-capa {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .est__hero-capa > div:last-child {
+    grid-column: 1 / -1;
+  }
+  .est__sk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .est__rango-largo {
+    display: none;
+  }
+  .est__rango-corto {
+    display: inline;
+  }
 }
