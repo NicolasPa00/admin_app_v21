@@ -9,9 +9,27 @@ import {
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
-  Landmark, Plus, Download, RefreshCw, Loader2, Pencil, Ban, CircleAlert, ArrowDownLeft,
-  ArrowUpRight, ArrowLeftRight, Search, Info, Settings, CreditCard, Receipt, Wallet, TrendingUp,
-  Copy, ChartColumn,
+  Landmark,
+  Plus,
+  Download,
+  RefreshCw,
+  Loader2,
+  Pencil,
+  Ban,
+  CircleAlert,
+  ArrowDownLeft,
+  ArrowUpRight,
+  ArrowLeftRight,
+  Search,
+  Info,
+  Settings,
+  CreditCard,
+  Receipt,
+  Wallet,
+  TrendingUp,
+  Copy,
+  ChartColumn,
+  DotsThree,
 } from '../../../core/icons/phosphor';
 
 import { CarteraService } from '../../data-access/cartera.service';
@@ -33,6 +51,7 @@ import { LoadingState } from '../../models/admin.models';
 import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
 import { PaginadorComponent, paginar } from '../../../shared/paginador/paginador.component';
 import { ToastService } from '../../../shared/toast/toast.service';
+import { MenuAcciones } from '../../../shared/menu-acciones/menu-acciones';
 
 type Pestana = 'resumen' | 'movimientos' | 'ajustes';
 type Periodo = 'mes' | 'mes_anterior' | 'trimestre' | 'anio' | 'personalizado';
@@ -72,7 +91,8 @@ function iso(d: Date): string {
 function rangoDe(periodo: Periodo): { desde: string; hasta: string } {
   const hoy = hoyBogota();
   const [a, m] = hoy.split('-').map(Number);
-  const utc = (anio: number, mes: number, dia: number) => iso(new Date(Date.UTC(anio, mes - 1, dia)));
+  const utc = (anio: number, mes: number, dia: number) =>
+    iso(new Date(Date.UTC(anio, mes - 1, dia)));
   switch (periodo) {
     case 'mes_anterior':
       return { desde: utc(a, m - 1, 1), hasta: utc(a, m, 0) };
@@ -142,12 +162,34 @@ function formularioVacio(tipo: TipoMovimiento = 'egreso'): MovimientoInput {
       provide: LUCIDE_ICONS,
       multi: true,
       useValue: new LucideIconProvider({
-        Landmark, Plus, Download, RefreshCw, Loader2, Pencil, Ban, CircleAlert, ArrowDownLeft,
-        ArrowUpRight, ArrowLeftRight, Search, Info, Settings, CreditCard, Receipt, Wallet,
-        TrendingUp, Copy, ChartColumn,
+        Landmark,
+        Plus,
+        Download,
+        RefreshCw,
+        Loader2,
+        Pencil,
+        Ban,
+        CircleAlert,
+        ArrowDownLeft,
+        ArrowUpRight,
+        ArrowLeftRight,
+        Search,
+        Info,
+        Settings,
+        CreditCard,
+        Receipt,
+        Wallet,
+        TrendingUp,
+        Copy,
+        ChartColumn,
+        DotsThree,
       }),
     },
   ],
+  host: {
+    '(document:pointerdown)': 'menu.clicFuera($event)',
+    '(window:resize)': 'menu.cerrar(false)',
+  },
   templateUrl: './cartera.component.html',
   styleUrl: './cartera.component.scss',
 })
@@ -247,12 +289,15 @@ export class CarteraComponent implements OnInit {
     const f = this.form();
     const cuenta = this.cuentasActivas().find((c) => c.id_cuenta === Number(f.id_cuenta));
     if (f.tipo === 'ingreso' || !cuenta?.aplica_gmf || f.exento_gmf) return 0;
-    const base = (this.montoCopForm() ?? 0) + (Number(f.comision) || 0) + (Number(f.iva_comision) || 0);
+    const base =
+      (this.montoCopForm() ?? 0) + (Number(f.comision) || 0) + (Number(f.iva_comision) || 0);
     return Math.round(base * (this.catalogos()?.tasa_gmf ?? TASA_GMF));
   });
 
   protected readonly cuentaFormPagaGmf = computed(
-    () => !!this.cuentasActivas().find((c) => c.id_cuenta === Number(this.form().id_cuenta))?.aplica_gmf,
+    () =>
+      !!this.cuentasActivas().find((c) => c.id_cuenta === Number(this.form().id_cuenta))
+        ?.aplica_gmf,
   );
 
   /** Lo que sube o baja la cuenta con este movimiento. */
@@ -295,7 +340,10 @@ export class CarteraComponent implements OnInit {
    * egresos incluyen comisiones y 4x1000, que también son plata que se fue.
    */
   protected readonly serieMeses = computed(() =>
-    (this.resumen()?.por_mes ?? []).map((m) => ({ ...m, salidas: m.egresos + m.costos_financieros })),
+    (this.resumen()?.por_mes ?? []).map((m) => ({
+      ...m,
+      salidas: m.egresos + m.costos_financieros,
+    })),
   );
 
   protected readonly ejeMaxMes = computed(() =>
@@ -480,8 +528,10 @@ export class CarteraComponent implements OnInit {
   // ── Formulario de movimiento ────────────────────────────
   protected nuevo(tipo: TipoMovimiento = 'egreso'): void {
     const f = formularioVacio(tipo);
-    f.id_cuenta = this.cuentasActivas().find((c) => c.tipo === 'banco')?.id_cuenta
-      ?? this.cuentasActivas()[0]?.id_cuenta ?? null;
+    f.id_cuenta =
+      this.cuentasActivas().find((c) => c.tipo === 'banco')?.id_cuenta ??
+      this.cuentasActivas()[0]?.id_cuenta ??
+      null;
     this.editando.set(null);
     this.form.set(f);
     this.gmfManual.set(false);
@@ -552,7 +602,7 @@ export class CarteraComponent implements OnInit {
     this.form.update((f) => ({
       ...f,
       moneda,
-      tasa_cop: moneda === 'COP' ? null : f.tasa_cop ?? this.catalogos()?.trm?.valor ?? null,
+      tasa_cop: moneda === 'COP' ? null : (f.tasa_cop ?? this.catalogos()?.trm?.valor ?? null),
     }));
   }
 
@@ -563,14 +613,18 @@ export class CarteraComponent implements OnInit {
     if (f.tipo === 'transferencia' && !f.id_cuenta_destino) {
       return this.errorForm.set('Elige la cuenta de destino.');
     }
-    if (f.tipo !== 'transferencia' && !f.id_categoria) return this.errorForm.set('Elige una categoría.');
+    if (f.tipo !== 'transferencia' && !f.id_categoria)
+      return this.errorForm.set('Elige una categoría.');
 
     const datos: MovimientoInput = { ...f, gmf: this.gmfManual() ? Number(f.gmf) || 0 : null };
     const m = this.editando();
     if (m && m.origen !== 'manual') {
       // De uno automático no viajan el tipo, el monto ni la moneda: los fija su origen.
       const { tipo: _t, monto: _m, moneda: _mo, id_cuenta_destino: _d, ...resto } = datos;
-      return this.enviar(this.api.actualizarMovimiento(m.id_movimiento, resto), 'Movimiento actualizado');
+      return this.enviar(
+        this.api.actualizarMovimiento(m.id_movimiento, resto),
+        'Movimiento actualizado',
+      );
     }
     this.enviar(
       m ? this.api.actualizarMovimiento(m.id_movimiento, datos) : this.api.crearMovimiento(datos),
@@ -622,7 +676,16 @@ export class CarteraComponent implements OnInit {
   // ── Cuentas, categorías, tarifas ────────────────────────
   protected editarCuenta(c?: CuentaCartera): void {
     this.cuentaEditada.set(
-      c ? { ...c } : { nombre: '', tipo: 'banco', aplica_gmf: true, saldo_inicial: 0, fecha_saldo: null, nota: null },
+      c
+        ? { ...c }
+        : {
+            nombre: '',
+            tipo: 'banco',
+            aplica_gmf: true,
+            saldo_inicial: 0,
+            fecha_saldo: null,
+            nota: null,
+          },
     );
   }
 
@@ -637,7 +700,15 @@ export class CarteraComponent implements OnInit {
     this.guardando.set(true);
     this.api
       .guardarCuenta(
-        { nombre, tipo, aplica_gmf, saldo_inicial: Number(saldo_inicial) || 0, fecha_saldo: fecha_saldo || null, nota, estado },
+        {
+          nombre,
+          tipo,
+          aplica_gmf,
+          saldo_inicial: Number(saldo_inicial) || 0,
+          fecha_saldo: fecha_saldo || null,
+          nota,
+          estado,
+        },
         c.id_cuenta,
       )
       .subscribe({
@@ -669,10 +740,12 @@ export class CarteraComponent implements OnInit {
   }
 
   protected alternarCategoria(c: CategoriaCartera): void {
-    this.api.actualizarCategoria(c.id_categoria, { estado: c.estado === 'A' ? 'I' : 'A' }).subscribe({
-      next: () => this.cargarCatalogos(),
-      error: (err) => this.toast.error(this.mensaje(err, 'No se pudo cambiar la categoría.')),
-    });
+    this.api
+      .actualizarCategoria(c.id_categoria, { estado: c.estado === 'A' ? 'I' : 'A' })
+      .subscribe({
+        next: () => this.cargarCatalogos(),
+        error: (err) => this.toast.error(this.mensaje(err, 'No se pudo cambiar la categoría.')),
+      });
   }
 
   protected editarTarifa(t: TarifaPasarela): void {
@@ -709,7 +782,53 @@ export class CarteraComponent implements OnInit {
       });
   }
 
+  // ── Menú «Más acciones» de un movimiento ────────────────
+  // Editar queda a la vista; Repetir hoy y Anular (al final, en rojo) van en el menú. Cada opción
+  // hace exactamente lo que hacía su botón en la fila.
+  protected readonly menu = new MenuAcciones('car-menu');
+
+  protected readonly movimientoDelMenu = computed(() => {
+    const m = this.menu.abierto();
+    return m ? (this.movimientos().find((x) => x.id_movimiento === m.id) ?? null) : null;
+  });
+
+  protected desdeMenu(accion: 'repetir' | 'anular'): void {
+    const m = this.movimientoDelMenu();
+    if (!m) return;
+    this.menu.cerrar(false);
+    if (accion === 'repetir') this.duplicar(m);
+    else this.pedirAnular(m);
+  }
+
   // ── Presentación ────────────────────────────────────────
+
+  /** «Resultado de este mes», «… del mes anterior»: el título de la cifra principal. */
+  protected readonly tituloResultado = computed(() => {
+    const textos: Record<Periodo, string> = {
+      mes: 'Resultado de este mes',
+      mes_anterior: 'Resultado del mes anterior',
+      trimestre: 'Resultado de los últimos 3 meses',
+      anio: 'Resultado de este año',
+      personalizado: 'Resultado del periodo',
+    };
+    return textos[this.periodo()];
+  });
+
+  /** «1–5 dic 2026», «28 nov – 5 dic 2026», «1 ene 2025 – 5 dic 2026». */
+  protected readonly rangoLegible = computed(() => rangoLegible(this.desde(), this.hasta()));
+
+  /** Una fecha `YYYY-MM-DD` como se lee: «5 dic 2026». */
+  protected fechaCorta(fecha: string | null | undefined): string {
+    return fecha ? rangoLegible(fecha, fecha) || fecha : '';
+  }
+
+  /** Un conteo con plural de verdad: «Sin movimientos», «1 movimiento», «3 movimientos». */
+  protected cuenta(n: number | null | undefined, uno: string, varios: string): string {
+    const v = Number(n ?? 0);
+    if (!v) return `Sin ${varios}`;
+    return `${v} ${v === 1 ? uno : varios}`;
+  }
+
   protected dinero(valor: number | null | undefined, moneda = 'COP'): string {
     return new Intl.NumberFormat('es-CO', {
       style: 'currency',
@@ -726,7 +845,8 @@ export class CarteraComponent implements OnInit {
   protected recibe(pasarela: string | null): string {
     if (!pasarela) return '—';
     if (pasarela === 'manual') return 'Transferencias';
-    const nombre = this.catalogos()?.tarifas.find((t) => t.pasarela === pasarela)?.nombre ?? pasarela;
+    const nombre =
+      this.catalogos()?.tarifas.find((t) => t.pasarela === pasarela)?.nombre ?? pasarela;
     return `Pagos de ${nombre}`;
   }
 
@@ -746,7 +866,8 @@ export class CarteraComponent implements OnInit {
     const [a, m] = mes.split('-').map(Number);
     return new Intl.DateTimeFormat('es-CO', { month: 'short', timeZone: 'UTC' })
       .format(new Date(Date.UTC(a, m - 1, 1)))
-      .replace('.', '');
+      .replace('.', '')
+      .slice(0, 3); // «sept» → «sep», como los demás meses de tres letras
   }
 
   protected altura(valor: number): number {
@@ -757,20 +878,60 @@ export class CarteraComponent implements OnInit {
     return Math.max(2, (valor / max) * 100);
   }
 
-  /** Cifra corta para el eje: «$1,2 M», «$450 mil». */
+  /** Cifra corta para el eje: «$ 1,2 M», «$ 450 mil». */
   protected compacto(valor: number): string {
-    if (!valor) return '$0';
-    return '$' + new Intl.NumberFormat('es-CO', { notation: 'compact', maximumFractionDigits: 2 }).format(valor);
+    // Con el mismo espacio fino que `dinero()`: «$ 20 M», «$ 0».
+    if (!valor) return '$ 0';
+    return (
+      '$ ' +
+      new Intl.NumberFormat('es-CO', { notation: 'compact', maximumFractionDigits: 2 }).format(
+        valor,
+      )
+    );
   }
 
   protected etiquetaMes(m: MesCartera): string {
-    return `${this.nombreMes(m.mes)} ${m.mes.slice(0, 4)}: ingresos ${this.dinero(m.ingresos)}, `
-      + `egresos ${this.dinero(m.egresos)}, comisiones y 4x1000 ${this.dinero(m.costos_financieros)}, `
-      + `resultado ${this.dinero(m.resultado)}`;
+    return (
+      `${this.nombreMes(m.mes)} ${m.mes.slice(0, 4)}: ingresos ${this.dinero(m.ingresos)}, ` +
+      `egresos ${this.dinero(m.egresos)}, comisiones y 4x1000 ${this.dinero(m.costos_financieros)}, ` +
+      `resultado ${this.dinero(m.resultado)}`
+    );
   }
 
   private mensaje(err: unknown, porDefecto: string): string {
     const e = (err as { error?: { message?: string; errors?: { msg?: string }[] } })?.error;
     return e?.errors?.[0]?.msg || e?.message || porDefecto;
   }
+}
+
+const MESES_CORTOS = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sept',
+  'oct',
+  'nov',
+  'dic',
+];
+
+/** Un rango de días `YYYY-MM-DD` en palabras cortas, sin repetir el mes ni el año. */
+export function rangoLegible(desde: string, hasta: string): string {
+  const partes = (d: string) => {
+    const [a, m, dia] = (d || '').split('-').map(Number);
+    return { a, m, dia };
+  };
+  const x = partes(desde);
+  const y = partes(hasta);
+  if (!x.a || !y.a) return '';
+  const mx = MESES_CORTOS[x.m - 1];
+  const my = MESES_CORTOS[y.m - 1];
+  if (desde === hasta) return `${y.dia} ${my} ${y.a}`;
+  if (x.a === y.a && x.m === y.m) return `${x.dia}–${y.dia} ${my} ${y.a}`;
+  if (x.a === y.a) return `${x.dia} ${mx} – ${y.dia} ${my} ${y.a}`;
+  return `${x.dia} ${mx} ${x.a} – ${y.dia} ${my} ${y.a}`;
 }

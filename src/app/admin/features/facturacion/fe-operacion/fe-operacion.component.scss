@@ -1,39 +1,124 @@
-// Emisión de facturación electrónica (solo super admin). Mismo lenguaje visual que la ficha
-// fiscal de encima (`.fac`): tarjetas, tokens del admin (`--color-*`) y nada de la landing.
+// Emisión de facturación electrónica (solo super admin). Piel B (rediseño 2026-12): tarjetas
+// `.es-card`, sellos `.es-sello`, botones y tabla del tema. Las secciones se separan con aire,
+// no con rayas.
 .feo {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px dashed var(--color-border);
 
-  &__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  &__title {
+  // ── Estado de emisión (la cabecera de la sección) ──────────
+  // Título 18/700 con el sello del estado al lado y «Solo super admin» a la derecha: la misma
+  // cabecera que «Habilitación DS / Nómina».
+  &__seccion-cab {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    margin: 0;
-    color: var(--color-text-primary);
-    font-size: 1.05rem;
-    font-weight: 600;
+    gap: 8px 10px;
+    margin-top: 8px; /* + los 24 px de la página = 32 */
   }
 
+  // Qué es la sección, justo bajo su título (antes quedaba al pie, describiendo lo de abajo).
+  &__seccion-sub {
+    margin: -8px 0 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  &__seccion-titulo {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--color-text-primary);
+  }
+
+  // Una marca, no un botón: texto gris con candado, sin borde ni relleno que inviten a pulsarlo.
   &__solo {
-    padding: 0.15rem 0.55rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
-    color: var(--color-primary);
-    font-size: 0.6875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    font-size: var(--font-size-xs);
     font-weight: 600;
+    color: var(--color-text-muted);
+
+    lucide-icon {
+      display: flex;
+    }
+  }
+
+  // Cómo está hoy: capa en el tono del estado (ámbar si todavía no factura, verde si sí).
+  &__estado {
+    padding: 14px 16px;
+
+    &--pendiente {
+      background-color: color-mix(in srgb, var(--color-warning) 8%, var(--color-surface));
+    }
+
+    &--ok {
+      background-color: color-mix(in srgb, var(--color-success) 8%, var(--color-surface));
+    }
+  }
+
+  &__estado-cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__estado-ambiente {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  &__estado-linea {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+
+  &__estado-titulo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+
+    lucide-icon {
+      display: flex;
+      color: var(--color-warning);
+    }
+
+    &--ok lucide-icon {
+      color: var(--color-success);
+    }
+  }
+
+  &__estado-texto {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  &__estado-alerta {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--color-text-primary);
+
+    lucide-icon {
+      flex: none;
+      margin-top: 2px;
+      color: var(--color-warning);
+    }
   }
 
   &__sub,
@@ -50,57 +135,65 @@
     color: var(--color-text-primary);
   }
 
-  &__chips {
-    display: flex;
-    gap: 0.4rem;
-  }
-
-  &__chip {
-    padding: 0.25rem 0.7rem;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    background: var(--color-surface);
-    color: var(--color-text-primary);
-    font-size: 0.75rem;
-    font-weight: 600;
-    white-space: nowrap;
-
-    &[data-estado='ACTIVO'] {
-      border-color: color-mix(in srgb, var(--color-success) 45%, var(--color-border));
-      background: color-mix(in srgb, var(--color-success) 10%, var(--color-surface));
-    }
-
-    &[data-estado='EN_PRUEBAS'],
-    &--real {
-      border-color: color-mix(in srgb, var(--color-warning) 50%, var(--color-border));
-      background: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface));
-    }
-
-    &[data-estado='SUSPENDIDO'] {
-      border-color: color-mix(in srgb, var(--color-error) 40%, var(--color-border));
-      background: color-mix(in srgb, var(--color-error) 8%, var(--color-surface));
-    }
-  }
-
   &__card {
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
-    padding: 1.25rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.875rem;
-    background: var(--color-surface);
+    padding: 20px;
+  }
+
+  // Paso hecho, plegado: título, sello y una línea; la flecha gira al abrirlo.
+  &__paso {
+    display: block;
+
+    > :not(summary) + :not(summary),
+    > summary + * {
+      margin-top: 0.85rem;
+    }
+  }
+
+  &__paso-resumen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    list-style: none;
+    cursor: pointer;
+    border-radius: var(--radius-pieza);
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  &__paso-nota {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+  }
+
+  &__paso-flecha {
+    margin-left: auto;
+    color: var(--color-text-secondary);
+    transition: transform 200ms var(--ease-out);
+
+    .feo__paso[open] & {
+      transform: rotate(180deg);
+    }
   }
 
   &__subtitulo {
-    margin: 1rem 0 0;
-    padding-top: 1rem;
-    border-top: 1px solid var(--color-border);
+    margin: 1.25rem 0 0;
     color: var(--color-text-primary);
     font-size: var(--font-size-sm);
     font-weight: 700;
   }
 
+  // Título de tarjeta: 16/700 en toda la pantalla (como «¿Tu negocio está constituido…?»).
   &__card-title {
     display: flex;
     flex-wrap: wrap;
@@ -108,17 +201,8 @@
     gap: 0.5rem;
     margin: 0;
     color: var(--color-text-primary);
-    font-size: 0.9375rem;
-    font-weight: 600;
-  }
-
-  &__ok {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    color: var(--color-success);
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: var(--font-size-base);
+    font-weight: 700;
   }
 
   &__grid {
@@ -129,7 +213,13 @@
 
   &__fila {
     display: flex;
-    max-width: 16rem;
+
+    // El mismo ancho que los demás selectores de ambiente (DS / Nómina): 320 px, todo el ancho
+    // en el celular.
+    &--ambiente .feo__campo {
+      flex: 0 1 320px;
+      max-width: 320px;
+    }
   }
 
   &__campo {
@@ -138,16 +228,16 @@
     flex-direction: column;
     gap: 0.3rem;
     min-width: 0;
-    color: var(--color-text-muted);
-    font-size: 0.75rem;
-    font-weight: 500;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
   }
 
   &__input {
     width: 100%;
     padding: 0.5rem 0.7rem;
     border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-pieza);
     background: var(--color-bg);
     color: var(--color-text-primary);
     font-family: var(--font-family);
@@ -176,13 +266,43 @@
   &__nota {
     color: var(--color-text-muted);
     font-size: var(--font-size-xs);
+    font-weight: 400;
     overflow-wrap: anywhere;
+  }
+
+  &__archivo-fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    min-width: 0;
+  }
+
+  &__archivo-btn {
+    position: relative;
+    cursor: pointer;
+
+    &:focus-within {
+      box-shadow:
+        inset 0 0 0 1px var(--color-border-strong),
+        var(--focus-ring);
+    }
   }
 
   &__acciones {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  // Bloqueado hasta tener los cuatro datos va en secundario con la opacidad de todo botón
+  // deshabilitado, igual que «Guardar datos» y «Registrar rango»; la razón va escrita al lado.
+
+  &__guardar-ayuda {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
   }
 
   // Logo de la factura: el marco tiene la proporción de un logo horizontal y fondo a cuadros
@@ -201,10 +321,12 @@
     min-width: 0;
     height: 72px;
     padding: 0.6rem 0.9rem;
-    border: 1px dashed var(--color-border);
-    border-radius: 0.6rem;
-    background:
-      repeating-conic-gradient(color-mix(in srgb, var(--color-border) 45%, transparent) 0% 25%, transparent 0% 50%)
+    border-radius: var(--radius-capa);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+    background: repeating-conic-gradient(
+        color-mix(in srgb, var(--color-border) 45%, transparent) 0% 25%,
+        transparent 0% 50%
+      )
       0 0 / 14px 14px;
 
     img {
@@ -219,22 +341,13 @@
     }
   }
 
-  // El input de archivo vive dentro del botón (una <label>): invisible pero accesible por teclado.
-  &__archivo {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
-  label.feo__btn {
+  label.feo__subir {
     position: relative;
 
     &:focus-within {
-      outline: 2px solid var(--color-primary);
-      outline-offset: 2px;
+      box-shadow:
+        inset 0 0 0 1px var(--color-border-strong),
+        var(--focus-ring);
     }
 
     &.is-deshabilitado {
@@ -243,45 +356,9 @@
     }
   }
 
-  &__btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.55rem 1.1rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.6rem;
-    background: var(--color-surface);
-    color: var(--color-text-primary);
-    font-family: var(--font-family);
-    font-size: var(--font-size-sm);
-    font-weight: 500;
-    cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease;
-
-    &:hover:not(:disabled) {
-      border-color: var(--color-primary);
-    }
-
-    &:disabled {
-      cursor: not-allowed;
-      opacity: 0.55;
-    }
-
-    &--primario {
-      border-color: var(--color-primary);
-      background: var(--color-primary);
-      color: var(--color-on-primary);
-    }
-
-    &--peligro {
-      border-color: color-mix(in srgb, var(--color-error) 45%, var(--color-border));
-      color: var(--color-error);
-    }
-
-    &--mini {
-      padding: 0.3rem 0.7rem;
-      font-size: 0.75rem;
-    }
+  // «Suspender»: abre una confirmación, así que no es relleno; solo dice en rojo lo que hace.
+  &__peligro {
+    color: var(--color-error);
   }
 
   &__alerta {
@@ -289,7 +366,7 @@
     align-items: flex-start;
     gap: 0.5rem;
     padding: 0.7rem 0.9rem;
-    border-radius: 0.6rem;
+    border-radius: var(--radius-capa);
     color: var(--color-text-primary);
     font-size: 0.875rem;
     line-height: 1.45;
@@ -335,33 +412,13 @@
   // La tabla se desplaza dentro de su caja: en un teléfono no puede ensanchar la página.
   &__tabla-wrap {
     overflow-x: auto;
-    border: 1px solid var(--color-border);
-    border-radius: 0.6rem;
+    border-radius: var(--radius-capa);
+    box-shadow: inset 0 0 0 1px var(--color-border);
   }
 
   &__tabla {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.8125rem;
-
-    th,
     td {
-      padding: 0.55rem 0.75rem;
-      border-bottom: 1px solid var(--color-border);
-      color: var(--color-text-primary);
-      text-align: left;
       white-space: nowrap;
-    }
-
-    th {
-      background: var(--color-bg);
-      color: var(--color-text-muted);
-      font-size: 0.6875rem;
-      font-weight: 600;
-    }
-
-    tr:last-child td {
-      border-bottom: 0;
     }
 
     tr.is-vencida td {
@@ -377,8 +434,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--color-border);
+    padding-top: 0.25rem;
 
     summary {
       color: var(--color-primary);
@@ -400,5 +456,12 @@
 @keyframes feo-giro {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 520px) {
+  .feo__fila--ambiente .feo__campo {
+    flex-basis: 100%;
+    max-width: none;
   }
 }

@@ -1,14 +1,14 @@
 /*
   Datos fiscales (FE-1).
 
-  Todo sale de `--color-*` y de mezclas con `color-mix` sobre `var(--color-primary)`: la paleta
-  es dinámica por inquilino y cualquier color escrito a mano se rompe en cuanto un negocio elige
-  otro. Nada de índigo fijo.
+  Piel B (rediseño 2026-12): tarjetas `.es-card`, botones y sellos del tema, opciones como capas
+  seleccionables. Todo sale de `--color-*`: nada escrito a mano.
 */
 .fac {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  /* Un solo ritmo entre bloques (24 px); dentro de cada sección, 16 px entre tarjetas. */
+  gap: 24px;
   /* Ancho completo, como el resto de la consola y del restaurante: el margen lo pone el layout. */
   width: 100%;
 
@@ -21,30 +21,10 @@
     flex-wrap: wrap;
   }
 
-  &__ayuda {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 40px;
-    padding: 0 0.9rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-    color: var(--color-primary);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
+  // Botón, no enlace: sin el subrayado (que queda para los enlaces de texto).
+  &__guia {
+    flex: none;
     text-decoration: none;
-    transition: background-color var(--transition-fast), border-color var(--transition-fast);
-
-    &:hover {
-      border-color: var(--color-primary);
-      background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-primary);
-      outline-offset: 2px;
-    }
   }
 
   &__title {
@@ -62,15 +42,12 @@
 
   // ── Tarjetas ────────────────────────────────────────────────
   &__card {
-    padding: 1.25rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.875rem;
-    background: var(--color-surface);
+    padding: 20px;
 
     // La tarjeta del negocio informal se pinta en calma, no en alarma: no ha pasado nada malo.
-    &--calma {
-      border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
-      background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
+    // Es la misma tarjeta; solo el ícono del título va en violeta.
+    &--calma .fac__card-title lucide-icon {
+      color: var(--color-primary);
     }
   }
 
@@ -116,44 +93,88 @@
   // ── Opciones grandes (registrado / no registrado, y el modo) ──
   &__opciones {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
     gap: 0.75rem;
   }
 
+  // Una elección: tarjeta blanca con borde y un círculo de radio a la izquierda, para que se lea
+  // como «se puede tocar». Elegida: borde violeta de 2 px y un velo violeta muy suave.
   &__opcion {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.875rem 1rem;
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 2px;
+    align-items: start;
+    padding: 14px 16px;
     border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
+    border-radius: var(--radius-capa);
     background: var(--color-surface);
     text-align: left;
+    font: inherit;
     cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      transform 160ms var(--ease-out);
 
     strong {
+      grid-column: 2;
       font-size: 0.9375rem;
+      font-weight: 600;
       color: var(--color-text-primary);
     }
 
-    span {
+    > span:not(.fac__radio) {
+      grid-column: 2;
       font-size: 0.8125rem;
-      color: var(--color-text-muted);
+      color: var(--color-text-secondary);
     }
 
-    &:hover:not(:disabled) {
-      border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled):not(.is-activa) {
+        border-color: var(--color-primary);
+      }
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
     }
 
     &.is-activa {
       border-color: var(--color-primary);
       background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+      box-shadow: inset 0 0 0 1px var(--color-primary);
     }
 
     &:disabled {
       opacity: 0.6;
       cursor: not-allowed;
+    }
+  }
+
+  // El círculo del radio: vacío en reposo, con el punto violeta cuando está elegido.
+  &__radio {
+    grid-row: 1 / span 2;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+
+    .is-activa & {
+      border-color: var(--color-primary);
+      box-shadow: inset 0 0 0 4px var(--color-surface);
+      background: var(--color-primary);
     }
   }
 
@@ -197,7 +218,7 @@
     width: 100%;
     padding: 0.5rem 0.7rem;
     border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-pieza);
     background: var(--color-bg);
     color: var(--color-text-primary);
     font-family: var(--font-family);
@@ -285,12 +306,21 @@
       height: 2px;
       background: var(--color-border);
     }
-    &:first-child::before { display: none; }
+    &:first-child::before {
+      display: none;
+    }
     &.is-hecho::before,
-    &.is-activo::before { background: var(--color-primary); }
+    &.is-activo::before {
+      background: var(--color-primary);
+    }
 
-    &.is-activo { color: var(--color-text-primary); font-weight: 600; }
-    &.is-hecho { color: var(--color-primary); }
+    &.is-activo {
+      color: var(--color-text-primary);
+      font-weight: 600;
+    }
+    &.is-hecho {
+      color: var(--color-primary);
+    }
   }
 
   &__paso-num {
@@ -341,7 +371,9 @@
     font-family: var(--font-family);
     font-size: 0.8125rem;
     cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease;
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease;
 
     &.is-activo {
       border-color: var(--color-primary);
@@ -355,14 +387,22 @@
     margin-bottom: 1rem;
     padding: 0.875rem 1rem;
     border: 1px solid color-mix(in srgb, var(--color-warning) 40%, var(--color-border));
-    border-radius: 0.75rem;
-    background: color-mix(in srgb, var(--color-warning) 8%, var(--color-surface));
+    border-radius: var(--radius-capa);
+    background: var(--color-warning-bg);
     font-size: 0.875rem;
     color: var(--color-text-primary);
 
-    p { margin: 0 0 0.4rem; }
-    ul { margin: 0; padding-left: 1.1rem; }
-    li { margin-bottom: 0.2rem; line-height: 1.45; }
+    p {
+      margin: 0 0 0.4rem;
+    }
+    ul {
+      margin: 0;
+      padding-left: 1.1rem;
+    }
+    li {
+      margin-bottom: 0.2rem;
+      line-height: 1.45;
+    }
   }
 
   // ── Acciones, alertas y estados ─────────────────────────────
@@ -371,13 +411,14 @@
     grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
     gap: 0.75rem 1.25rem;
     margin: 1rem 0 0;
-    padding: 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
+    padding: 14px 16px;
+    border-radius: var(--radius-capa);
+    background: var(--color-surface-sunken);
 
     dt {
-      font-size: 0.75rem;
-      color: var(--color-text-muted);
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      color: var(--color-text-secondary);
     }
 
     dd {
@@ -392,35 +433,12 @@
     margin-top: 1rem;
   }
 
-  &__btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.55rem 1.1rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.6rem;
-    background: var(--color-surface);
-    color: var(--color-text-primary);
-    font-family: var(--font-family);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    cursor: pointer;
-
-    &--primario {
-      border-color: var(--color-primary);
-      background: var(--color-primary);
-      color: var(--color-on-primary);
-    }
-
-    &:disabled { opacity: 0.65; cursor: not-allowed; }
-  }
-
   &__alerta {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     padding: 0.7rem 0.9rem;
-    border-radius: 0.6rem;
+    border-radius: var(--radius-capa);
     font-size: 0.875rem;
 
     &--error {
@@ -453,5 +471,7 @@
 }
 
 @keyframes fac-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }

@@ -38,7 +38,7 @@
       </label>
 
       <a
-        class="btn btn--outline fe__btn"
+        class="btn btn--secondary fe__btn"
         routerLink="/admin/facturacion"
         [queryParams]="{ negocio: idNegocio() }"
         title="Ver y editar los datos del RUT del negocio"
@@ -92,7 +92,7 @@
       <p class="ct-estado-titulo">No se pudo abrir esta empresa</p>
       <p class="ct-estado-desc">{{ texto }}</p>
       <div class="fe__estado-acciones">
-        <a class="btn btn--outline" routerLink="/admin/contador">Volver a Mis empresas</a>
+        <a class="btn btn--secondary" routerLink="/admin/contador">Volver a Mis empresas</a>
         <button type="button" class="btn btn--primary" (click)="cargar()">
           <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
         </button>

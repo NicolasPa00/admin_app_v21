@@ -116,8 +116,16 @@ export class MisEmpresasComponent {
   protected readonly filtro = signal<FiltroEmpresas>('todas');
   protected readonly busqueda = signal('');
 
+  /** Las que no están al día (ámbar o rojo): el mismo criterio del semáforo del servidor. */
   protected readonly conAlertas = computed(
     () => this.empresas().filter((e) => e.semaforo !== 'VERDE').length,
+  );
+
+  /** Las que, además de lo que tienen todas, tienen algo suyo (para el subtítulo). */
+  protected readonly conAlgoPropio = computed(
+    () =>
+      this.empresas().filter((e) => e.semaforo !== 'VERDE' && this.alertasPropias(e).length > 0)
+        .length,
   );
 
   protected readonly visibles = computed(() => {
@@ -135,7 +143,10 @@ export class MisEmpresasComponent {
       })
       .sort(
         (a, b) =>
-          pesoSemaforo(a) - pesoSemaforo(b) || (a.nombre ?? '').localeCompare(b.nombre ?? '', 'es'),
+          pesoSemaforo(a) - pesoSemaforo(b) ||
+          // Dentro del mismo color, primero la que tiene algo propio (no solo lo de todas).
+          Number(this.alertasPropias(b).length > 0) - Number(this.alertasPropias(a).length > 0) ||
+          (a.nombre ?? '').localeCompare(b.nombre ?? '', 'es'),
       );
   });
 
@@ -171,12 +182,42 @@ export class MisEmpresasComponent {
     });
   }
 
+  /**
+   * Los avisos que tienen TODAS las empresas (con dos o más): se dicen una vez arriba, en una
+   * franja, en vez de repetirlos en cada tarjeta. Solo cambia dónde se pintan, no cuáles hay.
+   */
+  protected readonly alertasComunes = computed<AlertaEmpresa[]>(() => {
+    const es = this.empresas();
+    if (es.length < 2) return [];
+    const [primera, ...resto] = es;
+    return ordenarAlertas(primera.alertas).filter((a) =>
+      resto.every((e) => (e.alertas ?? []).some((b) => b.texto === a.texto)),
+    );
+  });
+
+  /** Lo que distingue a la empresa: sus avisos menos los que tienen todas. */
+  protected alertasPropias(e: Empresa): AlertaEmpresa[] {
+    const comunes = new Set(this.alertasComunes().map((a) => a.texto));
+    return ordenarAlertas(e.alertas).filter((a) => !comunes.has(a.texto));
+  }
+
   protected alertasVisibles(e: Empresa): AlertaEmpresa[] {
-    return ordenarAlertas(e.alertas).slice(0, ALERTAS_EN_TARJETA);
+    return this.alertasPropias(e).slice(0, ALERTAS_EN_TARJETA);
   }
 
   protected alertasOcultas(e: Empresa): number {
-    return Math.max(0, (e.alertas?.length ?? 0) - ALERTAS_EN_TARJETA);
+    return Math.max(0, this.alertasPropias(e).length - ALERTAS_EN_TARJETA);
+  }
+
+  /**
+   * El aviso común en la franja: minúscula solo la primera letra, y solo si la segunda no es
+   * mayúscula (así «DIAN», «NIT» o «RUT» al principio no se vuelven «dian»).
+   */
+  protected enFrase(texto: string): string {
+    const t = (texto ?? '').trim().replace(/\.+$/, '');
+    const [a, b] = [t.charAt(0), t.charAt(1)];
+    const sigla = !!b && b === b.toUpperCase() && b !== b.toLowerCase();
+    return sigla ? t : a.toLowerCase() + t.slice(1);
   }
 
   protected nit(e: Empresa): string | null {

@@ -8,14 +8,16 @@
 }
 
 // Cada plan flota como `.es-card`. El elegido se marca con un anillo violeta (sin teñir el fondo).
-// Al contratar el primero, el recomendado lleva la cabecera azul noche de `.es-card--destacada`.
-// Cada tarjeta ocupa dos filas de la rejilla y las comparte con sus hermanas (subgrid): la fila 1
-// es «Recomendado» (o su hueco) y la 2 el cuerpo. Así los títulos arrancan a la misma altura.
+// Al contratar el primero, el recomendado lleva la cabecera azul noche de `.es-card--destacada` y
+// SOBRESALE hacia arriba exactamente el alto de esa cabecera (36 px): los cuerpos de todas las
+// tarjetas arrancan a la misma altura y ninguna hermana carga una banda vacía.
+.sp {
+  container-type: inline-size;
+}
+
 .sp__tarjeta {
-  display: grid;
-  grid-row: span 2;
-  grid-template-rows: subgrid;
-  row-gap: 0;
+  display: flex;
+  flex-direction: column;
   transition: box-shadow 200ms var(--ease-out);
 
   &--elegida {
@@ -25,21 +27,43 @@
   }
 }
 
+$alto-reco: 36px;
+
+.sp__tarjetas--reco {
+  padding-top: $alto-reco;
+  // Si las tarjetas pasan a una segunda fila, la recomendada no puede montarse sobre la de arriba.
+  row-gap: 12px + $alto-reco;
+}
+
+.sp__tarjeta--reco {
+  margin-top: -$alto-reco;
+}
+
+// Una sola columna (menos de dos tarjetas de 260 px): ya no hay hermanas con las que alinear.
+@container (max-width: 531px) {
+  .sp__tarjetas--reco {
+    padding-top: 0;
+    row-gap: 12px;
+  }
+
+  .sp__tarjeta--reco {
+    margin-top: 0;
+  }
+}
+
 .sp__cuerpo {
-  grid-row: 2;
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 16px;
 }
 
-.sp__reco,
-.sp__reco-hueco {
-  grid-row: 1;
-}
-
 .sp__reco {
-  padding-block: 8px;
+  flex: none;
+  height: $alto-reco;
+  align-items: center;
+  padding-block: 0;
   font-size: var(--font-size-sm, 0.875rem);
   font-weight: 650;
 }

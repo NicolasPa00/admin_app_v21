@@ -75,6 +75,20 @@
   width: auto;
   min-width: 150px;
   cursor: pointer;
+  // Lista con la misma piel que el buscador: sin flecha del sistema, radio de capa y el caret de
+  // Phosphor (el mismo trazo que `chevron-down` del pack) en el gris tenue de los íconos.
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.25rem;
+  border-radius: var(--radius-capa);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%236c6987' d='m213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 16px 16px;
+}
+
+.neg__search-input {
+  border-radius: var(--radius-capa);
 }
 
 // Tableta angosta: la búsqueda a lo ancho y las dos listas lado a lado, sin escalonar.
@@ -292,6 +306,14 @@
   &.is-on {
     color: var(--color-text-primary);
     background: var(--color-surface-sunken);
+  }
+
+  // «···» en el peso de sus vecinos: los puntos de Phosphor regular (radio 12 en la rejilla de 256)
+  // se ven más finos que el lápiz. Un trazo de 8 los lleva al radio 16 de la variante Bold sin
+  // añadir otro dibujo al pack. `::ng-deep` porque el <path> lo pinta lucide-angular.
+  .neg__mas-ico ::ng-deep path {
+    stroke: currentColor;
+    stroke-width: 8px;
   }
 
   &:active:not(:disabled) {
@@ -1134,6 +1156,22 @@
 // ════════════ Pestañas Activos / Inactivos ════════════
 .neg__tabs {
   margin-bottom: var(--spacing-md);
+
+  // El conteo es texto, no cápsula: gris en la pestaña quieta, del color de la marca en la activa.
+  // Así «Inactivos 0» no deja un cero suelto dentro de un óvalo.
+  .ui-pestana__n {
+    min-width: 0;
+    padding: 0;
+    background: none;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+
+  .ui-pestana--on .ui-pestana__n {
+    background: none;
+    font-weight: 600;
+    color: var(--color-primary);
+  }
 }
 
 // ════════════ Anchos de los modales ════════════

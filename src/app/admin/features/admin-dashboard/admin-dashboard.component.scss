@@ -9,8 +9,6 @@
   width: 100%;
 }
 
-// La fila de KPIs (comentada en la plantilla) usará `.es-metric` del tema si vuelve.
-
 // ── Encabezado de sección ───────────────────────────────────
 .dashboard__section-header {
   display: flex;
@@ -47,9 +45,9 @@
 .cifras__item {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
   min-width: 0;
-  padding: 14px 20px;
+  padding: 16px 20px;
 
   & + & {
     box-shadow: inset 1px 0 0 var(--color-border);
@@ -57,17 +55,17 @@
 }
 
 .cifras__rot {
-  font-size: var(--font-size-xs);
-  font-weight: 600;
+  font-size: 0.8125rem; // 13 px, como la etiqueta de `.kpi` en la lámina
+  font-weight: 500;
   color: var(--color-text-secondary);
 }
 
 .cifras__valor {
-  font-size: 1.5rem;
+  font-size: 2rem; // 32 px
   font-weight: 750;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: var(--color-text-primary);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--color-text);
 }
 
 .cifras__item--alerta .cifras__valor {
@@ -106,7 +104,7 @@
 
 // ── Grupos por urgencia ─────────────────────────────────────
 .dashboard__grupo + .dashboard__grupo {
-  margin-top: var(--spacing-xl);
+  margin-top: 28px;
 }
 
 // Solo para el lector de pantalla (rótulo del único grupo).
@@ -122,10 +120,17 @@
   border: 0;
 }
 
+// Rótulo de grupo: 14/650 en el color del texto, con el conteo en gris al lado.
 .dashboard__grupo-rot {
-  margin: 0 0 var(--spacing-sm);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
+  margin: 0 0 12px;
+  font-size: var(--font-size-sm);
+  font-weight: 650;
+  color: var(--color-text);
+}
+
+.dashboard__grupo-n {
+  margin-left: 2px;
+  font-weight: 500;
   color: var(--color-text-secondary);
 }
 
@@ -216,23 +221,23 @@
   color: var(--color-text-secondary);
 }
 
-// Datos: lista de etiqueta y valor, sin capa ni raya; la separa de la cabecera el aire (16 px, el
-// `gap` de la tarjeta). Pesa menos que el estado, que es lo que se viene a mirar.
+// Datos como en la lámina: etiqueta 12/500 gris ENCIMA y valor 15/600 debajo, en dos columnas
+// (NIT y teléfono); el correo ocupa la fila entera. Apilados, alinean entre tarjetas.
 .neg-card__meta {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 6px 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
   margin: 0;
   flex: 1;
   align-content: start;
 }
 
-// Cada fila se funde en la rejilla: etiquetas en una columna, valores en otra, por línea base.
 .neg-card__meta-row {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: baseline;
+  min-width: 0;
+
+  &--ancha {
+    grid-column: 1 / -1;
+  }
 
   dt {
     font-size: var(--font-size-xs);
@@ -241,12 +246,16 @@
   }
 
   dd {
-    margin: 0;
+    margin: 2px 0 0;
     min-width: 0;
-    font-size: var(--font-size-sm);
-    font-weight: 400;
-    color: var(--color-text-secondary);
-    // Valores largos (email) se truncan en vez de crecer la tarjeta.
+    font-size: 0.9375rem; // 15 px
+    font-weight: 600;
+    color: var(--color-text);
+    // NIT y teléfono se leen enteros (parten línea si no caben); solo el correo se recorta.
+    overflow-wrap: anywhere;
+  }
+
+  &--ancha dd {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

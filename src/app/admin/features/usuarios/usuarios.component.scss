@@ -1,5 +1,7 @@
 // ============================================================
 // UsuariosComponent — Usuarios del sistema (Super Admin)
+// Piel B (rediseño 2026-12): tabla `.es-tabla` en `.es-card`, acciones `.es-accion-fila` y el menú
+// «Más acciones» `.es-menu` del tema. Aquí solo lo propio de la pantalla.
 // ============================================================
 
 .usr {
@@ -9,12 +11,7 @@
 
 // ── Encabezado ──────────────────────────────────────────────
 .usr__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--spacing-md);
   margin-bottom: var(--spacing-lg);
-  flex-wrap: wrap;
 }
 
 .usr__title {
@@ -30,35 +27,39 @@
   margin: 4px 0 0;
 }
 
-.usr__count {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 12px;
-  border-radius: var(--radius-full);
-  background: rgba(var(--color-primary-rgb), 0.12);
-  color: var(--color-primary);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
 // ── Pestañas Activos / Inactivos ────────────────────────────
 .usr__tabs {
   margin-bottom: var(--spacing-md);
+
+  // El contador lleva cápsula en las dos pestañas (la apagada sobre la página se perdía: su fondo
+  // era el mismo de la página y «0» parecía un número suelto). Solo cambia el color con `--on`.
+  .ui-pestana__n {
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+
+  .ui-pestana--on .ui-pestana__n {
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    box-shadow: none;
+  }
 }
 
 // ── Filtros ─────────────────────────────────────────────────
 .usr__filters {
   display: flex;
-  gap: var(--spacing-md);
+  align-items: center;
+  gap: var(--spacing-sm) var(--spacing-md);
   margin-bottom: var(--spacing-lg);
   flex-wrap: wrap;
 }
 
 .usr__search {
   position: relative;
-  flex: 1;
-  min-width: 240px;
+  flex: 1 1 240px;
+  min-width: 0;
 }
 
 .usr__search-icon {
@@ -80,6 +81,14 @@
   cursor: pointer;
 }
 
+// Con búsqueda o filtro: cuántos quedan (antes era una cápsula arriba que repetía la pestaña).
+.usr__resultados {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
 // ── Alerta de acción ────────────────────────────────────────
 .usr__alert {
   display: flex;
@@ -87,8 +96,7 @@
   gap: var(--spacing-sm);
   padding: var(--spacing-sm) var(--spacing-md);
   margin-bottom: var(--spacing-md);
-  border: 1px solid var(--color-error);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-capa);
   background: var(--color-error-bg);
   color: var(--color-error);
   font-size: var(--font-size-sm);
@@ -96,55 +104,45 @@
 
 // ── Tabla ───────────────────────────────────────────────────
 .usr__table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
-.usr__table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--font-size-sm);
-
-  thead th {
-    text-align: left;
-    padding: var(--spacing-md) var(--spacing-md);
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    color: var(--color-text-muted);
-    border-bottom: 1px solid var(--color-border);
-    white-space: nowrap;
-    background: var(--color-bg);
-  }
-
-  tbody td {
-    padding: var(--spacing-md) var(--spacing-md);
-    border-bottom: 1px solid var(--color-border);
-    vertical-align: middle;
-    color: var(--color-text-primary);
-  }
-
-  tbody tr:last-child td {
-    border-bottom: none;
-  }
-
-  tbody tr {
-    transition: background var(--transition-fast);
-    &:hover { background: var(--color-surface-hover); }
-  }
+  overflow: hidden;
 }
 
 .usr__col-actions {
   text-align: right;
-  width: 1%;
+}
+
+// Anchos fijos: un nombre o un negocio larguísimo sin espacios se parte dentro de su columna en
+// vez de ensanchar la tabla y empujar Plan y las acciones fuera de la tarjeta.
+.usr__table {
+  table-layout: fixed;
+
+  tbody td {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.usr__c-usuario {
+  width: 38%;
+}
+
+.usr__c-negocios {
+  width: 34%;
+}
+
+.usr__c-plan {
+  width: 28%;
+}
+
+.usr__c-acciones {
+  width: 132px;
 }
 
 // ── Celda de usuario ────────────────────────────────────────
 .usr__user-cell {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: 12px;
   min-width: 0;
 }
 
@@ -152,12 +150,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  /* Tinte violeta claro con la inicial en violeta: acompaña al nombre sin pesar más que él. El
+     azul noche queda para las cabeceras destacadas. */
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   border-radius: var(--radius-full);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+  color: var(--color-primary);
   font-size: var(--font-size-xs);
   font-weight: 700;
 
@@ -171,16 +171,20 @@
 .usr__user-text {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 
 .usr__name {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 600;
   color: var(--color-text-primary);
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .usr__principal {
@@ -190,19 +194,36 @@
 .usr__id {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
 
 .usr__email {
   color: var(--color-text-secondary);
 }
 
-// Columna «Plan»: el texto va centrado en cabecera y celdas.
-.usr__col-center { text-align: center; }
-
+// El negocio es contexto: más chico y gris que el nombre del usuario, que es el que manda.
 .usr__negocios {
-  display: flex;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.usr__plan {
+  display: inline-flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 4px 8px;
+}
+
+.usr__plan-nombre {
+  font-weight: 500;
+}
+
+.usr__plan-sello {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .usr__muted {
@@ -215,100 +236,108 @@
   font-weight: 600;
 }
 
-// ── Botones de acción de fila ───────────────────────────────
-.usr__actions {
+// Nota bajo las opciones del menú cuando el usuario es el administrador principal: dice por qué
+// dos opciones están apagadas (antes lo decía un `title`, que no existe con el dedo).
+.usr-menu__nota {
+  margin: 4px 10px 6px;
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+// ── Fichas del celular ──────────────────────────────────────
+// En el escritorio no se pintan; a 640 px o menos reemplazan a la tabla (mismos datos y acciones).
+.usr__fichas {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.usr-ficha {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--spacing-xs);
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 8px 12px 14px;
 }
 
-.usr__icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+.usr-ficha__cab {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
 
-  &:hover:not(:disabled) {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-    background: var(--color-surface-hover);
+  .usr__user-cell {
+    flex: 1 1 auto;
+    padding-top: 4px;
   }
 
-  &--danger:hover:not(:disabled) {
-    border-color: var(--color-error);
-    color: var(--color-error);
-    background: var(--color-error-bg);
-  }
-
-  &--warning:hover:not(:disabled) {
-    border-color: var(--color-warning);
-    color: var(--color-warning);
-    background: var(--color-warning-bg);
-  }
-
-  &--success:hover:not(:disabled) {
-    border-color: var(--color-success);
-    color: var(--color-success);
-    background: var(--color-success-bg);
-  }
-
-  &:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-
-  &:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
+  .es-acciones-fila {
+    flex: none;
+    gap: 0;
   }
 }
 
-// Botón de acción destructiva (suspender). No hay `.btn--danger` en el tema.
-.usr-btn--danger {
-  background-color: var(--color-error);
-  color: #ffffff;
+// Negocio y plan: dos líneas de texto bajo el nombre, alineadas con él (sin capa).
+.usr-ficha__datos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  /* Misma columna que el nombre: avatar de 32 px + 12 px de separación. */
+  padding-left: 44px;
+  font-size: 0.8125rem;
 
-  &:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--color-error) 85%, #000000);
+  > div {
+    display: flex;
+    gap: 6px;
+    min-width: 0;
   }
 
-  &:focus-visible {
-    box-shadow: var(--focus-ring-error);
+  > div {
+    align-items: baseline;
+  }
+
+  dt {
+    flex: none;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+
+    &::after {
+      content: ':';
+    }
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }
 
-.usr-btn--warning {
-  background-color: var(--color-warning);
-  color: var(--color-on-primary);
-
-  &:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--color-warning) 85%, #000000);
+@media (max-width: 640px) {
+  // La tarjeta de la tabla se vuelve un contenedor sin piel: cada usuario es su propia tarjeta.
+  .usr__table-wrap {
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
   }
 
-  &:focus-visible {
-    box-shadow: 0 0 0 3px rgba(var(--color-warning-rgb), 0.3);
-  }
-}
-
-.usr-btn--success {
-  background-color: var(--color-success);
-  color: var(--color-on-primary);
-
-  &:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--color-success) 85%, #000000);
+  .usr__scroll {
+    display: none;
   }
 
-  &:focus-visible {
-    box-shadow: 0 0 0 3px rgba(var(--color-success-rgb), 0.3);
+  .usr__fichas {
+    display: grid;
+    gap: 8px;
+    margin-bottom: var(--spacing-md);
+  }
+
+  .usr__select {
+    flex: 1 1 100%;
   }
 }
 
@@ -323,11 +352,15 @@
   text-align: center;
   color: var(--color-text-secondary);
 
-  lucide-icon { opacity: 0.4; }
+  lucide-icon {
+    opacity: 0.4;
+  }
 
   &--error {
     color: var(--color-error);
-    lucide-icon { opacity: 0.7; }
+    lucide-icon {
+      opacity: 0.7;
+    }
   }
 }
 
@@ -345,8 +378,13 @@
 
 // ── Skeleton ────────────────────────────────────────────────
 @keyframes usr-pulse {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.4; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
 }
 
 .usr__skeleton {
@@ -357,20 +395,13 @@
 
 .usr__skeleton-row {
   height: 56px;
-  border-radius: var(--radius-md);
-  background: var(--color-border);
+  border-radius: var(--radius-capa);
+  background: var(--color-surface-sunken);
   animation: usr-pulse 1.6s ease-in-out infinite;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
     opacity: 0.6;
-  }
-}
-
-// ── Columnas que se ocultan en pantallas pequeñas ───────────
-@media (max-width: 820px) {
-  .usr__col-email {
-    display: none;
   }
 }
 
@@ -387,7 +418,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--spacing-md);
-  background: rgba(0, 0, 0, 0.5);
+  background: color-mix(in oklab, var(--color-sidebar-bg) 55%, transparent);
 }
 
 .usr-modal__card {
@@ -400,7 +431,7 @@
   flex-direction: column;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-tarjeta);
   box-shadow: var(--shadow-xl, var(--shadow-lg));
 }
 
@@ -456,7 +487,9 @@
       font-size: var(--font-size-xs);
       justify-content: center;
 
-      lucide-icon { display: none; }
+      lucide-icon {
+        display: none;
+      }
     }
   }
 }
@@ -487,14 +520,22 @@
 }
 
 @media (max-width: 480px) {
-  .usr-modal { padding: var(--spacing-sm); }
-  .usr-modal__card { max-height: calc(100dvh - 2 * var(--spacing-sm)); }
+  .usr-modal {
+    padding: var(--spacing-sm);
+  }
+  .usr-modal__card {
+    max-height: calc(100dvh - 2 * var(--spacing-sm));
+  }
   .usr-modal__head,
   .usr-modal__body,
-  .usr-modal__foot { padding-inline: var(--spacing-md); }
+  .usr-modal__foot {
+    padding-inline: var(--spacing-md);
+  }
 
   // En pantallas angostas los botones ocupan el ancho: nada se parte a media palabra.
-  .usr-modal__foot .btn { flex: 1 1 auto; }
+  .usr-modal__foot .btn {
+    flex: 1 1 auto;
+  }
 }
 
 .usr-modal__name {
@@ -506,28 +547,6 @@
 }
 
 // ── Confirmaciones ──────────────────────────────────────────
-.usr-confirm__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-  color: var(--color-primary);
-
-  &--danger {
-    background: var(--color-error-bg);
-    color: var(--color-error);
-  }
-
-  &--warning {
-    background: var(--color-warning-bg);
-    color: var(--color-warning);
-  }
-}
-
 // ── Historial (línea de tiempo) ─────────────────────────────
 .usr-timeline {
   list-style: none;
@@ -553,8 +572,12 @@
     width: 2px;
     background: var(--color-border);
   }
-  &:last-child { padding-bottom: 0; }
-  &:last-child::before { display: none; }
+  &:last-child {
+    padding-bottom: 0;
+  }
+  &:last-child::before {
+    display: none;
+  }
 }
 
 .usr-timeline__dot {
@@ -565,9 +588,15 @@
   border-radius: var(--radius-full);
   background: var(--color-primary);
 
-  .usr-timeline__item[data-accion='usuario_inactivado'] & { background: var(--color-warning); }
-  .usr-timeline__item[data-accion='usuario_reactivado'] & { background: var(--color-success); }
-  .usr-timeline__item[data-accion='usuario_eliminado'] & { background: var(--color-error); }
+  .usr-timeline__item[data-accion='usuario_inactivado'] & {
+    background: var(--color-warning);
+  }
+  .usr-timeline__item[data-accion='usuario_reactivado'] & {
+    background: var(--color-success);
+  }
+  .usr-timeline__item[data-accion='usuario_eliminado'] & {
+    background: var(--color-error);
+  }
 }
 
 .usr-timeline__text {
@@ -666,8 +695,16 @@
   color: var(--color-primary);
   text-decoration: none;
 
-  &:hover { text-decoration: underline; }
-  &:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+    border-radius: var(--radius-sm);
+  }
 }
 
 .usr-modal__hint {
@@ -699,7 +736,10 @@
   align-items: center;
   gap: var(--spacing-sm);
 
-  lucide-icon { color: var(--color-primary); flex-shrink: 0; }
+  lucide-icon {
+    color: var(--color-primary);
+    flex-shrink: 0;
+  }
 }
 
 .usr-modal__role-neg {
@@ -759,9 +799,14 @@
   flex-direction: column;
   min-width: 0;
 
-  &--full { grid-column: 1 / -1; }
+  &--full {
+    grid-column: 1 / -1;
+  }
 
-  .input { width: 100%; min-width: 0; }
+  .input {
+    width: 100%;
+    min-width: 0;
+  }
 }
 
 .usr-edit__label {
@@ -799,17 +844,24 @@
   color: var(--color-text-muted);
   transition: color var(--transition-fast);
 
-  lucide-icon { color: var(--color-text-muted); flex-shrink: 0; }
+  lucide-icon {
+    color: var(--color-text-muted);
+    flex-shrink: 0;
+  }
 
   &--ok {
-    color: var(--color-success, #16a34a);
-    lucide-icon { color: var(--color-success, #16a34a); }
+    color: var(--color-success);
+    lucide-icon {
+      color: var(--color-success);
+    }
   }
 }
 
 // ── Spinner ─────────────────────────────────────────────────
 @keyframes usr-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .usr__spin {

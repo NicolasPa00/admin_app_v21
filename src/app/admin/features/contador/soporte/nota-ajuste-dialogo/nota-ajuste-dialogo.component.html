@@ -118,7 +118,7 @@
     @if (revisando()) {
       <button
         type="button"
-        class="btn btn--outline"
+        class="btn btn--secondary"
         [disabled]="enviando()"
         (click)="revisando.set(false)"
       >
@@ -132,7 +132,7 @@
         }
       </button>
     } @else {
-      <button type="button" class="btn btn--outline" [disabled]="enviando()" (click)="cerrar()">
+      <button type="button" class="btn btn--secondary" [disabled]="enviando()" (click)="cerrar()">
         Cancelar
       </button>
       <button

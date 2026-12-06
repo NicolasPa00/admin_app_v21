@@ -48,8 +48,10 @@
   // Lo que de verdad flota sobre la página (un menú, una lista desplegable): anillo y sombra
   // larga, más marcada que la de una tarjeta para que se lea encima de ella.
   --shadow-flotante: 0 0 0 1px rgba(33, 33, 66, 0.08), 0 16px 34px -12px rgba(33, 33, 66, 0.35);
-  // Capa hundida: lo secundario DENTRO de una tarjeta (4,96:1 para el texto apagado encima).
-  --color-surface-sunken: color-mix(in oklab, #5d5497 7%, #f4f3f8);
+  // Capa hundida: SOLO para agrupar cifras secundarias dentro de una tarjeta (y la pista del
+  // segmentado). Ni mensajes (texto sin fondo) ni opciones elegibles (tarjeta blanca con borde).
+  // Tinte bajado del 7 % al 4 % en la tanda 2: con más se leía como una píldora para todo.
+  --color-surface-sunken: color-mix(in oklab, #5d5497 4%, #f6f5f9);
 
   // --- Texto ---
   --color-text-primary: #212142;
@@ -215,6 +217,11 @@ body {
 // y los de la cartera se veían apagados, justo los que más tienen que verse.
 //
 // El botón que no debe llamar la atención lo dice: `--outline` o `--ghost`.
+// Un enlace con forma de botón no lleva el subrayado del navegador (solo `--link` lo pide).
+a.btn:not(.btn--link) {
+  text-decoration: none;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -697,15 +704,24 @@ body {
     text-align: left;
     cursor: pointer;
 
+    // `display: flex` + `line-height: 0`: el ícono queda centrado con el texto (como un inline
+    // quedaba 2–3 px por encima).
     lucide-icon,
     svg {
+      display: flex;
       flex: none;
+      line-height: 0;
       color: var(--color-text-secondary);
     }
 
-    &:focus-visible,
+    // El foco del teclado se ve distinto del ratón: contorno violeta (3:1 sobre el blanco). El
+    // fondo hundido queda para el ratón y para la opción activa.
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: -2px;
+    }
+
     &.is-activa {
-      outline: none;
       background-color: var(--color-surface-sunken);
     }
 
@@ -713,6 +729,11 @@ body {
       &:hover:not(:disabled) {
         background-color: var(--color-surface-sunken);
       }
+    }
+
+    // Con el dedo, filas de 44 px.
+    @media (pointer: coarse) {
+      min-height: 44px;
     }
 
     &:disabled {
@@ -738,6 +759,14 @@ body {
   from {
     opacity: 0;
     transform: translateY(-4px) scale(0.98);
+  }
+}
+
+// El que abre hacia arriba entra subiendo, desde su botón.
+@keyframes es-menu-entra-arriba {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
   }
 }
 
@@ -775,4 +804,317 @@ html:has([aria-modal='true']) {
 .marca {
   font-family: var(--font-marca);
   letter-spacing: -0.02em;
+}
+
+// ============================================================
+// Piezas comunes de la tanda 2 (Cartera, Contador, Facturación, Usuarios)
+// ============================================================
+
+// --- Solo para lectores de pantalla ---
+// Sustituye a los `.sr-only` copiados por pantalla. Quien lo contiene, si se desplaza, necesita
+// `position: relative` (un hijo absoluto se escapa del contenedor y ensancha la página).
+.visualmente-oculto {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// --- Acción de fila (botón de solo ícono) ---
+// El «ver / editar / ···» de una fila de tabla o de una ficha. Sin borde: aparece al pasar el
+// ratón. `.is-on` mientras su menú «Más acciones» está abierto. 44 px con el dedo.
+.es-accion-fila {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pieza);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 160ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      color: var(--color-primary);
+      background-color: var(--color-surface-sunken);
+    }
+  }
+
+  &.is-on {
+    color: var(--color-text-primary);
+    background-color: var(--color-surface-sunken);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  @media (pointer: coarse) {
+    width: 44px;
+    height: 44px;
+  }
+
+  // Los tres puntos de Phosphor son finos al lado del ojo y el lápiz y parecían deshabilitados:
+  // un trazo del mismo color les da el peso de la variante «bold» (radio 12 → 16 en la rejilla).
+  lucide-icon[name='dots-three'] path {
+    stroke: currentColor;
+    stroke-width: 8px;
+  }
+}
+
+// Grupo de acciones de una fila, alineado a la derecha.
+.es-acciones-fila {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+// Un solo menú «Más acciones» por página, fijo junto al botón que lo abrió (dentro de una tabla
+// desplazable uno absoluto quedaba recortado).
+.es-menu--fijo {
+  position: fixed;
+  z-index: 400;
+  width: 240px;
+
+  &.es-menu--arriba {
+    transform-origin: bottom right;
+    animation-name: es-menu-entra-arriba;
+  }
+}
+
+// --- Botón de peligro ---
+// Para confirmar lo que no tiene vuelta (eliminar, anular). Relleno rojo, como la acción urgente.
+.btn--peligro {
+  background-color: var(--color-error);
+  color: #fff;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background-color: color-mix(in oklab, var(--color-error) 85%, black);
+      color: #fff;
+    }
+  }
+}
+
+// --- Tabla ---
+// Va dentro de una `.es-card` con `overflow: auto` (o de `.es-tabla-envoltura`). Cabecera hundida
+// en 12/600 sin mayúsculas, filas de 56 px separadas por una línea fina, hover solo con ratón.
+// `.es-tabla--densa`: 44 px por fila (las tablas contables del contador).
+.es-tabla-envoltura {
+  position: relative;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.es-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+
+  thead th {
+    padding: 12px 16px;
+    background-color: var(--color-surface-sunken);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    height: 56px;
+  }
+
+  tbody td {
+    padding: 10px 16px;
+    border-top: 1px solid var(--color-border);
+    vertical-align: middle;
+  }
+
+  tbody tr:first-child td {
+    border-top: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    tbody tr:hover td {
+      background-color: var(--color-surface-hover);
+    }
+  }
+
+  th.num,
+  td.num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  &--densa tbody tr {
+    height: 44px;
+  }
+
+  &--densa tbody td {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+}
+
+// --- Segmentado ---
+// Elegir UNA opción de pocas (Apagado · En pruebas · Activo). Pista hundida; la elegida blanca y
+// en relieve. Va con `role="radiogroup"` y cada opción `role="radio"` + `aria-checked`.
+.es-segmentado {
+  display: inline-flex;
+  // Una sola elección se lee en una sola fila: si no cabe, se desplaza de lado.
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 2px;
+  padding: 3px;
+  background-color: var(--color-surface-sunken);
+  border-radius: var(--radius-capa);
+
+  &__opcion {
+    min-height: 34px;
+    padding: 0 14px;
+    border: none;
+    flex: none;
+    white-space: nowrap;
+    border-radius: var(--radius-pieza);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled):not([aria-checked='true']) {
+        color: var(--color-text-primary);
+      }
+    }
+
+    &[aria-checked='true'],
+    &[aria-pressed='true'] {
+      background-color: var(--color-surface);
+      color: var(--color-text-primary);
+      font-weight: 600;
+      box-shadow:
+        0 1px 2px color-mix(in srgb, var(--color-text-primary) 12%, transparent),
+        0 0 0 1px var(--color-border);
+    }
+
+    // «Activo (producción)» elegido: el único estado que dice «esto ya sale a la DIAN».
+    &--exito[aria-checked='true'],
+    &--exito[aria-pressed='true'] {
+      color: var(--color-success);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// ============================================================
+// Ronda 3 de la tanda 2 (2026-12-05)
+// ============================================================
+
+// --- Filtros (botoncitos) en el panel ---
+// `_pestanas.scss` es copia del de `restaurante_app` y no se toca aquí; en el panel, el filtro
+// activo se tiñe en vez de ir en relleno violeta sólido: un filtro no debe gritar como el botón
+// principal que suele tener al lado («Nuevo movimiento»). Mismo trato en Cartera (periodo),
+// Portal del contador (Todas / Con alertas) y donde haya `.ui-filtros`.
+// `styles.scss` carga `_pestanas` DESPUÉS de este archivo: por eso los selectores van con una
+// clase de más (ganan por especificidad, no por orden).
+.ui-filtro.ui-filtro--on {
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  color: var(--color-primary);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 35%, transparent);
+
+  &:focus-visible {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 35%, transparent),
+      var(--focus-ring);
+  }
+}
+
+// El realce al pasar por encima, solo con ratón (en el táctil se quedaba pegado tras tocar).
+.ui-filtros .ui-filtro:hover:not(.ui-filtro--on):not(:disabled) {
+  background: transparent;
+  color: var(--color-text-secondary);
+
+  @media (hover: hover) and (pointer: fine) {
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+  }
+}
+
+// El número de un filtro sin elegir: hundido y con borde, para que se lea sobre el fondo gris.
+.ui-filtro .ui-filtro__n {
+  background: var(--color-surface-sunken);
+  color: var(--color-text-secondary);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.ui-filtro.ui-filtro--on .ui-filtro__n {
+  background: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface));
+  color: var(--color-primary);
+  box-shadow: none;
+}
+
+// --- Desplegables del panel ---
+// Una sola flecha (la `caret` de Phosphor, en el gris de los íconos) en vez de la del sistema, que
+// cambiaba entre Windows, Mac y Android. Solo dentro del panel (`app-admin-layout`): la landing usa
+// su propio sistema y no se toca. Gana a `.input` y a las clases de cada pantalla (que ponen
+// `padding` o `background` abreviados) en lo único que toca: la flecha y su hueco a la derecha.
+app-admin-layout select:not([multiple]):not([size]) {
+  appearance: none;
+  -webkit-appearance: none;
+  // Los mismos valores que la lista de Negocios (tanda 1): caret de 16 px a 12 px del borde. El
+  // radio lo pone cada campo (`.input` va con el del buscador de al lado).
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%236c6987' d='m213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
 }

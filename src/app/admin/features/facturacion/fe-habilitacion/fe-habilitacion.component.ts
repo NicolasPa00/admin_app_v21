@@ -10,7 +10,7 @@ import {
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { map } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
-import { AlertCircle, Check, KeyRound, Loader2, Save } from '../../../../core/icons/phosphor';
+import { AlertCircle, Check, KeyRound, Loader2, Save, Lock } from '../../../../core/icons/phosphor';
 
 import { environment } from '../../../../../environments/environment';
 import { ApiResponse } from '../../../../auth/models/auth.models';
@@ -65,6 +65,13 @@ export const TEXTO_ESTADO: Record<EstadoHabilitacion, string> = {
   ACTIVO: 'Activo (producción)',
   SUSPENDIDO: 'Suspendido',
 };
+/** Tono del sello de cada estado (apagado neutro, pruebas informativo, activo verde, suspendido rojo). */
+export const TONO_ESTADO: Record<EstadoHabilitacion, 'neutral' | 'info' | 'success' | 'error'> = {
+  APAGADO: 'neutral',
+  EN_PRUEBAS: 'info',
+  ACTIVO: 'success',
+  SUSPENDIDO: 'error',
+};
 
 /**
  * «Habilitación DS / Nómina» dentro de Emisión (solo super admin; ADR-034 Enmienda 1 §6). El
@@ -82,7 +89,7 @@ export const TEXTO_ESTADO: Record<EstadoHabilitacion, string> = {
     {
       provide: LUCIDE_ICONS,
       multi: true,
-      useValue: new LucideIconProvider({ AlertCircle, Check, KeyRound, Loader2, Save }),
+      useValue: new LucideIconProvider({ AlertCircle, Check, KeyRound, Loader2, Save, Lock }),
     },
   ],
   templateUrl: './fe-habilitacion.component.html',
@@ -95,6 +102,7 @@ export class FeHabilitacionComponent {
 
   protected readonly NOMBRE = NOMBRE_DOCUMENTO;
   protected readonly TEXTO_ESTADO = TEXTO_ESTADO;
+  protected readonly TONO_ESTADO = TONO_ESTADO;
   protected readonly ESTADOS: EstadoHabilitacion[] = [
     'APAGADO',
     'EN_PRUEBAS',

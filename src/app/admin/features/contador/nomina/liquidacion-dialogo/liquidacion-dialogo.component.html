@@ -225,7 +225,7 @@
         }
       </div>
       <div class="em-fila-boton">
-        <button type="button" class="btn btn--outline" (click)="agregarHora()">
+        <button type="button" class="btn btn--secondary" (click)="agregarHora()">
           <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Hora extra o recargo
         </button>
       </div>
@@ -310,7 +310,7 @@
         }
       </div>
       <div class="em-fila-boton">
-        <button type="button" class="btn btn--outline" (click)="agregarAusencia()">
+        <button type="button" class="btn btn--secondary" (click)="agregarAusencia()">
           <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Incapacidad o licencia
         </button>
       </div>
@@ -361,7 +361,7 @@
         }
       </div>
       <div class="em-fila-boton">
-        <button type="button" class="btn btn--outline" (click)="agregarConcepto()">
+        <button type="button" class="btn btn--secondary" (click)="agregarConcepto()">
           <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Concepto
         </button>
       </div>
@@ -497,7 +497,7 @@
         }
       </div>
       <div class="em-fila-boton">
-        <button type="button" class="btn btn--outline" (click)="agregarLibranza()">
+        <button type="button" class="btn btn--secondary" (click)="agregarLibranza()">
           <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Libranza
         </button>
       </div>
@@ -519,7 +519,7 @@
         <br />Falta {{ faltan().join(', ') }}.
       }
     </p>
-    <button type="button" class="btn btn--outline" [disabled]="enviando()" (click)="cerrar()">
+    <button type="button" class="btn btn--secondary" [disabled]="enviando()" (click)="cerrar()">
       Cancelar
     </button>
     <button

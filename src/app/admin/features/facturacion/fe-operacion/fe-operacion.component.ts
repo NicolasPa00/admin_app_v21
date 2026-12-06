@@ -24,6 +24,9 @@ import {
   TriangleAlert,
   ImageIcon,
   Trash2,
+  Lock,
+  ChevronDown,
+  Upload,
 } from '../../../../core/icons/phosphor';
 
 import { FacturacionService } from '../../../data-access/facturacion.service';
@@ -42,7 +45,12 @@ import {
   TipoRangoFe,
 } from '../../../models/facturacion.models';
 
-const PROPIO_VACIO: FeCredencialesPropio = { certificado_p12: '', clave_certificado: '', software_id: '', pin: '' };
+const PROPIO_VACIO: FeCredencialesPropio = {
+  certificado_p12: '',
+  clave_certificado: '',
+  software_id: '',
+  pin: '',
+};
 
 const REGISTRO_VACIO = {
   tipo: 'FV' as TipoRangoFe,
@@ -120,6 +128,9 @@ const MOTIVOS: Record<Exclude<MotivoNoFactura, null>, string> = {
         TriangleAlert,
         ImageIcon,
         Trash2,
+        Lock,
+        ChevronDown,
+        Upload,
       }),
     },
   ],
@@ -146,7 +157,9 @@ export class FeOperacionComponent {
   readonly registro = signal<RegistroRango>({ ...REGISTRO_VACIO });
   /** Tiquete POS electrónico: la caja que va en cada tiquete (placa, ubicación y tipo). */
   readonly caja = signal<CajaPos>({ ...CAJA_VACIA });
-  readonly cajaCompleta = computed(() => Object.values(this.caja()).every((v) => v.trim().length > 0));
+  readonly cajaCompleta = computed(() =>
+    Object.values(this.caja()).every((v) => v.trim().length > 0),
+  );
   /** Software ID y PIN del tiquete POS que se están escribiendo (el PIN nunca vuelve del servidor). */
   readonly softwarePosId = signal('');
   readonly softwarePosPin = signal('');
@@ -159,9 +172,13 @@ export class FeOperacionComponent {
       !this.haySoftwarePos() ? 'el Software ID del tiquete POS' : null,
       !this.cajaCompleta() ? 'completar los datos de la caja' : null,
     ].filter((x): x is string => !!x);
-    return faltan.length > 1 ? `${faltan.slice(0, -1).join(', ')} y ${faltan[faltan.length - 1]}` : (faltan[0] ?? '');
+    return faltan.length > 1
+      ? `${faltan.slice(0, -1).join(', ')} y ${faltan[faltan.length - 1]}`
+      : (faltan[0] ?? '');
   });
-  readonly hayRangoPos = computed(() => this.rangos().some((r) => r.tipo_documento === 'POS' && r.en_uso));
+  readonly hayRangoPos = computed(() =>
+    this.rangos().some((r) => r.tipo_documento === 'POS' && r.en_uso),
+  );
   readonly ambiente = signal<AmbienteFe>('PRUEBAS');
   /** El cambio de estado que espera confirmación (dos pasos: no se activa con un clic suelto). */
   readonly porConfirmar = signal<EstadoFe | null>(null);
@@ -181,7 +198,13 @@ export class FeOperacionComponent {
     const r = this.registro();
     const desde = Number(r.desde);
     const hasta = Number(r.hasta);
-    const numeros = r.desde !== '' && r.hasta !== '' && Number.isInteger(desde) && Number.isInteger(hasta) && desde >= 0 && hasta >= desde;
+    const numeros =
+      r.desde !== '' &&
+      r.hasta !== '' &&
+      Number.isInteger(desde) &&
+      Number.isInteger(hasta) &&
+      desde >= 0 &&
+      hasta >= desde;
     if (!numeros) return false;
     // La factura lleva resolución y clave técnica; el tiquete POS, solo su resolución (su CUDE va
     // con el PIN del software); las notas no llevan ninguna.
@@ -235,7 +258,11 @@ export class FeOperacionComponent {
   }
 
   /** Ejecuta una acción con su indicador, su aviso de éxito y su error legible. */
-  private ejecutar<T>(clave: string, llamada: Observable<T>, alTerminar: (r: T) => string | null): void {
+  private ejecutar<T>(
+    clave: string,
+    llamada: Observable<T>,
+    alTerminar: (r: T) => string | null,
+  ): void {
     this.ocupado.set(clave);
     this.error.set(null);
     this.aviso.set(null);
@@ -253,8 +280,12 @@ export class FeOperacionComponent {
 
   private mensaje(e: unknown): string {
     const cuerpo = (e as HttpErrorResponse)?.error;
-    const detalle = Array.isArray(cuerpo?.errors) ? cuerpo.errors.map((x: { msg?: string }) => x.msg).filter(Boolean) : [];
-    return detalle.length ? detalle.join(' · ') : cuerpo?.message || 'No se pudo completar la acción.';
+    const detalle = Array.isArray(cuerpo?.errors)
+      ? cuerpo.errors.map((x: { msg?: string }) => x.msg).filter(Boolean)
+      : [];
+    return detalle.length
+      ? detalle.join(' · ')
+      : cuerpo?.message || 'No se pudo completar la acción.';
   }
 
   private claveImpuesto(cual: 'defecto' | 'domicilio'): string {
@@ -282,7 +313,10 @@ export class FeOperacionComponent {
     if (!archivo) return;
     const lector = new FileReader();
     lector.onload = () => {
-      const base64 = String(lector.result ?? '').split(',').pop() ?? '';
+      const base64 =
+        String(lector.result ?? '')
+          .split(',')
+          .pop() ?? '';
       this.credencialPropio('certificado_p12', base64);
       this.archivoCertificado.set(archivo.name);
     };
@@ -323,7 +357,11 @@ export class FeOperacionComponent {
     const credenciales = this.credencialesPropio();
     this.ejecutar(
       'credenciales',
-      this.api.guardarEmision(this.idNegocio(), { proveedor: PROVEEDOR_FE, credenciales, ambiente: this.ambiente() }),
+      this.api.guardarEmision(this.idNegocio(), {
+        proveedor: PROVEEDOR_FE,
+        credenciales,
+        ambiente: this.ambiente(),
+      }),
       (v) => {
         this.aplicar(v);
         // Se borran de la pantalla en cuanto llegan al servidor: aquí no se quedan.
@@ -360,10 +398,14 @@ export class FeOperacionComponent {
   }
 
   usar(r: FeRango): void {
-    this.ejecutar(`usar-${r.id_resolucion}`, this.api.usarRango(this.idNegocio(), r.id_resolucion), (rangos) => {
-      this.ponerRangos(rangos);
-      return `Se usará ${r.prefijo ?? 'el rango'} para ${PLURAL_RANGO[r.tipo_documento] ?? 'las facturas'}.`;
-    });
+    this.ejecutar(
+      `usar-${r.id_resolucion}`,
+      this.api.usarRango(this.idNegocio(), r.id_resolucion),
+      (rangos) => {
+        this.ponerRangos(rangos);
+        return `Se usará ${r.prefijo ?? 'el rango'} para ${PLURAL_RANGO[r.tipo_documento] ?? 'las facturas'}.`;
+      },
+    );
   }
 
   private ponerRangos(rangos: FeRango[]): void {
@@ -386,10 +428,16 @@ export class FeOperacionComponent {
   }
 
   guardarCorreo(enviar: boolean): void {
-    this.ejecutar('correo', this.api.guardarEmision(this.idNegocio(), { enviar_correo: enviar }), (v) => {
-      this.aplicar(v);
-      return enviar ? 'EscalApp enviará la factura por correo al comprador.' : 'No se enviará correo al comprador.';
-    });
+    this.ejecutar(
+      'correo',
+      this.api.guardarEmision(this.idNegocio(), { enviar_correo: enviar }),
+      (v) => {
+        this.aplicar(v);
+        return enviar
+          ? 'EscalApp enviará la factura por correo al comprador.'
+          : 'No se enviará correo al comprador.';
+      },
+    );
   }
 
   nombreRango(tipo: TipoRangoFe): string {
@@ -402,10 +450,14 @@ export class FeOperacionComponent {
 
   /** Guarda la caja del tiquete POS sin tocar si está encendido. */
   guardarCaja(): void {
-    this.ejecutar('pos-caja', this.api.guardarEmision(this.idNegocio(), { pos_caja: this.caja() }), (v) => {
-      this.aplicar(v);
-      return 'Datos de la caja guardados.';
-    });
+    this.ejecutar(
+      'pos-caja',
+      this.api.guardarEmision(this.idNegocio(), { pos_caja: this.caja() }),
+      (v) => {
+        this.aplicar(v);
+        return 'Datos de la caja guardados.';
+      },
+    );
   }
 
   /** La vista previa del logo de la factura (el que se subió aquí), o null. */
@@ -446,16 +498,25 @@ export class FeOperacionComponent {
 
   /** Guarda el Software ID (y el PIN, si es otro) del tiquete POS sin volver a subir el certificado. */
   guardarSoftwarePos(): void {
-    const software_pos = { software_id: this.softwarePosId().trim(), pin: this.softwarePosPin().trim() };
-    this.ejecutar('pos-software', this.api.guardarEmision(this.idNegocio(), { software_pos }), (v) => {
-      this.aplicar(v);
-      return 'Software del tiquete POS guardado.';
-    });
+    const software_pos = {
+      software_id: this.softwarePosId().trim(),
+      pin: this.softwarePosPin().trim(),
+    };
+    this.ejecutar(
+      'pos-software',
+      this.api.guardarEmision(this.idNegocio(), { software_pos }),
+      (v) => {
+        this.aplicar(v);
+        return 'Software del tiquete POS guardado.';
+      },
+    );
   }
 
   /** Enciende o apaga el tiquete POS electrónico (con la caja que está escrita). */
   guardarEmitePos(emite: boolean): void {
-    const campos: Partial<FeConfiguracion> = emite ? { emite_pos: true, pos_caja: this.caja() } : { emite_pos: false };
+    const campos: Partial<FeConfiguracion> = emite
+      ? { emite_pos: true, pos_caja: this.caja() }
+      : { emite_pos: false };
     this.ejecutar('emite-pos', this.api.guardarEmision(this.idNegocio(), campos), (v) => {
       this.aplicar(v);
       return emite
@@ -465,12 +526,16 @@ export class FeOperacionComponent {
   }
 
   guardarFacturarTodo(todo: boolean): void {
-    this.ejecutar('facturar-todo', this.api.guardarEmision(this.idNegocio(), { facturar_todo: todo }), (v) => {
-      this.aplicar(v);
-      return todo
-        ? 'Este negocio facturará todos sus cobros.'
-        : 'Este negocio facturará solo los cobros en los que el cajero lo pida.';
-    });
+    this.ejecutar(
+      'facturar-todo',
+      this.api.guardarEmision(this.idNegocio(), { facturar_todo: todo }),
+      (v) => {
+        this.aplicar(v);
+        return todo
+          ? 'Este negocio facturará todos sus cobros.'
+          : 'Este negocio facturará solo los cobros en los que el cajero lo pida.';
+      },
+    );
   }
 
   confirmarEstado(): void {
@@ -479,12 +544,31 @@ export class FeOperacionComponent {
     this.porConfirmar.set(null);
     this.ejecutar('estado', this.api.cambiarEstadoEmision(this.idNegocio(), estado), (v) => {
       this.aplicar(v);
-      return estado === 'SUSPENDIDO' ? 'Emisión suspendida: los cobros siguen, sin factura.' : 'Estado actualizado.';
+      return estado === 'SUSPENDIDO'
+        ? 'Emisión suspendida: los cobros siguen, sin factura.'
+        : 'Estado actualizado.';
     });
   }
 
+  /** El tono del sello de estado: lo que falta por hacer avisa; lo apagado a la fuerza, error. */
+  tonoEstado(e: EstadoFe): 'warning' | 'info' | 'success' | 'error' {
+    return (
+      {
+        SIN_CONFIGURAR: 'warning',
+        EN_PRUEBAS: 'info',
+        ACTIVO: 'success',
+        SUSPENDIDO: 'error',
+      } as const
+    )[e];
+  }
+
   textoEstado(e: EstadoFe): string {
-    return { SIN_CONFIGURAR: 'Sin configurar', EN_PRUEBAS: 'En pruebas', ACTIVO: 'Activo', SUSPENDIDO: 'Suspendido' }[e];
+    return {
+      SIN_CONFIGURAR: 'Sin configurar',
+      EN_PRUEBAS: 'En pruebas',
+      ACTIVO: 'Activo',
+      SUSPENDIDO: 'Suspendido',
+    }[e];
   }
 
   textoConfirmar(e: EstadoFe): string {
@@ -493,7 +577,8 @@ export class FeOperacionComponent {
         ? 'Desde este momento cada cobro de este negocio emite una factura REAL ante la DIAN.'
         : 'Cada cobro de este negocio emitirá una factura en el ambiente de pruebas.';
     }
-    if (e === 'EN_PRUEBAS') return 'Cada cobro de este negocio intentará emitir una factura con esta configuración.';
+    if (e === 'EN_PRUEBAS')
+      return 'Cada cobro de este negocio intentará emitir una factura con esta configuración.';
     return 'El negocio dejará de emitir. Los cobros siguen funcionando igual.';
   }
 }

@@ -24,7 +24,7 @@
       [attr.aria-selected]="tab() === 'A'"
       (click)="setTab('A')"
     >
-      Activos <span class="ui-pestana__n">{{ totalActivos() }}</span>
+      Activos <span class="ui-pestana__n num">{{ totalActivos() }}</span>
     </button>
     <button
       type="button"
@@ -34,7 +34,7 @@
       [attr.aria-selected]="tab() === 'I'"
       (click)="setTab('I')"
     >
-      Inactivos <span class="ui-pestana__n">{{ totalInactivos() }}</span>
+      Inactivos <span class="ui-pestana__n num">{{ totalInactivos() }}</span>
     </button>
   </div>
 
@@ -312,7 +312,7 @@
       (click)="alternarMenu(n, $event)"
       (keydown)="teclaBotonMenu(n, $event)"
     >
-      <lucide-icon name="dots-three" [size]="18" aria-hidden="true" />
+      <lucide-icon name="dots-three" [size]="18" class="neg__mas-ico" aria-hidden="true" />
     </button>
   </div>
 </ng-template>

@@ -1,44 +1,54 @@
-// Habilitación DS / Nómina (solo super admin). Mismo lenguaje que «Emisión» (`.feo`): tarjetas con
-// presencia, tokens del admin (`--color-*`). A 390 px las tarjetas y los campos se apilan.
+// Habilitación DS / Nómina (solo super admin). Piel B como «Emisión» (`.feo`): `.es-card`, sellos
+// y el segmentado del tema para el estado. A 390 px las tarjetas y los campos se apilan.
 .feh {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  margin-top: 2rem;
-  padding-top: 1.5rem;
-  border-top: 1px dashed var(--color-border);
+  gap: 12px;
   min-width: 0;
 
+  // Cabecera de sección fuera de tarjeta, como «Emisión»: 32 px de aire con lo de arriba.
   &__head {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
+    margin-top: 8px; /* + los 24 px de la página = 32 */
   }
 
-  &__title {
+  // La misma cabecera que «Emisión»: 18/700 y el sello neutral a la derecha.
+  &__title-fila {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    margin: 0;
-    color: var(--color-text-primary);
-    font-size: 1.05rem;
-    font-weight: 600;
+    gap: 8px 10px;
   }
 
+  &__title {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  // Una marca, no un botón (igual que en «Emisión»).
   &__solo {
-    padding: 0.15rem 0.55rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
-    color: var(--color-primary);
-    font-size: 0.6875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    font-size: var(--font-size-xs);
     font-weight: 600;
+    color: var(--color-text-muted);
+
+    lucide-icon {
+      display: flex;
+    }
   }
 
   &__sub {
     margin: 0;
-    color: var(--color-text-muted);
-    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
     line-height: 1.5;
   }
 
@@ -47,7 +57,7 @@
     gap: 0.5rem;
     align-items: flex-start;
     padding: 0.65rem 0.85rem;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-capa);
     font-size: 0.8125rem;
 
     &--error {
@@ -61,9 +71,11 @@
     }
   }
 
+  // `start`: cada tarjeta con su propio alto (Nómina no se estira hasta el de Documento soporte).
   &__rejilla {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+    align-items: start;
     gap: 1rem;
     min-width: 0;
   }
@@ -72,11 +84,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
-    padding: 1.1rem 1.25rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-sm);
+    padding: 20px;
     min-width: 0;
   }
 
@@ -95,30 +103,6 @@
     color: var(--color-text-primary);
   }
 
-  &__chip {
-    padding: 0.25rem 0.7rem;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    white-space: nowrap;
-
-    &[data-estado='ACTIVO'] {
-      border-color: color-mix(in srgb, var(--color-success) 45%, var(--color-border));
-      background: color-mix(in srgb, var(--color-success) 10%, var(--color-surface));
-    }
-
-    &[data-estado='EN_PRUEBAS'] {
-      border-color: color-mix(in srgb, var(--color-warning) 50%, var(--color-border));
-      background: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface));
-    }
-
-    &[data-estado='SUSPENDIDO'] {
-      border-color: color-mix(in srgb, var(--color-error) 40%, var(--color-border));
-      background: color-mix(in srgb, var(--color-error) 8%, var(--color-surface));
-    }
-  }
-
   &__campos {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
@@ -132,6 +116,13 @@
     gap: 0.25rem;
     min-width: 0;
 
+    // Los selectores con texto largo («Pruebas (habilitación)», «Documento soporte») van solos en
+    // su fila para leerse completos.
+    &--fila {
+      grid-column: 1 / -1;
+      max-width: 320px;
+    }
+
     > span {
       font-size: var(--font-size-xs);
       font-weight: 600;
@@ -140,11 +131,13 @@
 
     input,
     select {
+      font: inherit;
+      font-weight: 400;
       font-size: var(--font-size-sm);
       padding: 0.45rem 0.6rem;
       border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      background: var(--color-surface);
+      border-radius: var(--radius-pieza);
+      background-color: var(--color-surface);
       color: var(--color-text-primary);
       min-width: 0;
       width: 100%;
@@ -155,6 +148,17 @@
         box-shadow: var(--focus-ring);
       }
     }
+
+    // Las fechas con la misma letra que los demás campos (el «dd/mm/aaaa» salía en otra fuente).
+    input[type='date'] {
+      min-height: 2.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    // Vacía, el «dd/mm/aaaa» va en gris como el texto de ejemplo de los demás campos.
+    input[type='date'].feh__fecha-vacia {
+      color: var(--color-text-muted);
+    }
   }
 
   &__acciones {
@@ -164,7 +168,7 @@
     align-items: center;
     min-width: 0;
 
-    .ui-filtros {
+    .feh__estado {
       flex-wrap: wrap;
     }
   }
@@ -173,8 +177,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
-    padding-top: 0.85rem;
-    border-top: 1px solid var(--color-border);
+    padding-top: 1rem;
 
     h4 {
       margin: 0;
@@ -205,7 +208,7 @@
   flex-direction: column;
   gap: var(--spacing-sm);
   padding: var(--spacing-md);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-capa);
   background: var(--color-warning-bg);
   border: 1px solid color-mix(in srgb, var(--color-warning) 45%, var(--color-border));
   font-size: var(--font-size-sm);
@@ -221,4 +224,43 @@
   gap: var(--spacing-sm);
   justify-content: flex-end;
   flex-wrap: wrap;
+}
+
+// En el celular: el estado en una rejilla de 2 × 2 sobre la MISMA pista hundida (cuatro filas de
+// 30 px parecían una lista desplegada, no un selector), opciones de 40 px con el texto centrado; y
+// los campos en dos columnas con lo largo (Software ID, PIN, TestSetId, prefijo, resolución) a lo
+// ancho, para que no quede ninguno solo a media fila.
+@media (max-width: 520px) {
+  .feh__acciones > .btn {
+    flex: 1 1 100%;
+  }
+
+  .feh__estado {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    width: 100%;
+    overflow: visible;
+
+    .es-segmentado__opcion {
+      min-height: 40px;
+      justify-content: center;
+      text-align: center;
+      padding: 0 8px;
+      white-space: normal;
+      line-height: 1.2;
+    }
+
+    .es-segmentado__opcion[aria-pressed='true'] {
+      box-shadow: var(--shadow-card);
+    }
+  }
+
+  .feh__campos {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .feh__campo--ancho {
+    grid-column: 1 / -1;
+  }
 }

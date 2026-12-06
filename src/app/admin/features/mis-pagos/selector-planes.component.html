@@ -1,19 +1,21 @@
 <div class="sp" role="group" aria-label="Planes disponibles">
-  <div class="sp__tarjetas">
+  <div class="sp__tarjetas" [class.sp__tarjetas--reco]="recomendada() !== null">
     @for (t of agrupado().tarjetas; track t.id) {
       @let op = opcionDe(t.id);
       @let reco = t.id === recomendada();
       <article
         class="sp__tarjeta es-card"
         [class.es-card--destacada]="reco"
+        [class.sp__tarjeta--reco]="reco"
         [class.sp__tarjeta--elegida]="estaElegida(t.id)"
       >
-        <!-- Solo al contratar el primer plan: cabecera azul noche, como la destacada de la consola. -->
+        <!--
+          Solo al contratar el primer plan: cabecera azul noche, como la destacada de la consola. La
+          recomendada SOBRESALE hacia arriba el alto de su cabecera: los cuerpos de todas arrancan
+          a la misma altura sin dejar una banda vacía en las hermanas.
+        -->
         @if (reco) {
           <div class="es-card__cab sp__reco">Recomendado</div>
-        } @else if (recomendada() !== null) {
-          <!-- Hueco del alto de «Recomendado»: los títulos de las tarjetas hermanas alinean. -->
-          <div class="sp__reco-hueco" aria-hidden="true"></div>
         }
         <div class="sp__cuerpo">
           <header class="sp__cab">

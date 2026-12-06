@@ -6,12 +6,27 @@ import {
   signal,
   computed,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
-  Search, Users, Eye, Building2, AlertCircle, ArrowRight,
-  X, ShieldCheck, Pencil, Check, Loader2, LogIn, Power, Trash2, History,
+  Search,
+  Users,
+  Eye,
+  Building2,
+  AlertCircle,
+  ArrowRight,
+  X,
+  ShieldCheck,
+  Pencil,
+  Check,
+  Loader2,
+  LogIn,
+  Power,
+  Trash2,
+  History,
+  DotsThree,
 } from '../../../core/icons/phosphor';
 
 import { UsuariosAdminService } from '../../data-access/usuarios-admin.service';
@@ -21,9 +36,14 @@ import { TonoVencimiento, evaluarVencimiento } from '../../../core/utils/estado-
 import { PaginadorComponent, paginar } from '../../../shared/paginador/paginador.component';
 import { TelefonoPaisComponent } from '../../../shared/telefono-pais/telefono-pais.component';
 import { ToastService } from '../../../shared/toast/toast.service';
+import { MenuAcciones } from '../../../shared/menu-acciones/menu-acciones';
 import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
 import {
-  UsuarioAdmin, LoadingState, Plan, PlanInfo, UpdateUsuarioPerfilRequest,
+  UsuarioAdmin,
+  LoadingState,
+  Plan,
+  PlanInfo,
+  UpdateUsuarioPerfilRequest,
   UsuarioHistorialEvento,
 } from '../../models/admin.models';
 
@@ -89,18 +109,41 @@ type TabEstado = 'A' | 'I';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    LucideAngularModule, RouterLink, PaginadorComponent, TelefonoPaisComponent, ModalCabeceraComponent,
+    LucideAngularModule,
+    RouterLink,
+    NgTemplateOutlet,
+    PaginadorComponent,
+    TelefonoPaisComponent,
+    ModalCabeceraComponent,
   ],
   providers: [
     {
       provide: LUCIDE_ICONS,
       multi: true,
       useValue: new LucideIconProvider({
-        Search, Users, Eye, Building2, AlertCircle, ArrowRight,
-        X, ShieldCheck, Pencil, Check, Loader2, LogIn, Power, Trash2, History,
+        Search,
+        Users,
+        Eye,
+        Building2,
+        AlertCircle,
+        ArrowRight,
+        X,
+        ShieldCheck,
+        Pencil,
+        Check,
+        Loader2,
+        LogIn,
+        Power,
+        Trash2,
+        History,
+        DotsThree,
       }),
     },
   ],
+  host: {
+    '(document:pointerdown)': 'menu.clicFuera($event)',
+    '(window:resize)': 'menu.cerrar(false)',
+  },
   templateUrl: './usuarios.component.html',
   styleUrl: './usuarios.component.scss',
 })
@@ -202,9 +245,9 @@ export class UsuariosComponent implements OnInit {
   );
 
   /** Nombres de plan disponibles para el filtro. */
-  protected readonly planNombres = computed<string[]>(() =>
-    [...new Set(this._planes().map((p) => p.nombre))],
-  );
+  protected readonly planNombres = computed<string[]>(() => [
+    ...new Set(this._planes().map((p) => p.nombre)),
+  ]);
 
   /** Administradores de la pestaña actual tras búsqueda + filtro de plan. */
   protected readonly filtered = computed<UsuarioAdmin[]>(() => {
@@ -217,8 +260,13 @@ export class UsuariosComponent implements OnInit {
 
       if (plan === 'ACTIVO' && !u.planes.some((p) => p.plan?.vigente)) return false;
       if (plan === 'SIN' && u.planes.some((p) => p.plan)) return false;
-      if (plan !== 'ALL' && plan !== 'ACTIVO' && plan !== 'SIN'
-        && !u.planes.some((p) => p.plan?.nombre === plan)) return false;
+      if (
+        plan !== 'ALL' &&
+        plan !== 'ACTIVO' &&
+        plan !== 'SIN' &&
+        !u.planes.some((p) => p.plan?.nombre === plan)
+      )
+        return false;
 
       if (!term) return true;
       return (
@@ -315,8 +363,8 @@ export class UsuariosComponent implements OnInit {
       },
       error: (err) => {
         this.actionError.set(
-          err.error?.message
-            ?? (nuevo === 'I'
+          err.error?.message ??
+            (nuevo === 'I'
               ? 'No se pudo inactivar al usuario.'
               : 'No se pudo reactivar al usuario.'),
         );
@@ -432,8 +480,12 @@ export class UsuariosComponent implements OnInit {
   /** Fecha y hora en Bogotá, que es la hora con la que trabaja el resto del sistema. */
   protected historialFecha(iso: string): string {
     return new Date(iso).toLocaleString('es-CO', {
-      day: '2-digit', month: 'short', year: 'numeric',
-      hour: '2-digit', minute: '2-digit', timeZone: 'America/Bogota',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'America/Bogota',
     });
   }
 
@@ -442,7 +494,10 @@ export class UsuariosComponent implements OnInit {
     // La base tiene primer/segundo nombre y apellido; aquí se edita el nombre completo en un
     // solo campo, así que se juntan al abrir.
     const unir = (a: string | null, b: string | null) =>
-      [a, b].map((x) => (x ?? '').trim()).filter(Boolean).join(' ');
+      [a, b]
+        .map((x) => (x ?? '').trim())
+        .filter(Boolean)
+        .join(' ');
 
     this.editForm.set({
       id_usuario: u.id_usuario,
@@ -565,6 +620,41 @@ export class UsuariosComponent implements OnInit {
     return evaluarVencimiento(plan).tono;
   }
 
+  /** La palabra del sello de un plan que pide atención («Vence en 3 días», «Vencido»…). */
+  protected planEtiqueta(plan: PlanInfo): string {
+    return evaluarVencimiento(plan).etiqueta;
+  }
+
+  // ── Menú «Más acciones» ─────────────────────────────────────
+  // El mismo de Negocios (ver shared/menu-acciones). Cada opción hace exactamente lo que hacía
+  // su botón en la fila.
+  protected readonly menu = new MenuAcciones('usr-menu');
+
+  protected readonly usuarioDelMenu = computed(() => {
+    const m = this.menu.abierto();
+    return m ? (this._usuarios().find((u) => u.id_usuario === m.id) ?? null) : null;
+  });
+
+  protected desdeMenu(accion: 'historial' | 'impersonar' | 'estado' | 'eliminar'): void {
+    const u = this.usuarioDelMenu();
+    if (!u) return;
+    this.menu.cerrar(false);
+    switch (accion) {
+      case 'historial':
+        this.abrirHistorial(u);
+        break;
+      case 'impersonar':
+        this.impersonar(u);
+        break;
+      case 'estado':
+        this.pedirCambioEstado(u);
+        break;
+      case 'eliminar':
+        this.pedirEliminar(u);
+        break;
+    }
+  }
+
   // ── Helpers de presentación ─────────────────────────────────
 
   protected negociosAdministrados(u: UsuarioAdmin): string[] {
@@ -593,7 +683,9 @@ export class UsuariosComponent implements OnInit {
   protected formatDate(iso: string | null): string {
     if (!iso) return '—';
     return new Date(iso).toLocaleDateString('es-CO', {
-      day: '2-digit', month: 'short', year: 'numeric',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
     });
   }
 
@@ -618,9 +710,10 @@ export class UsuariosComponent implements OnInit {
     this.service.getUsuarios({ estado: 'ALL' }).subscribe({
       next: (usuarios) => {
         this._usuarios.set(usuarios);
-        const sel = keepSelectedId != null
-          ? usuarios.find((u) => u.id_usuario === keepSelectedId) ?? null
-          : null;
+        const sel =
+          keepSelectedId != null
+            ? (usuarios.find((u) => u.id_usuario === keepSelectedId) ?? null)
+            : null;
         this.selected.set(sel);
       },
       error: () => {

@@ -88,6 +88,9 @@
           }
           @if (c.sin_plan) {
             <span [class]="sello(null)">Sin plan</span>
+          } @else if (c.es_prueba && estaAlDia(c.vencimiento)) {
+            <!-- En prueba, «Al día» junto a «Prueba gratuita» se contradecía: el sello dice la prueba. -->
+            <span class="es-sello es-sello--info">En prueba</span>
           } @else {
             <span [class]="sello(c.vencimiento)">{{ c.vencimiento.etiqueta }}</span>
           }
@@ -149,7 +152,6 @@
             [attr.aria-selected]="tabDe(c) === 'pagar'"
             (click)="verTab(c, 'pagar')"
           >
-            <lucide-icon name="credit-card" [size]="15" aria-hidden="true" />
             Pagar mi plan
             @if (c.facturas.length) {
               <span class="ui-pestana__n">{{ c.facturas.length }}</span>
@@ -165,7 +167,6 @@
               [attr.aria-selected]="tabDe(c) === 'plan'"
               (click)="verTab(c, 'plan')"
             >
-              <lucide-icon name="wallet" [size]="15" aria-hidden="true" />
               Cambiar plan
               @if (c.plan_solicitado || pendienteDe(c).length) {
                 <span class="mp__tab-punto" aria-label="Tienes un cambio pendiente"></span>
@@ -181,7 +182,6 @@
             (click)="verTab(c, 'historial')"
           >
             <!-- «Historial» y no «Mis pagos»: la pantalla entera ya se llama así. -->
-            <lucide-icon name="receipt" [size]="15" aria-hidden="true" />
             Historial
             @if (pagosDe(c).length) {
               <span class="ui-pestana__n">{{ pagosDe(c).length }}</span>
@@ -394,11 +394,21 @@
                       <span class="mp__meta">al mes</span>
                     </div>
                   }
+                  @let nota = notaMensualidad(c);
+                  @let corte = nota.indexOf(' · ');
                   <p class="mp__mensualidad-nota">
                     @if (estaAlDia(c.vencimiento) && !c.es_prueba) {
                       <lucide-icon name="check-circle-2" [size]="15" aria-hidden="true" />
                     }
-                    {{ notaMensualidad(c) }}
+                    <!-- «· sin facturas pendientes» no se parte: el punto no queda colgando. -->
+                    <span>
+                      @if (corte > -1) {
+                        {{ nota.slice(0, corte) }}
+                        <span class="mp__nocorte">· {{ nota.slice(corte + 3) }}</span>
+                      } @else {
+                        {{ nota }}
+                      }
+                    </span>
                   </p>
                 </div>
               </article>

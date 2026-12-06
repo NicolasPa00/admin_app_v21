@@ -5,7 +5,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 
-import { AdminLayoutComponent } from './admin-layout.component';
+import { AdminLayoutComponent, GRUPOS_MENU, RUTA_CONFIGURACION } from './admin-layout.component';
 import { AuthService } from '../../auth/data-access/auth.service';
 import { User } from '../../auth/models/auth.models';
 
@@ -44,10 +44,11 @@ async function montar(user: User) {
   const fixture = TestBed.createComponent(AdminLayoutComponent);
   fixture.detectChanges();
   const el = fixture.nativeElement as HTMLElement;
-  const etiquetas = [...el.querySelectorAll('.adm__nav .adm__nav-label')].map((n) =>
-    n.textContent?.trim(),
+  // Solo enlaces del lateral (navegación + pie): «Cerrar sesión» es un <button> y no cuenta.
+  const etiquetas = [...el.querySelectorAll('.adm__sidebar a.adm__nav-item .adm__nav-label')].map(
+    (n) => n.textContent?.trim(),
   );
-  return { el, etiquetas, http: TestBed.inject(HttpTestingController) };
+  return { el, fixture, etiquetas, http: TestBed.inject(HttpTestingController) };
 }
 
 describe('AdminLayoutComponent — menú del Portal del contador', () => {
@@ -78,6 +79,117 @@ describe('AdminLayoutComponent — menú del Portal del contador', () => {
     const { etiquetas, http } = await montar(usuario([['CONTADOR'], ['ADMINISTRADOR']]));
     expect(etiquetas[0]).toBe('Inicio');
     expect(etiquetas).toContain('Portal del contador');
+    http.match(() => true);
+  });
+});
+
+describe('AdminLayoutComponent — menú por grupos', () => {
+  it('Configuración va en el pie, fuera de los grupos', async () => {
+    const { el, http } = await montar(usuario([['ADMINISTRADOR']]));
+    const enNav = [...el.querySelectorAll('.adm__nav .adm__nav-label')].map((n) =>
+      n.textContent?.trim(),
+    );
+    expect(enNav).not.toContain('Configuración');
+    expect(el.querySelector('.adm__sidebar-foot a.adm__nav-item')?.textContent).toContain(
+      'Configuración',
+    );
+    http.match(() => true);
+  });
+
+  it('un grupo sin ítems visibles no pinta su título', async () => {
+    const { el, http } = await montar(usuario([['CAJERO']]));
+    expect(el.querySelectorAll('.adm__grupo-titulo').length).toBe(0);
+    http.match(() => true);
+  });
+
+  it('el super admin ve los títulos de grupo y Cobranza con su propio ícono', async () => {
+    const { el, fixture, http } = await montar(usuario([], ['SUPER ADMINISTRADOR']));
+    const titulos = [...el.querySelectorAll('.adm__grupo-titulo')].map((n) =>
+      n.textContent?.trim(),
+    );
+    expect(titulos).toEqual([
+      'Plataforma',
+      'Canales y contabilidad',
+      'Asistente IA',
+      'Mi cuenta',
+      'Cobros',
+      'Análisis',
+    ]);
+    const items = (
+      fixture.componentInstance as unknown as {
+        visibleNavItems: () => { route: string; icon: string }[];
+      }
+    ).visibleNavItems();
+    expect(items.find((i) => i.route === '/admin/cobranza')?.icon).toBe('coins');
+    // Ningún ícono se repite en el menú.
+    expect(new Set(items.map((i) => i.icon)).size).toBe(items.length);
+    http.match(() => true);
+  });
+
+  it('al contraer, cada enlace lleva su nombre en aria-label', async () => {
+    const { el, fixture, http } = await montar(usuario([['ADMINISTRADOR']]));
+    (el.querySelector('.adm__collapse-btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const enlaces = [...el.querySelectorAll<HTMLAnchorElement>('.adm__sidebar a.adm__nav-item')];
+    expect(enlaces.length).toBeGreaterThan(0);
+    for (const a of enlaces) expect(a.getAttribute('aria-label')).toBeTruthy();
+    http.match(() => true);
+  });
+
+  it('el botón de alternar es uno solo, en la cabecera, y no cambia de sitio al contraer', async () => {
+    const { el, fixture, http } = await montar(usuario([['ADMINISTRADOR']]));
+    const botones = el.querySelectorAll('.adm__collapse-btn');
+    expect(botones.length).toBe(1);
+    const btn = el.querySelector('.adm__sidebar-head .adm__collapse-btn') as HTMLButtonElement;
+    const antes = btn.getAttribute('aria-label');
+    btn.click();
+    fixture.detectChanges();
+    const despues = el.querySelector('.adm__sidebar-head .adm__collapse-btn');
+    expect(despues).toBe(btn);
+    expect(new Set([antes, despues?.getAttribute('aria-label')])).toEqual(
+      new Set(['Contraer menú', 'Expandir menú']),
+    );
+    expect(el.querySelector('.adm__sidebar-foot .adm__collapse-btn')).toBeNull();
+    expect(el.querySelector('.adm__brand .adm__isotipo')).toBeTruthy();
+    http.match(() => true);
+  });
+
+  it('la miga dice «Grupo › Pantalla» dentro de un <nav> con nombre', async () => {
+    const { el, http } = await montar(usuario([['ADMINISTRADOR']]));
+    const miga = el.querySelector('.adm__breadcrumb');
+    expect(miga?.tagName).toBe('NAV');
+    expect(miga?.getAttribute('aria-label')).toBeTruthy();
+    expect(miga?.querySelector('[aria-current="page"]')).toBeTruthy();
+    http.match(() => true);
+  });
+
+  it('el dueño ve «Contabilidad» (Facturación y Portal), no «Canales»: no tiene WhatsApp', async () => {
+    const { el, http } = await montar(usuario([['ADMINISTRADOR']]));
+    const titulos = [...el.querySelectorAll('.adm__grupo-titulo')].map((n) =>
+      n.textContent?.trim(),
+    );
+    expect(titulos).toContain('Contabilidad');
+    expect(titulos).not.toContain('Canales y contabilidad');
+    http.match(() => true);
+  });
+
+  it('toda entrada de navItems (menos Configuración) está en algún grupo: si no, desaparecería', async () => {
+    const { fixture, http } = await montar(usuario([], ['SUPER ADMINISTRADOR']));
+    const navItems = (fixture.componentInstance as unknown as { navItems: { route: string }[] })
+      .navItems;
+    const agrupadas = new Set(GRUPOS_MENU.flatMap((g) => g.rutas));
+    const sueltas = navItems
+      .map((i) => i.route)
+      .filter((r) => r !== RUTA_CONFIGURACION && !agrupadas.has(r));
+    expect(sueltas).toEqual([]);
+    http.match(() => true);
+  });
+
+  it('el pie (Configuración y Cerrar sesión) es un <nav> con nombre', async () => {
+    const { el, http } = await montar(usuario([['ADMINISTRADOR']]));
+    const pie = el.querySelector('.adm__sidebar-foot');
+    expect(pie?.tagName).toBe('NAV');
+    expect(pie?.getAttribute('aria-label')).toBe('Cuenta');
     http.match(() => true);
   });
 });

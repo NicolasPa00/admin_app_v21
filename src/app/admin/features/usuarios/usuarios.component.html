@@ -2,18 +2,12 @@
   UsuariosComponent — Usuarios del sistema (Super Admin)
   ============================================================ -->
 <div class="usr">
-
   <!-- Encabezado -->
   <header class="usr__head">
     <div>
       <h1 class="usr__title">Usuarios del sistema</h1>
       <p class="usr__subtitle">Administradores de negocios registrados en la plataforma</p>
     </div>
-    @if (loadingState() === 'success') {
-      <span class="usr__count">
-        {{ filtered().length }} de {{ tab() === 'A' ? totalActivos() : totalInactivos() }}
-      </span>
-    }
   </header>
 
   <!-- Pestañas: Activos / Inactivos -->
@@ -47,17 +41,13 @@
       <input
         type="search"
         class="input usr__search-input"
-        placeholder="Buscar por nombre, email o identificación…"
+        placeholder="Nombre, correo o cédula"
         [value]="search()"
         (input)="onSearch($event)"
         aria-label="Buscar usuarios"
       />
     </div>
-    <select
-      class="input usr__select"
-      (change)="onPlanFilter($event)"
-      aria-label="Filtrar por plan"
-    >
+    <select class="input usr__select" (change)="onPlanFilter($event)" aria-label="Filtrar por plan">
       <option value="ALL" [selected]="planFilter() === 'ALL'">Todos los planes</option>
       <option value="ACTIVO" [selected]="planFilter() === 'ACTIVO'">Con plan vigente</option>
       <option value="SIN" [selected]="planFilter() === 'SIN'">Sin plan</option>
@@ -65,6 +55,11 @@
         <option [value]="nombre" [selected]="planFilter() === nombre">{{ nombre }}</option>
       }
     </select>
+    @if (loadingState() === 'success' && (search() || planFilter() !== 'ALL')) {
+      <p class="usr__resultados" role="status">
+        {{ filtered().length }} {{ filtered().length === 1 ? 'resultado' : 'resultados' }}
+      </p>
+    }
   </div>
 
   <!-- Error de acción puntual -->
@@ -78,7 +73,7 @@
   <!-- ── ESTADO: Cargando ── -->
   @if (loadingState() === 'loading' || loadingState() === 'idle') {
     <div class="usr__skeleton" aria-busy="true">
-      @for (_ of [1,2,3,4,5]; track $index) {
+      @for (_ of [1, 2, 3, 4, 5]; track $index) {
         <div class="usr__skeleton-row"></div>
       }
     </div>
@@ -104,176 +99,97 @@
     </div>
   }
 
-  <!-- ── ESTADO: Tabla ── -->
+  <!-- ── ESTADO: Tabla (escritorio) y fichas (celular) ── -->
   @if (loadingState() === 'success' && filtered().length > 0) {
-    <div class="usr__table-wrap">
-      <table class="usr__table">
-        <thead>
-          <tr>
-            <th>Usuario</th>
-            <th class="usr__col-email">Email</th>
-            <th>Negocios que administra</th>
-            <th class="usr__col-center">Plan</th>
-            <th>Estado</th>
-            <th class="usr__col-actions">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (u of pageRows(); track u.id_usuario) {
+    <div class="usr__table-wrap es-card">
+      <div class="usr__scroll es-tabla-envoltura">
+        <table class="usr__table es-tabla">
+          <colgroup>
+            <col class="usr__c-usuario" />
+            <col class="usr__c-negocios" />
+            <col class="usr__c-plan" />
+            <col class="usr__c-acciones" />
+          </colgroup>
+          <thead>
             <tr>
-              <!-- Usuario -->
-              <td>
-                <div class="usr__user-cell">
-                  <span class="usr__avatar" aria-hidden="true">{{ initials(u) }}</span>
-                  <div class="usr__user-text">
-                    <span class="usr__name">
-                      {{ u.nombre_completo }}
-                      @if (u.es_admin_principal) {
-                        <lucide-icon name="shield-check" [size]="13" class="usr__principal"
-                          aria-label="Administrador principal" />
-                      }
-                    </span>
-                    <span class="usr__id">CC {{ u.num_identificacion }}</span>
-                  </div>
-                </div>
-              </td>
-
-              <!-- Email -->
-              <td class="usr__col-email usr__email">
-                @if (u.email) { {{ u.email }} } @else { <span class="usr__muted">—</span> }
-              </td>
-
-              <!-- Negocios -->
-              <td>
-                <div class="usr__negocios">
-                  @for (negocio of negociosVisibles(u); track negocio) {
-                    <span class="es-badge es-badge--primary">{{ negocio }}</span>
-                  } @empty {
-                    <span class="usr__muted">—</span>
-                  }
-                  @if (negociosOcultos(u) > 0) {
-                    <span class="usr__muted usr__plan-extra">+{{ negociosOcultos(u) }}</span>
-                  }
-                </div>
-              </td>
-
-              <!-- Plan -->
-              <td class="usr__col-center">
-                @if (planPrincipal(u); as p) {
-                  <span
-                    class="es-badge"
-                    [class.es-badge--success]="planTone(p) === 'success'"
-                    [class.es-badge--warning]="planTone(p) === 'warning'"
-                    [class.es-badge--error]="planTone(p) === 'error'"
-                    [class.es-badge--info]="planTone(p) === 'info'"
-                  >{{ p.nombre }}</span>
-                  @if (planesConDatos(u) > 1) {
-                    <span class="usr__muted usr__plan-extra">+{{ planesConDatos(u) - 1 }}</span>
-                  }
-                } @else {
-                  <span class="usr__muted">Sin plan</span>
-                }
-              </td>
-
-              <!-- Estado -->
-              <td>
-                <span
-                  class="es-badge"
-                  [class.es-badge--success]="u.estado === 'A'"
-                  [class.es-badge--error]="u.estado === 'I'"
-                >
-                  {{ u.estado === 'A' ? 'Activo' : 'Inactivo' }}
-                </span>
-              </td>
-
-              <!-- Acciones -->
-              <td>
-                <div class="usr__actions">
-                  <button
-                    type="button"
-                    class="usr__icon-btn"
-                    (click)="openDetails(u)"
-                    aria-label="Ver detalles"
-                    title="Ver detalles"
-                  >
-                    <lucide-icon name="eye" [size]="17" aria-hidden="true" />
-                  </button>
-
-                  <button
-                    type="button"
-                    class="usr__icon-btn"
-                    (click)="openEdit(u)"
-                    aria-label="Editar usuario"
-                    title="Editar usuario"
-                  >
-                    <lucide-icon name="pencil" [size]="16" aria-hidden="true" />
-                  </button>
-
-                  <button
-                    type="button"
-                    class="usr__icon-btn"
-                    (click)="abrirHistorial(u)"
-                    aria-label="Ver historial del usuario"
-                    title="Historial"
-                  >
-                    <lucide-icon name="history" [size]="16" aria-hidden="true" />
-                  </button>
-
-                  <button
-                    type="button"
-                    class="usr__icon-btn"
-                    [disabled]="u.estado !== 'A' || impersonateId() === u.id_usuario"
-                    (click)="impersonar(u)"
-                    aria-label="Entrar como este usuario"
-                    title="Entrar como este usuario"
-                  >
-                    @if (impersonateId() === u.id_usuario) {
-                      <lucide-icon name="loader-2" [size]="16" class="usr__spin" aria-hidden="true" />
-                    } @else {
-                      <lucide-icon name="log-in" [size]="16" aria-hidden="true" />
-                    }
-                  </button>
-
-                  <!-- Encender/apagar: el mismo icono que activar/desactivar en Negocios -->
-                  <button
-                    type="button"
-                    class="usr__icon-btn"
-                    [class.usr__icon-btn--warning]="u.estado === 'A'"
-                    [class.usr__icon-btn--success]="u.estado !== 'A'"
-                    [disabled]="u.es_admin_principal || actionId() === u.id_usuario"
-                    (click)="pedirCambioEstado(u)"
-                    [title]="u.es_admin_principal
-                      ? 'No se puede inactivar al administrador principal'
-                      : (u.estado === 'A' ? 'Inactivar usuario' : 'Reactivar')"
-                    [attr.aria-label]="u.estado === 'A' ? 'Inactivar usuario' : 'Reactivar usuario'"
-                  >
-                    @if (actionId() === u.id_usuario) {
-                      <lucide-icon name="loader-2" [size]="16" class="usr__spin" aria-hidden="true" />
-                    } @else {
-                      <lucide-icon name="power" [size]="16" aria-hidden="true" />
-                    }
-                  </button>
-
-                  <!-- Eliminar: deja de existir para todo el sistema. Inactivar es reversible;
-                       esto no, y por eso pide confirmación escribiendo. -->
-                  <button
-                    type="button"
-                    class="usr__icon-btn usr__icon-btn--danger"
-                    [disabled]="u.es_admin_principal || actionId() === u.id_usuario"
-                    (click)="pedirEliminar(u)"
-                    [title]="u.es_admin_principal
-                      ? 'No se puede eliminar al administrador principal'
-                      : 'Eliminar usuario'"
-                    aria-label="Eliminar usuario"
-                  >
-                    <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
-                  </button>
-                </div>
-              </td>
+              <th>Usuario</th>
+              <th>Negocios que administra</th>
+              <th>Plan</th>
+              <th class="usr__col-actions"><span class="visualmente-oculto">Acciones</span></th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (u of pageRows(); track u.id_usuario) {
+              <tr>
+                <td>
+                  <ng-container
+                    [ngTemplateOutlet]="usuarioTpl"
+                    [ngTemplateOutletContext]="{ $implicit: u }"
+                  />
+                </td>
+                <td>
+                  <ng-container
+                    [ngTemplateOutlet]="negociosTpl"
+                    [ngTemplateOutletContext]="{ $implicit: u }"
+                  />
+                </td>
+                <td>
+                  <ng-container
+                    [ngTemplateOutlet]="planTpl"
+                    [ngTemplateOutletContext]="{ $implicit: u }"
+                  />
+                </td>
+                <td class="usr__col-actions">
+                  <ng-container
+                    [ngTemplateOutlet]="accionesTpl"
+                    [ngTemplateOutletContext]="{ $implicit: u }"
+                  />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Celular: cada usuario es su propia tarjeta, con los mismos datos y acciones. -->
+      <ul class="usr__fichas" aria-label="Usuarios">
+        @for (u of pageRows(); track u.id_usuario) {
+          <li class="usr-ficha es-card">
+            <!-- Nombre y acciones en la misma fila; debajo, negocio y plan en dos líneas de texto. -->
+            <div class="usr-ficha__cab">
+              <ng-container
+                [ngTemplateOutlet]="usuarioTpl"
+                [ngTemplateOutletContext]="{ $implicit: u }"
+              />
+              <ng-container
+                [ngTemplateOutlet]="accionesTpl"
+                [ngTemplateOutletContext]="{ $implicit: u }"
+              />
+            </div>
+            <dl class="usr-ficha__datos">
+              <div>
+                <dt>Negocios</dt>
+                <dd>
+                  <ng-container
+                    [ngTemplateOutlet]="negociosTpl"
+                    [ngTemplateOutletContext]="{ $implicit: u }"
+                  />
+                </dd>
+              </div>
+              <div>
+                <dt>Plan</dt>
+                <dd>
+                  <ng-container
+                    [ngTemplateOutlet]="planTpl"
+                    [ngTemplateOutletContext]="{ $implicit: u }"
+                  />
+                </dd>
+              </div>
+            </dl>
+          </li>
+        }
+      </ul>
+
       <app-paginador
         [pagina]="pagina()"
         [total]="filtered().length"
@@ -283,8 +199,189 @@
       />
     </div>
   }
-
 </div>
+
+<!-- Nombre, cédula y correo: el correo va como segunda línea (antes era una columna casi vacía). -->
+<ng-template #usuarioTpl let-u>
+  <div class="usr__user-cell">
+    <span class="usr__avatar" aria-hidden="true">{{ initials(u) }}</span>
+    <div class="usr__user-text">
+      <span class="usr__name">
+        {{ u.nombre_completo }}
+        @if (u.es_admin_principal) {
+          <lucide-icon
+            name="shield-check"
+            [size]="14"
+            class="usr__principal"
+            aria-label="Administrador principal"
+          />
+        }
+      </span>
+      <span class="usr__id">
+        CC {{ u.num_identificacion }}
+        @if (u.email) {
+          <span class="usr__email"> · {{ u.email }}</span>
+        }
+      </span>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Un nombre de negocio es un dato, no un estado: texto, separado por coma, con «+N» en gris. -->
+<ng-template #negociosTpl let-u>
+  @if (negociosVisibles(u).length) {
+    <span class="usr__negocios">{{ negociosVisibles(u).join(', ') }}</span>
+    @if (negociosOcultos(u) > 0) {
+      <span class="usr__muted usr__plan-extra">+{{ negociosOcultos(u) }}</span>
+    }
+  } @else {
+    <span class="usr__muted">—</span>
+  }
+</ng-template>
+
+<!-- Plan vigente: sello violeta con su nombre. Por vencer o vencido: el nombre en texto y el
+     sello de lo que pide atención. «Sin plan» en gris, sin sello. -->
+<ng-template #planTpl let-u>
+  @if (planPrincipal(u); as p) {
+    <span class="usr__plan">
+      @if (planTone(p) === 'success') {
+        <span class="es-sello es-sello--primary usr__plan-sello">{{ p.nombre }}</span>
+      } @else {
+        <span class="usr__plan-nombre">{{ p.nombre }}</span>
+      }
+      @if (planesConDatos(u) > 1) {
+        <span class="usr__muted usr__plan-extra">+{{ planesConDatos(u) - 1 }}</span>
+      }
+      @if (planTone(p) !== 'success') {
+        <span
+          class="es-sello"
+          [class.es-sello--warning]="planTone(p) === 'warning'"
+          [class.es-sello--error]="planTone(p) === 'error'"
+          [class.es-sello--accion]="planTone(p) === 'error'"
+          [class.es-sello--info]="planTone(p) === 'info'"
+          >{{ planEtiqueta(p) }}</span
+        >
+      }
+    </span>
+  } @else {
+    <span class="usr__muted">Sin plan</span>
+  }
+</ng-template>
+
+<!--
+  Acciones de un usuario: ver y editar a la vista; el resto en «Más acciones», con su nombre
+  escrito y lo irreversible al final. Hacen exactamente lo mismo que los botones de antes.
+-->
+<ng-template #accionesTpl let-u>
+  <div class="es-acciones-fila">
+    <button
+      type="button"
+      class="es-accion-fila"
+      (click)="openDetails(u)"
+      aria-label="Ver detalles"
+      title="Ver detalles"
+    >
+      <lucide-icon name="eye" [size]="18" aria-hidden="true" />
+    </button>
+    <button
+      type="button"
+      class="es-accion-fila"
+      (click)="openEdit(u)"
+      aria-label="Editar usuario"
+      title="Editar usuario"
+    >
+      <lucide-icon name="pencil" [size]="18" aria-hidden="true" />
+    </button>
+    <button
+      type="button"
+      class="es-accion-fila"
+      [class.is-on]="menu.esDe(u.id_usuario)"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="menu.esDe(u.id_usuario)"
+      [attr.aria-controls]="menu.esDe(u.id_usuario) ? 'usr-menu' : null"
+      aria-label="Más acciones"
+      title="Más acciones"
+      (click)="menu.alternar(u.id_usuario, $event, 5)"
+      (keydown)="menu.teclaBoton(u.id_usuario, $event, 5)"
+    >
+      @if (impersonateId() === u.id_usuario || actionId() === u.id_usuario) {
+        <lucide-icon name="loader-2" [size]="18" class="usr__spin" aria-hidden="true" />
+      } @else {
+        <lucide-icon name="dots-three" [size]="18" aria-hidden="true" />
+      }
+    </button>
+  </div>
+</ng-template>
+
+<!--
+  «Más acciones»: un solo menú para toda la página, fijo junto al botón que lo abrió. Flechas,
+  Inicio y Fin recorren; Escape cierra y devuelve el foco; un clic fuera, Tab o desplazar lo cierran.
+-->
+@if (menu.abierto(); as m) {
+  @if (usuarioDelMenu(); as u) {
+    <div
+      id="usr-menu"
+      class="es-menu es-menu--fijo"
+      role="menu"
+      [attr.aria-label]="'Más acciones de ' + u.nombre_completo"
+      [style.top.px]="m.top"
+      [style.left.px]="m.left"
+      [class.es-menu--arriba]="m.arriba"
+      (keydown)="menu.tecla($event)"
+    >
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        class="es-menu__item"
+        (click)="desdeMenu('historial')"
+      >
+        <lucide-icon name="history" [size]="16" aria-hidden="true" />
+        Historial
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        class="es-menu__item"
+        [disabled]="u.estado !== 'A' || impersonateId() === u.id_usuario"
+        (click)="desdeMenu('impersonar')"
+      >
+        <lucide-icon name="log-in" [size]="16" aria-hidden="true" />
+        Entrar como este usuario
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        class="es-menu__item"
+        [disabled]="u.es_admin_principal || actionId() === u.id_usuario"
+        (click)="desdeMenu('estado')"
+      >
+        <lucide-icon name="power" [size]="16" aria-hidden="true" />
+        {{ u.estado === 'A' ? 'Inactivar usuario' : 'Reactivar usuario' }}
+      </button>
+      <div class="es-menu__sep" role="separator"></div>
+      <!-- Eliminar: deja de existir para todo el sistema. Pide confirmación escribiendo. -->
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        class="es-menu__item es-menu__item--peligro"
+        [disabled]="u.es_admin_principal || actionId() === u.id_usuario"
+        (click)="desdeMenu('eliminar')"
+      >
+        <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+        Eliminar usuario
+      </button>
+      @if (u.es_admin_principal) {
+        <p class="usr-menu__nota">
+          Al administrador principal no se le puede inactivar ni eliminar.
+        </p>
+      }
+    </div>
+  }
+}
 
 <!--
   Todos los modales comparten estructura: cabecera y pie fijos, cuerpo desplazable. Así los
@@ -294,12 +391,7 @@
 <!-- ════════════ Modal de detalles (solo lectura) ════════════ -->
 @if (selected(); as u) {
   <div class="usr-modal">
-    <div
-      class="usr-modal__card"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="usr-modal-title"
-    >
+    <div class="usr-modal__card" role="dialog" aria-modal="true" aria-labelledby="usr-modal-title">
       <header class="usr-modal__head">
         <div class="usr__user-cell">
           <span class="usr__avatar usr__avatar--lg" aria-hidden="true">{{ initials(u) }}</span>
@@ -308,7 +400,7 @@
             <span class="usr__id">CC {{ u.num_identificacion }}</span>
           </div>
         </div>
-        <button type="button" class="usr__icon-btn" (click)="closeDetails()" aria-label="Cerrar">
+        <button type="button" class="es-accion-fila" (click)="closeDetails()" aria-label="Cerrar">
           <lucide-icon name="x" [size]="18" aria-hidden="true" />
         </button>
       </header>
@@ -354,7 +446,8 @@
             </a>
           </div>
           <p class="usr-modal__hint">
-            El plan pertenece a cada negocio; sus usuarios solo lo usan. Se cambia desde Negocios → Editar.
+            El plan pertenece a cada negocio; sus usuarios solo lo usan. Se cambia desde Negocios →
+            Editar.
           </p>
 
           <ul class="usr-modal__negocios">
@@ -370,7 +463,8 @@
                       [class.es-badge--warning]="planTone(p) === 'warning'"
                       [class.es-badge--error]="planTone(p) === 'error'"
                       [class.es-badge--info]="planTone(p) === 'info'"
-                    >{{ p.nombre }}</span>
+                      >{{ p.nombre }}</span
+                    >
                   } @else {
                     <span class="usr__muted usr-modal__neg-badge">Sin plan</span>
                   }
@@ -380,7 +474,12 @@
                   <div class="usr-modal__vig">
                     <span><small>Inicia</small>{{ formatearDia(diaBogota(p.fecha_inicio)) }}</span>
                     <span class="usr-modal__vig-flecha" aria-hidden="true">→</span>
-                    <span><small>Termina</small>{{ p.fecha_fin ? formatearDia(diaBogota(p.fecha_fin)) : 'Sin fecha de fin' }}</span>
+                    <span
+                      ><small>Termina</small
+                      >{{
+                        p.fecha_fin ? formatearDia(diaBogota(p.fecha_fin)) : 'Sin fecha de fin'
+                      }}</span
+                    >
                     @if (p.vigente && p.dias_restantes !== null) {
                       <span class="usr-modal__vig-dias">
                         {{ p.dias_restantes }} {{ p.dias_restantes === 1 ? 'día' : 'días' }}
@@ -394,13 +493,10 @@
             }
           </ul>
         </section>
-
       </div>
 
       <footer class="usr-modal__foot usr-modal__foot--row">
-        <button type="button" class="btn btn--outline" (click)="closeDetails()">
-          Cerrar
-        </button>
+        <button type="button" class="btn btn--outline" (click)="closeDetails()">Cerrar</button>
         <button type="button" class="btn btn--primary" (click)="openEdit(u)">
           <lucide-icon name="pencil" [size]="16" aria-hidden="true" />
           Editar
@@ -414,22 +510,45 @@
 @if (editForm(); as f) {
   <div class="usr-modal">
     <div class="usr-modal__card" role="dialog" aria-modal="true" aria-labelledby="usr-edit-title">
-      <app-modal-cabecera icono="pencil" titulo="Editar usuario" tituloId="usr-edit-title"
-                          (cerrar)="closeEdit()" />
+      <app-modal-cabecera
+        icono="pencil"
+        titulo="Editar usuario"
+        tituloId="usr-edit-title"
+        (cerrar)="closeEdit()"
+      />
 
       <div class="usr-modal__body">
         <div class="usr-edit__grid">
           <div class="usr-edit__field">
             <label class="usr-edit__label" for="usr-e-nombre">Nombre *</label>
-            <input id="usr-e-nombre" class="input" [value]="f.nombre" (input)="updateEdit('nombre', $event)" placeholder="Ej. Juan David" maxlength="100" />
+            <input
+              id="usr-e-nombre"
+              class="input"
+              [value]="f.nombre"
+              (input)="updateEdit('nombre', $event)"
+              placeholder="Ej. Juan David"
+              maxlength="100"
+            />
           </div>
           <div class="usr-edit__field">
             <label class="usr-edit__label" for="usr-e-apellido">Apellido *</label>
-            <input id="usr-e-apellido" class="input" [value]="f.apellido" (input)="updateEdit('apellido', $event)" placeholder="Ej. Vela Narvaez" maxlength="100" />
+            <input
+              id="usr-e-apellido"
+              class="input"
+              [value]="f.apellido"
+              (input)="updateEdit('apellido', $event)"
+              placeholder="Ej. Vela Narvaez"
+              maxlength="100"
+            />
           </div>
           <div class="usr-edit__field">
             <label class="usr-edit__label" for="usr-e-id">Identificación *</label>
-            <input id="usr-e-id" class="input" [value]="f.num_identificacion" (input)="updateEdit('num_identificacion', $event)" />
+            <input
+              id="usr-e-id"
+              class="input"
+              [value]="f.num_identificacion"
+              (input)="updateEdit('num_identificacion', $event)"
+            />
           </div>
           <div class="usr-edit__field">
             <label class="usr-edit__label" for="usr-e-email">
@@ -471,16 +590,37 @@
 
             @if (f.password) {
               <ul class="pwd-checks" aria-label="Requisitos de la contraseña">
-                <li class="pwd-checks__item" [class.pwd-checks__item--ok]="editPasswordChecks().length">
-                  <lucide-icon [name]="editPasswordChecks().length ? 'check' : 'x'" [size]="14" aria-hidden="true" />
+                <li
+                  class="pwd-checks__item"
+                  [class.pwd-checks__item--ok]="editPasswordChecks().length"
+                >
+                  <lucide-icon
+                    [name]="editPasswordChecks().length ? 'check' : 'x'"
+                    [size]="14"
+                    aria-hidden="true"
+                  />
                   Mínimo 8 caracteres
                 </li>
-                <li class="pwd-checks__item" [class.pwd-checks__item--ok]="editPasswordChecks().upper">
-                  <lucide-icon [name]="editPasswordChecks().upper ? 'check' : 'x'" [size]="14" aria-hidden="true" />
+                <li
+                  class="pwd-checks__item"
+                  [class.pwd-checks__item--ok]="editPasswordChecks().upper"
+                >
+                  <lucide-icon
+                    [name]="editPasswordChecks().upper ? 'check' : 'x'"
+                    [size]="14"
+                    aria-hidden="true"
+                  />
                   Al menos una mayúscula
                 </li>
-                <li class="pwd-checks__item" [class.pwd-checks__item--ok]="editPasswordChecks().number">
-                  <lucide-icon [name]="editPasswordChecks().number ? 'check' : 'x'" [size]="14" aria-hidden="true" />
+                <li
+                  class="pwd-checks__item"
+                  [class.pwd-checks__item--ok]="editPasswordChecks().number"
+                >
+                  <lucide-icon
+                    [name]="editPasswordChecks().number ? 'check' : 'x'"
+                    [size]="14"
+                    aria-hidden="true"
+                  />
                   Al menos un número
                 </li>
               </ul>
@@ -498,9 +638,15 @@
 
       <footer class="usr-modal__foot">
         <button type="button" class="btn btn--outline" (click)="closeEdit()">Cancelar</button>
-        <button type="button" class="btn btn--primary" [disabled]="!editValid() || editSaving()" (click)="submitEdit()">
+        <button
+          type="button"
+          class="btn btn--primary"
+          [disabled]="!editValid() || editSaving()"
+          (click)="submitEdit()"
+        >
           @if (editSaving()) {
-            <lucide-icon name="loader-2" [size]="16" class="usr__spin" aria-hidden="true" /> Guardando…
+            <lucide-icon name="loader-2" [size]="18" class="usr__spin" aria-hidden="true" />
+            Guardando…
           } @else {
             <lucide-icon name="check" [size]="16" aria-hidden="true" /> Guardar cambios
           }
@@ -521,10 +667,13 @@
       aria-describedby="usr-est-desc"
       (click)="$event.stopPropagation()"
     >
-      <app-modal-cabecera icono="power"
-                          [titulo]="u.estado === 'A' ? 'Inactivar usuario' : 'Reactivar usuario'"
-                          tituloId="usr-est-title" [bloqueado]="actionId() !== null"
-                          (cerrar)="cancelarCambioEstado()" />
+      <app-modal-cabecera
+        icono="power"
+        [titulo]="u.estado === 'A' ? 'Inactivar usuario' : 'Reactivar usuario'"
+        tituloId="usr-est-title"
+        [bloqueado]="actionId() !== null"
+        (cerrar)="cancelarCambioEstado()"
+      />
 
       <div class="usr-modal__body" id="usr-est-desc">
         @if (u.estado === 'A') {
@@ -540,19 +689,22 @@
       </div>
 
       <footer class="usr-modal__foot">
-        <button type="button" class="btn btn--outline" (click)="cancelarCambioEstado()" [disabled]="actionId() !== null">
+        <button
+          type="button"
+          class="btn btn--outline"
+          (click)="cancelarCambioEstado()"
+          [disabled]="actionId() !== null"
+        >
           Cancelar
         </button>
         <button
           type="button"
-          class="btn"
-          [class.usr-btn--warning]="u.estado === 'A'"
-          [class.usr-btn--success]="u.estado !== 'A'"
+          class="btn btn--primary"
           [disabled]="actionId() !== null"
           (click)="confirmarCambioEstado()"
         >
           @if (actionId() !== null) {
-            <lucide-icon name="loader-2" [size]="16" class="usr__spin" aria-hidden="true" />
+            <lucide-icon name="loader-2" [size]="18" class="usr__spin" aria-hidden="true" />
           } @else {
             <lucide-icon name="power" [size]="16" aria-hidden="true" />
           }
@@ -576,8 +728,13 @@
       aria-describedby="usr-del-desc"
       (click)="$event.stopPropagation()"
     >
-      <app-modal-cabecera icono="trash-2" titulo="Eliminar usuario" tituloId="usr-del-title"
-                          [bloqueado]="actionId() !== null" (cerrar)="cancelarEliminar()" />
+      <app-modal-cabecera
+        icono="trash-2"
+        titulo="Eliminar usuario"
+        tituloId="usr-del-title"
+        [bloqueado]="actionId() !== null"
+        (cerrar)="cancelarEliminar()"
+      />
 
       <div class="usr-modal__body" id="usr-del-desc">
         <p class="usr-confirm__lead">
@@ -586,12 +743,14 @@
         </p>
         <p class="usr-confirm__note">
           Lo que ya hizo —pedidos, turnos de caja, movimientos— se conserva con su nombre: el
-          historial del negocio tiene que seguir cuadrando. Su correo y su cédula quedan libres,
-          así que puedes volver a darlo de alta si hace falta.
+          historial del negocio tiene que seguir cuadrando. Su correo y su cédula quedan libres, así
+          que puedes volver a darlo de alta si hace falta.
         </p>
 
         <label class="usr-confirm__campo">
-          <span>Escribe <strong>{{ u.nombre_completo }}</strong> para confirmar</span>
+          <span
+            >Escribe <strong>{{ u.nombre_completo }}</strong> para confirmar</span
+          >
           <input
             class="input"
             type="text"
@@ -603,17 +762,22 @@
       </div>
 
       <footer class="usr-modal__foot">
-        <button type="button" class="btn btn--outline" (click)="cancelarEliminar()" [disabled]="actionId() !== null">
+        <button
+          type="button"
+          class="btn btn--outline"
+          (click)="cancelarEliminar()"
+          [disabled]="actionId() !== null"
+        >
           Cancelar
         </button>
         <button
           type="button"
-          class="btn usr-btn--danger"
+          class="btn btn--peligro"
           [disabled]="actionId() !== null || !puedeEliminar()"
           (click)="confirmarEliminar()"
         >
           @if (actionId() !== null) {
-            <lucide-icon name="loader-2" [size]="16" class="usr__spin" aria-hidden="true" />
+            <lucide-icon name="loader-2" [size]="18" class="usr__spin" aria-hidden="true" />
           } @else {
             <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
           }
@@ -634,12 +798,18 @@
       aria-labelledby="usr-imp-title"
       (click)="$event.stopPropagation()"
     >
-      <app-modal-cabecera icono="user" titulo="Entrar como usuario" tituloId="usr-imp-title"
-                          [bloqueado]="impersonateId() !== null" (cerrar)="cancelImpersonar()" />
+      <app-modal-cabecera
+        icono="user"
+        titulo="Entrar como usuario"
+        tituloId="usr-imp-title"
+        [bloqueado]="impersonateId() !== null"
+        (cerrar)="cancelImpersonar()"
+      />
 
       <div class="usr-modal__body">
         <p class="usr-confirm__lead">
-          Vas a entrar al sistema como <strong>{{ u.nombre_completo }}</strong>.
+          Vas a entrar al sistema como <strong>{{ u.nombre_completo }}</strong
+          >.
         </p>
         <p class="usr-confirm__note">
           Tu sesión de super administrador se guarda para que puedas volver, y el acceso queda
@@ -648,7 +818,12 @@
       </div>
 
       <footer class="usr-modal__foot">
-        <button type="button" class="btn btn--outline" (click)="cancelImpersonar()" [disabled]="impersonateId() !== null">
+        <button
+          type="button"
+          class="btn btn--outline"
+          (click)="cancelImpersonar()"
+          [disabled]="impersonateId() !== null"
+        >
           Cancelar
         </button>
         <button
@@ -658,7 +833,8 @@
           (click)="confirmImpersonar()"
         >
           @if (impersonateId() !== null) {
-            <lucide-icon name="loader-2" [size]="16" class="usr__spin" aria-hidden="true" /> Entrando…
+            <lucide-icon name="loader-2" [size]="18" class="usr__spin" aria-hidden="true" />
+            Entrando…
           } @else {
             <lucide-icon name="log-in" [size]="16" aria-hidden="true" /> Entrar
           }
@@ -678,8 +854,13 @@
       aria-labelledby="usr-his-title"
       (click)="$event.stopPropagation()"
     >
-      <app-modal-cabecera icono="history" titulo="Historial" tituloId="usr-his-title"
-                          [subtitulo]="u.nombre_completo" (cerrar)="cerrarHistorial()" />
+      <app-modal-cabecera
+        icono="history"
+        titulo="Historial"
+        tituloId="usr-his-title"
+        [subtitulo]="u.nombre_completo"
+        (cerrar)="cerrarHistorial()"
+      />
 
       <div class="usr-modal__body">
         <!-- Quién hizo qué con este usuario y cuándo -->

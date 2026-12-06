@@ -37,6 +37,20 @@
   <app-invitaciones-contador (cambio)="cargar()" />
   <!-- fin CUENTAS-Y-MODOS -->
 
+  @if (cargado() && !error() && alertasComunes().length > 0) {
+    <ul class="me__comunes es-capa" aria-label="Pendiente en todas las empresas">
+      @for (a of alertasComunes(); track a.texto) {
+        <li [class]="'ct-alerta ct-alerta--' + a.nivel">
+          <lucide-icon [name]="NIVEL_ALERTA[a.nivel].icono" [size]="16" aria-hidden="true" />
+          <span
+            ><strong>En las {{ empresas().length }} empresas:</strong> {{ enFrase(a.texto) }}.
+            <span class="me__comunes-nota">Por eso cuentan en «Con alertas».</span></span
+          >
+        </li>
+      }
+    </ul>
+  }
+
   <div class="ct-toolbar">
     <div class="ui-filtros" role="group" aria-label="Filtrar empresas">
       <button
@@ -117,7 +131,7 @@
       @if (busqueda() || filtro() !== 'todas') {
         <button
           type="button"
-          class="btn btn--outline"
+          class="btn btn--secondary"
           (click)="busqueda.set(''); filtro.set('todas')"
         >
           Ver todas
@@ -128,34 +142,49 @@
     <ul class="me__lista" [attr.aria-busy]="cargando()">
       @for (e of visibles(); track e.id_negocio) {
         <li class="me__item">
-          <article class="me__card" [class]="'me__card me__card--' + e.semaforo">
+          <article class="me__card es-card">
             <header class="me__card-head">
-              <span class="ct-semaforo" [class]="'ct-semaforo ct-semaforo--' + e.semaforo">
-                <lucide-icon [name]="SEMAFORO[e.semaforo].icono" [size]="14" aria-hidden="true" />
-                {{ SEMAFORO[e.semaforo].texto }}
-              </span>
-              <div class="me__identidad">
-                <h2 class="me__nombre">{{ e.nombre || 'Empresa #' + e.id_negocio }}</h2>
-                <p class="me__fiscal">
-                  @if (nit(e); as n) {
-                    <span>NIT {{ n }}</span>
-                  } @else {
-                    <span>Sin NIT registrado</span>
-                  }
-                  @for (r of responsabilidades(e); track r) {
-                    <span>{{ r }}</span>
-                  }
-                  @if (e.fe; as fe) {
-                    <span>
-                      @if (fe.configurada) {
-                        Factura electrónica: {{ etiquetaFe(fe.estado, fe.ambiente) }}
-                      } @else {
-                        No emite con EscalApp
-                      }
-                    </span>
-                  }
-                </p>
+              <div class="me__titulo">
+                <h2 class="me__nombre">
+                  <a
+                    class="me__nombre-enlace"
+                    [routerLink]="['empresa', e.id_negocio]"
+                    [queryParams]="{ periodo: periodo() }"
+                    tabindex="-1"
+                    >{{ e.nombre || 'Empresa #' + e.id_negocio }}</a
+                  >
+                </h2>
+                <!-- Sello: «Al día» y «Para revisar» con borde; «Requiere acción», el único relleno. -->
+                <span
+                  class="ct-semaforo es-sello"
+                  [class.es-sello--success]="e.semaforo === 'VERDE'"
+                  [class.es-sello--warning]="e.semaforo === 'AMBAR'"
+                  [class.es-sello--error]="e.semaforo === 'ROJO'"
+                  [class.es-sello--accion]="e.semaforo === 'ROJO'"
+                >
+                  <lucide-icon [name]="SEMAFORO[e.semaforo].icono" [size]="14" aria-hidden="true" />
+                  {{ SEMAFORO[e.semaforo].texto }}
+                </span>
               </div>
+              <p class="me__fiscal">
+                @if (nit(e); as n) {
+                  <span>NIT {{ n }}</span>
+                } @else {
+                  <span>Sin NIT registrado</span>
+                }
+                @for (r of responsabilidades(e); track r) {
+                  <span>{{ r }}</span>
+                }
+                @if (e.fe; as fe) {
+                  <span>
+                    @if (fe.configurada) {
+                      Factura electrónica: {{ etiquetaFe(fe.estado, fe.ambiente) }}
+                    } @else {
+                      No emite con EscalApp
+                    }
+                  </span>
+                }
+              </p>
             </header>
 
             @if (e.cifras; as c) {
@@ -163,23 +192,23 @@
                 @if (c.soportado) {
                   <div>
                     <dt>Ventas cobradas</dt>
-                    <dd>{{ dinero(c.ventas_cobradas) }}</dd>
+                    <dd class="num">{{ dinero(c.ventas_cobradas) }}</dd>
                   </div>
                 }
                 @if (e.fe?.configurada) {
                   <div>
                     <dt>Documentado</dt>
-                    <dd>{{ dinero(c.documentado) }}</dd>
+                    <dd class="num">{{ dinero(c.documentado) }}</dd>
                   </div>
                 }
                 @if (c.soportado) {
                   <div>
                     <dt>Compras</dt>
-                    <dd>{{ dinero(c.compras) }}</dd>
+                    <dd class="num">{{ dinero(c.compras) }}</dd>
                   </div>
                 }
                 @if (!c.soportado && !e.fe?.configurada) {
-                  <div class="me__cifras-nota">
+                  <div class="me__cifras-nota es-capa">
                     <dt>Módulo {{ e.modulo ?? '' | titlecase }}</dt>
                     <dd>Sus ventas y compras aún no se leen desde el portal.</dd>
                   </div>
@@ -188,7 +217,7 @@
             }
 
             <footer class="me__pie">
-              @if (e.alertas.length > 0) {
+              @if (alertasPropias(e).length > 0) {
                 <ul class="ct-alertas">
                   @for (a of alertasVisibles(e); track $index) {
                     <li class="ct-alerta" [class]="'ct-alerta ct-alerta--' + a.nivel">
@@ -207,14 +236,18 @@
                     <li class="me__mas">y {{ alertasOcultas(e) }} más en la ficha</li>
                   }
                 </ul>
+              } @else if (e.alertas.length > 0) {
+                <p class="me__solo-comunes">Nada más pendiente en {{ etiquetaMes() }}</p>
               } @else {
                 <p class="ct-alerta ct-alerta--OK">
                   <lucide-icon name="circle-check" [size]="16" aria-hidden="true" />
                   <span>Nada pendiente en {{ etiquetaMes() }}</span>
                 </p>
               }
+              <!-- Toda la tarjeta abre la ficha (el ::after de este enlace la cubre); el foco
+                   sigue en un solo enlace con nombre. -->
               <a
-                class="btn btn--primary me__abrir"
+                class="me__abrir"
                 [routerLink]="['empresa', e.id_negocio]"
                 [queryParams]="{ periodo: periodo() }"
                 [attr.aria-label]="'Abrir la ficha de ' + (e.nombre || 'la empresa')"

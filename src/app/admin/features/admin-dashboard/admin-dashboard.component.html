@@ -5,31 +5,6 @@
   ============================================================ -->
 
 <div class="dashboard">
-  <!-- ── Fila de métricas (solo Super Admin) ── -->
-  <!-- @if (kpis().length > 0) {
-    <section class="kpi-grid" aria-label="Métricas de hoy">
-      @for (k of kpis(); track k.label) {
-        <article class="kpi es-card">
-          <header class="kpi__head">
-            <span class="kpi__icon" [class]="'kpi__icon--' + k.accent">
-              <lucide-icon [name]="k.icon" [size]="22" aria-hidden="true" />
-            </span>
-          </header>
-          <p class="kpi__value">{{ k.valor }}</p>
-          <p class="kpi__label">{{ k.label }}</p>
-          <p class="kpi__trend" [class]="'kpi__trend--' + trendClass(k.tendencia)">
-            <lucide-icon [name]="trendIcon(k.tendencia)" [size]="14" aria-hidden="true" />
-            @if (k.tendencia !== null) {
-              <span>{{ k.tendencia > 0 ? '+' : '' }}{{ k.tendencia }}% · {{ k.sub }}</span>
-            } @else {
-              <span>{{ k.sub }}</span>
-            }
-          </p>
-        </article>
-      }
-    </section>
-  } -->
-
   <!-- Encabezado de sección -->
   <section class="dashboard__section-header" aria-labelledby="section-title">
     <div>
@@ -115,6 +90,7 @@
           [id]="'grupo-' + g.id"
         >
           {{ g.titulo }}
+          <span class="dashboard__grupo-n num" aria-hidden="true">· {{ g.negocios.length }}</span>
         </p>
         <div
           class="dashboard__grid"
@@ -149,29 +125,7 @@
                 <!-- El plan: el sello dice el estado; al lado, la fecha (si el sello no la dice ya) -->
                 @if (negocio.vencimiento; as v) {
                   <div class="neg-card__plan">
-                    <span [class]="sello(v)">
-                      @switch (v.clave) {
-                        @case ('VENCIDO') {
-                          <lucide-icon name="lock" [size]="13" aria-hidden="true" />
-                        }
-                        @case ('SIN_PLAN') {
-                          <lucide-icon name="lock" [size]="13" aria-hidden="true" />
-                        }
-                        @case ('PENDIENTE') {
-                          <lucide-icon name="calendar-clock" [size]="13" aria-hidden="true" />
-                        }
-                        @case ('GRACIA') {
-                          <lucide-icon name="triangle-alert" [size]="13" aria-hidden="true" />
-                        }
-                        @case ('POR_VENCER') {
-                          <lucide-icon name="triangle-alert" [size]="13" aria-hidden="true" />
-                        }
-                        @default {
-                          <lucide-icon name="calendar-range" [size]="13" aria-hidden="true" />
-                        }
-                      }
-                      {{ v.etiqueta }}
-                    </span>
+                    <span [class]="sello(v)">{{ v.etiqueta }}</span>
                     @if (detallePlan(v); as detalle) {
                       <span class="neg-card__plan-txt" [title]="detalle">{{ detalle }}</span>
                     }
@@ -197,7 +151,7 @@
                     </div>
                   }
                   @if (negocio.email_contacto) {
-                    <div class="neg-card__meta-row">
+                    <div class="neg-card__meta-row neg-card__meta-row--ancha">
                       <dt>Email</dt>
                       <dd [title]="negocio.email_contacto">{{ negocio.email_contacto }}</dd>
                     </div>

@@ -253,7 +253,7 @@ export class MisPagosComponent implements OnInit {
   );
 
   /**
-   * ¿El selector va como tira de pestañas? Solo de 2 a 6 negocios: con más es un campo con
+   * ¿El selector va como tira de pestañas? Solo de 2 a 5 negocios: con más es un campo con
    * buscador (combobox), y entonces el panel de abajo no es un `tabpanel` de ninguna pestaña.
    */
   protected readonly conPestanasNegocio = computed(() => {

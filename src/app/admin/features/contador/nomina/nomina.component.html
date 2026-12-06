@@ -241,7 +241,7 @@
               <div class="ne-acciones">
                 <button
                   type="button"
-                  class="btn btn--outline"
+                  class="btn btn--secondary"
                   (click)="recargar()"
                   [disabled]="cargando()"
                 >
@@ -268,7 +268,7 @@
               <div class="ct-estado">
                 <lucide-icon name="users" [size]="32" aria-hidden="true" />
                 <p class="ct-estado-titulo">No hay empleados para liquidar</p>
-                <button type="button" class="btn btn--outline" (click)="elegirVista('empleados')">
+                <button type="button" class="btn btn--secondary" (click)="elegirVista('empleados')">
                   Registrar empleados
                 </button>
               </div>
@@ -330,7 +330,7 @@
                           @if (editable(f)) {
                             <button
                               type="button"
-                              class="btn btn--outline ne-btn"
+                              class="btn btn--secondary ne-btn"
                               (click)="liquidar(f)"
                             >
                               <lucide-icon name="pencil" [size]="16" aria-hidden="true" />
@@ -421,7 +421,7 @@
   <footer class="em-pie">
     <button
       type="button"
-      class="btn btn--outline"
+      class="btn btn--secondary"
       [disabled]="transmitiendo()"
       (click)="cerrarTransmitir()"
     >
@@ -478,7 +478,7 @@
   <footer class="em-pie">
     <button
       type="button"
-      class="btn btn--outline"
+      class="btn btn--secondary"
       [disabled]="eliminando()"
       (click)="cerrarEliminar()"
     >

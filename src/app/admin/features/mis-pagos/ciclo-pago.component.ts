@@ -46,36 +46,48 @@ import { ToastService } from '../../../shared/toast/toast.service';
        texto bajo ella, con su botón como enlace. Sin capa ni raya: el aire la separa. */
     .cp {
       display: flex;
-      align-items: baseline;
-      gap: 0.25rem 1rem;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1rem;
       padding: 0 1.125rem;
     }
     .cp--anual .cp__titulo {
       color: var(--color-success);
     }
+    /* Título en su renglón y el texto debajo, alineados con el texto de «Pago automático». */
     .cp__texto {
-      flex: 1 1 18rem;
+      flex: 1 1 0;
       min-width: 0;
     }
     .cp__titulo {
-      display: inline;
       margin: 0;
       font-size: var(--font-size-sm, 0.875rem);
       font-weight: 600;
+      line-height: 1.4;
       color: var(--color-text-primary);
     }
     .cp__sub {
-      display: inline;
-      margin: 0 0 0 0.375rem;
+      margin: 0.125rem 0 0;
       font-size: 0.8125rem;
+      line-height: 1.5;
       color: var(--color-text-secondary);
     }
+    /* El enlace, a la derecha, centrado con el bloque de texto. */
     .cp__acciones {
+      flex: none;
       display: flex;
       align-items: center;
       gap: 0.5rem;
       flex-wrap: wrap;
+    }
+    /* Celular: el enlace baja debajo del texto, con área de toque de 44 px. */
+    @media (max-width: 600px) {
+      .cp {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .cp__acciones .btn {
+        min-height: 44px;
+      }
     }
     .cp__pregunta {
       line-height: 1.4;

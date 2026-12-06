@@ -265,7 +265,7 @@
     @if (faltan().length) {
       <p class="em-pie__total">Falta {{ faltan().join(', ') }}.</p>
     }
-    <button type="button" class="btn btn--outline" [disabled]="enviando()" (click)="cerrar()">
+    <button type="button" class="btn btn--secondary" [disabled]="enviando()" (click)="cerrar()">
       Cancelar
     </button>
     <button

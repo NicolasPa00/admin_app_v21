@@ -51,7 +51,7 @@
               }
             </select>
           </label>
-          <button type="button" class="btn btn--outline" (click)="nuevoTercero()">
+          <button type="button" class="btn btn--secondary" (click)="nuevoTercero()">
             <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Nuevo vendedor
           </button>
         </div>
@@ -139,7 +139,7 @@
             }
           </div>
           <div>
-            <button type="button" class="btn btn--outline" (click)="agregarLinea()">
+            <button type="button" class="btn btn--secondary" (click)="agregarLinea()">
               <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Agregar línea
             </button>
           </div>
@@ -239,7 +239,7 @@
     @if (revisando()) {
       <button
         type="button"
-        class="btn btn--outline"
+        class="btn btn--secondary"
         [disabled]="enviando()"
         (click)="revisando.set(false)"
       >
@@ -253,7 +253,7 @@
         }
       </button>
     } @else {
-      <button type="button" class="btn btn--outline" [disabled]="enviando()" (click)="cerrar()">
+      <button type="button" class="btn btn--secondary" [disabled]="enviando()" (click)="cerrar()">
         Cancelar
       </button>
       <button

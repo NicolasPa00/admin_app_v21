@@ -13,7 +13,7 @@
 .inv-aviso {
   margin: 0;
   padding: 10px 12px;
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--radius-capa);
   font-size: var(--font-size-sm, 14px);
 
   &--ok {
@@ -42,21 +42,17 @@
   gap: 12px;
   align-items: center;
   min-width: 0;
-  padding: 14px 16px;
-  background-color: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
-  border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
-  border-radius: var(--radius-lg, 12px);
+  padding: 16px 20px;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-tarjeta);
+  box-shadow: var(--shadow-card);
 }
 
+/* Rediseño 2026-12: el ícono acompaña suelto, sin recuadro tintado. */
 .inv-icono {
   flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  display: inline-flex;
   color: var(--color-primary);
-  background-color: color-mix(in srgb, var(--color-primary) 14%, transparent);
 }
 
 .inv-texto {
@@ -124,7 +120,7 @@
   color: var(--color-text-primary);
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--radius-capa);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary);

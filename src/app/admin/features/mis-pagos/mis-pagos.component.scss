@@ -130,15 +130,12 @@
       animation-timeline: scroll(self inline);
     }
 
-    /* Por debajo de 420 px las tres pestañas caben sin ícono y con 12 px de relleno. */
+    /* Sin ícono en ningún ancho (la raya y el texto bastan). Por debajo de 420 px, 12 px de
+       relleno para que las tres quepan. */
     @media (max-width: 420px) {
       .ui-pestana {
         padding: 0 12px;
         font-size: var(--font-size-sm);
-
-        lucide-icon {
-          display: none;
-        }
       }
     }
   }
@@ -388,14 +385,25 @@
   /* ── Tu mensualidad ── la destacada de «Pagar mi plan» cuando no hay factura pendiente:
      cabecera azul noche con el próximo cobro y, en el cuerpo blanco, la cifra grande. Si hay una
      factura pendiente, la destacada es la factura (nunca dos a la vez). */
+  /* Vive DENTRO de la tarjeta del negocio: no flota con una segunda sombra, se recorta con un
+     anillo de 1 px (la cabecera azul noche ya la destaca). */
+  &__mensualidad,
+  &__factura {
+    box-shadow: 0 0 0 1px var(--color-border);
+  }
+
   &__mensualidad {
     margin: 0 1.125rem 1.125rem;
   }
 
+  /* La cifra a la izquierda y la nota (fecha, «sin facturas pendientes») a la derecha, centradas
+     en alto: así el cuerpo no deja un vacío de 1000 px. En el celular, la nota baja. */
   &__mensualidad-cuerpo {
     display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
   }
 
   &__mensualidad-valor {
@@ -409,7 +417,13 @@
     display: flex;
     align-items: center;
     gap: 0.375rem;
+    min-width: 0;
     margin: 0;
+    text-align: right;
+
+    @media (max-width: 600px) {
+      text-align: left;
+    }
     font-size: 0.8125rem;
     color: var(--color-text-secondary);
 
@@ -417,6 +431,10 @@
       flex-shrink: 0;
       color: var(--color-success);
     }
+  }
+
+  &__nocorte {
+    white-space: nowrap;
   }
 
   &__sin-cobro {

@@ -24,7 +24,7 @@
   }
 
   &::backdrop {
-    background: color-mix(in srgb, var(--color-sidebar-bg, #1a1635) 45%, transparent);
+    background: color-mix(in srgb, var(--color-sidebar-bg) 45%, transparent);
   }
 
   &--estrecho {
@@ -165,7 +165,7 @@
     padding: 0.5rem 0.65rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background: var(--color-surface);
+    background-color: var(--color-surface);
     color: var(--color-text-primary);
     min-width: 0;
     width: 100%;
@@ -305,9 +305,11 @@
   color: var(--color-text-secondary);
   cursor: pointer;
 
-  &:hover:not(:disabled) {
-    color: var(--color-error);
-    border-color: var(--color-error);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      color: var(--color-error);
+      border-color: var(--color-error);
+    }
   }
 
   &:focus-visible {
