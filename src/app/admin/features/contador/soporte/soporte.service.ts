@@ -35,6 +35,7 @@ import {
  *   GET  /contador/empresas/:id/compras/:vertical/soporte?ids=
  *   POST /contador/empresas/:id/soporte/:doc/nota-ajuste
  *   POST /contador/empresas/:id/gastos/:origen/:id_gasto/soporte
+ *   POST /contador/empresas/:id/registros/:id_registro/soporte
  *   GET  /contador/empresas/:id/gastos/:origen/soporte?ids=
  *   GET  /contador/empresas/:id/soporte/semanal/candidatos?id_tercero=&semana=
  *   POST /contador/empresas/:id/soporte/semanal
@@ -131,6 +132,24 @@ export class SoporteContadorService {
     return this.escribir(
       'POST',
       `${this.API}/${idNegocio}/gastos/${origen}/${idGasto}/soporte`,
+      datos,
+      llave,
+    );
+  }
+
+  /**
+   * DS de un registro del libro propio del portal. El vendedor es el proveedor del registro (si
+   * tiene); un gasto sin proveedor lleva el `id_tercero` que se elija.
+   */
+  emitirDesdeRegistro(
+    idNegocio: number,
+    idRegistro: number,
+    datos: SoporteCompraPeticion,
+    llave: string,
+  ): Observable<ResumenSoporte> {
+    return this.escribir(
+      'POST',
+      `${this.API}/${idNegocio}/registros/${idRegistro}/soporte`,
       datos,
       llave,
     );

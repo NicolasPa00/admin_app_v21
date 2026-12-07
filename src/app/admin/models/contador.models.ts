@@ -62,7 +62,9 @@ export interface CifrasEmpresa {
   compras_n: number;
   /** `false` en módulos distintos de RESTAURANTE: ventas y compras no se leen en F0. */
   soportado: boolean;
-  /** Gastos también se lee en el negocio emisor de EscalApp (cartera), aunque no sea restaurante. */
+  /** Compras y gastos se registran en el libro propio del portal en CUALQUIER módulo. */
+  compras_soportado?: boolean;
+  /** Gastos: caja del restaurante, cartera de EscalApp y el libro propio del portal. */
   gastos_soportado?: boolean;
 }
 
@@ -251,8 +253,15 @@ export type FiltroCompras = 'todas' | 'sin_adjunto' | 'con_adjunto' | 'efectivo'
 /** Cómo se pagó: `SIN_MEDIO` = la compra no tiene método de pago (no se asume efectivo). */
 export type MedioTipo = 'EFECTIVO' | 'BANCARIZADO' | 'SIN_MEDIO';
 
+/** De dónde sale una compra de la lista: la caja del negocio o el libro propio del portal. */
+export type OrigenCompra = 'caja' | 'portal';
+
 export interface CompraContador {
   id: number;
+  /** `caja` (la registró el negocio) o `portal` (la registró la contadora). Sin dato = caja. */
+  origen?: OrigenCompra;
+  /** El id del registro del portal (para corregirlo, anularlo o hacerle su documento soporte). */
+  id_registro?: number | null;
   fecha: string;
   proveedor: string | null;
   identificacion: string | null;
@@ -266,9 +275,18 @@ export interface CompraContador {
   medio_tipo?: MedioTipo;
   /** Código DIAN del medio de pago, si el método lo tiene. */
   medio_dian?: string | null;
-  adjunto: 'CON_ADJUNTO' | 'SIN_ADJUNTO';
+  /** `NO_APLICA`: los registros del portal no llevan adjunto. */
+  adjunto: 'CON_ADJUNTO' | 'SIN_ADJUNTO' | 'NO_APLICA';
   adjunto_url: string | null;
   estado: 'REGISTRADA' | 'ANULADA';
+  // Solo en los registros del portal:
+  id_tercero?: number | null;
+  concepto?: string | null;
+  categoria?: string | null;
+  forma_pago?: FormaPagoRegistro;
+  con_factura_electronica?: boolean;
+  cufe?: string | null;
+  motivo_anulacion?: string | null;
 }
 
 export interface TotalesCompras {
@@ -282,6 +300,8 @@ export interface TotalesCompras {
 
 export interface ComprasContador {
   soportado: boolean;
+  /** `false` si el módulo del negocio no tiene caja propia: solo salen los registros del portal. */
+  con_caja?: boolean;
   items: CompraContador[];
   pagina?: number;
   por_pagina?: number;
@@ -321,6 +341,7 @@ export interface ProveedorEfectivo {
 
 export interface PagoSobre100Uvt {
   id: number;
+  origen?: OrigenCompra;
   fecha: string;
   proveedor: string | null;
   identificacion: string | null;
@@ -342,6 +363,8 @@ export interface InformeEfectivo {
     /** Cuánto del efectivo viene de compras y cuánto de gastos de caja. */
     efectivo_compras?: number;
     efectivo_gastos?: number;
+    /** Gastos que la contadora registró en el portal (aparte de los de caja). */
+    gastos_portal?: number;
     bancarizado: number;
     sin_medio: number;
     n_sin_medio: number;
@@ -365,11 +388,41 @@ export interface InformeEfectivo {
 
 // ── Gastos (de caja del restaurante y de EscalApp) ─────────
 
-export type OrigenGasto = 'caja' | 'escalapp';
+export type OrigenGasto = 'caja' | 'escalapp' | 'portal';
+/** Lo que se pide a la lista de gastos: un origen o `todos` (el predeterminado). */
+export type FiltroOrigenGasto = OrigenGasto | 'todos';
+
+/** Cómo se pagó un registro del portal. */
+export type FormaPagoRegistro = 'CONTADO' | 'CREDITO';
+
+/** Categorías de un gasto registrado en el portal (las fija el servidor). */
+export type CategoriaGasto =
+  | 'ARRIENDO'
+  | 'SERVICIOS_PUBLICOS'
+  | 'MANTENIMIENTO'
+  | 'TRANSPORTE'
+  | 'ASEO_PAPELERIA'
+  | 'PUBLICIDAD'
+  | 'HONORARIOS'
+  | 'IMPUESTOS_TASAS'
+  | 'BANCARIOS'
+  | 'OTROS';
 
 export interface GastoContador {
   id: number;
   origen: OrigenGasto;
+  /** Solo en los registros del portal: su id para corregirlos, anularlos o hacerles su DS. */
+  id_registro?: number | null;
+  /** Código DIAN del medio de pago (registros del portal). */
+  medio_dian?: string | null;
+  id_tercero?: number | null;
+  subtotal?: number;
+  impuesto?: number;
+  forma_pago?: FormaPagoRegistro;
+  con_factura_electronica?: boolean;
+  cufe?: string | null;
+  estado?: 'REGISTRADA' | 'ANULADA';
+  motivo_anulacion?: string | null;
   fecha: string;
   concepto: string | null;
   /** Solo en los gastos de EscalApp; en caja no hay proveedor. */
@@ -389,8 +442,8 @@ export interface GastoContador {
 
 export interface GastosContador {
   soportado: boolean;
-  /** El origen que el servidor sirvió (si la petición no pedía uno, el que eligió). */
-  origen?: OrigenGasto;
+  /** El origen que el servidor sirvió (si la petición no pedía uno, `todos`). */
+  origen?: FiltroOrigenGasto;
   items: GastoContador[];
   totales?: { n: number; monto: number; sin_tasa?: number };
   pagina?: number;
@@ -401,7 +454,7 @@ export interface GastosContador {
 
 export interface FiltrosGastos {
   periodo: string;
-  origen?: OrigenGasto;
+  origen?: FiltroOrigenGasto;
   q?: string;
   pagina?: number;
   por_pagina?: number;

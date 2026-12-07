@@ -39,7 +39,7 @@ import {
 } from '../../../../core/icons/phosphor';
 
 import { ContadorService, guardarArchivo } from '../../../data-access/contador.service';
-import { ArchivoDescargado } from '../../../models/contador.models';
+import { ArchivoDescargado, FiltroOrigenGasto } from '../../../models/contador.models';
 import { ToastService } from '../../../../shared/toast/toast.service';
 import {
   SEMAFORO,
@@ -157,7 +157,8 @@ export class FichaEmpresaComponent {
     if (this.estado.soportado()) lista.push({ id: 'ventas', texto: 'Ventas y caja (Excel)' });
     if (this.estado.feConfigurada())
       lista.push({ id: 'documentos', texto: 'Documentos electrónicos (Excel)' });
-    if (this.estado.soportado()) lista.push({ id: 'compras', texto: 'Libro de compras (Excel)' });
+    if (this.estado.comprasSoportado())
+      lista.push({ id: 'compras', texto: 'Libro de compras (Excel)' });
     if (this.estado.gastosSoportado()) lista.push({ id: 'gastos', texto: 'Gastos (Excel)' });
     return lista;
   });
@@ -259,10 +260,10 @@ export class FichaEmpresaComponent {
       : null;
   }
 
-  /** El origen que tiene puesto Gastos (Caja o EscalApp): el Excel baja lo que se está viendo. */
-  private origenDeGastos(): 'caja' | 'escalapp' | undefined {
+  /** El origen que tiene puesto Gastos (Todos, Caja, EscalApp o Portal): el Excel baja lo que se ve. */
+  private origenDeGastos(): FiltroOrigenGasto | undefined {
     const o = (this.route.firstChild ?? this.route).snapshot.queryParamMap.get('origen');
-    return o === 'caja' || o === 'escalapp' ? o : undefined;
+    return o === 'caja' || o === 'escalapp' || o === 'portal' ? o : undefined;
   }
 
   protected descargar(tipo: Descarga): void {

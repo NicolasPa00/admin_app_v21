@@ -19,12 +19,25 @@ export class FichaEstado {
   readonly periodo = this._periodo.asReadonly();
   readonly resumen = this._resumen.asReadonly();
 
-  /** Ventas y compras solo se leen en RESTAURANTE (F0). Mientras carga se asume que sí. */
+  /** Ventas y caja solo se leen en RESTAURANTE (F0). Mientras carga se asume que sí. */
   readonly soportado = computed(() => this._resumen()?.cifras?.soportado !== false);
-  /** Gastos también existe en el negocio emisor de EscalApp. Sin el dato, sigue a `soportado`. */
+  /**
+   * Compras y Gastos existen en CUALQUIER módulo: además de lo que el negocio registra en su caja
+   * (restaurante), la contadora anota ahí lo que falta en el libro propio del portal. Con un servidor
+   * anterior, que no manda el dato, siguen a `soportado`.
+   */
+  readonly comprasSoportado = computed(() => {
+    const c = this._resumen()?.cifras;
+    return (c?.compras_soportado ?? c?.soportado) !== false;
+  });
   readonly gastosSoportado = computed(() => {
     const c = this._resumen()?.cifras;
     return (c?.gastos_soportado ?? c?.soportado) !== false;
+  });
+  /** Registrar compras y gastos: solo quien puede emitir (CONTADOR o ADMINISTRADOR del negocio). */
+  readonly puedeRegistrar = computed(() => {
+    const rol = this._resumen()?.rol;
+    return rol === 'CONTADOR' || rol === 'ADMINISTRADOR';
   });
   /** La pestaña Documentos solo existe si el negocio emite con EscalApp. */
   readonly feConfigurada = computed(() => !!this._resumen()?.fe?.configurada);

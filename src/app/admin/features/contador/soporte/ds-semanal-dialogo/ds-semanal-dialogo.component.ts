@@ -30,6 +30,7 @@ const ORIGEN_TEXTO: Record<OrigenSemanal, string> = {
   compra_restaurante: 'Compra',
   gasto_caja: 'Gasto de caja',
   gasto_escalapp: 'Gasto de EscalApp',
+  registro_portal: 'Registro del portal',
 };
 
 /** El lunes de la semana de un día `AAAA-MM-DD` (semana de lunes a domingo, sin desfase de zona). */
