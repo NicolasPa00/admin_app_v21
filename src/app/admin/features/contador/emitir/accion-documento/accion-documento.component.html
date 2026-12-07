@@ -1,7 +1,7 @@
 <!-- Acciones cortas sobre un documento (matriz §1). -->
 <dialog
   #dialogo
-  class="em-dialogo em-dialogo--estrecho"
+  class="em-dialogo es-modal__tarjeta em-dialogo--estrecho"
   aria-labelledby="ad-titulo"
   (cancel)="$event.preventDefault(); cerrar()"
 >
@@ -24,26 +24,36 @@
             la DIAN. Si todavía no lo tiene, se anula sin nota. No se puede deshacer.
           </div>
         </div>
-        <label class="em-campo">
-          <span>Motivo ({{ motivo().trim().length }}/250)</span>
-          <textarea
-            maxlength="250"
-            placeholder="Por qué se anula (mínimo 10 caracteres)"
-            [value]="motivo()"
-            (input)="motivo.set($any($event.target).value)"
-          ></textarea>
-        </label>
+        <section class="em-seccion es-modal__grupo" aria-labelledby="ad-g-anular">
+          <h3 class="es-modal__grupo-titulo" id="ad-g-anular">Anulación</h3>
+          <div class="es-capa em-capa">
+            <label class="em-campo">
+              <span>Motivo ({{ motivo().trim().length }}/250)</span>
+              <textarea
+                maxlength="250"
+                placeholder="Por qué se anula (mínimo 10 caracteres)"
+                [value]="motivo()"
+                (input)="motivo.set($any($event.target).value)"
+              ></textarea>
+            </label>
+          </div>
+        </section>
       }
       @case ('REENVIAR') {
-        <label class="em-campo">
-          <span>Correo</span>
-          <input
-            type="email"
-            maxlength="150"
-            [value]="correo()"
-            (input)="correo.set($any($event.target).value)"
-          />
-        </label>
+        <section class="em-seccion es-modal__grupo" aria-labelledby="ad-g-correo">
+          <h3 class="es-modal__grupo-titulo" id="ad-g-correo">Destinatario</h3>
+          <div class="es-capa em-capa">
+            <label class="em-campo">
+              <span>Correo</span>
+              <input
+                type="email"
+                maxlength="150"
+                [value]="correo()"
+                (input)="correo.set($any($event.target).value)"
+              />
+            </label>
+          </div>
+        </section>
         @if (correoDistinto()) {
           <div class="em-aviso">
             <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
@@ -71,73 +81,76 @@
             <div>{{ doc()?.ultimo_error }}</div>
           </div>
         }
-        <div class="em-rejilla">
-          <label class="em-campo">
-            <span>Tipo de documento</span>
-            <select
-              [value]="comprador().tipo_documento"
-              (change)="ponerComprador('tipo_documento', $any($event.target).value)"
-            >
-              <option value="13">Cédula de ciudadanía</option>
-              <option value="31">NIT</option>
-              <option value="22">Cédula de extranjería</option>
-              <option value="41">Pasaporte</option>
-            </select>
-          </label>
-          <div class="em-campo">
-            <span id="ad-num">Número</span>
-            <div class="em-fila-boton">
-              <input
-                aria-labelledby="ad-num"
-                inputmode="numeric"
-                maxlength="20"
-                [value]="comprador().numero_documento"
-                (input)="ponerComprador('numero_documento', $any($event.target).value)"
-              />
-              <button
-                type="button"
-                class="btn btn--secondary btn--sm"
-                (click)="buscarComprador()"
-                [disabled]="buscando()"
+        <section class="em-seccion es-modal__grupo" aria-labelledby="ad-g-comprador">
+          <h3 class="es-modal__grupo-titulo" id="ad-g-comprador">Comprador</h3>
+          <div class="es-capa em-rejilla">
+            <label class="em-campo">
+              <span>Tipo de documento</span>
+              <select
+                [value]="comprador().tipo_documento"
+                (change)="ponerComprador('tipo_documento', $any($event.target).value)"
               >
-                <lucide-icon
-                  [name]="buscando() ? 'loader-2' : 'search'"
-                  [size]="14"
-                  aria-hidden="true"
+                <option value="13">Cédula de ciudadanía</option>
+                <option value="31">NIT</option>
+                <option value="22">Cédula de extranjería</option>
+                <option value="41">Pasaporte</option>
+              </select>
+            </label>
+            <div class="em-campo">
+              <span id="ad-num">Número</span>
+              <div class="em-fila-boton em-fila-boton--junto">
+                <input
+                  aria-labelledby="ad-num"
+                  inputmode="numeric"
+                  maxlength="20"
+                  [value]="comprador().numero_documento"
+                  (input)="ponerComprador('numero_documento', $any($event.target).value)"
                 />
-                Buscar
-              </button>
+                <button
+                  type="button"
+                  class="btn btn--secondary"
+                  (click)="buscarComprador()"
+                  [disabled]="buscando()"
+                >
+                  <lucide-icon
+                    [name]="buscando() ? 'loader-2' : 'search'"
+                    [size]="14"
+                    aria-hidden="true"
+                  />
+                  Buscar
+                </button>
+              </div>
             </div>
+            @if (comprador().tipo_persona === '1') {
+              <label class="em-campo em-campo--ancho">
+                <span>Razón social</span>
+                <input
+                  maxlength="255"
+                  [value]="comprador().razon_social ?? ''"
+                  (input)="ponerComprador('razon_social', $any($event.target).value)"
+                />
+              </label>
+            } @else {
+              <label class="em-campo em-campo--ancho">
+                <span>Nombre completo</span>
+                <input
+                  maxlength="255"
+                  [value]="comprador().nombres ?? ''"
+                  (input)="ponerComprador('nombres', $any($event.target).value)"
+                />
+              </label>
+            }
+            <label class="em-campo em-campo--ancho">
+              <span>Correo</span>
+              <input
+                type="email"
+                maxlength="150"
+                [value]="comprador().correo ?? ''"
+                (input)="ponerComprador('correo', $any($event.target).value)"
+              />
+            </label>
           </div>
-          @if (comprador().tipo_persona === '1') {
-            <label class="em-campo em-campo--ancho">
-              <span>Razón social</span>
-              <input
-                maxlength="255"
-                [value]="comprador().razon_social ?? ''"
-                (input)="ponerComprador('razon_social', $any($event.target).value)"
-              />
-            </label>
-          } @else {
-            <label class="em-campo em-campo--ancho">
-              <span>Nombre completo</span>
-              <input
-                maxlength="255"
-                [value]="comprador().nombres ?? ''"
-                (input)="ponerComprador('nombres', $any($event.target).value)"
-              />
-            </label>
-          }
-          <label class="em-campo em-campo--ancho">
-            <span>Correo</span>
-            <input
-              type="email"
-              maxlength="150"
-              [value]="comprador().correo ?? ''"
-              (input)="ponerComprador('correo', $any($event.target).value)"
-            />
-          </label>
-        </div>
+        </section>
       }
       @default {
         @if (doc()?.ultimo_error) {
@@ -161,8 +174,8 @@
     }
   </form>
 
-  <footer class="em-pie">
-    <button type="button" class="btn btn--ghost" (click)="cerrar()" [disabled]="enviando()">
+  <footer class="em-pie es-modal__pie">
+    <button type="button" class="btn btn--secondary" (click)="cerrar()" [disabled]="enviando()">
       Cancelar
     </button>
     <button

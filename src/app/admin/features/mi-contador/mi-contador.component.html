@@ -110,23 +110,55 @@
       </div>
     } @else if (pestana() === 'contadores') {
       @if (contadores().length === 0) {
-        <div class="es-card es-vacio">
-          <lucide-icon name="user-check" [size]="28" aria-hidden="true" />
-          <p class="es-vacio__titulo">Tu negocio todavía no tiene contador en EscalApp</p>
-          <p class="mc-vacio-desc">
-            Si tu contador ya tiene cuenta, invítalo por correo. Si no, créale una: le llega un
-            enlace para elegir su contraseña.
-          </p>
+        <!-- Vacío con presencia (ronda 2): el negocio elegido y su estado arriba, qué hace (y qué
+             no) un contador en una capa, y las dos acciones. -->
+        <article class="mc-vacio es-card" aria-labelledby="mc-vacio-titulo">
+          <header class="mc-vacio__cab">
+            <div class="mc-vacio__negocio">
+              <span class="mc-vacio__etq">Negocio</span>
+              <strong class="mc-vacio__nombre">{{ nombreNegocio() }}</strong>
+            </div>
+            <span class="es-sello es-sello--neutral">Sin contador</span>
+          </header>
+
+          <div class="mc-vacio__intro">
+            <lucide-icon name="user-check" [size]="40" class="mc-vacio__icono" aria-hidden="true" />
+            <div class="mc-vacio__texto">
+              <h2 class="mc-vacio__titulo" id="mc-vacio-titulo">
+                Tu negocio todavía no tiene contador en EscalApp
+              </h2>
+              <p class="mc-vacio-desc">
+                Si tu contador ya tiene cuenta, invítalo por correo. Si no, créale una: le llega un
+                enlace para elegir su contraseña.
+              </p>
+            </div>
+          </div>
+
+          <ul class="mc-vacio__puede es-capa" aria-label="Qué puede hacer tu contador">
+            <li>
+              <lucide-icon name="check" [size]="16" class="mc-vacio__si" aria-hidden="true" />
+              Emite facturas, notas y documentos soporte a nombre de tu negocio.
+            </li>
+            <li>
+              <lucide-icon name="check" [size]="16" class="mc-vacio__si" aria-hidden="true" />
+              Consulta tus ventas, compras y documentos electrónicos, y los descarga en Excel.
+            </li>
+            <li>
+              <lucide-icon name="ban" [size]="16" class="mc-vacio__no" aria-hidden="true" />
+              No cobra, no mueve la caja ni ve tus chats.
+            </li>
+          </ul>
+
           <!-- El vacío lleva a actuar: las mismas dos acciones de la cabecera. -->
           <div class="mc-vacio-acciones">
             <button type="button" class="btn btn--secondary" (click)="abrir({ tipo: 'invitar' })">
               <lucide-icon name="mail" [size]="16" aria-hidden="true" /> Invitar por correo
             </button>
-            <button type="button" class="btn" (click)="abrir({ tipo: 'crear' })">
+            <button type="button" class="btn btn--primary" (click)="abrir({ tipo: 'crear' })">
               <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Crear contador
             </button>
           </div>
-        </div>
+        </article>
       } @else {
         <ul class="mc-lista">
           @for (v of contadores(); track v.id_vinculo) {
@@ -358,36 +390,16 @@
     }
   }
 
-  <dialog #dlg class="mc-dialogo" (close)="dialogo.set(null)" aria-labelledby="mc-dialogo-titulo">
+  <dialog #dlg class="mc-dialogo es-modal__tarjeta" (close)="dialogo.set(null)" aria-labelledby="mc-dialogo-titulo">
     @if (dialogo(); as d) {
+      <app-modal-cabecera
+        [icono]="iconoDialogo(d)"
+        [titulo]="tituloDialogo(d)"
+        tituloId="mc-dialogo-titulo"
+        [bloqueado]="enviando()"
+        (cerrar)="cerrar()"
+      />
       <form class="mc-form" novalidate (submit)="confirmar(); $event.preventDefault()">
-        <h2 id="mc-dialogo-titulo" class="mc-dialogo-titulo">
-          @switch (d.tipo) {
-            @case ('crear') {
-              Crear contador
-            }
-            @case ('invitar') {
-              Invitar a tu contador
-            }
-            @case ('aceptar') {
-              Aceptar a {{ d.v.nombre }}
-            }
-            @case ('revocar') {
-              {{
-                d.v.estado === 'INVITADO'
-                  ? 'Cancelar la invitación'
-                  : 'Quitar el acceso a ' + (d.v.nombre || d.v.correo)
-              }}
-            }
-            @case ('directa') {
-              {{
-                d.accion === 'rechazar'
-                  ? 'Rechazar la solicitud de ' + (d.v.nombre || d.v.correo)
-                  : 'Suspender a ' + (d.v.nombre || d.v.correo)
-              }}
-            }
-          }
-        </h2>
 
         @if (d.tipo === 'directa') {
           <p class="mc-dialogo-desc">
@@ -405,69 +417,74 @@
             La cuenta queda ligada a tu negocio. No eliges su contraseña: le llega un enlace a su
             correo para que la cree. Si ya tiene cuenta de contador en EscalApp, mejor invítalo.
           </p>
-          <div class="mc-fila">
-            <label class="mc-campo">
-              <span class="mc-etiqueta">Nombres</span>
-              <input
-                class="mc-input"
-                maxlength="60"
-                [value]="f.nombres()"
-                (input)="campo(f.nombres, $event)"
-              />
-              @if (intento() && erroresCrear().nombres; as e) {
-                <span class="mc-error">{{ e }}</span>
-              }
-            </label>
-            <label class="mc-campo">
-              <span class="mc-etiqueta">Apellidos</span>
-              <input
-                class="mc-input"
-                maxlength="60"
-                [value]="f.apellidos()"
-                (input)="campo(f.apellidos, $event)"
-              />
-              @if (intento() && erroresCrear().apellidos; as e) {
-                <span class="mc-error">{{ e }}</span>
-              }
-            </label>
-          </div>
-          <div class="mc-fila">
-            <label class="mc-campo">
-              <span class="mc-etiqueta">Número de documento</span>
-              <input
-                class="mc-input"
-                inputmode="numeric"
-                maxlength="15"
-                [value]="f.documento()"
-                (input)="campo(f.documento, $event)"
-              />
-              @if (intento() && erroresCrear().documento; as e) {
-                <span class="mc-error">{{ e }}</span>
-              }
-            </label>
-            <label class="mc-campo">
-              <span class="mc-etiqueta">Tarjeta profesional (opcional)</span>
-              <input
-                class="mc-input"
-                maxlength="30"
-                [value]="f.tarjeta()"
-                (input)="campo(f.tarjeta, $event)"
-              />
-            </label>
-          </div>
-          <label class="mc-campo">
-            <span class="mc-etiqueta">Correo</span>
-            <input
-              class="mc-input"
-              type="email"
-              maxlength="150"
-              [value]="f.correo()"
-              (input)="campo(f.correo, $event)"
-            />
-            @if (intento() && erroresCrear().correo; as e) {
-              <span class="mc-error">{{ e }}</span>
-            }
-          </label>
+          <section class="es-modal__grupo" aria-labelledby="mc-g-datos">
+            <h3 class="es-modal__grupo-titulo" id="mc-g-datos">Datos del contador</h3>
+            <div class="es-capa mc-capa">
+              <div class="mc-fila">
+                <label class="mc-campo">
+                  <span class="mc-etiqueta">Nombres</span>
+                  <input
+                    class="mc-input"
+                    maxlength="60"
+                    [value]="f.nombres()"
+                    (input)="campo(f.nombres, $event)"
+                  />
+                  @if (intento() && erroresCrear().nombres; as e) {
+                    <span class="mc-error">{{ e }}</span>
+                  }
+                </label>
+                <label class="mc-campo">
+                  <span class="mc-etiqueta">Apellidos</span>
+                  <input
+                    class="mc-input"
+                    maxlength="60"
+                    [value]="f.apellidos()"
+                    (input)="campo(f.apellidos, $event)"
+                  />
+                  @if (intento() && erroresCrear().apellidos; as e) {
+                    <span class="mc-error">{{ e }}</span>
+                  }
+                </label>
+              </div>
+              <div class="mc-fila">
+                <label class="mc-campo">
+                  <span class="mc-etiqueta">Número de documento</span>
+                  <input
+                    class="mc-input"
+                    inputmode="numeric"
+                    maxlength="15"
+                    [value]="f.documento()"
+                    (input)="campo(f.documento, $event)"
+                  />
+                  @if (intento() && erroresCrear().documento; as e) {
+                    <span class="mc-error">{{ e }}</span>
+                  }
+                </label>
+                <label class="mc-campo">
+                  <span class="mc-etiqueta">Tarjeta profesional (opcional)</span>
+                  <input
+                    class="mc-input"
+                    maxlength="30"
+                    [value]="f.tarjeta()"
+                    (input)="campo(f.tarjeta, $event)"
+                  />
+                </label>
+              </div>
+              <label class="mc-campo">
+                <span class="mc-etiqueta">Correo</span>
+                <input
+                  class="mc-input"
+                  type="email"
+                  maxlength="150"
+                  [value]="f.correo()"
+                  (input)="campo(f.correo, $event)"
+                />
+                @if (intento() && erroresCrear().correo; as e) {
+                  <span class="mc-error">{{ e }}</span>
+                }
+              </label>
+            </div>
+          </section>
         }
 
         @if (d.tipo === 'invitar') {
@@ -475,69 +492,90 @@
             Escribe el correo de tu contador. Si ya tiene cuenta, acepta en «Mis empresas»; si no,
             el correo le explica cómo crearla. La invitación vence en 7 días.
           </p>
-          <label class="mc-campo">
-            <span class="mc-etiqueta">Correo del contador</span>
-            <input
-              class="mc-input"
-              type="email"
-              maxlength="150"
-              [value]="f.correo()"
-              (input)="campo(f.correo, $event)"
-            />
-          </label>
+          <section class="es-modal__grupo" aria-labelledby="mc-g-correo">
+            <h3 class="es-modal__grupo-titulo" id="mc-g-correo">Contador</h3>
+            <div class="es-capa mc-capa">
+              <label class="mc-campo">
+                <span class="mc-etiqueta">Correo del contador</span>
+                <input
+                  class="mc-input"
+                  type="email"
+                  maxlength="150"
+                  [value]="f.correo()"
+                  (input)="campo(f.correo, $event)"
+                />
+              </label>
+            </div>
+          </section>
         }
 
         @if (d.tipo === 'crear' || d.tipo === 'invitar' || d.tipo === 'aceptar') {
-          <p class="mc-dialogo-desc mc-dialogo-desc--fuerte">{{ TEXTO_ACEPTAR }}</p>
-          <label class="mc-check">
-            <input type="checkbox" [checked]="f.encargo()" (change)="f.encargo.set(!f.encargo())" />
-            <span>{{ TEXTO_ENCARGO }}</span>
-          </label>
-          @if (intento() && !f.encargo()) {
-            <span class="mc-error">Debes aceptar el encargo de tratamiento</span>
-          }
+          <section class="es-modal__grupo" aria-labelledby="mc-g-encargo">
+            <h3 class="es-modal__grupo-titulo" id="mc-g-encargo">Tratamiento de datos</h3>
+            <div class="es-capa mc-capa">
+              <p class="mc-dialogo-desc mc-dialogo-desc--fuerte">{{ TEXTO_ACEPTAR }}</p>
+              <label class="mc-check">
+                <input
+                  type="checkbox"
+                  [checked]="f.encargo()"
+                  (change)="f.encargo.set(!f.encargo())"
+                />
+                <span>{{ TEXTO_ENCARGO }}</span>
+              </label>
+              @if (intento() && !f.encargo()) {
+                <span class="mc-error">Debes aceptar el encargo de tratamiento</span>
+              }
+            </div>
+          </section>
         }
 
         @if (d.tipo === 'aceptar') {
-          <label class="mc-campo">
-            <span class="mc-etiqueta">Tu contraseña, para confirmar</span>
-            <input
-              class="mc-input"
-              type="password"
-              autocomplete="current-password"
-              [value]="f.clave()"
-              (input)="campo(f.clave, $event)"
-            />
-            @if (intento() && !f.clave()) {
-              <span class="mc-error">Escribe tu contraseña</span>
-            }
-          </label>
+          <section class="es-modal__grupo" aria-labelledby="mc-g-confirmar">
+            <h3 class="es-modal__grupo-titulo" id="mc-g-confirmar">Confirmación</h3>
+            <div class="es-capa mc-capa">
+              <label class="mc-campo">
+                <span class="mc-etiqueta">Tu contraseña, para confirmar</span>
+                <input
+                  class="mc-input"
+                  type="password"
+                  autocomplete="current-password"
+                  [value]="f.clave()"
+                  (input)="campo(f.clave, $event)"
+                />
+                @if (intento() && !f.clave()) {
+                  <span class="mc-error">Escribe tu contraseña</span>
+                }
+              </label>
+            </div>
+          </section>
         }
 
         @if (d.tipo === 'revocar') {
           <p class="mc-dialogo-desc">
             Deja de ver tu negocio desde su próxima acción. Lo que ya emitió queda a su nombre.
           </p>
-          <label class="mc-campo">
-            <span class="mc-etiqueta">Motivo</span>
-            <textarea
-              class="mc-input"
-              rows="3"
-              maxlength="300"
-              [value]="f.motivo()"
-              (input)="campo(f.motivo, $event)"
-            ></textarea>
-            @if (intento() && f.motivo().trim().length < 10) {
-              <span class="mc-error">Cuéntalo en 10 a 300 caracteres</span>
-            }
-          </label>
+          <div class="es-capa mc-capa">
+            <label class="mc-campo">
+              <span class="mc-etiqueta">Motivo</span>
+              <textarea
+                class="mc-input"
+                rows="3"
+                maxlength="300"
+                [value]="f.motivo()"
+                (input)="campo(f.motivo, $event)"
+              ></textarea>
+              @if (intento() && f.motivo().trim().length < 10) {
+                <span class="mc-error">Cuéntalo en 10 a 300 caracteres</span>
+              }
+            </label>
+          </div>
         }
 
         @if (errorDialogo(); as texto) {
           <p class="mc-aviso mc-aviso--error es-capa" role="alert">{{ texto }}</p>
         }
 
-        <div class="mc-dialogo-acciones">
+        <div class="mc-dialogo-acciones es-modal__pie">
           <button
             type="button"
             class="btn btn--secondary"

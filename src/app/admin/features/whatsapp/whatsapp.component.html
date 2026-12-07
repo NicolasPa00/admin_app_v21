@@ -1,11 +1,40 @@
 <header class="wae-cabecera">
   <div>
     <h1>WhatsApp de EscalApp</h1>
-    <p>
-      El asistente que atiende a quien pregunta por EscalApp: planes, para qué negocios sirve y cómo
-      empezar. Cuando alguien pide un asesor, les llega un correo y el chat queda aquí para
-      retomarlo.
+    <!-- Una línea (2026-12-06): el párrafo de tres renglones empujaba la Bandeja hacia abajo. Lo
+         demás va detrás de «¿Cómo funciona?», un desplegable que no tapa nada al abrirse. -->
+    <p class="wae-sub">
+      <span>El asistente que atiende a quien pregunta por EscalApp</span>
+      <button
+        type="button"
+        class="wae-como"
+        aria-controls="wae-como-panel"
+        [attr.aria-expanded]="comoAbierto()"
+        (click)="comoAbierto.set(!comoAbierto())"
+      >
+        <lucide-icon name="circle-help" [size]="15" aria-hidden="true" />
+        ¿Cómo funciona?
+      </button>
     </p>
+    <div
+      id="wae-como-panel"
+      class="wae-como-panel es-capa"
+      role="region"
+      aria-label="Cómo funciona el asistente de EscalApp"
+      [hidden]="!comoAbierto()"
+    >
+      <ul>
+        <li>Contesta sobre los planes, para qué negocios sirve EscalApp y cómo empezar.</li>
+        <li>
+          Cuando alguien pide un asesor, les llega un correo a los de «Configuración» y el chat
+          queda en «Conversaciones» para retomarlo.
+        </li>
+        <li>
+          Lo que sabe y no está en la base (visitas, capacitación, promociones) se edita en
+          «Conocimiento». Los precios los lee del catálogo de cobro.
+        </li>
+      </ul>
+    </div>
   </div>
   @if (resumen(); as r) {
     <div class="wae-estado" aria-label="Estado del asistente" role="group">
@@ -15,15 +44,23 @@
           {{ n }}
         </span>
       } @else {
-        <span class="es-sello es-sello--warning es-sello--accion">
+        <!-- Sellos de contorno, no rellenos (ronda 2): rellenos pesaban más que el título. -->
+        <span class="es-sello es-sello--warning">
           <lucide-icon name="smartphone" [size]="13" aria-hidden="true" />
           Número sin conectar
         </span>
       }
+      <!-- «Pasaron a un asesor» y no «esperan respuesta»: esta cifra (del resumen) cuenta TODAS
+           las que piden una persona, también las de ventana cerrada (más de 24 h sin escribir),
+           que ya no se pueden contestar desde aquí. «Esperan respuesta», en la Bandeja, son solo
+           las que todavía se pueden contestar. Son dos medidas distintas: dos palabras distintas. -->
       @if (r.cifras.esperando > 0) {
-        <span class="es-sello es-sello--warning es-sello--accion num">
+        <span
+          class="es-sello es-sello--warning num"
+          title="Incluye las de ventana cerrada (más de 24 h), que ya no se pueden contestar desde aquí"
+        >
           <lucide-icon name="message-circle" [size]="13" aria-hidden="true" />
-          {{ r.cifras.esperando }} esperando asesor
+          {{ r.cifras.esperando }} {{ r.cifras.esperando === 1 ? 'pasó' : 'pasaron' }} a un asesor
         </span>
       } @else {
         <span class="wae-estado__texto num">
@@ -121,9 +158,11 @@
       @switch (pestana()) {
         @case ('conversaciones') {
           <app-bandeja
+            class="wae-bandeja"
             [negocioFijo]="id"
             [sinAjustesDeNegocio]="true"
             [conversacionInicial]="conversacionInicial"
+            [numeroEnvio]="numero()"
           />
         }
         @case ('conocimiento') {

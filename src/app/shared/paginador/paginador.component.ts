@@ -140,6 +140,16 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
       font: inherit;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
+      transition:
+        border-color 120ms ease,
+        box-shadow 120ms ease;
+    }
+    /* Foco de UNA línea, como cualquier campo del panel: borde violeta + halo suave (sin el
+       contorno global, que con el halo hacía doble línea). */
+    .pag__tam select:focus-visible {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: var(--focus-campo, 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent));
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

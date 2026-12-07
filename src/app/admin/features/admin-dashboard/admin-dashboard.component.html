@@ -13,32 +13,6 @@
     </div>
   </section>
 
-  <!--
-    Las cuatro cifras de la cartera (solo el super admin): salen de la MISMA lista de negocios que
-    ya se cargó, sin pedir nada más. «Sin plan» se pinta en rojo cuando hay alguno.
-  -->
-  @if (isSuperAdmin() && loadingState() === 'success' && negocios().length > 0) {
-    @let r = resumen();
-    <section class="cifras es-card" aria-label="Resumen de tus negocios">
-      <div class="cifras__item">
-        <span class="cifras__rot">Activos</span>
-        <strong class="cifras__valor num">{{ r.activos }}</strong>
-      </div>
-      <div class="cifras__item">
-        <span class="cifras__rot">Al día</span>
-        <strong class="cifras__valor num">{{ r.alDia }}</strong>
-      </div>
-      <div class="cifras__item" [class.cifras__item--alerta]="r.sinPlan > 0">
-        <span class="cifras__rot">Sin plan</span>
-        <strong class="cifras__valor num">{{ r.sinPlan }}</strong>
-      </div>
-      <div class="cifras__item">
-        <span class="cifras__rot">Vencen este mes</span>
-        <strong class="cifras__valor num">{{ r.vencenEsteMes }}</strong>
-      </div>
-    </section>
-  }
-
   <!-- ── ESTADO: Cargando (skeleton) ── -->
   @if (loadingState() === 'loading' || loadingState() === 'idle') {
     <div class="dashboard__grid" aria-busy="true" aria-label="Cargando negocios">
@@ -100,95 +74,111 @@
           "
         >
           @for (negocio of g.negocios; track negocio.id_negocio) {
+            <!--
+              Tarjeta `.es-negocio` (lámina tarjetas-pildoras, opción B «Capas con sello»): blanca,
+              con el cuadro del negocio, el nombre y su línea gris; el sello del plan debajo; la capa
+              hundida con el plan y el próximo pago; y el pie con «Entrar» y «Ver plan».
+            -->
             <article
-              class="neg-card es-card"
+              class="es-negocio"
               role="listitem"
-              [attr.aria-label]="negocio.nombre + ' — ' + enFrase(negocio.oficioNombre)"
+              [attr.aria-labelledby]="'neg-' + negocio.id_negocio"
             >
-              <!--
-                Cabecera: el nombre (16/700) es el ancla; debajo el oficio y, en UN renglón, el sello
-                del plan con su fecha. Sin avatar: estos datos no traen logo del negocio.
-              -->
-              <header class="neg-card__cab">
-                <div class="neg-card__titulos">
-                  <h2 class="neg-card__name" [title]="negocio.nombre">{{ negocio.nombre }}</h2>
-                  <span class="neg-card__type">
-                    <lucide-icon
-                      [name]="iconoModulo(negocio.tipoNombre)"
-                      [size]="14"
-                      aria-hidden="true"
-                    />
-                    {{ enFrase(negocio.oficioNombre) }}
-                  </span>
+              <div class="es-negocio__cab">
+                <span class="es-negocio__logo" aria-hidden="true">{{
+                  iniciales(negocio.nombre)
+                }}</span>
+                <div class="es-negocio__id">
+                  <h2
+                    class="es-negocio__nombre"
+                    [id]="'neg-' + negocio.id_negocio"
+                    [title]="negocio.nombre"
+                  >
+                    {{ negocio.nombre }}
+                  </h2>
+                  <p class="es-negocio__sub">{{ lineaNegocio(negocio) }}</p>
                 </div>
-
-                <!-- El plan: el sello dice el estado; al lado, la fecha (si el sello no la dice ya) -->
                 @if (negocio.vencimiento; as v) {
-                  <div class="neg-card__plan">
-                    <span [class]="sello(v)">{{ v.etiqueta }}</span>
-                    @if (detallePlan(v); as detalle) {
-                      <span class="neg-card__plan-txt" [title]="detalle">{{ detalle }}</span>
-                    }
-                  </div>
+                  <span [class]="claseSello(v) + ' es-negocio__sello'">
+                    <lucide-icon [name]="iconoSituacion(v)" [size]="13" aria-hidden="true" />
+                    {{ v.etiqueta }}
+                  </span>
                 }
-              </header>
+              </div>
 
-              <!--
-                Datos del negocio: solo las filas que tienen valor; si no hay ninguno, no hay lista.
-              -->
-              @if (negocio.nit || negocio.telefono || negocio.email_contacto) {
-                <dl class="neg-card__meta">
-                  @if (negocio.nit) {
-                    <div class="neg-card__meta-row">
-                      <dt>NIT</dt>
-                      <dd>{{ negocio.nit }}</dd>
+              <!-- La capa: plan y próximo pago; sin plan, una sola línea que lo dice. -->
+              @if (negocio.vencimiento; as v) {
+                @if (v.clave === 'SIN_PLAN' || !negocio.plan) {
+                  <p class="es-capa es-negocio__capa es-negocio__capa--linea">
+                    No tiene un plan activo
+                  </p>
+                } @else {
+                  <dl class="es-capa es-negocio__capa es-negocio__datos">
+                    <div>
+                      <dt>Plan</dt>
+                      <dd>
+                        {{ nombrePlan(negocio) }}
+                        @if (detallePlanTarjeta(negocio); as d) {
+                          <small>{{ d }}</small>
+                        }
+                      </dd>
                     </div>
-                  }
-                  @if (negocio.telefono) {
-                    <div class="neg-card__meta-row">
-                      <dt>Teléfono</dt>
-                      <dd>{{ negocio.telefono }}</dd>
+                    <div>
+                      <dt>Próximo pago</dt>
+                      <dd class="num">
+                        {{ montoPlan(negocio) }}
+                        <small>{{ fechaPago(v) }}</small>
+                      </dd>
                     </div>
-                  }
-                  @if (negocio.email_contacto) {
-                    <div class="neg-card__meta-row neg-card__meta-row--ancha">
-                      <dt>Email</dt>
-                      <dd [title]="negocio.email_contacto">{{ negocio.email_contacto }}</dd>
-                    </div>
-                  }
-                </dl>
+                  </dl>
+                }
               }
 
               <!--
-                Acción. Sin plan no hay nada que administrar todavía: el botón dice lo que toca hacer
-                («Elegir plan») y lleva a Mis pagos con este negocio ya elegido.
+                Acciones. Sin plan (y quien puede pagarlo): «Elegir plan» es la principal y lleva a
+                Mis pagos con este negocio ya elegido. Con plan: «Entrar» (revisa el plan antes de
+                salir) y «Ver plan» a Mis pagos, solo para quien puede abrirlo.
               -->
-              <footer class="neg-card__footer">
+              <div class="es-negocio__pie">
                 @if (sinPlan(negocio)) {
                   <button
                     type="button"
-                    class="btn btn--lg btn--primary neg-card__enter-btn"
+                    class="btn btn--primary es-negocio__principal"
                     (click)="elegirPlan(negocio)"
                     [attr.aria-label]="'Elegir plan para ' + negocio.nombre"
                   >
                     Elegir plan
-                    <lucide-icon name="arrow-right" [size]="16" aria-hidden="true" />
+                    <lucide-icon
+                      class="es-negocio__flecha"
+                      name="arrow-right"
+                      [size]="16"
+                      aria-hidden="true"
+                    />
                   </button>
                 } @else {
                   <button
                     type="button"
-                    class="btn btn--lg btn--secondary neg-card__enter-btn"
+                    class="btn btn--primary es-negocio__principal"
                     (click)="administrar(negocio)"
-                    [attr.aria-label]="'Administrar ' + negocio.nombre"
+                    [attr.aria-label]="'Entrar a ' + negocio.nombre"
                   >
                     @if (bloqueado(negocio)) {
                       <lucide-icon name="lock" [size]="16" aria-hidden="true" />
                     }
-                    Administrar
-                    <lucide-icon name="arrow-right" [size]="16" aria-hidden="true" />
+                    Entrar
                   </button>
+                  @if (negocio.plan && puedeVerPlan(negocio)) {
+                    <button
+                      type="button"
+                      class="btn btn--secondary"
+                      (click)="elegirPlan(negocio)"
+                      [attr.aria-label]="'Ver el plan de ' + negocio.nombre"
+                    >
+                      Ver plan
+                    </button>
+                  }
                 }
-              </footer>
+              </div>
             </article>
           }
         </div>

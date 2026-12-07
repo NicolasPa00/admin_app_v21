@@ -45,7 +45,7 @@
 
 // Sin columna de impuesto: descripción, cantidad, valor unitario, total y quitar.
 .ds-linea {
-  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1.4fr) auto auto;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1.4fr) 7.5rem var(--control-h);
 
   @media (max-width: 640px) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

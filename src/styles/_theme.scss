@@ -111,6 +111,26 @@
   // el fondo y no se veía. La franja del color de la superficie lo despega del control.
   --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-primary);
   --focus-ring-error: 0 0 0 3px rgba(var(--color-error-rgb), 0.15);
+  // Foco de un CAMPO (texto, número, lista, área) — comentario 2.1 del dueño, 2026-12-06. El campo
+  // ya tiene borde: el anillo de arriba (2 px de hueco + 2 px violeta) le sumaba una segunda línea.
+  // En un campo el indicador es el propio borde, que pasa a violeta (6,6:1 sobre blanco, cumple el
+  // 3:1 de WCAG 1.4.11); el halo del 18 % solo lo acompaña. El anillo queda para botones,
+  // pestañas y enlaces, que no tienen borde propio.
+  --focus-campo: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  --focus-campo-error: 0 0 0 3px color-mix(in srgb, var(--color-error) 18%, transparent);
+
+  // --- Alto de los controles en línea (comentarios 2.2 y 6.1) ---
+  // Campo, lista desplegable y botón de una misma fila miden lo mismo: 40 px con ratón y 44 px con
+  // el dedo. `.btn--sm` y los botones dentro de una tabla siguen siendo más bajos a propósito.
+  --control-h: 40px;
+
+  // --- Modales (comentario 3.1) ---
+  // El fondo es azul noche al 40 % con un desenfoque corto; la tarjeta flota con la sombra más
+  // larga de la consola (es lo único que tapa la página entera).
+  --modal-fondo: color-mix(in srgb, var(--color-sidebar-bg) 40%, transparent);
+  --shadow-modal:
+    0 0 0 1px rgba(33, 33, 66, 0.08), 0 4px 10px -4px rgba(33, 33, 66, 0.2),
+    0 32px 64px -24px rgba(33, 33, 66, 0.45);
 
   // --- Movimiento ---
   // Salida fuerte: arranca rápido y frena, así la respuesta se siente inmediata.
@@ -157,6 +177,12 @@
   // --- Transiciones ---
   --transition-fast: 150ms ease;
   --transition-normal: 250ms ease;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control-h: 44px;
+  }
 }
 
 // ============================================================
@@ -227,8 +253,9 @@ a.btn:not(.btn--link) {
   align-items: center;
   justify-content: center;
   gap: var(--spacing-sm);
-  // Dos alturas en toda la consola (revisión 2026-12-04): 36 px el normal y 40 px `--lg`.
-  min-height: 36px;
+  // Un alto único con los campos y las listas de la misma fila (comentario 6.1, 2026-12-06):
+  // `--control-h` = 40 px con ratón, 44 px con el dedo. `--sm` y los de una tabla, 32 px.
+  min-height: var(--control-h);
   padding: var(--spacing-sm) var(--spacing-lg);
   font-size: var(--font-size-sm);
   font-family: var(--font-family);
@@ -310,8 +337,9 @@ a.btn:not(.btn--link) {
     }
   }
 
+  // Se conserva por el marcado que ya lo escribe: desde 2026-12-06 todo botón mide `--control-h`.
   &--lg {
-    min-height: 40px;
+    min-height: var(--control-h);
   }
 
   // Sin fondo ni borde: para lo secundario que acompaña a un botón principal («Anular»,
@@ -381,6 +409,7 @@ a.btn:not(.btn--link) {
 // --- Input base ---
 .input {
   width: 100%;
+  min-height: var(--control-h);
   padding: var(--spacing-sm) var(--spacing-md);
   font-size: var(--font-size-sm);
   font-family: var(--font-family);
@@ -397,16 +426,49 @@ a.btn:not(.btn--link) {
     color: var(--color-text-muted);
   }
 
+  // UNA línea: el borde pasa a violeta y lleva un halo suave (ver `--focus-campo`). Con `:focus`
+  // y no solo `:focus-visible`: un campo enfocado con el ratón también tiene que decir dónde se
+  // escribe.
+  &:focus,
   &:focus-visible {
     outline: none;
-    border-color: var(--color-focus);
-    box-shadow: var(--focus-ring);
+    border-color: var(--color-primary);
+    box-shadow: var(--focus-campo);
   }
 
   &[aria-invalid='true'] {
     border-color: var(--color-error);
-    box-shadow: var(--focus-ring-error);
+
+    &:focus,
+    &:focus-visible {
+      box-shadow: var(--focus-campo-error);
+    }
   }
+}
+
+// --- Foco de cualquier campo del panel ---
+// Los campos que cada pantalla estiliza con su propia clase heredaban el `:focus-visible` global
+// (contorno a 2 px del borde = doble línea). Con `:where()` esta regla pesa lo mínimo: una
+// pantalla que necesite otra cosa (un campo sin borde dentro de una envoltura) la sigue pudiendo
+// cambiar. Los campos compuestos (teléfono con indicativo, monto con moneda) enfocan la ENVOLTURA
+// con `:focus-within` y anulan el halo del campo interior.
+:where(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
+    select,
+    textarea
+  ):focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-campo);
+}
+
+:where(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
+    select,
+    textarea
+  )[aria-invalid='true']:focus-visible {
+  border-color: var(--color-error);
+  box-shadow: var(--focus-campo-error);
 }
 
 // --- Mensaje de error de formulario ---
@@ -572,7 +634,7 @@ a.btn:not(.btn--link) {
   }
 
   &--accion {
-    color: #fff;
+    color: var(--color-on-primary);
     background-color: var(--estado);
     box-shadow: none;
   }
@@ -607,7 +669,7 @@ a.btn:not(.btn--link) {
     flex-wrap: wrap;
     padding: 12px 20px;
     background-color: var(--color-sidebar-bg);
-    color: #fff;
+    color: var(--color-sidebar-text-strong);
 
     h2,
     h3 {
@@ -822,7 +884,17 @@ html:has([aria-modal='true']) {
   outline: none;
 }
 
-:focus-visible {
+// Los campos de escribir NO llevan este contorno: su foco es borde violeta + `--focus-campo` (ver
+// «Foco de cualquier campo del panel»). Antes esta regla, con la misma especificidad y escrita
+// después, les ganaba y salía doble línea (el «Filas» del paginador). El `:not(:where())` no suma
+// especificidad, así que una pantalla puede seguir cambiando el contorno de lo suyo.
+:focus-visible:not(
+    :where(
+        input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
+        select,
+        textarea
+      )
+  ) {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -855,7 +927,20 @@ html:has([aria-modal='true']) {
 // --- Acción de fila (botón de solo ícono) ---
 // El «ver / editar / ···» de una fila de tabla o de una ficha. Sin borde: aparece al pasar el
 // ratón. `.is-on` mientras su menú «Más acciones» está abierto. 44 px con el dedo.
+//
+// Comentario 3.2 del dueño (2026-12-06): los íconos se veían finos y no reaccionaban.
+//   - Con ratón: fondo hundido, ícono violeta y el ícono crece un poco (1,06) en 150 ms.
+//   - Al pulsar, el botón se hunde (0,94).
+//   - Trazo más grueso (ver abajo) a 18 px.
+//   - Rótulo flotante propio con el `aria-label` (el `title` del sistema tarda y no se ve con
+//     el teclado): sale ENCIMA del botón y centrado (ronda 2: a la izquierda tapaba la columna
+//     vecina, p. ej. el sello «Activo» de Negocios). El último botón de un grupo lo alinea a su
+//     borde derecho, para no salirse de la tabla desplazable por la derecha. En la primera fila
+//     cae sobre la cabecera, que es parte de la misma tabla: no lo recorta la envoltura. Aparece
+//     con el ratón (tras 400 ms) y con el foco del teclado. El botón de tres puntos (`aria-haspopup`) no lo lleva: abre su menú y se queda como
+//     estaba (le gustó al dueño).
 .es-accion-fila {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -873,10 +958,34 @@ html:has([aria-modal='true']) {
     color 150ms ease,
     transform 160ms var(--ease-out);
 
+  lucide-icon {
+    display: flex;
+    line-height: 0;
+    transition: transform 150ms var(--ease-out);
+  }
+
+  // 18 px aunque la plantilla pida 16: todas las acciones de fila del mismo tamaño.
+  lucide-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  // Trazo más grueso que el «regular» de Phosphor (1,5 en la rejilla de 24): un trazo del mismo
+  // color alrededor del relleno lo lleva a ~2, sin añadir otro dibujo al pack.
+  lucide-icon:not([name='dots-three']) path {
+    stroke: currentColor;
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
       color: var(--color-primary);
       background-color: var(--color-surface-sunken);
+
+      lucide-icon {
+        transform: scale(1.06);
+      }
     }
   }
 
@@ -910,6 +1019,104 @@ html:has([aria-modal='true']) {
     stroke: currentColor;
     stroke-width: 8px;
   }
+
+  // El rótulo flotante. Azul noche con texto blanco, como el del menú contraído. Dice el
+  // `aria-label`, o `data-rotulo` si el nombre accesible es largo («Editar movimiento del 3 dic»
+  // → «Editar»).
+  // Sin `content` en reposo: el rótulo NO existe hasta el ratón o el foco. Oculto con opacidad
+  // seguía ocupando sitio y, en la última columna o en la tabla apilada del celular, ensanchaba la
+  // página (Cobranza: 1506 px a 1440). Aparece desde `@starting-style` (opacidad 0, 4 px abajo).
+  &[aria-label]:not([aria-haspopup])::after {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    z-index: 5;
+    padding: 4px 8px;
+    border-radius: var(--radius-pieza);
+    background-color: var(--color-sidebar-bg);
+    color: var(--color-sidebar-text-strong);
+    font-family: var(--font-family);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+    // Centrado sobre el botón. `--rotulo-x` en variable para que el último botón (alineado a la
+    // derecha) y el de la primera columna solo cambien un número.
+    --rotulo-x: -50%;
+    transform: translate(var(--rotulo-x), 0);
+    transition:
+      opacity 120ms ease,
+      transform 120ms var(--ease-out);
+  }
+
+  // El último de su grupo (la última columna): el rótulo se alinea a su borde derecho.
+  &:last-child::after {
+    left: auto;
+    right: 0;
+    --rotulo-x: 0;
+  }
+
+  // Y el que vive en la primera columna (el chevron de Cobranza), a su borde izquierdo.
+  td:first-child > &::after {
+    left: 0;
+    right: auto;
+    --rotulo-x: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &[aria-label]:not([aria-haspopup]):hover:not(:disabled)::after {
+      content: attr(aria-label);
+      transition-delay: 400ms;
+
+      @starting-style {
+        opacity: 0;
+        transform: translate(var(--rotulo-x), 4px);
+      }
+    }
+
+    &[data-rotulo]:not([aria-haspopup]):hover:not(:disabled)::after {
+      content: attr(data-rotulo);
+    }
+  }
+
+  &[aria-label]:not([aria-haspopup]):focus-visible::after {
+    content: attr(aria-label);
+
+    @starting-style {
+      opacity: 0;
+      transform: translate(var(--rotulo-x), 4px);
+    }
+  }
+
+  &[data-rotulo]:not([aria-haspopup]):focus-visible::after {
+    content: attr(data-rotulo);
+  }
+
+  // En el celular no hay ratón que lo muestre y el foco de un toque no es del teclado.
+  @media (pointer: coarse) {
+    &::after {
+      display: none;
+    }
+  }
+
+  // Con «reducir movimiento», sin crecer ni deslizar: solo color y opacidad. Mismo peso que las
+  // reglas de arriba y escritas después: ganan sin `!important`.
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &:active:not(:disabled) {
+      transform: none;
+    }
+
+    lucide-icon,
+    &:hover:not(:disabled) lucide-icon {
+      transform: none;
+    }
+
+    &[aria-label]:not([aria-haspopup])::after {
+      transition-property: opacity;
+    }
+  }
 }
 
 // Grupo de acciones de una fila, alineado a la derecha.
@@ -922,10 +1129,19 @@ html:has([aria-modal='true']) {
 
 // Un solo menú «Más acciones» por página, fijo junto al botón que lo abrió (dentro de una tabla
 // desplazable uno absoluto quedaba recortado).
+//
+// Tan ancho como su opción más larga: `MenuAcciones` calcula `left` para un menú de 240 px alineado
+// al borde derecho de su botón. Si una opción es más larga («Configuración del asistente»), el menú
+// crece hacia la IZQUIERDA (el `translate` lo corre lo que sobra de 240) y ninguna opción parte en
+// dos líneas. Tope: 20rem o el ancho de la pantalla. Va en `translate`, no en `transform`, para no
+// pisar la animación.
 .es-menu--fijo {
   position: fixed;
   z-index: 400;
-  width: 240px;
+  width: max-content;
+  min-width: 240px;
+  max-width: min(20rem, calc(100vw - 16px));
+  translate: calc(240px - 100%) 0;
 
   &.es-menu--arriba {
     transform-origin: bottom right;
@@ -937,20 +1153,28 @@ html:has([aria-modal='true']) {
 // Para confirmar lo que no tiene vuelta (eliminar, anular). Relleno rojo, como la acción urgente.
 .btn--peligro {
   background-color: var(--color-error);
-  color: #fff;
+  color: var(--color-on-primary);
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--color-error) 85%, black);
-      color: #fff;
+      color: var(--color-on-primary);
     }
   }
 }
 
 // --- Tabla ---
-// Va dentro de una `.es-card` con `overflow: auto` (o de `.es-tabla-envoltura`). Cabecera hundida
+// Va dentro de una `.es-card` con `overflow: auto` (o de `.es-tabla-envoltura`). Cabecera blanca
 // en 12/600 sin mayúsculas, filas de 56 px separadas por una línea fina, hover solo con ratón.
 // `.es-tabla--densa`: 44 px por fila (las tablas contables del contador).
+//
+// Comentario 2.3 del dueño (2026-12-06): la fila con el ratón encima se confundía con la cabecera
+// (las dos eran casi el mismo lavanda). Ronda 2: la relación se INVIERTE. La cabecera es blanca
+// (como las filas) y se cierra con un borde fuerte; solo la fila con el ratón se tiñe de violeta
+// (8 %), y su celda de nombre pasa a violeta. Sin raya lateral.
+// La celda de nombre se marca con `.es-celda-nombre`; si la tabla no marca ninguna, se toma la
+// primera celda (en Cobranza la primera es el chevron de desplegar: por eso la clase).
+// `.es-tabla--pegajosa`: la cabecera se queda arriba al desplazar (tablas largas).
 .es-tabla-envoltura {
   position: relative;
   min-width: 0;
@@ -958,6 +1182,7 @@ html:has([aria-modal='true']) {
 }
 
 .es-tabla {
+  --es-tabla-hover: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
   width: 100%;
   border-collapse: collapse;
   font-size: var(--font-size-sm);
@@ -965,7 +1190,8 @@ html:has([aria-modal='true']) {
 
   thead th {
     padding: 12px 16px;
-    background-color: var(--color-surface-sunken);
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border-strong);
     font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-secondary);
@@ -981,16 +1207,31 @@ html:has([aria-modal='true']) {
     padding: 10px 16px;
     border-top: 1px solid var(--color-border);
     vertical-align: middle;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
   }
 
   tbody tr:first-child td {
     border-top: none;
   }
 
+  // Con `>`: una tabla dentro de una fila (el detalle de Cobranza) no hereda el hover de fuera.
   @media (hover: hover) and (pointer: fine) {
-    tbody tr:hover td {
-      background-color: var(--color-surface-hover);
+    > tbody > tr:hover > td {
+      background-color: var(--es-tabla-hover);
     }
+
+    > tbody > tr:hover > td.es-celda-nombre,
+    &:not(:has(> tbody > tr > td.es-celda-nombre)) > tbody > tr:hover > td:first-child {
+      color: var(--color-primary);
+    }
+  }
+
+  // Una fila que abre algo al pulsarla lo dice con el cursor.
+  tbody tr.es-fila-accion,
+  tbody tr[tabindex] {
+    cursor: pointer;
   }
 
   th.num,
@@ -1006,6 +1247,12 @@ html:has([aria-modal='true']) {
   &--densa tbody td {
     padding-top: 6px;
     padding-bottom: 6px;
+  }
+
+  &--pegajosa thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
   }
 }
 
@@ -1080,47 +1327,122 @@ html:has([aria-modal='true']) {
 // Ronda 3 de la tanda 2 (2026-12-05)
 // ============================================================
 
-// --- Filtros (botoncitos) en el panel ---
-// `_pestanas.scss` es copia del de `restaurante_app` y no se toca aquí; en el panel, el filtro
-// activo se tiñe en vez de ir en relleno violeta sólido: un filtro no debe gritar como el botón
-// principal que suele tener al lado («Nuevo movimiento»). Mismo trato en Cartera (periodo),
-// Portal del contador (Todas / Con alertas) y donde haya `.ui-filtros`.
-// `styles.scss` carga `_pestanas` DESPUÉS de este archivo: por eso los selectores van con una
-// clase de más (ganan por especificidad, no por orden).
-.ui-filtro.ui-filtro--on {
-  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
-  color: var(--color-primary);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 35%, transparent);
+// --- Filtros (botoncitos): EL ESTÁNDAR del panel (2026-12-06) ---
+// La «opción B» aprobada de la lámina `entregables/maquetas/tarjetas-pildoras`: un rótulo
+// «Filtros» encima y UNA bandeja blanca con borde fuerte de 1 px (radio 10, relleno 3, separación
+// 2). Cada botoncito: alto `--control-h` − 8 (32 con ratón, 36 con el dedo: la bandeja mide lo
+// mismo que un campo de la fila), texto 14/500 gris y el número en 13 gris tenue al lado, SIN
+// pastilla. El elegido va relleno de azul noche, texto blanco y número lavanda (13,9:1 y 9,4:1).
+// El realce al pasar, solo con ratón (en el táctil se quedaba pegado tras tocar).
+//
+// `_pestanas.scss` es copia del de `restaurante_app` y no se toca: `styles.scss` lo carga DESPUÉS
+// de este archivo, así que los selectores llevan una clase de más (ganan por especificidad, no por
+// orden). Antes había un modificador `.es-filtros-marco` para la bandeja blanca: ahora es lo
+// normal y la clase se quitó del marcado.
+//
+//   <div class="es-filtros">                      rótulo + bandeja, uno encima del otro
+//     <span class="es-filtros-rotulo">Filtros</span>
+//     <div class="ui-filtros" role="group" aria-label="…">
+//       <button class="ui-filtro ui-filtro--on" aria-pressed="true">Todos
+//         <span class="ui-filtro__n">13</span></button>
+.es-filtros {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.es-filtros-rotulo {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text-muted);
+}
+
+.ui-filtros.ui-filtros {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  max-width: 100%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-capa);
+  background: var(--color-surface);
+  box-shadow: none;
+}
+
+.ui-filtros .ui-filtro.ui-filtro {
+  gap: 6px;
+  min-height: calc(var(--control-h) - 8px);
+  padding: 0 12px;
+  border-radius: var(--radius-pieza);
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 
   &:focus-visible {
-    box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 35%, transparent),
-      var(--focus-ring);
+    position: relative;
+    z-index: 1;
+    outline: none;
+    box-shadow: var(--focus-ring);
   }
 }
 
-// El realce al pasar por encima, solo con ratón (en el táctil se quedaba pegado tras tocar).
-.ui-filtros .ui-filtro:hover:not(.ui-filtro--on):not(:disabled) {
+.ui-filtros .ui-filtro.ui-filtro:hover:not(.ui-filtro--on):not(:disabled) {
   background: transparent;
   color: var(--color-text-secondary);
 
   @media (hover: hover) and (pointer: fine) {
-    background: var(--color-surface);
+    background: var(--color-surface-sunken);
     color: var(--color-text-primary);
   }
 }
 
-// El número de un filtro sin elegir: hundido y con borde, para que se lea sobre el fondo gris.
-.ui-filtro .ui-filtro__n {
-  background: var(--color-surface-sunken);
-  color: var(--color-text-secondary);
-  box-shadow: inset 0 0 0 1px var(--color-border);
+.ui-filtros .ui-filtro.ui-filtro--on {
+  background: var(--color-sidebar-bg);
+  color: var(--color-sidebar-text-strong);
 }
 
-.ui-filtro.ui-filtro--on .ui-filtro__n {
-  background: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface));
-  color: var(--color-primary);
+.ui-filtros .ui-filtro .ui-filtro__n.ui-filtro__n {
+  min-width: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
   box-shadow: none;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: inherit;
+}
+
+.ui-filtros .ui-filtro.ui-filtro--on .ui-filtro__n.ui-filtro__n {
+  color: var(--color-sidebar-text);
+}
+
+// Celular: la bandeja ocupa el ancho y, si los botoncitos no caben, se desplaza de lado (lo que
+// ya hacía `_pestanas.scss`, repetido aquí porque la bandeja de arriba le gana en peso).
+@media (max-width: 767px) {
+  .es-filtros {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .ui-filtros.ui-filtros {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    width: 100%;
+    min-width: 0;
+  }
 }
 
 // --- Desplegables del panel ---
@@ -1144,6 +1466,41 @@ app-admin-layout select:not([multiple]):not([size]) {
   &:disabled {
     cursor: not-allowed;
   }
+}
+
+// Alto de la lista cerrada = alto de campo y botón (comentario 6.1: en Mi contador medía 46 px
+// junto a botones de 40). Con `:where()` no pesa nada: una lista que vive DENTRO de otro campo (la
+// moneda pegada al monto en Cartera) pone `height: auto` en su propia hoja y gana.
+:where(app-admin-layout select:not([multiple]):not([size])) {
+  height: var(--control-h);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+// Lo mismo para los campos de UNA línea (ronda 2 de los jueces, 2026-12-06): cada pantalla les
+// ponía su relleno y salían de 35, 37, 39, 41 px junto a botones de 40. El alto lo da
+// `--control-h` (40, o 44 con el dedo) y el texto queda centrado solo. Sin peso (`:where()`): un
+// campo que vive DENTRO de una envoltura con borde (teléfono con indicativo, monto con moneda) pone
+// `height: 100%` o `auto` en su hoja y gana. Fuera: casillas, radios, archivos, color, rango y
+// todo `<textarea>`.
+:where(
+    app-admin-layout
+      input:not(
+        [type='checkbox'],
+        [type='radio'],
+        [type='range'],
+        [type='file'],
+        [type='color'],
+        [type='hidden'],
+        [type='image'],
+        [type='submit'],
+        [type='button'],
+        [type='reset']
+      )
+  ) {
+  height: var(--control-h);
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 // ============================================================
@@ -1208,8 +1565,20 @@ app-admin-layout select:not([multiple]):not([size]) {
       text-align: left;
     }
 
-    tbody tr:hover td {
+    > tbody > tr:hover > td {
       background: transparent;
+    }
+
+    > tbody > tr:hover > td.es-celda-nombre,
+    > tbody > tr:hover > td:first-child {
+      color: inherit;
+    }
+
+    // Apilada, la primera celda (el chevron de Cobranza) queda a la derecha de la tarjeta: su
+    // rótulo se alinea a la derecha para no salirse de la pantalla.
+    td:first-child > .es-accion-fila::after {
+      left: auto;
+      right: 0;
     }
   }
 
@@ -1345,25 +1714,559 @@ app-admin-layout select:not([multiple]):not([size]) {
   }
 }
 
-// --- Menú «Más acciones»: tan ancho como su opción más larga ---
-// `MenuAcciones` calcula `left` para un menú de 240 px alineado al borde derecho de su botón. Si
-// una opción es más larga («Configuración del asistente»), el menú crece hacia la IZQUIERDA (el
-// `translate` lo corre lo que sobra de 240) y ninguna opción parte en dos líneas. Tope: 20rem o
-// el ancho de la pantalla. Va en `translate`, no en `transform`, para no pisar la animación.
-.es-menu--fijo {
-  width: max-content;
-  min-width: 240px;
-  max-width: min(20rem, calc(100vw - 16px));
-  translate: calc(240px - 100%) 0;
+// ============================================================
+// ── Modal común ── (comentarios del dueño 2026-12-06, Fase B, comentario 3.1)
+// ============================================================
+//
+// Todos los modales del panel comparten la misma piel; cada pantalla solo decide su ancho, su
+// alto máximo y lo de adentro.
+//   .es-modal               el fondo (div fijo que cubre la página): azul noche al 40 % con un
+//                           desenfoque corto. Entra con opacidad.
+//   .es-modal__tarjeta      la tarjeta (o el `<dialog>` nativo): sin borde, radio de tarjeta y la
+//                           sombra más larga. Entra creciendo de 0,96 a 1 con opacidad, 180 ms.
+//   .es-modal__cab*         la franja azul noche de arriba (la pinta `<app-modal-cabecera>`).
+//   .es-modal__grupo        un grupo de datos con su título («Contacto», «Cuenta»…) y su capa.
+//   .es-modal__pie          el pie: separador fino arriba y la acción principal a la derecha.
+//   .es-valor-vacio         un dato que falta («Sin correo»): gris e itálica, no compite.
+// Con «reducir movimiento», solo opacidad (sin crecer).
+.es-modal {
+  background-color: var(--modal-fondo);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: es-modal-fondo 180ms var(--ease-out);
 }
 
-// --- Filtros de rango con marco ---
-// `.ui-filtros` pinta su bandeja con `--color-bg`, el mismo lavanda de la página: sobre la página
-// los botoncitos inactivos quedaban como texto suelto y solo el activo parecía un control. Con
-// este modificador la bandeja es blanca con un borde de 1 px (como un campo), y el grupo se lee
-// como UN control de filtro. Solo para filtros que van sueltos sobre la página.
-.ui-filtros.es-filtros-marco {
+.es-modal__tarjeta {
+  border: none;
+  border-radius: var(--radius-tarjeta);
+  box-shadow: var(--shadow-modal);
+  animation: es-modal-entra 180ms var(--ease-out);
+  transform-origin: center;
+
+  // El `<dialog>` nativo pinta su propio fondo.
+  &::backdrop {
+    background-color: var(--modal-fondo);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    animation: es-modal-fondo 180ms var(--ease-out);
+  }
+}
+
+@keyframes es-modal-fondo {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes es-modal-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes es-modal-entra-suave {
+  from {
+    opacity: 0;
+  }
+}
+
+// El bloque global de «reducir movimiento» deja toda animación en 0,01 ms. El modal conserva su
+// aparición con opacidad (no mueve nada) para no aparecer de golpe.
+@media (prefers-reduced-motion: reduce) {
+  .es-modal,
+  .es-modal__tarjeta,
+  .es-modal__tarjeta::backdrop {
+    animation-name: es-modal-entra-suave !important;
+    animation-duration: 180ms !important;
+  }
+}
+
+// --- Cabecera con presencia ---
+.es-modal__cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: 16px 24px;
+  background-color: var(--color-sidebar-bg);
+  color: var(--color-sidebar-text-strong);
+  // La tarjeta casi siempre recorta con `overflow: hidden`; si no, la franja trae su propio radio.
+  border-radius: var(--radius-tarjeta) var(--radius-tarjeta) 0 0;
+
+  @media (max-width: 520px) {
+    padding-inline: var(--spacing-md);
+  }
+}
+
+.es-modal__cab-lado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.es-modal__cab-texto {
+  min-width: 0;
+}
+
+.es-modal__cab-titulo {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-sidebar-text-strong);
+  overflow-wrap: anywhere;
+}
+
+.es-modal__cab-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--color-sidebar-text);
+  overflow-wrap: anywhere;
+}
+
+.es-modal__cab-sellos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+// El ícono de la acción, SUELTO (ronda 2: el recuadro tintado era un tic): 20 px en el lavanda
+// claro de la barra sobre el azul noche. No es un botón: sin hover ni cursor.
+.es-modal__cab-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--color-sidebar-focus);
+  line-height: 0;
+  cursor: default;
+  user-select: none;
+}
+
+// Avatar de una persona: 48 px, iniciales en blanco sobre el lavanda de la barra lateral.
+.es-modal__cab-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-sidebar-active);
+  box-shadow: inset 0 0 0 1px var(--color-sidebar-border);
+  color: var(--color-sidebar-text-strong);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+.es-modal__cab-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  align-self: flex-start;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pieza);
+  background: transparent;
+  color: var(--color-sidebar-text);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 160ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background-color: var(--color-sidebar-hover);
+      color: var(--color-sidebar-text-strong);
+    }
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  // Sobre el azul noche el anillo violeta no se vería: va en el lavanda claro de la barra.
+  &:focus-visible {
+    outline: 2px solid var(--color-sidebar-focus);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  @media (pointer: coarse) {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+// --- Cuerpo en capas ---
+.es-modal__grupo {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+
+  & + & {
+    margin-top: 18px;
+  }
+}
+
+.es-modal__grupo-cab {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.es-modal__grupo-titulo {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+// Pares etiqueta / valor dentro de una `.es-capa`, en dos columnas que bajan a una en el celular.
+.es-modal__datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 12px 20px;
+  margin: 0;
+
+  dt {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+}
+
+.es-valor-vacio {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+// --- Pie ---
+.es-modal__pie {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  padding: 14px 24px;
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+
+  @media (max-width: 520px) {
+    padding-inline: var(--spacing-md);
+  }
+}
+
+// ============================================================
+// ── Tarjeta de negocio ── (rediseño 2026-12-06, ronda 2: el dueño rechazó la cabecera azul noche
+//    y pidió la «Tarjeta de negocio» de la opción B de
+//    entregables/maquetas/tarjetas-pildoras/index.html)
+// ============================================================
+//
+// Una sola piel para las tarjetas de negocio del Inicio y las de empresa del Portal del contador.
+//   .es-negocio            tarjeta blanca (radio de tarjeta, sombra con presencia), columna flex.
+//   .es-negocio__cab       cuadro del negocio 52 px + nombre 18/700 (dos líneas como mucho) y la
+//                          línea gris 13 (`__sub`); el sello (`.es-sello` global + `__sello`)
+//                          debajo, en la columna del nombre.
+//   .es-negocio__logo      cuadro con las iniciales sobre violeta profundo (no llega el logo).
+//   .es-negocio__capa      `.es-capa` hundida: `__datos` (dos columnas etiqueta → valor 16/700 +
+//                          detalle 13) o `--linea` (una sola línea, p. ej. «sin plan»).
+//   .es-negocio__avisos    filas con ícono (Portal), debajo de la capa.
+//   .es-negocio__pie       botones reales: el principal relleno y ancho (`__principal`), el
+//                          secundario con contorno. Siempre abajo (`margin-top: auto`), así las
+//                          tarjetas de una fila terminan a la misma altura.
+// Sin raya lateral ni ícono en recuadro tintado. La tarjeta no es un botón: no sube con el ratón;
+// lo que reacciona son sus botones.
+
+.es-negocio {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  padding: 20px;
   background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--color-border);
+  border-radius: var(--radius-tarjeta);
+  box-shadow: var(--shadow-card);
+}
+
+.es-negocio__cab {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: start;
+  min-width: 0;
+}
+
+.es-negocio__logo {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
   border-radius: var(--radius-capa);
+  background: color-mix(in oklab, var(--color-primary) 62%, var(--color-sidebar-bg));
+  color: var(--color-on-primary);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: var(--shadow-pieza);
+  user-select: none;
+}
+
+.es-negocio__id {
+  min-width: 0;
+}
+
+.es-negocio__nombre {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+  // Hasta dos líneas; el `title` guarda el nombre entero.
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.es-negocio__sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+
+  &--fiscal {
+    margin-top: 1px;
+    font-size: 12.5px;
+  }
+}
+
+.es-negocio__sello {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: 8px;
+
+  lucide-icon {
+    display: inline-flex;
+  }
+}
+
+.es-negocio__capa {
+  margin: 16px 0 0;
+  min-width: 0;
+
+  &--linea {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+}
+
+// Etiqueta → valor en columnas; con tres cifras (Portal) bajan a otra fila antes de recortarse.
+.es-negocio__datos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px;
+
+  &--cifras {
+    grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+  }
+
+  > div {
+    min-width: 0;
+  }
+
+  dt {
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+
+    small {
+      display: block;
+      margin-top: 1px;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--color-text-muted);
+    }
+  }
+
+  &--cifras dd {
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+}
+
+// Empresa sin cifras en el portal: una línea compacta con el ícono del módulo, nunca un bloque
+// gris vacío. Si no cabe, el texto baja a una segunda línea (no se recorta).
+.es-negocio__modulo {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-block: 10px;
+  font-size: 13px;
+
+  lucide-icon {
+    display: inline-flex;
+    flex: none;
+    margin-top: 1px;
+    color: var(--color-text-muted);
+  }
+
+  > span {
+    min-width: 0;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+}
+
+.es-negocio__avisos {
+  position: relative; // contiene los `.sr-only` del nivel de cada aviso
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.es-negocio__aviso {
+  --tono: var(--color-warning);
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-text-primary);
+
+  lucide-icon {
+    display: inline-flex;
+    flex: none;
+    margin-top: 2px;
+    color: var(--tono);
+  }
+
+  > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &--error {
+    --tono: var(--color-error);
+  }
+  &--info {
+    --tono: var(--color-info);
+  }
+  &--success {
+    --tono: var(--color-success);
+    color: var(--color-text-secondary);
+  }
+
+  // Un aviso solo («Nada pendiente»), sin lista: el mismo aire que la lista sobre él.
+  &--suelto {
+    margin-top: 14px;
+  }
+}
+
+.es-negocio__mas {
+  padding-left: 24px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.es-negocio__pie {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-top: auto;
+  padding-top: 16px;
+
+  .btn {
+    flex: none;
+  }
+
+  .btn.es-negocio__principal {
+    flex: 1;
+    min-width: 0;
+    background-color: color-mix(in oklab, var(--color-primary) 62%, var(--color-sidebar-bg));
+  }
+
+  lucide-icon {
+    display: inline-flex;
+    flex: none;
+  }
+}
+
+.es-negocio__flecha {
+  transition: transform 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .es-negocio__pie .btn.es-negocio__principal:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--color-primary) 52%, var(--color-sidebar-bg));
+  }
+  .es-negocio__principal:hover .es-negocio__flecha {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .es-negocio__flecha {
+    transition: none;
+  }
+  .es-negocio__principal:hover .es-negocio__flecha {
+    transform: none;
+  }
 }

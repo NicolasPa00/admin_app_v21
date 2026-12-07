@@ -1,6 +1,6 @@
 <dialog
   #dialogo
-  class="em-dialogo"
+  class="em-dialogo es-modal__tarjeta"
   aria-labelledby="nas-titulo"
   (cancel)="$event.preventDefault(); cerrar()"
 >
@@ -24,66 +24,75 @@
             <div>Este documento soporte ya se anuló con una nota de ajuste.</div>
           </div>
         } @else {
-          <label class="em-campo">
-            <span>Concepto</span>
-            <select (change)="concepto.set($any($event.target).value)">
-              @for (c of CONCEPTOS; track c.codigo) {
-                <option [value]="c.codigo" [selected]="concepto() === c.codigo">
-                  {{ c.texto }}
-                </option>
-              }
-            </select>
-          </label>
+          <section class="em-seccion es-modal__grupo" aria-labelledby="nas-g-ajuste">
+            <h3 class="es-modal__grupo-titulo" id="nas-g-ajuste">Qué se ajusta</h3>
+            <div class="es-capa em-capa">
+              <label class="em-campo">
+                <span>Concepto</span>
+                <select (change)="concepto.set($any($event.target).value)">
+                  @for (c of CONCEPTOS; track c.codigo) {
+                    <option [value]="c.codigo" [selected]="concepto() === c.codigo">
+                      {{ c.texto }}
+                    </option>
+                  }
+                </select>
+              </label>
 
-          @if (esAnulacion()) {
-            <p class="em-ayuda">Se anula el documento completo ({{ d.vendedor }}).</p>
-          } @else {
-            <div class="em-lineas">
-              @for (l of d.lineas; track l.orden) {
-                <div class="em-linea">
-                  <div class="em-campo">
-                    <span>Línea {{ l.orden }}</span>
-                    <b>{{ l.descripcion }}</b>
+              @if (esAnulacion()) {
+                <p class="em-ayuda">Se anula el documento completo ({{ d.vendedor }}).</p>
+              } @else {
+                <div class="em-lineas em-tabla">
+                  <div class="em-tabla__cab em-linea em-linea--valor" aria-hidden="true">
+                    <span>Línea</span><span>Comprado</span><span>Queda por ajustar</span
+                    ><span>Ajustar</span><span class="em-num">Valor</span>
                   </div>
-                  <div class="em-campo">
-                    <span>Comprado</span>
-                    {{ l.cantidad }}
-                  </div>
-                  <div class="em-campo">
-                    <span>Queda por ajustar</span>
-                    {{ l.disponible }}
-                  </div>
-                  <label class="em-campo">
-                    <span>Ajustar</span>
-                    <input
-                      type="number"
-                      min="0"
-                      step="any"
-                      inputmode="decimal"
-                      [attr.max]="l.disponible"
-                      [disabled]="l.disponible <= 0"
-                      [attr.aria-invalid]="(cantidades()[l.orden] || 0) > l.disponible"
-                      [value]="cantidades()[l.orden] || ''"
-                      (input)="cambiarCantidad(l.orden, $any($event.target).value)"
-                    />
-                  </label>
-                  <span class="em-linea__total">
-                    {{ dinero((cantidades()[l.orden] || 0) * l.valor_unitario) }}
-                  </span>
+                  @for (l of d.lineas; track l.orden) {
+                    <div class="em-linea em-linea--valor">
+                      <div class="em-campo">
+                        <span>Línea {{ l.orden }}</span>
+                        <b>{{ l.descripcion }}</b>
+                      </div>
+                      <div class="em-campo">
+                        <span>Comprado</span>
+                        {{ l.cantidad }}
+                      </div>
+                      <div class="em-campo">
+                        <span>Queda por ajustar</span>
+                        {{ l.disponible }}
+                      </div>
+                      <label class="em-campo">
+                        <span>Ajustar</span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          inputmode="decimal"
+                          [attr.max]="l.disponible"
+                          [disabled]="l.disponible <= 0"
+                          [attr.aria-invalid]="(cantidades()[l.orden] || 0) > l.disponible"
+                          [value]="cantidades()[l.orden] || ''"
+                          (input)="cambiarCantidad(l.orden, $any($event.target).value)"
+                        />
+                      </label>
+                      <span class="em-linea__total">
+                        {{ dinero((cantidades()[l.orden] || 0) * l.valor_unitario) }}
+                      </span>
+                    </div>
+                  }
                 </div>
               }
-            </div>
-          }
 
-          <label class="em-campo">
-            <span>Motivo (va en el documento: mínimo 20 caracteres)</span>
-            <textarea
-              maxlength="250"
-              [attr.aria-invalid]="motivo().length > 0 && motivo().trim().length < 20"
-              [value]="motivo()"
-              (input)="motivo.set($any($event.target).value)"
-            ></textarea>
-          </label>
+              <label class="em-campo">
+                <span>Motivo (va en el documento: mínimo 20 caracteres)</span>
+                <textarea
+                  maxlength="250"
+                  [attr.aria-invalid]="motivo().length > 0 && motivo().trim().length < 20"
+                  [value]="motivo()"
+                  (input)="motivo.set($any($event.target).value)"
+                ></textarea>
+              </label>
+            </div>
+          </section>
         }
       }
 
@@ -111,10 +120,11 @@
     }
   </form>
 
-  <footer class="em-pie">
-    <span class="em-pie__total"
-      >Valor de la nota <b>{{ dinero(total()) }}</b></span
-    >
+  <footer class="em-pie es-modal__pie">
+    <p class="em-total">
+      <span class="em-total__etq">Valor de la nota</span>
+      <b class="em-total__valor">{{ dinero(total()) }}</b>
+    </p>
     @if (revisando()) {
       <button
         type="button"

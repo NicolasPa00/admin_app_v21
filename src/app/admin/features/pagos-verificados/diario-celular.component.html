@@ -18,18 +18,21 @@
     </button>
   </header>
 
-  <div class="ui-filtros" role="group" aria-label="Ventana del diario">
-    @for (o of opcionesHoras; track o.horas) {
-      <button
-        type="button"
-        class="ui-filtro"
-        [class.ui-filtro--on]="horas() === o.horas"
-        [attr.aria-pressed]="horas() === o.horas"
-        (click)="horas.set(o.horas)"
-      >
-        {{ o.etiqueta }}
-      </button>
-    }
+  <div class="es-filtros">
+    <span class="es-filtros-rotulo">Ventana</span>
+    <div class="ui-filtros" role="group" aria-label="Ventana del diario">
+      @for (o of opcionesHoras; track o.horas) {
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="horas() === o.horas"
+          [attr.aria-pressed]="horas() === o.horas"
+          (click)="horas.set(o.horas)"
+        >
+          {{ o.etiqueta }}
+        </button>
+      }
+    </div>
   </div>
 
   @if (error()) {

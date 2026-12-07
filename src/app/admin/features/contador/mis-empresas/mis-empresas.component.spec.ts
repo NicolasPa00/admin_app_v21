@@ -106,6 +106,41 @@ describe('MisEmpresasComponent', () => {
     expect(el.textContent).toContain('3 documentos rechazados por la DIAN');
   });
 
+  it('la tarjeta: iniciales, NIT · módulo, cifras en la capa y «Abrir» + «Documentos»', async () => {
+    const { el } = await montar([EMPRESAS[0]]);
+    const tarjeta = el.querySelector<HTMLElement>('.es-negocio--empresa')!;
+    expect(tarjeta.querySelector('.es-negocio__logo')?.textContent?.trim()).toBe('MP');
+    expect(tarjeta.querySelector('.es-negocio__sub')?.textContent).toContain('NIT 900123456-7');
+    const capa = tarjeta.querySelector('.es-capa.es-negocio__datos')?.textContent ?? '';
+    expect(capa).toContain('Ventas cobradas');
+    expect(capa).toContain('Compras');
+    const pie = [...tarjeta.querySelectorAll('.es-negocio__pie a')].map((a) => [
+      a.textContent?.trim(),
+      a.getAttribute('aria-label'),
+    ]);
+    expect(pie).toEqual([
+      ['Abrir', 'Abrir la ficha de Mi Pueblo Pastuso'],
+      ['Documentos', 'Documentos electrónicos de Mi Pueblo Pastuso'],
+    ]);
+  });
+
+  it('sin cifras que leer: una sola línea del módulo, sin capa de cifras', async () => {
+    const { el } = await montar([
+      empresa({
+        id_negocio: 44,
+        nombre: 'Barbería',
+        modulo: 'RESERVA',
+        fe: { configurada: false, estado: null, ambiente: null },
+        cifras: { ...empresa({}).cifras!, soportado: false },
+      }),
+    ]);
+    const linea = el.querySelector('.es-negocio__capa--linea')?.textContent ?? '';
+    expect(linea).toContain('Módulo Reserva');
+    expect(linea).toContain('Sin cifras en el portal todavía');
+    expect(el.querySelector('.es-negocio__datos')).toBeNull();
+    expect(el.querySelectorAll('.es-negocio__pie a').length).toBe(1);
+  });
+
   it('el filtro «Con alertas» deja solo las que no están en verde', async () => {
     const { fixture, el } = await montar();
     const botones = [...el.querySelectorAll<HTMLButtonElement>('.ui-filtro')];

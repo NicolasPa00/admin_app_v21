@@ -12,7 +12,6 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: rgba(0, 0, 0, 0.45);
 }
 
 .pb {
@@ -23,9 +22,6 @@
   max-height: 92vh;
   overflow: hidden;
   background: var(--color-surface, #fff);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-tarjeta);
-  box-shadow: var(--shadow-xl, 0 8px 24px rgba(0, 0, 0, 0.12));
 
   &__scroll {
     flex: 1;

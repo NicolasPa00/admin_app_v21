@@ -58,7 +58,8 @@
 .ct-select {
   font: inherit;
   font-size: var(--font-size-sm);
-  padding: 0.45rem 0.75rem;
+  height: var(--control-h);
+  padding: 0 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background-color: var(--color-surface);
@@ -66,8 +67,9 @@
   max-width: 100%;
 
   &:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 1px;
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: var(--focus-campo);
   }
 }
 
@@ -102,13 +104,128 @@
   input {
     width: 100%;
     min-width: 0;
+    height: var(--control-h);
     font: inherit;
     font-size: var(--font-size-sm);
-    padding: 0.5rem 0.75rem 0.5rem 2.1rem;
-    border: 1px solid var(--color-border);
+    padding: 0 0.75rem 0 2.1rem;
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
     background: var(--color-surface);
     color: var(--color-text-primary);
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: var(--focus-campo);
+    }
+  }
+}
+
+.ct-toolbar {
+  display: flex;
+  // Abajo: los grupos de filtro pueden llevar su rótulo encima; los campos se alinean con su caja.
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/*
+  Control de filtro con la etiqueta DENTRO (2026-12-06, comentario del dueño: en Documentos
+  «Desde»/«Hasta» llevaban la etiqueta encima y el resto no, y quedaban a distinta altura). Todos
+  los controles de una fila de filtros miden `--control-h` y se leen en una sola línea:
+    <label class="ct-control"><span class="ct-control__etq">Periodo</span>
+      <select class="ct-control__campo">…</select></label>
+  El borde y el foco (una línea: borde violeta + halo) son de la caja, no del campo interior.
+  `.ct-rango` junta «Desde» y «Hasta» en una sola caja con el ícono del calendario dentro.
+*/
+.ct-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: var(--control-h);
+  padding: 0 0.25rem 0 0.75rem;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+
+  &:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: var(--focus-campo);
+  }
+
+  &__icono {
+    flex: none;
+    color: var(--color-text-muted);
+  }
+
+  &__etq {
+    flex: none;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+  }
+
+  // El campo de adentro no tiene borde ni halo propios: los pone la caja.
+  &__campo {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100% !important;
+    padding: 0 0.5rem 0 0 !important;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+
+    &:focus,
+    &:focus-visible {
+      outline: none;
+      box-shadow: none !important;
+    }
+
+    // La lista conserva el hueco de su flecha (la pinta el tema como fondo, a la derecha).
+    &:is(select) {
+      padding-right: 1.9rem !important;
+    }
+
+    &::-webkit-calendar-picker-indicator {
+      opacity: 0.55;
+      cursor: pointer;
+    }
+  }
+
+  // Quitar el rango: una X dentro de la caja, sin cambiarle la altura.
+  &__quitar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: var(--radius-pieza);
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--color-surface-hover);
+        color: var(--color-text-primary);
+      }
+    }
 
     &:focus-visible {
       outline: 2px solid var(--color-focus);
@@ -117,13 +234,56 @@
   }
 }
 
-.ct-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.ct-rango {
   gap: 0.75rem;
-  flex-wrap: wrap;
-  min-width: 0;
+
+  &__parte {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    height: 100%;
+
+    .ct-control__campo {
+      width: 8.4rem;
+      flex: 0 1 auto;
+      padding-right: 0 !important;
+    }
+  }
+
+  // «Hasta» se separa de la primera fecha con una línea fina, como dos mitades de un control.
+  &__parte + &__parte {
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--color-border);
+  }
+}
+
+@media (max-width: 720px) {
+  .ct-control {
+    width: 100%;
+  }
+
+  // En el celular las dos fechas se reparten la caja y el ícono sobra (las etiquetas lo dicen).
+  .ct-rango {
+    gap: 0.5rem;
+
+    .ct-control__icono {
+      display: none;
+    }
+
+    &__parte {
+      flex: 1 1 0;
+
+      .ct-control__campo {
+        width: auto;
+        flex: 1 1 auto;
+      }
+    }
+
+    &__parte + &__parte {
+      padding-left: 0.5rem;
+    }
+  }
 }
 
 /* ── Alertas: siempre texto + ícono ─────────────────────── */
@@ -310,12 +470,18 @@
     font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-secondary);
-    background: var(--color-surface-sunken);
+    background: var(--color-surface);
+    // Cabecera blanca cerrada con borde fuerte: solo la fila con el ratón encima se tiñe, así no
+    // se confunde con ella (misma regla que `.es-tabla`, comentario 2.3 del dueño, ronda 2).
+    border-bottom: 1px solid var(--color-border-strong);
     white-space: nowrap;
   }
 
   tbody td {
     border-top: 1px solid var(--color-border);
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
   }
 
   tbody tr:first-child td {
@@ -324,7 +490,11 @@
 
   @media (hover: hover) and (pointer: fine) {
     tbody tr:hover td {
-      background: var(--color-surface-hover);
+      background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+    }
+
+    tbody tr:hover td:first-child {
+      color: var(--color-primary);
     }
   }
 
@@ -474,6 +644,9 @@
     }
     tbody tr:hover td {
       background: transparent;
+    }
+    tbody tr:hover td:first-child {
+      color: inherit;
     }
     tbody td,
     tfoot td {

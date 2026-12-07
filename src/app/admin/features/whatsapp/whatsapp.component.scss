@@ -34,6 +34,78 @@
   }
 }
 
+// Subtítulo de una línea con su «¿Cómo funciona?» detrás, en el mismo renglón. Va en línea (no en
+// flex) para que en el teléfono el botón siga a la última palabra en vez de bajar a un renglón
+// propio: dos renglones en vez de tres.
+.wae-sub > span {
+  margin-right: 6px;
+}
+
+.wae-como {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 6px;
+  white-space: nowrap;
+  vertical-align: baseline;
+  border: 0;
+  border-radius: var(--radius-pieza, 6px);
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out, ease);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  &[aria-expanded='true'] {
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  }
+}
+
+.wae-como-panel {
+  max-width: 68ch;
+  margin-top: 10px;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  animation: wae-como-entra 180ms var(--ease-out, ease);
+
+  &[hidden] {
+    display: none;
+  }
+
+  ul {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding-left: 1.1em;
+  }
+
+  li::marker {
+    color: var(--color-primary);
+  }
+}
+
+@keyframes wae-como-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
 // Estado del asistente: el número en sello callado; «N esperando asesor» relleno porque pide
 // contestar ya. Sin nadie esperando, la cifra de la semana va como texto.
 .wae-estado {
@@ -176,7 +248,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wae-spin {
+  .wae-spin,
+  .wae-como-panel {
     animation: none;
   }
+
+  .wae-como {
+    transition: none;
+  }
+}
+
+/* La Bandeja calcula su alto como «pantalla menos 8rem»; aquí, encima tiene el título, el
+   subtítulo y las pestañas (~9,5rem más), y sin descontarlos el campo para escribir quedaba
+   debajo del borde de la pantalla a 1440×900 (comentario 4.2 del dueño). */
+.wae-bandeja {
+  --bdj-extra: 9.5rem;
 }

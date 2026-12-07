@@ -618,6 +618,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    container: cia-form / inline-size;
   }
 
   &__seg {
@@ -636,12 +637,84 @@
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    align-items: flex-start;
+    /* Sin rejilla (tarjeta angosta): los campos de una misma línea se estiran al mismo alto y
+       empujan el campo abajo, así una etiqueta de dos renglones no los escalona. */
+    align-items: stretch;
+
+    /* Con ancho suficiente (lo mide la tarjeta, no la ventana) pasa a rejilla, y cada campo
+       comparte sus filas (etiqueta · campo · nota) con `subgrid`: si una etiqueta ocupa dos
+       renglones («Fecha y hora (vacío = ahora)»), los campos y el botón siguen en la misma línea
+       en vez de quedar escalonados. */
+    @container cia-form (min-width: 480px) {
+      display: grid;
+      column-gap: 12px;
+      row-gap: 6px;
+
+      .cia__field {
+        display: grid;
+        grid-template-rows: subgrid;
+        justify-content: stretch;
+        gap: 6px;
+
+        > span:first-child {
+          align-self: end;
+        }
+      }
+
+      .cia__form-enviar {
+        display: grid;
+        grid-template-rows: subgrid;
+        gap: 6px;
+        padding-top: 0;
+      }
+    }
+
+    /* Mediana: Monto | Fecha arriba, Nota | botón abajo. */
+    @container cia-form (min-width: 480px) and (max-width: 759.98px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: repeat(5, auto);
+
+      .cia__field:nth-child(1) {
+        grid-area: 1 / 1 / 3 / 2;
+      }
+      .cia__field:nth-child(2) {
+        grid-area: 1 / 2 / 3 / 3;
+      }
+      .cia__field:nth-child(3) {
+        grid-area: 3 / 1 / 5 / 2;
+
+        > span:first-child {
+          margin-top: 6px;
+        }
+      }
+      .cia__form-enviar {
+        grid-area: 4 / 2 / 6 / 3;
+      }
+      .cia__form-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* Ancha: todo en una línea. */
+    @container cia-form (min-width: 760px) {
+      grid-template-columns: minmax(130px, 1fr) minmax(190px, 1fr) minmax(200px, 2fr) auto;
+      grid-template-rows: auto auto auto;
+
+      .cia__field {
+        grid-row: 1 / span 2;
+      }
+
+      .cia__form-enviar {
+        grid-row: 2 / span 2;
+      }
+    }
   }
 
   &__field {
     display: flex;
     flex-direction: column;
+    justify-content: flex-end;
     gap: 6px;
     flex: 1 1 150px;
     min-width: 0;
@@ -657,12 +730,14 @@
       color: var(--color-text-muted);
     }
 
-    /* 42 px de alto, igual que el campo con moneda (40 + su borde) y que el botón. */
+    /* Alto estándar de control (`--control-h`, 40 px; 44 en táctil), igual que el campo con
+       moneda y que el botón. */
     input {
       font: inherit;
       font-weight: 400;
       font-size: var(--font-size-sm);
-      min-height: 42px;
+      box-sizing: border-box;
+      height: var(--control-h);
       padding: 8px 10px;
       color: var(--color-text-primary);
       background: var(--color-surface);
@@ -671,9 +746,9 @@
       min-width: 0;
 
       &:focus {
-        outline: 2px solid var(--color-focus);
-        outline-offset: 0;
-        border-color: transparent;
+        outline: none;
+        border-color: var(--color-primary);
+        box-shadow: var(--focus-campo);
       }
     }
 
@@ -684,6 +759,8 @@
 
   /* El campo de monto lleva la moneda pegada: imposible escribir pesos creyendo que son dólares. */
   &__input-moneda {
+    box-sizing: border-box;
+    height: var(--control-h);
     display: flex;
     align-items: center;
     border: 1px solid var(--color-border-strong);
@@ -702,7 +779,8 @@
     }
 
     input {
-      min-height: 40px;
+      height: 100%;
+      min-height: 0;
       border: none !important;
       border-radius: 0 !important;
       flex: 1;
@@ -710,10 +788,12 @@
 
     input:focus {
       outline: none !important;
+      box-shadow: none;
     }
 
     &:focus-within {
-      outline: 2px solid var(--color-focus);
+      border-color: var(--color-primary);
+      box-shadow: var(--focus-campo);
     }
   }
 
@@ -728,7 +808,7 @@
   }
 
   &__form-btn {
-    min-height: 42px;
+    height: var(--control-h);
     white-space: nowrap;
   }
 

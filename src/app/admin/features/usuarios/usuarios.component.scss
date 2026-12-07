@@ -418,7 +418,6 @@
   align-items: center;
   justify-content: center;
   padding: var(--spacing-md);
-  background: color-mix(in oklab, var(--color-sidebar-bg) 55%, transparent);
 }
 
 .usr-modal__card {
@@ -430,19 +429,6 @@
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-tarjeta);
-  box-shadow: var(--shadow-xl, var(--shadow-lg));
-}
-
-.usr-modal__head {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-md);
-  padding: var(--spacing-md) var(--spacing-lg);
-  border-bottom: 1px solid var(--color-border);
 }
 
 .usr-modal__body {
@@ -503,11 +489,6 @@
 .usr-modal__card--sm {
   max-width: 440px;
 
-  .usr-modal__head {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-
   .usr-modal__body {
     padding-block: var(--spacing-md);
   }
@@ -526,7 +507,6 @@
   .usr-modal__card {
     max-height: calc(100dvh - 2 * var(--spacing-sm));
   }
-  .usr-modal__head,
   .usr-modal__body,
   .usr-modal__foot {
     padding-inline: var(--spacing-md);
@@ -536,14 +516,6 @@
   .usr-modal__foot .btn {
     flex: 1 1 auto;
   }
-}
-
-.usr-modal__name {
-  font-size: var(--font-size-lg);
-  font-weight: 700;
-  color: var(--color-text-primary);
-  margin: 0;
-  line-height: 1.2;
 }
 
 // ── Confirmaciones ──────────────────────────────────────────
@@ -646,46 +618,7 @@
 }
 
 // ── Detalles ────────────────────────────────────────────────
-.usr-modal__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--spacing-md);
-  margin: 0 0 var(--spacing-lg);
-
-  @media (max-width: 420px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.usr-modal__row {
-  dt {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    margin-bottom: 2px;
-  }
-  dd {
-    margin: 0;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-primary);
-    word-break: break-word;
-  }
-}
-
-.usr-modal__section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--spacing-sm);
-  flex-wrap: wrap;
-}
-
-.usr-modal__section-title {
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  color: var(--color-text-primary);
-  margin: 0;
-}
-
+// Grupos, capas y valores vacíos: `.es-modal__grupo` / `.es-modal__datos` del tema.
 .usr-modal__link {
   display: inline-flex;
   align-items: center;
@@ -726,9 +659,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-sm);
-  padding: var(--spacing-md);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  // Cada negocio es una capa hundida (`.es-capa` en el marcado), como los otros grupos de la ficha.
 }
 
 .usr-modal__neg-head {

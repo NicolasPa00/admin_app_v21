@@ -34,6 +34,7 @@ import {
 } from '../../data-access/vinculos-contador.service';
 import { diaCorto, fechaHora, mensajeDeError } from '../contador/contador-utils';
 import { MenuAcciones } from '../../../shared/menu-acciones/menu-acciones';
+import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
 
 type Pestana = 'contadores' | 'solicitudes';
 type Dialogo =
@@ -68,7 +69,7 @@ export const TEXTO_ENCARGO =
   selector: 'app-mi-contador',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, ModalCabeceraComponent],
   providers: [
     {
       provide: LUCIDE_ICONS,
@@ -121,6 +122,10 @@ export class MiContadorComponent {
       .map((n) => ({ id: n.id_negocio, nombre: n.nombre }));
   });
   protected readonly idNegocio = signal<number | null>(null);
+  /** Nombre del negocio elegido (el vacío de «Contadores» lo muestra). */
+  protected readonly nombreNegocio = computed(
+    () => this.negocios().find((n) => n.id === this.idNegocio())?.nombre ?? '',
+  );
 
   protected readonly pestana = signal<Pestana>(
     this.route.snapshot.queryParamMap.get('pestana') === 'solicitudes'
@@ -290,6 +295,42 @@ export class MiContadorComponent {
   protected cerrar(): void {
     this.dialogoEl()?.nativeElement.close();
     this.dialogo.set(null);
+  }
+
+  /** Título de la franja del diálogo (la cabecera común de los modales). */
+  protected tituloDialogo(d: NonNullable<Dialogo>): string {
+    switch (d.tipo) {
+      case 'crear':
+        return 'Crear contador';
+      case 'invitar':
+        return 'Invitar a tu contador';
+      case 'aceptar':
+        return `Aceptar a ${d.v.nombre}`;
+      case 'revocar':
+        return d.v.estado === 'INVITADO'
+          ? 'Cancelar la invitación'
+          : `Quitar el acceso a ${d.v.nombre || d.v.correo}`;
+      case 'directa':
+        return d.accion === 'rechazar'
+          ? `Rechazar la solicitud de ${d.v.nombre || d.v.correo}`
+          : `Suspender a ${d.v.nombre || d.v.correo}`;
+    }
+  }
+
+  /** Ícono de la acción, de la convención de `app-modal-cabecera`. */
+  protected iconoDialogo(d: NonNullable<Dialogo>): string {
+    switch (d.tipo) {
+      case 'crear':
+        return 'user-plus';
+      case 'invitar':
+        return 'mail';
+      case 'aceptar':
+        return 'check';
+      case 'revocar':
+        return 'user-minus';
+      case 'directa':
+        return 'power';
+    }
   }
 
   protected campo(s: { set: (v: string) => void }, ev: Event): void {

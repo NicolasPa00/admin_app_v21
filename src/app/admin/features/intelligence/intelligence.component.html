@@ -155,15 +155,24 @@
           Buscar
         </button>
         <!-- El primer clic de cualquier depuración: por eso está a la vista. Es un filtro. -->
-        <div class="ui-filtros">
+        <div class="ui-filtros" role="group" aria-label="Filtrar conversaciones">
           <button
             type="button"
-            class="ui-filtro int__filtro"
-            [class.ui-filtro--on]="soloErrores()"
-            (click)="alternarErrores()"
-            [attr.aria-pressed]="soloErrores()"
+            class="ui-filtro"
+            [class.ui-filtro--on]="!soloErrores()"
+            [attr.aria-pressed]="!soloErrores()"
+            (click)="soloErrores() && alternarErrores()"
           >
-            <lucide-icon name="filter" [size]="14" aria-hidden="true" /> Solo con errores
+            Todas
+          </button>
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="soloErrores()"
+            [attr.aria-pressed]="soloErrores()"
+            (click)="!soloErrores() && alternarErrores()"
+          >
+            Con errores
           </button>
         </div>
       </div>
@@ -282,8 +291,8 @@
 
 <!-- ── Detalle: la pantalla que sustituye a leer logs ── -->
 @if (estadoDetalle() !== 'idle') {
-  <div class="int__modal" role="dialog" aria-modal="true" aria-label="Detalle de la conversación">
-    <div class="int__modal-caja es-card">
+  <div class="int__modal es-modal" role="dialog" aria-modal="true" aria-label="Detalle de la conversación">
+    <div class="int__modal-caja es-modal__tarjeta es-card">
       <app-modal-cabecera icono="eye" titulo="Conversación" (cerrar)="cerrarDetalle()" />
 
       @if (estadoDetalle() === 'loading') {

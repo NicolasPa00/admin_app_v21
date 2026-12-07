@@ -1,21 +1,29 @@
 /*
-  Diálogos de emisión del Portal del contador (factura manual, notas, anular, comprador, reenviar).
-  `<dialog>` nativo con `showModal()`: foco atrapado, Esc cierra y fondo inerte sin código propio.
-  Tokens `--color-*`; a 390 px el diálogo ocupa la pantalla y nada se desborda.
+  Diálogos de emisión del Portal del contador (factura manual, notas, anular, comprador, reenviar,
+  documento soporte, nómina). `<dialog>` nativo con `showModal()`: foco atrapado, Esc cierra y
+  fondo inerte sin código propio. Tokens `--color-*`; a 390 px el diálogo ocupa la pantalla y nada
+  se desborda.
+
+  Piel del modal común (`_theme.scss`, «Modal común», 2026-12-06): la tarjeta lleva
+  `.es-modal__tarjeta` (entrada animada, `::backdrop` azul noche desenfocado), la cabecera es
+  `<app-modal-cabecera>` y el pie `.es-modal__pie`. Aquí solo lo propio de estos formularios:
+    .em-seccion.es-modal__grupo   un grupo con su título 12/600 y debajo su capa (`.es-capa.em-capa`)
+    .em-tabla                     ítems con la piel de `.es-tabla`: panel blanco, cabecera 12/600
+                                  con borde fuerte (`.em-tabla__cab`, que reusa la rejilla de la
+                                  fila) y filas separadas por una línea fina. En el celular cada
+                                  fila vuelve a decir sus etiquetas y la cabecera se esconde.
+    .em-total                     el total del pie, destacado (etiqueta 12 + cifra 22/700).
 */
 :host {
   display: contents;
 }
 
 .em-dialogo {
-  width: min(720px, calc(100vw - 2rem));
+  width: min(760px, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-text-primary);
-  box-shadow: var(--shadow-lg);
   overflow: hidden;
 
   &[open] {
@@ -23,46 +31,73 @@
     flex-direction: column;
   }
 
-  &::backdrop {
-    background: color-mix(in srgb, var(--color-sidebar-bg) 45%, transparent);
-  }
-
   &--estrecho {
-    width: min(480px, calc(100vw - 2rem));
+    width: min(500px, calc(100vw - 2rem));
   }
 }
 
 .em-cuerpo {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding: var(--spacing-lg) var(--spacing-xl);
+  padding: 20px 24px 24px;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-lg);
+  gap: 18px;
   min-width: 0;
 }
 
+// El cuerpo ya separa los grupos con su `gap`: el margen del grupo común sobra aquí.
+.em-cuerpo .es-modal__grupo + .es-modal__grupo {
+  margin-top: 0;
+}
+
+// El pie: la piel es `.es-modal__pie`; aquí solo el reparto (total a la izquierda).
 .em-pie {
   flex: none;
+}
+
+/* ── Total destacado del pie ─────────────────────────────── */
+.em-total {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--spacing-sm);
-  flex-wrap: wrap;
-  padding: var(--spacing-md) var(--spacing-xl);
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
+  flex-direction: column;
+  gap: 2px;
+  margin-right: auto;
+  min-width: 0;
 
-  &__total {
-    margin-right: auto;
-    font-size: var(--font-size-sm);
+  &__etq {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
     color: var(--color-text-secondary);
-    min-width: 0;
+  }
 
-    b {
-      font-size: var(--font-size-lg);
-      color: var(--color-text-primary);
-    }
+  &__valor {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+// Varios totales (la nómina): los secundarios en 16/600 y el último, el que manda, destacado.
+.em-totales {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px 20px;
+  flex-wrap: wrap;
+  margin-right: auto;
+  min-width: 0;
+
+  .em-total {
+    margin-right: 0;
+  }
+
+  .em-total--sec .em-total__valor {
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--color-text-secondary);
   }
 }
 
@@ -89,8 +124,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-sm);
-  padding: var(--spacing-md);
-  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  border-radius: var(--radius-capa);
   border: 1px solid color-mix(in srgb, var(--color-warning) 45%, var(--color-border));
   background: var(--color-warning-bg);
   min-width: 0;
@@ -125,30 +160,40 @@
   }
 }
 
+/* ── Grupos en capas ─────────────────────────────────────── */
 .em-seccion {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
+  display: grid;
+  gap: 8px;
   min-width: 0;
 
+  // Por si un grupo no lleva la clase común: el mismo título 12/600.
   > h3 {
     margin: 0;
-    font-size: var(--font-size-base);
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
   }
+}
+
+.em-capa {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 
 .em-rejilla {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
-  gap: var(--spacing-sm) var(--spacing-md);
+  gap: 12px 14px;
   min-width: 0;
 }
 
+/* ── Campos: 40 px, borde del campo y foco de UNA línea ──── */
 .em-campo {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.3rem;
   min-width: 0;
 
   > span {
@@ -162,26 +207,51 @@
   textarea {
     font: inherit;
     font-size: var(--font-size-sm);
-    padding: 0.5rem 0.65rem;
-    border: 1px solid var(--color-border);
+    padding: 0 0.75rem;
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
     background-color: var(--color-surface);
     color: var(--color-text-primary);
     min-width: 0;
     width: 100%;
     box-sizing: border-box;
+    transition:
+      border-color var(--transition-fast),
+      box-shadow var(--transition-fast);
 
+    &::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    &:focus,
     &:focus-visible {
       outline: none;
-      box-shadow: var(--focus-ring);
+      border-color: var(--color-primary);
+      box-shadow: var(--focus-campo);
     }
 
     &[aria-invalid='true'] {
       border-color: var(--color-error);
+
+      &:focus,
+      &:focus-visible {
+        box-shadow: var(--focus-campo-error);
+      }
+    }
+
+    &:disabled {
+      background-color: var(--color-surface-sunken);
+      color: var(--color-text-muted);
+    }
+
+    &[readonly] {
+      background-color: var(--color-surface-sunken);
+      font-weight: 600;
     }
   }
 
   textarea {
+    padding: 0.6rem 0.75rem;
     resize: vertical;
     min-height: 4.5rem;
   }
@@ -215,7 +285,7 @@
   align-items: flex-start;
   gap: 0.5rem;
   padding: 0.65rem 0.85rem;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-capa);
   font-size: var(--font-size-sm);
   line-height: 1.45;
   background: var(--color-warning-bg);
@@ -242,7 +312,7 @@
   }
 
   &--info {
-    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
 
     lucide-icon {
       color: var(--color-primary);
@@ -255,7 +325,7 @@
   }
 }
 
-/* Líneas de la factura / de la nota: una tarjeta por línea, que a 390 px se apila. */
+/* ── Ítems (líneas de factura, nota, soporte, nómina) ────── */
 .em-lineas {
   display: flex;
   flex-direction: column;
@@ -265,22 +335,33 @@
 
 .em-linea {
   display: grid;
+  // Las columnas de ancho propio (quitar, total) son FIJAS: cada fila es su propia rejilla, y con
+  // `auto` la cabecera y las filas (y las filas entre sí) no casaban.
   grid-template-columns:
     minmax(0, 2.6fr) minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(8.5rem, 1.6fr)
-    auto;
+    var(--control-h);
   gap: var(--spacing-sm);
   align-items: end;
   padding: var(--spacing-sm) var(--spacing-md);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface-elevated, var(--color-surface));
+  background: var(--color-surface);
   min-width: 0;
 
   &__total {
     font-size: var(--font-size-sm);
     font-weight: 600;
     white-space: nowrap;
-    padding-bottom: 0.55rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    padding-bottom: 0.7rem;
+  }
+
+  // Última columna con el valor de la línea (nota de ajuste) en vez del botón de quitar.
+  &--valor {
+    grid-template-columns:
+      minmax(0, 2.6fr) minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1.2fr)
+      7.5rem;
   }
 
   @media (max-width: 640px) {
@@ -292,23 +373,117 @@
   }
 }
 
+// La piel de `.es-tabla` sobre las filas de campos: panel blanco con un borde fino, cabecera
+// blanca 12/600 cerrada con el borde fuerte y filas separadas por una línea. Cualquier fila
+// (`.em-linea`, `.ne-fila`, `.fm-pago`, `.nt-linea`) sirve: la cabecera reusa su rejilla.
+.em-tabla {
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  margin: 0;
+  background: var(--color-surface);
+  border-radius: var(--radius-capa);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  overflow: hidden;
+
+  &:empty {
+    display: none;
+  }
+
+  > * {
+    margin: 0;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  > * + * {
+    border-top: 1px solid var(--color-border);
+  }
+
+  > .em-tabla__cab + * {
+    border-top: none;
+  }
+}
+
+.em-tabla__cab {
+  padding-block: 10px !important;
+  border-bottom: 1px solid var(--color-border-strong) !important;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+
+  > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.em-num {
+  text-align: right;
+}
+
+// Con ratón y espacio: la cabecera dice qué es cada columna y las filas no repiten sus etiquetas
+// (quedan para el lector de pantalla). En el celular, al revés.
+@media (min-width: 641px) {
+  .em-tabla:has(> .em-tabla__cab) > :not(.em-tabla__cab) {
+    align-items: center;
+
+    .em-campo > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .em-linea__total {
+      padding-bottom: 0;
+    }
+  }
+
+  // Las etiquetas escondidas son absolutas: la fila las contiene.
+  .em-tabla > * {
+    position: relative;
+  }
+}
+
+@media (max-width: 640px) {
+  .em-tabla__cab {
+    display: none !important;
+  }
+
+  .em-tabla > * {
+    padding: 12px;
+  }
+}
+
 .em-quitar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  margin-bottom: 2px;
-  border: 1px solid var(--color-border);
+  width: var(--control-h);
+  height: var(--control-h);
+  border: none;
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
       color: var(--color-error);
-      border-color: var(--color-error);
+      background: var(--color-error-bg);
     }
   }
 
@@ -318,17 +493,33 @@
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: 0.35;
     cursor: not-allowed;
   }
 }
 
+// Campo + botón en la misma línea (Número + Buscar): los dos a 40 px y sin partirse.
 .em-fila-boton {
   display: flex;
   gap: var(--spacing-sm);
   flex-wrap: wrap;
   align-items: flex-end;
   min-width: 0;
+
+  &--junto {
+    flex-wrap: nowrap;
+    align-items: stretch;
+
+    > input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    > .btn {
+      flex: none;
+      padding-inline: 0.85rem;
+    }
+  }
 }
 
 .em-girar {
@@ -341,6 +532,7 @@
   }
 }
 
+// En el celular el diálogo es la pantalla entera (cabecera arriba, pie abajo, cuerpo desplazable).
 @media (max-width: 520px) {
   .em-dialogo,
   .em-dialogo--estrecho {
@@ -352,9 +544,20 @@
     margin: 0;
   }
 
-  .em-cuerpo,
-  .em-pie {
-    padding-inline: var(--spacing-md);
+  .em-cuerpo {
+    padding: 16px;
+  }
+
+  // Total arriba a todo el ancho y debajo los dos botones 50/50, el principal a la derecha.
+  .em-pie > .em-total,
+  .em-pie > .em-totales {
+    flex-basis: 100%;
+  }
+
+  .em-pie > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 10px;
   }
 }
 

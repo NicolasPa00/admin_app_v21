@@ -24,13 +24,9 @@
     </div>
 
     <div class="ct-head-actions fe__acciones">
-      <label class="ct-campo">
-        <span>Periodo</span>
-        <select
-          class="ct-select"
-          aria-label="Periodo"
-          (change)="elegirPeriodo($any($event.target).value)"
-        >
+      <label class="ct-control">
+        <span class="ct-control__etq">Periodo</span>
+        <select class="ct-control__campo" (change)="elegirPeriodo($any($event.target).value)">
           @for (p of periodos(); track p) {
             <option [value]="p" [selected]="p === periodo()">{{ etiquetaCorta(p) }}</option>
           }

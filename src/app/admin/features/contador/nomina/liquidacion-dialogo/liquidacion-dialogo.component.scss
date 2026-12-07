@@ -1,7 +1,7 @@
 /* Liquidación de nómina — lo común está en ../../emitir/emitir-comun.scss. */
 .ne-fila {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.4fr) var(--control-h);
   gap: var(--spacing-sm);
   align-items: end;
   padding: var(--spacing-sm) var(--spacing-md);
@@ -14,7 +14,7 @@
   }
 
   &--corta {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) var(--control-h);
   }
 
   @media (max-width: 640px) {

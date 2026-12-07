@@ -279,7 +279,7 @@
       class="es-accion-fila"
       (click)="openDetails(u)"
       aria-label="Ver detalles"
-      title="Ver detalles"
+      data-rotulo="Ver detalles"
     >
       <lucide-icon name="eye" [size]="18" aria-hidden="true" />
     </button>
@@ -288,7 +288,7 @@
       class="es-accion-fila"
       (click)="openEdit(u)"
       aria-label="Editar usuario"
-      title="Editar usuario"
+      data-rotulo="Editar usuario"
     >
       <lucide-icon name="pencil" [size]="18" aria-hidden="true" />
     </button>
@@ -389,57 +389,75 @@
 -->
 
 <!-- ════════════ Modal de detalles (solo lectura) ════════════ -->
-@if (selected(); as u) {
-  <div class="usr-modal">
-    <div class="usr-modal__card" role="dialog" aria-modal="true" aria-labelledby="usr-modal-title">
-      <header class="usr-modal__head">
-        <div class="usr__user-cell">
-          <span class="usr__avatar usr__avatar--lg" aria-hidden="true">{{ initials(u) }}</span>
-          <div class="usr__user-text">
-            <h2 id="usr-modal-title" class="usr-modal__name">{{ u.nombre_completo }}</h2>
-            <span class="usr__id">CC {{ u.num_identificacion }}</span>
-          </div>
-        </div>
-        <button type="button" class="es-accion-fila" (click)="closeDetails()" aria-label="Cerrar">
-          <lucide-icon name="x" [size]="18" aria-hidden="true" />
-        </button>
-      </header>
+<!-- Mientras se edita, la ficha no queda abierta debajo: al cancelar o guardar vuelve. -->
+@if (!editForm() && selected(); as u) {
+  <div
+    class="usr-modal es-modal"
+    (click)="$event.target === $event.currentTarget && closeDetails()"
+  >
+    <div class="usr-modal__card es-modal__tarjeta" role="dialog" aria-modal="true" aria-labelledby="usr-modal-title">
+      <!-- Cabecera con presencia (comentario 3.1): franja azul noche, avatar de 48 px y, debajo
+           del nombre, los sellos de estado y rol. -->
+      <app-modal-cabecera
+        [avatar]="initials(u)"
+        [titulo]="u.nombre_completo"
+        [subtitulo]="'CC ' + u.num_identificacion"
+        tituloId="usr-modal-title"
+        (cerrar)="closeDetails()"
+      >
+        <span
+          sellos
+          class="es-sello"
+          [class.es-sello--success]="u.estado === 'A'"
+          [class.es-sello--error]="u.estado === 'I'"
+          >{{ u.estado === 'A' ? 'Activo' : 'Inactivo' }}</span
+        >
+        <span sellos class="es-sello es-sello--primary">{{
+          u.es_admin_principal ? 'Administrador principal' : 'Administrador'
+        }}</span>
+      </app-modal-cabecera>
 
       <div class="usr-modal__body">
-        <dl class="usr-modal__grid">
-          <div class="usr-modal__row">
-            <dt>Email</dt>
-            <dd>{{ u.email || 'Sin correo' }}</dd>
-          </div>
-          <div class="usr-modal__row">
-            <dt>Teléfono</dt>
-            <dd>{{ u.telefono || 'Sin teléfono' }}</dd>
-          </div>
-          <div class="usr-modal__row">
-            <dt>Estado</dt>
-            <dd>
-              <span
-                class="es-badge"
-                [class.es-badge--success]="u.estado === 'A'"
-                [class.es-badge--error]="u.estado === 'I'"
-              >
-                {{ u.estado === 'A' ? 'Activo' : 'Inactivo' }}
-              </span>
-            </dd>
-          </div>
-          <div class="usr-modal__row">
-            <dt>Registrado</dt>
-            <dd>{{ formatDate(u.fecha_creacion) }}</dd>
-          </div>
-          <div class="usr-modal__row">
-            <dt>Rol</dt>
-            <dd>{{ u.es_admin_principal ? 'Administrador principal' : 'Administrador' }}</dd>
-          </div>
-        </dl>
+        <section class="es-modal__grupo" aria-labelledby="usr-det-contacto">
+          <h3 class="es-modal__grupo-titulo" id="usr-det-contacto">Contacto</h3>
+          <dl class="es-capa es-modal__datos">
+            <div>
+              <dt>Correo</dt>
+              <dd>
+                @if (u.email) {
+                  {{ u.email }}
+                } @else {
+                  <span class="es-valor-vacio">Sin correo</span>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>Teléfono</dt>
+              <dd>
+                @if (u.telefono) {
+                  {{ u.telefono }}
+                } @else {
+                  <span class="es-valor-vacio">Sin teléfono</span>
+                }
+              </dd>
+            </div>
+          </dl>
+        </section>
 
-        <section class="usr-modal__section">
-          <div class="usr-modal__section-head">
-            <h3 class="usr-modal__section-title">Negocios y plan</h3>
+        <section class="es-modal__grupo" aria-labelledby="usr-det-cuenta">
+          <h3 class="es-modal__grupo-titulo" id="usr-det-cuenta">Cuenta</h3>
+          <dl class="es-capa es-modal__datos">
+            <!-- El rol ya va en el sello de la cabecera: aquí no se repite. -->
+            <div>
+              <dt>Registrado</dt>
+              <dd>{{ formatDate(u.fecha_creacion) }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="es-modal__grupo">
+          <div class="es-modal__grupo-cab">
+            <h3 class="es-modal__grupo-titulo">Negocios y plan</h3>
             <a routerLink="/admin/negocios" class="usr-modal__link" (click)="closeDetails()">
               Gestionar en Negocios
               <lucide-icon name="arrow-right" [size]="14" aria-hidden="true" />
@@ -452,7 +470,7 @@
 
           <ul class="usr-modal__negocios">
             @for (np of u.planes; track np.id_negocio) {
-              <li class="usr-modal__neg">
+              <li class="usr-modal__neg es-capa">
                 <div class="usr-modal__neg-head">
                   <lucide-icon name="building-2" [size]="15" aria-hidden="true" />
                   <span class="usr-modal__role-neg">{{ np.negocio_nombre ?? 'Sin negocio' }}</span>
@@ -508,125 +526,144 @@
 
 <!-- ════════════ Modal editar usuario ════════════ -->
 @if (editForm(); as f) {
-  <div class="usr-modal">
-    <div class="usr-modal__card" role="dialog" aria-modal="true" aria-labelledby="usr-edit-title">
+  <div
+    class="usr-modal es-modal"
+    (click)="$event.target === $event.currentTarget && !editSaving() && closeEdit()"
+  >
+    <div class="usr-modal__card es-modal__tarjeta" role="dialog" aria-modal="true" aria-labelledby="usr-edit-title">
       <app-modal-cabecera
         icono="pencil"
         titulo="Editar usuario"
         tituloId="usr-edit-title"
+        [bloqueado]="editSaving()"
         (cerrar)="closeEdit()"
       />
 
       <div class="usr-modal__body">
-        <div class="usr-edit__grid">
-          <div class="usr-edit__field">
-            <label class="usr-edit__label" for="usr-e-nombre">Nombre *</label>
-            <input
-              id="usr-e-nombre"
-              class="input"
-              [value]="f.nombre"
-              (input)="updateEdit('nombre', $event)"
-              placeholder="Ej. Juan David"
-              maxlength="100"
-            />
+        <section class="es-modal__grupo" aria-labelledby="usr-e-g-datos">
+          <h3 class="es-modal__grupo-titulo" id="usr-e-g-datos">Datos personales</h3>
+          <div class="es-capa usr-edit__grid">
+            <div class="usr-edit__field">
+              <label class="usr-edit__label" for="usr-e-nombre">Nombre *</label>
+              <input
+                id="usr-e-nombre"
+                class="input"
+                [value]="f.nombre"
+                (input)="updateEdit('nombre', $event)"
+                placeholder="Ej. Juan David"
+                maxlength="100"
+              />
+            </div>
+            <div class="usr-edit__field">
+              <label class="usr-edit__label" for="usr-e-apellido">Apellido *</label>
+              <input
+                id="usr-e-apellido"
+                class="input"
+                [value]="f.apellido"
+                (input)="updateEdit('apellido', $event)"
+                placeholder="Ej. Vela Narvaez"
+                maxlength="100"
+              />
+            </div>
+            <div class="usr-edit__field">
+              <label class="usr-edit__label" for="usr-e-id">Identificación *</label>
+              <input
+                id="usr-e-id"
+                class="input"
+                [value]="f.num_identificacion"
+                (input)="updateEdit('num_identificacion', $event)"
+              />
+            </div>
           </div>
-          <div class="usr-edit__field">
-            <label class="usr-edit__label" for="usr-e-apellido">Apellido *</label>
-            <input
-              id="usr-e-apellido"
-              class="input"
-              [value]="f.apellido"
-              (input)="updateEdit('apellido', $event)"
-              placeholder="Ej. Vela Narvaez"
-              maxlength="100"
-            />
-          </div>
-          <div class="usr-edit__field">
-            <label class="usr-edit__label" for="usr-e-id">Identificación *</label>
-            <input
-              id="usr-e-id"
-              class="input"
-              [value]="f.num_identificacion"
-              (input)="updateEdit('num_identificacion', $event)"
-            />
-          </div>
-          <div class="usr-edit__field">
-            <label class="usr-edit__label" for="usr-e-email">
-              Email <span class="usr-edit__optional">(opcional)</span>
-            </label>
-            <input
-              id="usr-e-email"
-              class="input"
-              type="email"
-              [value]="f.email"
-              (input)="updateEdit('email', $event)"
-              [attr.aria-invalid]="editEmailInvalido() ? 'true' : null"
-            />
-            @if (editEmailInvalido()) {
-              <small class="usr-edit__error">Revisa el formato del correo.</small>
-            }
-          </div>
-          <div class="usr-edit__field">
-            <label class="usr-edit__label" for="usr-e-tel">
-              Teléfono <span class="usr-edit__optional">(opcional)</span>
-            </label>
-            <app-telefono-pais
-              campoId="usr-e-tel"
-              [valor]="f.telefono"
-              (valorChange)="updateTelefono($event)"
-            />
-          </div>
-          <div class="usr-edit__field">
-            <label class="usr-edit__label" for="usr-e-pass">Nueva contraseña</label>
-            <input
-              id="usr-e-pass"
-              class="input"
-              type="text"
-              [value]="f.password"
-              (input)="updateEdit('password', $event)"
-              placeholder="En blanco = conservar la actual"
-              autocomplete="new-password"
-            />
+        </section>
 
-            @if (f.password) {
-              <ul class="pwd-checks" aria-label="Requisitos de la contraseña">
-                <li
-                  class="pwd-checks__item"
-                  [class.pwd-checks__item--ok]="editPasswordChecks().length"
-                >
-                  <lucide-icon
-                    [name]="editPasswordChecks().length ? 'check' : 'x'"
-                    [size]="14"
-                    aria-hidden="true"
-                  />
-                  Mínimo 8 caracteres
-                </li>
-                <li
-                  class="pwd-checks__item"
-                  [class.pwd-checks__item--ok]="editPasswordChecks().upper"
-                >
-                  <lucide-icon
-                    [name]="editPasswordChecks().upper ? 'check' : 'x'"
-                    [size]="14"
-                    aria-hidden="true"
-                  />
-                  Al menos una mayúscula
-                </li>
-                <li
-                  class="pwd-checks__item"
-                  [class.pwd-checks__item--ok]="editPasswordChecks().number"
-                >
-                  <lucide-icon
-                    [name]="editPasswordChecks().number ? 'check' : 'x'"
-                    [size]="14"
-                    aria-hidden="true"
-                  />
-                  Al menos un número
-                </li>
-              </ul>
-            }
+        <section class="es-modal__grupo" aria-labelledby="usr-e-g-contacto">
+          <h3 class="es-modal__grupo-titulo" id="usr-e-g-contacto">Contacto</h3>
+          <div class="es-capa usr-edit__grid">
+            <div class="usr-edit__field">
+              <label class="usr-edit__label" for="usr-e-email">
+                Email <span class="usr-edit__optional">(opcional)</span>
+              </label>
+              <input
+                id="usr-e-email"
+                class="input"
+                type="email"
+                [value]="f.email"
+                (input)="updateEdit('email', $event)"
+                [attr.aria-invalid]="editEmailInvalido() ? 'true' : null"
+              />
+              @if (editEmailInvalido()) {
+                <small class="usr-edit__error">Revisa el formato del correo.</small>
+              }
+            </div>
+            <div class="usr-edit__field">
+              <label class="usr-edit__label" for="usr-e-tel">
+                Teléfono <span class="usr-edit__optional">(opcional)</span>
+              </label>
+              <app-telefono-pais
+                campoId="usr-e-tel"
+                [valor]="f.telefono"
+                (valorChange)="updateTelefono($event)"
+              />
+            </div>
           </div>
-        </div>
+        </section>
+
+        <section class="es-modal__grupo" aria-labelledby="usr-e-g-acceso">
+          <h3 class="es-modal__grupo-titulo" id="usr-e-g-acceso">Acceso</h3>
+          <div class="es-capa usr-edit__grid">
+            <div class="usr-edit__field usr-edit__field--full">
+              <label class="usr-edit__label" for="usr-e-pass">Nueva contraseña</label>
+              <input
+                id="usr-e-pass"
+                class="input"
+                type="text"
+                [value]="f.password"
+                (input)="updateEdit('password', $event)"
+                placeholder="En blanco = conservar la actual"
+                autocomplete="new-password"
+              />
+
+              @if (f.password) {
+                <ul class="pwd-checks" aria-label="Requisitos de la contraseña">
+                  <li
+                    class="pwd-checks__item"
+                    [class.pwd-checks__item--ok]="editPasswordChecks().length"
+                  >
+                    <lucide-icon
+                      [name]="editPasswordChecks().length ? 'check' : 'x'"
+                      [size]="14"
+                      aria-hidden="true"
+                    />
+                    Mínimo 8 caracteres
+                  </li>
+                  <li
+                    class="pwd-checks__item"
+                    [class.pwd-checks__item--ok]="editPasswordChecks().upper"
+                  >
+                    <lucide-icon
+                      [name]="editPasswordChecks().upper ? 'check' : 'x'"
+                      [size]="14"
+                      aria-hidden="true"
+                    />
+                    Al menos una mayúscula
+                  </li>
+                  <li
+                    class="pwd-checks__item"
+                    [class.pwd-checks__item--ok]="editPasswordChecks().number"
+                  >
+                    <lucide-icon
+                      [name]="editPasswordChecks().number ? 'check' : 'x'"
+                      [size]="14"
+                      aria-hidden="true"
+                    />
+                    Al menos un número
+                  </li>
+                </ul>
+              }
+            </div>
+          </div>
+        </section>
       </div>
 
       @if (editError()) {
@@ -658,9 +695,9 @@
 
 <!-- ════════════ Confirmar inactivar / reactivar ════════════ -->
 @if (confirmEstado(); as u) {
-  <div class="usr-modal" (click)="cancelarCambioEstado()">
+  <div class="usr-modal es-modal" (click)="cancelarCambioEstado()">
     <div
-      class="usr-modal__card usr-modal__card--sm"
+      class="usr-modal__card es-modal__tarjeta usr-modal__card--sm"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="usr-est-title"
@@ -719,9 +756,9 @@
      Inactivar es reversible y basta un clic. Esto no lo es: se pide escribir el nombre, que es
      la forma de que nadie elimine a alguien por pulsar el botón de al lado. -->
 @if (confirmEliminar(); as u) {
-  <div class="usr-modal" (click)="cancelarEliminar()">
+  <div class="usr-modal es-modal" (click)="cancelarEliminar()">
     <div
-      class="usr-modal__card usr-modal__card--sm"
+      class="usr-modal__card es-modal__tarjeta usr-modal__card--sm"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="usr-del-title"
@@ -790,9 +827,9 @@
 
 <!-- ════════════ Confirmar «Entrar como este usuario» ════════════ -->
 @if (confirmUser(); as u) {
-  <div class="usr-modal" (click)="cancelImpersonar()">
+  <div class="usr-modal es-modal" (click)="cancelImpersonar()">
     <div
-      class="usr-modal__card usr-modal__card--sm"
+      class="usr-modal__card es-modal__tarjeta usr-modal__card--sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="usr-imp-title"
@@ -846,9 +883,9 @@
 
 <!-- ════════════ Historial del usuario (modal aparte, desde la fila) ════════════ -->
 @if (historialDe(); as u) {
-  <div class="usr-modal" (click)="cerrarHistorial()">
+  <div class="usr-modal es-modal" (click)="cerrarHistorial()">
     <div
-      class="usr-modal__card"
+      class="usr-modal__card es-modal__tarjeta"
       role="dialog"
       aria-modal="true"
       aria-labelledby="usr-his-title"

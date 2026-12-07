@@ -109,7 +109,7 @@
       <!-- Solo la tabla se desplaza (el paginador no): el borde derecho se desvanece mientras
            quede tabla por ver, para que en el celular no parezca cortada. -->
       <div class="neg__scroll">
-        <table class="neg__table">
+        <table class="neg__table es-tabla">
           <thead>
             <tr>
               <th>Negocio</th>
@@ -126,7 +126,7 @@
                 [class.neg__row--inactive]="n.estado === 'I'"
                 [class.neg__row--sede]="n.id_negocio_padre !== null"
               >
-                <td>
+                <td class="es-celda-nombre">
                   <div class="neg__biz">
                     <!-- Una sede va sangrada bajo su matriz: la lista las ordena así (ver
                        `agrupados` en el componente) y esta flecha es lo que lo hace legible. -->
@@ -284,25 +284,25 @@
     <!-- Personal del negocio: quién trabaja ahí y con qué rol. Abre un modal aparte. -->
     <button
       type="button"
-      class="neg__icon-btn"
+      class="es-accion-fila"
       (click)="abrirPersonal(n)"
-      title="Personal del negocio"
+      data-rotulo="Personal"
       aria-label="Ver personal del negocio"
     >
       <lucide-icon name="user-round" [size]="16" aria-hidden="true" />
     </button>
     <button
       type="button"
-      class="neg__icon-btn"
+      class="es-accion-fila"
       (click)="openEdit(n)"
-      title="Editar"
+      data-rotulo="Editar"
       aria-label="Editar negocio"
     >
       <lucide-icon name="pencil" [size]="16" aria-hidden="true" />
     </button>
     <button
       type="button"
-      class="neg__icon-btn"
+      class="es-accion-fila"
       [class.is-on]="menu()?.id === n.id_negocio"
       aria-haspopup="menu"
       [attr.aria-expanded]="menu()?.id === n.id_negocio"
@@ -395,9 +395,13 @@
 <!-- ════════════ Modal crear (asistente por pasos) / editar (dos pestañas) ════════════
   Cabecera y pie fijos; solo el cuerpo se desplaza, para que los botones no se escondan. -->
 @if (modalMode(); as mode) {
-  <div class="neg-modal">
+  <!-- Clic en el fondo = Cancelar (no mientras guarda). Esc y foco: la cabecera común. -->
+  <div
+    class="neg-modal es-modal"
+    (click)="$event.target === $event.currentTarget && !saving() && closeModal()"
+  >
     <div
-      class="neg-modal__card"
+      class="neg-modal__card es-modal__tarjeta"
       [class.neg-modal__card--wide]="mode === 'edit'"
       [class.neg-modal__card--asistente]="mode === 'create'"
       role="dialog"
@@ -479,6 +483,10 @@
                     (input)="updateCreate('nit', $event)"
                   />
                 </div>
+              </div>
+
+              <h3 class="neg-modal__section">Contacto</h3>
+              <div class="neg-form__grid">
                 <div class="neg-form__field">
                   <label class="neg-form__label" for="neg-email">Email de contacto</label>
                   <input
@@ -502,7 +510,7 @@
                     (valorChange)="setCreate('telefono', $event)"
                   />
                 </div>
-                <div class="neg-form__field">
+                <div class="neg-form__field neg-form__field--full">
                   <label class="neg-form__label" for="neg-direccion">Dirección</label>
                   <input
                     id="neg-direccion"
@@ -923,6 +931,7 @@
           </div>
 
           @if (editTab() === 'datos') {
+            <h3 class="neg-modal__section neg-modal__section--first">Datos del negocio</h3>
             <div class="neg-form__grid">
               <div class="neg-form__field neg-form__field--full">
                 <label class="neg-form__label" for="neg-e-nombre">Nombre del negocio *</label>
@@ -975,6 +984,10 @@
                   (input)="updateEdit('nit', $event)"
                 />
               </div>
+            </div>
+
+            <h3 class="neg-modal__section">Contacto</h3>
+            <div class="neg-form__grid">
               <div class="neg-form__field">
                 <label class="neg-form__label" for="neg-e-email">Email de contacto</label>
                 <input
@@ -994,7 +1007,7 @@
                   (valorChange)="setEdit('telefono', $event)"
                 />
               </div>
-              <div class="neg-form__field">
+              <div class="neg-form__field neg-form__field--full">
                 <label class="neg-form__label" for="neg-e-direccion">Dirección</label>
                 <input
                   id="neg-e-direccion"
@@ -1325,9 +1338,9 @@
 
 <!-- ════════════ Confirmar activar / desactivar negocio ════════════ -->
 @if (confirmEstado(); as n) {
-  <div class="neg-modal" (click)="cancelarCambioEstado()">
+  <div class="neg-modal es-modal" (click)="cancelarCambioEstado()">
     <div
-      class="neg-modal__card neg-modal__card--sm"
+      class="neg-modal__card es-modal__tarjeta neg-modal__card--sm"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="neg-est-title"
@@ -1401,9 +1414,9 @@
 
 <!-- ════════════ Eliminar negocio: un solo modal con el resumen de lo que se borra ════════════ -->
 @if (eliminarDe(); as n) {
-  <div class="neg-modal" (click)="cancelarEliminar()">
+  <div class="neg-modal es-modal" (click)="cancelarEliminar()">
     <div
-      class="neg-modal__card neg-modal__card--md"
+      class="neg-modal__card es-modal__tarjeta neg-modal__card--md"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="neg-del-title"
@@ -1574,9 +1587,9 @@
 
 <!-- ════════════ Historial del negocio (modal desde la fila) ════════════ -->
 @if (historialDe(); as n) {
-  <div class="neg-modal" (click)="cerrarHistorial()">
+  <div class="neg-modal es-modal" (click)="cerrarHistorial()">
     <div
-      class="neg-modal__card neg-modal__card--md"
+      class="neg-modal__card es-modal__tarjeta neg-modal__card--md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="neg-his-title"
@@ -1603,9 +1616,9 @@
      Una sede es un negocio aparte: su propio id, su caja, su inventario y su PLAN —se cobra
      por separado—. Lo que comparte con la matriz es la configuración del día que se abrió. -->
 @if (sedesDe(); as matriz) {
-  <div class="neg-modal" (click)="cerrarSedes()">
+  <div class="neg-modal es-modal" (click)="cerrarSedes()">
     <div
-      class="neg-modal__card neg-modal__card--md"
+      class="neg-modal__card es-modal__tarjeta neg-modal__card--md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="neg-sedes-title"

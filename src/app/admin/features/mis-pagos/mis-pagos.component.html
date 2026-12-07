@@ -695,20 +695,20 @@
                           <div class="mp__acc">
                             <button
                               type="button"
-                              class="mp__icono-btn"
+                              class="es-accion-fila"
                               (click)="detalle.set(p)"
                               aria-label="Ver el detalle del pago"
-                              title="Ver detalle"
+                              data-rotulo="Ver detalle"
                             >
                               <lucide-icon name="eye" [size]="17" aria-hidden="true" />
                             </button>
                             <button
                               type="button"
-                              class="mp__icono-btn"
+                              class="es-accion-fila"
                               [disabled]="ocupado() !== null"
                               (click)="verComprobante(p)"
                               aria-label="Ver el comprobante en PDF"
-                              title="Ver en PDF"
+                              data-rotulo="Ver en PDF"
                             >
                               @if (ocupado() === p.id_factura) {
                                 <lucide-icon
@@ -724,10 +724,10 @@
                             @if (tieneFacturaElectronica(p)) {
                               <button
                                 type="button"
-                                class="mp__icono-btn"
+                                class="es-accion-fila"
                                 (click)="abrirEnvio(p)"
                                 aria-label="Enviar la factura electrónica por correo"
-                                title="Enviar factura electrónica"
+                                data-rotulo="Enviar factura electrónica"
                               >
                                 <lucide-icon name="mail" [size]="16" aria-hidden="true" />
                               </button>
@@ -757,9 +757,9 @@
     día», así que repite las líneas del cobro y deja las dos acciones del documento a mano.
   -->
   @if (detalle(); as p) {
-    <div class="mp__overlay" (click)="detalle.set(null)">
+    <div class="mp__overlay es-modal" (click)="detalle.set(null)">
       <aside
-        class="mp__ficha es-card"
+        class="mp__ficha es-modal__tarjeta es-card"
         role="dialog"
         aria-modal="true"
         aria-labelledby="mp-detalle-titulo"
@@ -867,9 +867,9 @@
     la vía que de verdad se usa: mandársela al contador. Solo se abre para pagos con factura.
   -->
   @if (envio(); as p) {
-    <div class="mp__overlay" (click)="cerrarEnvio()">
+    <div class="mp__overlay es-modal" (click)="cerrarEnvio()">
       <aside
-        class="mp__ficha mp__ficha--angosta es-card"
+        class="mp__ficha es-modal__tarjeta mp__ficha--angosta es-card"
         role="dialog"
         aria-modal="true"
         aria-labelledby="mp-envio-titulo"

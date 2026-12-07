@@ -32,76 +32,6 @@
   margin: 4px 0 0;
 }
 
-// ── Cifras del super admin ──────────────────────────────────
-// Una sola `.es-card` con cuatro celdas separadas por una raya vertical: un resumen, no cuatro
-// tarjetas que compiten con las de los negocios.
-.cifras {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-bottom: var(--spacing-xl);
-  overflow: hidden;
-}
-
-.cifras__item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  padding: 16px 20px;
-
-  & + & {
-    box-shadow: inset 1px 0 0 var(--color-border);
-  }
-}
-
-.cifras__rot {
-  font-size: 0.8125rem; // 13 px, como la etiqueta de `.kpi` en la lámina
-  font-weight: 500;
-  color: var(--color-text-secondary);
-}
-
-.cifras__valor {
-  font-size: 2rem; // 32 px
-  font-weight: 750;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
-  color: var(--color-text);
-}
-
-.cifras__item--alerta .cifras__valor {
-  color: var(--color-error);
-}
-
-// En el celular, dos por fila: la raya vertical solo entre las dos de cada fila y una horizontal
-// entre las filas.
-@media (max-width: 600px) {
-  .cifras {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .cifras__item {
-    padding: 12px 16px;
-
-    & + & {
-      box-shadow: none;
-    }
-
-    &:nth-child(even) {
-      box-shadow: inset 1px 0 0 var(--color-border);
-    }
-
-    &:nth-child(n + 3) {
-      box-shadow: inset 0 1px 0 var(--color-border);
-    }
-
-    &:nth-child(4) {
-      box-shadow:
-        inset 1px 0 0 var(--color-border),
-        inset 0 1px 0 var(--color-border);
-    }
-  }
-}
-
 // ── Grupos por urgencia ─────────────────────────────────────
 .dashboard__grupo + .dashboard__grupo {
   margin-top: 28px;
@@ -137,9 +67,9 @@
 // ── Grid responsive ─────────────────────────────────────────
 .dashboard__grid {
   display: grid;
-  /* min(300px, 100%): en un teléfono más angosto que 300 px + margen la columna no desborda. */
-  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-  gap: var(--spacing-lg);
+  /* min(340px, 100%): en un teléfono más angosto que 340 px + margen la columna no desborda. */
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 20px;
   align-items: stretch;
 
   /* Un correo largo en la tarjeta no puede ensanchar la columna. */
@@ -149,138 +79,8 @@
 }
 
 // ── Tarjeta de negocio ──────────────────────────────────────
-// Piel de `.es-card` (blanca, flota con sombra teñida, sin borde). La tarjeta NO se pulsa —lo que
-// se pulsa es «Administrar»—, así que no se eleva al pasar el ratón ni marca un segundo foco.
-.neg-card {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 20px;
-}
-
-// Sin avatar: el nombre (16/700) es el ancla. Debajo, el oficio y el renglón del plan.
-.neg-card__cab {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.neg-card__titulos {
-  min-width: 0;
-}
-
-.neg-card__name {
-  margin: 0;
-  font-size: var(--font-size-base); // 16 px: título de tarjeta
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  color: var(--color-text-primary);
-  // Hasta dos líneas: un nombre largo se lee entero casi siempre; el `title` guarda el resto.
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-
-// El oficio, en frase normal; el ícono del módulo lo acompaña en el mismo gris.
-.neg-card__type {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 2px;
-  font-size: 0.8125rem;
-  color: var(--color-text-secondary);
-
-  lucide-icon {
-    flex-shrink: 0;
-  }
-}
-
-// El sello y su fecha en UN renglón siempre: así las filas de la rejilla alinean. El sello no se
-// encoge; si la fecha no cabe, se recorta con puntos suspensivos (el `title` la guarda entera).
-.neg-card__plan {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-
-  > :first-child {
-    flex: none;
-  }
-}
-
-.neg-card__plan-txt {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-text-secondary);
-}
-
-// Datos como en la lámina: etiqueta 12/500 gris ENCIMA y valor 15/600 debajo, en dos columnas
-// (NIT y teléfono); el correo ocupa la fila entera. Apilados, alinean entre tarjetas.
-.neg-card__meta {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 16px;
-  margin: 0;
-  flex: 1;
-  align-content: start;
-}
-
-.neg-card__meta-row {
-  min-width: 0;
-
-  &--ancha {
-    grid-column: 1 / -1;
-  }
-
-  dt {
-    font-size: var(--font-size-xs);
-    font-weight: 500;
-    color: var(--color-text-secondary);
-  }
-
-  dd {
-    margin: 2px 0 0;
-    min-width: 0;
-    font-size: 0.9375rem; // 15 px
-    font-weight: 600;
-    color: var(--color-text);
-    // NIT y teléfono se leen enteros (parten línea si no caben); solo el correo se recorta.
-    overflow-wrap: anywhere;
-  }
-
-  &--ancha dd {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
-
-// Sin lista de datos, el botón sigue al fondo: las tarjetas de una fila alinean su pie.
-.neg-card__footer {
-  margin-top: auto;
-}
-
-// El botón es lo que se pulsa: ahí van el hover y la flecha que avanza.
-.neg-card__enter-btn {
-  width: 100%;
-
-  lucide-icon:last-child {
-    transition: transform 200ms var(--ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled) lucide-icon:last-child {
-      transform: translateX(3px);
-    }
-  }
-}
+// La piel es la pieza global `.es-negocio` de `_theme.scss` (tarjeta blanca de la lámina
+// tarjetas-pildoras): la comparte el Portal del contador. Aquí no se le añade nada.
 
 // ── Modal de aviso del plan ─────────────────────────────────
 // Misma estructura que el resto de la consola: cabecera y pie fijos, cuerpo desplazable.
@@ -392,7 +192,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
-  min-height: 264px;
+  min-height: 236px;
   padding: 20px;
   animation: skeleton-pulse 1.6s ease-in-out infinite;
 
@@ -426,12 +226,5 @@
     height: 40px;
     width: 100%;
     margin-top: auto;
-  }
-}
-
-// ── Responsive ──────────────────────────────────────────────
-@media (max-width: 600px) {
-  .dashboard__grid {
-    grid-template-columns: 1fr;
   }
 }

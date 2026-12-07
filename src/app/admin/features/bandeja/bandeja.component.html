@@ -183,13 +183,25 @@
 
     <!-- «Esperan respuesta» sobre la lista que filtra, como estuvo hasta septiembre (pedido del
          dueño, 2026-10-02): en la cabecera quedaba lejos de lo que filtra. -->
-    <div class="bdj__lista-filtros">
+    <!-- Estándar de filtros (bandeja con «Todas | Esperan respuesta»). Lo que pide atención es el
+         número: con alguien esperando va en ámbar y late, para que se vea desde lejos. -->
+    <div class="bdj__lista-filtros ui-filtros" role="group" aria-label="Filtrar conversaciones">
       <button
         type="button"
-        class="bdj__chip bdj__chip--espera"
-        [class.bdj__chip--on]="soloEscaladas()"
+        class="ui-filtro"
+        [class.ui-filtro--on]="!soloEscaladas()"
+        [attr.aria-pressed]="!soloEscaladas()"
+        (click)="soloEscaladas() && alternarEscaladas()"
+      >
+        Todas
+      </button>
+      <button
+        type="button"
+        class="ui-filtro bdj__chip--espera"
+        [class.ui-filtro--on]="soloEscaladas()"
         [class.bdj__chip--alerta]="escaladas() > 0"
-        (click)="alternarEscaladas()"
+        [attr.aria-pressed]="soloEscaladas()"
+        (click)="!soloEscaladas() && alternarEscaladas()"
       >
         Esperan respuesta
         @if (escaladas() > 0) {
@@ -353,12 +365,56 @@
         </div>
       </div>
     } @else if (!detalle()) {
-      <div class="bdj__placeholder es-vacio">
-        <lucide-icon name="message-square" [size]="28" aria-hidden="true" />
-        <p class="es-vacio__titulo">Elige una conversación</p>
-        <span class="bdj__placeholder-nota">
-          Cuando el asistente no sabe qué contestar, la conversación aparece aquí marcada.
-        </span>
+      <!-- Sin conversación abierta (2026-12-06): el papel del chat, el isotipo en verde WhatsApp,
+           las cifras del día que ya trae la lista y un atajo a lo que espera. -->
+      <div class="bdj__placeholder">
+        <div class="bdj__vacio-centro">
+          <span class="bdj__vacio-sello" aria-hidden="true">
+            <img [src]="isotipo" alt="" width="34" height="45" />
+          </span>
+          <p class="bdj__vacio-titulo">Elige una conversación</p>
+          @if (estado() === 'success' || conversaciones().length > 0) {
+            <!-- Los ceros no se pintan («0 esperan respuesta»): lo dice la nota de abajo con palabras. -->
+            <p class="bdj__vacio-cifras">
+              @if (escaladas() > 0 || soloEscaladas()) {
+                <span
+                  ><strong class="num">{{ escaladas() }}</strong>
+                  {{ escaladas() === 1 ? 'espera' : 'esperan' }} respuesta</span
+                >
+              }
+              @if (!soloEscaladas() && (atendidasHoy() > 0 || escaladas() > 0)) {
+                @if (escaladas() > 0) {
+                  <span class="bdj__vacio-punto" aria-hidden="true">·</span>
+                }
+                <span
+                  ><strong class="num">{{ atendidasHoy() }}</strong>
+                  {{ atendidasHoy() === 1 ? 'atendida' : 'atendidas' }} por el asistente hoy</span
+                >
+              }
+            </p>
+            @if (soloEscaladas()) {
+              <button type="button" class="bdj__vacio-accion" (click)="alternarEscaladas()">
+                Ver todas
+              </button>
+            } @else if (escaladas() > 0) {
+              <button type="button" class="bdj__vacio-accion" (click)="alternarEscaladas()">
+                Ver las que esperan
+              </button>
+            } @else {
+              <span class="bdj__vacio-nota">
+                {{
+                  atendidasHoy() > 0
+                    ? 'Nadie espera respuesta: todo lo lleva el asistente.'
+                    : 'Hoy no ha escrito nadie y nadie espera respuesta.'
+                }}
+              </span>
+            }
+          }
+        </div>
+        <p class="bdj__vacio-pie">
+          <lucide-icon name="lock" [size]="13" aria-hidden="true" />
+          {{ notaEnvio() }}
+        </p>
       </div>
     } @else if (detalle(); as d) {
       <!-- La banda de color, como en el chat de la landing: identifica de un vistazo que esto
@@ -384,6 +440,13 @@
         <div class="bdj__hilo-quien">
           <strong>{{ quien(d.conversacion) }}</strong>
           <span>
+            <!-- A ≤480 px el contador de 24 h baja aquí, delante del teléfono (la pastilla de la
+                 banda se oculta): en la banda le quitaba el sitio al nombre («~Valenti…»). -->
+            @if (ventanaViva().abierta) {
+              <span class="bdj__ventana-linea" [attr.data-nivel]="ventanaViva().nivel">
+                <lucide-icon name="timer" [size]="12" aria-hidden="true" />{{ textoVentana() }} ·
+              </span>
+            }
             {{ contacto(d.conversacion) }}
             @if (d.conversacion.negocio) {
               · {{ d.conversacion.negocio }}
@@ -979,7 +1042,9 @@
               [placeholder]="
                 adjunto()
                   ? 'Añade un pie (opcional)'
-                  : 'Escribe un mensaje o «/» para una respuesta rápida'
+                  : angosta()
+                    ? 'Escribe un mensaje'
+                    : 'Escribe un mensaje o «/» para una respuesta rápida'
               "
               [ngModel]="borrador()"
               (ngModelChange)="borrador.set($event)"
@@ -1014,9 +1079,13 @@
 
 <!-- ── Respuestas rápidas: crear, editar y borrar (2026-11-10) ──────────────── -->
 @if (gestionRapidas()) {
-  <div class="bdj-modal" (click)="cerrarGestionRapidas()" (keydown.escape)="cerrarGestionRapidas()">
+  <div
+    class="bdj-modal es-modal"
+    (click)="cerrarGestionRapidas()"
+    (keydown.escape)="cerrarGestionRapidas()"
+  >
     <div
-      class="bdj-modal__card bdj-modal__card--ancha"
+      class="bdj-modal__card es-modal__tarjeta bdj-modal__card--ancha"
       role="dialog"
       aria-modal="true"
       aria-labelledby="bdj-rap-title"
@@ -1131,12 +1200,12 @@
 <!-- ── Modal «Reportar usuario»: reporta Y bloquea ──────────────── -->
 @if (confirmandoBloqueo() && detalle(); as d) {
   <div
-    class="bdj-modal"
+    class="bdj-modal es-modal"
     (click)="alternarConfirmarBloqueo()"
     (keydown.escape)="alternarConfirmarBloqueo()"
   >
     <div
-      class="bdj-modal__card"
+      class="bdj-modal__card es-modal__tarjeta"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="bdj-rep-title"
@@ -1200,12 +1269,12 @@
 <!-- ── Ventana «Configuración del asistente» ─────────────────────── -->
 @if (configAbierta()) {
   <div
-    class="bdj-modal"
+    class="bdj-modal es-modal"
     (click)="configAbierta.set(false)"
     (keydown.escape)="configAbierta.set(false)"
   >
     <div
-      class="bdj-modal__card bdj-cfg"
+      class="bdj-modal__card es-modal__tarjeta bdj-cfg"
       role="dialog"
       aria-modal="true"
       aria-labelledby="bdj-cfg-title"
@@ -1511,9 +1580,13 @@
      (2026-10-05). Aquí el cuerpo tiene su propio scroll. -->
 @if (prepAbierta()) {
   @if (preparacion(); as prep) {
-    <div class="bdj-modal" (click)="cerrarPreparacion()" (keydown.escape)="cerrarPreparacion()">
+    <div
+      class="bdj-modal es-modal"
+      (click)="cerrarPreparacion()"
+      (keydown.escape)="cerrarPreparacion()"
+    >
       <div
-        class="bdj-modal__card bdj-rev"
+        class="bdj-modal__card es-modal__tarjeta bdj-rev"
         role="dialog"
         aria-modal="true"
         aria-labelledby="bdj-rev-title"
@@ -1880,12 +1953,12 @@
 <!-- ── Ventana «Informe»: cómo le fue al asistente con las conversaciones reales ───── -->
 @if (informeAbierto()) {
   <div
-    class="bdj-modal"
+    class="bdj-modal es-modal"
     (click)="informeAbierto.set(false)"
     (keydown.escape)="informeAbierto.set(false)"
   >
     <div
-      class="bdj-modal__card bdj-rev"
+      class="bdj-modal__card es-modal__tarjeta bdj-rev"
       role="dialog"
       aria-modal="true"
       aria-labelledby="bdj-inf-title"
@@ -1899,12 +1972,13 @@
         (cerrar)="informeAbierto.set(false)"
       />
       <div class="bdj-modal__body bdj-rev__body bdj__informe">
-        <div class="bdj__informe-periodo" role="group" aria-label="Periodo del informe">
+        <div class="bdj__informe-periodo ui-filtros" role="group" aria-label="Periodo del informe">
           @for (d of [7, 30]; track d) {
             <button
               type="button"
-              class="bdj__chip"
-              [class.bdj__chip--on]="informeDias() === d"
+              class="ui-filtro"
+              [class.ui-filtro--on]="informeDias() === d"
+              [attr.aria-pressed]="informeDias() === d"
               [disabled]="cargandoInforme()"
               (click)="cargarInforme(d)"
             >

@@ -44,13 +44,13 @@
   }
 
   &__acciones {
-    align-items: flex-end;
+    align-items: center;
 
-    /* Selector y botones a la misma altura (antes 36, 38 y 35 px: no casaban en la fila). */
-    .ct-select,
+    /* Periodo y botones a la misma altura (`--control-h`); la etiqueta «Periodo» va DENTRO de la
+       caja (`.ct-control`), así nada queda más abajo que los botones. */
     .fe__btn {
       box-sizing: border-box;
-      height: 38px;
+      height: var(--control-h);
     }
   }
 
@@ -138,11 +138,8 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     width: 100%;
 
-    > .ct-campo {
+    > .ct-control {
       grid-column: 1 / -1;
-    }
-    .ct-select {
-      width: 100%;
     }
     .fe__btn {
       width: 100%;

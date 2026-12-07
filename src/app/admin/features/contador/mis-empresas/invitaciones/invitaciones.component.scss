@@ -123,7 +123,8 @@
   border-radius: var(--radius-capa);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 1px;
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: var(--focus-campo);
   }
 }

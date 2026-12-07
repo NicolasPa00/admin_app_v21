@@ -39,34 +39,37 @@
       }
 
       <div class="ct-toolbar">
-        <div class="ui-filtros" role="group" aria-label="Filtrar documentos soporte">
-          <button
-            type="button"
-            class="ui-filtro"
-            [class.ui-filtro--on]="filtro() === 'todos'"
-            [attr.aria-pressed]="filtro() === 'todos'"
-            (click)="filtro.set('todos')"
-          >
-            Todos
-          </button>
-          <button
-            type="button"
-            class="ui-filtro"
-            [class.ui-filtro--on]="filtro() === 'DS'"
-            [attr.aria-pressed]="filtro() === 'DS'"
-            (click)="filtro.set('DS')"
-          >
-            Documentos soporte <span class="ui-filtro__n">{{ cuenta().DS }}</span>
-          </button>
-          <button
-            type="button"
-            class="ui-filtro"
-            [class.ui-filtro--on]="filtro() === 'NAS'"
-            [attr.aria-pressed]="filtro() === 'NAS'"
-            (click)="filtro.set('NAS')"
-          >
-            Notas de ajuste <span class="ui-filtro__n">{{ cuenta().NAS }}</span>
-          </button>
+        <div class="es-filtros">
+          <span class="es-filtros-rotulo">Filtros</span>
+          <div class="ui-filtros" role="group" aria-label="Filtrar documentos soporte">
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="filtro() === 'todos'"
+              [attr.aria-pressed]="filtro() === 'todos'"
+              (click)="filtro.set('todos')"
+            >
+              Todos
+            </button>
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="filtro() === 'DS'"
+              [attr.aria-pressed]="filtro() === 'DS'"
+              (click)="filtro.set('DS')"
+            >
+              Documentos soporte <span class="ui-filtro__n">{{ cuenta().DS }}</span>
+            </button>
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="filtro() === 'NAS'"
+              [attr.aria-pressed]="filtro() === 'NAS'"
+              (click)="filtro.set('NAS')"
+            >
+              Notas de ajuste <span class="ui-filtro__n">{{ cuenta().NAS }}</span>
+            </button>
+          </div>
         </div>
         <button type="button" class="btn btn--primary" (click)="nuevoSuelto()">
           <lucide-icon name="file-plus-2" [size]="16" aria-hidden="true" /> Nuevo documento soporte
@@ -204,7 +207,7 @@
 
   <dialog
     #dialogoVendedor
-    class="em-dialogo em-dialogo--estrecho"
+    class="em-dialogo es-modal__tarjeta em-dialogo--estrecho"
     aria-labelledby="dsv-titulo"
     (cancel)="$event.preventDefault(); cerrarVendedor()"
   >
@@ -225,32 +228,37 @@
           <div><b>Lo que dijo la DIAN:</b> {{ motivo }}</div>
         </div>
       }
-      <label class="em-campo">
-        <span>Vendedor (no obligado a facturar)</span>
-        <select
-          [value]="idTercero() ?? ''"
-          (change)="idTercero.set(+$any($event.target).value || null)"
-        >
-          <option value="">Elige el vendedor</option>
-          @for (t of terceros(); track t.id_tercero) {
-            <option [value]="t.id_tercero">{{ t.nombre }} · {{ t.numero_documento }}</option>
+      <section class="em-seccion es-modal__grupo" aria-labelledby="dsv-g-vendedor">
+        <h3 class="es-modal__grupo-titulo" id="dsv-g-vendedor">Vendedor</h3>
+        <div class="es-capa em-capa">
+          <label class="em-campo">
+            <span>Vendedor (no obligado a facturar)</span>
+            <select
+              [value]="idTercero() ?? ''"
+              (change)="idTercero.set(+$any($event.target).value || null)"
+            >
+              <option value="">Elige el vendedor</option>
+              @for (t of terceros(); track t.id_tercero) {
+                <option [value]="t.id_tercero">{{ t.nombre }} · {{ t.numero_documento }}</option>
+              }
+            </select>
+          </label>
+          <p class="em-ayuda">
+            Si el error es de datos del mismo vendedor, corrígelos primero en Terceros y elígelo
+            aquí otra vez.
+          </p>
+          @if (pideMotivo()) {
+            <label class="em-campo">
+              <span>Por qué no está obligado a facturar (tiene IVA, O-48)</span>
+              <textarea
+                maxlength="300"
+                [value]="motivoObligado()"
+                (input)="motivoObligado.set($any($event.target).value)"
+              ></textarea>
+            </label>
           }
-        </select>
-      </label>
-      <p class="em-ayuda">
-        Si el error es de datos del mismo vendedor, corrígelos primero en Terceros y elígelo aquí
-        otra vez.
-      </p>
-      @if (pideMotivo()) {
-        <label class="em-campo">
-          <span>Por qué no está obligado a facturar (tiene IVA, O-48)</span>
-          <textarea
-            maxlength="300"
-            [value]="motivoObligado()"
-            (input)="motivoObligado.set($any($event.target).value)"
-          ></textarea>
-        </label>
-      }
+        </div>
+      </section>
       @if (errorVendedor(); as texto) {
         <div class="em-aviso em-aviso--error" role="alert">
           <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
@@ -258,7 +266,7 @@
         </div>
       }
     </div>
-    <footer class="em-pie">
+    <footer class="em-pie es-modal__pie">
       <button
         type="button"
         class="btn btn--secondary"

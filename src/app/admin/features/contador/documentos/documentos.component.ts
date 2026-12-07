@@ -28,6 +28,7 @@ import {
   Send,
   Trash2,
   TriangleAlert,
+  X,
   XCircle,
 } from '../../../../core/icons/phosphor';
 
@@ -133,6 +134,7 @@ const MOTIVO_NO_EMITE: Record<string, string> = {
         Send,
         Trash2,
         TriangleAlert,
+        X,
         XCircle,
       }),
     },

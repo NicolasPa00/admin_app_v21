@@ -52,27 +52,30 @@
     }
     <!-- fin EMISION-FV-NOTAS -->
     <div class="ct-toolbar">
-      <div class="ui-filtros" role="group" aria-label="Filtrar por estado">
-        <button
-          type="button"
-          class="ui-filtro"
-          [class.ui-filtro--on]="fEstado() === ''"
-          [attr.aria-pressed]="fEstado() === ''"
-          (click)="filtrar({ estado: null })"
-        >
-          Todos <span class="ui-filtro__n">{{ totalTodos() }}</span>
-        </button>
-        @for (f of filtrosEstado(); track f.estado) {
+      <div class="es-filtros">
+        <span class="es-filtros-rotulo">Filtros</span>
+        <div class="ui-filtros" role="group" aria-label="Filtrar por estado">
           <button
             type="button"
             class="ui-filtro"
-            [class.ui-filtro--on]="fEstado() === f.estado"
-            [attr.aria-pressed]="fEstado() === f.estado"
-            (click)="filtrar({ estado: f.estado })"
+            [class.ui-filtro--on]="fEstado() === ''"
+            [attr.aria-pressed]="fEstado() === ''"
+            (click)="filtrar({ estado: null })"
           >
-            {{ f.texto }} <span class="ui-filtro__n">{{ f.n }}</span>
+            Todos <span class="ui-filtro__n">{{ totalTodos() }}</span>
           </button>
-        }
+          @for (f of filtrosEstado(); track f.estado) {
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="fEstado() === f.estado"
+              [attr.aria-pressed]="fEstado() === f.estado"
+              (click)="filtrar({ estado: f.estado })"
+            >
+              {{ f.texto }} <span class="ui-filtro__n">{{ f.n }}</span>
+            </button>
+          }
+        </div>
       </div>
 
       <div class="dc__busqueda">
@@ -83,44 +86,60 @@
           </button>
         }
         <!-- fin EMISION-FV-NOTAS -->
-        <div class="dc__rango" role="group" aria-label="Rango de fechas">
-          <lucide-icon name="calendar-range" [size]="16" aria-hidden="true" />
-          <label class="dc__fecha">
-            <span>Desde</span>
+        <!-- Todos los controles de la fila miden 40 px y llevan su etiqueta DENTRO del campo
+             («Desde», «Hasta», «Tipo»), así comparten la misma línea (comentario del dueño,
+             2026-12-06: las etiquetas encima solo de las fechas las dejaban más abajo). -->
+        <div class="ct-control ct-rango dc__rango" role="group" aria-label="Rango de fechas">
+          <lucide-icon
+            class="ct-control__icono"
+            name="calendar-range"
+            [size]="16"
+            aria-hidden="true"
+          />
+          <label class="ct-rango__parte">
+            <span class="ct-control__etq">Desde</span>
             <input
               type="date"
-              class="ct-select"
+              class="ct-control__campo"
               [value]="fDesde() ?? ''"
               [max]="fHasta() ?? ''"
               (change)="elegirFecha('desde', $any($event.target).value)"
             />
           </label>
-          <label class="dc__fecha">
-            <span>Hasta</span>
+          <label class="ct-rango__parte">
+            <span class="ct-control__etq">Hasta</span>
             <input
               type="date"
-              class="ct-select"
+              class="ct-control__campo"
               [value]="fHasta() ?? ''"
               [min]="fDesde() ?? ''"
               (change)="elegirFecha('hasta', $any($event.target).value)"
             />
           </label>
           @if (fDesde() || fHasta()) {
-            <button type="button" class="btn btn--ghost btn--sm" (click)="quitarRango()">
-              Quitar fechas
+            <button
+              type="button"
+              class="ct-control__quitar"
+              title="Quitar fechas"
+              (click)="quitarRango()"
+            >
+              <lucide-icon name="x" [size]="14" aria-hidden="true" />
+              <span class="sr-only">Quitar fechas</span>
             </button>
           }
         </div>
-        <select
-          class="ct-select"
-          aria-label="Tipo de documento"
-          (change)="filtrar({ tipo: $any($event.target).value || null })"
-        >
-          <option value="" [selected]="fTipo() === ''">Todos los tipos</option>
-          @for (t of TIPOS; track t) {
-            <option [value]="t" [selected]="fTipo() === t">{{ TIPO[t] }}</option>
-          }
-        </select>
+        <label class="ct-control dc__tipo">
+          <span class="ct-control__etq">Tipo</span>
+          <select
+            class="ct-control__campo"
+            (change)="filtrar({ tipo: $any($event.target).value || null })"
+          >
+            <option value="" [selected]="fTipo() === ''">Todos</option>
+            @for (t of TIPOS; track t) {
+              <option [value]="t" [selected]="fTipo() === t">{{ TIPO[t] }}</option>
+            }
+          </select>
+        </label>
         <form
           class="ct-buscar"
           role="search"

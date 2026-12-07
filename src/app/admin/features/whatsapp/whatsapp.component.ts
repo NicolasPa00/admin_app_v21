@@ -16,6 +16,7 @@ import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-an
 import {
   AlertCircle,
   BookOpen,
+  CircleHelp,
   Loader2,
   MessageCircle,
   Settings,
@@ -76,6 +77,7 @@ const PESTANAS: readonly Pestana[] = [
       useValue: new LucideIconProvider({
         AlertCircle,
         BookOpen,
+        CircleHelp,
         Loader2,
         MessageCircle,
         Settings,
@@ -100,6 +102,8 @@ export class WhatsappComponent implements OnInit {
   readonly estado = signal<'cargando' | 'listo' | 'sin-configurar' | 'error'>('cargando');
 
   readonly pestana = signal<Pestana>(this.pestanaDeLaUrl());
+  /** «¿Cómo funciona?» de la cabecera: cerrado, el subtítulo cabe en una línea. */
+  readonly comoAbierto = signal(false);
   readonly conversacionInicial = this.route.snapshot.queryParamMap.get('conversacion');
 
   readonly idNegocio = computed(() => this._resumen()?.negocio.id_negocio ?? null);

@@ -28,6 +28,7 @@ import { BandejaService } from '../../data-access/bandeja.service';
 import { PantallaAnchaService } from '../../../core/services/pantalla-ancha.service';
 import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
 import { ToastService } from '../../../shared/toast/toast.service';
+import { AssetService } from '../../../core/services/asset.service';
 import {
   ConversacionBandeja,
   ConfiguracionReactivacion,
@@ -443,6 +444,14 @@ export class BandejaComponent implements OnInit, OnDestroy {
   private readonly toast = inject(ToastService);
   /** ¿Esta instancia tiene pedido el ancho completo al layout? Para soltarlo una sola vez. */
   private anchoPedido = false;
+  /**
+   * ≤480 px (teléfono): el texto de ayuda del compositor va corto para caber en UNA línea
+   * («Escribe un mensaje»); la pista de «/» se pierde ahí, pero el botón de respuestas rápidas
+   * sigue al lado. Se escucha el cambio (girar el teléfono).
+   */
+  protected readonly angosta = signal(false);
+  private consultaAngosta: MediaQueryList | null = null;
+  private readonly alCambiarAncho = (e: MediaQueryListEvent) => this.angosta.set(e.matches);
   private temporizador: ReturnType<typeof setInterval> | null = null;
 
   /** El contenedor del hilo. Se necesita para bajarlo, no para leerlo. */
@@ -484,6 +493,12 @@ export class BandejaComponent implements OnInit, OnDestroy {
   readonly sinAjustesDeNegocio = input(false);
   /** Conversación que se abre al cargar: el enlace del correo que avisa a los asesores. */
   readonly conversacionInicial = input<string | null>(null);
+  /**
+   * El número desde el que salen los mensajes, para la nota del panel vacío (2026-12-06). Lo pasa
+   * quien lo sabe (la pantalla de WhatsApp de EscalApp): `undefined` = no se sabe (se nombra solo
+   * el negocio); `null` = se sabe que no hay número conectado.
+   */
+  readonly numeroEnvio = input<string | null | undefined>(undefined);
   private conversacionInicialAbierta = false;
   readonly gestionarNumero = output<void>();
 
@@ -1194,10 +1209,9 @@ export class BandejaComponent implements OnInit, OnDestroy {
 
   // ── Personalidad del asistente (2026-11-03) ─────────────────────────────────────────────
   /** El nombre del negocio de los ajustes, para la vista previa del saludo. */
-  readonly nombreNegocioConfig = computed(() => {
-    const id = this.negocioConfig();
-    return this.negocios().find((n) => n.id_negocio === id)?.nombre ?? '';
-  });
+  // Con el negocio fijado (pestaña Inquilinos) la lista de negocios puede no traerlo: entonces se
+  // toma de las conversaciones, en vez de pintar «Tu negocio» en la vista previa.
+  readonly nombreNegocioConfig = computed(() => this.negocioDelNumero() ?? '');
 
   personalidadGuardada(p: PersonalidadAsistente | null): void {
     const c = this.config();
@@ -1356,6 +1370,59 @@ export class BandejaComponent implements OnInit, OnDestroy {
   );
 
   readonly escaladas = computed(() => this.conversaciones().filter((c) => c.escalada).length);
+
+  // ── El panel sin conversación abierta (2026-12-06) ─────────────────────────────────────────
+  // Era un vacío blanco con «Elige una conversación». Ahora lleva el papel del chat, el isotipo
+  // en verde WhatsApp y las cifras del día que la lista ya tiene: no pide nada al servidor.
+
+  /** El isotipo blanco de la marca, sobre el círculo verde. El mismo archivo que la barra. */
+  readonly isotipo = inject(AssetService).getAssetPath('marca/isotipo-blanco.svg');
+
+  /** Conversaciones de hoy que lleva el asistente: ni esperan a una persona ni las tomó una. */
+  readonly atendidasHoy = computed(() => {
+    const hoy = new Date(this.ahora()).toDateString();
+    return this.conversaciones().filter((c) => {
+      const ultimo = c.ultimo_mensaje_en ?? c.creado_en;
+      return (
+        !c.escalada &&
+        c.estado !== 'handoff_humano' &&
+        c.estado !== 'bloqueada' &&
+        !!ultimo &&
+        new Date(ultimo).toDateString() === hoy
+      );
+    }).length;
+  });
+
+  /** El negocio dueño del número: el fijado o filtrado, o el único que aparece en la lista. */
+  readonly negocioDelNumero = computed<string | null>(() => {
+    const id = this.negocioConfig();
+    const porId = id === null ? null : this.negocios().find((n) => n.id_negocio === id)?.nombre;
+    if (porId) return porId;
+    const nombres = new Set(
+      this.conversaciones()
+        .map((c) => c.negocio)
+        .filter((n) => !!n),
+    );
+    return nombres.size === 1 ? [...nombres][0] : null;
+  });
+
+  /** La nota del candado. Varios negocios sin filtro: cada uno escribe desde el suyo. */
+  readonly notaEnvio = computed(() => {
+    const numero = this.numeroEnvio();
+    const negocio = this.negocioDelNumero();
+    if (numero === null) {
+      return negocio
+        ? `${negocio} aún no tiene un número conectado: lo que escribas no saldrá hasta conectarlo`
+        : 'Aún no hay un número conectado: lo que escribas no saldrá hasta conectarlo';
+    }
+    // Solo un número de verdad («conectado» es lo que pone WhatsApp cuando no trae el E.164).
+    if (numero && /\d/.test(numero) && negocio)
+      return `Los mensajes se envían desde el ${numero} de ${negocio}`;
+    if (negocio) return `Los mensajes se envían desde el número de ${negocio}`;
+    if (this.variosNegocios() && this.negocioActivo() === null)
+      return 'Cada mensaje sale del número del negocio de esa conversación';
+    return 'Los mensajes se envían desde el número del negocio';
+  });
 
   /** La búsqueda sí es local: filtra lo que ya está en pantalla, como la de WhatsApp. */
   // ── Conversaciones que esperan respuesta y YA se abrieron ──
@@ -1757,6 +1824,11 @@ export class BandejaComponent implements OnInit, OnDestroy {
     this.reloj = setInterval(() => this.ahora.set(Date.now()), 30000);
     // Al volver a la pestaña se refresca enseguida, sin esperar al siguiente latido.
     document.addEventListener('visibilitychange', this.alVolverALaPestana);
+    if (typeof matchMedia === 'function') {
+      this.consultaAngosta = matchMedia('(max-width: 30rem)');
+      this.angosta.set(this.consultaAngosta.matches);
+      this.consultaAngosta.addEventListener?.('change', this.alCambiarAncho);
+    }
     this.cargarRapidas();
   }
 
@@ -1766,6 +1838,7 @@ export class BandejaComponent implements OnInit, OnDestroy {
     if (this.reloj) clearInterval(this.reloj);
     if (isPlatformBrowser(this.platformId)) {
       document.removeEventListener('visibilitychange', this.alVolverALaPestana);
+      this.consultaAngosta?.removeEventListener?.('change', this.alCambiarAncho);
     }
     this.quitarAdjunto();
     if (this.anchoPedido) this.pantallaAncha.soltar();

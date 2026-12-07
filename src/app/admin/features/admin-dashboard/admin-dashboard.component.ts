@@ -34,7 +34,10 @@ import {
   Store,
   Smartphone,
   Trophy,
+  CircleCheck,
+  Clock,
 } from '../../../core/icons/phosphor';
+import { inicialesNegocio } from '../../../core/utils/iniciales-negocio';
 
 import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
 import { AuthService } from '../../../auth/data-access/auth.service';
@@ -42,12 +45,12 @@ import { AdminService } from '../../data-access/admin.service';
 import { Negocio, TipoNegocio, LoadingState, MetricasResumen } from '../../models/admin.models';
 import { SUPER_ADMIN_ROL, esSoloContador } from '../../guards/admin.guard';
 import { environment } from '../../../../environments/environment';
-import { formatearDia, hoyBogota } from '../../../core/utils/vigencia';
+import { formatearDia } from '../../../core/utils/vigencia';
 import {
   DIAS_GRACIA_PLAN,
   Vencimiento,
-  claseSello,
   enFrase,
+  claseSello,
   evaluarVencimiento,
 } from '../../../core/utils/estado-plan';
 
@@ -143,6 +146,8 @@ interface KpiMetrica {
         Store,
         Smartphone,
         Trophy,
+        CircleCheck,
+        Clock,
       }),
     },
   ],
@@ -222,27 +227,6 @@ export class AdminDashboardComponent implements OnInit {
       { id: 'atencion' as const, titulo: 'Requieren atención', negocios: atencion },
       { id: 'al-dia' as const, titulo: 'Al día', negocios: alDia },
     ].filter((g) => g.negocios.length > 0);
-  });
-
-  /**
-   * Las cuatro cifras del super admin, de la misma lista ya cargada (sin endpoints nuevos).
-   *   - Activos: negocios en estado activo.
-   *   - Al día: plan dentro de fechas (incluye «sin vencimiento»; no los que vencen pronto).
-   *   - Sin plan: no tienen ninguno.
-   *   - Vencen este mes: su plan sigue vigente y su fecha de fin cae en el mes en curso (Bogotá).
-   */
-  protected readonly resumen = computed(() => {
-    const lista = this.negocios();
-    const mes = hoyBogota().slice(0, 7);
-    const vigente = (c?: string) => c === 'AL_DIA' || c === 'POR_VENCER';
-    return {
-      activos: lista.filter((n) => n.estado === 'A').length,
-      alDia: lista.filter((n) => n.vencimiento?.clave === 'AL_DIA').length,
-      sinPlan: lista.filter((n) => n.vencimiento?.clave === 'SIN_PLAN').length,
-      vencenEsteMes: lista.filter(
-        (n) => vigente(n.vencimiento?.clave) && n.vencimiento!.fin.slice(0, 7) === mes,
-      ).length,
-    };
   });
 
   // ── Métricas (solo Super Admin) ─────────────────────────────
@@ -359,7 +343,7 @@ export class AdminDashboardComponent implements OnInit {
 
   // ===================== Acciones =====================
 
-  /** «Administrar»: revisa el plan y entra, avisa y entra, o avisa y se queda. */
+  /** «Entrar»: revisa el plan y entra, avisa y entra, o avisa y se queda. */
   protected administrar(negocio: NegocioVista): void {
     const v = negocio.vencimiento;
     if (!v || !v.requiereAviso) {
@@ -412,7 +396,10 @@ export class AdminDashboardComponent implements OnInit {
     return !!mio?.roles.some((r) => r.descripcion.trim().toUpperCase() === 'ADMINISTRADOR');
   }
 
-  /** «Elegir plan»: a Mis pagos con este negocio ya elegido (`?negocio=<id>` lo preselecciona). */
+  /**
+   * «Elegir plan» y «Ver plan»: a Mis pagos con este negocio ya elegido (`?negocio=<id>` lo
+   * preselecciona).
+   */
   protected elegirPlan(n: NegocioVista): void {
     this.router.navigate(['/admin/mis-pagos'], { queryParams: { negocio: n.id_negocio } });
   }
@@ -420,29 +407,93 @@ export class AdminDashboardComponent implements OnInit {
   /** El oficio en frase normal (ver `enFrase` en estado-plan.ts). */
   protected readonly enFrase = enFrase;
 
-  /** Clases del sello del plan: el mismo mapa en Inicio, Negocios y Mis pagos. */
-  protected readonly sello = claseSello;
+  /** Clases del sello del plan: el mismo mapa de color que Negocios y Mis pagos. */
+  protected readonly claseSello = claseSello;
 
-  /** Vencido, sin plan o por iniciar: el botón lleva candado y el aviso explica por qué. */
-  protected bloqueado(n: NegocioVista): boolean {
-    return !!n.vencimiento && !n.vencimiento.puedeEntrar;
+  /** Iniciales para el cuadro del negocio (no hay logo en lo que manda `/mis-negocios`). */
+  protected readonly iniciales = inicialesNegocio;
+
+  /**
+   * La línea gris bajo el nombre: oficio · NIT. La ciudad y el número de usuarios no vienen en
+   * `/admin/mis-negocios`; cuando vengan, se suman aquí y nada más cambia.
+   */
+  protected lineaNegocio(n: NegocioVista): string {
+    return [enFrase(n.oficioNombre), n.nit ? `NIT ${n.nit}` : ''].filter(Boolean).join(' · ');
   }
 
-  /** Texto corto bajo el identificador de la tarjeta. */
-  protected detallePlan(v: Vencimiento): string {
+  /** Nombre del plan: en una prueba, el plan que se está probando. */
+  protected nombrePlan(n: NegocioVista): string {
+    const p = n.plan;
+    if (!p) return '';
+    return (p.es_prueba && p.nombre_plan) || p.nombre;
+  }
+
+  /**
+   * Detalle bajo el nombre del plan: si es prueba, lo dice; si no, qué módulos aparte trae (por
+   * feature, nunca por el nombre del plan — ADR-021). El cupo de facturas al mes no viene en
+   * `/mis-negocios`: no se inventa.
+   */
+  protected detallePlanTarjeta(n: NegocioVista): string {
+    if (n.plan?.es_prueba) return 'Prueba gratuita';
+    const f = n.features ?? [];
+    const wa = f.includes('asistente_ia');
+    const fe = f.includes('facturacion_electronica');
+    if (wa && fe) return 'Con WhatsApp y facturación';
+    if (fe) return 'Con facturación electrónica';
+    if (wa) return 'Con asistente de WhatsApp';
+    return '';
+  }
+
+  /** Monto del próximo pago: el precio del plan. `0` es un plan sin costo. */
+  protected montoPlan(n: NegocioVista): string {
+    const precio = Number(n.plan?.precio ?? 0);
+    return precio > 0 ? this.formatCOP(precio) : 'Sin costo';
+  }
+
+  /** La fecha del próximo pago, dicha según la situación del plan. */
+  protected fechaPago(v: Vencimiento): string {
     switch (v.clave) {
       case 'PENDIENTE':
         return v.inicio ? `Inicia el ${formatearDia(v.inicio)}` : 'Aún no inicia';
       case 'GRACIA':
-        return `Venció el ${formatearDia(v.fin)}`;
       case 'VENCIDO':
         return v.fin ? `Venció el ${formatearDia(v.fin)}` : 'Plan vencido';
-      case 'SIN_PLAN':
-        return 'No tiene un plan activo';
-      // Sin fecha: el sello «Sin vencimiento» ya lo dice todo.
       default:
-        return v.fin ? `Vence el ${formatearDia(v.fin)}` : '';
+        return v.fin ? formatearDia(v.fin) : 'Sin fecha de vencimiento';
     }
+  }
+
+  /**
+   * «Ver plan» lleva a Mis pagos, que es solo del ADMINISTRADOR del negocio (y del super admin):
+   * a los demás roles no se les ofrece un botón que el guard les cerraría.
+   */
+  protected puedeVerPlan(n: NegocioVista): boolean {
+    if (this.isSuperAdmin()) return true;
+    const mio = this.user()?.negocios.find((x) => x.id_negocio === n.id_negocio);
+    return !!mio?.roles.some((r) => r.descripcion.trim().toUpperCase() === 'ADMINISTRADOR');
+  }
+
+  /** Ícono de la situación del plan: se lee el estado sin depender del color. */
+  protected iconoSituacion(v: Vencimiento): string {
+    switch (v.clave) {
+      case 'AL_DIA':
+        return v.fin ? 'calendar-check' : 'circle-check';
+      case 'POR_VENCER':
+        return 'clock';
+      case 'GRACIA':
+        return 'triangle-alert';
+      case 'VENCIDO':
+        return 'lock';
+      case 'PENDIENTE':
+        return 'calendar-clock';
+      default:
+        return 'alert-circle';
+    }
+  }
+
+  /** Vencido, sin plan o por iniciar: el botón lleva candado y el aviso explica por qué. */
+  protected bloqueado(n: NegocioVista): boolean {
+    return !!n.vencimiento && !n.vencimiento.puedeEntrar;
   }
 
   /**

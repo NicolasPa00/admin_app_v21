@@ -649,34 +649,37 @@
           </article>
         }
 
-        <div class="ui-filtros pv__filtros" role="group" aria-label="Filtrar avisos">
-          <button
-            type="button"
-            class="ui-filtro"
-            [class.ui-filtro--on]="filtro() === 'todos'"
-            [attr.aria-pressed]="filtro() === 'todos'"
-            (click)="filtro.set('todos')"
-          >
-            Todos <span class="ui-filtro__n">{{ conteo().todos }}</span>
-          </button>
-          <button
-            type="button"
-            class="ui-filtro"
-            [class.ui-filtro--on]="filtro() === 'autenticos'"
-            [attr.aria-pressed]="filtro() === 'autenticos'"
-            (click)="filtro.set('autenticos')"
-          >
-            Auténticos <span class="ui-filtro__n">{{ conteo().autenticos }}</span>
-          </button>
-          <button
-            type="button"
-            class="ui-filtro"
-            [class.ui-filtro--on]="filtro() === 'rechazados'"
-            [attr.aria-pressed]="filtro() === 'rechazados'"
-            (click)="filtro.set('rechazados')"
-          >
-            Rechazados <span class="ui-filtro__n">{{ conteo().rechazados }}</span>
-          </button>
+        <div class="es-filtros">
+          <span class="es-filtros-rotulo">Filtros</span>
+          <div class="ui-filtros pv__filtros" role="group" aria-label="Filtrar avisos">
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="filtro() === 'todos'"
+              [attr.aria-pressed]="filtro() === 'todos'"
+              (click)="filtro.set('todos')"
+            >
+              Todos <span class="ui-filtro__n">{{ conteo().todos }}</span>
+            </button>
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="filtro() === 'autenticos'"
+              [attr.aria-pressed]="filtro() === 'autenticos'"
+              (click)="filtro.set('autenticos')"
+            >
+              Auténticos <span class="ui-filtro__n">{{ conteo().autenticos }}</span>
+            </button>
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="filtro() === 'rechazados'"
+              [attr.aria-pressed]="filtro() === 'rechazados'"
+              (click)="filtro.set('rechazados')"
+            >
+              Rechazados <span class="ui-filtro__n">{{ conteo().rechazados }}</span>
+            </button>
+          </div>
         </div>
 
         @if (errorAvisos(); as e) {
@@ -982,9 +985,9 @@
 
 <!-- ═════════════ Confirmación propia ═════════════ -->
 @if (confirmacion(); as c) {
-  <div class="pv-modal" (click)="cerrarConfirmacion()" (keydown.escape)="cerrarConfirmacion()">
+  <div class="pv-modal es-modal" (click)="cerrarConfirmacion()" (keydown.escape)="cerrarConfirmacion()">
     <div
-      class="pv-modal__card"
+      class="pv-modal__card es-modal__tarjeta"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pv-conf-title"

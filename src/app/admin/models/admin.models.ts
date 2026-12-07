@@ -189,6 +189,9 @@ export interface PlanInfo {
   /** Código estable del plan ('BASICO', 'AVANZADO'…): igual en todos los entornos. */
   codigo?: string | null;
   nombre: string;
+  /** En una prueba, `nombre` dice «Prueba gratuita» y este, el plan que se prueba. */
+  nombre_plan?: string | null;
+  es_prueba?: boolean;
   precio: number;
   moneda: string;
   fecha_inicio: string | null;

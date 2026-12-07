@@ -145,7 +145,8 @@
 
       &:focus-visible {
         outline: none;
-        box-shadow: var(--focus-ring);
+        border-color: var(--color-primary);
+        box-shadow: var(--focus-campo);
       }
     }
 

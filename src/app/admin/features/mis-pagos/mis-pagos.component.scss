@@ -869,43 +869,6 @@
     justify-content: flex-end;
   }
 
-  &__icono-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
-    border: none;
-    border-radius: var(--radius-pieza);
-    background: transparent;
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    transition:
-      background-color 150ms ease,
-      color 150ms ease,
-      transform 160ms var(--ease-out);
-
-    @media (hover: hover) and (pointer: fine) {
-      &:hover:not(:disabled) {
-        color: var(--color-primary);
-        background: var(--color-surface-hover);
-      }
-    }
-
-    &:active:not(:disabled) {
-      transform: scale(0.94);
-    }
-    &:focus-visible {
-      outline: none;
-      box-shadow: var(--focus-ring);
-    }
-    &:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-  }
-
   &__historial-nota {
     margin: 0.75rem 1.125rem 0;
   }
@@ -919,7 +882,6 @@
     align-items: center;
     justify-content: center;
     padding: 1rem;
-    background: rgba(0, 0, 0, 0.45);
   }
 
   &__ficha {
@@ -932,7 +894,6 @@
        por el radio (mismo motivo que en Personas y Negocios). */
     overflow: hidden;
     /* Fondo y radio de `.es-card`; sombra larga porque flota sobre el velo. */
-    box-shadow: var(--shadow-lg);
 
     &--angosta {
       width: min(420px, calc(100vw - 2rem));

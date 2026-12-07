@@ -33,7 +33,8 @@
     border-radius: var(--radius-pieza);
     background: var(--color-surface-sunken);
     font-size: 0.85em;
-    word-break: break-all;
+    // La ruta entera en un renglón: partida («/adqu» + «irir») no se lee como ruta.
+    white-space: nowrap;
   }
 }
 
@@ -100,7 +101,7 @@
     &:focus {
       outline: none;
       border-color: var(--color-primary);
-      box-shadow: var(--focus-ring);
+      box-shadow: var(--focus-campo);
     }
   }
 }

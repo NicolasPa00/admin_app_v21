@@ -4,9 +4,9 @@
   El mismo cuerpo va en ventana (`modo="modal"`) o en un panel dentro de Mis pagos (`en-linea`).
 -->
 @if (modo() === 'modal') {
-  <div class="pb__overlay" (click)="cerrarVentana()">
+  <div class="pb__overlay es-modal" (click)="cerrarVentana()">
     <aside
-      class="pb"
+      class="pb es-modal__tarjeta"
       role="dialog"
       aria-modal="true"
       [attr.aria-labelledby]="uid + '-titulo'"

@@ -9,7 +9,7 @@
 
 .fm-pago {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--control-h);
   gap: var(--spacing-sm);
   align-items: end;
   min-width: 0;

@@ -76,8 +76,9 @@
   resize: vertical;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 1px;
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: var(--focus-campo);
   }
 }
 
@@ -267,19 +268,119 @@
   line-height: 1.5;
 }
 
+// --- Vacío de «Contadores» con presencia (ronda 2) ---
+// Tarjeta del negocio elegido: arriba el negocio y su sello; luego el ícono (40 px, violeta, sin
+// recuadro) con el título 18/700; en una capa, qué hace y qué no hace un contador; y las acciones.
+.mc-vacio {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 720px;
+  padding: 20px 24px 24px;
+  color: var(--color-text-secondary);
+
+  @media (max-width: 480px) {
+    padding: 16px;
+  }
+}
+
+.mc-vacio__cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mc-vacio__negocio {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mc-vacio__etq {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.mc-vacio__nombre {
+  font-size: var(--font-size-md, 16px);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.mc-vacio__intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+.mc-vacio__icono {
+  flex: none;
+  display: flex;
+  color: var(--color-primary);
+}
+
+.mc-vacio__texto {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mc-vacio__titulo {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-text-primary);
+}
+
+.mc-vacio__puede {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  list-style: none;
+  font-size: var(--font-size-sm, 14px);
+  line-height: 1.45;
+  color: var(--color-text-primary);
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  lucide-icon {
+    flex: none;
+    display: flex;
+    margin-top: 2px;
+  }
+}
+
+.mc-vacio__si {
+  color: var(--color-success);
+}
+
+.mc-vacio__no {
+  color: var(--color-text-secondary);
+}
+
 .mc-vacio-acciones {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 8px;
-  margin-top: 12px;
 
-  // `.es-vacio lucide-icon` pinta en gris tenue todo ícono del vacío; el de los botones debe
-  // seguir el color del botón (en el primario quedaba casi invisible).
-  lucide-icon {
-    margin-bottom: 0;
-    color: inherit;
-  }
 
   // En el celular, uno bajo el otro a todo el ancho, el principal primero.
   @media (max-width: 480px) {
@@ -323,15 +424,9 @@
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   padding: 0;
-  border: 0;
-  border-radius: var(--radius-tarjeta);
   background-color: var(--color-surface);
   color: var(--color-text-primary);
-  box-shadow: var(--shadow-flotante);
 
-  &::backdrop {
-    background: rgb(15 13 35 / 0.45);
-  }
 }
 
 .mc-form {
@@ -339,13 +434,6 @@
   flex-direction: column;
   gap: 14px;
   padding: 20px;
-}
-
-.mc-dialogo-titulo {
-  margin: 0;
-  font-size: var(--font-size-md, 16px);
-  font-weight: 700;
-  overflow-wrap: anywhere;
 }
 
 .mc-dialogo-desc {
@@ -359,6 +447,25 @@
     border-radius: var(--radius-md, 8px);
     background-color: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
   }
+}
+
+// Cuerpo en capas del diálogo (ronda 2): cada grupo de campos en una capa hundida.
+.mc-capa {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+
+  // Dentro de la capa el aviso del encargo ya no necesita su propio fondo.
+  .mc-dialogo-desc--fuerte {
+    padding: 0;
+    background: none;
+  }
+}
+
+// El formulario ya separa con su `gap`: el margen extra entre grupos sobra.
+.mc-form .es-modal__grupo + .es-modal__grupo {
+  margin-top: 0;
 }
 
 .mc-fila {
@@ -380,11 +487,10 @@
   }
 }
 
+// El pie común (`.es-modal__pie`) vive dentro del formulario: sale a los bordes del diálogo.
 .mc-dialogo-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: flex-end;
+  margin: 6px -20px -20px;
+  padding-inline: 20px;
 }
 
 // A 390: el negocio a todo el ancho y debajo los dos botones 50/50, el principal a la derecha.

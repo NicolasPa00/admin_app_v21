@@ -8,36 +8,39 @@
     </div>
   } @else {
     <div class="ct-toolbar">
-      <div class="ui-filtros" role="group" aria-label="Filtrar compras">
-        <button
-          type="button"
-          class="ui-filtro"
-          [class.ui-filtro--on]="fFiltro() === 'todas'"
-          [attr.aria-pressed]="fFiltro() === 'todas'"
-          (click)="elegirFiltro('todas')"
-        >
-          Todas
-        </button>
-        <button
-          type="button"
-          class="ui-filtro"
-          [class.ui-filtro--on]="fFiltro() === 'sin_adjunto'"
-          [attr.aria-pressed]="fFiltro() === 'sin_adjunto'"
-          (click)="elegirFiltro('sin_adjunto')"
-        >
-          <!-- Sin contador: los totales siguen al filtro, así que con «Con adjunto» marcaba 0, y
-               los otros dos filtros no tenían número. La cifra vive en «Sin documento adjunto». -->
-          Sin adjunto
-        </button>
-        <button
-          type="button"
-          class="ui-filtro"
-          [class.ui-filtro--on]="fFiltro() === 'con_adjunto'"
-          [attr.aria-pressed]="fFiltro() === 'con_adjunto'"
-          (click)="elegirFiltro('con_adjunto')"
-        >
-          Con adjunto
-        </button>
+      <div class="es-filtros">
+        <span class="es-filtros-rotulo">Filtros</span>
+        <div class="ui-filtros" role="group" aria-label="Filtrar compras">
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="fFiltro() === 'todas'"
+            [attr.aria-pressed]="fFiltro() === 'todas'"
+            (click)="elegirFiltro('todas')"
+          >
+            Todas
+          </button>
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="fFiltro() === 'sin_adjunto'"
+            [attr.aria-pressed]="fFiltro() === 'sin_adjunto'"
+            (click)="elegirFiltro('sin_adjunto')"
+          >
+            <!-- Sin contador: los totales siguen al filtro, así que con «Con adjunto» marcaba 0, y
+                 los otros dos filtros no tenían número. La cifra vive en «Sin documento adjunto». -->
+            Sin adjunto
+          </button>
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="fFiltro() === 'con_adjunto'"
+            [attr.aria-pressed]="fFiltro() === 'con_adjunto'"
+            (click)="elegirFiltro('con_adjunto')"
+          >
+            Con adjunto
+          </button>
+        </div>
       </div>
 
       <form class="ct-buscar" role="search" (submit)="$event.preventDefault(); buscar(campo.value)">

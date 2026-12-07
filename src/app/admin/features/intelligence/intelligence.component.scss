@@ -224,19 +224,6 @@
     gap: 12px;
   }
 
-  /* Conmutador con el mismo peso que «Buscar»: borde fino y misma altura. Encendido, relleno. */
-  &__filtro {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 36px;
-
-    &:not(.ui-filtro--on) {
-      background-color: var(--color-surface);
-      box-shadow: inset 0 0 0 1px var(--color-border-strong);
-    }
-  }
-
   /* ── Tabla ──────────────────────────────────────────────────── */
   &__tabla-card {
     overflow: hidden;
@@ -329,7 +316,6 @@
     align-items: center;
     justify-content: center;
     padding: 16px;
-    background: color-mix(in srgb, var(--color-sidebar-bg) 55%, transparent);
   }
 
   &__modal-caja {
@@ -339,7 +325,6 @@
     flex-direction: column;
     padding: 0;
     overflow: hidden;
-    box-shadow: var(--shadow-flotante);
   }
 
   /* Solo el cuerpo se desplaza. `min-height: 0` es lo que lo permite: un hijo flex no encoge

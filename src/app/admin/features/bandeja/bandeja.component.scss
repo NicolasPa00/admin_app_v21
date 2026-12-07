@@ -43,12 +43,19 @@
 /* La curva de un cajón de iOS: arranca rápido y frena largo. Para abrir el chat. */
 $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 
+/* Los garabatos del papel del chat (ver `&__mensajes`). En variable porque el panel vacío usa
+   el mismo papel: dos copias de ~5 KB se desfasarían a la primera. */
+$bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cg fill='none' stroke='%230f7a63' stroke-opacity='.17' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(18 14) rotate(-12 15 15) scale(1.25)'%3E%3Cpath d='M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2'/%3E%3Cpath d='M7 2v20'/%3E%3Cpath d='M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7'/%3E%3C/g%3E%3Cg transform='translate(96 22) rotate(8 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Cpath d='M8 2v4'/%3E%3Cpath d='M16 2v4'/%3E%3Crect width='18' height='18' x='3' y='4' rx='2'/%3E%3Cpath d='M3 10h18'/%3E%3Cpath d='m9 16 2 2 4-4'/%3E%3C/g%3E%3Cg transform='translate(170 10) rotate(-6 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Cpath d='M8.12 8.12 12 12'/%3E%3Cpath d='M20 4 8.12 15.88'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M14.8 14.8 20 20'/%3E%3C/g%3E%3Cg transform='translate(240 28) rotate(10 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Ccircle cx='8' cy='21' r='1'/%3E%3Ccircle cx='19' cy='21' r='1'/%3E%3Cpath d='M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12'/%3E%3C/g%3E%3Cg transform='translate(10 84) rotate(6 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M10 2v2'/%3E%3Cpath d='M14 2v2'/%3E%3Cpath d='M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1'/%3E%3Cpath d='M6 2v2'/%3E%3C/g%3E%3Cg transform='translate(78 96) rotate(-8 15 15) scale(1.25)'%3E%3Cpath d='M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2'/%3E%3Ccircle cx='7' cy='17' r='2'/%3E%3Cpath d='M9 17h6'/%3E%3Ccircle cx='17' cy='17' r='2'/%3E%3C/g%3E%3Cg transform='translate(152 84) rotate(5 13.200000000000001 13.200000000000001) scale(1.1)'%3E%3Crect width='5' height='5' x='3' y='3' rx='1'/%3E%3Crect width='5' height='5' x='16' y='3' rx='1'/%3E%3Crect width='5' height='5' x='3' y='16' rx='1'/%3E%3Cpath d='M21 16h-3a2 2 0 0 0-2 2v3'/%3E%3Cpath d='M21 21v.01'/%3E%3Cpath d='M12 7v3a2 2 0 0 1-2 2H7'/%3E%3Cpath d='M3 12h.01'/%3E%3Cpath d='M12 3h.01'/%3E%3Cpath d='M12 16v.01'/%3E%3Cpath d='M16 12h1'/%3E%3Cpath d='M21 12v.01'/%3E%3Cpath d='M12 21v-1'/%3E%3C/g%3E%3Cg transform='translate(228 98) rotate(-10 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z'/%3E%3Cpath d='m2.5 21.5 1.4-1.4'/%3E%3Cpath d='m20.1 3.9 1.4-1.4'/%3E%3Cpath d='M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z'/%3E%3Cpath d='m9.6 14.4 4.8-4.8'/%3E%3C/g%3E%3Cg transform='translate(24 160) rotate(7 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Cpath d='M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z'/%3E%3Cpath d='M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8'/%3E%3Cpath d='M12 17.5v-11'/%3E%3C/g%3E%3Cg transform='translate(92 168) rotate(-5 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719'/%3E%3C/g%3E%3Cg transform='translate(166 158) rotate(9 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Cpath d='M11 2v2'/%3E%3Cpath d='M5 2v2'/%3E%3Cpath d='M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1'/%3E%3Cpath d='M8 15a6 6 0 0 0 12 0v-3'/%3E%3Ccircle cx='20' cy='10' r='2'/%3E%3C/g%3E%3Cg transform='translate(236 170) rotate(-7 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='2'/%3E%3Cpath d='M2 14h2'/%3E%3Cpath d='M20 14h2'/%3E%3Cpath d='M15 13v2'/%3E%3Cpath d='M9 13v2'/%3E%3C/g%3E%3Cg transform='translate(16 236) rotate(10 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='m12 14-1 1'/%3E%3Cpath d='m13.75 18.25-1.25 1.42'/%3E%3Cpath d='M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12'/%3E%3Cpath d='M18.8 9.3a1 1 0 0 0 2.1 7.7'/%3E%3Cpath d='M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z'/%3E%3C/g%3E%3Cg transform='translate(86 240) rotate(-6 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Crect width='20' height='12' x='2' y='6' rx='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Cpath d='M6 12h.01M18 12h.01'/%3E%3C/g%3E%3Cg transform='translate(160 238) rotate(6 13.200000000000001 13.200000000000001) scale(1.1)'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/g%3E%3Cg transform='translate(226 242) rotate(-9 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2'/%3E%3Cpath d='M15 18H9'/%3E%3Cpath d='M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14'/%3E%3Ccircle cx='17' cy='18' r='2'/%3E%3Ccircle cx='7' cy='18' r='2'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%230f7a63' fill-opacity='.13'%3E%3Ccircle cx='62' cy='62' r='2.4'/%3E%3Ccircle cx='140' cy='54' r='1.9'/%3E%3Ccircle cx='212' cy='70' r='2.4'/%3E%3Ccircle cx='56' cy='142' r='1.9'/%3E%3Ccircle cx='136' cy='134' r='2.4'/%3E%3Ccircle cx='206' cy='142' r='1.9'/%3E%3Ccircle cx='58' cy='216' r='2.4'/%3E%3Ccircle cx='150' cy='208' r='1.9'/%3E%3Ccircle cx='276' cy='212' r='2.4'/%3E%3Ccircle cx='20' cy='122' r='1.9'/%3E%3Ccircle cx='284' cy='138' r='1.9'/%3E%3Ccircle cx='118' cy='288' r='2.2'/%3E%3C/g%3E%3C/svg%3E");
+
 :host {
   /* Los verdes del chat. Valores copiados de la landing, no referencias. */
   --bdj-verde: #25d366;
   --bdj-verde-hondo: #128c7e;
   /* El texto dentro de la burbuja del negocio: verde muy oscuro, no negro. */
   --bdj-verde-tinta: #0b3d2c;
+  /* Fondo de un botón con texto blanco: el verde hondo da 4,14:1 (no llega a AA). Un 15 % hacia
+     la tinta lo lleva a 4,8:1 sin dejar de ser el mismo verde. */
+  --bdj-verde-boton: color-mix(in srgb, var(--bdj-verde-hondo) 85%, var(--bdj-verde-tinta));
   --bdj-papel: #f2f7f4;
 
   display: block;
@@ -172,17 +179,16 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     color: var(--color-text-secondary);
   }
 
-  /* Los negocios, como filtro (piel de `.ui-filtro`). En una fila: si no caben, se desplazan de
-     lado con un desvanecido al final que dice «hay más». */
+  /* Los negocios, como filtro (el estándar `.ui-filtros`: bandeja blanca con borde). En una
+     fila: si no caben, se desplazan de lado y el último asoma a medias («hay más»). */
   &__negocios.ui-filtros {
     display: flex;
-    flex: 1 1 100%;
+    flex: 0 1 auto;
     flex-wrap: nowrap;
     min-width: 0;
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
-    mask-image: linear-gradient(90deg, #000 85%, transparent);
 
     &::-webkit-scrollbar {
       display: none;
@@ -262,10 +268,10 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     background: var(--color-surface);
   }
 
-  &__lista-filtros {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
+  /* «Todas | Esperan respuesta»: la bandeja es la del estándar `.ui-filtros`; aquí solo el sitio. */
+  &__lista-filtros.ui-filtros {
+    align-self: flex-start;
+    width: auto;
     margin: 0 0.875rem 0.5rem;
   }
 
@@ -274,7 +280,8 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     align-items: center;
     gap: 0.5rem;
     margin: 0.75rem 0.875rem 0.625rem;
-    min-height: 2.25rem;
+    height: var(--control-h);
+    box-sizing: border-box;
     padding: 0 0.75rem;
     /* La misma pieza que el buscador de Cobranza y Auditoría (el `.input` global): blanca, con
        borde de 1 px y radio de pieza. Antes era un campo hundido sin borde y se veía distinto en
@@ -289,12 +296,13 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 
     &:focus-within {
       border-color: var(--color-primary);
-      box-shadow: var(--focus-ring);
+      box-shadow: var(--focus-campo);
     }
 
     input {
       flex: 1;
       min-width: 0;
+      height: 100%; // el alto lo pone la envoltura
       border: none;
       background: none;
       color: var(--color-text-primary);
@@ -303,6 +311,7 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 
       &:focus {
         outline: none;
+        box-shadow: none; // el foco lo marca la envoltura (`:focus-within`)
       }
 
       &::placeholder {
@@ -430,12 +439,11 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     }
   }
 
-  /* Alguien espera: que se vea desde el otro lado de la sala. Aviso (ámbar), pulso suave y el
-     número grande; con 0 el chip es un chip más. */
-  &__chip--alerta {
-    background: color-mix(in srgb, var(--color-warning) 16%, var(--color-surface));
-    border-color: var(--color-warning);
-    color: var(--color-warning);
+  /* Alguien espera: que se vea desde el otro lado de la sala. El filtro sigue el estándar; lo
+     que avisa es el número, en ámbar y con un pulso suave. Con 0 no hay número. */
+  &__chip--alerta .bdj__contador--alerta {
+    background: var(--color-warning);
+    color: var(--color-surface);
     animation: bdj-pulso 1.8s ease-in-out infinite;
   }
 
@@ -717,14 +725,140 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
      que competía) ni ícono enmarcado. Sin garabatos: la malla de íconos es del chat abierto. */
   &__placeholder {
     flex: 1;
-    align-content: center;
-    background-color: var(--color-surface);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 2rem 1.5rem 1.25rem;
+    overflow-y: auto;
+    background-color: var(--bdj-papel);
+    background-image: $bdj-papel-garabatos;
+    text-align: center;
   }
 
-  &__placeholder-nota {
-    max-width: 22rem;
+  /* El centro lleva un claro difuminado del color del papel: los garabatos se apagan detrás del
+     texto sin una caja con borde. */
+  &__vacio-centro {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    max-width: 30rem;
+    padding: 1rem 2.5rem;
+    background: radial-gradient(closest-side, var(--bdj-papel) 62%, transparent);
+    animation: bdj-vacio-entra 320ms var(--ease-out, ease) both;
+  }
+
+  /* El isotipo blanco dentro de un círculo verde WhatsApp, con dos anillos de halo. */
+  &__vacio-sello {
+    display: grid;
+    place-items: center;
+    width: 5.5rem;
+    height: 5.5rem;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background: linear-gradient(150deg, var(--bdj-verde) 0%, var(--bdj-verde-hondo) 100%);
+    box-shadow:
+      0 0 0 0.625rem color-mix(in srgb, var(--bdj-verde) 16%, transparent),
+      0 0 0 1.375rem color-mix(in srgb, var(--bdj-verde) 8%, transparent),
+      0 0.75rem 1.75rem -0.5rem color-mix(in srgb, var(--bdj-verde-hondo) 55%, transparent);
+
+    img {
+      display: block;
+      width: 2.125rem;
+      height: auto;
+      /* El isotipo pesa a la derecha: un pelo a la izquierda para que se vea centrado. */
+      transform: translateX(-1px);
+    }
+  }
+
+  &__vacio-titulo {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  &__vacio-cifras {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 0.5rem;
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+
+    strong {
+      color: var(--color-text-primary);
+      font-weight: 700;
+    }
+  }
+
+  &__vacio-punto {
+    color: color-mix(in srgb, var(--color-text-secondary) 60%, transparent);
+  }
+
+  &__vacio-accion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    margin-top: 0.75rem;
+    padding: 0 1.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--bdj-verde-boton);
+    color: var(--color-on-primary);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 0.375rem 1rem -0.5rem color-mix(in srgb, var(--bdj-verde-hondo) 70%, transparent);
+    transition:
+      background-color 150ms ease,
+      transform 160ms var(--ease-out, ease);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: color-mix(in srgb, var(--bdj-verde-hondo) 70%, var(--bdj-verde-tinta));
+      }
+    }
+    &:active {
+      transform: scale(0.97);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--bdj-verde-hondo);
+      outline-offset: 3px;
+    }
+  }
+
+  &__vacio-nota {
+    margin-top: 0.5rem;
     font-size: 0.8125rem;
-    opacity: 0.9;
+    color: var(--color-text-secondary);
+  }
+
+  /* El candado al pie, como el «cifrado de extremo a extremo» de WhatsApp Web. */
+  &__vacio-pie {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    max-width: min(40rem, 100%);
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bdj-papel) 85%, transparent);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+
+    lucide-icon {
+      flex: none;
+    }
   }
 
   /* La banda del chat: es lo que hace que esto se lea como una conversación y no como una
@@ -889,7 +1023,7 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     &:focus {
       outline: none;
       border-color: var(--color-primary);
-      box-shadow: var(--focus-ring);
+      box-shadow: var(--focus-campo);
     }
     &:disabled {
       opacity: 0.55;
@@ -1046,10 +1180,10 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   /* Informe de la semana: cifras arriba, «qué puedes hacer» debajo. */
-  &__informe-periodo {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
+  /* 7 / 30 días: el estándar `.ui-filtros` (la bandeja), sin estilos propios. */
+  &__informe-periodo.ui-filtros {
+    align-self: flex-start;
+    width: auto;
   }
 
   &__informe-cifras {
@@ -1191,7 +1325,7 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     &:focus {
       outline: none;
       border-color: var(--color-primary);
-      box-shadow: var(--focus-ring);
+      box-shadow: var(--focus-campo);
     }
   }
 
@@ -1416,7 +1550,7 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     flex-direction: column;
     gap: 0.375rem;
     background-color: var(--bdj-papel);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cg fill='none' stroke='%230f7a63' stroke-opacity='.17' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(18 14) rotate(-12 15 15) scale(1.25)'%3E%3Cpath d='M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2'/%3E%3Cpath d='M7 2v20'/%3E%3Cpath d='M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7'/%3E%3C/g%3E%3Cg transform='translate(96 22) rotate(8 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Cpath d='M8 2v4'/%3E%3Cpath d='M16 2v4'/%3E%3Crect width='18' height='18' x='3' y='4' rx='2'/%3E%3Cpath d='M3 10h18'/%3E%3Cpath d='m9 16 2 2 4-4'/%3E%3C/g%3E%3Cg transform='translate(170 10) rotate(-6 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Cpath d='M8.12 8.12 12 12'/%3E%3Cpath d='M20 4 8.12 15.88'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M14.8 14.8 20 20'/%3E%3C/g%3E%3Cg transform='translate(240 28) rotate(10 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Ccircle cx='8' cy='21' r='1'/%3E%3Ccircle cx='19' cy='21' r='1'/%3E%3Cpath d='M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12'/%3E%3C/g%3E%3Cg transform='translate(10 84) rotate(6 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M10 2v2'/%3E%3Cpath d='M14 2v2'/%3E%3Cpath d='M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1'/%3E%3Cpath d='M6 2v2'/%3E%3C/g%3E%3Cg transform='translate(78 96) rotate(-8 15 15) scale(1.25)'%3E%3Cpath d='M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2'/%3E%3Ccircle cx='7' cy='17' r='2'/%3E%3Cpath d='M9 17h6'/%3E%3Ccircle cx='17' cy='17' r='2'/%3E%3C/g%3E%3Cg transform='translate(152 84) rotate(5 13.200000000000001 13.200000000000001) scale(1.1)'%3E%3Crect width='5' height='5' x='3' y='3' rx='1'/%3E%3Crect width='5' height='5' x='16' y='3' rx='1'/%3E%3Crect width='5' height='5' x='3' y='16' rx='1'/%3E%3Cpath d='M21 16h-3a2 2 0 0 0-2 2v3'/%3E%3Cpath d='M21 21v.01'/%3E%3Cpath d='M12 7v3a2 2 0 0 1-2 2H7'/%3E%3Cpath d='M3 12h.01'/%3E%3Cpath d='M12 3h.01'/%3E%3Cpath d='M12 16v.01'/%3E%3Cpath d='M16 12h1'/%3E%3Cpath d='M21 12v.01'/%3E%3Cpath d='M12 21v-1'/%3E%3C/g%3E%3Cg transform='translate(228 98) rotate(-10 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z'/%3E%3Cpath d='m2.5 21.5 1.4-1.4'/%3E%3Cpath d='m20.1 3.9 1.4-1.4'/%3E%3Cpath d='M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z'/%3E%3Cpath d='m9.6 14.4 4.8-4.8'/%3E%3C/g%3E%3Cg transform='translate(24 160) rotate(7 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Cpath d='M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z'/%3E%3Cpath d='M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8'/%3E%3Cpath d='M12 17.5v-11'/%3E%3C/g%3E%3Cg transform='translate(92 168) rotate(-5 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719'/%3E%3C/g%3E%3Cg transform='translate(166 158) rotate(9 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Cpath d='M11 2v2'/%3E%3Cpath d='M5 2v2'/%3E%3Cpath d='M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1'/%3E%3Cpath d='M8 15a6 6 0 0 0 12 0v-3'/%3E%3Ccircle cx='20' cy='10' r='2'/%3E%3C/g%3E%3Cg transform='translate(236 170) rotate(-7 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='2'/%3E%3Cpath d='M2 14h2'/%3E%3Cpath d='M20 14h2'/%3E%3Cpath d='M15 13v2'/%3E%3Cpath d='M9 13v2'/%3E%3C/g%3E%3Cg transform='translate(16 236) rotate(10 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='m12 14-1 1'/%3E%3Cpath d='m13.75 18.25-1.25 1.42'/%3E%3Cpath d='M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12'/%3E%3Cpath d='M18.8 9.3a1 1 0 0 0 2.1 7.7'/%3E%3Cpath d='M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z'/%3E%3C/g%3E%3Cg transform='translate(86 240) rotate(-6 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Crect width='20' height='12' x='2' y='6' rx='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Cpath d='M6 12h.01M18 12h.01'/%3E%3C/g%3E%3Cg transform='translate(160 238) rotate(6 13.200000000000001 13.200000000000001) scale(1.1)'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/g%3E%3Cg transform='translate(226 242) rotate(-9 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2'/%3E%3Cpath d='M15 18H9'/%3E%3Cpath d='M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14'/%3E%3Ccircle cx='17' cy='18' r='2'/%3E%3Ccircle cx='7' cy='18' r='2'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%230f7a63' fill-opacity='.13'%3E%3Ccircle cx='62' cy='62' r='2.4'/%3E%3Ccircle cx='140' cy='54' r='1.9'/%3E%3Ccircle cx='212' cy='70' r='2.4'/%3E%3Ccircle cx='56' cy='142' r='1.9'/%3E%3Ccircle cx='136' cy='134' r='2.4'/%3E%3Ccircle cx='206' cy='142' r='1.9'/%3E%3Ccircle cx='58' cy='216' r='2.4'/%3E%3Ccircle cx='150' cy='208' r='1.9'/%3E%3Ccircle cx='276' cy='212' r='2.4'/%3E%3Ccircle cx='20' cy='122' r='1.9'/%3E%3Ccircle cx='284' cy='138' r='1.9'/%3E%3Ccircle cx='118' cy='288' r='2.2'/%3E%3C/g%3E%3C/svg%3E");
+    background-image: $bdj-papel-garabatos;
     background-size: 300px 300px;
   }
 
@@ -1781,20 +1915,23 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
   &__texto {
     flex: 1;
     resize: none;
+    /* Una línea mide lo mismo que el botón de enviar (40): 20 de línea + 9 + 9 + 2 de borde. */
     min-height: 2.5rem;
     max-height: 8rem;
-    padding: 0.625rem 0.875rem;
+    padding: 9px 0.875rem;
     border: 1px solid var(--color-border);
     border-radius: 1.25rem;
     background: var(--color-surface);
     color: var(--color-text-primary);
     font: inherit;
     font-size: 0.875rem;
+    line-height: 20px;
     field-sizing: content;
 
     &:focus {
       outline: none;
       border-color: var(--bdj-verde-hondo);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--bdj-verde-hondo) 18%, transparent);
     }
   }
 
@@ -1898,9 +2035,23 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
   }
 }
 
+/* El centro del panel vacío entra subiendo 6 px: una vez, al cerrar un chat o al llegar. */
+@keyframes bdj-vacio-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .bdj__chip--alerta {
+  .bdj__chip--alerta .bdj__contador--alerta {
     animation: none;
+  }
+  .bdj__vacio-centro {
+    animation-name: bdj-entra-chat-suave;
+  }
+  .bdj__vacio-accion {
+    transition: none;
   }
   /* Sin desplazamiento: solo aparece, para que no se sienta como un corte. */
   .bdj__hilo-panel:has(.bdj__hilo-head) {
@@ -1918,7 +2069,6 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: color-mix(in srgb, var(--color-text-primary) 45%, transparent);
 }
 
 .bdj-modal__card {
@@ -1926,9 +2076,7 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
   flex-direction: column;
   width: min(30rem, 100%);
   max-height: calc(100dvh - 2rem);
-  border-radius: 0.875rem;
   background: var(--color-surface);
-  box-shadow: var(--shadow-lg, 0 20px 50px rgba(0, 0, 0, 0.25));
   overflow: hidden;
 }
 
@@ -1971,7 +2119,7 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
   &:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: var(--focus-ring);
+    box-shadow: var(--focus-campo);
   }
 }
 
@@ -1985,17 +2133,53 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 
 /* ── Ventana «Configuración del asistente» ───────────────────────── */
 .bdj-cfg {
-  width: min(36rem, 100%);
+  /* Más ancho (2026-12-06): en 36rem «Cómo se presenta» dejaba al formulario una columna de
+     ~170 px. Con 55rem caben formulario y vista previa lado a lado en escritorio; por debajo, la
+     consulta de contenedor de `personalidad-asistente` lo pasa a una columna. */
+  width: min(55rem, 100%);
 
   .bdj-modal__body {
     gap: 0.375rem;
+    padding: 1.5rem;
+
+    @media (max-width: 480px) {
+      padding: 1.25rem 1rem;
+    }
   }
 
-  /* En la cabecera eran grupos en línea; aquí, cada uno en su renglón y sin el margen lateral. */
+  /* En la cabecera eran grupos en línea; aquí, cada uno en su renglón y sin el margen lateral.
+     Dentro del modal los campos van al alto de los demás (`--control-h`) y con letra de formulario. */
   .bdj__auto {
     display: flex;
-    margin: 0 0 0.75rem;
-    font-size: 0.8125rem;
+    gap: 0.5rem;
+    margin: 0.25rem 0 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .bdj__auto-min {
+    height: var(--control-h);
+    padding: 0 0.625rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+
+    &--nota {
+      flex: 1 1 16rem;
+      width: auto;
+      min-width: 0;
+    }
+  }
+
+  .bdj__auto-nunca {
+    gap: 0.375rem;
+    margin-left: 0.25rem;
+  }
+
+  .bdj__auto-guardar {
+    height: var(--control-h);
+    padding: 0 1rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
   }
 
   .bdj__info {
@@ -2003,19 +2187,53 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     border: none;
     background: none;
   }
+
+  .bdj__info-etq {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  /* Con la etiqueta en dos renglones (teléfono), la casilla va con el primero, no en medio. */
+  .bdj__stock {
+    align-items: flex-start;
+    line-height: 1.4;
+
+    input {
+      flex: none;
+      margin: 0.125rem 0 0;
+    }
+  }
+
+  .bdj__info-texto {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .bdj__info-pie {
+    font-size: 0.75rem;
+  }
 }
 
+/* Cada apartado, separado del anterior por una línea fina: con el modal ancho los títulos sueltos
+   se perdían entre los campos y no se veía dónde acababa uno y empezaba el otro. */
 .bdj-cfg__titulo {
   margin: 0.5rem 0 0;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   color: var(--color-text-primary);
+
+  & ~ & {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-border);
+  }
 }
 
 .bdj__stock {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
 
@@ -2033,7 +2251,9 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 
 .bdj-cfg__ayuda {
   margin: 0 0 0.25rem;
-  font-size: 0.75rem;
+  max-width: 68ch;
+  font-size: 0.8125rem;
+  line-height: 1.45;
   color: var(--color-text-secondary);
 }
 

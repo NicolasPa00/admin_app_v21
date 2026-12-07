@@ -108,7 +108,7 @@
         [value]="fIdTransaccion()"
         (input)="fIdTransaccion.set($any($event.target).value); faltaIdTransaccion.set(false)"
       />
-      <button type="submit" class="btn btn--secondary btn--sm" [disabled]="guardando()">
+      <button type="submit" class="btn btn--secondary" [disabled]="guardando()">
         <lucide-icon name="check-circle-2" [size]="16" aria-hidden="true" />
         Verificar pago
       </button>
@@ -156,9 +156,7 @@
         }
       </select>
 
-      <button type="button" class="btn btn--link es-tactil" (click)="limpiarFiltros()">
-        Limpiar
-      </button>
+      <button type="button" class="btn btn--ghost" (click)="limpiarFiltros()">Limpiar</button>
     </div>
   </div>
 
@@ -235,7 +233,7 @@
                 </td>
 
                 <!-- Un <td> con display:flex rompe los bordes de celda: spans en bloque. -->
-                <td class="es-ancho">
+                <td class="es-ancho es-celda-nombre">
                   <span class="cob__negocio">{{ fila.negocio }}</span>
                   @if (fila.email_contacto) {
                     <span class="cob__meta">{{ fila.email_contacto }}</span>

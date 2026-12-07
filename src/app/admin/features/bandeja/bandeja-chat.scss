@@ -70,6 +70,38 @@
     }
   }
 
+  /* En el teléfono (≤480 px) la pastilla deja la banda y el tiempo va en la línea del teléfono,
+     delante de él: así el nombre del cliente conserva su ancho. Lo dice también el `role=timer`
+     de la pastilla, que sigue en el DOM para el lector de pantalla. */
+  &__ventana-linea {
+    display: none;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    lucide-icon {
+      display: inline-flex;
+      vertical-align: -2px;
+      margin-right: 3px;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    &__ventana {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    &__ventana-linea {
+      display: inline;
+    }
+  }
+
   &__ventana-texto {
     font-weight: 500;
     opacity: 0.85;
@@ -416,7 +448,7 @@
   &:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: var(--focus-ring);
+    box-shadow: var(--focus-campo);
   }
 }
 

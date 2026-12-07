@@ -79,16 +79,12 @@
     }
   }
 
+  /* Filtrar y Limpiar: una celda más de la rejilla, abajo con los campos (todos miden
+     `--control-h`), como en Cartera y Cobranza. */
   &__filtros-acciones {
-    grid-column: 1 / -1;
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-  }
-
-  &__btn-export {
-    margin-left: auto;
+    align-items: flex-end;
+    gap: 8px;
   }
 
   &__spin {
@@ -290,10 +286,6 @@
   .aud__detail-row > td {
     padding: 4px 0 0;
     background: transparent;
-  }
-
-  .aud__btn-export {
-    margin-left: 0;
   }
 
   /* Tabla | Negocio y Registro | Usuario: que un nombre largo no se pegue al de al lado. */

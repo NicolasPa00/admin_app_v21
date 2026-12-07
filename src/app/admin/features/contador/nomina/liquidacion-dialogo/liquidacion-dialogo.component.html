@@ -1,7 +1,7 @@
 <!-- Liquidación de un empleado en un periodo, o su nota de ajuste «Reemplazar». -->
 <dialog
   #dialogo
-  class="em-dialogo"
+  class="em-dialogo es-modal__tarjeta"
   aria-labelledby="ne-liq-titulo"
   (cancel)="$event.preventDefault(); cerrar()"
 >
@@ -41,465 +41,490 @@
       </label>
     }
 
-    <section class="em-seccion" aria-labelledby="ne-liq-dev">
-      <h3 id="ne-liq-dev">Devengados</h3>
-      <div class="em-rejilla">
-        <label class="em-campo">
-          <span>Días trabajados</span>
-          <input
-            type="number"
-            min="0"
-            max="30"
-            step="1"
-            [value]="form().dias_trabajados"
-            (input)="poner('dias_trabajados', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Sueldo trabajado</span>
-          <input
-            type="number"
-            min="0"
-            inputmode="decimal"
-            [value]="form().sueldo_trabajado"
-            (input)="poner('sueldo_trabajado', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Auxilio de transporte</span>
-          <input
-            type="number"
-            min="0"
-            inputmode="decimal"
-            [value]="form().auxilio_transporte"
-            (input)="poner('auxilio_transporte', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Viáticos (no salariales)</span>
-          <input
-            type="number"
-            min="0"
-            inputmode="decimal"
-            [value]="form().viaticos"
-            (input)="poner('viaticos', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Vacaciones: días</span>
-          <input
-            type="number"
-            min="0"
-            step="1"
-            [value]="form().vacaciones_dias"
-            (input)="poner('vacaciones_dias', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Vacaciones: pago</span>
-          <input
-            type="number"
-            min="0"
-            inputmode="decimal"
-            [value]="form().vacaciones_pago"
-            (input)="poner('vacaciones_pago', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Prima: días</span>
-          <input
-            type="number"
-            min="0"
-            step="1"
-            [value]="form().primas_dias"
-            (input)="poner('primas_dias', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Prima: pago</span>
-          <input
-            type="number"
-            min="0"
-            inputmode="decimal"
-            [value]="form().primas_pago"
-            (input)="poner('primas_pago', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Cesantías</span>
-          <input
-            type="number"
-            min="0"
-            inputmode="decimal"
-            [value]="form().cesantias_pago"
-            (input)="poner('cesantias_pago', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Intereses de cesantías</span>
-          <input
-            type="number"
-            min="0"
-            inputmode="decimal"
-            [value]="form().cesantias_intereses"
-            (input)="poner('cesantias_intereses', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Bonificación salarial</span>
-          <input
-            type="number"
-            min="0"
-            inputmode="decimal"
-            [value]="form().bonificacion_s"
-            (input)="poner('bonificacion_s', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Bonificación no salarial</span>
-          <input
-            type="number"
-            min="0"
-            inputmode="decimal"
-            [value]="form().bonificacion_ns"
-            (input)="poner('bonificacion_ns', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Comisiones</span>
-          <input
-            type="number"
-            min="0"
-            inputmode="decimal"
-            [value]="form().comisiones"
-            (input)="poner('comisiones', $any($event.target).value)"
-          />
-        </label>
+    <section class="em-seccion es-modal__grupo" aria-labelledby="ne-liq-dev">
+      <h3 class="es-modal__grupo-titulo" id="ne-liq-dev">Devengados</h3>
+      <div class="es-capa em-capa">
+        <div class="em-rejilla">
+          <label class="em-campo">
+            <span>Días trabajados</span>
+            <input
+              type="number"
+              min="0"
+              max="30"
+              step="1"
+              [value]="form().dias_trabajados"
+              (input)="poner('dias_trabajados', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Sueldo trabajado</span>
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [value]="form().sueldo_trabajado"
+              (input)="poner('sueldo_trabajado', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Auxilio de transporte</span>
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [value]="form().auxilio_transporte"
+              (input)="poner('auxilio_transporte', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Viáticos (no salariales)</span>
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [value]="form().viaticos"
+              (input)="poner('viaticos', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Vacaciones: días</span>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              [value]="form().vacaciones_dias"
+              (input)="poner('vacaciones_dias', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Vacaciones: pago</span>
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [value]="form().vacaciones_pago"
+              (input)="poner('vacaciones_pago', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Prima: días</span>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              [value]="form().primas_dias"
+              (input)="poner('primas_dias', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Prima: pago</span>
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [value]="form().primas_pago"
+              (input)="poner('primas_pago', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Cesantías</span>
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [value]="form().cesantias_pago"
+              (input)="poner('cesantias_pago', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Intereses de cesantías</span>
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [value]="form().cesantias_intereses"
+              (input)="poner('cesantias_intereses', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Bonificación salarial</span>
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [value]="form().bonificacion_s"
+              (input)="poner('bonificacion_s', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Bonificación no salarial</span>
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [value]="form().bonificacion_ns"
+              (input)="poner('bonificacion_ns', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Comisiones</span>
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [value]="form().comisiones"
+              (input)="poner('comisiones', $any($event.target).value)"
+            />
+          </label>
+        </div>
       </div>
     </section>
 
-    <section class="em-seccion" aria-labelledby="ne-liq-horas">
-      <h3 id="ne-liq-horas">Horas extra y recargos</h3>
-      <div class="em-lineas">
-        @for (h of horas(); track h.id) {
-          <div class="ne-fila">
-            <label class="em-campo">
-              <span>Tipo</span>
-              <select (change)="ponerHora(h.id, 'tipo', $any($event.target).value)">
-                @for (t of HORAS; track t.tipo) {
-                  <option [value]="t.tipo" [selected]="h.tipo === t.tipo">
-                    {{ t.texto }} ({{ t.porcentaje }} %)
-                  </option>
-                }
-              </select>
-            </label>
-            <label class="em-campo">
-              <span>Horas</span>
-              <input
-                type="number"
-                min="1"
-                step="1"
-                [value]="h.cantidad"
-                (input)="ponerHora(h.id, 'cantidad', $any($event.target).value)"
-              />
-            </label>
-            <label class="em-campo">
-              <span>Pago</span>
-              <input
-                type="number"
-                min="0"
-                inputmode="decimal"
-                [value]="h.pago"
-                (input)="ponerHora(h.id, 'pago', $any($event.target).value)"
-              />
-            </label>
-            <button
-              type="button"
-              class="em-quitar"
-              aria-label="Quitar la hora extra"
-              (click)="quitarHora(h.id)"
-            >
-              <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
-            </button>
-          </div>
-        }
-      </div>
-      <div class="em-fila-boton">
-        <button type="button" class="btn btn--secondary" (click)="agregarHora()">
-          <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Hora extra o recargo
-        </button>
-      </div>
-    </section>
-
-    <section class="em-seccion" aria-labelledby="ne-liq-aus">
-      <h3 id="ne-liq-aus">Incapacidades y licencias</h3>
-      <p class="em-ayuda">
-        Son datos de salud: solo se ven aquí y en el detalle del empleado, nunca en el listado.
-      </p>
-      <div class="em-lineas">
-        @for (a of ausencias(); track a.id) {
-          <div class="ne-fila ne-fila--ausencia">
-            <label class="em-campo">
-              <span>Qué es</span>
-              <select (change)="ponerAusencia(a.id, 'clase', $any($event.target).value)">
-                <option value="INC" [selected]="a.clase === 'INC'">Incapacidad</option>
-                <option value="MP" [selected]="a.clase === 'MP'">
-                  Licencia de maternidad o paternidad
-                </option>
-                <option value="R" [selected]="a.clase === 'R'">Licencia remunerada</option>
-                <option value="NR" [selected]="a.clase === 'NR'">Licencia no remunerada</option>
-              </select>
-            </label>
-            @if (a.clase === 'INC') {
+    <section class="em-seccion es-modal__grupo" aria-labelledby="ne-liq-horas">
+      <h3 class="es-modal__grupo-titulo" id="ne-liq-horas">Horas extra y recargos</h3>
+      <div class="es-capa em-capa">
+        <div class="em-lineas em-tabla">
+          @if (horas().length) {
+            <div class="em-tabla__cab ne-fila" aria-hidden="true">
+              <span>Tipo</span><span>Horas</span><span>Pago</span><span></span>
+            </div>
+          }
+          @for (h of horas(); track h.id) {
+            <div class="ne-fila">
               <label class="em-campo">
-                <span>Origen</span>
-                <select (change)="ponerAusencia(a.id, 'tipo', $any($event.target).value)">
-                  <option value="1" [selected]="a.tipo === '1'">Común</option>
-                  <option value="2" [selected]="a.tipo === '2'">Profesional</option>
-                  <option value="3" [selected]="a.tipo === '3'">Laboral</option>
+                <span>Tipo</span>
+                <select (change)="ponerHora(h.id, 'tipo', $any($event.target).value)">
+                  @for (t of HORAS; track t.tipo) {
+                    <option [value]="t.tipo" [selected]="h.tipo === t.tipo">
+                      {{ t.texto }} ({{ t.porcentaje }} %)
+                    </option>
+                  }
                 </select>
               </label>
-            }
-            <label class="em-campo">
-              <span>Desde</span>
-              <input
-                type="date"
-                [value]="a.fecha_inicio"
-                (input)="ponerAusencia(a.id, 'fecha_inicio', $any($event.target).value)"
-              />
-            </label>
-            <label class="em-campo">
-              <span>Hasta</span>
-              <input
-                type="date"
-                [value]="a.fecha_fin"
-                (input)="ponerAusencia(a.id, 'fecha_fin', $any($event.target).value)"
-              />
-            </label>
-            <label class="em-campo">
-              <span>Días</span>
-              <input
-                type="number"
-                min="1"
-                step="1"
-                [value]="a.cantidad"
-                (input)="ponerAusencia(a.id, 'cantidad', $any($event.target).value)"
-              />
-            </label>
-            @if (a.clase !== 'NR') {
+              <label class="em-campo">
+                <span>Horas</span>
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  [value]="h.cantidad"
+                  (input)="ponerHora(h.id, 'cantidad', $any($event.target).value)"
+                />
+              </label>
               <label class="em-campo">
                 <span>Pago</span>
                 <input
                   type="number"
                   min="0"
                   inputmode="decimal"
-                  [value]="a.pago"
-                  (input)="ponerAusencia(a.id, 'pago', $any($event.target).value)"
+                  [value]="h.pago"
+                  (input)="ponerHora(h.id, 'pago', $any($event.target).value)"
                 />
               </label>
-            }
-            <button
-              type="button"
-              class="em-quitar"
-              aria-label="Quitar"
-              (click)="quitarAusencia(a.id)"
-            >
-              <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
-            </button>
-          </div>
-        }
-      </div>
-      <div class="em-fila-boton">
-        <button type="button" class="btn btn--secondary" (click)="agregarAusencia()">
-          <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Incapacidad o licencia
-        </button>
-      </div>
-    </section>
-
-    <section class="em-seccion" aria-labelledby="ne-liq-otros">
-      <h3 id="ne-liq-otros">Otros conceptos</h3>
-      <div class="em-lineas">
-        @for (c of conceptos(); track c.id) {
-          <div class="ne-fila">
-            <label class="em-campo">
-              <span>Descripción</span>
-              <input
-                maxlength="100"
-                [value]="c.descripcion"
-                (input)="ponerConcepto(c.id, 'descripcion', $any($event.target).value)"
-              />
-            </label>
-            <label class="em-campo">
-              <span>Salarial</span>
-              <input
-                type="number"
-                min="0"
-                inputmode="decimal"
-                [value]="c.salarial"
-                (input)="ponerConcepto(c.id, 'salarial', $any($event.target).value)"
-              />
-            </label>
-            <label class="em-campo">
-              <span>No salarial</span>
-              <input
-                type="number"
-                min="0"
-                inputmode="decimal"
-                [value]="c.no_salarial"
-                (input)="ponerConcepto(c.id, 'no_salarial', $any($event.target).value)"
-              />
-            </label>
-            <button
-              type="button"
-              class="em-quitar"
-              aria-label="Quitar el concepto"
-              (click)="quitarConcepto(c.id)"
-            >
-              <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
-            </button>
-          </div>
-        }
-      </div>
-      <div class="em-fila-boton">
-        <button type="button" class="btn btn--secondary" (click)="agregarConcepto()">
-          <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Concepto
-        </button>
+              <button
+                type="button"
+                class="em-quitar"
+                aria-label="Quitar la hora extra"
+                (click)="quitarHora(h.id)"
+              >
+                <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+              </button>
+            </div>
+          }
+        </div>
+        <div class="em-fila-boton">
+          <button type="button" class="btn btn--secondary" (click)="agregarHora()">
+            <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Hora extra o recargo
+          </button>
+        </div>
       </div>
     </section>
 
-    <section class="em-seccion" aria-labelledby="ne-liq-ded">
-      <h3 id="ne-liq-ded">Deducciones</h3>
-      <div class="em-rejilla">
-        <label class="em-campo">
-          <span>Salud (%)</span>
-          <input
-            type="number"
-            min="0"
-            max="100"
-            step="0.01"
-            [value]="form().salud_pct"
-            (input)="poner('salud_pct', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Salud (valor)</span>
-          <input
-            type="number"
-            min="0"
-            inputmode="decimal"
-            [value]="form().salud"
-            (input)="poner('salud', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Pensión (%)</span>
-          <input
-            type="number"
-            min="0"
-            max="100"
-            step="0.01"
-            [value]="form().pension_pct"
-            (input)="poner('pension_pct', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Pensión (valor)</span>
-          <input
-            type="number"
-            min="0"
-            inputmode="decimal"
-            [value]="form().pension"
-            (input)="poner('pension', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Fondo de solidaridad (%)</span>
-          <input
-            type="number"
-            min="0"
-            max="100"
-            step="0.01"
-            [value]="form().fsp_pct"
-            (input)="poner('fsp_pct', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Fondo de solidaridad (valor)</span>
-          <input
-            type="number"
-            min="0"
-            inputmode="decimal"
-            [value]="form().fsp"
-            (input)="poner('fsp', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Retención en la fuente</span>
-          <input
-            type="number"
-            min="0"
-            inputmode="decimal"
-            [value]="form().retencion"
-            (input)="poner('retencion', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Anticipos</span>
-          <input
-            type="number"
-            min="0"
-            inputmode="decimal"
-            [value]="form().anticipos"
-            (input)="poner('anticipos', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo">
-          <span>Otras deducciones</span>
-          <input
-            type="number"
-            min="0"
-            inputmode="decimal"
-            [value]="form().otras"
-            (input)="poner('otras', $any($event.target).value)"
-          />
-        </label>
+    <section class="em-seccion es-modal__grupo" aria-labelledby="ne-liq-aus">
+      <h3 class="es-modal__grupo-titulo" id="ne-liq-aus">Incapacidades y licencias</h3>
+      <div class="es-capa em-capa">
+        <p class="em-ayuda">
+          Son datos de salud: solo se ven aquí y en el detalle del empleado, nunca en el listado.
+        </p>
+        <div class="em-lineas em-tabla">
+          @for (a of ausencias(); track a.id) {
+            <div class="ne-fila ne-fila--ausencia">
+              <label class="em-campo">
+                <span>Qué es</span>
+                <select (change)="ponerAusencia(a.id, 'clase', $any($event.target).value)">
+                  <option value="INC" [selected]="a.clase === 'INC'">Incapacidad</option>
+                  <option value="MP" [selected]="a.clase === 'MP'">
+                    Licencia de maternidad o paternidad
+                  </option>
+                  <option value="R" [selected]="a.clase === 'R'">Licencia remunerada</option>
+                  <option value="NR" [selected]="a.clase === 'NR'">Licencia no remunerada</option>
+                </select>
+              </label>
+              @if (a.clase === 'INC') {
+                <label class="em-campo">
+                  <span>Origen</span>
+                  <select (change)="ponerAusencia(a.id, 'tipo', $any($event.target).value)">
+                    <option value="1" [selected]="a.tipo === '1'">Común</option>
+                    <option value="2" [selected]="a.tipo === '2'">Profesional</option>
+                    <option value="3" [selected]="a.tipo === '3'">Laboral</option>
+                  </select>
+                </label>
+              }
+              <label class="em-campo">
+                <span>Desde</span>
+                <input
+                  type="date"
+                  [value]="a.fecha_inicio"
+                  (input)="ponerAusencia(a.id, 'fecha_inicio', $any($event.target).value)"
+                />
+              </label>
+              <label class="em-campo">
+                <span>Hasta</span>
+                <input
+                  type="date"
+                  [value]="a.fecha_fin"
+                  (input)="ponerAusencia(a.id, 'fecha_fin', $any($event.target).value)"
+                />
+              </label>
+              <label class="em-campo">
+                <span>Días</span>
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  [value]="a.cantidad"
+                  (input)="ponerAusencia(a.id, 'cantidad', $any($event.target).value)"
+                />
+              </label>
+              @if (a.clase !== 'NR') {
+                <label class="em-campo">
+                  <span>Pago</span>
+                  <input
+                    type="number"
+                    min="0"
+                    inputmode="decimal"
+                    [value]="a.pago"
+                    (input)="ponerAusencia(a.id, 'pago', $any($event.target).value)"
+                  />
+                </label>
+              }
+              <button
+                type="button"
+                class="em-quitar"
+                aria-label="Quitar"
+                (click)="quitarAusencia(a.id)"
+              >
+                <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+              </button>
+            </div>
+          }
+        </div>
+        <div class="em-fila-boton">
+          <button type="button" class="btn btn--secondary" (click)="agregarAusencia()">
+            <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Incapacidad o licencia
+          </button>
+        </div>
       </div>
-      <div class="em-lineas">
-        @for (l of libranzas(); track l.id) {
-          <div class="ne-fila ne-fila--corta">
-            <label class="em-campo">
-              <span>Libranza (entidad)</span>
-              <input
-                maxlength="100"
-                [value]="l.descripcion"
-                (input)="ponerLibranza(l.id, 'descripcion', $any($event.target).value)"
-              />
-            </label>
-            <label class="em-campo">
-              <span>Valor</span>
-              <input
-                type="number"
-                min="0"
-                inputmode="decimal"
-                [value]="l.deduccion"
-                (input)="ponerLibranza(l.id, 'deduccion', $any($event.target).value)"
-              />
-            </label>
-            <button
-              type="button"
-              class="em-quitar"
-              aria-label="Quitar la libranza"
-              (click)="quitarLibranza(l.id)"
-            >
-              <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
-            </button>
-          </div>
-        }
+    </section>
+
+    <section class="em-seccion es-modal__grupo" aria-labelledby="ne-liq-otros">
+      <h3 class="es-modal__grupo-titulo" id="ne-liq-otros">Otros conceptos</h3>
+      <div class="es-capa em-capa">
+        <div class="em-lineas em-tabla">
+          @if (conceptos().length) {
+            <div class="em-tabla__cab ne-fila" aria-hidden="true">
+              <span>Descripción</span><span>Salarial</span><span>No salarial</span><span></span>
+            </div>
+          }
+          @for (c of conceptos(); track c.id) {
+            <div class="ne-fila">
+              <label class="em-campo">
+                <span>Descripción</span>
+                <input
+                  maxlength="100"
+                  [value]="c.descripcion"
+                  (input)="ponerConcepto(c.id, 'descripcion', $any($event.target).value)"
+                />
+              </label>
+              <label class="em-campo">
+                <span>Salarial</span>
+                <input
+                  type="number"
+                  min="0"
+                  inputmode="decimal"
+                  [value]="c.salarial"
+                  (input)="ponerConcepto(c.id, 'salarial', $any($event.target).value)"
+                />
+              </label>
+              <label class="em-campo">
+                <span>No salarial</span>
+                <input
+                  type="number"
+                  min="0"
+                  inputmode="decimal"
+                  [value]="c.no_salarial"
+                  (input)="ponerConcepto(c.id, 'no_salarial', $any($event.target).value)"
+                />
+              </label>
+              <button
+                type="button"
+                class="em-quitar"
+                aria-label="Quitar el concepto"
+                (click)="quitarConcepto(c.id)"
+              >
+                <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+              </button>
+            </div>
+          }
+        </div>
+        <div class="em-fila-boton">
+          <button type="button" class="btn btn--secondary" (click)="agregarConcepto()">
+            <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Concepto
+          </button>
+        </div>
       </div>
-      <div class="em-fila-boton">
-        <button type="button" class="btn btn--secondary" (click)="agregarLibranza()">
-          <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Libranza
-        </button>
+    </section>
+
+    <section class="em-seccion es-modal__grupo" aria-labelledby="ne-liq-ded">
+      <h3 class="es-modal__grupo-titulo" id="ne-liq-ded">Deducciones</h3>
+      <div class="es-capa em-capa">
+        <div class="em-rejilla">
+          <label class="em-campo">
+            <span>Salud (%)</span>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+              [value]="form().salud_pct"
+              (input)="poner('salud_pct', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Salud (valor)</span>
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [value]="form().salud"
+              (input)="poner('salud', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Pensión (%)</span>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+              [value]="form().pension_pct"
+              (input)="poner('pension_pct', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Pensión (valor)</span>
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [value]="form().pension"
+              (input)="poner('pension', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Fondo de solidaridad (%)</span>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+              [value]="form().fsp_pct"
+              (input)="poner('fsp_pct', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Fondo de solidaridad (valor)</span>
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [value]="form().fsp"
+              (input)="poner('fsp', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Retención en la fuente</span>
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [value]="form().retencion"
+              (input)="poner('retencion', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Anticipos</span>
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [value]="form().anticipos"
+              (input)="poner('anticipos', $any($event.target).value)"
+            />
+          </label>
+          <label class="em-campo">
+            <span>Otras deducciones</span>
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              [value]="form().otras"
+              (input)="poner('otras', $any($event.target).value)"
+            />
+          </label>
+        </div>
+        <div class="em-lineas em-tabla">
+          @if (libranzas().length) {
+            <div class="em-tabla__cab ne-fila ne-fila--corta" aria-hidden="true">
+              <span>Libranza (entidad)</span><span>Valor</span><span></span>
+            </div>
+          }
+          @for (l of libranzas(); track l.id) {
+            <div class="ne-fila ne-fila--corta">
+              <label class="em-campo">
+                <span>Libranza (entidad)</span>
+                <input
+                  maxlength="100"
+                  [value]="l.descripcion"
+                  (input)="ponerLibranza(l.id, 'descripcion', $any($event.target).value)"
+                />
+              </label>
+              <label class="em-campo">
+                <span>Valor</span>
+                <input
+                  type="number"
+                  min="0"
+                  inputmode="decimal"
+                  [value]="l.deduccion"
+                  (input)="ponerLibranza(l.id, 'deduccion', $any($event.target).value)"
+                />
+              </label>
+              <button
+                type="button"
+                class="em-quitar"
+                aria-label="Quitar la libranza"
+                (click)="quitarLibranza(l.id)"
+              >
+                <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+              </button>
+            </div>
+          }
+        </div>
+        <div class="em-fila-boton">
+          <button type="button" class="btn btn--secondary" (click)="agregarLibranza()">
+            <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Libranza
+          </button>
+        </div>
       </div>
     </section>
 
@@ -511,14 +536,21 @@
     }
   </form>
 
-  <footer class="em-pie">
-    <p class="em-pie__total">
-      Devengado {{ dinero(vista().devengados) }} · Deducciones {{ dinero(vista().deducciones) }} ·
-      Neto <b>{{ dinero(vista().comprobante) }}</b>
-      @if (faltan().length) {
-        <br />Falta {{ faltan().join(', ') }}.
-      }
-    </p>
+  <footer class="em-pie es-modal__pie">
+    <div class="em-totales">
+      <p class="em-total em-total--sec">
+        <span class="em-total__etq">Devengado</span>
+        <b class="em-total__valor">{{ dinero(vista().devengados) }}</b>
+      </p>
+      <p class="em-total em-total--sec">
+        <span class="em-total__etq">Deducciones</span>
+        <b class="em-total__valor">{{ dinero(vista().deducciones) }}</b>
+      </p>
+      <p class="em-total">
+        <span class="em-total__etq">Neto a pagar</span>
+        <b class="em-total__valor">{{ dinero(vista().comprobante) }}</b>
+      </p>
+    </div>
     <button type="button" class="btn btn--secondary" [disabled]="enviando()" (click)="cerrar()">
       Cancelar
     </button>
@@ -533,5 +565,8 @@
       }
       {{ modo() === 'REEMPLAZAR' ? 'Enviar el ajuste' : 'Guardar' }}
     </button>
+    @if (faltan().length) {
+      <p class="em-pie__falta">Falta {{ faltan().join(', ') }}.</p>
+    }
   </footer>
 </dialog>

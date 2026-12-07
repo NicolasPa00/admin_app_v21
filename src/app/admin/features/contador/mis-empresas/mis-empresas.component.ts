@@ -6,7 +6,6 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { TitleCasePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Subscription, distinctUntilChanged, map } from 'rxjs';
@@ -21,13 +20,22 @@ import {
   TriangleAlert,
   XCircle,
   CircleAlert,
+  Building2,
+  UtensilsCrossed,
+  CalendarCheck,
+  Smartphone,
+  Dumbbell,
+  Car,
+  Store,
+  Trophy,
 } from '../../../../core/icons/phosphor';
 
 import { ContadorService } from '../../../data-access/contador.service';
 import { InvitacionesContadorComponent } from './invitaciones/invitaciones.component';
 import { AuthService } from '../../../../auth/data-access/auth.service';
 import { esSuperAdmin } from '../../../../auth/models/roles';
-import { AlertaEmpresa, Empresa } from '../../../models/contador.models';
+import { inicialesNegocio } from '../../../../core/utils/iniciales-negocio';
+import { AlertaEmpresa, Empresa, NivelAlerta } from '../../../models/contador.models';
 import {
   NIVEL_ALERTA,
   SEMAFORO,
@@ -44,6 +52,17 @@ import {
 
 type FiltroEmpresas = 'todas' | 'alertas';
 
+/** El ícono de cada módulo (el mismo mapa que las tarjetas de negocio del Inicio). */
+const ICONO_MODULO: Record<string, string> = {
+  RESTAURANTE: 'utensils-crossed',
+  RESERVA: 'calendar-check',
+  CELULARES: 'smartphone',
+  GIMNASIO: 'dumbbell',
+  PARQUEADERO: 'car',
+  TIENDA: 'store',
+  EVENTOS: 'trophy',
+};
+
 /** Cuántas alertas se enseñan en la tarjeta; el resto está en la ficha. */
 const ALERTAS_EN_TARJETA = 3;
 
@@ -59,7 +78,7 @@ const ALERTAS_EN_TARJETA = 3;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   // CUENTAS-Y-MODOS (ADR-034 Enmienda 1): invitaciones y «Pedir acceso» de la contadora.
-  imports: [RouterLink, LucideAngularModule, TitleCasePipe, InvitacionesContadorComponent],
+  imports: [RouterLink, LucideAngularModule, InvitacionesContadorComponent],
   providers: [
     {
       provide: LUCIDE_ICONS,
@@ -74,6 +93,14 @@ const ALERTAS_EN_TARJETA = 3;
         Search,
         TriangleAlert,
         XCircle,
+        Building2,
+        UtensilsCrossed,
+        CalendarCheck,
+        Smartphone,
+        Dumbbell,
+        Car,
+        Store,
+        Trophy,
       }),
     },
   ],
@@ -98,6 +125,8 @@ export class MisEmpresasComponent {
   protected readonly etiquetaCorta = etiquetaCorta;
   protected readonly etiquetaRegimen = etiquetaRegimen;
   protected readonly etiquetaFe = etiquetaFe;
+  /** Iniciales para el cuadro de la empresa (el portal no recibe el logo del negocio). */
+  protected readonly iniciales = inicialesNegocio;
 
   /** El periodo de la URL (o el mes en curso si no viene o no es válido). */
   protected readonly periodo = toSignal(
@@ -220,10 +249,54 @@ export class MisEmpresasComponent {
     return sigla ? t : a.toLowerCase() + t.slice(1);
   }
 
+  protected nombre(e: Empresa): string {
+    return e.nombre || 'Empresa #' + e.id_negocio;
+  }
+
+  /**
+   * ¿La empresa no tiene cifras que el portal sepa leer? (su módulo no se lee todavía y no emite
+   * con EscalApp). Entonces la tarjeta lleva una sola línea del módulo, nunca un bloque gris.
+   */
+  protected sinCifras(e: Empresa): boolean {
+    return !!e.cifras && !e.cifras.soportado && !e.fe?.configurada;
+  }
+
+  /** «RESERVA» → «Reserva»; sin módulo, vacío. */
+  protected nombreModulo(e: Empresa): string {
+    const t = (e.modulo ?? '').trim().toLocaleLowerCase('es');
+    return t ? t.charAt(0).toLocaleUpperCase('es') + t.slice(1) : '';
+  }
+
+  /** El ícono del módulo, el mismo que en las tarjetas del Inicio. */
+  protected iconoModulo(modulo: string | null | undefined): string {
+    return ICONO_MODULO[(modulo ?? '').toUpperCase().replace(/\s+/g, '_')] ?? 'building-2';
+  }
+
+  /** Nivel de la alerta → modificador de `.es-negocio__aviso`. */
+  protected tonoAlerta(nivel: NivelAlerta): 'error' | 'warning' | 'info' {
+    return nivel === 'ROJO' ? 'error' : nivel === 'AMBAR' ? 'warning' : 'info';
+  }
+
   protected nit(e: Empresa): string | null {
     const f = e.fiscal;
     if (!f?.numero_documento) return null;
     return f.dv ? `${f.numero_documento}-${f.dv}` : f.numero_documento;
+  }
+
+  /**
+   * La segunda línea gris de la tarjeta: régimen, responsabilidades y si emite con EscalApp. Vacía
+   * si la empresa no tiene nada de eso registrado.
+   */
+  protected lineaFiscal(e: Empresa): string {
+    const partes = this.responsabilidades(e);
+    if (e.fe) {
+      partes.push(
+        e.fe.configurada
+          ? `Factura electrónica: ${etiquetaFe(e.fe.estado, e.fe.ambiente)}`
+          : 'No emite con EscalApp',
+      );
+    }
+    return partes.join(' · ');
   }
 
   protected responsabilidades(e: Empresa): string[] {

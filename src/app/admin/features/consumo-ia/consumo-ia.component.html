@@ -16,7 +16,7 @@
     </div>
 
     <div class="cia__head-actions">
-      <div class="ui-filtros es-filtros-marco cia__rangos" role="group" aria-label="Periodo">
+      <div class="ui-filtros cia__rangos" role="group" aria-label="Periodo">
         @for (v of ventanas; track v) {
           <button
             type="button"
@@ -553,7 +553,7 @@
                     <input
                       type="text"
                       maxlength="200"
-                      placeholder="Ej.: recarga con tarjeta de la empresa"
+                      placeholder="Ej.: recarga con tarjeta"
                       [value]="formNota()"
                       (input)="formNota.set(leerInput($event))"
                     />

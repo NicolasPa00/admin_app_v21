@@ -94,18 +94,21 @@
        Resumen y Movimientos: en «Cuentas y tarifas» no aplica. ── -->
   @if (pestana() !== 'ajustes') {
     <div class="car__toolbar">
-      <div class="ui-filtros car__desliza" role="group" aria-label="Periodo">
-        @for (p of periodos; track p.v) {
-          <button
-            type="button"
-            class="ui-filtro"
-            [class.ui-filtro--on]="periodo() === p.v"
-            [attr.aria-pressed]="periodo() === p.v"
-            (click)="elegirPeriodo(p.v)"
-          >
-            {{ p.t }}
-          </button>
-        }
+      <div class="es-filtros">
+        <span class="es-filtros-rotulo">Periodo</span>
+        <div class="ui-filtros car__desliza" role="group" aria-label="Periodo">
+          @for (p of periodos; track p.v) {
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="periodo() === p.v"
+              [attr.aria-pressed]="periodo() === p.v"
+              (click)="elegirPeriodo(p.v)"
+            >
+              {{ p.t }}
+            </button>
+          }
+        </div>
       </div>
       @if (periodo() === 'personalizado') {
         <form class="car__rango" (submit)="$event.preventDefault(); aplicarRango()">
@@ -588,7 +591,7 @@
         />
         Ver anulados
       </label>
-      <button type="button" class="btn btn--secondary car__limpiar" (click)="limpiarFiltros()">
+      <button type="button" class="btn btn--ghost car__limpiar" (click)="limpiarFiltros()">
         Limpiar
       </button>
     </div>
@@ -748,7 +751,7 @@
                           class="es-accion-fila"
                           (click)="editar(m)"
                           [attr.aria-label]="'Editar movimiento del ' + m.fecha"
-                          title="Editar"
+                          data-rotulo="Editar"
                         >
                           <lucide-icon name="pencil" [size]="16" aria-hidden="true" />
                         </button>
@@ -850,7 +853,7 @@
                     class="es-accion-fila"
                     (click)="editarCuenta(c)"
                     [attr.aria-label]="'Editar ' + c.nombre"
-                    title="Editar"
+                    data-rotulo="Editar"
                   >
                     <lucide-icon name="pencil" [size]="16" aria-hidden="true" />
                   </button>
@@ -905,7 +908,7 @@
                     class="es-accion-fila"
                     (click)="editarTarifa(t)"
                     [attr.aria-label]="'Editar tarifa de ' + t.nombre"
-                    title="Editar"
+                    data-rotulo="Editar"
                   >
                     <lucide-icon name="pencil" [size]="16" aria-hidden="true" />
                   </button>
@@ -1045,9 +1048,9 @@
 
 <!-- ═════════════ Modal: movimiento ═════════════ -->
 @if (formAbierto()) {
-  <div class="car-modal" (click)="cerrarForm()" (keydown.escape)="cerrarForm()">
+  <div class="car-modal es-modal" (click)="cerrarForm()" (keydown.escape)="cerrarForm()">
     <div
-      class="car-modal__card car-modal__card--ancha"
+      class="car-modal__card es-modal__tarjeta car-modal__card--ancha"
       role="dialog"
       aria-modal="true"
       aria-labelledby="car-mov-title"
@@ -1414,9 +1417,9 @@
 
 <!-- ═════════════ Modal: anular ═════════════ -->
 @if (anulando(); as m) {
-  <div class="car-modal" (click)="anulando.set(null)" (keydown.escape)="anulando.set(null)">
+  <div class="car-modal es-modal" (click)="anulando.set(null)" (keydown.escape)="anulando.set(null)">
     <div
-      class="car-modal__card car-modal__card--sm"
+      class="car-modal__card es-modal__tarjeta car-modal__card--sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="car-anu-title"
@@ -1475,12 +1478,12 @@
 <!-- ═════════════ Modal: cuenta ═════════════ -->
 @if (cuentaEditada(); as c) {
   <div
-    class="car-modal"
+    class="car-modal es-modal"
     (click)="cuentaEditada.set(null)"
     (keydown.escape)="cuentaEditada.set(null)"
   >
     <div
-      class="car-modal__card"
+      class="car-modal__card es-modal__tarjeta"
       role="dialog"
       aria-modal="true"
       aria-labelledby="car-cta-title"
@@ -1615,12 +1618,12 @@
 <!-- ═════════════ Modal: tarifa ═════════════ -->
 @if (tarifaEditada(); as t) {
   <div
-    class="car-modal"
+    class="car-modal es-modal"
     (click)="tarifaEditada.set(null)"
     (keydown.escape)="tarifaEditada.set(null)"
   >
     <div
-      class="car-modal__card"
+      class="car-modal__card es-modal__tarjeta"
       role="dialog"
       aria-modal="true"
       aria-labelledby="car-tar-title"

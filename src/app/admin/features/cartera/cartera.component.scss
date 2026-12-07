@@ -1014,7 +1014,6 @@
   align-items: center;
   justify-content: center;
   padding: var(--spacing-md);
-  background: color-mix(in oklab, var(--color-sidebar-bg) 55%, transparent);
 }
 
 .car-modal__card {
@@ -1024,9 +1023,6 @@
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xl, var(--shadow-lg));
 
   &--ancha {
     width: min(720px, calc(100vw - 2rem));
@@ -1121,6 +1117,8 @@
 .car-form__moneda {
   display: flex;
   align-items: stretch;
+  height: var(--control-h);
+  box-sizing: border-box;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -1130,15 +1128,16 @@
     box-shadow var(--transition-fast);
 
   &:focus-within {
-    border-color: var(--color-focus);
-    box-shadow: var(--focus-ring);
+    border-color: var(--color-primary);
+    box-shadow: var(--focus-campo);
   }
 
   input {
     flex: 1;
     min-width: 0;
-    /* El borde lo pone el envoltorio: así mide lo mismo que un `.input` suelto. */
-    padding: calc(var(--spacing-sm) - 1px) var(--spacing-md);
+    /* El borde y el alto los pone el envoltorio: así mide lo mismo que un `.input` suelto. */
+    height: 100%;
+    padding: 0 var(--spacing-md);
     border: none;
     background: transparent;
     font: inherit;
@@ -1147,6 +1146,7 @@
 
     &:focus {
       outline: none;
+      box-shadow: none; // el foco lo marca la envoltura (`:focus-within`)
     }
     &:disabled {
       color: var(--color-text-muted);
@@ -1165,9 +1165,12 @@
   font-weight: 600;
   color: var(--color-text-secondary);
   cursor: pointer;
+  // Vive DENTRO del campo del monto: toma su alto, no el de una lista suelta.
+  height: auto;
 
   &:focus {
     outline: none;
+    box-shadow: none;
   }
 }
 
@@ -1409,25 +1412,18 @@
     font-size: 0.75rem;
   }
 
-  /* Pastillas más estrechas para que la siguiente asome a medias bajo el desvanecido: así se ve
-     que hay más («Este año», «Personalizado»). */
+  /* El periodo en una fila que se desplaza de lado (la bandeja es la del estándar de filtros):
+     cada botoncito conserva su ancho, así el siguiente asoma a medias y se ve que hay más. */
   .car__desliza {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-    gap: 6px;
-    mask-image: linear-gradient(to right, black calc(100% - 48px), transparent);
-    padding-right: 48px;
-    scroll-padding-inline: 12px;
 
     &::-webkit-scrollbar {
       display: none;
     }
     > * {
       flex: none;
-    }
-    .ui-filtro {
-      padding-inline: 12px;
     }
   }
 

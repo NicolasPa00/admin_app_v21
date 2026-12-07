@@ -14,6 +14,19 @@
         >
       </p>
     </div>
+    <button
+      type="button"
+      class="btn btn--secondary aud__btn-export"
+      (click)="exportar()"
+      [disabled]="exportando()"
+    >
+      @if (exportando()) {
+        <lucide-icon name="loader-2" [size]="16" class="aud__spin" aria-hidden="true" />
+      } @else {
+        <lucide-icon name="download" [size]="16" aria-hidden="true" />
+      }
+      Exportar CSV
+    </button>
   </header>
 
   <!-- Pestañas -->
@@ -157,24 +170,12 @@
         />
       </label>
 
+      <!-- Las acciones de la fila, como en las demás barras de filtros del panel: mismo alto que los
+           campos y alineadas abajo con ellos. «Filtrar» secundario (no grita) y «Limpiar» fantasma
+           (un botón, no un enlace). Exportar es de la página: va en la cabecera. -->
       <div class="aud__filtros-acciones">
-        <button type="button" class="btn" (click)="aplicarFiltros()">Filtrar</button>
-        <button type="button" class="btn btn--link es-tactil" (click)="limpiarFiltros()">
-          Limpiar
-        </button>
-        <button
-          type="button"
-          class="btn btn--secondary aud__btn-export"
-          (click)="exportar()"
-          [disabled]="exportando()"
-        >
-          @if (exportando()) {
-            <lucide-icon name="loader-2" [size]="16" class="aud__spin" aria-hidden="true" />
-          } @else {
-            <lucide-icon name="download" [size]="16" aria-hidden="true" />
-          }
-          Exportar CSV
-        </button>
+        <button type="button" class="btn btn--secondary" (click)="aplicarFiltros()">Filtrar</button>
+        <button type="button" class="btn btn--ghost" (click)="limpiarFiltros()">Limpiar</button>
       </div>
     </div>
   </details>

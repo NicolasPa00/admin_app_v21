@@ -225,8 +225,8 @@
     font-size: var(--font-size-sm);
 
     &:focus {
-      outline: 2px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
-      outline-offset: 1px;
+      outline: none;
+      box-shadow: var(--focus-campo);
       border-color: var(--color-primary);
     }
 

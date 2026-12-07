@@ -167,28 +167,18 @@
 }
 
 .neg__table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--font-size-sm);
-
+  // La piel (cabecera blanca cerrada con borde fuerte, hover violeta al 8 %, nombre en violeta) es
+  // la de `.es-tabla`, igual que en todas las tablas del panel. Aquí solo lo propio de Negocios.
   thead th {
-    text-align: left;
     padding: 12px var(--spacing-md);
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    color: var(--color-text-secondary);
-    white-space: nowrap;
-    background: var(--color-surface-sunken);
   }
 
   // Todas las celdas arriba y con el mismo relleno: así los sellos de Vencimiento y Estado y el
   // nombre empiezan en la misma línea, haya o no una segunda línea debajo.
   tbody td {
     padding: 14px var(--spacing-md);
-    border-top: 1px solid var(--color-border);
     vertical-align: top;
     line-height: 24px;
-    color: var(--color-text-primary);
   }
 
   // Un sello suelto en la celda se apoya arriba, igual que el de Vencimiento (que va en columna).
@@ -196,18 +186,9 @@
     vertical-align: top;
   }
 
-  tbody tr:first-child td {
-    border-top: none;
-  }
-  // 56 px como mínimo por fila (en una tabla, `height` es altura mínima).
-  tbody tr {
-    height: 56px;
-    transition: background-color 150ms ease;
-  }
-
   @media (hover: hover) and (pointer: fine) {
-    tbody tr:hover {
-      background: var(--color-surface-hover);
+    tbody tr:hover .neg__biz-name {
+      color: var(--color-primary);
     }
   }
 }
@@ -279,62 +260,8 @@
   margin-block: -6px;
 }
 
-.neg__icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: none;
-  border-radius: var(--radius-pieza);
-  background: transparent;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    transform 160ms var(--ease-out);
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled) {
-      color: var(--color-primary);
-      background: var(--color-surface-sunken);
-    }
-  }
-
-  // «···» con su menú abierto: se queda marcado mientras el menú está a la vista.
-  &.is-on {
-    color: var(--color-text-primary);
-    background: var(--color-surface-sunken);
-  }
-
-  // «···» en el peso de sus vecinos: los puntos de Phosphor regular (radio 12 en la rejilla de 256)
-  // se ven más finos que el lápiz. Un trazo de 8 los lleva al radio 16 de la variante Bold sin
-  // añadir otro dibujo al pack. `::ng-deep` porque el <path> lo pinta lucide-angular.
-  .neg__mas-ico ::ng-deep path {
-    stroke: currentColor;
-    stroke-width: 8px;
-  }
-
-  &:active:not(:disabled) {
-    transform: scale(0.94);
-  }
-
-  &:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-
-  // Con el dedo: 44 × 44 como mínimo.
-  @media (pointer: coarse) {
-    min-width: 44px;
-    min-height: 44px;
-  }
-  &:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-}
+// Los botones de ícono de la fila son `.es-accion-fila` del tema (comentario 3.2, 2026-12-06):
+// hover, presión, trazo y rótulo flotante iguales en todo el panel.
 
 // El menú «Más acciones»: la superficie y las opciones son `.es-menu` del tema; aquí solo dónde se
 // pinta (fijo junto al botón que lo abrió) y su ancho.
@@ -490,7 +417,6 @@
   align-items: center;
   justify-content: center;
   padding: var(--spacing-md);
-  background: rgba(0, 0, 0, 0.5);
 }
 
 /*
@@ -507,8 +433,6 @@
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
-  border-radius: var(--radius-tarjeta);
-  box-shadow: var(--shadow-lg);
 }
 
 .neg-modal__head {
@@ -627,13 +551,25 @@
   margin: 0;
 }
 
+// Cuerpo en capas (ronda 2 de los jueces): cada grupo de campos va en una capa hundida con su
+// título de grupo encima (12/600 gris, como `.es-modal__grupo-titulo`). El título ya no lleva raya:
+// la separación la hace la capa.
 .neg-modal__section {
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  color: var(--color-text-primary);
-  margin: var(--spacing-lg) 0 var(--spacing-sm);
-  padding-bottom: var(--spacing-xs);
-  border-bottom: 1px solid var(--color-border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin: 18px 0 8px;
+}
+
+.neg-modal__body .neg-form__grid {
+  padding: 14px 16px;
+  border-radius: var(--radius-capa);
+  background-color: var(--color-surface-sunken);
+}
+
+// Dos capas seguidas (p. ej. plan y luego sus campos) no se pegan.
+.neg-modal__body .neg-form__grid + .neg-form__grid {
+  margin-top: 12px;
 }
 
 .neg-form__grid {
@@ -1251,9 +1187,10 @@
     display: grid;
     grid-template-columns: 8rem minmax(0, 1fr);
     gap: var(--spacing-md);
-    padding: var(--spacing-sm) var(--spacing-md);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    // Cada grupo del resumen es una capa hundida (cuerpo en capas), sin borde.
+    border-radius: var(--radius-capa);
+    background-color: var(--color-surface-sunken);
 
     @media (max-width: 520px) {
       grid-template-columns: 1fr;

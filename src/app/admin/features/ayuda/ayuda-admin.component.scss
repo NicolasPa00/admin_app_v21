@@ -229,7 +229,7 @@
     &:focus-visible {
       outline: none;
       border-color: var(--color-primary);
-      box-shadow: var(--focus-ring);
+      box-shadow: var(--focus-campo);
     }
     &:disabled { background: var(--color-surface-sunken); border-color: transparent; color: var(--color-text-secondary); }
   }

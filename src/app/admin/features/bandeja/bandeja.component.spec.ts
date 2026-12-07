@@ -326,18 +326,47 @@ describe('Bandeja — lista de chats', () => {
 });
 
 describe('Bandeja — estado vacío', () => {
-  it('sin chat abierto: vacío «Elige una conversación», sin marca de agua ni la malla de íconos', async () => {
+  it('sin chat abierto: «Elige una conversación» con el isotipo, sin la marca de agua vieja', async () => {
     const v = await montar();
     expect(v.el.querySelector('.bdj__hilo-head')).toBeFalsy();
     expect(v.el.querySelector('.bdj__mensajes')).toBeFalsy();
     // Rediseño 2026-12: la marca de agua «EscalApp» era decoración que competía; se quitó.
     expect(v.el.querySelector('.bdj__marca-agua')).toBeFalsy();
-    expect(v.el.querySelector('.bdj__placeholder .es-vacio__titulo')?.textContent?.trim()).toBe(
+    expect(v.el.querySelector('.bdj__placeholder .bdj__vacio-titulo')?.textContent?.trim()).toBe(
       'Elige una conversación',
     );
-    // El estado vacío no lleva la malla de garabatos: esa es del chat abierto.
-    const placeholder = v.el.querySelector('.bdj__placeholder') as HTMLElement;
-    expect(getComputedStyle(placeholder).backgroundImage).not.toContain('url(');
+    // Comentario del dueño 4.5 (2026-12-06): el isotipo de la marca, el mismo archivo de la barra.
+    const img = v.el.querySelector('.bdj__vacio-sello img') as HTMLImageElement;
+    expect(img.getAttribute('src')).toContain('marca/isotipo-blanco.svg');
+    // La nota del candado nombra el negocio de la lista.
+    expect(v.el.querySelector('.bdj__vacio-pie')?.textContent).toContain('Prueba Barbería');
+  });
+
+  it('sin chat abierto: cifras del día y «Ver las que esperan» activa el filtro', async () => {
+    const hoy = new Date().toISOString();
+    const v = await montar({
+      conversaciones: [
+        { ...CON_NOMBRE, escalada: true, ultimo_mensaje_en: hoy },
+        { ...SIN_NOMBRE, ultimo_mensaje_en: hoy },
+        { ...SIN_NADA, ultimo_mensaje_en: '2020-01-01T10:00:00' },
+      ],
+    });
+    const cifras = v.el.querySelector('.bdj__vacio-cifras')?.textContent?.replace(/\s+/g, ' ');
+    expect(cifras).toContain('1 espera respuesta');
+    expect(cifras).toContain('1 atendida por el asistente hoy');
+    const boton = v.el.querySelector('.bdj__vacio-accion') as HTMLButtonElement;
+    expect(boton.textContent?.trim()).toBe('Ver las que esperan');
+    boton.click();
+    expect(v.fixture.componentInstance.soloEscaladas()).toBe(true);
+  });
+
+  it('sin nadie esperando ni conversaciones hoy: sin ceros, lo dice con palabras', async () => {
+    const v = await montar();
+    expect(v.el.querySelector('.bdj__vacio-cifras')?.textContent?.trim()).toBe('');
+    expect(v.el.querySelector('.bdj__vacio-accion')).toBeFalsy();
+    expect(v.el.querySelector('.bdj__vacio-nota')?.textContent?.trim()).toBe(
+      'Hoy no ha escrito nadie y nadie espera respuesta.',
+    );
   });
 
   it('con un chat abierto aparece el chat (la malla vive en .bdj__mensajes) y la marca de agua se va', async () => {
