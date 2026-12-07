@@ -1,0 +1,50 @@
+// Lo propio del diálogo del DS semanal; lo común viene de `emitir/emitir-comun.scss`.
+
+.dss {
+  &__lista {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: 18rem;
+    overflow-y: auto;
+    position: relative;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    li + li {
+      border-top: 1px solid var(--color-border);
+    }
+  }
+
+  &__fila {
+    align-items: center;
+    padding: 0.6rem 0.75rem;
+    min-width: 0;
+  }
+
+  &__todas {
+    align-items: center;
+    font-weight: 600;
+  }
+
+  &__texto {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__valor {
+    flex: 0 0 auto;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__medio {
+    max-width: 360px;
+  }
+}

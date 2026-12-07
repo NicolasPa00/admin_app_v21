@@ -71,9 +71,15 @@
             </button>
           </div>
         </div>
-        <button type="button" class="btn btn--primary" (click)="nuevoSuelto()">
-          <lucide-icon name="file-plus-2" [size]="16" aria-hidden="true" /> Nuevo documento soporte
-        </button>
+        <div class="ds__acciones-barra">
+          <button type="button" class="btn btn--secondary" (click)="nuevoSemanal()">
+            <lucide-icon name="calendar-days" [size]="16" aria-hidden="true" /> DS semanal
+          </button>
+          <button type="button" class="btn btn--primary" (click)="nuevoSuelto()">
+            <lucide-icon name="file-plus-2" [size]="16" aria-hidden="true" /> Nuevo documento
+            soporte
+          </button>
+        </div>
       </div>
 
       @if (documentos().length === 0) {
@@ -81,7 +87,8 @@
           <lucide-icon name="receipt" [size]="32" aria-hidden="true" />
           <p class="ct-estado-titulo">Sin documentos soporte en {{ mes() }}</p>
           <p class="ct-estado-desc">
-            Hazlos desde Compras (una compra a quien no factura) o con «Nuevo documento soporte».
+            Hazlos desde Compras o Gastos (a quien no factura), con «DS semanal» o con «Nuevo
+            documento soporte».
           </p>
         </div>
       } @else {
@@ -294,6 +301,7 @@
 
   @if (estado.idNegocio(); as id) {
     <app-ds-dialogo [idNegocio]="id" (emitido)="recargar()" />
+    <app-ds-semanal-dialogo [idNegocio]="id" (emitido)="recargar()" />
     <app-nota-ajuste-dialogo [idNegocio]="id" (emitido)="recargar()" />
   }
 </div>

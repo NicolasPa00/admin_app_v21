@@ -15,6 +15,7 @@ import {
   CircleAlert,
   CircleCheck,
   Clock,
+  CalendarDays,
   FilePlus2,
   FileText,
   Info,
@@ -38,6 +39,7 @@ import {
 import { SoporteContadorService } from './soporte.service';
 import { CONCEPTOS_AJUSTE, DocumentoSoporte, ListaSoporte, TipoSoporte } from './soporte.models';
 import { DsDialogoComponent } from './ds-dialogo/ds-dialogo.component';
+import { DsSemanalDialogoComponent } from './ds-semanal-dialogo/ds-semanal-dialogo.component';
 import { NotaAjusteDialogoComponent } from './nota-ajuste-dialogo/nota-ajuste-dialogo.component';
 import { EstadoDocumentoFe } from '../../../models/contador.models';
 import { ModalCabeceraComponent } from '../../../../shared/modal-cabecera/modal-cabecera.component';
@@ -71,6 +73,7 @@ const MODO: Record<string, string> = {
   imports: [
     LucideAngularModule,
     DsDialogoComponent,
+    DsSemanalDialogoComponent,
     NotaAjusteDialogoComponent,
     ModalCabeceraComponent,
   ],
@@ -82,6 +85,7 @@ const MODO: Record<string, string> = {
         Ban,
         CircleAlert,
         CircleCheck,
+        CalendarDays,
         Clock,
         FilePlus2,
         FileText,
@@ -123,6 +127,7 @@ export class SoporteEmpresaComponent {
   });
 
   private readonly dialogoDs = viewChild(DsDialogoComponent);
+  private readonly dialogoSemanal = viewChild(DsSemanalDialogoComponent);
   private readonly dialogoNota = viewChild(NotaAjusteDialogoComponent);
 
   protected readonly dinero = dinero;
@@ -287,6 +292,10 @@ export class SoporteEmpresaComponent {
 
   protected nuevoSuelto(): void {
     this.dialogoDs()?.abrirSuelto();
+  }
+
+  protected nuevoSemanal(): void {
+    this.dialogoSemanal()?.abrir();
   }
 
   protected notaAjuste(d: DocumentoSoporte): void {
