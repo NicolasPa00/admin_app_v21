@@ -1,0 +1,592 @@
+// Promociones del WhatsApp de EscalApp. Piezas globales de `_theme.scss`: `.es-card`, `.es-capa`,
+// `.es-sello`, `.es-cifras`, `.es-tabla(--apilada)`, `.ui-filtros`, `.es-segmentado`, `.es-vacio`,
+// `.es-modal__tarjeta` + `<app-modal-cabecera>`. Aquí solo lo propio: los tres pasos, los
+// segmentos con casilla y la vista previa del mensaje. Sin colores escritos a mano (tokens).
+
+:host {
+  display: block;
+}
+
+.pr-cargando {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 32px 0;
+  color: var(--color-text-secondary);
+}
+
+.pr-spin {
+  animation: pr-giro 0.9s linear infinite;
+}
+
+@keyframes pr-giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ── Cabecera de la pestaña ──
+.pr-cab {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.pr-intro {
+  flex: 1 1 420px;
+  margin: 0;
+  max-width: 72ch;
+  font-size: var(--font-size-sm);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.pr-barra {
+  margin-bottom: 16px;
+}
+
+.pr-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+
+  lucide-icon {
+    flex: none;
+    margin-top: 2px;
+  }
+
+  ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+  }
+
+  &--aviso {
+    color: var(--color-text-primary);
+    background-color: color-mix(in oklab, var(--color-warning) 10%, var(--color-surface));
+
+    lucide-icon {
+      color: var(--color-warning);
+    }
+  }
+
+  &--error {
+    align-items: center;
+
+    lucide-icon {
+      color: var(--color-error);
+    }
+  }
+}
+
+// ── Apagada ──
+.pr-bloqueo {
+  display: flex;
+  gap: 16px;
+  padding: 24px;
+
+  &__icono {
+    flex: none;
+    color: var(--color-primary);
+  }
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0 0 12px;
+    max-width: 70ch;
+    font-size: var(--font-size-sm);
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+}
+
+.pr-codigo {
+  display: block;
+  padding: 10px 12px;
+  border-radius: var(--radius-capa);
+  background-color: var(--color-surface-sunken);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+// ── Nueva promoción: pasos + vista previa ──
+.pr-rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  align-items: start;
+  gap: 20px;
+
+  @media (max-width: 1023px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pr-pasos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.pr-paso {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  min-width: 0;
+
+  &__cab {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 2px 0 0;
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+    }
+  }
+
+  // El número del paso: azul noche, como la barra lateral (presencia sin pintar la tarjeta).
+  &__n {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background-color: var(--color-sidebar-bg);
+    color: var(--color-sidebar-text-strong);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  &__pie {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+.pr-filtros {
+  max-width: 100%;
+}
+
+.pr-segmentos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 8px;
+  margin: -4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pr-segmento {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-capa);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(.pr-segmento--on) {
+      border-color: var(--color-border-strong);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  &--on {
+    border-color: var(--color-primary);
+    background-color: color-mix(in oklab, var(--color-primary) 6%, var(--color-surface));
+  }
+
+  &__texto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+
+    strong {
+      font-size: var(--font-size-sm);
+      font-weight: 650;
+    }
+
+    span {
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--color-text-secondary);
+    }
+  }
+
+  &__n {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+}
+
+.pr-check {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-pieza);
+  color: var(--color-on-primary);
+
+  .pr-segmento--on & {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+  }
+}
+
+.pr-nota {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.pr-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  > span {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+
+    em {
+      font-style: normal;
+      font-weight: 400;
+      color: var(--color-text-secondary);
+    }
+  }
+}
+
+.pr-formato {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pr-oferta {
+  min-height: 96px;
+  resize: vertical;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.pr-archivo {
+  padding-top: 6px;
+}
+
+.pr-contador {
+  align-self: flex-end;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.pr-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--color-success);
+}
+
+// Tres (o dos) cifras: en el celular la rejilla común pasa a dos columnas y con tres dejaría un
+// hueco gris; aquí van una debajo de otra.
+.es-cifras.pr-cifras {
+  margin: 0;
+
+  @media (max-width: 600px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pr-preparada {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__titulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+
+    lucide-icon {
+      flex: none;
+      color: var(--color-success);
+    }
+  }
+
+  &__pie {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+.pr-prueba {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+
+  .input {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+}
+
+.pr-bloqueos {
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--font-size-sm);
+  color: var(--color-error);
+}
+
+// ── Vista previa ──
+.pr-previa {
+  position: sticky;
+  top: 16px;
+  min-width: 0;
+
+  @media (max-width: 1023px) {
+    position: static;
+  }
+
+  &__nota {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+}
+
+.pr-telefono {
+  overflow: hidden;
+  border-radius: 24px;
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  border: 6px solid var(--color-sidebar-bg);
+
+  &__cab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background-color: var(--color-sidebar-bg);
+    color: var(--color-sidebar-text-strong);
+
+    strong {
+      display: block;
+      font-size: 0.875rem;
+    }
+
+    small {
+      font-size: 11px;
+      color: var(--color-sidebar-text);
+    }
+  }
+
+  &__avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 700;
+  }
+
+  &__chat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 12px 18px;
+    background-color: var(--color-surface-sunken);
+  }
+}
+
+.pr-burbuja {
+  padding: 8px 10px;
+  border-radius: 10px 10px 10px 2px;
+  background-color: var(--color-surface);
+  box-shadow: 0 1px 0 var(--color-border);
+
+  &__img {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1200 / 628;
+    margin-bottom: 8px;
+    overflow: hidden;
+    border-radius: 6px;
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text-muted);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__texto {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  &__pie {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--color-text-muted);
+  }
+
+  &__boton {
+    padding: 8px;
+    border-radius: 8px;
+    background-color: var(--color-surface);
+    color: var(--color-info);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+  }
+}
+
+// ── Historial ──
+.pr-resumen {
+  margin-bottom: 16px;
+}
+
+.pr-tabla {
+  overflow: hidden;
+}
+
+.pr-nombre {
+  display: block;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.pr-fecha {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.pr-acciones {
+  text-align: right;
+  white-space: nowrap;
+
+  .btn + .btn {
+    margin-left: 6px;
+  }
+
+  @media (max-width: 720px) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    white-space: normal;
+
+    .btn + .btn {
+      margin-left: 0;
+    }
+  }
+}
+
+.es-tabla tbody tr.pr-fila-nota {
+  height: auto;
+
+  td {
+    padding-top: 0;
+    border-top: none;
+    font-size: 12px;
+    color: var(--color-warning);
+  }
+}
+
+// ── Informe ──
+.pr-dialogo {
+  width: min(640px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  overflow: hidden;
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px 24px 24px;
+    overflow-y: auto;
+  }
+}
+
+.pr-lista {
+  margin: 0;
+  padding: 8px 14px;
+  list-style: none;
+  font-size: var(--font-size-sm);
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+
+    & + li {
+      border-top: 1px solid var(--color-border);
+    }
+  }
+}

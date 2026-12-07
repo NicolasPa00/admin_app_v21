@@ -1,0 +1,620 @@
+@if (estado() === 'cargando') {
+  <div class="pr-cargando">
+    <lucide-icon name="loader-2" [size]="20" class="pr-spin" aria-hidden="true" />
+    Cargando…
+  </div>
+} @else if (estado() === 'error') {
+  <div class="pr-aviso pr-aviso--error es-capa" role="alert">
+    <lucide-icon name="alert-circle" [size]="16" aria-hidden="true" />
+    <span>No se pudieron cargar las promociones.</span>
+    <button type="button" class="btn btn--secondary btn--sm" (click)="cargar()">Reintentar</button>
+  </div>
+} @else if (apagado()) {
+  <!-- Lista blanca apagada para el negocio EscalApp: la pantalla no se esconde, dice cómo se enciende. -->
+  <section class="pr-bloqueo es-card" aria-labelledby="pr-bloqueo-titulo">
+    <lucide-icon name="lock" [size]="22" class="pr-bloqueo__icono" aria-hidden="true" />
+    <div>
+      <h2 id="pr-bloqueo-titulo">Las promociones de EscalApp están apagadas</h2>
+      <p>
+        Encenderlas es una decisión comercial: los mensajes salen por el número de EscalApp, Meta
+        nos los cobra (unos $50 cada uno) y la calificación que se gasta es la de ese número. Se
+        encienden en el servidor, con nombre y apellido en la auditoría:
+      </p>
+      <code class="pr-codigo"
+        >UPDATE general.gener_negocio SET permite_promociones = true WHERE id_negocio =
+        {{ idNegocio() }};</code
+      >
+    </div>
+  </section>
+} @else {
+  <div class="pr-cab">
+    <p class="pr-intro">
+      Escríbeles por WhatsApp a las personas que le han escrito a EscalApp. Sale con ritmo, entre
+      las 8:00 y las 21:00, y cada mensaje trae cómo darse de baja.
+    </p>
+    @if (puedeEnviar()) {
+      <span class="es-sello es-sello--success">
+        <lucide-icon name="circle-check" [size]="13" aria-hidden="true" /> Listo para enviar
+      </span>
+    } @else {
+      <span class="es-sello es-sello--warning">
+        <lucide-icon name="triangle-alert" [size]="13" aria-hidden="true" /> Todavía no se puede
+        enviar
+      </span>
+    }
+  </div>
+
+  <div class="pr-barra">
+    <div class="ui-filtros" role="radiogroup" aria-label="Promociones">
+      <button
+        type="button"
+        role="radio"
+        class="ui-filtro"
+        [class.ui-filtro--on]="vista() === 'nueva'"
+        [attr.aria-checked]="vista() === 'nueva'"
+        (click)="verVista('nueva')"
+      >
+        <lucide-icon name="megaphone" [size]="15" aria-hidden="true" /> Nueva promoción
+      </button>
+      <button
+        type="button"
+        role="radio"
+        class="ui-filtro"
+        [class.ui-filtro--on]="vista() === 'historial'"
+        [attr.aria-checked]="vista() === 'historial'"
+        (click)="verVista('historial')"
+      >
+        <lucide-icon name="history" [size]="15" aria-hidden="true" /> Historial
+        <span class="ui-filtro__n num">{{ campanas().length }}</span>
+      </button>
+    </div>
+  </div>
+
+  @if (!puedeEnviar() && motivosEnvio().length) {
+    <div class="pr-aviso pr-aviso--aviso es-capa" role="status">
+      <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+      <div>
+        <strong>Puedes preparar la promoción, pero no enviarla todavía:</strong>
+        <ul>
+          @for (m of motivosEnvio(); track m.code) {
+            <li>{{ m.mensaje }}</li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+
+  @switch (vista()) {
+    @case ('nueva') {
+      <div class="pr-rejilla">
+        <div class="pr-pasos">
+          <!-- ── 1. A quién ── -->
+          <section class="pr-paso es-card" aria-labelledby="pr-p1">
+            <header class="pr-paso__cab">
+              <span class="pr-paso__n" aria-hidden="true">1</span>
+              <div>
+                <h2 id="pr-p1">A quién</h2>
+                <p>Solo a quien le escribió al WhatsApp de EscalApp y no se ha dado de baja.</p>
+              </div>
+            </header>
+
+            <div class="es-filtros pr-filtros">
+              <span class="es-filtros-rotulo" id="pr-filtro-rot">Quiénes</span>
+              <div class="ui-filtros" role="radiogroup" aria-labelledby="pr-filtro-rot">
+                <button
+                  type="button"
+                  role="radio"
+                  class="ui-filtro"
+                  [class.ui-filtro--on]="filtro() === null"
+                  [attr.aria-checked]="filtro() === null"
+                  (click)="elegirFiltro(null)"
+                >
+                  Todos
+                </button>
+                @for (f of filtros(); track f.codigo) {
+                  @if (f.codigo !== 'escribieron_whatsapp') {
+                    <button
+                      type="button"
+                      role="radio"
+                      class="ui-filtro"
+                      [class.ui-filtro--on]="filtro() === f.codigo"
+                      [attr.aria-checked]="filtro() === f.codigo"
+                      [title]="f.descripcion"
+                      (click)="elegirFiltro(f.codigo)"
+                    >
+                      {{ f.nombre }}
+                    </button>
+                  }
+                }
+              </div>
+            </div>
+
+            <p class="es-grupo-rot">Cuándo nos escribieron</p>
+            <ul class="pr-segmentos">
+              @for (s of segmentos(); track s.codigo) {
+                <li>
+                  <button
+                    type="button"
+                    role="checkbox"
+                    class="pr-segmento"
+                    [class.pr-segmento--on]="estaElegido(s.codigo)"
+                    [attr.aria-checked]="estaElegido(s.codigo)"
+                    (click)="alternarSegmento(s.codigo)"
+                  >
+                    <span class="pr-check" aria-hidden="true">
+                      @if (estaElegido(s.codigo)) {
+                        <lucide-icon name="check" [size]="14" />
+                      }
+                    </span>
+                    <span class="pr-segmento__texto">
+                      <strong>{{ s.nombre }}</strong>
+                      <span>{{ s.descripcion }}</span>
+                    </span>
+                    <span class="pr-segmento__n num">{{ s.contactables }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+
+            @if (audiencia(); as a) {
+              <p class="pr-nota">
+                <lucide-icon name="users" [size]="14" aria-hidden="true" />
+                {{ a.resumen.contactables }} de {{ a.resumen.personas }} contactos pueden recibirla.
+                @if (a.resumen.de_baja) {
+                  {{ a.resumen.de_baja }} se dieron de baja.
+                }
+                @if (a.resumen.bloqueados) {
+                  {{ a.resumen.bloqueados }} bloquearon el número.
+                }
+              </p>
+            }
+          </section>
+
+          <!-- ── 2. Qué dice ── -->
+          <section class="pr-paso es-card" aria-labelledby="pr-p2">
+            <header class="pr-paso__cab">
+              <span class="pr-paso__n" aria-hidden="true">2</span>
+              <div>
+                <h2 id="pr-p2">Qué dice</h2>
+                <p>El saludo con el nombre y la forma de darse de baja van solos.</p>
+              </div>
+            </header>
+
+            <label class="pr-campo">
+              <span>Nombre de la promoción <em>(solo lo ves tú)</em></span>
+              <input
+                class="input"
+                type="text"
+                maxlength="120"
+                placeholder="Ej.: Instalación sin costo en diciembre"
+                [ngModel]="nombre()"
+                (ngModelChange)="nombre.set($event)"
+              />
+            </label>
+
+            <div class="pr-campo">
+              <span id="pr-formato">Formato</span>
+              <div class="pr-formato">
+                <div class="es-segmentado" role="radiogroup" aria-labelledby="pr-formato">
+                  <button
+                    type="button"
+                    role="radio"
+                    class="es-segmentado__opcion"
+                    [attr.aria-checked]="!conImagen()"
+                    (click)="conImagen.set(false)"
+                  >
+                    Solo texto
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    class="es-segmentado__opcion"
+                    [attr.aria-checked]="conImagen()"
+                    (click)="conImagen.set(true)"
+                  >
+                    Con imagen
+                  </button>
+                </div>
+                @if (plantillaActual(); as p) {
+                  @if (p.usable) {
+                    <span class="es-sello es-sello--success">WhatsApp lo aprobó</span>
+                  } @else if (p.estado === 'REJECTED') {
+                    <span class="es-sello es-sello--error">WhatsApp lo rechazó</span>
+                  } @else if (p.estado === 'NO_CREADA') {
+                    <span class="es-sello es-sello--neutral">Sin pedir a WhatsApp</span>
+                  } @else {
+                    <span class="es-sello es-sello--warning">WhatsApp lo está revisando</span>
+                  }
+                }
+              </div>
+            </div>
+
+            @if (conImagen()) {
+              <label class="pr-campo">
+                <span>Imagen <em>(1.200 × 628 px, menos de 5 MB)</em></span>
+                <input
+                  class="input pr-archivo"
+                  type="file"
+                  accept="image/jpeg,image/png"
+                  [disabled]="subiendo()"
+                  (change)="elegirImagen($event)"
+                />
+                @if (imagenUrl()) {
+                  <small class="pr-ok">
+                    <lucide-icon name="check" [size]="13" aria-hidden="true" /> Imagen subida
+                  </small>
+                }
+              </label>
+            }
+
+            <label class="pr-campo">
+              <span>La oferta</span>
+              <textarea
+                class="input pr-oferta"
+                rows="4"
+                [attr.maxlength]="MAX_OFERTA"
+                placeholder="Ej.: En diciembre la instalación en tu negocio va sin costo si tomas el plan anual."
+                [ngModel]="oferta()"
+                (ngModelChange)="oferta.set($event)"
+              ></textarea>
+              <small class="pr-contador num">{{ oferta().length }} / {{ MAX_OFERTA }}</small>
+            </label>
+          </section>
+
+          <!-- ── 3. Revisar y enviar ── -->
+          <section class="pr-paso es-card" aria-labelledby="pr-p3">
+            <header class="pr-paso__cab">
+              <span class="pr-paso__n" aria-hidden="true">3</span>
+              <div>
+                <h2 id="pr-p3">Revisar y enviar</h2>
+                <p>
+                  Preparar no manda nada: congela la lista y deja la promoción lista para probar.
+                </p>
+              </div>
+            </header>
+
+            <div class="es-cifras es-cifras--plana pr-cifras" style="--cifras-cols: 3">
+              <div class="es-cifras__item">
+                <span class="es-cifras__rot">Le llega a</span>
+                <span class="es-cifras__valor num">
+                  @if (simulando()) {
+                    …
+                  } @else {
+                    {{ destinatarios() ?? 0 }}
+                  }
+                </span>
+                <span class="es-cifras__nota">contactos</span>
+              </div>
+              <div class="es-cifras__item">
+                <span class="es-cifras__rot">WhatsApp (Meta)</span>
+                <span class="es-cifras__valor num">≈ {{ pesos(costoMeta() ?? 0) }}</span>
+                <span class="es-cifras__nota">lo paga EscalApp</span>
+              </div>
+              <div class="es-cifras__item">
+                <span class="es-cifras__rot">Respuestas esperadas</span>
+                <span class="es-cifras__valor num">
+                  ~{{ simulacion()?.asistente?.conversaciones_esperadas ?? 0 }}
+                </span>
+                <span class="es-cifras__nota">las atiende el asistente</span>
+              </div>
+            </div>
+
+            @if (preparada(); as c) {
+              <div class="pr-preparada es-capa">
+                <p class="pr-preparada__titulo">
+                  <lucide-icon name="circle-check" [size]="16" aria-hidden="true" />
+                  «{{ c.nombre }}» quedó preparada para {{ c.destinatarios }} contactos.
+                </p>
+                <label class="pr-campo">
+                  <span>Primero, una prueba a tu celular</span>
+                  <div class="pr-prueba">
+                    <input
+                      class="input"
+                      type="tel"
+                      inputmode="tel"
+                      placeholder="300 123 4567"
+                      [ngModel]="telefonoPrueba()"
+                      (ngModelChange)="telefonoPrueba.set($event)"
+                    />
+                    <button
+                      type="button"
+                      class="btn btn--secondary"
+                      [disabled]="!telefonoPrueba().trim() || ocupado('prueba', c)"
+                      (click)="mandarPrueba(c)"
+                    >
+                      <lucide-icon name="smartphone" [size]="16" aria-hidden="true" />
+                      Mandar prueba
+                    </button>
+                  </div>
+                </label>
+                @if (ultimoBloqueo().length) {
+                  <ul class="pr-bloqueos">
+                    @for (m of ultimoBloqueo(); track m.code) {
+                      <li>{{ m.mensaje }}</li>
+                    }
+                  </ul>
+                }
+                <div class="pr-preparada__pie">
+                  <button
+                    type="button"
+                    class="btn btn--secondary"
+                    [disabled]="ocupado('cancelar', c)"
+                    (click)="cancelar(c)"
+                  >
+                    Descartar
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn--primary"
+                    [disabled]="ocupado('enviar', c)"
+                    (click)="enviar(c)"
+                  >
+                    <lucide-icon name="send" [size]="16" aria-hidden="true" /> Enviar
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <div class="pr-paso__pie">
+                <button
+                  type="button"
+                  class="btn btn--primary"
+                  [disabled]="!listaParaPreparar()"
+                  (click)="preparar()"
+                >
+                  @if (preparando()) {
+                    <lucide-icon name="loader-2" [size]="16" class="pr-spin" aria-hidden="true" />
+                  }
+                  Preparar promoción
+                </button>
+              </div>
+            }
+          </section>
+        </div>
+
+        <!-- Vista previa: así le llega. -->
+        <aside class="pr-previa" aria-label="Vista previa del mensaje">
+          <p class="es-grupo-rot">Así le llega</p>
+          <div class="pr-telefono">
+            <div class="pr-telefono__cab">
+              <span class="pr-telefono__avatar" aria-hidden="true">E</span>
+              <div>
+                <strong>EscalApp</strong>
+                <small>Cuenta de empresa</small>
+              </div>
+            </div>
+            <div class="pr-telefono__chat">
+              <div class="pr-burbuja">
+                @if (conImagen()) {
+                  <div class="pr-burbuja__img">
+                    @if (imagenUrl(); as url) {
+                      <img [src]="url" alt="" />
+                    } @else {
+                      <lucide-icon name="image-icon" [size]="28" aria-hidden="true" />
+                    }
+                  </div>
+                }
+                <p class="pr-burbuja__texto">
+                  {{ vistaPrevia().antes }}<strong>{{ vistaPrevia().oferta }}</strong
+                  >{{ vistaPrevia().despues }}
+                </p>
+                <small class="pr-burbuja__pie"
+                  >Si no quieres promociones, responde: no promos</small
+                >
+              </div>
+              <div class="pr-burbuja__boton">No quiero promociones</div>
+            </div>
+          </div>
+          <p class="pr-previa__nota">Ejemplo con «Carolina». Cada contacto ve su propio nombre.</p>
+        </aside>
+      </div>
+    }
+
+    @case ('historial') {
+      @let r = resumenHistorial();
+      <div class="es-cifras pr-resumen">
+        <div class="es-cifras__item">
+          <span class="es-cifras__rot">Promociones enviadas</span>
+          <span class="es-cifras__valor num">{{ r.enviadas }}</span>
+        </div>
+        <div class="es-cifras__item">
+          <span class="es-cifras__rot">Mensajes que salieron</span>
+          <span class="es-cifras__valor num">{{ r.salieron }}</span>
+        </div>
+        <div class="es-cifras__item">
+          <span class="es-cifras__rot">En curso o en pausa</span>
+          <span class="es-cifras__valor num">{{ r.enCurso }}</span>
+        </div>
+        <div class="es-cifras__item">
+          <span class="es-cifras__rot">Pagado a WhatsApp (Meta)</span>
+          <span class="es-cifras__valor num">≈ {{ pesos(r.costo) }}</span>
+        </div>
+      </div>
+
+      @if (campanas().length === 0) {
+        <div class="es-card es-vacio">
+          <lucide-icon name="megaphone" [size]="28" aria-hidden="true" />
+          <p class="es-vacio__titulo">Todavía no hay promociones</p>
+          <p>Prepara la primera en «Nueva promoción».</p>
+        </div>
+      } @else {
+        <div class="es-card pr-tabla">
+          <div class="es-tabla-envoltura">
+            <table class="es-tabla es-tabla--apilada">
+              <thead>
+                <tr>
+                  <th scope="col">Promoción</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col" class="num">Contactos</th>
+                  <th scope="col" class="num">Salieron</th>
+                  <th scope="col" class="num">WhatsApp (Meta)</th>
+                  <th scope="col"><span class="visualmente-oculto">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of campanas(); track c.id_campana) {
+                  <tr>
+                    <td class="es-ancho es-celda-nombre">
+                      <strong class="pr-nombre">{{ c.nombre }}</strong>
+                      <span class="pr-fecha">{{ fecha(c.enviando_desde ?? c.creado_en) }}</span>
+                    </td>
+                    <td data-label="Estado">
+                      <span class="es-sello es-sello--{{ ESTADOS[c.estado].tono }}">
+                        {{ ESTADOS[c.estado].texto }}
+                      </span>
+                    </td>
+                    <td class="num" data-label="Contactos">{{ c.destinatarios }}</td>
+                    <td class="num" data-label="Salieron">
+                      {{ c.enviando_desde ? (c.encolados ?? 0) : '—' }}
+                    </td>
+                    <td class="num" data-label="WhatsApp (Meta)">≈ {{ pesos(costoDe(c)) }}</td>
+                    <td class="es-ancho pr-acciones">
+                      @if (tieneInforme(c)) {
+                        <button
+                          type="button"
+                          class="btn btn--secondary btn--sm"
+                          (click)="verInforme(c)"
+                        >
+                          <lucide-icon name="bar-chart-3" [size]="15" aria-hidden="true" /> Informe
+                        </button>
+                      }
+                      @if (sePuedeEnviar(c)) {
+                        <button
+                          type="button"
+                          class="btn btn--primary btn--sm"
+                          [disabled]="ocupado('enviar', c)"
+                          (click)="enviar(c)"
+                        >
+                          <lucide-icon name="send" [size]="15" aria-hidden="true" /> Enviar
+                        </button>
+                      }
+                      @if (sePuedeReanudar(c)) {
+                        <button
+                          type="button"
+                          class="btn btn--primary btn--sm"
+                          [disabled]="ocupado('enviar', c)"
+                          (click)="enviar(c)"
+                        >
+                          <lucide-icon name="play" [size]="15" aria-hidden="true" /> Reanudar
+                        </button>
+                      }
+                      @if (sePuedePausar(c)) {
+                        <button
+                          type="button"
+                          class="btn btn--secondary btn--sm"
+                          [disabled]="ocupado('pausar', c)"
+                          (click)="pausar(c)"
+                        >
+                          <lucide-icon name="pause" [size]="15" aria-hidden="true" /> Pausar
+                        </button>
+                      }
+                      @if (sePuedeCancelar(c)) {
+                        <button
+                          type="button"
+                          class="btn btn--secondary btn--sm"
+                          [disabled]="ocupado('cancelar', c)"
+                          (click)="cancelar(c)"
+                        >
+                          <lucide-icon name="x" [size]="15" aria-hidden="true" /> Cancelar
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                  @if (c.motivo_corte && c.estado === 'PAUSADA') {
+                    <tr class="pr-fila-nota">
+                      <td colspan="6" class="es-ancho">{{ c.motivo_corte }}</td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+      @if (ultimoBloqueo().length) {
+        <div class="pr-aviso pr-aviso--aviso es-capa" role="status">
+          <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+          <ul>
+            @for (m of ultimoBloqueo(); track m.code) {
+              <li>{{ m.mensaje }}</li>
+            }
+          </ul>
+        </div>
+      }
+    }
+  }
+}
+
+<!-- Informe de una promoción (modal común). -->
+<dialog
+  #dialogo
+  class="pr-dialogo es-modal__tarjeta"
+  aria-labelledby="pr-informe-titulo"
+  (cancel)="$event.preventDefault(); cerrarInforme()"
+>
+  <app-modal-cabecera
+    icono="history"
+    [titulo]="informe()?.campana?.nombre ?? 'Informe'"
+    [subtitulo]="informe() ? 'Enviada el ' + fecha(informe()!.campana.enviando_desde) : ''"
+    tituloId="pr-informe-titulo"
+    (cerrar)="cerrarInforme()"
+  />
+  <div class="pr-dialogo__cuerpo">
+    @if (cargandoInforme()) {
+      <div class="pr-cargando">
+        <lucide-icon name="loader-2" [size]="20" class="pr-spin" aria-hidden="true" /> Cargando…
+      </div>
+    } @else if (informe(); as i) {
+      <section class="es-modal__grupo">
+        <h3 class="es-grupo-rot">Envío</h3>
+        <div class="es-cifras es-cifras--plana pr-cifras" style="--cifras-cols: 3">
+          <div class="es-cifras__item">
+            <span class="es-cifras__rot">Salieron</span>
+            <span class="es-cifras__valor num">{{ i.envio.salieron }}</span>
+            <span class="es-cifras__nota">de {{ i.envio.destinatarios }}</span>
+          </div>
+          <div class="es-cifras__item">
+            <span class="es-cifras__rot">No llegaron</span>
+            <span class="es-cifras__valor num">{{ i.envio.fallidos }}</span>
+            <span class="es-cifras__nota">Meta no los entregó</span>
+          </div>
+          <div class="es-cifras__item">
+            <span class="es-cifras__rot">Pendientes</span>
+            <span class="es-cifras__valor num">{{ i.envio.pendientes }}</span>
+            <span class="es-cifras__nota">{{ i.envio.omitidos }} omitidos</span>
+          </div>
+        </div>
+      </section>
+      @if (i.retorno; as ret) {
+        <section class="es-modal__grupo">
+          <h3 class="es-grupo-rot">Qué pasó en los {{ ret.ventana_dias }} días siguientes</h3>
+          <div class="es-cifras es-cifras--plana pr-cifras" style="--cifras-cols: 2">
+            <div class="es-cifras__item">
+              <span class="es-cifras__rot">Respondieron</span>
+              <span class="es-cifras__valor num">{{ ret.respondieron }}</span>
+              <span class="es-cifras__nota">escribieron después de recibirla</span>
+            </div>
+            <div class="es-cifras__item">
+              <span class="es-cifras__rot">Volvieron de los dormidos</span>
+              <span class="es-cifras__valor num">{{ ret.recuperados }}</span>
+              <span class="es-cifras__nota">llevaban más de 45 días sin escribir</span>
+            </div>
+          </div>
+        </section>
+      }
+      @if (i.omisiones.length) {
+        <section class="es-modal__grupo">
+          <h3 class="es-grupo-rot">Por qué no le salió a algunos</h3>
+          <ul class="pr-lista es-capa">
+            @for (o of i.omisiones; track o.motivo) {
+              <li>
+                <span>{{ motivoOmision(o.motivo) }}</span
+                ><span class="num">{{ o.n }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  </div>
+</dialog>
