@@ -367,14 +367,16 @@
   gap: 1rem;
 }
 
-// Ancho de sobra: QR a la izquierda, monto y llave a la derecha, la espera abajo a todo lo ancho.
+// Ancho de sobra: monto y llave a la izquierda, el QR a la DERECHA y del mismo alto que ese texto
+// (hasta el paso 3; el lado lo mide `igualarQrAlTexto()` en `--pb-qr-lado`), la espera abajo a
+// todo lo ancho. Pedido del dueño, 2026-12-06.
 @container (min-width: 600px) {
   .pb--en-linea .pb__esperando:has(.pb__qr) {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      'qr monto'
-      'qr llave'
+      'monto qr'
+      'llave qr'
       'espera espera';
     align-items: start;
     column-gap: 1.5rem;
@@ -409,12 +411,12 @@
 
   img,
   .pb__qr-hueco {
-    width: 208px;
-    height: 208px;
+    width: var(--pb-qr-lado, 208px);
+    height: var(--pb-qr-lado, 208px);
   }
 
   figcaption {
-    max-width: 208px;
+    max-width: var(--pb-qr-lado, 208px);
   }
 }
 

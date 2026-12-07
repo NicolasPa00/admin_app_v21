@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   PLATFORM_ID,
   computed,
   effect,
@@ -129,6 +130,7 @@ export class PagoBrebComponent {
   private readonly toast = inject(ToastService);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Las facturas que se pagan juntas en UNA transferencia. */
   readonly facturas = input.required<FacturaPendiente[]>();
@@ -200,12 +202,53 @@ export class PagoBrebComponent {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.soltarTodo());
+    this.igualarQrAlTexto();
     // Un cobro por juego de facturas: al montar y solo de nuevo si el juego cambia.
     effect(() => {
       const clave = this.claveFacturas();
       if (clave === this.clavePreparada) return;
       this.clavePreparada = clave;
       untracked(() => this.preparar(true));
+    });
+  }
+
+  /**
+   * En escritorio (panel en línea) el QR va a la derecha y mide lo mismo que la columna de texto,
+   * desde «Transfiere exactamente» hasta el paso 3 (pedido del dueño, 2026-12-06). CSS no puede
+   * atar el ancho de una columna al alto de la otra, así que se mide el texto y el lado del QR va
+   * en `--pb-qr-lado`. En el celular (una columna) no se toca: manda el tamaño por defecto.
+   */
+  private igualarQrAlTexto(): void {
+    if (!isPlatformBrowser(this.platformId) || typeof ResizeObserver === 'undefined') return;
+    const raiz = this.host.nativeElement;
+    const medir = () => {
+      const monto = raiz.querySelector<HTMLElement>('.pb--en-linea .pb__monto');
+      const pasos = raiz.querySelector<HTMLElement>('.pb--en-linea .pb__pasos');
+      const fig = raiz.querySelector<HTMLElement>('.pb--en-linea .pb__qr');
+      const pie = fig?.querySelector<HTMLElement>('figcaption');
+      // Solo con el QR al lado del texto (la rejilla de dos columnas del contenedor ancho).
+      const alLado =
+        !!monto && !!fig && fig.getBoundingClientRect().left > monto.getBoundingClientRect().left;
+      if (!monto || !pasos || !fig || !alLado) {
+        raiz.style.removeProperty('--pb-qr-lado');
+        return;
+      }
+      const alto = pasos.getBoundingClientRect().bottom - monto.getBoundingClientRect().top;
+      const estilo = getComputedStyle(fig);
+      const relleno = parseFloat(estilo.paddingTop) + parseFloat(estilo.paddingBottom);
+      const borde = parseFloat(estilo.borderTopWidth) + parseFloat(estilo.borderBottomWidth);
+      const resto = (pie?.getBoundingClientRect().height ?? 0) + parseFloat(estilo.rowGap || '0');
+      const lado = Math.round(Math.min(340, Math.max(160, alto - relleno - borde - resto)));
+      raiz.style.setProperty('--pb-qr-lado', `${lado}px`);
+    };
+    const observador = new ResizeObserver(() => requestAnimationFrame(medir));
+    observador.observe(raiz);
+    // El texto aparece y cambia con la fase (y el aviso del descuento): se vuelve a medir.
+    const mutaciones = new MutationObserver(() => requestAnimationFrame(medir));
+    mutaciones.observe(raiz, { childList: true, subtree: true });
+    this.destroyRef.onDestroy(() => {
+      observador.disconnect();
+      mutaciones.disconnect();
     });
   }
 
