@@ -415,6 +415,22 @@
             }
 
             <!--
+        Pago anual (paga 10 meses y usa 12, 2026-11-22): desde 2026-12-06 es la PRIMERA decisión,
+        encima del pago, con el monto de cada opción y el ahorro (antes era una línea con un enlace
+        bajo el pago automático y no se veía). Cambiarla recalcula el cobro pendiente y el panel
+        Bre-B de abajo prepara otro con el monto nuevo.
+      -->
+            @if (!c.sin_plan && !c.es_prueba) {
+              <app-ciclo-pago
+                [idNegocio]="idDe(c)"
+                [ciclo]="c.ciclo"
+                [total]="totalRenovacion(c)"
+                [moneda]="c.moneda || 'COP'"
+                (actualizado)="cargar()"
+              />
+            }
+
+            <!--
         Bre-B es la PRIMERA forma de pago cuando está encendido (va antes que el pago automático y
         el anual, a pedido del dueño, 2026-12-03): un panel con el QR, la llave y el
         monto a la vista. Cubre TODAS las facturas pendientes en una sola transferencia (un cobro
@@ -432,6 +448,7 @@
                   (confirmado)="brebConfirmado($event)"
                   (pagado)="brebPagado($event)"
                   (fallo)="brebFallo(c)"
+                  (totalCambio)="cargar()"
                 />
               </div>
             }
@@ -443,11 +460,6 @@
                 [nombreNegocio]="c.negocio"
                 (actualizado)="cargar()"
               />
-            }
-
-            <!-- Pago anual: paga 10 meses y usa 12 (2026-11-22). -->
-            @if (!c.sin_plan && !c.es_prueba) {
-              <app-ciclo-pago [idNegocio]="idDe(c)" [ciclo]="c.ciclo" (actualizado)="cargar()" />
             }
 
             <!-- Plan vencido y sin cobro todavía: nada de ✓ verde, porque no está todo bien. -->

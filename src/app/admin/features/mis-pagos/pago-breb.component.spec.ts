@@ -240,6 +240,47 @@ describe('PagoBrebComponent', () => {
     http.expectOne(`${API}/cobranza/breb`).flush({ success: true, data: cobro() });
   });
 
+  it('un cobro previo con OTRO total (pasó a anual) no se reutiliza: se pide uno nuevo', async () => {
+    await crear(cobro({ total_facturas: 680000, monto: 679990 }));
+    http.expectOne(`${API}/cobranza/breb`).flush({ success: true, data: cobro() });
+    http.expectNone(`${API}/cobranza/breb/9`);
+  });
+
+  it('el sondeo lo ve CANCELADO por TOTAL_CAMBIO: pide otro en silencio y avisa a la pantalla', async () => {
+    await montar();
+    const cambio = contar(fixture.componentInstance.totalCambio);
+    siguienteConsulta().flush({
+      success: true,
+      data: cobro({ estado: 'CANCELADO', motivo_cancelacion: 'TOTAL_CAMBIO' }),
+    });
+    expect(cambio.n).toBe(1);
+    const req = http.expectOne(`${API}/cobranza/breb`);
+    expect(req.request.body).toEqual({ id_facturas: [41] });
+    req.flush({
+      success: true,
+      data: cobro({ id_cobro: 10, total_facturas: 680000, monto: 679990 }),
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('.pb__monto-valor')?.textContent).toContain('679.990');
+    // Nunca pasó por «venció»: no hay botón de preparar otro.
+    expect(el.textContent).not.toContain('Preparar de nuevo');
+    expect(fixture.componentInstance.sondeando).toBe(true);
+    vi.advanceTimersByTime(SONDEO_BREB_MS);
+    http
+      .expectOne(`${API}/cobranza/breb/10`)
+      .flush({ success: true, data: cobro({ id_cobro: 10 }) });
+  });
+
+  it('cancelado por otra razón sigue siendo «vencido» (no se prepara solo)', async () => {
+    await montar();
+    siguienteConsulta().flush({
+      success: true,
+      data: cobro({ estado: 'CANCELADO', motivo_cancelacion: 'OTRAS_FACTURAS' }),
+    });
+    http.expectNone(`${API}/cobranza/breb`);
+    expect(fixture.componentInstance.sondeando).toBe(false);
+  });
+
   describe('en línea', () => {
     async function montarEnLinea(inicial: PagoBreb = cobro()) {
       await crear(null, 'en-linea');
@@ -265,6 +306,26 @@ describe('PagoBrebComponent', () => {
       fixture.componentRef.setInput('facturas', [{ ...FACTURA }]);
       fixture.detectChanges();
       http.expectNone(`${API}/cobranza/breb`);
+    });
+
+    it('si la misma factura cambia de total (activar anual / volver a mensual), pide otro cobro', async () => {
+      await montarEnLinea();
+      fixture.componentRef.setInput('facturas', [{ ...FACTURA, total: 680000 }]);
+      fixture.detectChanges();
+      const anual = http.expectOne(`${API}/cobranza/breb`);
+      expect(anual.request.body).toEqual({ id_facturas: [41] });
+      anual.flush({
+        success: true,
+        data: cobro({ id_cobro: 11, total_facturas: 680000, monto: 680000 }),
+      });
+      fixture.detectChanges();
+      expect(el.querySelector('.pb__monto-valor')?.textContent).toContain('680.000');
+
+      fixture.componentRef.setInput('facturas', [{ ...FACTURA }]);
+      fixture.detectChanges();
+      http.expectOne(`${API}/cobranza/breb`).flush({ success: true, data: cobro() });
+      fixture.detectChanges();
+      expect(el.querySelector('.pb__monto-valor')?.textContent).toContain('67.988');
     });
 
     it('si cambia el juego de facturas, pide el cobro de las nuevas', async () => {

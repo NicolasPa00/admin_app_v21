@@ -608,10 +608,19 @@ export class MisPagosComponent implements OnInit {
     );
   }
 
-  /** El título de un cobro dice qué cobra: la renovación de un plan, o el cambio a otro. */
+  /**
+   * El título de un cobro dice qué cobra: la renovación de un plan (mes o año, según el ciclo:
+   * el cobro pendiente se recalcula al cambiarlo), o el cambio a otro.
+   */
   protected conceptoDe(c: CobroVista, f: FacturaPendiente): string {
     if (f.tipo === 'ajuste') return `Cambio de plan · ${f.plan ?? c.plan}`;
-    return `Mensualidad · ${f.plan ?? c.plan}`;
+    return `${c.ciclo === 'anual' ? 'Pago anual' : 'Mensualidad'} · ${f.plan ?? c.plan}`;
+  }
+
+  /** Total del cobro de RENOVACIÓN pendiente (no un ajuste): de él salen los montos del ciclo. */
+  protected totalRenovacion(c: CobroVista): number | null {
+    const f = c.facturas.find((x) => x.tipo !== 'ajuste');
+    return f ? Number(f.total) : null;
   }
 
   /** Qué pasa al pagar ESTE cobro. Un ajuste no renueva: estrena. */
@@ -620,10 +629,11 @@ export class MisPagosComponent implements OnInit {
       return 'Al pagar, el cambio queda activo de inmediato y tu fecha de vencimiento no se mueve.';
     }
     // Durante la prueba el mes pagado empieza cuando ella termina (`calcularRenovacion`).
+    const periodo = c.ciclo === 'anual' ? 'un año' : 'un mes';
     if (c.es_prueba && this.estaAlDia(c.vencimiento)) {
-      return 'Al pagar, tu plan queda activo por un mes desde que termine la prueba.';
+      return `Al pagar, tu plan queda activo por ${periodo} desde que termine la prueba.`;
     }
-    return this.efectoDelPago(c.vencimiento);
+    return this.efectoDelPago(c.vencimiento, c.ciclo === 'anual' ? 'anual' : 'mensual');
   }
 
   // ── Historial: los pagos ya hechos ──────────────────────────
@@ -1090,14 +1100,16 @@ export class MisPagosComponent implements OnInit {
   }
 
   /** Qué pasa cuando paga. Dice más que el período de la factura y no hace ruido. */
-  protected efectoDelPago(v: Vencimiento): string {
+  protected efectoDelPago(v: Vencimiento, ciclo: 'mensual' | 'anual' = 'mensual'): string {
     if (v.clave === 'VENCIDO' || v.clave === 'GRACIA') {
       return 'Al pagar, tu negocio se reactiva de inmediato.';
     }
     if (v.clave === 'SIN_PLAN' || v.clave === 'PENDIENTE') {
       return 'Al pagar, tu plan queda activo.';
     }
-    return 'Al pagar, tu plan se renueva por un mes.';
+    return ciclo === 'anual'
+      ? 'Al pagar, tu plan se renueva por un año (12 meses, 2 de ellos gratis).'
+      : 'Al pagar, tu plan se renueva por un mes.';
   }
 
   protected dinero(valor: number | string, moneda = 'COP'): string {

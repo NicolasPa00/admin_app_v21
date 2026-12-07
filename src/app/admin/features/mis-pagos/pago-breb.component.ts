@@ -50,6 +50,23 @@ function mismasFacturas(a: readonly number[], b: readonly number[]): boolean {
   return x.length === y.length && x.every((v, i) => v === y[i]);
 }
 
+/** Suma de los totales de las facturas, en pesos enteros (como los compara el backend). */
+function sumaTotales(facturas: readonly FacturaPendiente[]): number {
+  return Math.round(facturas.reduce((s, f) => s + Number(f.total ?? 0), 0));
+}
+
+/**
+ * La clave con la que se decide si hay que pedir OTRO cobro: las facturas Y su total. Solo con los
+ * ids, al pasar a anual (misma factura, otro total) el panel seguía pidiendo el monto mensual.
+ */
+export function claveDeFacturas(facturas: readonly FacturaPendiente[]): string {
+  return facturas
+    .filter((f) => typeof f.id_factura === 'number' && f.id_factura > 0)
+    .map((f) => `${f.id_factura}:${Math.round(Number(f.total ?? 0))}`)
+    .sort()
+    .join(',');
+}
+
 /** Cómo se presenta: ventana encima de la pantalla o panel dentro de ella (Mis pagos). */
 export type ModoBreb = 'modal' | 'en-linea';
 
@@ -94,8 +111,8 @@ export function faseDeCobro(pago: PagoBreb, ahora = Date.now()): FaseBreb {
  * MONTO EXACTO, y pregunta cada 5 s si ya llegó (`GET /cobranza/breb/:id`). El pago lo confirma el
  * aviso del banco que lee nuestro celular con EscalApp Cobros: nadie aprieta «ya pagué».
  *
- * El cobro se pide una vez por juego de facturas (si la pantalla recarga y llegan las mismas, no se
- * pide otro). El sondeo se detiene al cerrar, al confirmarse, al vencer y al destruir el
+ * El cobro se pide una vez por juego de facturas y su total (si la pantalla recarga y llegan las
+ * mismas, no se pide otro; si cambió el total —pasó a anual, cambió de plan— sí). El sondeo se detiene al cerrar, al confirmarse, al vencer y al destruir el
  * componente, y solo corre en el navegador (en el servidor no hay ni intervalos ni petición).
  *
  * Diseño: `admin_ws/docs/diseno-escalapp-cobros-cuentas-y-mensualidades.md` §3.
@@ -152,6 +169,12 @@ export class PagoBrebComponent {
   readonly pagado = output<PagoBreb>();
   /** No se pudo preparar el cobro: la pantalla puede abrir las otras formas de pago. */
   readonly fallo = output<void>();
+  /**
+   * El cobro que se mostraba quedó cancelado porque el total de las facturas cambió (otra pestaña,
+   * u otra persona, pasó a anual o cambió de plan): ya se pidió uno nuevo; la pantalla recarga
+   * para que la tarjeta de la factura muestre el total nuevo.
+   */
+  readonly totalCambio = output<PagoBreb>();
 
   protected readonly uid = `pb${++siguienteUid}`;
 
@@ -194,16 +217,17 @@ export class PagoBrebComponent {
   private cerrado = false;
   private qrDe: string | null = null;
 
-  /** Las facturas como texto («41,42»): cambia solo si cambia el juego, no si llegan objetos nuevos. */
-  private readonly claveFacturas = computed(() =>
-    [...this.idsFacturas()].sort((a, b) => a - b).join(','),
-  );
+  /**
+   * Las facturas con su total, como texto («41:69999,42:27999»): cambia si cambia el juego O su
+   * total (pasar a anual, volver a mensual, cambiar de plan), no si llegan objetos iguales nuevos.
+   */
+  private readonly claveFacturas = computed(() => claveDeFacturas(this.facturas()));
   private clavePreparada: string | null = null;
 
   constructor() {
     this.destroyRef.onDestroy(() => this.soltarTodo());
     this.igualarQrAlTexto();
-    // Un cobro por juego de facturas: al montar y solo de nuevo si el juego cambia.
+    // Un cobro por juego de facturas y total: al montar y de nuevo solo si cambia alguno.
     effect(() => {
       const clave = this.claveFacturas();
       if (clave === this.clavePreparada) return;
@@ -280,7 +304,13 @@ export class PagoBrebComponent {
     this.avisoEmitido = false;
 
     const previo = primeraVez ? this.previo() : null;
-    if (previo && mismasFacturas(previo.id_facturas, ids)) {
+    // El previo sirve solo si cobra lo que hoy valen las facturas (si no, pasó a anual o cambió de plan).
+    const total = sumaTotales(this.facturas());
+    if (
+      previo &&
+      mismasFacturas(previo.id_facturas, ids) &&
+      Math.round(Number(previo.total_facturas)) === total
+    ) {
       const f = faseDeCobro(previo);
       if (f === 'esperando' || f === 'aplicando') {
         this.aplicar(previo);
@@ -363,6 +393,13 @@ export class PagoBrebComponent {
           this.consulta = null;
           if (this.cerrado) return;
           this.fallos4xx = 0;
+          // Cancelado porque el total cambió: no es un «venció», es «hay un monto nuevo». Se pide
+          // otro cobro en silencio (el backend lo arma con el total de hoy) y la pantalla recarga.
+          if (nuevo.estado === 'CANCELADO' && nuevo.motivo_cancelacion === 'TOTAL_CAMBIO') {
+            this.totalCambio.emit(nuevo);
+            this.preparar();
+            return;
+          }
           this.aplicar(nuevo);
         },
         error: (err: unknown) => {

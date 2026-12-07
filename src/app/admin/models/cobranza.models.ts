@@ -374,6 +374,12 @@ export interface PagoBreb {
   id_facturas: number[];
   referencias: string[];
   aplicado: boolean;
+  /**
+   * Por qué se canceló (solo en CANCELADO): `TOTAL_CAMBIO` = el total de sus facturas cambió (pasó
+   * a anual, volvió a mensual, cambió de plan); la pantalla prepara otro sin asustar al usuario.
+   * `OTRAS_FACTURAS` = se pidió uno con otro juego de facturas.
+   */
+  motivo_cancelacion?: 'TOTAL_CAMBIO' | 'OTRAS_FACTURAS' | string | null;
   llave: string | null;
   titular: string | null;
   qr: string | null;
