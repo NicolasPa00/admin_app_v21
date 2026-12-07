@@ -6,7 +6,13 @@
 >
   <app-modal-cabecera
     icono="receipt"
-    [titulo]="compra() ? 'Documento soporte de la compra' : 'Nuevo documento soporte'"
+    [titulo]="
+      esGasto()
+        ? 'Documento soporte del gasto'
+        : compra()
+          ? 'Documento soporte de la compra'
+          : 'Nuevo documento soporte'
+    "
     subtitulo="Compra a quien no está obligado a facturar"
     tituloId="ds-titulo"
     [bloqueado]="enviando()"
@@ -18,17 +24,25 @@
       @if (compra(); as c) {
         <div class="ds-compra">
           <div>
-            <span class="ds-compra__etq">Compra</span>
+            <span class="ds-compra__etq">{{ esGasto() ? 'Gasto' : 'Compra' }}</span>
             <b>{{ c.referencia || 'Sin referencia' }}</b> · {{ diaCorto(c.fecha) }}
           </div>
           <div>
-            <span class="ds-compra__etq">Proveedor registrado</span>
-            {{ c.proveedor || 'Sin proveedor'
-            }}{{ c.identificacion ? ' · ' + c.identificacion : '' }}
+            @if (esGasto()) {
+              <span class="ds-compra__etq">Concepto</span>
+              {{ c.concepto || 'Sin concepto' }}{{ c.proveedor ? ' · ' + c.proveedor : '' }}
+            } @else {
+              <span class="ds-compra__etq">Proveedor registrado</span>
+              {{ c.proveedor || 'Sin proveedor'
+              }}{{ c.identificacion ? ' · ' + c.identificacion : '' }}
+            }
           </div>
           <div class="ds-compra__total">{{ dinero(c.total) }}</div>
         </div>
-        <p class="em-ayuda">Las líneas y la fecha salen de la compra. La compra no se modifica.</p>
+        <p class="em-ayuda">
+          Las líneas y la fecha salen {{ esGasto() ? 'del gasto' : 'de la compra' }}.
+          {{ esGasto() ? 'El gasto' : 'La compra' }} no se modifica.
+        </p>
       }
 
       <section class="em-seccion es-modal__grupo">

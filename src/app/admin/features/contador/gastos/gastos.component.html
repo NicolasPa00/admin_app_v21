@@ -1,0 +1,196 @@
+<!-- Gastos (de caja del restaurante y de EscalApp). docs/compras-y-gastos-contador.md -->
+<div class="gs">
+  @if (datos()?.soportado === false) {
+    <div class="ct-estado">
+      <lucide-icon name="coins" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">Los gastos de este módulo todavía no se leen desde el portal</p>
+      <p class="ct-estado-desc">Por ahora el portal lee los gastos de caja de los restaurantes.</p>
+    </div>
+  } @else {
+    <div class="ct-toolbar">
+      @if (hayDosOrigenes()) {
+        <div class="es-filtros">
+          <span class="es-filtros-rotulo">Origen</span>
+          <div class="ui-filtros" role="group" aria-label="Origen de los gastos">
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="fOrigen() === 'caja'"
+              [attr.aria-pressed]="fOrigen() === 'caja'"
+              (click)="elegirOrigen('caja')"
+            >
+              Caja
+            </button>
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="fOrigen() === 'escalapp'"
+              [attr.aria-pressed]="fOrigen() === 'escalapp'"
+              (click)="elegirOrigen('escalapp')"
+            >
+              EscalApp
+            </button>
+          </div>
+        </div>
+      } @else {
+        <span></span>
+      }
+
+      <form class="ct-buscar" role="search" (submit)="$event.preventDefault(); buscar(campo.value)">
+        <lucide-icon name="search" [size]="16" aria-hidden="true" />
+        <input
+          #campo
+          type="search"
+          maxlength="80"
+          placeholder="Concepto"
+          aria-label="Buscar por concepto"
+          [value]="fQ()"
+          (search)="buscar(campo.value)"
+        />
+      </form>
+    </div>
+
+    @if (error(); as texto) {
+      <div class="ct-estado" role="alert">
+        <lucide-icon name="circle-alert" [size]="32" aria-hidden="true" />
+        <p class="ct-estado-titulo">No se pudieron cargar los gastos</p>
+        <p class="ct-estado-desc">{{ texto }}</p>
+        <button type="button" class="btn btn--primary" (click)="reintentar()">
+          <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
+        </button>
+      </div>
+    } @else if (cargando() && !datos()) {
+      <div class="ct-skeleton" aria-busy="true" aria-label="Cargando los gastos">
+        <div class="ct-sk ct-sk--bajo"></div>
+        <div class="ct-sk ct-sk--alto"></div>
+      </div>
+    } @else {
+      @if (items().length > 0 && totales(); as t) {
+        <div class="ct-totales" [attr.aria-label]="'Totales de gastos de ' + mes()">
+          <div>
+            <p class="ct-total-label">Gastos</p>
+            <p class="ct-total-valor">{{ numero(t.n) }}</p>
+          </div>
+          <div>
+            <p class="ct-total-label">Monto</p>
+            <p class="ct-total-valor">{{ dinero(t.monto) }}</p>
+          </div>
+        </div>
+      }
+
+      @if (items().length === 0) {
+        <div class="ct-estado">
+          <lucide-icon name="coins" [size]="32" aria-hidden="true" />
+          @if (fQ()) {
+            <p class="ct-estado-titulo">Ningún gasto coincide con la búsqueda</p>
+            <button type="button" class="btn btn--secondary" (click)="filtrar({ q: null })">
+              Ver todos
+            </button>
+          } @else {
+            <p class="ct-estado-titulo">
+              {{
+                esEscalapp()
+                  ? 'Sin gastos de EscalApp en ' + mes()
+                  : 'Este negocio no registró gastos de caja en ' + mes()
+              }}
+            </p>
+            <p class="ct-estado-desc">
+              {{
+                esEscalapp()
+                  ? 'Aquí salen los pagos a proveedores del exterior que se anotan en la cartera.'
+                  : 'Los gastos de caja son los egresos que se anotan al cerrar o llevar la caja.'
+              }}
+            </p>
+          }
+        </div>
+      } @else {
+        <div class="ct-tabla-wrap" [attr.aria-busy]="cargando()">
+          <table class="ct-tabla">
+            <thead>
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Concepto</th>
+                @if (esEscalapp()) {
+                  <th scope="col">Tercero</th>
+                }
+                <th scope="col">Medio de pago</th>
+                <th scope="col" class="ct-num">Monto</th>
+                @if (soportes().habilitado) {
+                  <th scope="col">Documento soporte</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (g of items(); track g.origen + g.id) {
+                <tr>
+                  <td data-label="Fecha" class="ct-nowrap">{{ diaCorto(g.fecha) }}</td>
+                  <td data-label="Concepto" class="ct-ancho">
+                    <b>{{ g.concepto || 'Sin concepto' }}</b>
+                    @if (g.referencia) {
+                      <span class="ct-sub">{{ g.referencia }}</span>
+                    }
+                    @if (g.categoria) {
+                      <span class="ct-sub">{{ g.categoria }}</span>
+                    }
+                  </td>
+                  @if (esEscalapp()) {
+                    <td data-label="Tercero" class="ct-sec">{{ g.tercero || '—' }}</td>
+                  }
+                  <td data-label="Medio de pago">
+                    @if (g.medio_tipo; as tipo) {
+                      <span class="ct-pill" [class]="MEDIO_TIPO[tipo].clase">{{
+                        MEDIO_TIPO[tipo].texto
+                      }}</span>
+                    }
+                    @if (g.medio) {
+                      <span class="ct-sub">{{ g.medio }}</span>
+                    } @else if (!g.medio_tipo) {
+                      <span class="ct-sec">—</span>
+                    }
+                  </td>
+                  <td data-label="Monto" class="ct-num">
+                    <b>{{ dinero(g.monto) }}</b>
+                    @if (enOtraMoneda(g); as otra) {
+                      <span class="ct-sub">{{ otra }}</span>
+                    }
+                  </td>
+                  @if (soportes().habilitado) {
+                    <td data-label="Documento soporte">
+                      @if (soportes().documentos[g.id]; as ds) {
+                        <span class="ct-pill ct-pill--ok">
+                          <lucide-icon name="circle-check" [size]="12" aria-hidden="true" />
+                          {{ ds.numero || 'En proceso' }}{{ ds.semanal ? ' · semanal' : '' }}
+                        </span>
+                      } @else {
+                        <button
+                          type="button"
+                          class="ct-icon-btn"
+                          (click)="documentoSoporte(g)"
+                          [attr.aria-label]="'Documento soporte del gasto ' + (g.concepto || g.id)"
+                        >
+                          <lucide-icon name="file-text" [size]="14" aria-hidden="true" /> Documento
+                          soporte
+                        </button>
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+          <app-paginador
+            [pagina]="datos()?.pagina ?? pagina()"
+            [total]="datos()?.total_filas ?? items().length"
+            [tamano]="datos()?.por_pagina ?? POR_PAGINA"
+            [tamanos]="[]"
+            (cambiarPagina)="irAPagina($event)"
+          />
+        </div>
+      }
+    }
+  }
+</div>
+
+@if (estado.idNegocio(); as id) {
+  <app-ds-dialogo [idNegocio]="id" (emitido)="soporteEmitido()" />
+}

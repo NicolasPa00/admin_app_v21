@@ -85,7 +85,7 @@ describe('FichaEmpresaComponent', () => {
 
   afterEach(() => http.verify());
 
-  it('pide el resumen con el periodo de la URL y enseña las 4 pestañas de un restaurante', async () => {
+  it('pide el resumen con el periodo de la URL y enseña las pestañas de un restaurante', async () => {
     const { el, pestanas, periodo } = await abrir(
       '/admin/contador/empresa/41?periodo=2026-11',
       resumen(),
@@ -99,6 +99,7 @@ describe('FichaEmpresaComponent', () => {
       'Ventas y caja',
       'Documentos',
       'Compras',
+      'Gastos',
       'Soporte',
       'Nómina',
     ]);
@@ -119,7 +120,7 @@ describe('FichaEmpresaComponent', () => {
         semaforo: 'VERDE',
       }),
     );
-    expect(pestanas).toEqual(['Resumen', 'Ventas y caja', 'Compras']);
+    expect(pestanas).toEqual(['Resumen', 'Ventas y caja', 'Compras', 'Gastos']);
     expect(el.textContent).toContain('No emite con EscalApp');
   });
 

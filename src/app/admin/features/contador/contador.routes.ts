@@ -9,6 +9,8 @@ import { Routes } from '@angular/router';
  *   /admin/contador/empresa/:id_negocio/ventas        → Ventas y caja
  *   /admin/contador/empresa/:id_negocio/documentos    → Documentos electrónicos
  *   /admin/contador/empresa/:id_negocio/compras       → Compras
+ *   /admin/contador/empresa/:id_negocio/compras/efectivo → Pagos en efectivo (art. 771-5)
+ *   /admin/contador/empresa/:id_negocio/gastos        → Gastos (caja y EscalApp)
  *
  * El periodo vive en la URL (`?periodo=2026-11`) para que la contadora pueda compartir enlaces.
  */
@@ -48,6 +50,19 @@ export const CONTADOR_ROUTES: Routes = [
         loadComponent: () =>
           import('./compras/compras.component').then((m) => m.ComprasEmpresaComponent),
         title: 'Compras',
+      },
+      // Pagos en efectivo de las compras (art. 771-5 ET): el detalle de la tarjeta de Compras
+      {
+        path: 'compras/efectivo',
+        loadComponent: () =>
+          import('./compras/efectivo/efectivo.component').then((m) => m.ComprasEfectivoComponent),
+        title: 'Pagos en efectivo',
+      },
+      {
+        path: 'gastos',
+        loadComponent: () =>
+          import('./gastos/gastos.component').then((m) => m.GastosEmpresaComponent),
+        title: 'Gastos',
       },
       // DOCUMENTO-SOPORTE: documentos soporte (05) y notas de ajuste (95)
       {

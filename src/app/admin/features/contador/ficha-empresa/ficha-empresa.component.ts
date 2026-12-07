@@ -27,6 +27,7 @@ import {
   ChartColumn,
   ChevronDown,
   CircleAlert,
+  Coins,
   Download,
   FileText,
   Loader2,
@@ -51,7 +52,7 @@ import {
 } from '../contador-utils';
 import { FichaEstado } from './ficha-estado';
 
-type Descarga = 'ventas' | 'documentos' | 'compras';
+type Descarga = 'ventas' | 'documentos' | 'compras' | 'gastos';
 
 /**
  * Ficha de una empresa (Portal del contador, F0). Plan §4.3.
@@ -77,6 +78,7 @@ type Descarga = 'ventas' | 'documentos' | 'compras';
         ChartColumn,
         ChevronDown,
         CircleAlert,
+        Coins,
         Download,
         FileText,
         Loader2,
@@ -155,6 +157,7 @@ export class FichaEmpresaComponent {
     if (this.estado.feConfigurada())
       lista.push({ id: 'documentos', texto: 'Documentos electrónicos (Excel)' });
     if (this.estado.soportado()) lista.push({ id: 'compras', texto: 'Libro de compras (Excel)' });
+    if (this.estado.soportado()) lista.push({ id: 'gastos', texto: 'Gastos (Excel)' });
     return lista;
   });
 
@@ -255,6 +258,12 @@ export class FichaEmpresaComponent {
       : null;
   }
 
+  /** El origen que tiene puesto Gastos (Caja o EscalApp): el Excel baja lo que se está viendo. */
+  private origenDeGastos(): 'caja' | 'escalapp' | undefined {
+    const o = (this.route.firstChild ?? this.route).snapshot.queryParamMap.get('origen');
+    return o === 'caja' || o === 'escalapp' ? o : undefined;
+  }
+
   protected descargar(tipo: Descarga): void {
     const id = this.idNegocio();
     if (!id || this.descargando()) return;
@@ -266,7 +275,9 @@ export class FichaEmpresaComponent {
         ? this.contador.descargarVentas(id, periodo)
         : tipo === 'documentos'
           ? this.contador.descargarReporteFe(id, periodo, this.rangoDeDocumentos())
-          : this.contador.descargarCompras(id, periodo);
+          : tipo === 'gastos'
+            ? this.contador.descargarGastos(id, periodo, this.origenDeGastos())
+            : this.contador.descargarCompras(id, periodo);
     peticion.subscribe({
       next: (archivo) => {
         guardarArchivo(archivo);
