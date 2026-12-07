@@ -214,8 +214,8 @@
   flex-direction: column;
   gap: var(--sb-gap);
   padding: 8px;
-  // Ocupa lo que mide, no todo el alto: si el menú cabe, el pie queda justo debajo del último
-  // ítem y no pegado al fondo con un hueco muerto en medio. Si no cabe, encoge y se desplaza.
+  // Ocupa lo que mide, no todo el alto; si no cabe, encoge y se desplaza. El pie (Configuración,
+  // Cerrar sesión) va SIEMPRE al fondo con `margin-top: auto` (pedido del dueño, 2026-12-07).
   flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -260,6 +260,8 @@
   display: grid;
   gap: 2px;
   padding: 8px;
+  // Al fondo del lateral aunque el menú sea corto (p. ej. una cuenta solo de contador).
+  margin-top: auto;
   border-top: 1px solid var(--color-sidebar-border);
   flex-shrink: 0;
   transition: box-shadow 200ms ease;
