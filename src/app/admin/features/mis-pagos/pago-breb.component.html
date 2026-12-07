@@ -51,10 +51,7 @@
   <section class="pb pb--en-linea es-card" [attr.aria-labelledby]="uid + '-titulo'">
     <header class="pb__cab">
       <div class="pb__cab-texto">
-        <h3 class="pb__cab-tit" [id]="uid + '-titulo'">
-          Paga con Bre-B
-          <span class="es-sello es-sello--success pb__cab-badge">Sin comisión</span>
-        </h3>
+        <h3 class="pb__cab-tit" [id]="uid + '-titulo'">Paga con Bre-B</h3>
         <span class="pb__cab-sub">
           @if (facturas().length > 1) {
             Tus {{ facturas().length }} cobros en una sola transferencia ·
@@ -179,11 +176,15 @@
                 tendrá que revisarlo una persona.
               </span>
             </p>
+            <!--
+              Desde 2026-12-06 la mensualidad SIEMPRE pide de $1 a $999 menos que la factura (monto
+              único para reconocer el pago): la nota sale siempre, corta, y dice que el descuento
+              es del cliente para que no crea que le falta algo por pagar.
+            -->
             @if (descuento() > 0) {
               <p class="pb__monto-nota">
                 Son {{ dinero(descuento()) }} menos que tu factura ({{ dinero(p.total_facturas) }}):
-                es a propósito, así distinguimos tu pago de otro del mismo valor. La diferencia
-                corre por nuestra cuenta.
+                así reconocemos tu pago. El descuento es tuyo.
               </p>
             }
           </section>

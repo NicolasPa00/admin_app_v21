@@ -96,8 +96,9 @@ describe('PagoBrebComponent', () => {
     expect(el.querySelector('.pb__monto-valor')?.textContent).toContain('67.988');
     expect(el.textContent).toContain('Ni un peso más ni uno menos');
     expect(el.textContent).toContain('@escalapp');
-    // 12 pesos menos que la factura: se explica.
-    expect(el.textContent).toContain('menos que tu factura');
+    // 12 pesos menos que la factura: se explica, corto.
+    expect(el.textContent).toMatch(/Son \$\s12 menos que tu factura/);
+    expect(el.textContent).toContain('así reconocemos tu pago');
     expect(fixture.componentInstance.sondeando).toBe(true);
   });
 
@@ -297,6 +298,8 @@ describe('PagoBrebComponent', () => {
         [...el.querySelectorAll('button')].some((b) => b.textContent?.includes('Cerrar')),
       ).toBe(false);
       expect(el.textContent).toContain('Paga con Bre-B');
+      // «Sin comisión» es cosa nuestra: no se le muestra al cliente.
+      expect(el.textContent).not.toContain('Sin comisión');
       expect(el.textContent).toContain('Puedes salir de esta pantalla');
       expect(fixture.componentInstance.sondeando).toBe(true);
     });
