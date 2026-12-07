@@ -104,6 +104,11 @@ export class RegistroDialogoComponent {
   protected readonly error = signal<string | null>(null);
   /** Segundo paso: el resumen y «Sí, guardar». */
   protected readonly revisando = signal(false);
+  /**
+   * Primera pregunta, «¿Qué pagó el negocio?», cuando se abre sin saber si es compra o gasto (el botón
+   * único «Registrar compra o gasto»). Con el tipo ya dicho —o al corregir— no se pregunta.
+   */
+  protected readonly eligiendo = signal(false);
   private llave = '';
 
   protected readonly esCompra = computed(() => this.tipo() === 'COMPRA');
@@ -114,6 +119,7 @@ export class RegistroDialogoComponent {
     () => this.terceros().find((t) => t.id_tercero === this.idTercero()) ?? null,
   );
   protected readonly titulo = computed(() => {
+    if (this.eligiendo()) return 'Registrar compra o gasto';
     const t = this.esCompra() ? 'compra' : 'gasto';
     return this.editando() ? `Corregir ${t}` : `Registrar ${t}`;
   });
@@ -126,10 +132,24 @@ export class RegistroDialogoComponent {
     return this.total() > 0;
   });
 
-  /** Abre vacío para anotar una compra o un gasto nuevos. */
-  abrirNuevo(tipo: TipoRegistro): void {
-    this.iniciar(tipo, null);
+  /**
+   * Abre vacío para anotar una compra o un gasto nuevos. Sin `tipo`, empieza preguntando
+   * «¿Qué pagó el negocio?» para que la contadora no tenga que saber la diferencia de antemano.
+   */
+  abrirNuevo(tipo?: TipoRegistro): void {
+    this.iniciar(tipo ?? 'COMPRA', null);
+    this.eligiendo.set(!tipo);
     this.mostrar();
+  }
+
+  protected elegirTipo(tipo: TipoRegistro): void {
+    this.tipo.set(tipo);
+    this.eligiendo.set(false);
+  }
+
+  /** «Cambiar»: volver a la pregunta (solo en un registro nuevo y antes de la confirmación). */
+  protected cambiarTipo(): void {
+    this.eligiendo.set(true);
   }
 
   /** Abre con los datos de un registro del portal que todavía no tiene documento soporte. */
@@ -167,6 +187,7 @@ export class RegistroDialogoComponent {
     this.error.set(null);
     this.enviando.set(false);
     this.revisando.set(false);
+    this.eligiendo.set(false);
     this.llave = nuevaLlave();
   }
 

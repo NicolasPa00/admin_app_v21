@@ -13,7 +13,39 @@
     (cerrar)="cerrar()"
   />
 
+  @if (eligiendo()) {
+    <div class="em-cuerpo">
+      <section class="em-seccion es-modal__grupo">
+        <h3 class="es-modal__grupo-titulo">¿Qué pagó el negocio?</h3>
+        <div class="rg-tipos">
+          <button type="button" class="rg-tipo" (click)="elegirTipo('COMPRA')">
+            <b class="rg-tipo__titulo">Algo para vender o preparar</b>
+            <span class="rg-tipo__ejemplos">Es una <b>compra</b>: carne, pan, gaseosas, desechables.</span>
+          </button>
+          <button type="button" class="rg-tipo" (click)="elegirTipo('GASTO')">
+            <b class="rg-tipo__titulo">Algo para funcionar</b>
+            <span class="rg-tipo__ejemplos"
+              >Es un <b>gasto</b>: arriendo, servicios, gas, aseo, mantenimiento, honorarios.</span
+            >
+          </button>
+        </div>
+        <p class="em-ayuda">
+          Si el proveedor te dio factura electrónica, solo regístrala. Si no factura (una persona
+          que te vende sin factura), al guardar podrás hacerle el documento soporte.
+        </p>
+      </section>
+    </div>
+  } @else {
   <form class="em-cuerpo" (submit)="$event.preventDefault(); guardar()">
+    @if (!editando()) {
+      <p class="rg-tipo-actual">
+        Vas a registrar <b>{{ esCompra() ? 'una compra' : 'un gasto' }}</b>
+        {{ esCompra() ? '(algo para vender o preparar)' : '(algo para funcionar)' }}.
+        <button type="button" class="rg-cambiar" [disabled]="revisando() || enviando()" (click)="cambiarTipo()">
+          Cambiar
+        </button>
+      </p>
+    }
     <fieldset class="em-fieldset" [disabled]="revisando() || enviando()">
       <section class="em-seccion es-modal__grupo">
         <h3 class="es-modal__grupo-titulo">{{ esCompra() ? 'La compra' : 'El gasto' }}</h3>
@@ -243,13 +275,16 @@
       </section>
     }
   </form>
+  }
 
   <footer class="em-pie es-modal__pie">
     <p class="em-total">
       <span class="em-total__etq">Total</span>
       <b class="em-total__valor">{{ dinero(total()) }}</b>
     </p>
-    @if (revisando()) {
+    @if (eligiendo()) {
+      <button type="button" class="btn btn--secondary" (click)="cerrar()">Cancelar</button>
+    } @else if (revisando()) {
       <button
         type="button"
         class="btn btn--secondary"

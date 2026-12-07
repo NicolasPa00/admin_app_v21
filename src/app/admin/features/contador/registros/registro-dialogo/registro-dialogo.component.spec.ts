@@ -226,4 +226,43 @@ describe('RegistroDialogoComponent', () => {
     expect(texto).toContain('código llamado CUFE');
     expect(texto).toContain('no cambia la caja ni el inventario');
   });
+  describe('primera pregunta «¿Qué pagó el negocio?»', () => {
+    function abrirSinTipo() {
+      c.abrirNuevo();
+      http.expectOne(`${API}/terceros`).flush({ success: true, data: [PROVEEDOR] });
+      fixture.detectChanges();
+    }
+    const texto = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+    it('al abrir sin tipo pregunta con dos opciones explicadas y no muestra el formulario', () => {
+      abrirSinTipo();
+      expect(c.eligiendo()).toBe(true);
+      expect(texto()).toContain('¿Qué pagó el negocio?');
+      expect(texto()).toContain('Algo para vender o preparar');
+      expect(texto()).toContain('Algo para funcionar');
+      expect(texto()).toContain('carne, pan, gaseosas, desechables');
+      expect(texto()).toContain('arriendo, servicios, gas, aseo, mantenimiento, honorarios');
+      expect(texto()).toContain('podrás hacerle el documento soporte');
+      expect(fixture.nativeElement.querySelector('[aria-labelledby="rg-titulo"] form.em-cuerpo')).toBeNull();
+    });
+
+    it('elegir «Algo para funcionar» deja un gasto y «Cambiar» vuelve a preguntar', () => {
+      abrirSinTipo();
+      const opciones = fixture.nativeElement.querySelectorAll('.rg-tipo') as NodeListOf<HTMLElement>;
+      opciones[1].click();
+      fixture.detectChanges();
+      expect(c.tipo()).toBe('GASTO');
+      expect(c.eligiendo()).toBe(false);
+      expect(texto()).toContain('Vas a registrar un gasto');
+      (fixture.nativeElement.querySelector('.rg-cambiar') as HTMLElement).click();
+      fixture.detectChanges();
+      expect(c.eligiendo()).toBe(true);
+    });
+
+    it('con el tipo ya dicho, o al corregir, no pregunta', () => {
+      abrir('COMPRA');
+      expect(c.eligiendo()).toBe(false);
+      expect(texto()).not.toContain('¿Qué pagó el negocio?');
+    });
+  });
 });
