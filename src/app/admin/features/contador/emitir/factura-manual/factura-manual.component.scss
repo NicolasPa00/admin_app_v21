@@ -23,3 +23,13 @@
   margin-top: 0.5rem;
   font-weight: 600;
 }
+
+.fm-proveedor {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+.fm-proveedor__ir {
+  display: inline-flex;
+  margin-top: 0.4rem;
+}

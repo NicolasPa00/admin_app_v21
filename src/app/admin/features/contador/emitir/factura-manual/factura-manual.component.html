@@ -7,8 +7,8 @@
 >
   <app-modal-cabecera
     icono="receipt"
-    titulo="Nueva factura"
-    subtitulo="Una venta sin pedido. No mueve la caja ni el inventario."
+    titulo="Facturar una venta"
+    subtitulo="Para cobrarle a un cliente. No mueve la caja ni el inventario."
     tituloId="fm-titulo"
     [bloqueado]="enviando()"
     (cerrar)="cerrar()"
@@ -34,7 +34,7 @@
             <input
               type="checkbox"
               [checked]="consumidorFinal()"
-              (change)="consumidorFinal.set($any($event.target).checked); coincidencias.set([])"
+              (change)="consumidorFinalCambio($any($event.target).checked)"
             />
             <span>Consumidor final (sin identificar)</span>
           </label>
@@ -81,6 +81,26 @@
                   </button>
                 </div>
               </div>
+              @if (proveedorDetectado(); as proveedor) {
+                <div class="em-aviso fm-proveedor" role="alert">
+                  <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+                  <div>
+                    <b
+                      >Este NIT es de un proveedor del negocio{{
+                        proveedor.nombre ? ' (' + proveedor.nombre + ')' : ''
+                      }}.</b
+                    >
+                    Esto es una factura de VENTA: le cobra a él. Si le compraste, ve a Compras y
+                    gastos → Registrar compra o gasto.
+                    <a
+                      class="btn btn--secondary btn--sm fm-proveedor__ir"
+                      [routerLink]="['/admin/contador/empresa', idNegocio(), 'compras']"
+                      (click)="cerrar()"
+                      >Ir a Compras y gastos</a
+                    >
+                  </div>
+                </div>
+              }
               @if (comprador().tipo_persona === '1') {
                 <label class="em-campo em-campo--ancho">
                   <span>Razón social</span>
@@ -386,7 +406,15 @@
 
     @if (revisando()) {
       <section class="em-confirmar" role="alert" aria-labelledby="fm-confirmar">
-        <h3 id="fm-confirmar">¿Emitir esta factura?</h3>
+        <h3 id="fm-confirmar">¿Emitir esta factura de venta?</h3>
+        @if (proveedorDetectado(); as proveedor) {
+          <p class="fm-confirmar fm-error">
+            Ojo: el comprador es un proveedor del negocio{{
+              proveedor.nombre ? ' (' + proveedor.nombre + ')' : ''
+            }}. Esto es una factura de VENTA: le cobra a él. Si le compraste, ve a Compras y
+            gastos → Registrar compra o gasto.
+          </p>
+        }
         <dl>
           <dt>Comprador</dt>
           <dd>{{ nombreComprador() }}</dd>

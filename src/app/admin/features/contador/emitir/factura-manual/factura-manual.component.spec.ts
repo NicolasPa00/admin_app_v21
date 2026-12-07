@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
 import { FacturaManualComponent } from './factura-manual.component';
 import { EstadoEmision } from '../emision.models';
@@ -54,7 +55,7 @@ describe('FacturaManualComponent', () => {
     };
     TestBed.configureTestingModule({
       imports: [FacturaManualComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     fixture = TestBed.createComponent(FacturaManualComponent);
     fixture.componentRef.setInput('idNegocio', 41);
@@ -192,6 +193,56 @@ describe('FacturaManualComponent', () => {
         alertas: [],
         sobre_tope: false,
       },
+    });
+  });
+  describe('aviso de proveedor (no es una compra)', () => {
+    const URL = `${environment.apiUrl}/contador/empresas/41/proveedores/es-proveedor`;
+    afterEach(() => vi.useRealTimers());
+
+    it('si el NIT es de un proveedor del negocio, avisa antes de emitir y en la confirmación, sin bloquear', () => {
+      vi.useFakeTimers();
+      c['ponerComprador']('numero_documento', '900.555.111-2');
+      vi.advanceTimersByTime(500);
+      const req = http.expectOne((r) => r.url === URL);
+      expect(req.request.params.get('documento')).toBe('900.555.111-2');
+      req.flush({ success: true, data: { es_proveedor: true, nombre: 'Gaseosas Lux SAS' } });
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const aviso = el.querySelector('.fm-proveedor');
+      expect(aviso?.textContent).toContain('Este NIT es de un proveedor del negocio');
+      expect(aviso?.textContent).toContain('Gaseosas Lux SAS');
+      expect(aviso?.textContent).toContain('factura de VENTA: le cobra a él');
+      expect(aviso?.textContent).toContain('Compras y gastos → Registrar compra o gasto');
+      expect(aviso?.querySelector('a')?.getAttribute('href')).toContain(
+        '/admin/contador/empresa/41/compras',
+      );
+      // No bloquea: llenando lo demás se puede emitir, y la confirmación lo repite.
+      llenar();
+      c['ponerComprador']('razon_social', 'GASEOSAS LUX');
+      expect(c['faltan']()).toEqual([]);
+      c['revisar']();
+      fixture.detectChanges();
+      expect(el.querySelector('#fm-confirmar')?.parentElement?.textContent).toContain(
+        'Ojo: el comprador es un proveedor del negocio',
+      );
+    });
+
+    it('si no es proveedor, o es consumidor final, no avisa', () => {
+      vi.useFakeTimers();
+      c['ponerComprador']('numero_documento', '900123456');
+      vi.advanceTimersByTime(500);
+      http.expectOne((r) => r.url === URL).flush({ success: true, data: { es_proveedor: false, nombre: null } });
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).querySelector('.fm-proveedor')).toBeNull();
+      c['consumidorFinalCambio'](true);
+      expect(c['proveedorDetectado']()).toBeNull();
+    });
+
+    it('con menos de 5 dígitos ni siquiera pregunta', () => {
+      vi.useFakeTimers();
+      c['ponerComprador']('numero_documento', '123');
+      vi.advanceTimersByTime(500);
+      http.expectNone((r) => r.url === URL);
     });
   });
 });
