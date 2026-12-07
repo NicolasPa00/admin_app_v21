@@ -154,6 +154,50 @@ describe('AdminDashboardComponent', () => {
     expect(entrar?.getAttribute('aria-label')).toBe('Entrar a La Parrilla de Juan');
   });
 
+  describe('logo del negocio', () => {
+    const conLogo: Negocio[] = [{ ...NEGOCIOS_MOCK[0], logo_url: '/uploads/x/logo.png?v=1' }];
+
+    it('con logo pinta la imagen con la URL absoluta del API', async () => {
+      const { fixture } = await createComponent(buildUser());
+      flushData(conLogo, TIPOS_MOCK);
+      fixture.detectChanges();
+
+      const img = fixture.nativeElement.querySelector('.es-negocio__logo img') as HTMLImageElement;
+      expect(img.getAttribute('src')).toBe(
+        `${environment.apiUrl.replace(/\/admin\/?$/, '')}/uploads/x/logo.png?v=1`,
+      );
+      expect(img.getAttribute('alt')).toBe('La Parrilla de Juan');
+      expect(img.getAttribute('loading')).toBe('lazy');
+    });
+
+    it('sin logo pinta las iniciales', async () => {
+      const { fixture } = await createComponent(buildUser());
+      flushData(NEGOCIOS_MOCK, TIPOS_MOCK);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.es-negocio__logo img')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.es-negocio__logo')?.textContent?.trim()).toBe(
+        'PJ',
+      );
+    });
+
+    it('si la imagen falla vuelve a las iniciales', async () => {
+      const { fixture } = await createComponent(buildUser());
+      flushData(conLogo, TIPOS_MOCK);
+      fixture.detectChanges();
+
+      fixture.nativeElement
+        .querySelector('.es-negocio__logo img')
+        .dispatchEvent(new Event('error'));
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.es-negocio__logo img')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.es-negocio__logo')?.textContent?.trim()).toBe(
+        'PJ',
+      );
+    });
+  });
+
   it('pinta el plan en la capa y, sin plan, «Elegir plan» como principal', async () => {
     const plan = {
       id_plan: 2,

@@ -413,6 +413,21 @@ export class AdminDashboardComponent implements OnInit {
   /** Iniciales para el cuadro del negocio (no hay logo en lo que manda `/mis-negocios`). */
   protected readonly iniciales = inicialesNegocio;
 
+  /** Negocios cuyo logo no cargó: vuelven a las iniciales. */
+  private readonly _logosFallidos = signal<ReadonlySet<number>>(new Set());
+
+  /** URL absoluta del logo (lo sirve la API: su origen, sin `/admin`), o null si no hay o falló. */
+  protected urlLogo(n: Negocio): string | null {
+    const ruta = n.logo_url;
+    if (!ruta || this._logosFallidos().has(n.id_negocio)) return null;
+    if (/^https?:\/\//i.test(ruta)) return ruta;
+    return `${environment.apiUrl.replace(/\/admin\/?$/, '')}${ruta.startsWith('/') ? '' : '/'}${ruta}`;
+  }
+
+  protected logoFallido(n: Negocio): void {
+    this._logosFallidos.update((s) => new Set(s).add(n.id_negocio));
+  }
+
   /**
    * La línea gris bajo el nombre: oficio · NIT. La ciudad y el número de usuarios no vienen en
    * `/admin/mis-negocios`; cuando vengan, se suman aquí y nada más cambia.

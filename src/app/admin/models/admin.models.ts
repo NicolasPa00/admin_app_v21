@@ -150,6 +150,8 @@ export interface Negocio {
   /** El oficio del cliente («Tecnología y videojuegos»); el tipo es el módulo que lo atiende. */
   id_rubro?:      number | null;
   id_paleta:      number | null;
+  /** Logo del negocio: ruta relativa que sirve la API (`/uploads/...`) o null si no cargó uno. */
+  logo_url?:      string | null;
   /** 'A' = activo, 'I' = inactivo */
   estado:         'A' | 'I';
   fecha_registro: string;

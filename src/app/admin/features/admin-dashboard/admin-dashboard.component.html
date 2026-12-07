@@ -85,9 +85,20 @@
               [attr.aria-labelledby]="'neg-' + negocio.id_negocio"
             >
               <div class="es-negocio__cab">
-                <span class="es-negocio__logo" aria-hidden="true">{{
-                  iniciales(negocio.nombre)
-                }}</span>
+                @if (urlLogo(negocio); as logo) {
+                  <span class="es-negocio__logo es-negocio__logo--img">
+                    <img
+                      [src]="logo"
+                      [alt]="negocio.nombre"
+                      loading="lazy"
+                      (error)="logoFallido(negocio)"
+                    />
+                  </span>
+                } @else {
+                  <span class="es-negocio__logo" aria-hidden="true">{{
+                    iniciales(negocio.nombre)
+                  }}</span>
+                }
                 <div class="es-negocio__id">
                   <h2
                     class="es-negocio__nombre"

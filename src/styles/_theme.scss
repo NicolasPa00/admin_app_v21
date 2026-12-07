@@ -2046,6 +2046,22 @@ app-admin-layout select:not([multiple]):not([size]) {
   user-select: none;
 }
 
+// Con logo: recuadro blanco redondeado, el logo entero (contain) y sin recortarlo.
+.es-negocio__logo--img {
+  padding: 4px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--color-text-primary) 12%, transparent),
+    var(--shadow-pieza);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: calc(var(--radius-capa) - 4px);
+  }
+}
+
 .es-negocio__id {
   min-width: 0;
 }
