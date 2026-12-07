@@ -41,7 +41,7 @@ export const BORRADOR = false;
 export const VERSION = '1.2';
 
 /** Fecha de entrada en vigencia. Vacía mientras sea borrador. */
-export const VIGENTE_DESDE = '10 de septiembre de 2026';
+export const VIGENTE_DESDE = '7 de diciembre de 2026';
 
 export interface SeccionLegal {
   /** Ancla para el índice y el enlace directo. */
