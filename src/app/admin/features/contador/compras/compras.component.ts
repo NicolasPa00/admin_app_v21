@@ -8,13 +8,15 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, filter, of, switchMap, tap } from 'rxjs';
+import { catchError, filter, forkJoin, of, switchMap, tap } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   CircleAlert,
   CircleCheck,
   FileText,
   Paperclip,
+  Pencil,
+  Plus,
   RefreshCw,
   Search,
   ShoppingCart,
@@ -47,6 +49,9 @@ import { SoporteContadorService } from '../soporte/soporte.service';
 import { SoporteDeCompras } from '../soporte/soporte.models';
 import { DsDialogoComponent } from '../soporte/ds-dialogo/ds-dialogo.component';
 // fin DOCUMENTO-SOPORTE
+import { RegistroDialogoComponent } from '../registros/registro-dialogo/registro-dialogo.component';
+import { RegistroAnularDialogoComponent } from '../registros/anular-dialogo/anular-dialogo.component';
+import { MEDIOS_REGISTRO, MedioRegistro } from '../registros/registros.models';
 
 const POR_PAGINA = 50;
 const FILTROS: FiltroCompras[] = ['todas', 'sin_adjunto', 'con_adjunto', 'efectivo', 'sin_medio'];
@@ -54,16 +59,24 @@ const FILTROS: FiltroCompras[] = ['todas', 'sin_adjunto', 'con_adjunto', 'efecti
 /**
  * Compras (F0, restaurante). Plan §4.6.
  *
- * Lo que el negocio registró como compra en EscalApp, con su documento adjunto o sin él. El
- * impuesto es el que se anotó al registrar la compra, sin discriminar: aquí no se dice nada sobre
- * si es deducible (eso exige la factura del proveedor, que llega en F2). Las compras anuladas
- * aparecen marcadas y no suman.
+ * Lo que el negocio registró como compra en EscalApp, con su documento adjunto o sin él, MÁS lo que la
+ * contadora anotó en el libro propio del portal (`origen: 'portal'`, pill «Portal»). El impuesto es el
+ * que se anotó al registrar la compra, sin discriminar: aquí no se dice nada sobre si es deducible
+ * (eso exige la factura del proveedor, que llega en F2). Las compras anuladas aparecen marcadas y no
+ * suman. Quien puede emitir (CONTADOR o ADMINISTRADOR) registra, corrige y anula las del portal.
  */
 @Component({
   selector: 'app-compras-empresa',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule, PaginadorComponent, DsDialogoComponent, RouterLink],
+  imports: [
+    LucideAngularModule,
+    PaginadorComponent,
+    DsDialogoComponent,
+    RegistroDialogoComponent,
+    RegistroAnularDialogoComponent,
+    RouterLink,
+  ],
   providers: [
     {
       provide: LUCIDE_ICONS,
@@ -73,6 +86,8 @@ const FILTROS: FiltroCompras[] = ['todas', 'sin_adjunto', 'con_adjunto', 'efecti
         CircleCheck,
         FileText,
         Paperclip,
+        Pencil,
+        Plus,
         RefreshCw,
         Search,
         ShoppingCart,
@@ -127,13 +142,23 @@ export class ComprasEmpresaComponent {
     intento: this.reintentos(),
   }));
 
+  /** Sin caja propia en el módulo, solo salen los registros del portal. */
+  protected readonly sinCaja = computed(() => this.datos()?.con_caja === false);
+  protected readonly hayPortal = computed(() => this.items().some((c) => this.esPortal(c)));
+
   // ── Pagos en efectivo (art. 771-5 ET): tarjeta resumen del año del periodo ──
   protected readonly anio = computed(() => anioDe(this.estado.periodo()));
   protected readonly informe = signal<InformeEfectivo | null>(null);
 
   constructor() {
     // La tarjeta es un resumen: si falla o el módulo no la soporta, simplemente no se pinta.
-    toObservable(computed(() => ({ id: this.estado.idNegocio(), anio: this.anio() })))
+    toObservable(
+      computed(() => ({
+        id: this.estado.idNegocio(),
+        anio: this.anio(),
+        intento: this.reintentos(),
+      })),
+    )
       .pipe(
         filter((k) => !!k.id),
         switchMap((k) =>
@@ -178,20 +203,117 @@ export class ComprasEmpresaComponent {
   // ── DOCUMENTO-SOPORTE ──
   private readonly soporte = inject(SoporteContadorService);
   private readonly dialogoDs = viewChild(DsDialogoComponent);
-  /** Si el DS está habilitado y qué compras ya lo tienen. */
+  private readonly dialogoRegistro = viewChild(RegistroDialogoComponent);
+  private readonly dialogoAnular = viewChild(RegistroAnularDialogoComponent);
+  protected readonly puedeRegistrar = this.estado.puedeRegistrar;
+  /**
+   * Si el DS está habilitado y qué compras ya lo tienen. Las llaves son `origen:id` porque el id de
+   * una compra de la caja y el de un registro del portal pueden coincidir.
+   */
   protected readonly soportes = signal<SoporteDeCompras>({ habilitado: false, documentos: {} });
+
+  protected esPortal(c: CompraContador): boolean {
+    return c.origen === 'portal';
+  }
+
+  /** La llave de una fila: de qué libro viene y su id (la de la lista y la de los DS). */
+  protected claveFila(c: CompraContador): string {
+    return `${c.origen === 'portal' ? 'portal' : 'caja'}:${c.id}`;
+  }
+
+  protected dsDe(c: CompraContador) {
+    return this.soportes().documentos[this.claveFila(c)];
+  }
+
+  /** Un registro del portal se puede soportar si el proveedor no le dio factura electrónica ni cobró impuesto. */
+  protected puedeSoportar(c: CompraContador): boolean {
+    if (c.estado === 'ANULADA') return false;
+    return !this.esPortal(c) || (!c.con_factura_electronica && !c.impuesto_registrado);
+  }
+
+  /** Corregir y anular: solo registros del portal vigentes, sin documento soporte, y solo quien puede emitir. */
+  protected puedeEditar(c: CompraContador): boolean {
+    return this.puedeRegistrar() && this.esPortal(c) && c.estado !== 'ANULADA' && !this.dsDe(c);
+  }
+
+  protected medioTexto(codigo: string | null | undefined): string {
+    return MEDIOS_REGISTRO.find((m) => m.codigo === codigo)?.texto ?? '';
+  }
 
   private cargarSoportes(): void {
     const id = this.estado.idNegocio();
-    const ids = this.items().map((c) => c.id);
-    if (!id || ids.length === 0) return;
-    this.soporte
-      .dsDeCompras(id, 'restaurante', ids)
-      .pipe(catchError(() => of({ habilitado: false, documentos: {} } as SoporteDeCompras)))
-      .subscribe((s) => this.soportes.set(s));
+    const items = this.items();
+    if (!id || items.length === 0) return;
+    const idsDe = (portal: boolean) =>
+      items.filter((c) => this.esPortal(c) === portal).map((c) => c.id);
+    const pedir = (vertical: 'restaurante' | 'portal', ids: number[]) =>
+      ids.length === 0
+        ? of({ habilitado: false, documentos: {} } as SoporteDeCompras)
+        : this.soporte
+            .dsDeCompras(id, vertical, ids)
+            .pipe(catchError(() => of({ habilitado: false, documentos: {} } as SoporteDeCompras)));
+    forkJoin([pedir('restaurante', idsDe(false)), pedir('portal', idsDe(true))]).subscribe(
+      ([caja, portal]) => {
+        const documentos: SoporteDeCompras['documentos'] = {};
+        for (const [k, v] of Object.entries(caja.documentos)) documentos[`caja:${k}`] = v;
+        for (const [k, v] of Object.entries(portal.documentos)) documentos[`portal:${k}`] = v;
+        this.soportes.set({ habilitado: caja.habilitado || portal.habilitado, documentos });
+      },
+    );
+  }
+
+  protected registrarCompra(): void {
+    this.dialogoRegistro()?.abrirNuevo('COMPRA');
+  }
+
+  protected corregir(c: CompraContador): void {
+    if (!c.id_registro) return;
+    this.dialogoRegistro()?.abrirEditar({
+      id_registro: c.id_registro,
+      tipo: 'COMPRA',
+      fecha: c.fecha,
+      id_tercero: c.id_tercero ?? null,
+      referencia: c.referencia,
+      concepto: c.concepto ?? '',
+      categoria: null,
+      subtotal: c.subtotal,
+      impuesto: c.impuesto_registrado,
+      medio_dian: (c.medio_dian ?? '10') as MedioRegistro,
+      forma_pago: c.forma_pago ?? 'CONTADO',
+      con_factura_electronica: !!c.con_factura_electronica,
+      cufe: c.cufe ?? null,
+    });
+  }
+
+  protected anular(c: CompraContador): void {
+    if (!c.id_registro) return;
+    this.dialogoAnular()?.abrir({
+      id_registro: c.id_registro,
+      concepto: c.concepto || c.proveedor || 'Compra',
+      total: c.total,
+    });
+  }
+
+  /** Después de registrar, corregir o anular: se recarga la lista y el recuadro del 771-5. */
+  protected registroCambiado(): void {
+    this.reintentar();
   }
 
   protected documentoSoporte(c: CompraContador): void {
+    if (this.esPortal(c) && c.id_registro) {
+      this.dialogoDs()?.abrirRegistro({
+        id: c.id_registro,
+        fecha: c.fecha,
+        referencia: c.referencia,
+        concepto: c.concepto,
+        proveedor: c.proveedor,
+        identificacion: c.identificacion,
+        total: c.total,
+        idTercero: c.id_tercero ?? null,
+        credito: c.forma_pago === 'CREDITO',
+      });
+      return;
+    }
     this.dialogoDs()?.abrirCompra({
       id: c.id,
       vertical: 'restaurante',

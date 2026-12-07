@@ -15,39 +15,48 @@
             <button
               type="button"
               class="ui-filtro"
-              [class.ui-filtro--on]="fOrigen() === 'caja'"
-              [attr.aria-pressed]="fOrigen() === 'caja'"
-              (click)="elegirOrigen('caja')"
+              [class.ui-filtro--on]="fOrigen() === 'todos'"
+              [attr.aria-pressed]="fOrigen() === 'todos'"
+              (click)="elegirOrigen('todos')"
             >
-              Caja
+              Todos
             </button>
-            <button
-              type="button"
-              class="ui-filtro"
-              [class.ui-filtro--on]="fOrigen() === 'escalapp'"
-              [attr.aria-pressed]="fOrigen() === 'escalapp'"
-              (click)="elegirOrigen('escalapp')"
-            >
-              EscalApp
-            </button>
+            @for (o of origenes(); track o) {
+              <button
+                type="button"
+                class="ui-filtro"
+                [class.ui-filtro--on]="fOrigen() === o"
+                [attr.aria-pressed]="fOrigen() === o"
+                (click)="elegirOrigen(o)"
+              >
+                {{ TEXTO_ORIGEN[o] }}
+              </button>
+            }
           </div>
         </div>
       } @else {
         <span></span>
       }
 
-      <form class="ct-buscar" role="search" (submit)="$event.preventDefault(); buscar(campo.value)">
-        <lucide-icon name="search" [size]="16" aria-hidden="true" />
-        <input
-          #campo
-          type="search"
-          maxlength="80"
-          placeholder="Concepto"
-          aria-label="Buscar por concepto"
-          [value]="fQ()"
-          (search)="buscar(campo.value)"
-        />
-      </form>
+      <div class="gs__barra">
+        <form class="ct-buscar" role="search" (submit)="$event.preventDefault(); buscar(campo.value)">
+          <lucide-icon name="search" [size]="16" aria-hidden="true" />
+          <input
+            #campo
+            type="search"
+            maxlength="80"
+            placeholder="Concepto"
+            aria-label="Buscar por concepto"
+            [value]="fQ()"
+            (search)="buscar(campo.value)"
+          />
+        </form>
+        @if (puedeRegistrar()) {
+          <button type="button" class="btn btn--primary" (click)="registrarGasto()">
+            <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Registrar gasto
+          </button>
+        }
+      </div>
     </div>
 
     @if (error(); as texto) {
@@ -97,16 +106,28 @@
               {{
                 esEscalapp()
                   ? 'Sin gastos de EscalApp en ' + mes()
-                  : 'Este negocio no registró gastos de caja en ' + mes()
+                  : esSoloPortal()
+                    ? 'Todavía no hay gastos anotados en el portal en ' + mes()
+                    : fOrigen() === 'caja'
+                      ? 'Este negocio no registró gastos de caja en ' + mes()
+                      : 'Todavía no hay gastos en ' + mes()
               }}
             </p>
             <p class="ct-estado-desc">
-              {{
-                esEscalapp()
-                  ? 'Aquí salen los pagos a proveedores del exterior que se anotan en la cartera.'
-                  : 'Los gastos de caja son los egresos que se anotan al cerrar o llevar la caja.'
-              }}
+              @if (esEscalapp()) {
+                Aquí salen los pagos a proveedores del exterior que se anotan en la cartera.
+              } @else if (puedeRegistrar()) {
+                Los gastos de caja los anota el negocio al llevar su caja. Lo que no anotó, lo
+                puedes registrar aquí con «Registrar gasto».
+              } @else {
+                Los gastos de caja son los egresos que se anotan al cerrar o llevar la caja.
+              }
             </p>
+            @if (puedeRegistrar() && !esEscalapp()) {
+              <button type="button" class="btn btn--primary" (click)="registrarGasto()">
+                <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Registrar gasto
+              </button>
+            }
           }
         </div>
       } @else {
@@ -115,8 +136,11 @@
             <thead>
               <tr>
                 <th scope="col">Fecha</th>
+                @if (mostrarOrigen()) {
+                  <th scope="col">Origen</th>
+                }
                 <th scope="col">Concepto</th>
-                @if (esEscalapp()) {
+                @if (conTercero()) {
                   <th scope="col">Tercero</th>
                 }
                 <th scope="col">Medio de pago</th>
@@ -124,22 +148,35 @@
                 @if (soportes().habilitado) {
                   <th scope="col">Documento soporte</th>
                 }
+                @if (puedeRegistrar() && hayPortal()) {
+                  <th scope="col">Registro</th>
+                }
               </tr>
             </thead>
             <tbody>
-              @for (g of items(); track g.origen + g.id) {
-                <tr>
+              @for (g of items(); track claveFila(g)) {
+                <tr [class.is-anulado]="g.estado === 'ANULADA'">
                   <td data-label="Fecha" class="ct-nowrap">{{ diaCorto(g.fecha) }}</td>
+                  @if (mostrarOrigen()) {
+                    <td data-label="Origen">
+                      <span class="ct-pill" [class.gs__portal]="g.origen === 'portal'">{{
+                        TEXTO_ORIGEN[g.origen]
+                      }}</span>
+                    </td>
+                  }
                   <td data-label="Concepto" class="ct-ancho">
-                    <b>{{ g.concepto || 'Sin concepto' }}</b>
+                    <b class="ct-tachar">{{ g.concepto || 'Sin concepto' }}</b>
+                    @if (g.estado === 'ANULADA') {
+                      <span class="ct-pill ct-pill--anulado">Anulado · no suma</span>
+                    }
                     @if (g.referencia) {
                       <span class="ct-sub">{{ g.referencia }}</span>
                     }
-                    @if (g.categoria) {
-                      <span class="ct-sub">{{ g.categoria }}</span>
+                    @if (categoriaTexto(g); as cat) {
+                      <span class="ct-sub">{{ cat }}</span>
                     }
                   </td>
-                  @if (esEscalapp()) {
+                  @if (conTercero()) {
                     <td data-label="Tercero" class="ct-sec">{{ g.tercero || '—' }}</td>
                   }
                   <td data-label="Medio de pago">
@@ -158,7 +195,7 @@
                     @if (g.sin_tasa || g.monto == null) {
                       <span class="ct-pill ct-pill--aviso">Sin tasa de cambio</span>
                     } @else {
-                      <b>{{ dinero(g.monto) }}</b>
+                      <b class="ct-tachar">{{ dinero(g.monto) }}</b>
                     }
                     @if (enOtraMoneda(g); as otra) {
                       <span class="ct-sub">{{ otra }}</span>
@@ -168,11 +205,17 @@
                     <td data-label="Documento soporte">
                       @if (g.sin_tasa || g.monto == null) {
                         <span class="ct-sec">—</span>
-                      } @else if (soportes().documentos[g.id]; as ds) {
+                      } @else if (dsDe(g); as ds) {
                         <span class="ct-pill ct-pill--ok">
                           <lucide-icon name="circle-check" [size]="12" aria-hidden="true" />
                           {{ ds.numero || 'En proceso' }}{{ ds.semanal ? ' · semanal' : '' }}
                         </span>
+                      } @else if (g.origen === 'portal' && g.con_factura_electronica) {
+                        <span class="ct-sec" title="El proveedor ya le dio factura electrónica">
+                          Con factura electrónica
+                        </span>
+                      } @else if (!puedeSoportar(g)) {
+                        <span class="ct-sec">—</span>
                       } @else {
                         <button
                           type="button"
@@ -183,6 +226,38 @@
                           <lucide-icon name="file-text" [size]="14" aria-hidden="true" /> Documento
                           soporte
                         </button>
+                      }
+                    </td>
+                  }
+                  @if (puedeRegistrar() && hayPortal()) {
+                    <td data-label="Registro">
+                      @if (puedeEditar(g)) {
+                        <div class="gs__acciones">
+                          <button
+                            type="button"
+                            class="ct-icon-btn"
+                            (click)="corregir(g)"
+                            [attr.aria-label]="'Corregir el gasto ' + (g.concepto || g.id)"
+                          >
+                            <lucide-icon name="pencil" [size]="14" aria-hidden="true" /> Corregir
+                          </button>
+                          <button
+                            type="button"
+                            class="ct-icon-btn"
+                            (click)="anular(g)"
+                            [attr.aria-label]="'Anular el gasto ' + (g.concepto || g.id)"
+                          >
+                            <lucide-icon name="x-circle" [size]="14" aria-hidden="true" /> Anular
+                          </button>
+                        </div>
+                      } @else if (g.origen === 'portal' && dsDe(g)) {
+                        <span
+                          class="ct-sub"
+                          title="Para cambiarlo, primero la nota de ajuste del documento soporte"
+                          >Con documento soporte</span
+                        >
+                      } @else {
+                        <span class="ct-sec">—</span>
                       }
                     </td>
                   }
@@ -205,4 +280,8 @@
 
 @if (estado.idNegocio(); as id) {
   <app-ds-dialogo [idNegocio]="id" (emitido)="soporteEmitido()" />
+  @if (puedeRegistrar()) {
+    <app-registro-dialogo [idNegocio]="id" (guardado)="registroCambiado()" />
+    <app-registro-anular-dialogo [idNegocio]="id" (anulado)="registroCambiado()" />
+  }
 }

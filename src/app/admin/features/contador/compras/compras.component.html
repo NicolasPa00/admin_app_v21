@@ -1,4 +1,4 @@
-<!-- Compras (F0, restaurante). Plan §4.6. Sin ningún texto sobre deducibilidad. -->
+<!-- Compras (F0) + libro propio del portal. Plan §4.6. Sin ningún texto sobre deducibilidad. -->
 <div class="cp">
   @if (datos()?.soportado === false) {
     <div class="ct-estado">
@@ -61,18 +61,25 @@
         </div>
       </div>
 
-      <form class="ct-buscar" role="search" (submit)="$event.preventDefault(); buscar(campo.value)">
-        <lucide-icon name="search" [size]="16" aria-hidden="true" />
-        <input
-          #campo
-          type="search"
-          maxlength="80"
-          placeholder="Proveedor"
-          aria-label="Buscar por proveedor"
-          [value]="fQ()"
-          (search)="buscar(campo.value)"
-        />
-      </form>
+      <div class="cp__barra">
+        <form class="ct-buscar" role="search" (submit)="$event.preventDefault(); buscar(campo.value)">
+          <lucide-icon name="search" [size]="16" aria-hidden="true" />
+          <input
+            #campo
+            type="search"
+            maxlength="80"
+            placeholder="Proveedor"
+            aria-label="Buscar por proveedor"
+            [value]="fQ()"
+            (search)="buscar(campo.value)"
+          />
+        </form>
+        @if (puedeRegistrar()) {
+          <button type="button" class="btn btn--primary" (click)="registrarCompra()">
+            <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Registrar compra
+          </button>
+        }
+      </div>
     </div>
 
     <!-- Art. 771-5 ET: orientativo, la decisión fiscal es de la contadora. -->
@@ -189,11 +196,24 @@
             </button>
           } @else {
             <p class="ct-estado-titulo">
-              Este negocio no registró compras en EscalApp en {{ mes() }}
+              @if (sinCaja()) {
+                Todavía no hay compras anotadas en el portal en {{ mes() }}
+              } @else {
+                Este negocio no registró compras en EscalApp en {{ mes() }}
+              }
             </p>
             <p class="ct-estado-desc">
-              Si compró, lo anotó en otro lado: pídele al negocio las facturas de sus proveedores.
+              @if (puedeRegistrar()) {
+                Si el negocio compró, puedes anotar aquí sus compras con «Registrar compra».
+              } @else {
+                Si compró, lo anotó en otro lado: pídele al negocio las facturas de sus proveedores.
+              }
             </p>
+            @if (puedeRegistrar()) {
+              <button type="button" class="btn btn--primary" (click)="registrarCompra()">
+                <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Registrar compra
+              </button>
+            }
             @if ((informe()?.totales?.gastos_caja ?? 0) > 0) {
               <p class="ct-estado-desc">
                 El recuadro de arriba suma todo {{ informe()?.anio }} e incluye los gastos de caja
@@ -222,14 +242,25 @@
                   <th scope="col">Documento soporte</th>
                 }
                 <!-- fin DOCUMENTO-SOPORTE -->
+                @if (puedeRegistrar() && hayPortal()) {
+                  <th scope="col">Registro</th>
+                }
               </tr>
             </thead>
             <tbody>
-              @for (c of items(); track c.id) {
+              @for (c of items(); track claveFila(c)) {
                 <tr [class.is-anulado]="c.estado === 'ANULADA'">
                   <td data-label="Fecha" class="ct-nowrap">{{ diaCorto(c.fecha) }}</td>
                   <td data-label="Proveedor" class="ct-ancho">
                     <b class="ct-tachar">{{ c.proveedor || 'Sin proveedor' }}</b>
+                    @if (esPortal(c)) {
+                      <span class="ct-pill cp__portal" title="Lo anotó la contadora en el portal"
+                        >Portal</span
+                      >
+                      @if (c.concepto) {
+                        <span class="ct-sub">{{ c.concepto }}</span>
+                      }
+                    }
                     @if (c.estado === 'ANULADA') {
                       <span class="ct-pill ct-pill--anulado">Anulada · no suma</span>
                     }
@@ -252,7 +283,9 @@
                         MEDIO_TIPO[tipo].texto
                       }}</span>
                     }
-                    @if (c.medio_pago) {
+                    @if (esPortal(c) && c.forma_pago === 'CREDITO') {
+                      <span class="ct-sub">A crédito</span>
+                    } @else if (c.medio_pago) {
                       <span class="ct-sub">{{ c.medio_pago }}</span>
                     } @else if (!c.medio_tipo) {
                       <span class="ct-sec">—</span>
@@ -279,6 +312,8 @@
                           adjunto
                         </span>
                       }
+                    } @else if (c.adjunto === 'NO_APLICA') {
+                      <span class="ct-sec">No aplica</span>
                     } @else {
                       <span class="ct-pill">Sin adjunto</span>
                     }
@@ -286,12 +321,16 @@
                   <!-- DOCUMENTO-SOPORTE -->
                   @if (soportes().habilitado) {
                     <td data-label="Documento soporte">
-                      @if (soportes().documentos[c.id]; as ds) {
+                      @if (dsDe(c); as ds) {
                         <span class="ct-pill ct-pill--ok">
                           <lucide-icon name="circle-check" [size]="12" aria-hidden="true" />
                           {{ ds.numero || 'En proceso' }}{{ ds.semanal ? ' · semanal' : '' }}
                         </span>
-                      } @else if (c.estado !== 'ANULADA') {
+                      } @else if (esPortal(c) && c.con_factura_electronica && c.estado !== 'ANULADA') {
+                        <span class="ct-sec" title="El proveedor ya le dio factura electrónica">
+                          Con factura electrónica
+                        </span>
+                      } @else if (puedeSoportar(c)) {
                         <button
                           type="button"
                           class="ct-icon-btn"
@@ -307,6 +346,36 @@
                     </td>
                   }
                   <!-- fin DOCUMENTO-SOPORTE -->
+                  @if (puedeRegistrar() && hayPortal()) {
+                    <td data-label="Registro">
+                      @if (puedeEditar(c)) {
+                        <div class="cp__acciones">
+                          <button
+                            type="button"
+                            class="ct-icon-btn"
+                            (click)="corregir(c)"
+                            [attr.aria-label]="'Corregir la compra a ' + (c.proveedor || 'proveedor')"
+                          >
+                            <lucide-icon name="pencil" [size]="14" aria-hidden="true" /> Corregir
+                          </button>
+                          <button
+                            type="button"
+                            class="ct-icon-btn"
+                            (click)="anular(c)"
+                            [attr.aria-label]="'Anular la compra a ' + (c.proveedor || 'proveedor')"
+                          >
+                            <lucide-icon name="x-circle" [size]="14" aria-hidden="true" /> Anular
+                          </button>
+                        </div>
+                      } @else if (esPortal(c) && dsDe(c)) {
+                        <span class="ct-sub" title="Para cambiarlo, primero la nota de ajuste del documento soporte"
+                          >Con documento soporte</span
+                        >
+                      } @else {
+                        <span class="ct-sec">—</span>
+                      }
+                    </td>
+                  }
                 </tr>
               }
             </tbody>
@@ -327,5 +396,9 @@
 <!-- DOCUMENTO-SOPORTE -->
 @if (estado.idNegocio(); as id) {
   <app-ds-dialogo [idNegocio]="id" (emitido)="soporteEmitido()" />
+  @if (puedeRegistrar()) {
+    <app-registro-dialogo [idNegocio]="id" (guardado)="registroCambiado()" />
+    <app-registro-anular-dialogo [idNegocio]="id" (anulado)="registroCambiado()" />
+  }
 }
 <!-- fin DOCUMENTO-SOPORTE -->

@@ -97,7 +97,7 @@ describe('GastosEmpresaComponent', () => {
     expect(cabeceras).not.toContain('Tercero');
   });
 
-  it('el filtro Caja · EscalApp solo sale si el servidor ofrece los dos', async () => {
+  it('el filtro de origen solo sale si el servidor ofrece más de uno', async () => {
     const a = await montar({}, gastos());
     expect(a.el.querySelector('.ui-filtros')).toBeNull();
     TestBed.resetTestingModule();
@@ -124,7 +124,7 @@ describe('GastosEmpresaComponent', () => {
     );
     expect(b.lista.request.params.get('origen')).toBe('escalapp');
     const botones = [...b.el.querySelectorAll('.ui-filtro')].map((x) => x.textContent?.trim());
-    expect(botones).toEqual(['Caja', 'EscalApp']);
+    expect(botones).toEqual(['Todos', 'Caja', 'EscalApp']);
     expect(b.el.querySelector('.ui-filtro--on')?.textContent?.trim()).toBe('EscalApp');
     expect(b.el.textContent).toContain('Vultr');
     expect(b.el.textContent).toContain('20 USD');
@@ -188,6 +188,6 @@ describe('GastosEmpresaComponent', () => {
 
   it('sin gastos explica de dónde salen', async () => {
     const { el } = await montar({}, gastos({ items: [], totales: { n: 0, monto: 0 } }));
-    expect(el.textContent).toContain('no registró gastos de caja en');
+    expect(el.textContent).toContain('Todavía no hay gastos en');
   });
 });

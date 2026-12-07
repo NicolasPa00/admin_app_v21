@@ -41,6 +41,12 @@ export interface CompraParaSoporte {
   vertical?: VerticalCompra;
   /** Si es un gasto (de caja o de EscalApp) y no una compra. */
   gasto?: OrigenGastoSoporte;
+  /** Si es un registro del libro propio del portal (compra o gasto que anotó la contadora). */
+  registro?: boolean;
+  /** El proveedor del registro: el DS sale a su nombre y no se cambia aquí (se corrige el registro). */
+  idTercero?: number | null;
+  /** El registro se pagó a crédito: pide la fecha de vencimiento. */
+  credito?: boolean;
   /** Lo que dice el concepto del gasto (el gasto de caja no tiene proveedor). */
   concepto?: string | null;
   fecha: string;
@@ -200,7 +206,21 @@ export class DsDialogoComponent {
     this.mostrar();
   }
 
+  /**
+   * DS sobre un registro del portal: el proveedor ya viene elegido (si lo hay) y el servidor usa el
+   * del registro; a crédito se pide cuándo vence.
+   */
+  abrirRegistro(registro: Omit<CompraParaSoporte, 'vertical' | 'gasto'>): void {
+    this.compra.set({ ...registro, registro: true });
+    this.reiniciar();
+    if (registro.credito) this.formaPago.set('2');
+    this.mostrar();
+  }
+
   protected readonly esGasto = computed(() => !!this.compra()?.gasto);
+  protected readonly esRegistro = computed(() => !!this.compra()?.registro);
+  /** El proveedor del registro está fijo: no se elige otro desde el diálogo. */
+  protected readonly terceroFijo = computed(() => !!this.compra()?.idTercero);
 
   private reiniciar(): void {
     this.hoy.set(hoyBogota());
@@ -230,6 +250,7 @@ export class DsDialogoComponent {
         this.terceros.set(lista);
         this.cargandoTerceros.set(false);
         if (elegir) this.idTercero.set(elegir);
+        else if (this.compra()?.idTercero) this.idTercero.set(this.compra()!.idTercero!);
         else if (this.compra()?.identificacion) {
           // Si el proveedor de la compra ya está registrado como tercero, se propone.
           const ident = this.compra()!.identificacion!.replace(/\D/g, '');
@@ -303,9 +324,17 @@ export class DsDialogoComponent {
       medio_pago: this.medioPago(),
       vence_en: vence,
     };
-    const peticion = c?.gasto
-      ? this.soporte.emitirDesdeGasto(this.idNegocio(), c.gasto, c.id, cuerpoCompra, this.llave)
-      : c
+    const peticion = c?.registro
+      ? this.soporte.emitirDesdeRegistro(
+          this.idNegocio(),
+          c.id,
+          // Con proveedor en el registro, el DS sale a su nombre: no se manda otro.
+          { ...cuerpoCompra, id_tercero: c.idTercero ? undefined : this.idTercero()! },
+          this.llave,
+        )
+      : c?.gasto
+        ? this.soporte.emitirDesdeGasto(this.idNegocio(), c.gasto, c.id, cuerpoCompra, this.llave)
+        : c
         ? this.soporte.emitirDesdeCompra(
             this.idNegocio(),
             c.vertical ?? 'restaurante',

@@ -8,6 +8,32 @@
   &__adjunto {
     text-decoration: none;
   }
+
+  // Buscar + «Registrar compra»: en una fila; en móvil, una debajo de la otra a todo el ancho.
+  &__barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+
+    .ct-buscar {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+  }
+
+  &__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+}
+
+.cp__portal {
+  margin-left: 0.35rem;
+  background: color-mix(in oklab, var(--color-primary) 12%, var(--color-surface));
+  color: var(--color-primary);
 }
 
 /* A 1280 px caben todas las columnas sin desplazar por dentro: relleno más corto y la cabecera larga

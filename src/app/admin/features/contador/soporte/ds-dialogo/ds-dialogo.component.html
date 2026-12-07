@@ -7,9 +7,11 @@
   <app-modal-cabecera
     icono="receipt"
     [titulo]="
-      esGasto()
-        ? 'Documento soporte del gasto'
-        : compra()
+      esRegistro()
+        ? 'Documento soporte del registro'
+        : esGasto()
+          ? 'Documento soporte del gasto'
+          : compra()
           ? 'Documento soporte de la compra'
           : 'Nuevo documento soporte'
     "
@@ -24,11 +26,13 @@
       @if (compra(); as c) {
         <div class="ds-compra">
           <div>
-            <span class="ds-compra__etq">{{ esGasto() ? 'Gasto' : 'Compra' }}</span>
+            <span class="ds-compra__etq">{{
+              esRegistro() ? 'Registro' : esGasto() ? 'Gasto' : 'Compra'
+            }}</span>
             <b>{{ c.referencia || 'Sin referencia' }}</b> · {{ diaCorto(c.fecha) }}
           </div>
           <div>
-            @if (esGasto()) {
+            @if (esGasto() || esRegistro()) {
               <span class="ds-compra__etq">Concepto</span>
               {{ c.concepto || 'Sin concepto' }}{{ c.proveedor ? ' · ' + c.proveedor : '' }}
             } @else {
@@ -40,8 +44,12 @@
           <div class="ds-compra__total">{{ dinero(c.total) }}</div>
         </div>
         <p class="em-ayuda">
-          Las líneas y la fecha salen {{ esGasto() ? 'del gasto' : 'de la compra' }}.
-          {{ esGasto() ? 'El gasto' : 'La compra' }} no se modifica.
+          Las líneas y la fecha salen
+          {{ esRegistro() ? 'del registro' : esGasto() ? 'del gasto' : 'de la compra' }}.
+          {{ esRegistro() ? 'El registro' : esGasto() ? 'El gasto' : 'La compra' }} no se modifica.
+          @if (terceroFijo()) {
+            El documento sale a nombre del proveedor del registro.
+          }
         </p>
       }
 
@@ -52,7 +60,7 @@
             <label class="em-campo ds-vendedor">
               <span>Elige el vendedor no obligado a facturar</span>
               <select
-                [disabled]="cargandoTerceros()"
+                [disabled]="cargandoTerceros() || terceroFijo()"
                 (change)="idTercero.set(+$any($event.target).value || null); pideMotivo.set(false)"
               >
                 <option value="" [selected]="!idTercero()">
@@ -66,9 +74,11 @@
                 }
               </select>
             </label>
-            <button type="button" class="btn btn--secondary" (click)="nuevoTercero()">
-              <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Nuevo vendedor
-            </button>
+            @if (!terceroFijo()) {
+              <button type="button" class="btn btn--secondary" (click)="nuevoTercero()">
+                <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Nuevo vendedor
+              </button>
+            }
           </div>
           @if (tercero()?.obligado_facturar) {
             <div class="em-aviso em-aviso--error" role="alert">
@@ -173,13 +183,15 @@
         <h3 class="es-modal__grupo-titulo">Pago</h3>
         <div class="es-capa em-capa">
           <div class="em-rejilla">
-            <label class="em-campo">
-              <span>Forma de pago</span>
-              <select (change)="formaPago.set($any($event.target).value)">
-                <option value="1" [selected]="formaPago() === '1'">Contado</option>
-                <option value="2" [selected]="formaPago() === '2'">Crédito</option>
-              </select>
-            </label>
+            @if (!esRegistro()) {
+              <label class="em-campo">
+                <span>Forma de pago</span>
+                <select (change)="formaPago.set($any($event.target).value)">
+                  <option value="1" [selected]="formaPago() === '1'">Contado</option>
+                  <option value="2" [selected]="formaPago() === '2'">Crédito</option>
+                </select>
+              </label>
+            }
             <label class="em-campo">
               <span>Medio de pago</span>
               <select (change)="medioPago.set($any($event.target).value)">
