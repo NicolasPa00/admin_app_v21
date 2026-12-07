@@ -124,13 +124,22 @@
                   </span>
                 </div>
                 <!-- Sin teléfono por fila (ya lo dice «N por llamar»). Solo el riesgo de baja
-                     lleva sello: es la tarea que no espera. -->
-                <span class="emb__tarea-que">
-                  @if (riesgoDeBaja(n)) {
-                    <span class="es-sello es-sello--error">Riesgo de baja</span>
+                     lleva sello: es la tarea que no espera. Debajo, las señales de salud. -->
+                <div class="emb__tarea-que">
+                  <span>
+                    @if (riesgoDeBaja(n)) {
+                      <span class="es-sello es-sello--error">Riesgo de baja</span>
+                    }
+                    {{ textoAlerta(n) }}
+                  </span>
+                  @if (n.senales?.length) {
+                    <ul class="emb__senales" aria-label="Señales de salud">
+                      @for (s of n.senales; track s.codigo) {
+                        <li class="emb__senal" [attr.data-nivel]="s.nivel">{{ s.texto }}</li>
+                      }
+                    </ul>
                   }
-                  {{ textoAlerta(n) }}
-                </span>
+                </div>
               </li>
             }
           </ul>
@@ -176,6 +185,7 @@
                 <th scope="col">Último uso</th>
                 <th scope="col" class="num">Pagado</th>
                 <th scope="col">Plan</th>
+                <th scope="col">Señales</th>
               </tr>
             </thead>
             <tbody>
@@ -221,6 +231,17 @@
                     {{ n.plan ?? 'Sin plan' }}
                     @if (n.dias_prueba !== null) {
                       <span class="emb__sub">vence en {{ n.dias_prueba }} d</span>
+                    }
+                  </td>
+                  <td>
+                    @if (n.senales.length) {
+                      <ul class="emb__senales" aria-label="Señales de salud">
+                        @for (s of n.senales; track s.codigo) {
+                          <li class="emb__senal" [attr.data-nivel]="s.nivel">{{ s.texto }}</li>
+                        }
+                      </ul>
+                    } @else {
+                      <span class="emb__sub">Sin señales</span>
                     }
                   </td>
                 </tr>
