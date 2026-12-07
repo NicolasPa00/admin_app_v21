@@ -379,11 +379,15 @@ export class PagoBrebComponent {
     this.cerrar.emit();
   }
 
-  protected async copiar(texto: string | number | null | undefined, que: string): Promise<void> {
+  protected async copiar(
+    texto: string | number | null | undefined,
+    que: string,
+    participio = 'copiado',
+  ): Promise<void> {
     if (!isPlatformBrowser(this.platformId) || texto === null || texto === undefined) return;
     try {
       await navigator.clipboard.writeText(String(texto));
-      this.toast.exito(`${que} copiado.`);
+      this.toast.exito(`${que} ${participio}.`);
     } catch {
       this.toast.error('No se pudo copiar: selecciónalo y cópialo a mano.');
     }

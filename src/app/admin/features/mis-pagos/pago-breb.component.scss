@@ -88,7 +88,8 @@
   &__monto-fila {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    /* «Copiar» al lado de la cifra (en escritorio, al otro extremo, se leía suelto). */
+    justify-content: flex-start;
     flex-wrap: wrap;
     gap: 0.75rem;
     min-width: 0;
