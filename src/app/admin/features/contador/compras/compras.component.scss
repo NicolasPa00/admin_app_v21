@@ -10,6 +10,24 @@
   }
 }
 
+/* A 1280 px caben todas las columnas sin desplazar por dentro: relleno más corto y la cabecera larga
+   en dos líneas. En móvil (≤ 720 px) la tabla pasa a tarjetas y esto no aplica. */
+@media (min-width: 721px) {
+  .cp .ct-tabla {
+    th,
+    td {
+      padding-inline: 9px;
+    }
+
+    thead th.ct-th-largo {
+      white-space: normal;
+      min-width: 7rem;
+      max-width: 9rem;
+      line-height: 1.25;
+    }
+  }
+}
+
 .ct-tabla .ct-pill--anulado {
   margin-left: 0.35rem;
 }

@@ -174,7 +174,7 @@ export class GastosEmpresaComponent {
       concepto: g.concepto,
       proveedor: g.tercero,
       identificacion: null,
-      total: g.monto,
+      total: g.monto ?? 0,
     });
   }
 

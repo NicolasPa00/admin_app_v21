@@ -367,7 +367,10 @@ export interface GastoContador {
   tercero: string | null;
   medio: string | null;
   medio_tipo?: MedioTipo;
-  monto: number;
+  /** Pesos; null si el gasto está en moneda extranjera y Cartera no tiene su tasa (`sin_tasa`). */
+  monto: number | null;
+  /** Solo en gastos de EscalApp: moneda extranjera sin tasa de cambio registrada. */
+  sin_tasa?: boolean;
   referencia: string | null;
   categoria?: string | null;
   id_caja?: number | null;
@@ -380,7 +383,7 @@ export interface GastosContador {
   /** El origen que el servidor sirvió (si la petición no pedía uno, el que eligió). */
   origen?: OrigenGasto;
   items: GastoContador[];
-  totales?: { n: number; monto: number };
+  totales?: { n: number; monto: number; sin_tasa?: number };
   pagina?: number;
   por_pagina?: number;
   total_filas?: number;

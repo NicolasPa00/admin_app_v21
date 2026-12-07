@@ -142,6 +142,39 @@ describe('GastosEmpresaComponent', () => {
     expect(filas[1].querySelector('button.ct-icon-btn')?.textContent).toContain('Documento');
   });
 
+  it('un gasto sin tasa de cambio muestra el aviso y no ofrece el documento soporte', async () => {
+    const { el, ds } = await montar(
+      { origen: 'escalapp' },
+      gastos({
+        origenes_disponibles: ['caja', 'escalapp'],
+        items: [
+          {
+            id: 2,
+            origen: 'escalapp',
+            fecha: '2026-11-03',
+            concepto: 'Dominio',
+            tercero: 'Registrador',
+            medio: 'Tarjeta',
+            medio_tipo: 'BANCARIZADO',
+            monto: null,
+            sin_tasa: true,
+            referencia: 'G-2',
+            moneda: 'USD',
+            monto_original: 20,
+          },
+        ],
+        totales: { n: 1, monto: 0, sin_tasa: 1 },
+      }),
+      { habilitado: true, documentos: {} },
+    );
+    expect(ds.length).toBe(1);
+    const fila = el.querySelector('tbody tr') as HTMLElement;
+    expect(fila.textContent).toContain('Sin tasa de cambio');
+    expect(fila.textContent).toContain('20 USD');
+    expect(fila.querySelector('button.ct-icon-btn')).toBeNull();
+    expect(el.querySelector('.ct-totales')?.textContent).toContain('Sin tasa de cambio');
+  });
+
   it('sin DS habilitado no hay columna de documento soporte', async () => {
     const { el } = await montar({}, gastos());
     expect(el.textContent).not.toContain('Documento soporte');

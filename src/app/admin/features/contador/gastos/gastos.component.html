@@ -75,6 +75,12 @@
             <p class="ct-total-label">Monto</p>
             <p class="ct-total-valor">{{ dinero(t.monto) }}</p>
           </div>
+          @if (t.sin_tasa) {
+            <div>
+              <p class="ct-total-label">Sin tasa de cambio</p>
+              <p class="ct-total-valor">{{ numero(t.sin_tasa) }}</p>
+            </div>
+          }
         </div>
       }
 
@@ -149,14 +155,20 @@
                     }
                   </td>
                   <td data-label="Monto" class="ct-num">
-                    <b>{{ dinero(g.monto) }}</b>
+                    @if (g.sin_tasa || g.monto == null) {
+                      <span class="ct-pill ct-pill--aviso">Sin tasa de cambio</span>
+                    } @else {
+                      <b>{{ dinero(g.monto) }}</b>
+                    }
                     @if (enOtraMoneda(g); as otra) {
                       <span class="ct-sub">{{ otra }}</span>
                     }
                   </td>
                   @if (soportes().habilitado) {
                     <td data-label="Documento soporte">
-                      @if (soportes().documentos[g.id]; as ds) {
+                      @if (g.sin_tasa || g.monto == null) {
+                        <span class="ct-sec">—</span>
+                      } @else if (soportes().documentos[g.id]; as ds) {
                         <span class="ct-pill ct-pill--ok">
                           <lucide-icon name="circle-check" [size]="12" aria-hidden="true" />
                           {{ ds.numero || 'En proceso' }}{{ ds.semanal ? ' · semanal' : '' }}
