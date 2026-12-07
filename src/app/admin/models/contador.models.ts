@@ -339,6 +339,9 @@ export interface InformeEfectivo {
     gastos_caja: number;
     pagado: number;
     efectivo: number;
+    /** Cuánto del efectivo viene de compras y cuánto de gastos de caja. */
+    efectivo_compras?: number;
+    efectivo_gastos?: number;
     bancarizado: number;
     sin_medio: number;
     n_sin_medio: number;

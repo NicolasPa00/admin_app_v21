@@ -80,8 +80,10 @@
       <section class="ct-card cp-efectivo" [attr.aria-label]="'Pagos en efectivo ' + i.anio">
         <div class="cp-efectivo__cab">
           <div>
-            <h2 class="ct-card-title">Pagos en efectivo {{ i.anio }} (art. 771-5)</h2>
-            <p class="ct-card-desc">Orientativo: lo que el negocio registró en EscalApp.</p>
+            <h2 class="ct-card-title">Pagos en efectivo · todo {{ i.anio }} (art. 771-5)</h2>
+            <p class="ct-card-desc">
+              Suma las compras y los gastos de caja del año, no solo el periodo de la lista.
+            </p>
           </div>
           <span class="ct-pill" [class]="SEMAFORO_EFECTIVO[i.semaforo].clase">
             <lucide-icon
@@ -97,6 +99,16 @@
             <p class="ct-total-label">En efectivo</p>
             <p class="ct-total-valor">{{ porcentaje(i.totales.porcentaje_efectivo) }}</p>
             <p class="ct-sub">{{ dinero(i.totales.efectivo) }}</p>
+            <p class="ct-sub cp-efectivo__desglose">
+              Compras {{ dinero(i.totales.efectivo_compras ?? 0) }} ·
+              @if ((i.totales.efectivo_gastos ?? 0) > 0) {
+                <a [routerLink]="['/admin/contador/empresa', estado.idNegocio(), 'gastos']">
+                  Gastos de caja {{ dinero(i.totales.efectivo_gastos ?? 0) }}
+                </a>
+              } @else {
+                Gastos de caja {{ dinero(0) }}
+              }
+            </p>
           </div>
           <div>
             <p class="ct-total-label">Pagos sobre 100 UVT</p>
@@ -116,6 +128,9 @@
             Ver detalle
           </a>
         </div>
+        @if (i.semaforo !== 'VERDE' && i.avisos.length > 0) {
+          <p class="ct-sub cp-efectivo__motivo">{{ i.avisos[0] }}</p>
+        }
       </section>
     }
 
@@ -179,6 +194,12 @@
             <p class="ct-estado-desc">
               Si compró, lo anotó en otro lado: pídele al negocio las facturas de sus proveedores.
             </p>
+            @if ((informe()?.totales?.gastos_caja ?? 0) > 0) {
+              <p class="ct-estado-desc">
+                El recuadro de arriba suma todo {{ informe()?.anio }} e incluye los gastos de caja
+                (pestaña Gastos).
+              </p>
+            }
           }
         </div>
       } @else {

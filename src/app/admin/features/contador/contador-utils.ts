@@ -107,7 +107,7 @@ export const SEMAFORO_EFECTIVO: Record<
   { texto: string; icono: string; clase: string }
 > = {
   ROJO: { texto: 'Requiere acción', icono: 'x-circle', clase: 'ct-pill--error' },
-  AMARILLO: { texto: 'Para revisar', icono: 'triangle-alert', clase: 'ct-pill--aviso' },
+  AMARILLO: { texto: 'Revisar', icono: 'triangle-alert', clase: 'ct-pill--aviso' },
   VERDE: { texto: 'Dentro de los límites', icono: 'circle-check', clase: 'ct-pill--ok' },
 };
 

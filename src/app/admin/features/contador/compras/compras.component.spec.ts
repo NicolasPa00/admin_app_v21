@@ -19,9 +19,11 @@ function informe(cambios: Partial<InformeEfectivo> = {}): InformeEfectivo {
     uvt: 52374,
     totales: {
       compras: 1000000,
-      gastos_caja: 0,
+      gastos_caja: 100000,
       pagado: 1000000,
       efectivo: 300000,
+      efectivo_compras: 200000,
+      efectivo_gastos: 100000,
       bancarizado: 600000,
       sin_medio: 100000,
       n_sin_medio: 2,
@@ -140,12 +142,27 @@ describe('ComprasEmpresaComponent — efectivo (art. 771-5)', () => {
   it('la tarjeta resume el año con su semáforo y enlaza al detalle', async () => {
     const { el } = await montar({}, informe());
     const tarjeta = el.querySelector('.cp-efectivo');
-    expect(tarjeta?.textContent).toContain('Pagos en efectivo 2026 (art. 771-5)');
-    expect(tarjeta?.textContent).toContain('Para revisar');
+    expect(tarjeta?.textContent).toContain('Pagos en efectivo · todo 2026 (art. 771-5)');
+    expect(tarjeta?.textContent).toContain('no solo el periodo de la lista');
+    expect(tarjeta?.textContent).toContain('Revisar');
+    expect(tarjeta?.textContent).toMatch(/Compras\s+\$\s?200\.000/);
+    expect(tarjeta?.textContent).toMatch(/Gastos de caja\s+\$\s?100\.000/);
+    expect(tarjeta?.querySelector('.ct-pill--aviso')).not.toBeNull();
+    expect(tarjeta?.querySelector('a[href$="/gastos"]')).not.toBeNull();
     expect(tarjeta?.textContent).toContain('30 %');
-    const ver = tarjeta?.querySelector<HTMLAnchorElement>('a');
+    const ver = tarjeta?.querySelector<HTMLAnchorElement>('a.cp-efectivo__ver');
     expect(ver?.textContent).toContain('Ver detalle');
     expect(ver?.getAttribute('href')).toContain('/admin/contador/empresa/41/compras/efectivo');
+  });
+
+  it('muestra el motivo (primer aviso) y el pill rojo solo con semáforo ROJO', async () => {
+    const { el } = await montar(
+      {},
+      informe({ semaforo: 'ROJO', avisos: ['Hay 1 compra pagada en efectivo por más de 100 UVT.'] }),
+    );
+    const tarjeta = el.querySelector('.cp-efectivo');
+    expect(tarjeta?.querySelector('.ct-pill--error')?.textContent).toContain('Requiere acción');
+    expect(tarjeta?.querySelector('.cp-efectivo__motivo')?.textContent).toContain('más de 100 UVT');
   });
 
   it('si el informe falla, la lista sigue y la tarjeta no se pinta', async () => {

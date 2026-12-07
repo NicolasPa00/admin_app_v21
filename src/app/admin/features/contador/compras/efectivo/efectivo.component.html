@@ -70,7 +70,9 @@
           {{ porcentaje(d.totales.porcentaje_efectivo) }} de lo pagado fue en efectivo ({{
             dinero(d.totales.efectivo)
           }}
-          de {{ dinero(d.totales.pagado) }})
+          de {{ dinero(d.totales.pagado) }}). Compras
+          {{ dinero(d.totales.efectivo_compras ?? 0) }} · Gastos de caja
+          {{ dinero(d.totales.efectivo_gastos ?? 0) }}.
         </span>
       </div>
 
