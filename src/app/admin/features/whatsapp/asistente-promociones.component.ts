@@ -73,25 +73,29 @@ const ESTADOS: Record<EstadoCampana, { texto: string; tono: string }> = {
 
 /**
  * Los segmentos, dichos para EscalApp. El backend los nombra como en un restaurante («vinieron
- * hace…, todavía se acuerdan del negocio»); aquí el hecho es que la persona nos ESCRIBIÓ.
+ * hace…, todavía se acuerdan del negocio»); aquí el hecho es la ACTIVIDAD del cliente registrado:
+ * que nos escribió por WhatsApp o que aceptó los términos (`hechos/escalapp.js`, 2026-12-06).
  */
 const SEGMENTOS_ESCALAPP: Partial<Record<CodigoSegmento, { nombre: string; descripcion: string }>> =
   {
     en_riesgo: {
       nombre: 'Hace 1 a 4 meses',
-      descripcion: 'Nos escribieron hace entre 45 días y 4 meses.',
+      descripcion: 'Su última actividad fue hace entre 45 días y 4 meses.',
     },
     dormido: {
       nombre: 'Hace más de 4 meses',
-      descripcion: 'Hace más de 4 meses que no nos escriben.',
+      descripcion: 'Sin actividad hace más de 4 meses.',
     },
-    ocasional: { nombre: 'Recientes', descripcion: 'Nos escribieron en los últimos 45 días.' },
-    intermedio: { nombre: 'Volvieron a escribir', descripcion: 'Nos han escrito 2 o 3 veces.' },
+    ocasional: { nombre: 'Recientes', descripcion: 'Tuvieron actividad en los últimos 45 días.' },
+    intermedio: { nombre: 'Activos', descripcion: 'Dos o tres veces, la última hace poco.' },
     frecuente: {
-      nombre: 'Nos escriben seguido',
+      nombre: 'Muy activos',
       descripcion: 'Cuatro veces o más, la última hace poco.',
     },
-    sin_actividad: { nombre: 'Sin mensajes suyos', descripcion: 'Solo tienen mensajes nuestros.' },
+    sin_actividad: {
+      nombre: 'Sin actividad',
+      descripcion: 'Nunca nos escribieron ni aceptaron los términos.',
+    },
   };
 
 /** Motivos de omisión del informe, en palabras del panel. */
@@ -111,7 +115,7 @@ const OMISIONES: Record<string, string> = {
  *   baja ni los que bloquearon. Los administradores que nunca nos escribieron NO entran salvo
  *   decisión del dueño (`PROMOS_ESCALAPP_CLIENTES_PANEL`, Ley 1581). Filtros: clientes con plan
  *   vigente, plan vencido, interesados sin cuenta.
- * - **Qué dice**: la plantilla `promocion_escalapp` («porque nos escribiste o usas EscalApp»), no
+ * - **Qué dice**: la plantilla `promocion_escalapp` («porque tienes cuenta en EscalApp»), no
  *   la de los restaurantes.
  * - **Quién**: solo super administrador (403 `PROMOS_SOLO_SUPER_ADMIN`), y solo si el negocio
  *   EscalApp tiene `permite_promociones`.
@@ -180,6 +184,24 @@ export class AsistentePromocionesComponent implements OnInit {
   readonly oferta = signal('');
   readonly conImagen = signal(false);
   readonly imagenUrl = signal<string | null>(null);
+  /** El nombre del archivo elegido, para que el recuadro diga cuál quedó. */
+  readonly nombreImagen = signal<string | null>(null);
+  /**
+   * La imagen elegida, leída en el navegador (`blob:`), para verla en el acto en el recuadro y en
+   * el teléfono de la vista previa. La URL del servidor (`imagenUrl`) es la que viaja al enviar;
+   * no se usa para pintar porque llega después de subir y, en local, apunta a otro origen.
+   */
+  readonly imagenVista = signal<string | null>(null);
+  /** Lo que se pinta: la del navegador si hay, si no la del servidor. */
+  readonly imagenAMostrar = computed(() => this.imagenVista() ?? this.imagenUrl());
+
+  /** Los botones que trae la plantilla (los de respuesta rápida), en su orden. */
+  readonly botonesPrevia = computed(() => {
+    const botones = (this.plantillaActual()?.botones ?? [])
+      .filter((b) => b.tipo === 'QUICK_REPLY')
+      .map((b) => b.texto);
+    return botones.length ? botones : ['Quiero saber más', 'No quiero promociones'];
+  });
   readonly subiendo = signal(false);
   readonly preparando = signal(false);
   /** La recién preparada: debajo aparecen la prueba y el envío. */
@@ -238,8 +260,8 @@ export class AsistentePromocionesComponent implements OnInit {
   readonly vistaPrevia = computed(() => {
     const cuerpo =
       this.plantillaActual()?.cuerpo ??
-      'Hola {{1}}, te escribimos de {{2}} 👋\n\n{{3}}\n\nRecibes este mensaje porque nos ' +
-        'escribiste o usas EscalApp. Si te interesa, respóndenos por aquí y te atendemos.';
+      'Hola {{1}}, te escribimos de {{2}} 👋\n\n{{3}}\n\nRecibes este mensaje porque tienes ' +
+        'cuenta en EscalApp. Si te interesa, toca «Quiero saber más» o respóndenos por aquí.';
     const oferta =
       this.oferta().trim() || 'Aquí va tu oferta: corta, con una sola idea y hasta cuándo vale.';
     const [antes, despues] = cuerpo
@@ -350,19 +372,42 @@ export class AsistentePromocionesComponent implements OnInit {
   // ── Qué dice ──
 
   elegirImagen(evento: Event): void {
-    const archivo = (evento.target as HTMLInputElement).files?.[0];
+    const input = evento.target as HTMLInputElement;
+    const archivo = input.files?.[0];
     if (!archivo) return;
+    this.soltarVista();
+    this.imagenVista.set(URL.createObjectURL(archivo));
+    this.nombreImagen.set(archivo.name);
     this.subiendo.set(true);
     this.api.subirImagen(this.idNegocio(), archivo).subscribe({
       next: (r) => {
         this.imagenUrl.set(r.url);
+        this.nombreImagen.set(archivo.name);
         this.subiendo.set(false);
       },
       error: (e: unknown) => {
         this.subiendo.set(false);
+        this.soltarVista();
+        this.nombreImagen.set(null);
+        input.value = '';
         this.toast.errorHttp(e, 'No se pudo subir la imagen.');
       },
     });
+  }
+
+  /** Quita la imagen elegida (y limpia el input, para poder volver a elegir la misma). */
+  quitarImagen(input: HTMLInputElement): void {
+    this.soltarVista();
+    this.imagenUrl.set(null);
+    this.nombreImagen.set(null);
+    input.value = '';
+  }
+
+  /** Libera la imagen leída en el navegador (si no, queda en memoria hasta cerrar la pestaña). */
+  private soltarVista(): void {
+    const url = this.imagenVista();
+    if (url) URL.revokeObjectURL(url);
+    this.imagenVista.set(null);
   }
 
   // ── Preparar, probar y enviar ──

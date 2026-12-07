@@ -97,7 +97,7 @@ const PLANTILLAS: PlantillaPromo[] = [
     motivo_rechazo: null,
     usable: true,
     cuerpo:
-      'Hola {{1}}, te escribimos de {{2}} 👋\n\n{{3}}\n\nRecibes este mensaje porque nos escribiste o usas EscalApp.',
+      'Hola {{1}}, te escribimos de {{2}} 👋\n\n{{3}}\n\nRecibes este mensaje porque tienes cuenta en EscalApp.',
   },
 ];
 
@@ -239,7 +239,7 @@ describe('AsistentePromocionesComponent', () => {
     const v = c.vistaPrevia();
     expect(v.antes).toContain('Hola Carolina, te escribimos de EscalApp');
     expect(v.oferta).toBe('Dos meses gratis');
-    expect(v.despues).toContain('porque nos escribiste o usas EscalApp');
+    expect(v.despues).toContain('porque tienes cuenta en EscalApp');
   });
 
   it('el historial dice el estado en palabras y ofrece reanudar la pausada', () => {

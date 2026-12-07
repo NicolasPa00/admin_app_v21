@@ -18,7 +18,6 @@ import {
   BookOpen,
   CircleHelp,
   Loader2,
-  Megaphone,
   MessageCircle,
   Settings,
   Smartphone,
@@ -31,12 +30,10 @@ import { BandejaComponent } from '../bandeja/bandeja.component';
 import { WhatsappInquilinosComponent } from '../whatsapp-inquilinos/whatsapp-inquilinos.component';
 import { AsistenteConocimientoComponent } from './asistente-conocimiento.component';
 import { AsistenteConfigComponent } from './asistente-config.component';
-import { AsistentePromocionesComponent } from './asistente-promociones.component';
 
-type Pestana = 'conversaciones' | 'promociones' | 'conocimiento' | 'configuracion' | 'inquilinos';
+type Pestana = 'conversaciones' | 'conocimiento' | 'configuracion' | 'inquilinos';
 const PESTANAS: readonly Pestana[] = [
   'conversaciones',
-  'promociones',
   'conocimiento',
   'configuracion',
   'inquilinos',
@@ -53,9 +50,8 @@ const PESTANAS: readonly Pestana[] = [
  *
  * - **Conversaciones**: la Bandeja de siempre, fijada al negocio EscalApp. Ahí se retoma un chat
  *   que el asistente pasó a un asesor, y se le devuelve al asistente al terminar.
- * - **Promociones** (2026-12-06): campañas masivas a quienes le escribieron a EscalApp, con la
- *   misma maquinaria que usan los negocios (`/admin/promociones/*`). Solo super admin y solo si
- *   el negocio EscalApp tiene `permite_promociones`. Ver `asistente-promociones.component.ts`.
+ * - Las **Promociones** de EscalApp ya no son una pestaña: desde el 2026-12-06 tienen su entrada
+ *   propia en el menú (`/admin/promociones`). Un enlace viejo con `?tab=promociones` lleva allí.
  * - **Conocimiento**: lo que el asistente sabe y no está en la base (visitas, capacitación,
  *   promociones). Guardar es publicar: el asistente lo lee en el siguiente mensaje.
  * - **Configuración**: a quién avisar por correo cuando alguien pide un asesor.
@@ -75,7 +71,6 @@ const PESTANAS: readonly Pestana[] = [
     WhatsappInquilinosComponent,
     AsistenteConocimientoComponent,
     AsistenteConfigComponent,
-    AsistentePromocionesComponent,
   ],
   providers: [
     {
@@ -86,7 +81,6 @@ const PESTANAS: readonly Pestana[] = [
         BookOpen,
         CircleHelp,
         Loader2,
-        Megaphone,
         MessageCircle,
         Settings,
         Smartphone,
@@ -158,6 +152,10 @@ export class WhatsappComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.route.snapshot.queryParamMap.get('tab') === 'promociones') {
+      void this.router.navigate(['/admin/promociones'], { replaceUrl: true });
+      return;
+    }
     // En el servidor no hay sesión: la consulta fallaría y la página saldría con el error pintado.
     if (isPlatformBrowser(this.platformId)) this.cargar();
   }

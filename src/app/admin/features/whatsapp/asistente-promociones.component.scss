@@ -237,9 +237,11 @@
     flex: 1;
     min-width: 0;
 
+    // Casilla, título y cifra comparten una línea de 20 px: así quedan alineados al centro.
     strong {
       font-size: var(--font-size-sm);
       font-weight: 650;
+      line-height: 20px;
     }
 
     span {
@@ -250,8 +252,10 @@
   }
 
   &__n {
+    flex: none;
     font-size: 1rem;
     font-weight: 700;
+    line-height: 20px;
   }
 }
 
@@ -261,7 +265,7 @@
   flex: none;
   width: 18px;
   height: 18px;
-  margin-top: 1px;
+  margin-top: 1px; // (20 − 18) / 2: centrada en la línea del título
   border: 1.5px solid var(--color-border-strong);
   border-radius: var(--radius-pieza);
   color: var(--color-on-primary);
@@ -270,11 +274,28 @@
     border-color: var(--color-primary);
     background-color: var(--color-primary);
   }
+
+  // lucide-icon es en línea: sin esto el SVG se sienta en la línea base y la palomita baja.
+  lucide-icon {
+    display: flex;
+  }
+}
+
+.pr-rot-nota {
+  font-weight: 400;
+  color: var(--color-text-secondary);
 }
 
 .pr-nota {
   display: flex;
   align-items: center;
+  line-height: 16px;
+
+  lucide-icon {
+    flex: none;
+    display: inline-flex;
+  }
+
   gap: 6px;
   flex-wrap: wrap;
   margin: 0;
@@ -287,6 +308,7 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+  position: relative; // contiene el input escondido del selector de imagen
 
   > span {
     font-size: var(--font-size-xs);
@@ -314,8 +336,103 @@
   line-height: 1.5;
 }
 
+// El selector de imagen: un recuadro propio en vez del «Seleccionar archivo» del navegador.
 .pr-archivo {
-  padding-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1.5px dashed var(--color-border);
+  border-radius: var(--radius-md, 10px);
+  background: var(--color-surface-alt, #f7f6fb);
+  transition: border-color 150ms ease, background-color 150ms ease;
+
+  &:has(.btn:hover) {
+    border-color: var(--color-primary);
+  }
+
+  &--lista {
+    border-style: solid;
+    background: var(--color-surface, #fff);
+  }
+
+  &--subiendo {
+    opacity: 0.8;
+  }
+}
+
+#pr-imagen:focus-visible + .pr-archivo {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.pr-archivo__icono {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.pr-archivo__mini {
+  flex: none;
+  width: 84px;
+  height: 44px; // 1.200 × 628 ≈ 1,91 : 1
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+}
+
+.pr-archivo__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+
+  strong {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+}
+
+.pr-archivo__acciones {
+  flex: none;
+  display: flex;
+  gap: 6px;
+
+  label.btn {
+    cursor: pointer;
+    margin: 0;
+  }
+
+  label.btn.disabled {
+    pointer-events: none;
+    opacity: 0.6;
+  }
+}
+
+@media (max-width: 480px) {
+  .pr-archivo {
+    flex-wrap: wrap;
+  }
+
+  .pr-archivo__acciones {
+    width: 100%;
+    justify-content: flex-end;
+  }
 }
 
 .pr-contador {

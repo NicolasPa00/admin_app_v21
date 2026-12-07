@@ -84,6 +84,18 @@ export const adminRoutes: Routes = [
         title: 'WhatsApp',
       },
       {
+        // Promociones de EscalApp a sus clientes registrados (2026-12-06). Antes, una pestaña de
+        // WhatsApp; ahora entrada propia del menú con «Nuevo». Solo super admin (y el backend lo
+        // exige otra vez: `PROMOS_SOLO_SUPER_ADMIN`).
+        path: 'promociones',
+        loadComponent: () =>
+          import('./features/promociones-escalapp/promociones-escalapp.component').then(
+            (m) => m.PromocionesEscalappComponent,
+          ),
+        canActivate: [adminGuard()], // solo SUPER ADMINISTRADOR
+        title: 'Promociones',
+      },
+      {
         path: 'whatsapp/numero',
         loadComponent: () =>
           import('./features/canal-whatsapp/canal-whatsapp.component').then(

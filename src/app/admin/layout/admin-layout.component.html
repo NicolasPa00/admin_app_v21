@@ -94,6 +94,9 @@
             >
               <lucide-icon [name]="item.icon" [size]="18" aria-hidden="true" />
               <span class="adm__nav-label">{{ item.label }}</span>
+              @if (esNuevo(item)) {
+                <span class="adm__nuevo">Nuevo</span>
+              }
             </a>
           }
         </div>
@@ -463,6 +466,9 @@
               >
                 <lucide-icon [name]="item.icon" [size]="19" aria-hidden="true" />
                 <span>{{ item.label }}</span>
+                @if (esNuevo(item)) {
+                  <span class="adm__nuevo">Nuevo</span>
+                }
               </a>
             }
           </div>

@@ -51,6 +51,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ArrowLeft,
+  Megaphone,
 } from '../../core/icons/phosphor';
 
 import { AuthService } from '../../auth/data-access/auth.service';
@@ -92,7 +93,15 @@ interface NavItem {
   contador?: boolean;
   /** Lo único que ve quien SOLO es contador, además del portal (ver `visibleNavItems`). */
   paraContador?: boolean;
+  /**
+   * Pastilla «Nuevo» junto al nombre. Se apaga sola: la primera vez que se entra a la pantalla
+   * (se recuerda en este navegador, `clave`) o pasada la fecha `hasta` (AAAA-MM-DD).
+   */
+  nuevo?: { clave: string; hasta: string };
 }
+
+/** Dónde se recuerda qué pastillas «Nuevo» ya se vieron (por navegador). */
+const CLAVE_NUEVOS_VISTOS = 'escalapp.admin.nuevosVistos';
 
 /**
  * Un tramo del menú lateral. Los grupos solo CORTAN la lista: el orden de los ítems es el de
@@ -126,7 +135,7 @@ export const GRUPOS_MENU: {
     id: 'canales',
     titulo: 'Canales y contabilidad',
     tituloSinWhatsapp: 'Contabilidad',
-    rutas: ['/admin/whatsapp', '/admin/facturacion', '/admin/contador'],
+    rutas: ['/admin/whatsapp', '/admin/promociones', '/admin/facturacion', '/admin/contador'],
   },
   // «Asistente IA» y no «Inteligencia»: el ítem ya se llama «Intelligence» y se leía repetido.
   { id: 'inteligencia', titulo: 'Asistente IA', rutas: ['/admin/intelligence', '/admin/terceros'] },
@@ -187,6 +196,7 @@ const ATAJOS_MOVIL = 4;
       multi: true,
       useValue: new LucideIconProvider({
         LayoutGrid,
+        Megaphone,
         Settings,
         Users,
         Store,
@@ -251,6 +261,16 @@ export class AdminLayoutComponent {
     // Se marca con `whatsapp` y no con `superAdmin` porque `veWhatsapp` es el único sitio donde
     // está escrita esa regla, y el guard de la ruta usa el mismo.
     { label: 'WhatsApp', icon: 'message-circle', route: '/admin/whatsapp', whatsapp: true },
+    // Promociones de EscalApp a sus clientes registrados (2026-12-06): antes una pestaña de
+    // WhatsApp, ahora su propia entrada, junto a ella y con «Nuevo» hasta que se visite.
+    {
+      label: 'Promociones',
+      corto: 'Promos',
+      icon: 'megaphone',
+      route: '/admin/promociones',
+      superAdmin: true,
+      nuevo: { clave: 'promociones-escalapp', hasta: '2027-01-31' },
+    },
     // Tampoco lleva `superAdmin`: el que conoce su RUT es el dueño del negocio, o su contador.
     {
       label: 'Facturación',
@@ -663,6 +683,46 @@ export class AdminLayoutComponent {
     { initialValue: this.router.url },
   );
 
+  // ── Pastillas «Nuevo» ───────────────────────────────────────
+  /** Las claves ya vistas en este navegador (vacío en el servidor: allí no hay localStorage). */
+  private readonly nuevosVistos = signal<ReadonlySet<string>>(this.leerNuevosVistos());
+
+  private leerNuevosVistos(): ReadonlySet<string> {
+    if (!isPlatformBrowser(this.platformId)) return new Set();
+    try {
+      const guardado = JSON.parse(localStorage.getItem(CLAVE_NUEVOS_VISTOS) || '[]');
+      return new Set(Array.isArray(guardado) ? guardado.map(String) : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  /** ¿Lleva la pastilla «Nuevo» este ítem ahora mismo? */
+  protected esNuevo(item: NavItem): boolean {
+    if (!item.nuevo || this.nuevosVistos().has(item.nuevo.clave)) return false;
+    // Hasta el final de ese día, en la hora del navegador.
+    return new Date() <= new Date(`${item.nuevo.hasta}T23:59:59`);
+  }
+
+  /** Al entrar a una pantalla con «Nuevo», se da por vista y la pastilla se apaga. */
+  private readonly marcarNuevoVisto = effect(() => {
+    const camino = this.currentUrl().split(/[?#]/)[0];
+    const item = this.navItems.find(
+      (i) => i.nuevo && (camino === i.route || camino.startsWith(i.route + '/')),
+    );
+    if (!item?.nuevo || !isPlatformBrowser(this.platformId)) return;
+    const clave = item.nuevo.clave;
+    if (untracked(() => this.nuevosVistos()).has(clave)) return;
+    const vistos = new Set(untracked(() => this.nuevosVistos()));
+    vistos.add(clave);
+    this.nuevosVistos.set(vistos);
+    try {
+      localStorage.setItem(CLAVE_NUEVOS_VISTOS, JSON.stringify([...vistos]));
+    } catch {
+      // Navegador sin almacenamiento (modo privado estricto): la pastilla se apaga en esta visita.
+    }
+  });
+
   /**
    * Conversaciones necesita el ancho, y el menú se aparta solo.
    *
@@ -739,6 +799,7 @@ export class AdminLayoutComponent {
     if (url.includes('/contador'))
       return this.soloContador() ? 'Mis empresas' : 'Portal del contador';
     if (url.includes('/whatsapp')) return 'WhatsApp';
+    if (url.includes('/promociones')) return 'Promociones';
     if (url.includes('/intelligence')) return 'Intelligence';
     if (url.includes('/terceros')) return 'Consumo de terceros';
     if (url.includes('/personas')) return 'Ficha 360';

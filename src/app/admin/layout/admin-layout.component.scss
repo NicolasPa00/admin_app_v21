@@ -395,6 +395,10 @@
     .adm__grupo-titulo {
       @include visualmente-oculto;
     }
+    // Con el menú contraído no hay sitio: la pastilla «Nuevo» se ve al abrirlo.
+    .adm__nuevo {
+      display: none;
+    }
     .adm__grupo-sep {
       display: block;
       height: 1px;
@@ -1382,4 +1386,19 @@
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+}
+
+// Pastilla «Nuevo» de un ítem del menú (se apaga sola tras la primera visita; ver `esNuevo`).
+// Ámbar con texto oscuro: se lee sobre la barra azul noche y sobre la hoja clara del móvil.
+.adm__nuevo {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f5b942;
+  color: #2a1a00;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  flex: none;
 }

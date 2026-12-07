@@ -95,18 +95,6 @@
     type="button"
     role="tab"
     class="ui-pestana"
-    [class.ui-pestana--on]="pestana() === 'promociones'"
-    [attr.aria-selected]="pestana() === 'promociones'"
-    [disabled]="estado() === 'sin-configurar'"
-    (click)="verPestana('promociones')"
-  >
-    <lucide-icon name="megaphone" [size]="16" aria-hidden="true" />
-    <span class="wae-largo">Promociones</span><span class="wae-corto">Promos</span>
-  </button>
-  <button
-    type="button"
-    role="tab"
-    class="ui-pestana"
     [class.ui-pestana--on]="pestana() === 'conocimiento'"
     [attr.aria-selected]="pestana() === 'conocimiento'"
     [disabled]="estado() === 'sin-configurar'"
@@ -176,9 +164,6 @@
             [conversacionInicial]="conversacionInicial"
             [numeroEnvio]="numero()"
           />
-        }
-        @case ('promociones') {
-          <app-asistente-promociones [idNegocio]="id" />
         }
         @case ('conocimiento') {
           <app-asistente-conocimiento (cambio)="refrescarResumen()" />

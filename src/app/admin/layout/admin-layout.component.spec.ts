@@ -209,4 +209,29 @@ describe('AdminLayoutComponent — menú por grupos', () => {
     expect(opciones).toEqual(['Configuración', 'Cerrar sesión']);
     http.match(() => true);
   });
+
+  it('el super admin ve «Promociones» junto a WhatsApp, con «Nuevo» hasta que la visita', async () => {
+    localStorage.removeItem('escalapp.admin.nuevosVistos');
+    const { el, etiquetas, http } = await montar(usuario([], ['SUPER ADMINISTRADOR']));
+    expect(etiquetas.indexOf('Promociones')).toBe(etiquetas.indexOf('WhatsApp') + 1);
+    const enlace = [...el.querySelectorAll('.adm__sidebar a.adm__nav-item')].find(
+      (a) => a.querySelector('.adm__nav-label')?.textContent?.trim() === 'Promociones',
+    );
+    expect(enlace?.querySelector('.adm__nuevo')?.textContent?.trim()).toBe('Nuevo');
+    http.match(() => true);
+  });
+
+  it('ya visitada, «Promociones» no lleva la pastilla', async () => {
+    localStorage.setItem('escalapp.admin.nuevosVistos', JSON.stringify(['promociones-escalapp']));
+    const { el, http } = await montar(usuario([], ['SUPER ADMINISTRADOR']));
+    expect(el.querySelector('.adm__sidebar .adm__nuevo')).toBeNull();
+    localStorage.removeItem('escalapp.admin.nuevosVistos');
+    http.match(() => true);
+  });
+
+  it('el dueño de un negocio no ve «Promociones» (son de EscalApp, solo super admin)', async () => {
+    const { etiquetas, http } = await montar(usuario([['ADMINISTRADOR']]));
+    expect(etiquetas).not.toContain('Promociones');
+    http.match(() => true);
+  });
 });

@@ -129,7 +129,7 @@
               </div>
             </div>
 
-            <p class="es-grupo-rot">Cuándo nos escribieron</p>
+            <p class="es-grupo-rot">Su última actividad <span class="pr-rot-nota">(nos escribieron por WhatsApp o aceptaron los términos)</span></p>
             <ul class="pr-segmentos">
               @for (s of segmentos(); track s.codigo) {
                 <li>
@@ -230,21 +230,52 @@
             </div>
 
             @if (conImagen()) {
-              <label class="pr-campo">
-                <span>Imagen <em>(1.200 × 628 px, menos de 5 MB)</em></span>
+              <div class="pr-campo">
+                <span id="pr-imagen-rotulo">Imagen <em>(1.200 × 628 px, JPG o PNG, menos de 5 MB)</em></span>
+                <!-- El input nativo queda escondido: el recuadro es su etiqueta (clic y teclado). -->
                 <input
-                  class="input pr-archivo"
+                  #archivoImagen
+                  id="pr-imagen"
+                  class="visualmente-oculto"
                   type="file"
                   accept="image/jpeg,image/png"
+                  aria-labelledby="pr-imagen-rotulo"
                   [disabled]="subiendo()"
                   (change)="elegirImagen($event)"
                 />
-                @if (imagenUrl()) {
-                  <small class="pr-ok">
-                    <lucide-icon name="check" [size]="13" aria-hidden="true" /> Imagen subida
-                  </small>
-                }
-              </label>
+                <div class="pr-archivo" [class.pr-archivo--lista]="!!imagenUrl()" [class.pr-archivo--subiendo]="subiendo()">
+                  @if (imagenAMostrar(); as url) {
+                    <img class="pr-archivo__mini" [src]="url" alt="" />
+                  } @else {
+                    <span class="pr-archivo__icono" aria-hidden="true">
+                      <lucide-icon [name]="subiendo() ? 'loader-2' : 'image-icon'" [size]="20" [class.pr-spin]="subiendo()" />
+                    </span>
+                  }
+                  <span class="pr-archivo__texto">
+                    @if (subiendo()) {
+                      <strong>Subiendo la imagen…</strong>
+                    } @else if (imagenUrl()) {
+                      <strong>{{ nombreImagen() || 'Imagen lista' }}</strong>
+                      <small class="pr-ok">
+                        <lucide-icon name="check" [size]="13" aria-hidden="true" /> Lista para enviar
+                      </small>
+                    } @else {
+                      <strong>Elige la imagen de la promoción</strong>
+                      <small>Se ve arriba del mensaje, en el celular de quien lo recibe.</small>
+                    }
+                  </span>
+                  <span class="pr-archivo__acciones">
+                    <label for="pr-imagen" class="btn btn--secondary btn--sm" [class.disabled]="subiendo()">
+                      {{ imagenUrl() ? 'Cambiar' : 'Elegir imagen' }}
+                    </label>
+                    @if (imagenUrl() && !subiendo()) {
+                      <button type="button" class="btn btn--ghost btn--sm" (click)="quitarImagen(archivoImagen)">
+                        Quitar
+                      </button>
+                    }
+                  </span>
+                </div>
+              </div>
             }
 
             <label class="pr-campo">
@@ -386,7 +417,7 @@
               <div class="pr-burbuja">
                 @if (conImagen()) {
                   <div class="pr-burbuja__img">
-                    @if (imagenUrl(); as url) {
+                    @if (imagenAMostrar(); as url) {
                       <img [src]="url" alt="" />
                     } @else {
                       <lucide-icon name="image-icon" [size]="28" aria-hidden="true" />
@@ -401,7 +432,9 @@
                   >Si no quieres promociones, responde: no promos</small
                 >
               </div>
-              <div class="pr-burbuja__boton">No quiero promociones</div>
+              @for (boton of botonesPrevia(); track boton) {
+                <div class="pr-burbuja__boton">{{ boton }}</div>
+              }
             </div>
           </div>
           <p class="pr-previa__nota">Ejemplo con «Carolina». Cada contacto ve su propio nombre.</p>
