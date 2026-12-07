@@ -9,7 +9,12 @@ import { AdminLayoutComponent, GRUPOS_MENU, RUTA_CONFIGURACION } from './admin-l
 import { AuthService } from '../../auth/data-access/auth.service';
 import { User } from '../../auth/models/auth.models';
 
-function usuario(rolesPorNegocio: string[][], globales: string[] = []): User {
+/** `features`: lo que trae el plan de cada negocio (por defecto, con el Portal del contador). */
+function usuario(
+  rolesPorNegocio: string[][],
+  globales: string[] = [],
+  features: string[] = ['portal_contador'],
+): User {
   return {
     id_usuario: 9,
     primer_nombre: 'Ana',
@@ -20,6 +25,7 @@ function usuario(rolesPorNegocio: string[][], globales: string[] = []): User {
       id_negocio: 41 + i,
       nombre: `Negocio ${i}`,
       roles: roles.map((descripcion, j) => ({ id_rol: j + 1, descripcion })),
+      features,
     })),
   };
 }
@@ -67,6 +73,20 @@ describe('AdminLayoutComponent — menú del Portal del contador', () => {
     expect(etiquetas).toContain('Portal del contador');
     expect(etiquetas).not.toContain('Mis empresas');
     http.match(() => true); // las de la campana no importan aquí
+  });
+
+  it('el dueño con un plan SIN el portal no ve «Portal del contador» ni «Mi contador»', async () => {
+    const { etiquetas, http } = await montar(usuario([['ADMINISTRADOR']], [], []));
+    expect(etiquetas).toContain('Inicio');
+    expect(etiquetas).not.toContain('Portal del contador');
+    expect(etiquetas).not.toContain('Mi contador');
+    http.match(() => true);
+  });
+
+  it('el dueño con el portal en su plan ve «Mi contador»', async () => {
+    const { etiquetas, http } = await montar(usuario([['ADMINISTRADOR']]));
+    expect(etiquetas).toContain('Mi contador');
+    http.match(() => true);
   });
 
   it('un cajero no ve el portal', async () => {

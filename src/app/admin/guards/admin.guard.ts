@@ -24,6 +24,8 @@ export {
   esAdministrador,
   veFacturacion,
   veContador,
+  vePortalContador,
+  veMiContador,
   esSoloContador,
 } from '../../auth/models/roles';
 
