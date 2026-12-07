@@ -140,7 +140,7 @@
           <lucide-icon name="receipt-text" [size]="16" aria-hidden="true" /> Documentos
         </a>
       }
-      @if (estado.comprasSoportado()) {
+      @if (estado.comprasSoportado() || estado.gastosSoportado()) {
         <a
           class="ui-pestana"
           routerLink="compras"
@@ -149,19 +149,7 @@
           [routerLinkActiveOptions]="ACTIVA_SIN_QUERY"
           ariaCurrentWhenActive="page"
         >
-          <lucide-icon name="shopping-cart" [size]="16" aria-hidden="true" /> Compras
-        </a>
-      }
-      @if (estado.gastosSoportado()) {
-        <a
-          class="ui-pestana"
-          routerLink="gastos"
-          [queryParams]="{ periodo: periodo() }"
-          routerLinkActive="ui-pestana--on"
-          [routerLinkActiveOptions]="ACTIVA_SIN_QUERY"
-          ariaCurrentWhenActive="page"
-        >
-          <lucide-icon name="coins" [size]="16" aria-hidden="true" /> Gastos
+          <lucide-icon name="shopping-cart" [size]="16" aria-hidden="true" /> Compras y gastos
         </a>
       }
       <!-- DOCUMENTO-SOPORTE: pestaña «Soporte» (estado vacío si el DS no está habilitado) -->

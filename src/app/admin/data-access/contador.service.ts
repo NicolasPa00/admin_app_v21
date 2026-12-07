@@ -7,6 +7,9 @@ import { ApiResponse } from '../../auth/models/auth.models';
 import {
   ArchivoDescargado,
   ComprasContador,
+  ComprasGastosContador,
+  EsProveedor,
+  FiltrosComprasGastos,
   DocumentosContador,
   Empresa,
   EmpresaResumen,
@@ -127,6 +130,27 @@ export class ContadorService {
       .pipe(map((res) => ({ soportado: false, items: [], ...(res.data ?? {}) })));
   }
 
+  /** Compras y gastos juntos (pestaña única «Compras y gastos»). */
+  comprasGastos(
+    idNegocio: number,
+    filtros: FiltrosComprasGastos,
+  ): Observable<ComprasGastosContador> {
+    return this.http
+      .get<ApiResponse<ComprasGastosContador>>(`${this.base(idNegocio)}/compras-gastos`, {
+        params: this.params({ ...filtros }),
+      })
+      .pipe(map((res) => ({ soportado: false, items: [], ...(res.data ?? {}) })));
+  }
+
+  /** ¿El documento es de un proveedor del negocio? Para avisar antes de facturar una venta. */
+  esProveedor(idNegocio: number, documento: string): Observable<EsProveedor> {
+    return this.http
+      .get<ApiResponse<EsProveedor>>(`${this.base(idNegocio)}/proveedores/es-proveedor`, {
+        params: this.params({ documento }),
+      })
+      .pipe(map((res) => res.data ?? { es_proveedor: false, nombre: null }));
+  }
+
   // ── Descargas (Blob con el Bearer: un <a href> no llevaría el token) ──
 
   descargarVentas(idNegocio: number, periodo: string): Observable<ArchivoDescargado> {
@@ -157,6 +181,20 @@ export class ContadorService {
       `${this.base(idNegocio)}/compras.xlsx`,
       { periodo },
       `compras-${periodo}.xlsx`,
+    );
+  }
+
+  /** Excel con una hoja de compras y otra de gastos. */
+  descargarComprasGastos(
+    idNegocio: number,
+    periodo: string,
+    tipo?: FiltrosComprasGastos['tipo'],
+    origen?: FiltrosComprasGastos['origen'],
+  ): Observable<ArchivoDescargado> {
+    return this.archivo(
+      `${this.base(idNegocio)}/compras-gastos.xlsx`,
+      { periodo, tipo, origen },
+      `compras-y-gastos-${periodo}.xlsx`,
     );
   }
 

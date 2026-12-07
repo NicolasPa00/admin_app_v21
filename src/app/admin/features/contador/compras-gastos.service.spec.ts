@@ -76,4 +76,25 @@ describe('Servicios de compras y gastos', () => {
       .flush({ success: true, data: null });
     expect(r).toEqual({ habilitado: false, documentos: {} });
   });
+  it('compras y gastos juntos: ruta, tipo y filtros; el Excel y el aviso de proveedor', () => {
+    const { c } = servicios();
+    c.comprasGastos(41, { periodo: '2026-11', tipo: 'gastos', origen: 'caja', q: '' }).subscribe();
+    const l = http.expectOne((r) => r.url === `${API}/compras-gastos`);
+    expect(l.request.params.get('tipo')).toBe('gastos');
+    expect(l.request.params.get('origen')).toBe('caja');
+    expect(l.request.params.has('q')).toBe(false);
+    l.flush({ success: true, data: null });
+
+    c.descargarComprasGastos(41, '2026-11', 'compras').subscribe();
+    const x = http.expectOne((r) => r.url === `${API}/compras-gastos.xlsx`);
+    expect(x.request.params.get('tipo')).toBe('compras');
+    x.flush(new Blob(['x']));
+
+    let r: unknown;
+    c.esProveedor(41, '900.555.111-2').subscribe((v) => (r = v));
+    const p = http.expectOne((q) => q.url === `${API}/proveedores/es-proveedor`);
+    expect(p.request.params.get('documento')).toBe('900.555.111-2');
+    p.flush({ success: true, data: { es_proveedor: true, nombre: 'Gaseosas Lux' } });
+    expect(r).toEqual({ es_proveedor: true, nombre: 'Gaseosas Lux' });
+  });
 });

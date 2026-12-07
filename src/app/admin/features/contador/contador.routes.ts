@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, Routes } from '@angular/router';
 
 /**
  * Portal del contador (F0). Se monta en `/admin/contador` desde `admin-routing.ts`, que ya lo
@@ -8,12 +9,22 @@ import { Routes } from '@angular/router';
  *   /admin/contador/empresa/:id_negocio               → Ficha (Resumen por defecto)
  *   /admin/contador/empresa/:id_negocio/ventas        → Ventas y caja
  *   /admin/contador/empresa/:id_negocio/documentos    → Documentos electrónicos
- *   /admin/contador/empresa/:id_negocio/compras       → Compras
+ *   /admin/contador/empresa/:id_negocio/compras       → Compras y gastos (`?ver=todo|compras|gastos`)
  *   /admin/contador/empresa/:id_negocio/compras/efectivo → Pagos en efectivo (art. 771-5)
- *   /admin/contador/empresa/:id_negocio/gastos        → Gastos (caja y EscalApp)
+ *   /admin/contador/empresa/:id_negocio/gastos        → redirige a compras?ver=gastos (enlaces viejos)
  *
  * El periodo vive en la URL (`?periodo=2026-11`) para que la contadora pueda compartir enlaces.
  */
+/**
+ * La pestaña Gastos se unió a «Compras y gastos»: `…/gastos?periodo=…` pasa a `…/compras?ver=gastos&…`
+ * conservando el periodo, el origen y la búsqueda de los enlaces viejos.
+ */
+export const gastosACompras: CanActivateFn = (_route, state) => {
+  const destino = inject(Router).parseUrl(state.url.replace(/\/gastos(?=[?#]|$)/, '/compras'));
+  destino.queryParams = { ...destino.queryParams, ver: 'gastos' };
+  return destino;
+};
+
 export const CONTADOR_ROUTES: Routes = [
   {
     path: '',
@@ -48,8 +59,10 @@ export const CONTADOR_ROUTES: Routes = [
       {
         path: 'compras',
         loadComponent: () =>
-          import('./compras/compras.component').then((m) => m.ComprasEmpresaComponent),
-        title: 'Compras',
+          import('./compras-gastos/compras-gastos.component').then(
+            (m) => m.ComprasGastosEmpresaComponent,
+          ),
+        title: 'Compras y gastos',
       },
       // Pagos en efectivo de las compras (art. 771-5 ET): el detalle de la tarjeta de Compras
       {
@@ -58,11 +71,11 @@ export const CONTADOR_ROUTES: Routes = [
           import('./compras/efectivo/efectivo.component').then((m) => m.ComprasEfectivoComponent),
         title: 'Pagos en efectivo',
       },
+      // La pestaña Gastos se unió a «Compras y gastos»: los enlaces viejos conservan lo que traían.
       {
         path: 'gastos',
-        loadComponent: () =>
-          import('./gastos/gastos.component').then((m) => m.GastosEmpresaComponent),
-        title: 'Gastos',
+        children: [],
+        canActivate: [gastosACompras],
       },
       // DOCUMENTO-SOPORTE: documentos soporte (05) y notas de ajuste (95)
       {

@@ -28,7 +28,6 @@ import {
   ChartColumn,
   ChevronDown,
   CircleAlert,
-  Coins,
   Download,
   FileText,
   Loader2,
@@ -39,7 +38,11 @@ import {
 } from '../../../../core/icons/phosphor';
 
 import { ContadorService, guardarArchivo } from '../../../data-access/contador.service';
-import { ArchivoDescargado, FiltroOrigenGasto } from '../../../models/contador.models';
+import {
+  ArchivoDescargado,
+  FiltroOrigenGasto,
+  TipoCompraGasto,
+} from '../../../models/contador.models';
 import { ToastService } from '../../../../shared/toast/toast.service';
 import {
   SEMAFORO,
@@ -53,7 +56,7 @@ import {
 } from '../contador-utils';
 import { FichaEstado } from './ficha-estado';
 
-type Descarga = 'ventas' | 'documentos' | 'compras' | 'gastos';
+type Descarga = 'ventas' | 'documentos' | 'compras-gastos';
 
 /**
  * Ficha de una empresa (Portal del contador, F0). Plan §4.3.
@@ -79,7 +82,6 @@ type Descarga = 'ventas' | 'documentos' | 'compras' | 'gastos';
         ChartColumn,
         ChevronDown,
         CircleAlert,
-        Coins,
         Download,
         FileText,
         Loader2,
@@ -157,9 +159,8 @@ export class FichaEmpresaComponent {
     if (this.estado.soportado()) lista.push({ id: 'ventas', texto: 'Ventas y caja (Excel)' });
     if (this.estado.feConfigurada())
       lista.push({ id: 'documentos', texto: 'Documentos electrónicos (Excel)' });
-    if (this.estado.comprasSoportado())
-      lista.push({ id: 'compras', texto: 'Libro de compras (Excel)' });
-    if (this.estado.gastosSoportado()) lista.push({ id: 'gastos', texto: 'Gastos (Excel)' });
+    if (this.estado.comprasSoportado() || this.estado.gastosSoportado())
+      lista.push({ id: 'compras-gastos', texto: 'Compras y gastos (Excel)' });
     return lista;
   });
 
@@ -260,10 +261,27 @@ export class FichaEmpresaComponent {
       : null;
   }
 
-  /** El origen que tiene puesto Gastos (Todos, Caja, EscalApp o Portal): el Excel baja lo que se ve. */
-  private origenDeGastos(): FiltroOrigenGasto | undefined {
-    const o = (this.route.firstChild ?? this.route).snapshot.queryParamMap.get('origen');
-    return o === 'caja' || o === 'escalapp' || o === 'portal' ? o : undefined;
+  /**
+   * Lo que tiene puesto «Compras y gastos» (Todo, Compras o Gastos, y el origen de los gastos): el Excel
+   * baja lo que se ve. Un filtro de adjunto o de medio sin `ver` abre en Compras, como la pantalla.
+   */
+  private vistaDeComprasGastos(): { tipo: TipoCompraGasto; origen?: FiltroOrigenGasto } {
+    const q = (this.route.firstChild ?? this.route).snapshot.queryParamMap;
+    const v = q.get('ver');
+    const o = q.get('origen');
+    const tipo: TipoCompraGasto =
+      v === 'compras' || v === 'gastos' || v === 'todo'
+        ? v
+        : q.get('filtro') && q.get('filtro') !== 'todas'
+          ? 'compras'
+          : 'todo';
+    const origen = o === 'caja' || o === 'escalapp' || o === 'portal' ? o : undefined;
+    return { tipo, origen: tipo === 'gastos' ? origen : undefined };
+  }
+
+  private descargaComprasGastos(id: number, periodo: string): Observable<ArchivoDescargado> {
+    const v = this.vistaDeComprasGastos();
+    return this.contador.descargarComprasGastos(id, periodo, v.tipo, v.origen);
   }
 
   protected descargar(tipo: Descarga): void {
@@ -277,9 +295,7 @@ export class FichaEmpresaComponent {
         ? this.contador.descargarVentas(id, periodo)
         : tipo === 'documentos'
           ? this.contador.descargarReporteFe(id, periodo, this.rangoDeDocumentos())
-          : tipo === 'gastos'
-            ? this.contador.descargarGastos(id, periodo, this.origenDeGastos())
-            : this.contador.descargarCompras(id, periodo);
+          : this.descargaComprasGastos(id, periodo);
     peticion.subscribe({
       next: (archivo) => {
         guardarArchivo(archivo);

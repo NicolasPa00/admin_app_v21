@@ -1,0 +1,114 @@
+/* Compras y gastos — lo común está en ../contador-comun.scss. */
+.cg {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+
+  // Mostrar + (filtros de compras u origen de gastos): uno debajo del otro, sin desbordar.
+  &__filtros {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  // Buscar + «Registrar compra o gasto»: en una fila; en móvil, una debajo de la otra a todo el ancho.
+  &__barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+
+    .ct-buscar {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+  }
+
+  &__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  &__adjunto {
+    text-decoration: none;
+  }
+}
+
+.cg__portal {
+  margin-left: 0.35rem;
+  background: color-mix(in oklab, var(--color-primary) 12%, var(--color-surface));
+  color: var(--color-primary);
+}
+
+// «Compra» y «Gasto» se distinguen por la palabra y un tinte suave del color de la marca, no solo por color.
+.cg__tipo--compra {
+  --estado: var(--color-primary);
+}
+
+.cg__tipo--gasto {
+  --estado: var(--color-neutral);
+}
+
+.ct-tabla .ct-pill--anulado {
+  margin-left: 0.35rem;
+}
+
+/* Las tarjetas y cifras del recuadro del art. 771-5 (venían de la pestaña Compras). */
+.cp-efectivo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+
+  &__cab {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    min-width: 0;
+
+    > div {
+      min-width: 0;
+    }
+  }
+
+  &__cifras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    gap: 0.75rem 1.25rem;
+    align-items: end;
+    min-width: 0;
+
+    > div {
+      min-width: 0;
+    }
+  }
+
+  &__ver {
+    justify-self: start;
+  }
+}
+
+.cp-efectivo__desglose {
+  margin-top: 2px;
+}
+
+.cp-efectivo__motivo {
+  margin: var(--space-3, 12px) 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* A 1280 px caben todas las columnas sin desplazar por dentro. En móvil (≤ 720 px) la tabla pasa a
+   tarjetas y esto no aplica. */
+@media (min-width: 721px) {
+  .cg .ct-tabla {
+    th,
+    td {
+      padding-inline: 9px;
+    }
+  }
+}

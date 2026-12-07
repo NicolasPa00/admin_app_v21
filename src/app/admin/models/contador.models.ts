@@ -217,6 +217,12 @@ export interface DocumentoFe {
   referencia?: string | null;
   /** La factura ya tiene su nota crédito de anulación total. */
   anulada_con_nota?: boolean;
+  /** La nota crédito ACEPTADA que anula toda la factura (para «Anulada con nota crédito NC1»). */
+  nota_anulacion?: { numero: string | null } | null;
+  /** Notas crédito ACEPTADAS parciales: cuántas, por cuánto y la última. */
+  notas_parciales?: { n: number; total: number; ultimo_numero: string | null } | null;
+  /** Un cobro de $0 que nunca llegó a la DIAN (ERROR sin número): se puede descartar. */
+  descartable?: boolean;
   /** Solo lo emitido por una persona desde el portal. */
   emitido_por?: { nombre: string | null; modo: 'LIGADO' | 'PROPIO' | 'ADMIN' } | null;
   correo_comprador?: string | null;
@@ -458,6 +464,51 @@ export interface FiltrosGastos {
   q?: string;
   pagina?: number;
   por_pagina?: number;
+}
+
+// ── Compras y gastos en una sola lista (pestaña única, 2026-12-07) ──
+
+/** Qué se ve: todo, solo compras (algo para vender o preparar) o solo gastos (algo para funcionar). */
+export type TipoCompraGasto = 'todo' | 'compras' | 'gastos';
+
+export type FilaCompra = CompraContador & { tipo: 'COMPRA' };
+export type FilaGasto = GastoContador & { tipo: 'GASTO' };
+/** Cada fila conserva el contrato de su lista de origen y añade `tipo`. */
+export type FilaCompraGasto = FilaCompra | FilaGasto;
+
+export interface ComprasGastosContador {
+  soportado: boolean;
+  tipo?: TipoCompraGasto;
+  con_caja?: boolean;
+  origenes_disponibles?: OrigenGasto[];
+  origen_gasto?: FiltroOrigenGasto;
+  items: FilaCompraGasto[];
+  pagina?: number;
+  por_pagina?: number;
+  total?: number;
+  totales?: {
+    compras: TotalesCompras;
+    gastos: { n: number; monto: number; sin_tasa?: number };
+    n: number;
+    total: number;
+  };
+}
+
+export interface FiltrosComprasGastos {
+  periodo: string;
+  tipo?: TipoCompraGasto;
+  filtro?: FiltroCompras;
+  origen?: FiltroOrigenGasto;
+  q?: string;
+  pagina?: number;
+  por_pagina?: number;
+}
+
+/** ¿Este documento es de un proveedor del negocio? (aviso al facturar una venta). */
+export interface EsProveedor {
+  es_proveedor: boolean;
+  nombre: string | null;
+  fuente?: 'RESTAURANTE' | 'CELULARES' | 'TERCERO' | null;
 }
 
 /** Un archivo bajado con el Bearer: el contenido y el nombre que mandó el servidor. */
