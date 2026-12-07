@@ -71,6 +71,10 @@ export interface CifrasEmpresa {
 export interface Empresa {
   id_negocio: number;
   nombre: string | null;
+  /** Logo del negocio (ruta `/uploads/...` que sirve la API) o null. */
+  logo_url?: string | null;
+  /** `false` solo lo ve el super admin: el plan del negocio no trae el portal. */
+  portal_contador?: boolean;
   modulo: string | null;
   rol: string | null;
   fiscal: FiscalEmpresa | null;
@@ -83,6 +87,8 @@ export interface Empresa {
 export interface EmpresasRespuesta {
   periodo: string;
   empresas: Empresa[];
+  /** Cuántas empresas ligadas no se listan porque su plan no trae el portal. */
+  sin_portal?: number;
 }
 
 export type TipoDocumentoFe = 'FV' | 'NC' | 'ND' | 'POS' | 'NAP';

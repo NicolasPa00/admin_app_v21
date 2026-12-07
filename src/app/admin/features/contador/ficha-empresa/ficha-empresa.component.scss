@@ -117,6 +117,17 @@
   }
 }
 
+.fe__id {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+
+  > div {
+    min-width: 0;
+  }
+}
+
 /*
   En el celular: la línea fiscal va una parte por renglón (sin separadores) y las acciones en
   rejilla — el periodo a todo el ancho y «Datos fiscales» / «Descargar» mitad y mitad. Antes se

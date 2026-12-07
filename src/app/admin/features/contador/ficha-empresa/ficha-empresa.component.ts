@@ -8,6 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { LogoNegocioComponent } from '../logo-negocio/logo-negocio.component';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ActivatedRoute,
@@ -65,7 +66,7 @@ type Descarga = 'ventas' | 'documentos' | 'compras';
   selector: 'app-ficha-empresa',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideAngularModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideAngularModule, LogoNegocioComponent],
   providers: [
     FichaEstado,
     {

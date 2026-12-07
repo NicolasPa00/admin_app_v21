@@ -42,9 +42,12 @@ export class ContadorService {
   private readonly _empresas = signal<Empresa[]>([]);
   private readonly _cargando = signal(false);
   private readonly _periodo = signal<string | null>(null);
+  private readonly _sinPortal = signal(0);
 
   readonly empresas = this._empresas.asReadonly();
   readonly cargando = this._cargando.asReadonly();
+  /** Cuántas empresas ligadas quedaron fuera de la lista por no tener el portal en su plan. */
+  readonly sinPortal = this._sinPortal.asReadonly();
   /** El periodo que devolvió el servidor en la última carga (lo normaliza él, no el cliente). */
   readonly periodo = this._periodo.asReadonly();
 
@@ -59,10 +62,12 @@ export class ContadorService {
         map((res) => ({
           periodo: res.data?.periodo ?? periodo ?? '',
           empresas: res.data?.empresas ?? [],
+          sin_portal: res.data?.sin_portal ?? 0,
         })),
         tap((data) => {
           this._empresas.set(data.empresas);
           this._periodo.set(data.periodo || null);
+          this._sinPortal.set(data.sin_portal ?? 0);
         }),
         finalize(() => this._cargando.set(false)),
       );

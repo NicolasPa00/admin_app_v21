@@ -8,19 +8,29 @@
   </a>
 
   <header class="ct-head">
-    <div>
-      <h1 class="ct-title">
-        {{ resumen()?.nombre ?? (cargando() ? 'Cargando empresa…' : 'Empresa') }}
-      </h1>
-      @if (resumen()) {
-        <p class="ct-subtitle fe__fiscal">
-          @for (parte of lineaFiscal(); track $index) {
-            <span>{{ parte }}</span>
-          }
-        </p>
-      } @else {
-        <p class="ct-subtitle">Ficha de la empresa para el periodo elegido.</p>
+    <div class="fe__id">
+      @if (resumen(); as r) {
+        <app-logo-negocio [logoUrl]="r.logo_url" [nombre]="r.nombre" />
       }
+      <div>
+        <h1 class="ct-title">
+          {{ resumen()?.nombre ?? (cargando() ? 'Cargando empresa…' : 'Empresa') }}
+        </h1>
+        @if (resumen()) {
+          <p class="ct-subtitle fe__fiscal">
+            @for (parte of lineaFiscal(); track $index) {
+              <span>{{ parte }}</span>
+            }
+          </p>
+        } @else {
+          <p class="ct-subtitle">Ficha de la empresa para el periodo elegido.</p>
+        }
+        @if (resumen()?.portal_contador === false) {
+          <p class="ct-subtitle" role="note">
+            Soporte: el plan de este negocio no incluye el Portal del contador.
+          </p>
+        }
+      </div>
     </div>
 
     <div class="ct-head-actions fe__acciones">

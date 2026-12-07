@@ -47,6 +47,14 @@
     </ul>
   }
 
+  @if (cargado() && !error() && sinPortal() > 0) {
+    <p class="ct-subtitle" role="note">
+      {{ sinPortal() }}
+      {{ sinPortal() === 1 ? 'empresa no aparece' : 'empresas no aparecen' }} porque su plan no
+      incluye el Portal del contador. Siguen ligadas a ti: si cambian de plan, vuelven a salir.
+    </p>
+  }
+
   <div class="ct-toolbar">
     <div class="es-filtros">
       <span class="es-filtros-rotulo">Filtros</span>
@@ -153,7 +161,7 @@
             [attr.aria-labelledby]="'emp-' + e.id_negocio"
           >
             <div class="es-negocio__cab">
-              <span class="es-negocio__logo" aria-hidden="true">{{ iniciales(nombre(e)) }}</span>
+              <app-logo-negocio [logoUrl]="e.logo_url" [nombre]="nombre(e)" />
               <div class="es-negocio__id">
                 <h2
                   class="es-negocio__nombre me__nombre"
