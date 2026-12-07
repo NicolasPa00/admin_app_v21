@@ -21,6 +21,11 @@ export class FichaEstado {
 
   /** Ventas y compras solo se leen en RESTAURANTE (F0). Mientras carga se asume que sí. */
   readonly soportado = computed(() => this._resumen()?.cifras?.soportado !== false);
+  /** Gastos también existe en el negocio emisor de EscalApp. Sin el dato, sigue a `soportado`. */
+  readonly gastosSoportado = computed(() => {
+    const c = this._resumen()?.cifras;
+    return (c?.gastos_soportado ?? c?.soportado) !== false;
+  });
   /** La pestaña Documentos solo existe si el negocio emite con EscalApp. */
   readonly feConfigurada = computed(() => !!this._resumen()?.fe?.configurada);
 

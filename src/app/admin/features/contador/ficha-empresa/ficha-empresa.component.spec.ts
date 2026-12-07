@@ -132,6 +132,13 @@ describe('FichaEmpresaComponent', () => {
     expect(el.textContent).toContain('módulo reserva');
   });
 
+  it('el negocio emisor de EscalApp (no restaurante) conserva la pestaña Gastos', async () => {
+    const emisor = resumen({ modulo: 'ESCALAPP', alertas: [], semaforo: 'VERDE' });
+    emisor.cifras = { ...emisor.cifras!, soportado: false, gastos_soportado: true };
+    const { pestanas } = await abrir('/admin/contador/empresa/41?periodo=2026-11', emisor);
+    expect(pestanas).toEqual(['Resumen', 'Documentos', 'Gastos', 'Soporte', 'Nómina']);
+  });
+
   it('un 403 CONTADOR_SIN_ACCESO se explica en palabras', async () => {
     TestBed.configureTestingModule({
       providers: [

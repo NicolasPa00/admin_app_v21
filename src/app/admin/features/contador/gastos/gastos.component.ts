@@ -84,10 +84,14 @@ export class GastosEmpresaComponent {
     initialValue: this.route.snapshot.queryParamMap,
   });
 
-  protected readonly fOrigen = computed<OrigenGasto>(() => {
+  /** El origen que pide la URL; sin él, el servidor elige (caja, o EscalApp si el negocio es el emisor). */
+  private readonly origenPedido = computed<OrigenGasto | undefined>(() => {
     const v = this.query().get('origen') as OrigenGasto | null;
-    return v && ORIGENES.includes(v) ? v : 'caja';
+    return v && ORIGENES.includes(v) ? v : undefined;
   });
+  protected readonly fOrigen = computed<OrigenGasto>(
+    () => this.origenPedido() ?? this.datos()?.origen ?? 'caja',
+  );
   protected readonly fQ = computed(() => (this.query().get('q') ?? '').slice(0, 80));
   protected readonly pagina = computed(() => Math.max(1, Number(this.query().get('pagina')) || 1));
 
@@ -108,7 +112,7 @@ export class GastosEmpresaComponent {
   private readonly clave = computed(() => ({
     id: this.estado.idNegocio(),
     periodo: this.estado.periodo(),
-    origen: this.fOrigen(),
+    origen: this.origenPedido(),
     q: this.fQ(),
     pagina: this.pagina(),
     intento: this.reintentos(),

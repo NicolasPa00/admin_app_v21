@@ -157,7 +157,7 @@ export class FichaEmpresaComponent {
     if (this.estado.feConfigurada())
       lista.push({ id: 'documentos', texto: 'Documentos electrónicos (Excel)' });
     if (this.estado.soportado()) lista.push({ id: 'compras', texto: 'Libro de compras (Excel)' });
-    if (this.estado.soportado()) lista.push({ id: 'gastos', texto: 'Gastos (Excel)' });
+    if (this.estado.gastosSoportado()) lista.push({ id: 'gastos', texto: 'Gastos (Excel)' });
     return lista;
   });
 

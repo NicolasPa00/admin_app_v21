@@ -62,6 +62,8 @@ export interface CifrasEmpresa {
   compras_n: number;
   /** `false` en módulos distintos de RESTAURANTE: ventas y compras no se leen en F0. */
   soportado: boolean;
+  /** Gastos también se lee en el negocio emisor de EscalApp (cartera), aunque no sea restaurante. */
+  gastos_soportado?: boolean;
 }
 
 /**
@@ -375,6 +377,8 @@ export interface GastoContador {
 
 export interface GastosContador {
   soportado: boolean;
+  /** El origen que el servidor sirvió (si la petición no pedía uno, el que eligió). */
+  origen?: OrigenGasto;
   items: GastoContador[];
   totales?: { n: number; monto: number };
   pagina?: number;

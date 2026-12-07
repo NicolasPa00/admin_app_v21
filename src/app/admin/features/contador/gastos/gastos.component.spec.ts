@@ -87,10 +87,10 @@ describe('GastosEmpresaComponent', () => {
     return { f, el: f.nativeElement as HTMLElement, lista, ds };
   }
 
-  it('pide el periodo y el origen por defecto (caja) y lista con totales', async () => {
+  it('pide el periodo, deja que el servidor elija el origen y lista con totales', async () => {
     const { el, lista } = await montar({}, gastos());
     expect(lista.request.params.get('periodo')).toBe('2026-11');
-    expect(lista.request.params.get('origen')).toBe('caja');
+    expect(lista.request.params.has('origen')).toBe(false);
     expect(el.querySelectorAll('tbody tr').length).toBe(2);
     expect(el.querySelector('.ct-totales')?.textContent).toContain('Monto');
     const cabeceras = [...el.querySelectorAll('th')].map((th) => th.textContent?.trim());
