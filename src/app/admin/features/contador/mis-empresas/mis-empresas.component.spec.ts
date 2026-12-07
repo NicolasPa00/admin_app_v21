@@ -106,6 +106,18 @@ describe('MisEmpresasComponent', () => {
     expect(el.textContent).toContain('3 documentos rechazados por la DIAN');
   });
 
+  it('la tarjeta muestra el logo del negocio y, si la imagen falla, vuelve a las iniciales', async () => {
+    const { fixture, el } = await montar([
+      { ...EMPRESAS[0], logo_url: '/uploads/celulares/logos/41/logo.png?v=1' },
+    ]);
+    const img = el.querySelector<HTMLImageElement>('.es-negocio--empresa img');
+    expect(img?.getAttribute('src')).toContain('/uploads/celulares/logos/41/logo.png?v=1');
+    img!.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(el.querySelector('.es-negocio--empresa img')).toBeNull();
+    expect(el.querySelector('.es-negocio__logo')?.textContent?.trim()).toBe('MP');
+  });
+
   it('la tarjeta: iniciales, NIT · módulo, cifras en la capa y «Abrir» + «Documentos»', async () => {
     const { el } = await montar([EMPRESAS[0]]);
     const tarjeta = el.querySelector<HTMLElement>('.es-negocio--empresa')!;

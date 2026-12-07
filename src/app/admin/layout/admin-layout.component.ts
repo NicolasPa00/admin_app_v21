@@ -62,7 +62,8 @@ import {
   esAdministrador,
   esSoloContador,
   esSuperAdmin,
-  veContador,
+  vePortalContador,
+  veMiContador,
   veFacturacion,
   veWhatsapp,
 } from '../guards/admin.guard';
@@ -91,6 +92,8 @@ interface NavItem {
    * portada); el dueño y el super admin, como «Contador».
    */
   contador?: boolean;
+  /** «Mi contador»: administrador de un negocio con el portal en su plan (`veMiContador`). */
+  miContador?: boolean;
   /** Lo único que ve quien SOLO es contador, además del portal (ver `visibleNavItems`). */
   paraContador?: boolean;
   /**
@@ -300,6 +303,7 @@ export class AdminLayoutComponent {
       icon: 'user-check',
       route: '/admin/mi-contador',
       soloAdministrador: true,
+      miContador: true,
     },
     // `coins` y no `wallet`: Mis pagos ya usa la billetera y el menú no repite ningún ícono.
     { label: 'Cobranza', icon: 'coins', route: '/admin/cobranza', superAdmin: true },
@@ -348,7 +352,8 @@ export class AdminLayoutComponent {
     if (item.soloAdministrador && !this.esAdmin()) return false;
     if (item.facturacion && !veFacturacion(this.user())) return false;
     if (item.whatsapp && !veWhatsapp(this.user())) return false;
-    if (item.contador && !veContador(this.user())) return false;
+    if (item.contador && !vePortalContador(this.user())) return false;
+    if (item.miContador && !veMiContador(this.user())) return false;
     return true;
   }
 

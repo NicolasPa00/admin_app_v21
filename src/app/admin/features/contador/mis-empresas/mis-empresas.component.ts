@@ -34,7 +34,7 @@ import { ContadorService } from '../../../data-access/contador.service';
 import { InvitacionesContadorComponent } from './invitaciones/invitaciones.component';
 import { AuthService } from '../../../../auth/data-access/auth.service';
 import { esSuperAdmin } from '../../../../auth/models/roles';
-import { inicialesNegocio } from '../../../../core/utils/iniciales-negocio';
+import { LogoNegocioComponent } from '../logo-negocio/logo-negocio.component';
 import { AlertaEmpresa, Empresa, NivelAlerta } from '../../../models/contador.models';
 import {
   NIVEL_ALERTA,
@@ -78,7 +78,7 @@ const ALERTAS_EN_TARJETA = 3;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   // CUENTAS-Y-MODOS (ADR-034 Enmienda 1): invitaciones y «Pedir acceso» de la contadora.
-  imports: [RouterLink, LucideAngularModule, InvitacionesContadorComponent],
+  imports: [RouterLink, LucideAngularModule, InvitacionesContadorComponent, LogoNegocioComponent],
   providers: [
     {
       provide: LUCIDE_ICONS,
@@ -125,8 +125,6 @@ export class MisEmpresasComponent {
   protected readonly etiquetaCorta = etiquetaCorta;
   protected readonly etiquetaRegimen = etiquetaRegimen;
   protected readonly etiquetaFe = etiquetaFe;
-  /** Iniciales para el cuadro de la empresa (el portal no recibe el logo del negocio). */
-  protected readonly iniciales = inicialesNegocio;
 
   /** El periodo de la URL (o el mes en curso si no viene o no es válido). */
   protected readonly periodo = toSignal(
@@ -137,6 +135,8 @@ export class MisEmpresasComponent {
   protected readonly etiquetaMes = computed(() => etiquetaPeriodo(this.periodo()));
 
   protected readonly empresas = this.contador.empresas;
+  /** Empresas ligadas que no se listan porque su plan no trae el portal. */
+  protected readonly sinPortal = this.contador.sinPortal;
   protected readonly cargando = this.contador.cargando;
   protected readonly error = signal<string | null>(null);
   /** Ya contestó el servidor al menos una vez (para no pintar «no hay empresas» mientras carga). */

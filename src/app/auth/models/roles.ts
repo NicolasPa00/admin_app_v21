@@ -68,6 +68,42 @@ export function veContador(user: User | null | undefined): boolean {
   );
 }
 
+/** La característica del plan que abre el Portal del contador (`intelligence/core/features.js`). */
+export const FEATURE_PORTAL_CONTADOR = 'portal_contador';
+
+/** ¿Tiene ESTE negocio el portal en su plan? Una sesión vieja sin `features` se lee como «no». */
+function negocioConPortal(n: { features?: string[] }): boolean {
+  return (n.features ?? []).includes(FEATURE_PORTAL_CONTADOR);
+}
+
+/**
+ * ¿Ofrece el panel el Portal del contador? Es `veContador` (rol) MÁS el plan: el super admin
+ * (soporte) y las cuentas de contador (su portada, también para pedir acceso con un NIT) siempre;
+ * el resto solo si en algún negocio donde es CONTADOR o ADMINISTRADOR el plan trae `portal_contador`.
+ * El candado real es el backend (`PORTAL_CONTADOR_SIN_PLAN`); esto evita ofrecer lo que da 403.
+ */
+export function vePortalContador(user: User | null | undefined): boolean {
+  if (!veContador(user)) return false;
+  if (tieneCuentaContador(user) || rolesDeUsuario(user).includes(SUPER_ADMIN_ROL)) return true;
+  return (user?.negocios ?? []).some(
+    (n) =>
+      negocioConPortal(n) &&
+      (n.roles ?? []).some((r) =>
+        [CONTADOR_ROL, ADMINISTRADOR_ROL].includes(normalizarRol(r.descripcion)),
+      ),
+  );
+}
+
+/** ¿Ofrece el panel «Mi contador»? El administrador de un negocio cuyo plan trae el portal (o el super admin). */
+export function veMiContador(user: User | null | undefined): boolean {
+  if (rolesDeUsuario(user).includes(SUPER_ADMIN_ROL)) return true;
+  return (user?.negocios ?? []).some(
+    (n) =>
+      negocioConPortal(n) &&
+      (n.roles ?? []).some((r) => normalizarRol(r.descripcion) === ADMINISTRADOR_ROL),
+  );
+}
+
 /** ¿Tiene cuenta de contador (`contador.cuenta`)? Lo manda el login como `cuenta_contador`. */
 export function tieneCuentaContador(user: User | null | undefined): boolean {
   return !!user?.cuenta_contador;

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminGuard, whatsappGuard } from './guards/admin.guard';
+import { miContadorGuard, portalContadorGuard } from './guards/portal-contador.guard';
 import { authGuard } from '../auth/guards/auth.guard';
 
 /**
@@ -116,12 +117,22 @@ export const adminRoutes: Routes = [
         title: 'Facturación electrónica',
       },
       {
+        // Destino llano de quien entra al portal sin que su plan lo traiga (ver portalContadorGuard).
+        path: 'portal-contador-sin-plan',
+        loadComponent: () =>
+          import('./features/portal-contador-sin-plan/portal-contador-sin-plan.component').then(
+            (m) => m.PortalContadorSinPlanComponent,
+          ),
+        canActivate: [adminGuard(['ADMINISTRADOR', 'CONTADOR'])],
+        title: 'Portal del contador',
+      },
+      {
         // «Mi contador» (ADR-034 Enmienda 1): solo el ADMINISTRADOR (el backend exige que lo sea de
         // ESE negocio con `exigirAdministradorDe`). Una cuenta de contador nunca llega aquí.
         path: 'mi-contador',
         loadComponent: () =>
           import('./features/mi-contador/mi-contador.component').then((m) => m.MiContadorComponent),
-        canActivate: [adminGuard(['ADMINISTRADOR'])],
+        canActivate: [adminGuard(['ADMINISTRADOR']), miContadorGuard],
         title: 'Mi contador',
       },
       {
@@ -132,7 +143,7 @@ export const adminRoutes: Routes = [
         // vuelve a comprobar el acceso negocio por negocio (`exigirAccesoContador`).
         path: 'contador',
         loadChildren: () => import('./features/contador/contador.routes'),
-        canActivate: [adminGuard(['ADMINISTRADOR', 'CONTADOR'])],
+        canActivate: [adminGuard(['ADMINISTRADOR', 'CONTADOR']), portalContadorGuard],
         title: 'Mis empresas',
       },
       {
