@@ -12,6 +12,9 @@ import {
   EmpresaResumen,
   EmpresasRespuesta,
   FiltrosCompras,
+  FiltrosGastos,
+  GastosContador,
+  InformeEfectivo,
   FiltrosDocumentos,
   VentasContador,
 } from '../models/contador.models';
@@ -29,6 +32,8 @@ import {
  *   GET /admin/contador/empresas/:id_negocio/reporte.xlsx?periodo
  *   GET /admin/contador/empresas/:id_negocio/compras?periodo&filtro&q&pagina&por_pagina
  *   GET /admin/contador/empresas/:id_negocio/compras.xlsx?periodo
+ *   GET /admin/contador/empresas/:id_negocio/compras/efectivo(.xlsx)?anio
+ *   GET /admin/contador/empresas/:id_negocio/gastos(.xlsx)?periodo&origen&q&pagina&por_pagina
  *
  * El servidor decide a qué negocios llega (`exigirAccesoContador`): aquí nunca se manda una lista
  * de negocios, solo el `id_negocio` de la ruta, y un 403 `CONTADOR_SIN_ACCESO` se muestra tal cual.
@@ -100,6 +105,23 @@ export class ContadorService {
       .pipe(map((res) => ({ soportado: false, items: [], ...(res.data ?? {}) })));
   }
 
+  /** Informe de pagos en efectivo del año (art. 771-5 ET). */
+  comprasEfectivo(idNegocio: number, anio: number): Observable<InformeEfectivo> {
+    return this.http
+      .get<ApiResponse<InformeEfectivo>>(`${this.base(idNegocio)}/compras/efectivo`, {
+        params: this.params({ anio }),
+      })
+      .pipe(map((res) => res.data as InformeEfectivo));
+  }
+
+  gastos(idNegocio: number, filtros: FiltrosGastos): Observable<GastosContador> {
+    return this.http
+      .get<ApiResponse<GastosContador>>(`${this.base(idNegocio)}/gastos`, {
+        params: this.params({ ...filtros }),
+      })
+      .pipe(map((res) => ({ soportado: false, items: [], ...(res.data ?? {}) })));
+  }
+
   // ── Descargas (Blob con el Bearer: un <a href> no llevaría el token) ──
 
   descargarVentas(idNegocio: number, periodo: string): Observable<ArchivoDescargado> {
@@ -130,6 +152,26 @@ export class ContadorService {
       `${this.base(idNegocio)}/compras.xlsx`,
       { periodo },
       `compras-${periodo}.xlsx`,
+    );
+  }
+
+  descargarComprasEfectivo(idNegocio: number, anio: number): Observable<ArchivoDescargado> {
+    return this.archivo(
+      `${this.base(idNegocio)}/compras/efectivo.xlsx`,
+      { anio },
+      `pagos-en-efectivo-${anio}.xlsx`,
+    );
+  }
+
+  descargarGastos(
+    idNegocio: number,
+    periodo: string,
+    origen?: FiltrosGastos['origen'],
+  ): Observable<ArchivoDescargado> {
+    return this.archivo(
+      `${this.base(idNegocio)}/gastos.xlsx`,
+      { periodo, origen },
+      `gastos-${periodo}.xlsx`,
     );
   }
 

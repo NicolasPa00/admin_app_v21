@@ -146,7 +146,47 @@ export interface LineasSoporte {
 /** Si el DS está habilitado y los DS ya hechos: `documentos["<id_compra>"]`. */
 export interface SoporteDeCompras {
   habilitado: boolean;
-  documentos: Record<string, { id_documento: string; numero: string | null; estado: string }>;
+  documentos: Record<
+    string,
+    {
+      id_documento: string;
+      numero: string | null;
+      estado: string;
+      /** La operación está dentro de un DS semanal (no tiene uno propio). */
+      semanal?: boolean;
+    }
+  >;
+}
+
+/** De dónde sale un gasto que se soporta: la caja del restaurante o los gastos de EscalApp. */
+export type OrigenGastoSoporte = 'caja' | 'escalapp';
+
+/** Operaciones que admite el DS semanal (contrato del backend). */
+export type OrigenSemanal = 'compra_restaurante' | 'gasto_caja' | 'gasto_escalapp';
+
+export interface CandidatoSemanal {
+  origen: OrigenSemanal;
+  id: number;
+  fecha: string;
+  descripcion: string | null;
+  referencia: string | null;
+  total: number;
+}
+
+export interface CandidatosSemanales {
+  /** Lunes y domingo de la semana (`AAAA-MM-DD`), si el servidor los manda. */
+  desde?: string | null;
+  hasta?: string | null;
+  items: CandidatoSemanal[];
+}
+
+export interface SoporteSemanalPeticion {
+  id_tercero: number;
+  /** Cualquier día de la semana: el servidor lo normaliza al lunes. */
+  semana: string;
+  items: { origen: OrigenSemanal; id: number }[];
+  medio_pago?: string | null;
+  confirmar_obligado_motivo?: string | null;
 }
 
 /** Conceptos de la nota de ajuste (tabla 16.2.4 del anexo DS v1.1). */

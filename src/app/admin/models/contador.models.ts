@@ -238,7 +238,10 @@ export interface FiltrosDocumentos {
 
 // ── Compras ────────────────────────────────────────────────
 
-export type FiltroCompras = 'todas' | 'sin_adjunto' | 'con_adjunto';
+export type FiltroCompras = 'todas' | 'sin_adjunto' | 'con_adjunto' | 'efectivo' | 'sin_medio';
+
+/** Cómo se pagó: `SIN_MEDIO` = la compra no tiene método de pago (no se asume efectivo). */
+export type MedioTipo = 'EFECTIVO' | 'BANCARIZADO' | 'SIN_MEDIO';
 
 export interface CompraContador {
   id: number;
@@ -251,6 +254,10 @@ export interface CompraContador {
   impuesto_registrado: number;
   total: number;
   medio_pago: string | null;
+  /** Clasificación del medio (art. 771-5 ET). */
+  medio_tipo?: MedioTipo;
+  /** Código DIAN del medio de pago, si el método lo tiene. */
+  medio_dian?: string | null;
   adjunto: 'CON_ADJUNTO' | 'SIN_ADJUNTO';
   adjunto_url: string | null;
   estado: 'REGISTRADA' | 'ANULADA';
@@ -277,6 +284,108 @@ export interface ComprasContador {
 export interface FiltrosCompras {
   periodo: string;
   filtro?: FiltroCompras;
+  q?: string;
+  pagina?: number;
+  por_pagina?: number;
+}
+
+// ── Pagos en efectivo (art. 771-5 ET) ─────────────────────
+
+export type SemaforoEfectivo = 'VERDE' | 'AMARILLO' | 'ROJO';
+
+export interface LimiteEfectivo {
+  tope: number;
+  usado: number;
+  /** usado / tope (1 = en el límite; puede pasar de 1). */
+  proporcion: number;
+}
+
+export interface ProveedorEfectivo {
+  id_proveedor: number | null;
+  proveedor: string | null;
+  identificacion: string | null;
+  total: number;
+  efectivo: number;
+  n_efectivo: number;
+  mayor_efectivo: number;
+  sobre_100_uvt: number;
+}
+
+export interface PagoSobre100Uvt {
+  id: number;
+  fecha: string;
+  proveedor: string | null;
+  identificacion: string | null;
+  referencia: string | null;
+  total: number;
+}
+
+export interface InformeEfectivo {
+  anio: number;
+  soportado: boolean;
+  /** `null` si ese año no tiene UVT cargada: el informe sale sin límites en pesos. */
+  uvt: number | null;
+  fuente_uvt?: string | null;
+  totales: {
+    compras: number;
+    gastos_caja: number;
+    pagado: number;
+    efectivo: number;
+    bancarizado: number;
+    sin_medio: number;
+    n_sin_medio: number;
+    porcentaje_efectivo: number;
+  };
+  limites: {
+    porcentaje: LimiteEfectivo & { tope_pct: number };
+    uvt_100000: LimiteEfectivo;
+  };
+  pagos_sobre_100_uvt: {
+    umbral: number;
+    n: number;
+    total: number;
+    filas: PagoSobre100Uvt[];
+  };
+  proveedores: ProveedorEfectivo[];
+  semaforo: SemaforoEfectivo;
+  avisos: string[];
+  nota: string;
+}
+
+// ── Gastos (de caja del restaurante y de EscalApp) ─────────
+
+export type OrigenGasto = 'caja' | 'escalapp';
+
+export interface GastoContador {
+  id: number;
+  origen: OrigenGasto;
+  fecha: string;
+  concepto: string | null;
+  /** Solo en los gastos de EscalApp; en caja no hay proveedor. */
+  tercero: string | null;
+  medio: string | null;
+  medio_tipo?: MedioTipo;
+  monto: number;
+  referencia: string | null;
+  categoria?: string | null;
+  id_caja?: number | null;
+  moneda?: string | null;
+  monto_original?: number | null;
+}
+
+export interface GastosContador {
+  soportado: boolean;
+  items: GastoContador[];
+  totales?: { n: number; monto: number };
+  pagina?: number;
+  por_pagina?: number;
+  total_filas?: number;
+  origenes_disponibles?: OrigenGasto[];
+}
+
+export interface FiltrosGastos {
+  periodo: string;
+  origen?: OrigenGasto;
   q?: string;
   pagina?: number;
   por_pagina?: number;
