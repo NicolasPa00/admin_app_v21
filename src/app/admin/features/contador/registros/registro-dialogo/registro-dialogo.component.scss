@@ -1,0 +1,14 @@
+// Formulario de «Registrar compra / gasto». Casi todo lo pone `emitir-comun.scss` (em-*).
+.ds-vendedor {
+  flex: 1 1 260px;
+}
+
+.rg-ayuda-caja {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 8px);
+}
+
+.rg-resumen-total {
+  font-weight: 700;
+}
