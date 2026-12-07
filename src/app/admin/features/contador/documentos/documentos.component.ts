@@ -6,7 +6,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, combineLatest, filter, map, of, switchMap, tap } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
@@ -111,6 +111,7 @@ const MOTIVO_NO_EMITE: Record<string, string> = {
     FacturaManualComponent,
     NotaContadorComponent,
     AccionDocumentoComponent,
+    RouterLink,
   ],
   providers: [
     {
@@ -231,7 +232,7 @@ export class DocumentosEmpresaComponent {
   );
 
   /**
-   * Por qué no hay «Nueva factura» ni notas (pedido del dueño: «no le permite crear nada» y la
+   * Por qué no hay «Facturar una venta» ni notas (pedido del dueño: «no le permite crear nada» y la
    * contadora no sabía por qué). Null si se puede emitir todo lo de venta.
    */
   protected readonly avisoEmision = computed<{ tono: 'error' | 'nota'; texto: string } | null>(
@@ -288,8 +289,12 @@ export class DocumentosEmpresaComponent {
     const lista: AccionFila[] = [];
     const venta = d.tipo === 'FV' || d.tipo === 'POS';
     const produccion = d.ambiente === 'PRODUCCION';
-    if (['RECHAZADO', 'ERROR', 'CONTINGENCIA'].includes(d.estado)) {
+    if (['RECHAZADO', 'ERROR', 'CONTINGENCIA'].includes(d.estado) && !d.descartable) {
       lista.push({ clave: 'REINTENTAR', texto: 'Reintentar', icono: 'refresh-cw' });
+    }
+    // Un cobro de $0 que nunca llegó a la DIAN: no hay nada que reintentar, se saca de Errores.
+    if (d.descartable) {
+      lista.push({ clave: 'DESCARTAR', texto: 'Descartar', icono: 'trash-2' });
     }
     if (venta && ['PENDIENTE_DATOS', 'RECHAZADO'].includes(d.estado)) {
       lista.push({ clave: 'COMPRADOR', texto: 'Corregir comprador', icono: 'pencil' });
@@ -452,6 +457,19 @@ export class DocumentosEmpresaComponent {
 
   protected reintentar(): void {
     this.reintentos.update((n) => n + 1);
+  }
+
+  /** La pill de la nota crédito que anula (o corrige) una factura: «Anulada con nota crédito NC1». */
+  protected notaAnulacion(d: DocumentoFe): string | null {
+    const n = d.nota_anulacion;
+    return n ? `Anulada con nota crédito${n.numero ? ` ${n.numero}` : ''}` : null;
+  }
+
+  protected notaParcial(d: DocumentoFe): string | null {
+    const p = d.notas_parciales;
+    if (!p || d.nota_anulacion) return null;
+    const quien = p.n === 1 && p.ultimo_numero ? `nota crédito ${p.ultimo_numero}` : `${p.n} notas crédito`;
+    return `Con ${quien} (${dinero(p.total)})`;
   }
 
   protected restaRespectoAlTotal(d: DocumentoFe): boolean {

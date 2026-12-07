@@ -50,6 +50,16 @@
         }
       </div>
     }
+    @if (puedeFactura()) {
+      <p class="ct-sub dc__ayuda-venta">
+        «Facturar una venta» es para cobrarle a un cliente. Si le compraste a un proveedor, usa
+        <a
+          [routerLink]="['/admin/contador/empresa', estado.idNegocio(), 'compras']"
+          [queryParams]="{ periodo: estado.periodo() }"
+          >Compras y gastos</a
+        >.
+      </p>
+    }
     <!-- fin EMISION-FV-NOTAS -->
     <div class="ct-toolbar">
       <div class="es-filtros">
@@ -82,7 +92,7 @@
         <!-- EMISION-FV-NOTAS -->
         @if (puedeFactura()) {
           <button type="button" class="btn btn--primary dc__nueva" (click)="nuevaFactura()">
-            <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Nueva factura
+            <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Facturar una venta
           </button>
         }
         <!-- fin EMISION-FV-NOTAS -->
@@ -228,7 +238,7 @@
           </thead>
           <tbody>
             @for (d of items(); track d.id) {
-              <tr [class.is-anulado]="d.estado === 'ANULADO'">
+              <tr [class.is-anulado]="d.estado === 'ANULADO' || !!d.nota_anulacion">
                 <td data-label="Número" class="ct-nowrap">
                   <b class="ct-tachar">{{ d.numero || 'Sin número' }}</b>
                 </td>
@@ -256,10 +266,20 @@
                 </td>
                 <td data-label="Estado">
                   @let e = ESTADO[d.estado];
-                  <span class="ct-pill" [class]="'ct-pill ct-pill--' + (e?.tono ?? 'neutro')">
-                    <lucide-icon [name]="e?.icono ?? 'clock'" [size]="12" aria-hidden="true" />
-                    {{ e?.texto ?? d.estado }}
-                  </span>
+                  @if (notaAnulacion(d); as anulada) {
+                    <span class="ct-pill ct-pill--neutro dc__nota">
+                      <lucide-icon name="ban" [size]="12" aria-hidden="true" />
+                      {{ anulada }}
+                    </span>
+                  } @else {
+                    <span class="ct-pill" [class]="'ct-pill ct-pill--' + (e?.tono ?? 'neutro')">
+                      <lucide-icon [name]="e?.icono ?? 'clock'" [size]="12" aria-hidden="true" />
+                      {{ e?.texto ?? d.estado }}
+                    </span>
+                    @if (notaParcial(d); as parcial) {
+                      <span class="ct-pill ct-pill--neutro dc__nota">{{ parcial }}</span>
+                    }
+                  }
                 </td>
                 <td data-label="Emitido por" class="dc__autor">
                   @if (d.emitido_por; as autor) {

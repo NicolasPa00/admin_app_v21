@@ -152,6 +152,15 @@
           </div>
         </section>
       }
+      @case ('DESCARTAR') {
+        <div class="em-aviso">
+          <lucide-icon name="info" [size]="16" aria-hidden="true" />
+          <div>
+            Este documento nunca llegó a la DIAN: era un cobro de $0. Descartarlo lo saca de
+            Errores; no se borra.
+          </div>
+        </div>
+      }
       @default {
         @if (doc()?.ultimo_error) {
           <div class="em-aviso em-aviso--error">
@@ -196,6 +205,9 @@
         }
         @case ('COMPRADOR') {
           Guardar y enviar
+        }
+        @case ('DESCARTAR') {
+          Descartar
         }
         @default {
           Reintentar
