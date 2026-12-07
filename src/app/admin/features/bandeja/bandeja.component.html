@@ -22,7 +22,10 @@
       } @else {
         <h2 class="bdj__title bdj__title--h2">Conversaciones</h2>
       }
-      <p class="bdj__subtitle">Lo que el asistente habla con tus clientes</p>
+      <!-- Dentro de /admin/whatsapp la página ya dice qué es esto: sin subtítulo, más lista. -->
+      @if (negocioFijo() === null) {
+        <p class="bdj__subtitle">Lo que el asistente habla con tus clientes</p>
+      }
     </div>
 
     <!-- Los negocios. Solo con más de uno: una sola pastilla no filtra nada. -->

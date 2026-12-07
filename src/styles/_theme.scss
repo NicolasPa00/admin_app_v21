@@ -1051,14 +1051,17 @@ html:has([aria-modal='true']) {
   }
 
   // El último de su grupo (la última columna): el rótulo se alinea a su borde derecho.
-  &:last-child::after {
+  // Con el mismo `[aria-label]:not([aria-haspopup])` de la regla base: sin él, la base pesaba
+  // más, todos los rótulos salían centrados y el del chevron de Cobranza (pegado al borde
+  // izquierdo de la tabla) se cortaba (comentario del dueño 2026-12-06).
+  &[aria-label]:not([aria-haspopup]):last-child::after {
     left: auto;
     right: 0;
     --rotulo-x: 0;
   }
 
   // Y el que vive en la primera columna (el chevron de Cobranza), a su borde izquierdo.
-  td:first-child > &::after {
+  td:first-child > &[aria-label]:not([aria-haspopup])::after {
     left: 0;
     right: auto;
     --rotulo-x: 0;
@@ -1576,9 +1579,10 @@ app-admin-layout select:not([multiple]):not([size]) {
 
     // Apilada, la primera celda (el chevron de Cobranza) queda a la derecha de la tarjeta: su
     // rótulo se alinea a la derecha para no salirse de la pantalla.
-    td:first-child > .es-accion-fila::after {
+    td:first-child > .es-accion-fila[aria-label]:not([aria-haspopup])::after {
       left: auto;
       right: 0;
+      --rotulo-x: 0;
     }
   }
 
