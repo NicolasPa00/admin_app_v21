@@ -40,6 +40,24 @@
           >
             Con adjunto
           </button>
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="fFiltro() === 'efectivo'"
+            [attr.aria-pressed]="fFiltro() === 'efectivo'"
+            (click)="elegirFiltro('efectivo')"
+          >
+            Efectivo
+          </button>
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="fFiltro() === 'sin_medio'"
+            [attr.aria-pressed]="fFiltro() === 'sin_medio'"
+            (click)="elegirFiltro('sin_medio')"
+          >
+            Sin medio
+          </button>
         </div>
       </div>
 
@@ -56,6 +74,50 @@
         />
       </form>
     </div>
+
+    <!-- Art. 771-5 ET: orientativo, la decisión fiscal es de la contadora. -->
+    @if (informe(); as i) {
+      <section class="ct-card cp-efectivo" [attr.aria-label]="'Pagos en efectivo ' + i.anio">
+        <div class="cp-efectivo__cab">
+          <div>
+            <h2 class="ct-card-title">Pagos en efectivo {{ i.anio }} (art. 771-5)</h2>
+            <p class="ct-card-desc">Orientativo: lo que el negocio registró en EscalApp.</p>
+          </div>
+          <span class="ct-pill" [class]="SEMAFORO_EFECTIVO[i.semaforo].clase">
+            <lucide-icon
+              [name]="SEMAFORO_EFECTIVO[i.semaforo].icono"
+              [size]="12"
+              aria-hidden="true"
+            />
+            {{ SEMAFORO_EFECTIVO[i.semaforo].texto }}
+          </span>
+        </div>
+        <div class="cp-efectivo__cifras">
+          <div>
+            <p class="ct-total-label">En efectivo</p>
+            <p class="ct-total-valor">{{ porcentaje(i.totales.porcentaje_efectivo) }}</p>
+            <p class="ct-sub">{{ dinero(i.totales.efectivo) }}</p>
+          </div>
+          <div>
+            <p class="ct-total-label">Pagos sobre 100 UVT</p>
+            <p class="ct-total-valor">{{ numero(i.pagos_sobre_100_uvt.n) }}</p>
+            <p class="ct-sub">{{ dinero(i.pagos_sobre_100_uvt.total) }}</p>
+          </div>
+          <div>
+            <p class="ct-total-label">Compras sin medio</p>
+            <p class="ct-total-valor">{{ numero(i.totales.n_sin_medio) }}</p>
+            <p class="ct-sub">{{ dinero(i.totales.sin_medio) }}</p>
+          </div>
+          <a
+            class="btn btn--secondary cp-efectivo__ver"
+            [routerLink]="['/admin/contador/empresa', estado.idNegocio(), 'compras', 'efectivo']"
+            [queryParams]="{ periodo: estado.periodo() }"
+          >
+            Ver detalle
+          </a>
+        </div>
+      </section>
+    }
 
     @if (error(); as texto) {
       <div class="ct-estado" role="alert">
@@ -163,7 +225,18 @@
                   <td data-label="Total" class="ct-num">
                     <b class="ct-tachar">{{ dinero(c.total) }}</b>
                   </td>
-                  <td data-label="Medio de pago" class="ct-sec">{{ c.medio_pago || '—' }}</td>
+                  <td data-label="Medio de pago">
+                    @if (c.medio_tipo; as tipo) {
+                      <span class="ct-pill" [class]="MEDIO_TIPO[tipo].clase">{{
+                        MEDIO_TIPO[tipo].texto
+                      }}</span>
+                    }
+                    @if (c.medio_pago) {
+                      <span class="ct-sub">{{ c.medio_pago }}</span>
+                    } @else if (!c.medio_tipo) {
+                      <span class="ct-sec">—</span>
+                    }
+                  </td>
                   <td data-label="Adjunto">
                     @if (c.adjunto === 'CON_ADJUNTO') {
                       @if (enlaceAdjunto(c); as url) {
@@ -195,7 +268,7 @@
                       @if (soportes().documentos[c.id]; as ds) {
                         <span class="ct-pill ct-pill--ok">
                           <lucide-icon name="circle-check" [size]="12" aria-hidden="true" />
-                          {{ ds.numero || 'En proceso' }}
+                          {{ ds.numero || 'En proceso' }}{{ ds.semanal ? ' · semanal' : '' }}
                         </span>
                       } @else if (c.estado !== 'ANULADA') {
                         <button

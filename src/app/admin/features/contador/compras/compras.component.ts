@@ -6,7 +6,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, filter, of, switchMap, tap } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
@@ -18,13 +18,30 @@ import {
   RefreshCw,
   Search,
   ShoppingCart,
+  TriangleAlert,
+  XCircle,
 } from '../../../../core/icons/phosphor';
 
 import { ContadorService } from '../../../data-access/contador.service';
-import { ComprasContador, CompraContador, FiltroCompras } from '../../../models/contador.models';
+import {
+  ComprasContador,
+  CompraContador,
+  FiltroCompras,
+  InformeEfectivo,
+} from '../../../models/contador.models';
 import { FichaEstado } from '../ficha-empresa/ficha-estado';
 import { PaginadorComponent } from '../../../../shared/paginador/paginador.component';
-import { diaCorto, dinero, etiquetaPeriodo, mensajeDeError, numero } from '../contador-utils';
+import {
+  MEDIO_TIPO,
+  SEMAFORO_EFECTIVO,
+  anioDe,
+  diaCorto,
+  dinero,
+  etiquetaPeriodo,
+  mensajeDeError,
+  numero,
+  porcentaje,
+} from '../contador-utils';
 // DOCUMENTO-SOPORTE: botón «Documento soporte» por compra
 import { SoporteContadorService } from '../soporte/soporte.service';
 import { SoporteDeCompras } from '../soporte/soporte.models';
@@ -32,7 +49,7 @@ import { DsDialogoComponent } from '../soporte/ds-dialogo/ds-dialogo.component';
 // fin DOCUMENTO-SOPORTE
 
 const POR_PAGINA = 50;
-const FILTROS: FiltroCompras[] = ['todas', 'sin_adjunto', 'con_adjunto'];
+const FILTROS: FiltroCompras[] = ['todas', 'sin_adjunto', 'con_adjunto', 'efectivo', 'sin_medio'];
 
 /**
  * Compras (F0, restaurante). Plan §4.6.
@@ -46,7 +63,7 @@ const FILTROS: FiltroCompras[] = ['todas', 'sin_adjunto', 'con_adjunto'];
   selector: 'app-compras-empresa',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule, PaginadorComponent, DsDialogoComponent],
+  imports: [LucideAngularModule, PaginadorComponent, DsDialogoComponent, RouterLink],
   providers: [
     {
       provide: LUCIDE_ICONS,
@@ -59,6 +76,8 @@ const FILTROS: FiltroCompras[] = ['todas', 'sin_adjunto', 'con_adjunto'];
         RefreshCw,
         Search,
         ShoppingCart,
+        TriangleAlert,
+        XCircle,
       }),
     },
   ],
@@ -73,8 +92,11 @@ export class ComprasEmpresaComponent {
 
   protected readonly dinero = dinero;
   protected readonly numero = numero;
+  protected readonly porcentaje = porcentaje;
   protected readonly diaCorto = diaCorto;
   protected readonly POR_PAGINA = POR_PAGINA;
+  protected readonly MEDIO_TIPO = MEDIO_TIPO;
+  protected readonly SEMAFORO_EFECTIVO = SEMAFORO_EFECTIVO;
 
   private readonly query = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap,
@@ -105,7 +127,22 @@ export class ComprasEmpresaComponent {
     intento: this.reintentos(),
   }));
 
+  // ── Pagos en efectivo (art. 771-5 ET): tarjeta resumen del año del periodo ──
+  protected readonly anio = computed(() => anioDe(this.estado.periodo()));
+  protected readonly informe = signal<InformeEfectivo | null>(null);
+
   constructor() {
+    // La tarjeta es un resumen: si falla o el módulo no la soporta, simplemente no se pinta.
+    toObservable(computed(() => ({ id: this.estado.idNegocio(), anio: this.anio() })))
+      .pipe(
+        filter((k) => !!k.id),
+        switchMap((k) =>
+          this.contador.comprasEfectivo(k.id!, k.anio).pipe(catchError(() => of(null))),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((i) => this.informe.set(i && i.soportado !== false ? i : null));
+
     toObservable(this.clave)
       .pipe(
         filter((k) => !!k.id && !!k.periodo),

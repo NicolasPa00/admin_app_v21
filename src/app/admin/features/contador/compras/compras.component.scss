@@ -13,3 +13,38 @@
 .ct-tabla .ct-pill--anulado {
   margin-left: 0.35rem;
 }
+
+.cp-efectivo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+
+  &__cab {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    min-width: 0;
+
+    > div {
+      min-width: 0;
+    }
+  }
+
+  &__cifras {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    gap: 0.75rem 1.25rem;
+    align-items: end;
+    min-width: 0;
+
+    > div {
+      min-width: 0;
+    }
+  }
+
+  &__ver {
+    justify-self: start;
+  }
+}

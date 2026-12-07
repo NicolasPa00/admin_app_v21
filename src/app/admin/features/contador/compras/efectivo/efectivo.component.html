@@ -1,0 +1,261 @@
+<!-- Pagos en efectivo de las compras (art. 771-5 ET). Orientativo: la decisión es de la contadora. -->
+<div class="ef">
+  <a
+    class="ef__volver"
+    [routerLink]="['/admin/contador/empresa', estado.idNegocio(), 'compras']"
+    [queryParams]="{ periodo: estado.periodo() }"
+  >
+    <lucide-icon name="arrow-left" [size]="16" aria-hidden="true" /> Compras
+  </a>
+
+  <div class="ct-toolbar">
+    <div>
+      <h2 class="ct-card-title">Pagos en efectivo (art. 771-5)</h2>
+      <p class="ct-card-desc">Compras y gastos de caja registrados en EscalApp, por año.</p>
+    </div>
+    <div class="ef__acciones">
+      <label class="ct-control">
+        <span class="ct-control__etq">Año</span>
+        <select class="ct-control__campo" (change)="elegirAnio($any($event.target).value)">
+          @for (a of anios(); track a) {
+            <option [value]="a" [selected]="a === anio()">{{ a }}</option>
+          }
+        </select>
+      </label>
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [disabled]="descargando() || !datos()"
+        (click)="descargar()"
+      >
+        <lucide-icon
+          [name]="descargando() ? 'loader-2' : 'download'"
+          [size]="16"
+          [class.ct-girar]="descargando()"
+          aria-hidden="true"
+        />
+        {{ descargando() ? 'Descargando…' : 'Excel' }}
+      </button>
+    </div>
+  </div>
+
+  @if (error(); as texto) {
+    <div class="ct-estado" role="alert">
+      <lucide-icon name="circle-alert" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">No se pudo cargar el informe</p>
+      <p class="ct-estado-desc">{{ texto }}</p>
+      <button type="button" class="btn btn--primary" (click)="reintentar()">
+        <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
+      </button>
+    </div>
+  } @else if (cargando() && !datos()) {
+    <div class="ct-skeleton" aria-busy="true" aria-label="Cargando el informe de efectivo">
+      <div class="ct-sk ct-sk--bajo"></div>
+      <div class="ct-sk ct-sk--alto"></div>
+    </div>
+  } @else if (datos(); as d) {
+    @if (!d.soportado) {
+      <div class="ct-estado">
+        <lucide-icon name="shopping-cart" [size]="32" aria-hidden="true" />
+        <p class="ct-estado-titulo">Este informe todavía no está disponible para este módulo</p>
+        <p class="ct-estado-desc">Por ahora el portal lee las compras de los restaurantes.</p>
+      </div>
+    } @else {
+      <div class="ef__semaforo">
+        <span class="ct-pill" [class]="SEMAFORO[d.semaforo].clase">
+          <lucide-icon [name]="SEMAFORO[d.semaforo].icono" [size]="12" aria-hidden="true" />
+          {{ SEMAFORO[d.semaforo].texto }}
+        </span>
+        <span class="ct-sub">
+          {{ porcentaje(d.totales.porcentaje_efectivo) }} de lo pagado fue en efectivo ({{
+            dinero(d.totales.efectivo)
+          }}
+          de {{ dinero(d.totales.pagado) }})
+        </span>
+      </div>
+
+      @if (d.avisos.length > 0) {
+        <ul class="ef__avisos">
+          @for (aviso of d.avisos; track $index) {
+            <li class="ct-banner ct-banner--nota" role="note">
+              <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+              <span>{{ aviso }}</span>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (d.uvt === null) {
+        <div class="ct-banner ct-banner--nota" role="note">
+          <lucide-icon name="info" [size]="16" aria-hidden="true" />
+          <span>
+            Todavía no hay UVT cargada para {{ d.anio }}: el informe sale sin los límites en pesos.
+          </span>
+        </div>
+      }
+
+      <div class="ef__limites">
+        <section class="ct-card" aria-label="Límite del porcentaje en efectivo">
+          <h3 class="ct-card-title">{{ d.limites.porcentaje.tope_pct }} % de lo pagado</h3>
+          <p class="ct-card-desc">
+            Lo pagado en efectivo frente al {{ d.limites.porcentaje.tope_pct }} % de compras y
+            gastos de caja.
+          </p>
+          <div
+            class="ef-barra"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="ancho(d.limites.porcentaje.proporcion)"
+            [attr.aria-label]="
+              'Uso del límite del porcentaje: ' + uso(d.limites.porcentaje.proporcion)
+            "
+          >
+            <span
+              class="ef-barra__relleno"
+              [class]="'ef-barra__relleno--' + tono(d.limites.porcentaje.proporcion)"
+              [style.width.%]="ancho(d.limites.porcentaje.proporcion)"
+            ></span>
+          </div>
+          <p class="ef__uso">
+            <b>{{ dinero(d.limites.porcentaje.usado) }}</b> de
+            {{ dinero(d.limites.porcentaje.tope) }}
+            · {{ uso(d.limites.porcentaje.proporcion) }}
+          </p>
+        </section>
+
+        @if (d.uvt !== null) {
+          <section class="ct-card" aria-label="Límite de 100.000 UVT">
+            <h3 class="ct-card-title">100.000 UVT en el año</h3>
+            <p class="ct-card-desc">UVT {{ d.anio }}: {{ dinero(d.uvt) }}.</p>
+            <div
+              class="ef-barra"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="ancho(d.limites.uvt_100000.proporcion)"
+              [attr.aria-label]="
+                'Uso del límite de 100.000 UVT: ' + uso(d.limites.uvt_100000.proporcion)
+              "
+            >
+              <span
+                class="ef-barra__relleno"
+                [class]="'ef-barra__relleno--' + tono(d.limites.uvt_100000.proporcion)"
+                [style.width.%]="ancho(d.limites.uvt_100000.proporcion)"
+              ></span>
+            </div>
+            <p class="ef__uso">
+              <b>{{ dinero(d.limites.uvt_100000.usado) }}</b> de
+              {{ dinero(d.limites.uvt_100000.tope) }}
+              · {{ uso(d.limites.uvt_100000.proporcion) }}
+            </p>
+          </section>
+        }
+      </div>
+
+      <section class="ef__bloque" aria-labelledby="ef-proveedores">
+        <h3 id="ef-proveedores" class="ct-card-title">Por proveedor</h3>
+        @if (d.proveedores.length === 0) {
+          <div class="ct-estado">
+            <lucide-icon name="shopping-cart" [size]="32" aria-hidden="true" />
+            <p class="ct-estado-titulo">Sin compras registradas en {{ d.anio }}</p>
+          </div>
+        } @else {
+          <div class="ct-tabla-wrap">
+            <table class="ct-tabla">
+              <thead>
+                <tr>
+                  <th scope="col">Proveedor</th>
+                  <th scope="col">Identificación</th>
+                  <th scope="col" class="ct-num">Total</th>
+                  <th scope="col" class="ct-num">En efectivo</th>
+                  <th scope="col" class="ct-num">Pagos en efectivo</th>
+                  <th scope="col" class="ct-num">Mayor pago</th>
+                  <th scope="col" class="ct-num">Sobre 100 UVT</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of d.proveedores; track p.id_proveedor ?? $index) {
+                  <tr>
+                    <td data-label="Proveedor" class="ct-ancho">
+                      <b>{{ p.proveedor || 'Sin proveedor' }}</b>
+                    </td>
+                    <td data-label="Identificación" class="ct-nowrap ct-sec">
+                      {{ p.identificacion || '—' }}
+                    </td>
+                    <td data-label="Total" class="ct-num">{{ dinero(p.total) }}</td>
+                    <td data-label="En efectivo" class="ct-num">{{ dinero(p.efectivo) }}</td>
+                    <td data-label="Pagos en efectivo" class="ct-num">
+                      {{ numero(p.n_efectivo) }}
+                    </td>
+                    <td data-label="Mayor pago" class="ct-num">{{ dinero(p.mayor_efectivo) }}</td>
+                    <td data-label="Sobre 100 UVT" class="ct-num">
+                      @if (p.sobre_100_uvt > 0) {
+                        <span class="ct-pill ct-pill--error">{{ numero(p.sobre_100_uvt) }}</span>
+                      } @else {
+                        <span class="ct-sec">0</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <section class="ef__bloque" aria-labelledby="ef-sobre100">
+        <h3 id="ef-sobre100" class="ct-card-title">
+          Pagos individuales sobre 100 UVT
+          @if (d.uvt !== null) {
+            <span class="ct-sub">más de {{ dinero(d.pagos_sobre_100_uvt.umbral) }} cada uno</span>
+          }
+        </h3>
+        @if (d.pagos_sobre_100_uvt.filas.length === 0) {
+          <div class="ct-estado">
+            <lucide-icon name="circle-check" [size]="32" aria-hidden="true" />
+            <p class="ct-estado-titulo">Ningún pago en efectivo supera el umbral en {{ d.anio }}</p>
+          </div>
+        } @else {
+          <div class="ct-tabla-wrap">
+            <table class="ct-tabla">
+              <thead>
+                <tr>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Proveedor</th>
+                  <th scope="col">Identificación</th>
+                  <th scope="col">Referencia</th>
+                  <th scope="col" class="ct-num">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (f of d.pagos_sobre_100_uvt.filas; track f.id) {
+                  <tr>
+                    <td data-label="Fecha" class="ct-nowrap">{{ diaCorto(f.fecha) }}</td>
+                    <td data-label="Proveedor" class="ct-ancho">
+                      <b>{{ f.proveedor || 'Sin proveedor' }}</b>
+                    </td>
+                    <td data-label="Identificación" class="ct-nowrap ct-sec">
+                      {{ f.identificacion || '—' }}
+                    </td>
+                    <td data-label="Referencia" class="ct-sec">{{ f.referencia || '—' }}</td>
+                    <td data-label="Total" class="ct-num">
+                      <b>{{ dinero(f.total) }}</b>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      @if (d.nota) {
+        <div class="ct-banner ct-banner--nota" role="note">
+          <lucide-icon name="info" [size]="16" aria-hidden="true" />
+          <span>{{ d.nota }}</span>
+        </div>
+      }
+    }
+  }
+</div>

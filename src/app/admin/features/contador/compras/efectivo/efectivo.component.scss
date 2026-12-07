@@ -1,0 +1,93 @@
+/* Pagos en efectivo — lo común está en ../../contador-comun.scss. */
+.ef {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+
+  &__volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    align-self: flex-start;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  &__semaforo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    min-width: 0;
+  }
+
+  &__avisos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__limites {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  &__uso {
+    margin: 0.5rem 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  &__bloque {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+}
+
+/* Barra de proporción: el relleno nunca pasa del 100 % de ancho; el color y el texto avisan. */
+.ef-barra {
+  position: relative;
+  height: 10px;
+  margin-top: 0.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-pieza);
+  background: var(--color-surface-sunken);
+
+  &__relleno {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-success);
+
+    &--aviso {
+      background: var(--color-warning);
+    }
+    &--error {
+      background: var(--color-error);
+    }
+  }
+}
