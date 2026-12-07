@@ -148,7 +148,7 @@
         <div>
           <h2 class="ct-card-title">Pagos en efectivo · todo {{ i.anio }} (art. 771-5)</h2>
           <p class="ct-card-desc">
-            Suma las compras y los gastos de caja del año, no solo el periodo de la lista.
+            Suma las compras y gastos registrados del año, no solo el periodo de la lista.
           </p>
         </div>
         <span class="ct-pill" [class]="SEMAFORO_EFECTIVO[i.semaforo].clase">
@@ -166,16 +166,15 @@
           <p class="ct-total-valor">{{ porcentaje(i.totales.porcentaje_efectivo) }}</p>
           <p class="ct-sub">{{ dinero(i.totales.efectivo) }}</p>
           <p class="ct-sub cp-efectivo__desglose">
-            Compras {{ dinero(i.totales.efectivo_compras ?? 0) }} ·
+            Compras {{ dinero(i.totales.efectivo_compras ?? 0) }}
             @if ((i.totales.efectivo_gastos ?? 0) > 0) {
+              ·
               <a
                 [routerLink]="['/admin/contador/empresa', estado.idNegocio(), 'compras']"
-                [queryParams]="{ periodo: estado.periodo(), ver: 'gastos', origen: 'caja' }"
+                [queryParams]="{ periodo: estado.periodo(), ver: 'gastos' }"
               >
-                Gastos de caja {{ dinero(i.totales.efectivo_gastos ?? 0) }}
+                Gastos {{ dinero(i.totales.efectivo_gastos ?? 0) }}
               </a>
-            } @else {
-              Gastos de caja {{ dinero(0) }}
             }
           </p>
         </div>
@@ -291,7 +290,7 @@
           <p class="ct-estado-desc">
             @if (puedeRegistrar()) {
               Si el negocio pagó algo, anótalo aquí con «Registrar compra o gasto».
-              {{ sinCaja() ? '' : 'Lo que el negocio anota en su caja también sale en esta lista.' }}
+              {{ avisoCaja() ? 'Lo que el negocio anota en su caja también sale en esta lista.' : '' }}
             } @else {
               Si el negocio pagó algo, pídele las facturas o los recibos.
             }

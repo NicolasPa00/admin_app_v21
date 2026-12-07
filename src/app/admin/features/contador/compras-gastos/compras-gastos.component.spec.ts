@@ -243,6 +243,30 @@ describe('ComprasGastosEmpresaComponent — una sola pestaña', () => {
     expect(ver?.getAttribute('href')).toContain('/admin/contador/empresa/41/compras/efectivo');
   });
 
+  it('sin egresos de caja en el backend: no hay filtro «Caja» ni textos de «gastos de caja»', async () => {
+    const sinCaja = informe({
+      incluye_gastos_caja: false,
+      totales: { ...informe().totales, gastos_caja: 0, efectivo_gastos: 0 },
+    });
+    const { el } = await montar(
+      { ver: 'gastos' },
+      datos({ tipo: 'gastos', origenes_disponibles: ['portal'], items: [] as never }),
+      { efectivo: sinCaja },
+    );
+    expect(el.querySelector('[aria-label="Origen de los gastos"]')).toBeNull();
+    const tarjeta = el.querySelector('.cp-efectivo')?.textContent ?? '';
+    expect(tarjeta).toContain('Suma las compras y gastos registrados del año');
+    expect(tarjeta).not.toMatch(/gastos de caja/i);
+    expect(el.textContent).not.toContain('sale en esta lista');
+  });
+
+  it('con gastos en efectivo registrados, el enlace es a «Gastos» sin forzar el origen caja', async () => {
+    const { el } = await montar({}, datos({ origenes_disponibles: ['portal'] }));
+    const enlace = el.querySelector<HTMLAnchorElement>('.cp-efectivo a[href*="ver=gastos"]');
+    expect(enlace?.textContent).toMatch(/Gastos\s+\$/);
+    expect(enlace?.getAttribute('href')).not.toContain('origen=caja');
+  });
+
   it('si el informe falla, la lista sigue y la tarjeta no se pinta', async () => {
     const { el } = await montar({}, datos(), { efectivo: null });
     expect(el.querySelector('.cp-efectivo')).toBeNull();

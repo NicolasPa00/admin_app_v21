@@ -358,6 +358,8 @@ export interface PagoSobre100Uvt {
 export interface InformeEfectivo {
   anio: number;
   soportado: boolean;
+  /** El backend suma los egresos de caja solo si el interruptor `CONTADOR_EGRESOS_CAJA` está encendido. */
+  incluye_gastos_caja?: boolean;
   /** `null` si ese año no tiene UVT cargada: el informe sale sin límites en pesos. */
   uvt: number | null;
   fuente_uvt?: string | null;
@@ -366,7 +368,7 @@ export interface InformeEfectivo {
     gastos_caja: number;
     pagado: number;
     efectivo: number;
-    /** Cuánto del efectivo viene de compras y cuánto de gastos de caja. */
+    /** Cuánto del efectivo viene de compras y cuánto de gastos registrados. */
     efectivo_compras?: number;
     efectivo_gastos?: number;
     /** Gastos que la contadora registró en el portal (aparte de los de caja). */

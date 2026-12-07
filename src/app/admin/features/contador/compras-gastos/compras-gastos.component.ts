@@ -170,6 +170,13 @@ export class ComprasGastosEmpresaComponent {
   /** El filtro de origen solo aparece viendo gastos y si hay más de uno. */
   protected readonly hayDosOrigenes = computed(() => this.origenes().length > 1);
   protected readonly sinCaja = computed(() => this.datos()?.con_caja === false);
+  /**
+   * ¿Decir que lo de la caja sale en la lista? Las compras de la caja sí; los egresos de caja solo si el
+   * backend los trae (interruptor apagado por ahora: `origenes_disponibles` no incluye «caja»).
+   */
+  protected readonly avisoCaja = computed(
+    () => !this.sinCaja() && (this.vista() === 'compras' || this.origenes().includes('caja')),
+  );
   protected readonly hayPortal = computed(() => this.items().some((f) => f.origen === 'portal'));
   protected readonly hayFiltrosCompras = computed(
     () => this.vista() === 'compras' && this.datos()?.con_caja !== false,

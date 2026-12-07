@@ -11,7 +11,7 @@
   <div class="ct-toolbar">
     <div>
       <h2 class="ct-card-title">Pagos en efectivo (art. 771-5)</h2>
-      <p class="ct-card-desc">Compras y gastos de caja registrados en EscalApp, por año.</p>
+      <p class="ct-card-desc">Compras y gastos registrados en EscalApp, por año.</p>
     </div>
     <div class="ef__acciones">
       <label class="ct-control">
@@ -71,8 +71,10 @@
             dinero(d.totales.efectivo)
           }}
           de {{ dinero(d.totales.pagado) }}). Compras
-          {{ dinero(d.totales.efectivo_compras ?? 0) }} · Gastos de caja
-          {{ dinero(d.totales.efectivo_gastos ?? 0) }}.
+          {{ dinero(d.totales.efectivo_compras ?? 0) }}
+          @if ((d.totales.efectivo_gastos ?? 0) > 0) {
+            · Gastos {{ dinero(d.totales.efectivo_gastos ?? 0) }}
+          }.
         </span>
       </div>
 
@@ -101,7 +103,7 @@
           <h3 class="ct-card-title">{{ d.limites.porcentaje.tope_pct }} % de lo pagado</h3>
           <p class="ct-card-desc">
             Lo pagado en efectivo frente al {{ d.limites.porcentaje.tope_pct }} % de compras y
-            gastos de caja.
+            gastos registrados.
           </p>
           <div
             class="ef-barra"
