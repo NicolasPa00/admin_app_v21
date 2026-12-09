@@ -121,13 +121,18 @@ export class ResumenEmpresaComponent {
       }));
   });
 
-  protected destino(a: AlertaEmpresa): DestinoAlerta | null {
-    // El rango de días de la ficha viaja con el enlace (manda sobre el mes en la pestaña de destino).
+  /** Periodo y rango de la ficha: viajan con cada enlace (el rango manda sobre el mes en el destino). */
+  protected readonly queryBase = computed<Record<string, string>>(() => {
     const periodo = this.estado.periodo();
     const r = this.estado.rango();
     const base: Record<string, string> = r
       ? { periodo, desde: r.desde, hasta: r.hasta }
       : { periodo };
+    return base;
+  });
+
+  protected destino(a: AlertaEmpresa): DestinoAlerta | null {
+    const base = this.queryBase();
     switch (a.codigo) {
       case 'DOC_RECHAZADOS':
         return { ruta: ['..', 'documentos'], query: { ...base, estado: 'RECHAZADO' } };

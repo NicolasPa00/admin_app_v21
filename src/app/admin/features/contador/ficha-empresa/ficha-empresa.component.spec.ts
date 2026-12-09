@@ -112,6 +112,20 @@ describe('FichaEmpresaComponent', () => {
     // Las ventas de las pestañas se piden aparte; aquí no hay ninguna otra petición.
   });
 
+  it('el aviso «cobrado sin documento» lleva a Ventas → Sin documento con el rango de la cabecera', async () => {
+    const { el } = await abrir(
+      '/admin/contador/empresa/41?periodo=2026-11&desde=2026-11-01&hasta=2026-11-15',
+      resumen(),
+    );
+    const enlace = el.querySelector<HTMLAnchorElement>('.rs__enlace');
+    expect(enlace?.textContent).toContain('cobrado sin documento electrónico');
+    const href = enlace?.getAttribute('href') ?? '';
+    expect(href).toContain('/admin/contador/empresa/41/ventas');
+    expect(href).toContain('vista=sin_documento');
+    expect(href).toContain('desde=2026-11-01');
+    expect(href).toContain('hasta=2026-11-15');
+  });
+
   it('sin factura electrónica no hay pestaña Documentos', async () => {
     const { pestanas, el } = await abrir(
       '/admin/contador/empresa/41?periodo=2026-11',

@@ -282,6 +282,8 @@ export interface VentasSinDocumentoContador {
   totales: { n: number; total: number; propina: number };
   ventas_en_rango?: number;
   documentadas_en_rango?: number;
+  /** Ventas de $0 sin documento: no se facturan a propósito y no están en `items` (2026-12-09). */
+  en_cero?: { n: number };
 }
 
 export interface FiltrosVentasSinDocumento {

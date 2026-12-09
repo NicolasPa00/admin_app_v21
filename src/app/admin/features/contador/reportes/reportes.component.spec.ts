@@ -85,7 +85,8 @@ describe('ReportesEmpresaComponent', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
-    TestBed.inject(FichaEstado).fijar(41, '2026-11');
+    // La ficha escribe el rango en FichaEstado a partir de la URL (`?desde=&hasta=`).
+    TestBed.inject(FichaEstado).fijar(41, '2026-11', query['desde'] ?? null, query['hasta'] ?? null);
     const f = TestBed.createComponent(ReportesEmpresaComponent);
     f.detectChanges();
     await f.whenStable();
@@ -95,7 +96,7 @@ describe('ReportesEmpresaComponent', () => {
     return { f, el: f.nativeElement as HTMLElement, req };
   }
 
-  it('pide el periodo de la ficha y, si la URL trae un rango, manda el rango', async () => {
+  it('pide el periodo de la ficha y, si la cabecera tiene un rango, manda el rango', async () => {
     const a = await montar({}, reportes());
     expect(a.req.request.params.get('periodo')).toBe('2026-11');
     expect(a.req.request.params.get('desde')).toBeNull();

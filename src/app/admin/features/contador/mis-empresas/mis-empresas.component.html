@@ -221,7 +221,7 @@
                       <dd class="num">{{ dinero(c.documentado) }}</dd>
                     </div>
                   }
-                  @if (c.soportado || (c.compras_n ?? 0) > 0) {
+                  @if (c.soportado || c.compras_n > 0) {
                     <div>
                       <dt>Compras</dt>
                       <dd class="num">{{ dinero(c.compras) }}</dd>

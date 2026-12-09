@@ -17,7 +17,6 @@ import { ToastService } from '../../../../shared/toast/toast.service';
 import { FichaEstado } from '../ficha-empresa/ficha-estado';
 import {
   dinero,
-  etiquetaPeriodo,
   mensajeDeError,
   mensajeDeErrorDescarga,
   numero,
@@ -27,13 +26,12 @@ import { textoCategoria } from '../registros/registros.models';
 
 type Vista = 'tercero' | 'categoria' | 'proveedor';
 const VISTAS: Vista[] = ['tercero', 'categoria', 'proveedor'];
-const DIA = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * Reportes de compras y gastos (Portal del contador, 2026-12-09): por tercero, por categoría de
  * gasto y compras por proveedor. Es una SECCIÓN de la ficha (pestaña con raya) y dentro cambia el
  * reporte con botoncitos (filtro de la misma pantalla). El reporte elegido vive en la URL (`ver`).
- * Lee el periodo de la ficha, o un rango `desde`/`hasta` si la URL lo trae.
+ * Lee el periodo y el rango Desde/Hasta de la cabecera de la ficha (`FichaEstado`).
  */
 @Component({
   selector: 'app-reportes-empresa',
@@ -71,17 +69,11 @@ export class ReportesEmpresaComponent {
     return v && VISTAS.includes(v) ? v : 'tercero';
   });
 
-  /** Un rango de días solo cuenta si la URL trae los dos extremos bien escritos. */
-  private readonly rango = computed(() => {
-    const d = this.query().get('desde');
-    const h = this.query().get('hasta');
-    return d && h && DIA.test(d) && DIA.test(h) ? { desde: d, hasta: h } : null;
-  });
+  /** El rango de la cabecera de la ficha (manda sobre el mes); `null` = el mes entero. */
+  private readonly rango = computed(() => this.estado.rango());
 
-  protected readonly etiquetaRango = computed(() => {
-    const r = this.rango();
-    return r ? `${r.desde} a ${r.hasta}` : etiquetaPeriodo(this.estado.periodo());
-  });
+  /** «noviembre de 2026» o «el rango del 01-dic-2026 al 15-dic-2026», igual que las demás pestañas. */
+  protected readonly etiquetaRango = computed(() => this.estado.lapso());
 
   protected readonly datos = signal<ReportesContador | null>(null);
   protected readonly cargando = signal(true);

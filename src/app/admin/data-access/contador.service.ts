@@ -190,13 +190,11 @@ export class ContadorService {
   reportes(
     idNegocio: number,
     periodo: string,
-    rango: { desde: string; hasta: string } | null = null,
+    rango: RangoDias | null = null,
   ): Observable<ReportesContador> {
     return this.http
       .get<ApiResponse<ReportesContador>>(`${this.base(idNegocio)}/reportes`, {
-        params: this.params(
-          rango ? { periodo, desde: rango.desde, hasta: rango.hasta } : { periodo },
-        ),
+        params: this.params({ periodo, ...this.rangoParams(rango) }),
       })
       .pipe(map((res) => res.data as ReportesContador));
   }
@@ -270,12 +268,12 @@ export class ContadorService {
   descargarReportes(
     idNegocio: number,
     periodo: string,
-    rango: { desde: string; hasta: string } | null = null,
+    rango: RangoDias | null = null,
   ): Observable<ArchivoDescargado> {
     return this.archivo(
       `${this.base(idNegocio)}/reportes.xlsx`,
-      rango ? { periodo, desde: rango.desde, hasta: rango.hasta } : { periodo },
-      rango ? `reportes-${rango.desde}-a-${rango.hasta}.xlsx` : `reportes-${periodo}.xlsx`,
+      { periodo, ...this.rangoParams(rango) },
+      `reportes-${rango ? `${rango.desde}_${rango.hasta}` : periodo}.xlsx`,
     );
   }
 

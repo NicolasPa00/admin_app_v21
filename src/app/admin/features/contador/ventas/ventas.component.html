@@ -381,6 +381,13 @@
             />
           </div>
         }
+        @if ((s.en_cero?.n ?? 0) > 0) {
+          <p class="vt__cero">
+            {{ numero(s.en_cero!.n) }}
+            {{ s.en_cero!.n === 1 ? 'venta en $0 no se factura' : 'ventas en $0 no se facturan' }}
+            (cortesías o pagadas del todo con tiquetera): no están en esta lista.
+          </p>
+        }
       }
     }
 

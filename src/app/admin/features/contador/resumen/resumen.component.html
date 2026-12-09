@@ -36,7 +36,14 @@
               {{ numero(c.documentos) }} documentos válidos
               @if (sinDocumento(); as resto) {
                 @if (resto > 0) {
-                  · {{ dinero(resto) }} cobrado sin documento electrónico (indicativo)
+                  ·
+                  <a
+                    class="rs__enlace"
+                    [routerLink]="['..', 'ventas']"
+                    [queryParams]="{ ...queryBase(), vista: 'sin_documento' }"
+                    >{{ dinero(resto) }} cobrado sin documento electrónico</a
+                  >
+                  (indicativo)
                 }
               }
               @if ((c.documentos_prueba ?? 0) > 0) {
@@ -72,7 +79,7 @@
         </article>
       }
 
-      @if (c.soportado || (c.compras_n ?? 0) > 0) {
+      @if (c.soportado || c.compras_n > 0) {
         <article class="rs__tarjeta">
           <span class="rs__icono" aria-hidden="true"
             ><lucide-icon name="shopping-cart" [size]="18"
