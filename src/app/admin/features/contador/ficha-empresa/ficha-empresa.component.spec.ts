@@ -99,6 +99,7 @@ describe('FichaEmpresaComponent', () => {
       'Ventas y caja',
       'Documentos',
       'Compras y gastos',
+      'Reportes',
       'Soporte',
       'Nómina',
     ]);
@@ -119,7 +120,7 @@ describe('FichaEmpresaComponent', () => {
         semaforo: 'VERDE',
       }),
     );
-    expect(pestanas).toEqual(['Resumen', 'Ventas y caja', 'Compras y gastos']);
+    expect(pestanas).toEqual(['Resumen', 'Ventas y caja', 'Compras y gastos', 'Reportes']);
     expect(el.textContent).toContain('No emite con EscalApp');
   });
 
@@ -135,7 +136,14 @@ describe('FichaEmpresaComponent', () => {
     const emisor = resumen({ modulo: 'ESCALAPP', alertas: [], semaforo: 'VERDE' });
     emisor.cifras = { ...emisor.cifras!, soportado: false, gastos_soportado: true };
     const { pestanas } = await abrir('/admin/contador/empresa/41?periodo=2026-11', emisor);
-    expect(pestanas).toEqual(['Resumen', 'Documentos', 'Compras y gastos', 'Soporte', 'Nómina']);
+    expect(pestanas).toEqual([
+      'Resumen',
+      'Documentos',
+      'Compras y gastos',
+      'Reportes',
+      'Soporte',
+      'Nómina',
+    ]);
   });
 
   it('un 403 CONTADOR_SIN_ACCESO se explica en palabras', async () => {

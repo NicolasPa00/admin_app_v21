@@ -66,6 +66,14 @@ export interface CifrasEmpresa {
   compras_soportado?: boolean;
   /** Gastos: caja del restaurante, cartera de EscalApp y el libro propio del portal. */
   gastos_soportado?: boolean;
+  /** Gastos del periodo (caja si está encendida, EscalApp y portal). Opcional: servidor anterior. */
+  gastos?: number;
+  gastos_n?: number;
+  /** Documentos soporte (DS) válidos de producción emitidos en el periodo, y su total. */
+  soporte_n?: number;
+  soporte_total?: number;
+  /** Cobrado − compras − gastos. `null` si el módulo no lee ventas. Indicativo. */
+  resultado_indicativo?: number | null;
 }
 
 /**
@@ -109,6 +117,70 @@ export interface EmpresaResumen extends Empresa {
   } | null;
   caja?: { cierres: number; con_diferencia: number; abiertas_viejas: number } | null;
   compras?: { total: number; n: number; sin_adjunto: number } | null;
+  gastos?: { total: number; n: number; por_origen: Partial<Record<OrigenGasto, number>> } | null;
+  soporte?: { n: number; total: number } | null;
+  /** «Ingresos − gastos» indicativo: NO es el estado de resultados. */
+  resultado?: ResultadoIndicativo | null;
+}
+
+export interface ResultadoIndicativo {
+  indicativo: true;
+  disponible: boolean;
+  ventas_cobradas: number;
+  compras: { total: number; caja: number; portal: number };
+  gastos: { total: number; por_origen: Partial<Record<OrigenGasto, number>> };
+  valor: number | null;
+}
+
+// ── Reportes por tercero, categoría y proveedor ─────────────
+
+/** Una fila agrupada (por tercero o por proveedor). */
+export interface GrupoReporte {
+  tercero: string;
+  documento: string | null;
+  sin_tercero: boolean;
+  n: number;
+  n_compras: number;
+  n_gastos: number;
+  subtotal: number;
+  impuesto: number;
+  total: number;
+  efectivo: number;
+  n_efectivo: number;
+  con_fe: number;
+  con_ds: number;
+  sin_soporte: number;
+}
+
+export interface GrupoCategoria {
+  categoria: string;
+  n: number;
+  subtotal: number;
+  impuesto: number;
+  total: number;
+  efectivo: number;
+  sin_soporte: number;
+  porcentaje: number;
+}
+
+export interface ReportesContador {
+  periodo: string;
+  rango: { desde: string; hasta: string } | null;
+  soportado: boolean;
+  con_caja?: boolean;
+  por_tercero: GrupoReporte[];
+  por_categoria: GrupoCategoria[];
+  compras_por_proveedor: GrupoReporte[];
+  totales: {
+    n: number;
+    subtotal: number;
+    impuesto: number;
+    total: number;
+    efectivo: number;
+    sin_soporte: number;
+    compras: number;
+    gastos: number;
+  };
 }
 
 // ── Ventas y caja ──────────────────────────────────────────

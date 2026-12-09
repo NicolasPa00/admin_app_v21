@@ -10,6 +10,7 @@ import { CanActivateFn, Router, Routes } from '@angular/router';
  *   /admin/contador/empresa/:id_negocio/ventas        → Ventas y caja
  *   /admin/contador/empresa/:id_negocio/documentos    → Documentos electrónicos
  *   /admin/contador/empresa/:id_negocio/compras       → Compras y gastos (`?ver=todo|compras|gastos`)
+ *   /admin/contador/empresa/:id_negocio/reportes      → Reportes por tercero, categoría y proveedor
  *   /admin/contador/empresa/:id_negocio/compras/efectivo → Pagos en efectivo (art. 771-5)
  *   /admin/contador/empresa/:id_negocio/gastos        → redirige a compras?ver=gastos (enlaces viejos)
  *
@@ -63,6 +64,13 @@ export const CONTADOR_ROUTES: Routes = [
             (m) => m.ComprasGastosEmpresaComponent,
           ),
         title: 'Compras y gastos',
+      },
+      // Reportes por tercero, por categoría de gasto y compras por proveedor
+      {
+        path: 'reportes',
+        loadComponent: () =>
+          import('./reportes/reportes.component').then((m) => m.ReportesEmpresaComponent),
+        title: 'Reportes de compras y gastos',
       },
       // Pagos en efectivo de las compras (art. 771-5 ET): el detalle de la tarjeta de Compras
       {

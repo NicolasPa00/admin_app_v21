@@ -153,6 +153,53 @@ describe('MisEmpresasComponent', () => {
     expect(el.querySelectorAll('.es-negocio__pie a').length).toBe(1);
   });
 
+  it('la tarjeta suma gastos, documentos soporte y «cobrado − compras − gastos» (indicativo)', async () => {
+    const base = empresa({}).cifras!;
+    const { el } = await montar([
+      empresa({
+        cifras: {
+          ...base,
+          gastos: 300000,
+          gastos_n: 2,
+          soporte_n: 1,
+          soporte_total: 100000,
+          resultado_indicativo: 1234567,
+        },
+      }),
+    ]);
+    const capa = el.querySelector('.es-capa.es-negocio__datos')?.textContent ?? '';
+    expect(capa).toContain('Gastos');
+    expect(capa).toContain('Doc. soporte (1)');
+    const lineas = [...el.querySelectorAll('.es-negocio__capa--linea')].map((l) => l.textContent);
+    expect(lineas.join(' ')).toContain('Cobrado − compras − gastos');
+    expect(lineas.join(' ')).toContain('(indicativo)');
+  });
+
+  it('otro módulo con registros en el libro del portal muestra compras y gastos, no «Sin cifras»', async () => {
+    const base = empresa({}).cifras!;
+    const { el } = await montar([
+      empresa({
+        id_negocio: 44,
+        nombre: 'Barbería',
+        modulo: 'RESERVA',
+        fe: { configurada: false, estado: null, ambiente: null },
+        cifras: {
+          ...base,
+          soportado: false,
+          compras: 7000,
+          compras_n: 1,
+          gastos: 3000,
+          gastos_n: 1,
+        },
+      }),
+    ]);
+    const capa = el.querySelector('.es-negocio__datos')?.textContent ?? '';
+    expect(capa).toContain('Compras');
+    expect(capa).toContain('Gastos');
+    expect(capa).not.toContain('Ventas cobradas');
+    expect(el.textContent).not.toContain('Sin cifras en el portal todavía');
+  });
+
   it('el filtro «Con alertas» deja solo las que no están en verde', async () => {
     const { fixture, el } = await montar();
     const botones = [...el.querySelectorAll<HTMLButtonElement>('.ui-filtro')];

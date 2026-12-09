@@ -4,8 +4,11 @@ import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-an
 import {
   ArrowRight,
   CircleCheck,
+  Coins,
+  FileText,
   Info,
   Receipt,
+  Scale,
   ShoppingCart,
   TriangleAlert,
   Wallet,
@@ -47,8 +50,11 @@ interface DestinoAlerta {
       useValue: new LucideIconProvider({
         ArrowRight,
         CircleCheck,
+        Coins,
+        FileText,
         Info,
         Receipt,
+        Scale,
         ShoppingCart,
         TriangleAlert,
         Wallet,
@@ -94,6 +100,18 @@ export class ResumenEmpresaComponent {
     if (!r?.fe?.configurada || !r.cifras?.soportado) return null;
     const documentado = r.cifras.documentado_sin_propina ?? r.cifras.documentado;
     return r.cifras.ventas_cobradas - documentado;
+  });
+
+  /** Los gastos por origen, solo si hay más de uno (si no, el total ya lo dice todo). */
+  protected readonly origenesGasto = computed(() => {
+    const por = this.r()?.gastos?.por_origen ?? {};
+    const textos: Record<string, string> = { caja: 'Caja', escalapp: 'EscalApp', portal: 'Portal' };
+    const lista = Object.entries(por).map(([origen, valor]) => ({
+      origen,
+      texto: textos[origen] ?? origen,
+      valor: Number(valor) || 0,
+    }));
+    return lista.length > 1 ? lista : [];
   });
 
   protected readonly tipos = computed(() => {

@@ -1,0 +1,39 @@
+/* Reportes de compras y gastos — lo común está en ../contador-comun.scss. */
+.rp {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+
+  &__barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    min-width: 0;
+
+    .es-filtros {
+      min-width: 0;
+    }
+  }
+
+  &__nota {
+    margin: 0;
+  }
+
+  .ct-tabla th[scope='row'] {
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .ct-tabla .ct-sub {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  .rp__barra .btn {
+    width: 100%;
+  }
+}

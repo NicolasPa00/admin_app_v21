@@ -72,3 +72,9 @@
     max-width: none;
   }
 }
+
+// «(indicativo)» junto a «Cobrado − compras − gastos»: apagado, para que no parezca un estado de resultados.
+.es-negocio__indicativo {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}

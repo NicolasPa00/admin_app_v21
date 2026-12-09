@@ -18,6 +18,7 @@ import {
   FiltrosGastos,
   GastosContador,
   InformeEfectivo,
+  ReportesContador,
   FiltrosDocumentos,
   VentasContador,
 } from '../models/contador.models';
@@ -142,6 +143,21 @@ export class ContadorService {
       .pipe(map((res) => ({ soportado: false, items: [], ...(res.data ?? {}) })));
   }
 
+  /** Reportes por tercero, por categoría de gasto y compras por proveedor (mes o rango). */
+  reportes(
+    idNegocio: number,
+    periodo: string,
+    rango: { desde: string; hasta: string } | null = null,
+  ): Observable<ReportesContador> {
+    return this.http
+      .get<ApiResponse<ReportesContador>>(`${this.base(idNegocio)}/reportes`, {
+        params: this.params(
+          rango ? { periodo, desde: rango.desde, hasta: rango.hasta } : { periodo },
+        ),
+      })
+      .pipe(map((res) => res.data as ReportesContador));
+  }
+
   /** ¿El documento es de un proveedor del negocio? Para avisar antes de facturar una venta. */
   esProveedor(idNegocio: number, documento: string): Observable<EsProveedor> {
     return this.http
@@ -195,6 +211,19 @@ export class ContadorService {
       `${this.base(idNegocio)}/compras-gastos.xlsx`,
       { periodo, tipo, origen },
       `compras-y-gastos-${periodo}.xlsx`,
+    );
+  }
+
+  /** Excel con una hoja por reporte. */
+  descargarReportes(
+    idNegocio: number,
+    periodo: string,
+    rango: { desde: string; hasta: string } | null = null,
+  ): Observable<ArchivoDescargado> {
+    return this.archivo(
+      `${this.base(idNegocio)}/reportes.xlsx`,
+      rango ? { periodo, desde: rango.desde, hasta: rango.hasta } : { periodo },
+      rango ? `reportes-${rango.desde}-a-${rango.hasta}.xlsx` : `reportes-${periodo}.xlsx`,
     );
   }
 
