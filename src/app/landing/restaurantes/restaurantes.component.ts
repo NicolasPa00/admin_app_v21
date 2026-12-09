@@ -139,6 +139,27 @@ interface Burbuja {
   hora: string;
 }
 
+/**
+ * Las fotos de la franja de platos (identidad «Vino y uchuva»). Son de Wikimedia Commons con
+ * licencia Creative Commons y se muestran como ambiente, no como el producto ni como un cliente:
+ * el crédito va en el pie, como exige la licencia.
+ */
+const PLATOS: { archivo: string; alt: string; clase: string }[] = [
+  { archivo: 'hamburguesa', alt: 'Hamburguesa casera con papas fritas.', clase: 'platos__foto--a' },
+  { archivo: 'empanadas', alt: 'Empanadas colombianas con ají.', clase: 'platos__foto--b' },
+  { archivo: 'trucha', alt: 'Trucha frita servida entera.', clase: 'platos__foto--c' },
+  { archivo: 'tortillas', alt: 'Café con tortillas.', clase: 'platos__foto--d' },
+  { archivo: 'uchuva', alt: 'Uchuvas maduras con su capuchón.', clase: 'platos__foto--e' },
+];
+
+const CREDITOS_FOTOS: string[] = [
+  '«Hamburguesa argentina casera con papas fritas», Horacio Cambeiro, CC BY-SA 4.0',
+  '«Colombian empanadas with ají», Huhorihe2, CC BY-SA 4.0',
+  '«TruchaFrita», Akizia, CC BY-SA 4.0',
+  '«Café con tortillas», TupakAmaruIshkay, CC BY-SA 4.0',
+  '«Physalis peruviana fruits close-up», Ivar Leidus, CC BY-SA 4.0',
+];
+
 const PARADAS: ParadaRelevo[] = [
   {
     id: 'despacho',
@@ -194,7 +215,7 @@ const PARADAS: ParadaRelevo[] = [
       'Lo que debería haber en el cajón',
     ],
     imagen: 'caja',
-    alt: 'Pantalla de caja con el turno abierto, los movimientos y el total por forma de pago.',
+    alt: 'Panel de finanzas con el acceso a caja y arqueo, las ventas de hoy contra ayer y la caja del turno.',
   },
   {
     id: 'reportes',
@@ -208,7 +229,7 @@ const PARADAS: ParadaRelevo[] = [
       'Se exporta a Excel y a PDF',
     ],
     imagen: 'reportes',
-    alt: 'Informes de ventas con las gráficas por día y el detalle por producto.',
+    alt: 'Panel de indicadores con las mesas ocupadas, lo que hay en cocina, los pedidos abiertos y lo que requiere atención.',
   },
 ];
 
@@ -588,11 +609,22 @@ export class RestaurantesComponent {
    */
   /** Una pose de la mascota oficial (WebP con fondo transparente, a 480 o 960 px de ancho). */
   protected mascota(pose: 'laptop' | 'guino' | 'sentado' | 'descanso', ancho: 480 | 960): string {
-    return this.assets.getAssetPath(`marca/pulpo-${pose}-${ancho}.webp`);
+    return this.assets.getAssetPath(`restaurante-vino/pulpo-${pose}-${ancho}.webp`);
+  }
+
+  protected readonly platos = PLATOS;
+  protected readonly creditosFotos = CREDITOS_FOTOS;
+
+  protected fotoRaw(archivo: string): string {
+    return this.assets.getAssetPath(`restaurante-vino/${archivo}`);
+  }
+
+  protected foto(archivo: string): string {
+    return this.assets.getAssetPath(`restaurante-vino/${archivo}.webp`);
   }
 
   protected rutaImagen(nombre: string, ancho: 640 | 1280): string {
-    return this.assets.getAssetPath(`producto/${nombre}-${ancho}.webp`);
+    return this.assets.getAssetPath(`restaurante-vino/${nombre}-${ancho}.webp`);
   }
 
   /**
@@ -603,7 +635,7 @@ export class RestaurantesComponent {
    * lo usa de verdad un dueño de restaurante entre pedido y pedido.
    */
   protected rutaMovil(nombre: string): string {
-    return this.assets.getAssetPath(`producto/${nombre}-movil-430.webp`);
+    return this.assets.getAssetPath(`restaurante-vino/${nombre}-movil-430.webp`);
   }
 
   protected abrirPrueba(): void {

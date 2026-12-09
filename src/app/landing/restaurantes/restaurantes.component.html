@@ -8,7 +8,7 @@
          `/`). El «‹ Todos los negocios» que iba a su lado se quitó (2026-10-27): suelto junto al logo
          parecía una miga de pan; ahora «Inicio» va escrito en el menú, junto a la luna. -->
     <a class="marca" routerLink="/" aria-label="EscalApp, todos los negocios">
-      <img class="marca__logo marca__logo--claro" [src]="marca('logo-horizontal-color.svg')" alt="" width="116" height="32" />
+      <img class="marca__logo marca__logo--claro" [src]="fotoRaw('logo-horizontal-vino.svg')" alt="" width="116" height="32" />
       <img class="marca__logo marca__logo--oscuro" [src]="marca('logo-horizontal-blanco.svg')" alt="" width="116" height="32" />
     </a>
 
@@ -299,6 +299,22 @@
             </div>
           </figure>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ LA FRANJA DE PLATOS ═══════════════════════════
+       Identidad «Vino y uchuva»: la comida va en foto, grande, y marca el paso del sistema a la
+       noche. Son fotos de ambiente (Wikimedia Commons, CC BY-SA), con su crédito en el pie. -->
+  <section class="platos" aria-label="Platos de la carta">
+    <div class="marco platos__reja">
+      <p class="platos__frase" data-entra>Cada plato de tu carta, listo para pedirse por WhatsApp.</p>
+      <div class="platos__mosaico">
+        @for (f of platos; track f.archivo) {
+          <figure class="platos__foto" [class]="f.clase" data-entra>
+            <img [src]="foto(f.archivo)" [alt]="f.alt" width="1400" height="933" loading="lazy" decoding="async" />
+          </figure>
+        }
       </div>
     </div>
   </section>
@@ -904,6 +920,15 @@
     <div class="pie__legal">
       <div class="marco pie__legal-fila">
         <p>&copy; {{ anio }} EscalApp. Todos los derechos reservados.</p>
+        <details class="pie__fotos">
+          <summary>Créditos de las fotos</summary>
+          <p>
+            Fotos de Wikimedia Commons:
+            @for (c of creditosFotos; track c) {
+              <span>{{ c }}{{ $last ? '.' : ';' }} </span>
+            }
+          </p>
+        </details>
         <div class="pie__legal-enlaces">
           <a routerLink="/terminos">Términos y condiciones</a>
           <a routerLink="/privacidad">Política de privacidad</a>

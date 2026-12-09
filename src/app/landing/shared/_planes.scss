@@ -159,7 +159,7 @@
 }
 
 .plan--destacado .plan__sello {
-  background: color-mix(in srgb, #847bb4 14%, var(--r-blanco));
+  background: color-mix(in srgb, var(--r-violeta-claro) 14%, var(--r-blanco));
   color: var(--r-violeta-hondo);
 }
 
@@ -512,7 +512,7 @@
 }
 
 .fe-tabla .comparar__tabla thead .comparar__plan:last-child {
-  background: color-mix(in srgb, #847bb4 18%, var(--r-superficie));
+  background: color-mix(in srgb, var(--r-violeta-claro) 18%, var(--r-superficie));
 }
 
 .fe-tabla__esquina {
@@ -821,7 +821,7 @@
 }
 
 .comparar__col--destacada {
-  background: rgb(132 123 180 / 10%);
+  background: color-mix(in srgb, var(--r-violeta-claro) 10%, transparent);
 }
 
 /* La cabecera con los dos planes se queda pegada arriba mientras se baja por la tabla (en la
@@ -844,7 +844,7 @@
 /* Opaco: la cabecera pegada tapa las filas que pasan por debajo. Es el mismo tinte de la columna.
    Lleva `thead` delante para ganarle al fondo blanco de la regla de arriba. */
 .comparar__tabla thead .comparar__plan:last-child {
-  background: color-mix(in srgb, #847bb4 10%, var(--r-blanco));
+  background: color-mix(in srgb, var(--r-violeta-claro) 10%, var(--r-blanco));
 }
 
 .comparar__plan-nombre {

@@ -20,21 +20,26 @@
    ============================================================================ */
 
 :host {
-  --r-tinta: #212142;
-  --r-violeta-hondo: #5d5497;
-  --r-violeta: #5d5497;
-  --r-violeta-claro: #847bb4;
+  /* «Vino y uchuva» (identidad elegida 2026-12-08). Los nombres `--r-violeta*` se conservan porque
+     la hoja compartida de planes y las otras landings los usan; aquí valen el vino. La uchuva es
+     relleno con tinta encima, o figura sobre orujo/vino: nunca letra sobre claro. */
+  --r-orujo: #30102a;
+  --r-tinta: #30102a;
+  --r-vino: #7a2840;
+  --r-violeta-hondo: #7a2840;
+  --r-violeta: #7a2840;
+  --r-vino-hover: #621f33;
+  --r-violeta-claro: #c46a84;
+  --r-uchuva: #e3962a;
 
-  --r-papel: #f4f3f8;
-  --r-superficie: #e9e7f1;
-  --r-blanco: #ffffff;
-  /* 7,4:1 sobre el papel. El #55526f de la paleta medida da 6,96:1 sobre BLANCO, pero el fondo
-     de esta página es #f4f3f8 y ahí se queda en 6,7:1. El texto corrido va en tinta completa. */
-  --r-mudo: #4f4c68;
-  --r-borde: #dedaea;
-  /* El borde de arriba desaparece sobre el papel (#f4f3f8): sirve para separar una tarjeta
-     blanca del blanco, pero no para decir «esto se puede abrir». Este sí se ve. */
-  --r-borde-marcado: #cbc4de;
+  --r-papel: #f6efe6;
+  --r-superficie: #eee4d8;
+  --r-blanco: #fffcf7;
+  --r-rosado: #f3e3e8;
+  /* 7,4:1 sobre el lino. El texto corrido va en tinta completa; esto es solo para lo secundario. */
+  --r-mudo: #5c4a4c;
+  --r-borde: #e2d5c7;
+  --r-borde-marcado: #cdbba9;
 
   --r-marco: 1280px;
   --r-gutter: 16px;
@@ -258,7 +263,7 @@
 }
 
 .boton:hover {
-  background: #4d4580;
+  background: var(--r-vino-hover);
 }
 
 .boton:focus-visible {
@@ -333,7 +338,7 @@
   top: 0;
   z-index: 30;
   background: var(--r-blanco);
-  box-shadow: 0 1px 0 rgb(26 31 56 / 8%), 0 6px 20px rgb(26 31 56 / 6%); /* taste-skill-ignore: barra pegada, flota de verdad */
+  box-shadow: 0 1px 0 rgb(48 16 42 / 8%), 0 6px 20px rgb(48 16 42 / 6%); /* taste-skill-ignore: barra pegada, flota de verdad */
 }
 
 .cabecera__fila {
@@ -501,7 +506,7 @@
   padding: 0.7rem 0.85rem;
   border-radius: 10px;
   background: var(--r-blanco);
-  box-shadow: 0 10px 24px rgb(26 31 56 / 18%); /* taste-skill-ignore: la tarjeta se monta sobre el panel */
+  box-shadow: 0 10px 24px rgb(48 16 42 / 18%); /* taste-skill-ignore: la tarjeta se monta sobre el panel */
   opacity: 0;
   transform: translateX(18px);
   transition:
@@ -554,7 +559,7 @@
     bottom: -36px;
     width: min(42%, 276px);
     margin-top: 0;
-    box-shadow: 0 18px 40px rgb(26 31 56 / 22%); /* taste-skill-ignore: el teléfono se monta sobre la captura */
+    box-shadow: 0 18px 40px rgb(48 16 42 / 22%); /* taste-skill-ignore: el teléfono se monta sobre la captura */
   }
 }
 
@@ -891,8 +896,8 @@
 /* ── 3 · La madrugada ─────────────────────────────────────────────────────── */
 
 .madrugada {
-  /* Campo plano. Un degradado aquí sería lo que se le pide a una landing genérica. */
-  background: var(--r-tinta);
+  /* Campo plano de orujo. Un degradado aquí sería lo que se le pide a una landing genérica. */
+  background: var(--r-orujo);
   color: var(--r-blanco);
   padding-block: clamp(3.5rem, 2rem + 4vw, 6rem);
   overflow: hidden;
@@ -917,7 +922,7 @@
   line-height: 0.9;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
-  color: var(--r-violeta-claro);
+  color: var(--r-uchuva);
 }
 
 .madrugada__titulo {
@@ -934,7 +939,7 @@
   margin: 1.25rem 0 0;
   font-size: 1.0625rem;
   line-height: 1.65;
-  color: #c9c6dd;
+  color: #e9d8d3;
   max-width: 48ch;
 }
 
@@ -942,7 +947,7 @@
   margin: 1.5rem 0 0;
   font-size: 0.9375rem;
   line-height: 1.5;
-  color: #9d99b8;
+  color: #d2bcbf;
   max-width: 46ch;
 }
 
@@ -1164,7 +1169,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: var(--r-tinta);
+  background: var(--r-orujo);
   color: var(--r-blanco);
   /* Apretado respecto a la primera versión: el cierre ocupaba dos pantallas enteras y el pie es
      lo último que se lee, no una sección más. */
@@ -1251,7 +1256,7 @@
   margin: 0;
   font-size: 1rem;
   line-height: 1.55;
-  color: #c9c6dd;
+  color: #e9d8d3;
 }
 
 /* Sobre tinta el violeta de los botones se apaga; el blanco es lo único que de verdad llama. */
@@ -1261,7 +1266,7 @@
 }
 
 .boton--claro:hover {
-  background: #e7e4f2;
+  background: #f3e3e8;
 }
 
 .boton--claro:focus-visible {
@@ -1284,7 +1289,7 @@
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.55;
-  color: #a6a2c0;
+  color: #d2bcbf;
   max-width: 42ch;
 }
 
@@ -1302,7 +1307,7 @@
   background: none;
   padding: 0;
   font: inherit;
-  color: #c9c6dd;
+  color: #e9d8d3;
   cursor: pointer;
   text-decoration: none;
   border-bottom: 2px solid transparent;
@@ -1358,7 +1363,7 @@
   background: rgb(0 0 0 / 25%);
   padding-block: 1rem;
   font-size: 0.8125rem;
-  color: #a6a2c0;
+  color: #d2bcbf;
 }
 
 .pie__legal-fila {
@@ -1404,7 +1409,7 @@
   border-radius: 50%;
   background: var(--wa-verde);
   color: #ffffff;
-  box-shadow: 0 8px 24px rgb(26 31 56 / 28%); /* taste-skill-ignore: flota de verdad sobre la página */
+  box-shadow: 0 8px 24px rgb(48 16 42 / 28%); /* taste-skill-ignore: flota de verdad sobre la página */
   transition: background 160ms var(--r-paso), transform 160ms var(--r-paso);
 }
 
@@ -1432,7 +1437,7 @@
   display: grid;
   place-items: center;
   padding: var(--r-gutter);
-  background: rgb(26 31 56 / 72%);
+  background: rgb(48 16 42 / 72%);
   overflow-y: auto;
   animation: capa-entra 180ms ease both;
 }
@@ -1597,4 +1602,317 @@
   background-image: linear-gradient(var(--noche), var(--noche)); /* taste-skill-ignore: franja lisa de 6 px, no un degradado */
   background-size: 100% 6px;
   background-repeat: no-repeat;
+}
+
+/* ============================================================================
+   «Vino y uchuva» — lo que SOLO existe en esta landing (2026-12-08)
+
+   Todo está encerrado aquí: ninguna otra página ni el panel ven una sola de estas reglas.
+   Contrastes: orujo #30102a sobre lino 14,9:1 · crema sobre vino 9,0:1 · tinta sobre uchuva 6,7:1 ·
+   uchuva sobre orujo 7,0:1. La uchuva es relleno con tinta encima o figura sobre orujo/vino.
+   ============================================================================ */
+
+:host {
+  --r-sombra: 48 16 42;
+  overflow-x: clip;
+}
+
+/* ── Cabecera: lino, con el logo en vino ───────────────────────────────────── */
+
+.cabecera {
+  background: var(--r-papel);
+  box-shadow: 0 1px 0 rgb(var(--r-sombra) / 8%), 0 8px 24px -12px rgb(var(--r-sombra) / 14%); /* taste-skill-ignore: barra pegada, flota de verdad */
+}
+
+.cabecera .enlace:hover {
+  border-bottom-color: var(--r-uchuva);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .boton:hover {
+    transform: translateY(-1px);
+  }
+
+  .boton:active {
+    transform: scale(0.97);
+  }
+}
+
+/* ── Primera pantalla: el panel sobre un mantel de vino ────────────────────── */
+
+.heroe {
+  position: relative;
+  background: var(--r-papel);
+}
+
+.heroe__escenario::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 38% -12px -12px 22px;
+  border-radius: calc(var(--r-radio) + 8px);
+  background: var(--r-vino);
+}
+
+@media (min-width: 768px) {
+  .heroe__escenario::before {
+    inset: 22px -12px -12px 22px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .heroe__escenario::before {
+    inset: 28px -28px -22px 34px;
+  }
+}
+
+.heroe__escenario > .pantalla,
+.heroe__escenario > .telefono {
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 768px) {
+  .heroe__escenario > .telefono {
+    position: absolute;
+  }
+}
+
+.heroe__escenario > .mascota {
+  position: relative;
+  z-index: 2;
+}
+
+.pantalla {
+  box-shadow:
+    inset 0 0 0 1px var(--r-borde),
+    0 30px 60px -34px rgb(var(--r-sombra) / 55%); /* taste-skill-ignore: el panel se apoya en el mantel */
+}
+
+.pantalla__barra {
+  background: var(--r-orujo);
+  color: #e9d8d3;
+}
+
+.alianza {
+  background: var(--r-blanco);
+  box-shadow:
+    inset 0 0 0 1px rgb(37 211 102 / 35%),
+    0 12px 28px -16px rgb(var(--r-sombra) / 35%); /* taste-skill-ignore: la credencial se separa del lino */
+}
+
+/* ── El relevo: más cuerpo ─────────────────────────────────────────────────── */
+
+.relevo {
+  background: var(--r-blanco);
+}
+
+.salto:not(.salto--activo) {
+  box-shadow: inset 0 0 0 1px var(--r-borde); /* taste-skill-ignore: contorno del botón */
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .salto:not(.salto--activo):hover {
+    background: var(--r-rosado);
+  }
+}
+
+.salto--activo {
+  box-shadow: none;
+}
+
+.parada__titulo {
+  color: var(--r-orujo);
+}
+
+.detalle::before {
+  background: var(--r-uchuva);
+  height: 5px;
+  width: 12px;
+}
+
+.parada__captura {
+  box-shadow:
+    inset 0 0 0 1px var(--r-borde),
+    0 24px 48px -30px rgb(var(--r-sombra) / 45%); /* taste-skill-ignore: la captura se apoya en la página */
+}
+
+/* ── La franja de platos ───────────────────────────────────────────────────── */
+
+.platos {
+  background: var(--r-papel);
+  padding-block: clamp(3rem, 2rem + 4vw, 6rem);
+}
+
+.platos__reja {
+  display: grid;
+  gap: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  align-items: center;
+}
+
+.platos__frase {
+  margin: 0;
+  max-width: 18ch;
+  font-size: clamp(1.625rem, 1.2rem + 1.5vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--r-vino);
+  text-wrap: balance;
+}
+
+.platos__mosaico {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: clamp(120px, 34vw, 190px);
+}
+
+.platos__foto {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--r-radio);
+  background: var(--r-superficie);
+}
+
+.platos__foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms var(--r-paso);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .platos__foto:hover img {
+    transform: scale(1.04);
+  }
+}
+
+.platos__foto--a {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+@media (min-width: 900px) {
+  .platos__reja {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    column-gap: clamp(2rem, 1rem + 3vw, 4rem);
+  }
+
+  .platos__mosaico {
+    gap: 1rem;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    grid-auto-rows: clamp(170px, 15vw, 230px);
+  }
+
+  .platos__foto--a {
+    grid-column: 1;
+    grid-row: span 2;
+  }
+}
+
+/* ── La madrugada: la luna de lino detrás del pulpo ────────────────────────── */
+
+.madrugada__pulpo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 460px);
+  aspect-ratio: 1;
+}
+
+.madrugada__pulpo::before {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: var(--r-papel);
+}
+
+.madrugada__pulpo img {
+  position: relative;
+  width: 86%;
+  height: auto;
+}
+
+/* ── Cifras ────────────────────────────────────────────────────────────────── */
+
+.cifras {
+  background: var(--r-papel);
+}
+
+.cifras__lista > li {
+  padding: clamp(1.1rem, 0.9rem + 0.8vw, 1.6rem);
+  border-radius: var(--r-radio);
+  background: var(--r-blanco);
+  box-shadow: 0 18px 36px -28px rgb(var(--r-sombra) / 40%); /* taste-skill-ignore: tarjeta con presencia */
+}
+
+/* ── Mensajes, calculadora y pie ───────────────────────────────────────────── */
+
+.mensajes {
+  background: var(--r-blanco);
+}
+
+.calculadora {
+  background: var(--r-papel);
+}
+
+.pie__fotos {
+  order: 3;
+  flex-basis: 100%;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.pie__fotos summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.pie__fotos summary:focus-visible {
+  outline: 2px solid var(--r-uchuva);
+  outline-offset: 3px;
+}
+
+.pie__fotos p {
+  margin-top: 0.4rem;
+}
+
+.boton--claro {
+  background: var(--r-uchuva);
+  color: var(--r-orujo);
+}
+
+.boton--claro:hover {
+  background: #f0a63b;
+}
+
+/* ── Modo oscuro: del azul noche al orujo ──────────────────────────────────── */
+
+:host-context(html[data-tema='oscuro']) {
+  --noche: #30102a;
+  --noche-honda: #230b1f;
+  --noche-texto: #e9d8d3;
+  --noche-suave: #d9b3be;
+}
+
+:host-context(html[data-tema='oscuro']) .cabecera .boton,
+:host-context(html[data-tema='oscuro']) .heroe .boton,
+:host-context(html[data-tema='oscuro']) .mensajes .boton {
+  background: var(--r-uchuva);
+  color: var(--r-orujo);
+}
+
+:host-context(html[data-tema='oscuro']) .cabecera .boton:hover,
+:host-context(html[data-tema='oscuro']) .heroe .boton:hover,
+:host-context(html[data-tema='oscuro']) .mensajes .boton:hover {
+  background: #f0a63b;
+}
+
+.plan__insignia {
+  background: var(--r-uchuva);
+  color: var(--r-orujo);
 }
