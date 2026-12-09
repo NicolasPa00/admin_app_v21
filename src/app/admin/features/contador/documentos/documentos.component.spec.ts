@@ -8,13 +8,16 @@ import { of } from 'rxjs';
 import { DocumentosEmpresaComponent } from './documentos.component';
 import { FichaEstado } from '../ficha-empresa/ficha-estado';
 
-/** Rango de fechas en Documentos (2026-12-04, pedido de MPP y su contadora). */
+/**
+ * Rango de fechas en Documentos (2026-12-04, pedido de MPP y su contadora). Desde 2026-12-09 el control
+ * vive en la cabecera de la ficha y llega por `FichaEstado`.
+ */
 describe('DocumentosEmpresaComponent — rango de fechas', () => {
   let http: HttpTestingController;
   afterEach(() => http.verify());
 
   async function montar(query: Record<string, string>) {
-    const params = convertToParamMap(query);
+    const params = convertToParamMap({});
     TestBed.configureTestingModule({
       imports: [DocumentosEmpresaComponent],
       providers: [
@@ -29,7 +32,12 @@ describe('DocumentosEmpresaComponent — rango de fechas', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
-    TestBed.inject(FichaEstado).fijar(41, '2026-12');
+    TestBed.inject(FichaEstado).fijar(
+      41,
+      '2026-12',
+      query['desde'] ?? null,
+      query['hasta'] ?? null,
+    );
     const f = TestBed.createComponent(DocumentosEmpresaComponent);
     f.detectChanges();
     await f.whenStable();
@@ -50,16 +58,16 @@ describe('DocumentosEmpresaComponent — rango de fechas', () => {
     expect(params.get('desde')).toBe('2026-12-01');
     expect(params.get('hasta')).toBe('2026-12-15');
     expect(params.get('periodo')).toBe('2026-12');
-    const texto = (f.nativeElement as HTMLElement).textContent ?? '';
-    expect(texto).toContain('del 01-dic-2026 al 15-dic-2026');
-    expect(texto).toContain('Quitar fechas');
+    // El título vacío nombra el rango, no el mes.
+    expect((f.nativeElement as HTMLElement).textContent).toContain(
+      'el rango del 01-dic-2026 al 15-dic-2026',
+    );
   });
 
-  it('con una sola fecha (o al revés) no filtra a medias: sigue el mes y lo avisa', async () => {
-    const { f, params } = await montar({ desde: '2026-12-20', hasta: '2026-12-01' });
+  it('con las fechas al revés no filtra a medias: sigue el mes', async () => {
+    const { params } = await montar({ desde: '2026-12-20', hasta: '2026-12-01' });
     expect(params.has('desde')).toBe(false);
     expect(params.has('hasta')).toBe(false);
-    expect((f.nativeElement as HTMLElement).textContent).toContain('Elige las dos fechas');
   });
 
   it('sin fechas, el mes de siempre', async () => {
@@ -111,18 +119,22 @@ describe('DocumentosEmpresaComponent — notas, descartar y facturar una venta',
     const f = TestBed.createComponent(DocumentosEmpresaComponent);
     f.detectChanges();
     await f.whenStable();
-    http.expectOne((r) => r.url.endsWith('/emision/estado')).flush({
-      success: true,
-      data: {
-        puede_emitir: true,
-        activo: true,
-        tipos: { FV: { habilitado: true }, NC: { habilitado: true }, ND: { habilitado: true } },
-      },
-    });
-    http.expectOne((r) => r.url.endsWith('/empresas/41/documentos')).flush({
-      success: true,
-      data: { configurada: true, items, total: items.length, conteo_por_estado: {} },
-    });
+    http
+      .expectOne((r) => r.url.endsWith('/emision/estado'))
+      .flush({
+        success: true,
+        data: {
+          puede_emitir: true,
+          activo: true,
+          tipos: { FV: { habilitado: true }, NC: { habilitado: true }, ND: { habilitado: true } },
+        },
+      });
+    http
+      .expectOne((r) => r.url.endsWith('/empresas/41/documentos'))
+      .flush({
+        success: true,
+        data: { configurada: true, items, total: items.length, conteo_por_estado: {} },
+      });
     f.detectChanges();
     await f.whenStable();
     for (const r of http.match(() => true)) r.flush({ success: true, data: [] });
@@ -160,9 +172,11 @@ describe('DocumentosEmpresaComponent — notas, descartar y facturar una venta',
       doc('d', { estado: 'ERROR', total: 9000, descartable: false, ultimo_error: 'y' }),
     ]);
     const botones = (i: number) =>
-      [...el.querySelectorAll('tbody tr:not(.dc__motivo)')[i].querySelectorAll('.dc__botones button')].map(
-        (b) => b.textContent?.trim(),
-      );
+      [
+        ...el
+          .querySelectorAll('tbody tr:not(.dc__motivo)')
+          [i].querySelectorAll('.dc__botones button'),
+      ].map((b) => b.textContent?.trim());
     expect(botones(0).join('|')).toContain('Descartar');
     expect(botones(0).join('|')).not.toContain('Reintentar');
     expect(botones(1).join('|')).toContain('Reintentar');
@@ -200,10 +214,12 @@ describe('DocumentosEmpresaComponent — notas, descartar y facturar una venta',
     req.flush({ success: true, data: { id_documento: 'c', estado: 'ANULADO' } });
     f.detectChanges();
     // Tras descartar, la lista se vuelve a pedir.
-    http.expectOne((r) => r.url.endsWith('/empresas/41/documentos')).flush({
-      success: true,
-      data: { configurada: true, items: [], total: 0, conteo_por_estado: {} },
-    });
+    http
+      .expectOne((r) => r.url.endsWith('/empresas/41/documentos'))
+      .flush({
+        success: true,
+        data: { configurada: true, items: [], total: 0, conteo_por_estado: {} },
+      });
     for (const r of http.match(() => true)) r.flush({ success: true, data: [] });
   });
 });

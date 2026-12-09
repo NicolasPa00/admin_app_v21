@@ -43,6 +43,46 @@
         </select>
       </label>
 
+      <div class="ct-control ct-rango fe__rango" role="group" aria-label="Rango de fechas">
+        <lucide-icon
+          class="ct-control__icono"
+          name="calendar-range"
+          [size]="16"
+          aria-hidden="true"
+        />
+        <label class="ct-rango__parte">
+          <span class="ct-control__etq">Desde</span>
+          <input
+            type="date"
+            class="ct-control__campo"
+            [value]="desde() ?? ''"
+            [max]="hasta() ?? ''"
+            (change)="elegirFecha('desde', $any($event.target).value)"
+          />
+        </label>
+        <label class="ct-rango__parte">
+          <span class="ct-control__etq">Hasta</span>
+          <input
+            type="date"
+            class="ct-control__campo"
+            [value]="hasta() ?? ''"
+            [min]="desde() ?? ''"
+            (change)="elegirFecha('hasta', $any($event.target).value)"
+          />
+        </label>
+        @if (desde() || hasta()) {
+          <button
+            type="button"
+            class="ct-control__quitar"
+            title="Quitar fechas"
+            (click)="quitarRango()"
+          >
+            <lucide-icon name="x" [size]="14" aria-hidden="true" />
+            <span class="sr-only">Quitar fechas</span>
+          </button>
+        }
+      </div>
+
       <a
         class="btn btn--secondary fe__btn"
         routerLink="/admin/facturacion"
@@ -105,11 +145,35 @@
       </div>
     </div>
   } @else {
+    @if (rango()) {
+      <div class="ct-banner ct-banner--nota" role="note">
+        <lucide-icon name="info" [size]="16" aria-hidden="true" />
+        <span
+          >Mostrando {{ lapso() }} en todas las pestañas y descargas. Elegir un mes quita el
+          rango.</span
+        >
+      </div>
+    } @else if (rangoIncompleto()) {
+      <div class="ct-banner ct-banner--nota" role="note">
+        <lucide-icon name="info" [size]="16" aria-hidden="true" />
+        <span
+          >Elige las dos fechas, «desde» y «hasta», para ver un rango. Mientras tanto se ve
+          {{ lapso() }}.</span
+        >
+      </div>
+    }
+    @if (rangoNoAplica()) {
+      <div class="ct-banner ct-banner--nota" role="note">
+        <lucide-icon name="info" [size]="16" aria-hidden="true" />
+        <span>{{ textoNoAplica() }}</span>
+      </div>
+    }
+
     <nav class="ui-pestanas" aria-label="Secciones de la ficha">
       <a
         class="ui-pestana"
         routerLink="resumen"
-        [queryParams]="{ periodo: periodo() }"
+        [queryParams]="parametros()"
         routerLinkActive="ui-pestana--on"
         [routerLinkActiveOptions]="ACTIVA_SIN_QUERY"
         ariaCurrentWhenActive="page"
@@ -120,7 +184,7 @@
         <a
           class="ui-pestana"
           routerLink="ventas"
-          [queryParams]="{ periodo: periodo() }"
+          [queryParams]="parametros()"
           routerLinkActive="ui-pestana--on"
           [routerLinkActiveOptions]="ACTIVA_SIN_QUERY"
           ariaCurrentWhenActive="page"
@@ -132,7 +196,7 @@
         <a
           class="ui-pestana"
           routerLink="documentos"
-          [queryParams]="{ periodo: periodo() }"
+          [queryParams]="parametros()"
           routerLinkActive="ui-pestana--on"
           [routerLinkActiveOptions]="ACTIVA_SIN_QUERY"
           ariaCurrentWhenActive="page"
@@ -144,7 +208,7 @@
         <a
           class="ui-pestana"
           routerLink="compras"
-          [queryParams]="{ periodo: periodo() }"
+          [queryParams]="parametros()"
           routerLinkActive="ui-pestana--on"
           [routerLinkActiveOptions]="ACTIVA_SIN_QUERY"
           ariaCurrentWhenActive="page"
@@ -157,7 +221,7 @@
         <a
           class="ui-pestana"
           routerLink="soporte"
-          [queryParams]="{ periodo: periodo() }"
+          [queryParams]="parametros()"
           routerLinkActive="ui-pestana--on"
           [routerLinkActiveOptions]="ACTIVA_SIN_QUERY"
           ariaCurrentWhenActive="page"
@@ -171,7 +235,7 @@
         <a
           class="ui-pestana"
           routerLink="nomina"
-          [queryParams]="{ periodo: periodo() }"
+          [queryParams]="parametros()"
           routerLinkActive="ui-pestana--on"
           [routerLinkActiveOptions]="ACTIVA_SIN_QUERY"
           ariaCurrentWhenActive="page"

@@ -45,6 +45,33 @@ export function periodoValido(valor: string | null | undefined): string {
   return valor && PERIODO_RE.test(valor) ? valor : periodoActual();
 }
 
+/** 'AAAA-MM-DD' si es un día que existe; si no, null. */
+export function diaValido(v: string | null | undefined): string | null {
+  if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+  const t = Date.parse(`${v}T00:00:00Z`);
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === v ? v : null;
+}
+
+/** El rango de días de la ficha: solo si están los dos extremos, existen y van en orden. */
+export function rangoValido(
+  desde: string | null | undefined,
+  hasta: string | null | undefined,
+): { desde: string; hasta: string } | null {
+  const d = diaValido(desde);
+  const h = diaValido(hasta);
+  return d && h && d <= h ? { desde: d, hasta: h } : null;
+}
+
+/** «01-dic-2026». */
+export function diaConAnio(dia: string): string {
+  return `${diaCorto(dia)}-${dia.slice(0, 4)}`;
+}
+
+/** «del 01-dic-2026 al 15-dic-2026». */
+export function etiquetaRango(rango: { desde: string; hasta: string }): string {
+  return `del ${diaConAnio(rango.desde)} al ${diaConAnio(rango.hasta)}`;
+}
+
 /** «noviembre de 2026». */
 export function etiquetaPeriodo(periodo: string): string {
   const [anio, mes] = periodo.split('-').map(Number);

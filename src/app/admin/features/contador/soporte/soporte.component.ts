@@ -29,13 +29,7 @@ import {
 } from '../../../../core/icons/phosphor';
 
 import { FichaEstado } from '../ficha-empresa/ficha-estado';
-import {
-  ESTADO_DOCUMENTO,
-  dinero,
-  etiquetaPeriodo,
-  fechaHora,
-  mensajeDeError,
-} from '../contador-utils';
+import { ESTADO_DOCUMENTO, dinero, fechaHora, mensajeDeError } from '../contador-utils';
 import { SoporteContadorService } from './soporte.service';
 import { CONCEPTOS_AJUSTE, DocumentoSoporte, ListaSoporte, TipoSoporte } from './soporte.models';
 import { DsDialogoComponent } from './ds-dialogo/ds-dialogo.component';
@@ -141,7 +135,7 @@ export class SoporteEmpresaComponent {
   protected readonly filtro = signal<Filtro>('todos');
   private readonly recargas = signal(0);
 
-  protected readonly mes = computed(() => etiquetaPeriodo(this.estado.periodo()));
+  protected readonly mes = computed(() => this.estado.lapso());
   protected readonly documentos = computed(() => {
     const lista = this.datos()?.documentos ?? [];
     const f = this.filtro();
@@ -159,6 +153,7 @@ export class SoporteEmpresaComponent {
     combineLatest([
       toObservable(this.estado.idNegocio),
       toObservable(this.estado.periodo),
+      toObservable(this.estado.rango),
       toObservable(this.recargas),
     ])
       .pipe(
@@ -167,8 +162,8 @@ export class SoporteEmpresaComponent {
           this.cargando.set(true);
           this.error.set(null);
         }),
-        switchMap(([id, periodo]) =>
-          this.soporte.listar(id as number, periodo).pipe(
+        switchMap(([id, periodo, rango]) =>
+          this.soporte.listar(id as number, periodo, rango).pipe(
             catchError((err) => {
               this.error.set(mensajeDeError(err, 'No se pudieron cargar los documentos soporte.'));
               return of(null);

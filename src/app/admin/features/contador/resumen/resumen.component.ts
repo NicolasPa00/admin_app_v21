@@ -15,14 +15,7 @@ import {
 
 import { AlertaEmpresa, CifrasEmpresa, TipoDocumentoFe } from '../../../models/contador.models';
 import { FichaEstado } from '../ficha-empresa/ficha-estado';
-import {
-  NIVEL_ALERTA,
-  TIPO_DOCUMENTO,
-  dinero,
-  etiquetaPeriodo,
-  numero,
-  ordenarAlertas,
-} from '../contador-utils';
+import { NIVEL_ALERTA, TIPO_DOCUMENTO, dinero, numero, ordenarAlertas } from '../contador-utils';
 
 /** Adónde lleva el «Ver» de cada alerta. `null` = no hay pantalla que la explique mejor. */
 interface DestinoAlerta {
@@ -80,7 +73,7 @@ export class ResumenEmpresaComponent {
   protected readonly numero = numero;
 
   protected readonly r = this.estado.resumen;
-  protected readonly mes = computed(() => etiquetaPeriodo(this.estado.periodo()));
+  protected readonly mes = computed(() => this.estado.lapso());
 
   protected readonly alertas = computed(() => ordenarAlertas(this.r()?.alertas));
 
@@ -111,22 +104,27 @@ export class ResumenEmpresaComponent {
   });
 
   protected destino(a: AlertaEmpresa): DestinoAlerta | null {
+    // El rango de días de la ficha viaja con el enlace (manda sobre el mes en la pestaña de destino).
     const periodo = this.estado.periodo();
+    const r = this.estado.rango();
+    const base: Record<string, string> = r
+      ? { periodo, desde: r.desde, hasta: r.hasta }
+      : { periodo };
     switch (a.codigo) {
       case 'DOC_RECHAZADOS':
-        return { ruta: ['..', 'documentos'], query: { periodo, estado: 'RECHAZADO' } };
+        return { ruta: ['..', 'documentos'], query: { ...base, estado: 'RECHAZADO' } };
       case 'DOC_ERROR':
-        return { ruta: ['..', 'documentos'], query: { periodo, estado: 'ERROR' } };
+        return { ruta: ['..', 'documentos'], query: { ...base, estado: 'ERROR' } };
       case 'DOC_PENDIENTE_DATOS':
-        return { ruta: ['..', 'documentos'], query: { periodo, estado: 'PENDIENTE_DATOS' } };
+        return { ruta: ['..', 'documentos'], query: { ...base, estado: 'PENDIENTE_DATOS' } };
       case 'CAJA_DIFERENCIA':
       case 'CAJA_ABIERTA_VIEJA':
         return this.estado.soportado()
-          ? { ruta: ['..', 'ventas'], query: { periodo, vista: 'cierres' } }
+          ? { ruta: ['..', 'ventas'], query: { ...base, vista: 'cierres' } }
           : null;
       case 'COMPRAS_SIN_ADJUNTO':
         return this.estado.soportado()
-          ? { ruta: ['..', 'compras'], query: { periodo, filtro: 'sin_adjunto' } }
+          ? { ruta: ['..', 'compras'], query: { ...base, filtro: 'sin_adjunto' } }
           : null;
       case 'FISCAL_INCOMPLETO':
         return {

@@ -12,7 +12,6 @@ import { catchError, combineLatest, filter, map, of, switchMap, tap } from 'rxjs
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   Ban,
-  CalendarRange,
   CircleAlert,
   Info,
   CircleCheck,
@@ -58,25 +57,12 @@ import {
   TIPO_DOCUMENTO,
   diaCorto,
   dinero,
-  etiquetaPeriodo,
   fechaHora,
   mensajeDeError,
   mensajeDeErrorDescarga,
 } from '../contador-utils';
 
 const POR_PAGINA = 50;
-
-/** 'AAAA-MM-DD' si es un día que existe; si no, null. */
-function diaValido(v: string | null | undefined): string | null {
-  if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
-  const t = Date.parse(`${v}T00:00:00Z`);
-  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === v ? v : null;
-}
-
-/** «01-dic-2026». */
-function diaConAnio(dia: string): string {
-  return `${diaCorto(dia)}-${dia.slice(0, 4)}`;
-}
 
 /** Una acción del portal sobre un documento (EMISION-FV-NOTAS). */
 interface AccionFila {
@@ -119,7 +105,6 @@ const MOTIVO_NO_EMITE: Record<string, string> = {
       multi: true,
       useValue: new LucideIconProvider({
         Ban,
-        CalendarRange,
         CircleAlert,
         CircleCheck,
         Info,
@@ -170,29 +155,11 @@ export class DocumentosEmpresaComponent {
     return v && TIPOS.includes(v) ? v : '';
   });
   protected readonly fQ = computed(() => (this.query().get('q') ?? '').slice(0, 80));
-  /**
-   * Rango de días (2026-12-04, pedido de MPP y su contadora): «del 1 al 15» o dos meses seguidos.
-   * Vive en la URL como los demás filtros y, si está completo y en orden, manda sobre el mes.
-   */
-  protected readonly fDesde = computed(() => diaValido(this.query().get('desde')));
-  protected readonly fHasta = computed(() => diaValido(this.query().get('hasta')));
-  protected readonly rango = computed(() => {
-    const desde = this.fDesde();
-    const hasta = this.fHasta();
-    return desde && hasta && desde <= hasta ? { desde, hasta } : null;
-  });
-  /** Solo una fecha, o al revés: se dice en vez de filtrar a medias. */
-  protected readonly rangoIncompleto = computed(
-    () => !this.rango() && (!!this.fDesde() || !!this.fHasta()),
-  );
+  /** El rango de días lo pone la cabecera de la ficha (2026-12-09) y manda sobre el mes. */
+  protected readonly rango = this.estado.rango;
   protected readonly pagina = computed(() => Math.max(1, Number(this.query().get('pagina')) || 1));
 
-  protected readonly mes = computed(() => etiquetaPeriodo(this.estado.periodo()));
-  /** «noviembre de 2026» o «del 01-dic-2026 al 15-dic-2026»: lo que se está mirando. */
-  protected readonly lapso = computed(() => {
-    const r = this.rango();
-    return r ? `del ${diaConAnio(r.desde)} al ${diaConAnio(r.hasta)}` : this.mes();
-  });
+  protected readonly mes = computed(() => this.estado.lapso());
   protected readonly datos = signal<DocumentosContador | null>(null);
   protected readonly cargando = signal(true);
   protected readonly error = signal<string | null>(null);
@@ -438,15 +405,6 @@ export class DocumentosEmpresaComponent {
     });
   }
 
-  /** Cambia un extremo del rango; el otro se queda. Vacío = quitarlo. */
-  protected elegirFecha(extremo: 'desde' | 'hasta', valor: string): void {
-    this.filtrar({ [extremo]: diaValido(valor) });
-  }
-
-  protected quitarRango(): void {
-    this.filtrar({ desde: null, hasta: null });
-  }
-
   protected buscar(texto: string): void {
     this.filtrar({ q: texto.trim() || null });
   }
@@ -468,7 +426,8 @@ export class DocumentosEmpresaComponent {
   protected notaParcial(d: DocumentoFe): string | null {
     const p = d.notas_parciales;
     if (!p || d.nota_anulacion) return null;
-    const quien = p.n === 1 && p.ultimo_numero ? `nota crédito ${p.ultimo_numero}` : `${p.n} notas crédito`;
+    const quien =
+      p.n === 1 && p.ultimo_numero ? `nota crédito ${p.ultimo_numero}` : `${p.n} notas crédito`;
     return `Con ${quien} (${dinero(p.total)})`;
   }
 

@@ -82,11 +82,7 @@ function datos(cambios: Partial<ComprasGastosContador> = {}): ComprasGastosConta
     tipo: 'todo',
     con_caja: true,
     origenes_disponibles: ['caja', 'portal'],
-    items: [
-      gasto(7),
-      compra(1),
-      compra(2, { medio_tipo: 'SIN_MEDIO', medio_pago: null }),
-    ] as never,
+    items: [gasto(7), compra(1), compra(2, { medio_tipo: 'SIN_MEDIO', medio_pago: null })] as never,
     pagina: 1,
     por_pagina: 50,
     total: 3,
@@ -114,7 +110,10 @@ describe('ComprasGastosEmpresaComponent — una sola pestaña', () => {
   async function montar(
     query: Record<string, string>,
     lista: ComprasGastosContador,
-    { efectivo = informe(), rol = 'CONTADOR' }: { efectivo?: InformeEfectivo | null; rol?: string } = {},
+    {
+      efectivo = informe(),
+      rol = 'CONTADOR',
+    }: { efectivo?: InformeEfectivo | null; rol?: string } = {},
   ) {
     const params = convertToParamMap(query);
     TestBed.configureTestingModule({
@@ -186,9 +185,9 @@ describe('ComprasGastosEmpresaComponent — una sola pestaña', () => {
 
   it('viendo compras salen los filtros de adjunto y medio; viendo gastos, el origen', async () => {
     const compras = await montar({ ver: 'compras' }, datos({ tipo: 'compras' }));
-    const filtros = [...compras.el.querySelectorAll('[aria-label="Filtrar compras"] .ui-filtro')].map(
-      (b) => b.textContent?.trim(),
-    );
+    const filtros = [
+      ...compras.el.querySelectorAll('[aria-label="Filtrar compras"] .ui-filtro'),
+    ].map((b) => b.textContent?.trim());
     expect(filtros).toEqual(['Todas', 'Sin adjunto', 'Con adjunto', 'Efectivo', 'Sin medio']);
     expect(compras.el.querySelector('[aria-label="Origen de los gastos"]')).toBeNull();
   });
@@ -276,7 +275,12 @@ describe('ComprasGastosEmpresaComponent — una sola pestaña', () => {
   it('un gasto sin tasa de cambio lo dice y no suma un monto inventado', async () => {
     const { el } = await montar(
       { ver: 'gastos' },
-      datos({ tipo: 'gastos', items: [gasto(9, { origen: 'escalapp', sin_tasa: true, monto: null, moneda: 'USD' })] as never }),
+      datos({
+        tipo: 'gastos',
+        items: [
+          gasto(9, { origen: 'escalapp', sin_tasa: true, monto: null, moneda: 'USD' }),
+        ] as never,
+      }),
     );
     expect(el.querySelector('td[data-label="Total"]')?.textContent).toContain('Sin tasa de cambio');
   });
