@@ -49,27 +49,9 @@
   </div>
 </header>
 
-<!-- Las dos uchuvas con su capacho, dibujadas una vez y usadas en toda la página.
-     `uchuva` va suelta y solo sobre orujo o vino; `uchuva-medalla` lleva su medalla de orujo y es la
-     que se puede poner sobre el lino (la uchuva nunca va suelta sobre claro: 2,4:1). -->
+
+<!-- El glifo de WhatsApp, dibujado una vez y usado en la credencial y en el pie. -->
 <svg class="simbolos" aria-hidden="true" focusable="false">
-  <symbol id="uchuva" viewBox="0 0 64 64">
-    <path d="M32 33C19 30 8 18 9 5c11 2 21 13 23 28Z" fill="#d8c3a0" />
-    <path d="M32 33C45 30 56 18 55 5c-11 2-21 13-23 28Z" fill="#cdb48a" />
-    <path d="M32 33c-6-10-5-23 0-31 5 8 6 21 0 31Z" fill="#e6d6ba" />
-    <circle cx="32" cy="44" r="17" fill="#e3962a" />
-    <circle cx="26" cy="38" r="4.5" fill="#f4c271" />
-  </symbol>
-  <symbol id="uchuva-medalla" viewBox="0 0 64 64">
-    <circle cx="32" cy="32" r="32" fill="#30102a" />
-    <g transform="translate(9 7) scale(.72)">
-      <path d="M32 33C19 30 8 18 9 5c11 2 21 13 23 28Z" fill="#d8c3a0" />
-      <path d="M32 33C45 30 56 18 55 5c-11 2-21 13-23 28Z" fill="#cdb48a" />
-      <path d="M32 33c-6-10-5-23 0-31 5 8 6 21 0 31Z" fill="#e6d6ba" />
-      <circle cx="32" cy="44" r="17" fill="#e3962a" />
-      <circle cx="26" cy="38" r="4.5" fill="#f4c271" />
-    </g>
-  </symbol>
   <symbol id="wa" viewBox="0 0 24 24">
     <path
       fill="currentColor"
@@ -80,12 +62,11 @@
 
 <main id="contenido">
   <!-- ═══════════════════════════ 1 · EL HÉROE ═══════════════════════════
-       Un cartel partido en dos campos planos: el vino dice qué es y qué hacer; la foto pone la
-       comida y, encima, lo que pasa en el WhatsApp del cliente. El chat se representa solo una vez
-       al entrar; al terminar, la comanda del pedido cae sobre la foto.
-  -->
+       v3: sobre el lino, a escala normal. A la izquierda qué es y qué hacer; a la derecha la
+       pantalla real de Despacho y, montado en su esquina, el chat de WhatsApp que la alimenta.
+       Sin fotos de comida ni figuras: lo que se enseña es el sistema. -->
   <section class="heroe">
-    <div class="heroe__campo">
+    <div class="marco heroe__reja">
       <div class="heroe__dicho">
         <h1 class="titular">Tu WhatsApp atiende, tú cocinas.</h1>
 
@@ -95,7 +76,7 @@
         </p>
 
         <div class="heroe__accion">
-          <button type="button" class="boton boton--lg boton--uchuva" (click)="abrirPrueba()">
+          <button type="button" class="boton boton--lg" (click)="abrirPrueba()">
             Probar 30 días gratis
           </button>
           <p class="heroe__letra">Sin tarjeta de crédito. Sin contrato.</p>
@@ -117,217 +98,207 @@
           </span>
         </p>
       </div>
-    </div>
 
-    <div class="heroe__escenario">
-      <div class="heroe__lamina">
-      <img
-        class="heroe__foto"
-        [src]="foto('hamburguesa', 1600)"
-        [srcset]="foto('hamburguesa', 800) + ' 800w, ' + foto('hamburguesa', 1600) + ' 1600w'"
-        sizes="(max-width: 899px) 100vw, 50vw"
-        width="1600"
-        height="900"
-        alt="Hamburguesa casera con papas fritas, servida en plato blanco."
-        fetchpriority="high"
-        decoding="async"
-      />
-      </div>
+      <div class="heroe__escenario">
+        <figure class="navegador heroe__pantalla" data-ui>
+          <div class="navegador__barra" aria-hidden="true">
+            <span class="navegador__puntos"><i></i><i></i><i></i></span>
+            <span class="navegador__url">escalapp.cloud · Despacho</span>
+          </div>
+          <img
+            [src]="rutaImagen('despacho', 1280)"
+            [srcset]="rutaImagen('despacho', 640) + ' 640w, ' + rutaImagen('despacho', 1280) + ' 1280w'"
+            sizes="(max-width: 899px) 0px, 720px"
+            width="1280"
+            height="800"
+            alt="La pantalla de Despacho de EscalApp: una tarjeta por pedido, con el tipo, la dirección, el tiempo que lleva y el botón de cobrar."
+            fetchpriority="high"
+            decoding="async"
+          />
+        </figure>
 
-      <!-- El sello: una uchuva con su capacho y la promesa que la página cumple. Gira muy despacio. -->
-      <div class="sello" aria-hidden="true">
-        <svg class="sello__aro" viewBox="0 0 200 200" focusable="false">
-          <defs><path id="sello-circulo" d="M100 100m-74 0a74 74 0 1 1 148 0a74 74 0 1 1-148 0" /></defs>
-          <circle cx="100" cy="100" r="100" fill="#30102a" />
-          <text><textPath href="#sello-circulo">Contesta a toda hora · Contesta a toda hora ·</textPath></text>
-        </svg>
-        <svg class="sello__fruta" focusable="false"><use href="#uchuva" /></svg>
-      </div>
+        <!-- El chat: es la pantalla DEL CLIENTE, con los colores de WhatsApp (interfaz ajena que el
+             visitante conoce de memoria). Lo verde de la derecha lo escribe él; lo blanco, el asistente. -->
+        <div class="telefono">
+          <div class="telefono__cabeza">
+            <span class="telefono__avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z" opacity=".25" />
+                <path d="M12 6a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 9.5c3 0 5.5 1.6 5.5 3.3V20h-11v-1.2c0-1.7 2.5-3.3 5.5-3.3Z" />
+              </svg>
+            </span>
+            <span class="telefono__quien">
+              <span class="telefono__nombre">Tu restaurante</span>
+              <span class="telefono__estado">en línea</span>
+            </span>
+          </div>
 
-      <!-- El chat: es la pantalla DEL CLIENTE, con los colores de WhatsApp (interfaz ajena que el
-           visitante conoce de memoria). Lo verde de la derecha lo escribe él; lo blanco, el asistente. -->
-      <div class="telefono">
-        <div class="telefono__cabeza">
-          <span class="telefono__avatar" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
-              <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z" opacity=".25" />
-              <path d="M12 6a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 9.5c3 0 5.5 1.6 5.5 3.3V20h-11v-1.2c0-1.7 2.5-3.3 5.5-3.3Z" />
-            </svg>
-          </span>
-          <span class="telefono__quien">
-            <span class="telefono__nombre">Tu restaurante</span>
-            <span class="telefono__estado">en línea</span>
-          </span>
-        </div>
-
-        <ol class="chat" aria-live="polite">
-          @for (b of conversacion; track $index) {
-            @if (pasoEscena() > $index) {
-              <li class="burbuja" [class.burbuja--propia]="b.de === 'cliente'">
-                <p class="burbuja__texto">{{ b.texto }}</p>
-                <span class="burbuja__pie">
-                  <span class="burbuja__hora">{{ b.hora }}</span>
-                  @if (b.de === 'cliente') {
-                    <svg class="burbuja__visto" viewBox="0 0 18 12" aria-hidden="true" focusable="false">
-                      <path
-                        d="M1 6.6 4 9.6 10.2 2.4 M6.8 6.6 9.8 9.6 16 2.4"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.6"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-                  }
-                </span>
+          <ol class="chat" aria-live="polite">
+            @for (b of conversacion; track $index) {
+              @if (pasoEscena() > $index) {
+                <li class="burbuja" [class.burbuja--propia]="b.de === 'cliente'">
+                  <p class="burbuja__texto">{{ b.texto }}</p>
+                  <span class="burbuja__pie">
+                    <span class="burbuja__hora">{{ b.hora }}</span>
+                    @if (b.de === 'cliente') {
+                      <svg class="burbuja__visto" viewBox="0 0 18 12" aria-hidden="true" focusable="false">
+                        <path
+                          d="M1 6.6 4 9.6 10.2 2.4 M6.8 6.6 9.8 9.6 16 2.4"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    }
+                  </span>
+                </li>
+              }
+            }
+            @if (escribiendo()) {
+              <li class="burbuja burbuja--puntos">
+                <span class="punto"></span><span class="punto"></span><span class="punto"></span>
+                <span class="visualmente-oculto">El asistente está escribiendo</span>
               </li>
             }
-          }
-          @if (escribiendo()) {
-            <li class="burbuja burbuja--puntos">
-              <span class="punto"></span><span class="punto"></span><span class="punto"></span>
-              <span class="visualmente-oculto">El asistente está escribiendo</span>
-            </li>
-          }
-        </ol>
-      </div>
+          </ol>
+        </div>
 
-      <!-- La consecuencia de la conversación: la comanda del pedido, ya en el sistema. -->
-      <div class="comanda" [class.comanda--dentro]="pedidoEnPanel()" aria-hidden="true" data-ui>
-        <p class="comanda__cabeza">
-          <span>#1043</span>
-          <span class="comanda__canal"><svg focusable="false"><use href="#wa" /></svg> WhatsApp</span>
+        <p class="heroe__repetir">
+          <button type="button" class="heroe__otra" (click)="volverAVer()">Ver otra vez</button>
+          <span class="heroe__aviso">Conversación de ejemplo, con el flujo real del asistente.</span>
         </p>
-        <p class="comanda__linea"><b>2</b> Doble Queso <span>$56.000</span></p>
-        <p class="comanda__nota">Una sin tomate</p>
-        <p class="comanda__estado">Programado 11:00</p>
       </div>
-
-      <p class="heroe__repetir">
-        <button type="button" class="heroe__otra" (click)="volverAVer()">Ver otra vez</button>
-        <span class="heroe__aviso">Conversación de ejemplo, con el flujo que el asistente hace de verdad.</span>
-      </p>
     </div>
   </section>
 
-  <!-- ═══════════════════════════ LA CINTA ═══════════════════════════
-       El movimiento firma de la página: los módulos del sistema pasan de lado, despacio, separados
-       por uchuvas sobre el orujo. Se detiene al pasar el ratón y con movimiento reducido. -->
-  <div class="cinta" aria-hidden="true">
-    <div class="cinta__pista">
-      @for (vuelta of [0, 1]; track vuelta) {
-        <p class="cinta__tramo">
-          @for (m of modulos; track m) {
-            <span class="cinta__palabra">{{ m }}</span>
-            <svg class="cinta__uchuva" focusable="false"><use href="#uchuva" /></svg>
-          }
-        </p>
-      }
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════ 2 · EL PASE ═══════════════════════════
-       El relevo: la pantalla se queda quieta sobre un mantel de vino y lo que cambia al bajar es la
-       captura (las pantallas ya rediseñadas). Las etiquetas solo sirven para saltar. -->
-  <section class="relevo" id="relevo" aria-labelledby="relevo-titulo">
+  <!-- ═══════════════════════════ 2 · EL RECORRIDO (CARRUSEL) ═══════════════════════════
+       Las pantallas reales, grandes y nítidas, una a la vez. Pestañas + flechas; en el celular se
+       desliza (scroll-snap nativo). No avanza solo: el visitante decide cuándo pasar. -->
+  <section class="recorrido" id="recorrido" aria-labelledby="recorrido-titulo">
     <div class="marco">
-      <div class="relevo__cabeza">
-        <h2 class="titulo-seccion" id="relevo-titulo">Del chat a la caja, sin copiar nada.</h2>
-        <p class="relevo__bajada">
-          Lo que el asistente toma por WhatsApp aparece solo en Despacho y en Cocina. Lo que tomas tú
-          en la mesa, también. Cinco pantallas y una sola cuenta.
-        </p>
+      <div class="recorrido__cabeza">
+        <div>
+          <h2 class="titulo-seccion" id="recorrido-titulo">Del chat a la caja, sin copiar nada.</h2>
+          <p class="recorrido__bajada">
+            Lo que el asistente toma por WhatsApp aparece solo en Despacho y en Cocina. Lo que tomas
+            tú en la mesa, también. Así se ve el sistema por dentro.
+          </p>
+        </div>
+
+        <div class="flechas">
+          <button
+            type="button"
+            class="flecha"
+            aria-label="Pantalla anterior"
+            aria-controls="recorrido-pista"
+            [disabled]="paradaActiva() === 0"
+            (click)="irAParada(paradaActiva() - 1)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6" /></svg>
+          </button>
+          <p class="flechas__cuenta" aria-live="polite">
+            <span class="visualmente-oculto">Pantalla </span>{{ paradaActiva() + 1 }} de {{ paradas.length }}
+          </p>
+          <button
+            type="button"
+            class="flecha"
+            aria-label="Pantalla siguiente"
+            aria-controls="recorrido-pista"
+            [disabled]="paradaActiva() === paradas.length - 1"
+            (click)="irAParada(paradaActiva() + 1)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6" /></svg>
+          </button>
+        </div>
       </div>
 
-      <div class="relevo__reja">
-        <div class="relevo__texto">
-          @for (p of paradas; track p.id) {
-            <article class="parada" [id]="'hito-' + p.id" [attr.data-parada]="$index">
-              <p class="parada__verbo" aria-hidden="true">{{ p.verbo }}</p>
-              <h3 class="parada__titulo">{{ p.titulo }}</h3>
-              <p class="parada__frase">{{ p.frase }}</p>
+      <div class="pestanas" role="tablist" aria-label="Pantallas del sistema" (keydown)="teclaPestanas($event)">
+        @for (p of paradas; track p.id) {
+          <button
+            type="button"
+            role="tab"
+            class="pestana"
+            [id]="'pestana-' + p.id"
+            [class.pestana--on]="paradaActiva() === $index"
+            [attr.aria-selected]="paradaActiva() === $index"
+            [attr.aria-controls]="'pantalla-' + p.id"
+            [attr.tabindex]="paradaActiva() === $index ? 0 : -1"
+            (click)="irAParada($index)"
+          >
+            {{ p.etiqueta }}
+          </button>
+        }
+      </div>
 
+      <div class="pista" id="recorrido-pista" (scroll)="alDeslizar()">
+        @for (p of paradas; track p.id) {
+          <article
+            class="diapositiva"
+            role="tabpanel"
+            [id]="'pantalla-' + p.id"
+            [attr.aria-labelledby]="'pestana-' + p.id"
+            [attr.aria-hidden]="paradaActiva() !== $index"
+          >
+            <figure class="navegador diapositiva__pantalla" data-ui>
+              <div class="navegador__barra" aria-hidden="true">
+                <span class="navegador__puntos"><i></i><i></i><i></i></span>
+                <span class="navegador__url">escalapp.cloud · {{ p.etiqueta }}</span>
+              </div>
+              <picture>
+                <source media="(max-width: 699px)" [srcset]="rutaMovil(p.imagen)" width="390" height="844" />
+                <img
+                  [src]="rutaImagen(p.imagen, 1280)"
+                  [srcset]="rutaImagen(p.imagen, 640) + ' 640w, ' + rutaImagen(p.imagen, 1280) + ' 1280w'"
+                  sizes="(max-width: 1279px) 100vw, 1200px"
+                  width="1280"
+                  height="800"
+                  [alt]="p.alt"
+                  [attr.loading]="$first ? null : 'lazy'"
+                  decoding="async"
+                />
+              </picture>
+            </figure>
+
+            <div class="diapositiva__texto">
+              <div>
+                <h3 class="diapositiva__titulo">{{ p.titulo }}</h3>
+                <p class="diapositiva__frase">{{ p.frase }}</p>
+              </div>
               <ul class="detalles">
                 @for (d of p.detalles; track d) {
-                  <li class="detalle">
-                    <svg class="detalle__uchuva" aria-hidden="true" focusable="false"><use href="#uchuva-medalla" /></svg>
-                    {{ d }}
-                  </li>
+                  <li class="detalle">{{ d }}</li>
                 }
               </ul>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
 
-              <!-- En el celular cada parada lleva su propia captura, tomada EN un celular. -->
-              <figure class="parada__captura">
-                <picture>
-                  <source media="(max-width: 1023px)" [srcset]="rutaMovil(p.imagen)" width="390" height="844" />
-                  <img
-                    [src]="rutaImagen(p.imagen, 640)"
-                    width="1280"
-                    height="800"
-                    [alt]="p.alt"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </picture>
-              </figure>
-            </article>
-          }
-        </div>
-
-        <div class="relevo__pegado">
-          <div class="mantel">
-            <ul class="saltos">
-              @for (p of paradas; track p.id) {
-                <li>
-                  <button
-                    type="button"
-                    class="salto"
-                    [class.salto--activo]="paradaActiva() === $index"
-                    [attr.aria-current]="paradaActiva() === $index ? 'true' : null"
-                    (click)="irA('hito-' + p.id)"
-                  >
-                    {{ p.etiqueta }}
-                  </button>
-                </li>
-              }
-            </ul>
-
-            <figure class="pantalla" aria-hidden="true">
-              <div class="pantalla__barra">
-                <span class="pantalla__puntos"><i></i><i></i><i></i></span>
-                <span class="pantalla__url">escalapp.cloud · {{ paradaVisible().etiqueta }}</span>
-              </div>
-              <div class="pantalla__lienzo">
-                @for (p of paradas; track p.id) {
-                  <img
-                    class="pantalla__img"
-                    [class.pantalla__img--visible]="paradaActiva() === $index"
-                    [src]="rutaImagen(p.imagen, 1280)"
-                    width="1280"
-                    height="800"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />
-                }
-              </div>
-            </figure>
-          </div>
-        </div>
+  <!-- ═══════════════════════════ 3 · LO DEMÁS ═══════════════════════════
+       Lo que no tiene captura nueva se dice, no se dibuja: caja, reportes, la carta con QR y la
+       factura electrónica. -->
+  <section class="demas" aria-labelledby="demas-titulo">
+    <div class="marco demas__reja">
+      <div class="demas__cabeza">
+        <h2 class="titulo-seccion" id="demas-titulo">Antes y después del pedido.</h2>
+        <p class="demas__bajada">
+          La caja, los números del mes y lo que ve tu cliente, en la misma cuenta. Lo que lleva tu
+          cliente en la mano sale con el nombre y el logo de tu restaurante.
+        </p>
       </div>
 
-      <!-- Lo que pasa al cerrar: no tiene captura propia todavía, así que va dicho, no enseñado. -->
-      <div class="cierre-turno">
+      <div class="demas__lista">
         @for (c of alCerrar; track c.titulo) {
-          <article class="cierre-turno__bloque" data-entra>
-            <h3 class="cierre-turno__titulo">{{ c.titulo }}</h3>
-            <p class="cierre-turno__frase">{{ c.frase }}</p>
+          <article class="bloque" data-entra>
+            <h3 class="bloque__titulo">{{ c.titulo }}</h3>
+            <p class="bloque__frase">{{ c.frase }}</p>
             <ul class="detalles">
               @for (d of c.detalles; track d) {
-                <li class="detalle">
-                  <svg class="detalle__uchuva" aria-hidden="true" focusable="false"><use href="#uchuva-medalla" /></svg>
-                  {{ d }}
-                </li>
+                <li class="detalle">{{ d }}</li>
               }
             </ul>
           </article>
@@ -336,256 +307,40 @@
     </div>
   </section>
 
-  <!-- ═══════════════════════════ 3 · CON COMIDA ENCIMA ═══════════════════════════
-       El tablero de la propuesta «Vino y uchuva»: fotos de platos de Nariño (Wikimedia Commons,
-       crédito en el pie) con las piezas que el cliente se lleva pegadas encima. Las piezas son
-       ejemplos dibujados con un restaurante de muestra, «La Uvilla»; las fotos son ambiente, no de
-       un cliente de EscalApp. -->
-  <section class="papeles" aria-labelledby="papeles-titulo">
-    <div class="marco">
-      <div class="papeles__cabeza">
-        <h2 class="titulo-seccion" id="papeles-titulo">Lo que ve tu cliente lleva tu nombre.</h2>
-        <p class="papeles__bajada">
-          La carta con QR en cada mesa y en tu propia dirección, el tiquete y la factura electrónica
-          que le llega al correo: todo sale con el nombre y el logo de tu restaurante.
-        </p>
-      </div>
-
-      <div class="tablero">
-        <figure class="baldosa baldosa--foto baldosa--cuy" data-entra>
-          <img
-            [src]="foto('cuy', 1600)"
-            [srcset]="foto('cuy', 800) + ' 800w, ' + foto('cuy', 1600) + ' 1600w'"
-            sizes="(max-width: 899px) 100vw, 58vw"
-            width="1600"
-            height="864"
-            alt="Cuy asado servido sobre lechuga, en un mantel de colores."
-            loading="lazy"
-            decoding="async"
-          />
-          <div class="ficha" aria-hidden="true" data-ui>
-            <p class="ficha__titulo">Mesa 7 · Cuy asado</p>
-            <p class="ficha__nota">Papa con maní, ají de la casa · $58.000</p>
-            <p class="ficha__fila">
-              <span class="ficha__mesa">
-                <svg viewBox="0 0 20 20" focusable="false"><circle cx="10" cy="10" r="6" /></svg>
-                Mesa 7
-              </span>
-              <span class="ficha__cobrar">Cobrar</span>
-            </p>
-          </div>
-          <figcaption class="baldosa__pie">Cuy asado, plato de fiesta en Nariño</figcaption>
-        </figure>
-
-        <figure class="baldosa baldosa--sticker" data-entra>
-          <div class="sticker" data-ui>
-            <p class="sticker__titulo">Escanee y pida</p>
-            <svg class="sticker__qr" viewBox="0 0 25 25" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
-              <rect width="25" height="25" fill="#fffcf7" />
-              @for (c of qr; track $index) {
-                <rect [attr.x]="c[0] + 2" [attr.y]="c[1] + 2" width="1" height="1" fill="#30102a" />
-              }
-            </svg>
-            <p class="sticker__pie">
-              <span>Sin descargar nada</span>
-              <span class="sticker__mesa">7</span>
-            </p>
-          </div>
-          <figcaption class="baldosa__leyenda">
-            <strong>Carta digital con QR.</strong> Un código por mesa; el cliente mira la carta en su
-            celular.
-          </figcaption>
-        </figure>
-
-        <figure class="baldosa baldosa--foto baldosa--pollo" data-entra>
-          <img
-            [src]="foto('pollo', 800)"
-            [srcset]="foto('pollo', 800) + ' 800w, ' + foto('pollo', 1600) + ' 1600w'"
-            sizes="(max-width: 899px) 100vw, 33vw"
-            width="800"
-            height="600"
-            alt="Pollo asado a la leña, cortado sobre una tabla."
-            loading="lazy"
-            decoding="async"
-          />
-          <div class="letrero" aria-hidden="true" data-ui>
-            <p class="letrero__titulo">Corrientazo</p>
-            <p class="letrero__nota">Sopa, seco, jugo y postre</p>
-            <p class="letrero__precio">$14.000</p>
-          </div>
-          <figcaption class="baldosa__pie">Asadero de barrio</figcaption>
-        </figure>
-
-        <figure class="baldosa baldosa--carta" data-entra>
-          <div class="navegador" data-ui>
-            <p class="navegador__barra"><span>la-uvilla.escalapp.cloud</span></p>
-            <div class="navegador__hoja">
-              <svg class="navegador__iso" aria-hidden="true" focusable="false"><use href="#uchuva-medalla" /></svg>
-              <p class="navegador__nombre">La Uvilla</p>
-              <p class="navegador__seccion">Platos de la casa</p>
-              <dl class="navegador__platos">
-                <div><dt>Cuy asado<small>Papa con maní, ají de la casa</small></dt><dd>$58.000</dd></div>
-                <div><dt>Trucha frita<small>Patacón y ensalada</small></dt><dd>$32.000</dd></div>
-                <div><dt>Hervido de mora<small>Caliente, con o sin aguardiente</small></dt><dd>$11.200</dd></div>
-              </dl>
-            </div>
-          </div>
-          <figcaption class="baldosa__leyenda">
-            <strong>Tu carta en tu propia dirección,</strong> con el nombre de tu restaurante delante.
-          </figcaption>
-        </figure>
-
-        <figure class="baldosa baldosa--tiquete" data-entra>
-          <div class="tiquete" data-ui>
-            <p class="tiquete__negocio">Restaurante La Uvilla</p>
-            <p class="tiquete__dato">Calle 18 # 25-40 · Pasto</p>
-            <dl class="tiquete__lineas">
-              <div><dt>Mesa 7 · Orden 1.284</dt><dd>8:14 p. m.</dd></div>
-              <div><dt>2 × Trucha frita</dt><dd>$64.000</dd></div>
-              <div><dt>2 × Hervido de mora</dt><dd>$22.400</dd></div>
-            </dl>
-            <p class="tiquete__total"><span>Total</span><span>$86.400</span></p>
-            <p class="tiquete__pie">Facturado con EscalApp</p>
-          </div>
-          <figcaption class="baldosa__leyenda">
-            <strong>El tiquete,</strong> desde la impresora térmica de la caja.
-          </figcaption>
-        </figure>
-
-        <figure class="baldosa baldosa--correo" data-entra>
-          <div class="correo" data-ui>
-            <p class="correo__cabeza">
-              <span class="correo__marca">
-                <svg aria-hidden="true" focusable="false"><use href="#uchuva" /></svg>
-                La Uvilla
-              </span>
-              <span>Factura electrónica 1.284</span>
-            </p>
-            <div class="correo__cuerpo">
-              <p class="correo__saludo">Gracias por venir, Andrea</p>
-              <p class="correo__texto">
-                Adjuntamos la factura electrónica de tu visita del 8 de diciembre por $86.400.
-              </p>
-              <p class="correo__adjunto">Factura 1.284.pdf</p>
-            </div>
-          </div>
-          <figcaption class="baldosa__leyenda">
-            <strong>La factura electrónica llega al correo</strong> del cliente con tu marca, si
-            facturas con EscalApp.
-          </figcaption>
-        </figure>
-
-        <figure class="baldosa baldosa--foto baldosa--empanadas" data-entra>
-          <img
-            [src]="foto('empanadas', 800)"
-            [srcset]="foto('empanadas', 800) + ' 800w, ' + foto('empanadas', 1600) + ' 1600w'"
-            sizes="(max-width: 899px) 100vw, 33vw"
-            width="800"
-            height="497"
-            alt="Empanadas de maíz en una vasija de barro, con ají."
-            loading="lazy"
-            decoding="async"
-          />
-          <p class="promo" aria-hidden="true"><b>2 × 1</b> los martes</p>
-          <figcaption class="baldosa__pie">Empanadas de maíz con ají</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════ 4 · LA MADRUGADA ═══════════════════════════
-       Una cifra que se adueña de la pantalla, sobre el orujo. Es real: producción, un mes. -->
-  <section class="madrugada" aria-labelledby="madrugada-titulo">
-    <div class="marco madrugada__reja">
-      <div class="madrugada__dicho">
-        <p class="madrugada__cifra" aria-hidden="true">216</p>
-        <h2 class="madrugada__titulo" id="madrugada-titulo">
-          <span class="visualmente-oculto">216 </span>personas escribieron con el local cerrado, en un
-          solo mes.
-        </h2>
-        <p class="madrugada__texto">
-          A la 1:47 de la mañana no hay nadie en el restaurante. El asistente sigue contestando,
-          deja el pedido programado para la hora de apertura y el equipo se lo encuentra hecho.
-          Esas son las que, sin él, se habrían ido a pedir a otro lado.
-        </p>
-      </div>
-
-      <figure class="madrugada__pulpo">
-        <img
-          class="mascota-descanso"
-          [src]="mascota('descanso', 960)"
-          [srcset]="mascota('descanso', 480) + ' 480w, ' + mascota('descanso', 960) + ' 960w'"
-          sizes="(max-width: 899px) 80vw, 40vw"
-          width="960"
-          height="569"
-          alt="La mascota de EscalApp durmiendo mientras el asistente atiende."
-          loading="lazy"
-          decoding="async"
-        />
-        <p class="madrugada__burbuja" aria-hidden="true">
-          ¿Todavía están abiertos?<span>1:47 a. m.</span>
-        </p>
-      </figure>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════ 5 · EL TIQUETE DEL MES ═══════════════════════════
-       Las cuatro cifras impresas en un tiquete, al mismo tamaño, incluida la que dice que el
-       asistente no pudo. -->
+  <!-- ═══════════════════════════ 4 · LAS CIFRAS ═══════════════════════════
+       Un campo de orujo con las cuatro cifras reales al mismo tamaño, incluida la que dice que el
+       asistente no pudo. La madrugada va en el texto, no en una cifra a pantalla completa. -->
   <section class="cifras" aria-labelledby="cifras-titulo">
     <div class="marco cifras__reja">
       <div class="cifras__dicho">
         <h2 class="titulo-seccion" id="cifras-titulo">Lo que hizo en un mes.</h2>
+        <p class="cifras__texto">
+          A la 1:47 de la mañana no hay nadie en el restaurante. El asistente sigue contestando, deja
+          el pedido programado para la hora de apertura y el equipo se lo encuentra hecho.
+        </p>
         <p class="cifras__salvedad">
           Un restaurante, 30 días, en producción. Es nuestro cliente que más lo usa, no es un
           promedio, y no tenemos muchos todavía.
         </p>
-        <p class="cifras__nota">
-          Van las cuatro al mismo tamaño, también la que cuenta las veces que el asistente no pudo y
-          le pasó la conversación a una persona.
-        </p>
       </div>
 
-      <div class="recibo" data-entra>
-        <div class="recibo__papel">
-          <p class="recibo__cabeza">
-            <svg aria-hidden="true" focusable="false"><use href="#uchuva-medalla" /></svg>
-            <span>El asistente · 30 días</span>
-          </p>
-          <ul class="recibo__lista">
-            @for (c of cifras; track c.titulo) {
-              <li class="recibo__fila">
-                <p class="recibo__valor">{{ numero(cifrasContadas()[$index]) }}</p>
-                <p class="recibo__que">
-                  <strong>{{ c.titulo }}</strong>
-                  <span>{{ c.definicion }}</span>
-                </p>
-              </li>
-            }
-          </ul>
-          <p class="recibo__pie">Datos de producción · un restaurante</p>
-        </div>
-      </div>
+      <ul class="cifras__lista">
+        @for (c of cifras; track c.titulo) {
+          <li class="cifra" data-entra>
+            <p class="cifra__valor">{{ numero(cifrasContadas()[$index]) }}</p>
+            <p class="cifra__titulo">{{ c.titulo }}</p>
+            <p class="cifra__definicion">{{ c.definicion }}</p>
+          </li>
+        }
+      </ul>
     </div>
   </section>
-
   <!-- ═══════════════════════════ 5 · EL PRECIO ═══════════════════════════
        Va ANTES de lo que cobra Meta: primero lo que te cuesta a ti, y solo después el coste que
        no nos pagas a nosotros. Al revés se abría con una factura ajena antes de haber dicho el
        precio propio.
   -->
   <section class="precio" id="precio" aria-labelledby="precio-titulo">
-    <!-- La banda de vino es el mantel: las tarjetas se montan sobre su borde. A la derecha, la mesa
-         vista desde arriba de la propuesta de marca (60 lino, 25 orujo, 10 vino, 5 uchuva). -->
-    <div class="precio__banda" aria-hidden="true">
-      <svg class="precio__mesa" viewBox="0 0 600 600" focusable="false">
-        <circle cx="214" cy="336" r="169" fill="#30102a" />
-        <circle cx="214" cy="336" r="150" fill="none" stroke="#4a2440" stroke-width="2" />
-        <circle cx="468" cy="150" r="107" fill="#8d3450" />
-        <circle cx="468" cy="150" r="88" fill="#6b2238" />
-        <use href="#uchuva" x="390" y="350" width="170" height="170" />
-      </svg>
-    </div>
     <div class="marco">
       <!-- La cabecera de la sección: el titular a la izquierda y, a su lado, cómo pagar
            (2026-11-22). El interruptor cambia todas las cifras de la sección a la vez: las
@@ -999,16 +754,6 @@
              —cuántos mensajes manda al mes— y se responde lo único que quiere saber: cuánto le
              cobra Meta. Sin estimar pedidos ni cruzar dos topes a la vez. -->
         <div class="calculadora">
-          <img
-            class="mascota mascota--sentado"
-            [src]="mascota('sentado', 480)"
-            width="480"
-            height="341"
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            decoding="async"
-          />
           <label class="calculadora__pregunta" for="cal-mensajes">
             ¿Cuántos mensajes mandas al mes?
           </label>
@@ -1061,67 +806,52 @@
     </div>
   </section>
 
+
   <!-- ═══════════════════════════ 8 · EL CIERRE ═══════════════════════════
-       La página se invierte: el orujo es el campo y el lino la letra. Un titular, una frase, un
-       botón. Nada más. -->
+       Una banda de vino de altura normal: un titular, una frase, un botón. -->
   <section class="cierre" aria-labelledby="cierre-titulo">
     <div class="marco cierre__dentro">
-      <h2 class="cierre__titulo" id="cierre-titulo">Pruébalo con tu propia carta durante 30 días.</h2>
-      <div class="cierre__base">
+      <div>
+        <h2 class="cierre__titulo" id="cierre-titulo">Pruébalo con tu propia carta durante 30 días.</h2>
         <p class="cierre__texto">
           Te registras con tu cédula y tu correo, y el negocio queda creado en un par de minutos.
           No pedimos tarjeta y no hay contrato.
         </p>
-        <button type="button" class="boton boton--lg boton--uchuva" (click)="abrirPrueba()">
-          Probar 30 días gratis
-        </button>
       </div>
-      <div class="cierre__pulpo" aria-hidden="true">
-        <img [src]="mascota('guino', 480)" width="399" height="480" alt="" loading="lazy" decoding="async" />
-      </div>
+      <button type="button" class="boton boton--lg boton--uchuva" (click)="abrirPrueba()">
+        Probar 30 días gratis
+      </button>
     </div>
   </section>
 
   <!-- ═══════════════════════════ EL PIE ═══════════════════════════
-       Partido: la uchuva de la portada de la marca, a sangre y más grande que en ningún otro sitio,
-       y al lado el menú grande, el WhatsApp y la barra legal con los créditos de las fotos. -->
+       Sobrio: marca y lema, enlaces a tamaño normal, el WhatsApp y la barra legal. -->
   <footer class="pie" aria-label="Pie de página">
-    <figure class="pie__foto">
-      <img
-        [src]="foto('uchuva', 1600)"
-        [srcset]="foto('uchuva', 800) + ' 800w, ' + foto('uchuva', 1600) + ' 1600w'"
-        sizes="(max-width: 899px) 100vw, 50vw"
-        width="1600"
-        height="1067"
-        alt="Uchuvas maduras, una partida a la mitad."
-        loading="lazy"
-        decoding="async"
-      />
-    </figure>
+    <div class="marco">
+      <div class="pie__fila">
+        <div class="pie__marca">
+          <img class="marca__logo" [src]="fotoRaw('logo-oscuro.svg')" alt="EscalApp" width="116" height="32" />
+          <p class="pie__lema">El sistema para restaurantes, con su asistente de WhatsApp.</p>
+        </div>
 
-    <div class="pie__lado">
-      <span class="marca marca--pie">
-        <img class="marca__logo" [src]="fotoRaw('logo-oscuro.svg')" alt="EscalApp" width="116" height="32" />
-      </span>
-      <p class="pie__lema">El sistema para restaurantes, con su asistente de WhatsApp.</p>
+        <nav class="pie__nav" aria-label="Secciones">
+          <button type="button" (click)="irA('recorrido')">Qué hace</button>
+          <button type="button" (click)="irA('precio')">Precio</button>
+          <a routerLink="/">Todos los negocios</a>
+          <a routerLink="/login">Iniciar sesión</a>
+        </nav>
 
-      <nav class="pie__nav" aria-label="Secciones">
-        <button type="button" (click)="irA('relevo')">Qué hace</button>
-        <button type="button" (click)="irA('precio')">Precio</button>
-        <a routerLink="/">Todos los negocios</a>
-        <a routerLink="/login">Iniciar sesión</a>
-      </nav>
-
-      <a
-        class="pie__whatsapp"
-        [href]="whatsappContacto"
-        target="_blank"
-        rel="noopener"
-        aria-label="Escríbenos por WhatsApp"
-      >
-        <svg aria-hidden="true" focusable="false"><use href="#wa" /></svg>
-        Escríbenos por WhatsApp
-      </a>
+        <a
+          class="pie__whatsapp"
+          [href]="whatsappContacto"
+          target="_blank"
+          rel="noopener"
+          aria-label="Escríbenos por WhatsApp"
+        >
+          <svg aria-hidden="true" focusable="false"><use href="#wa" /></svg>
+          Escríbenos por WhatsApp
+        </a>
+      </div>
 
       <div class="pie__legal">
         <p>&copy; {{ anio }} EscalApp. Todos los derechos reservados.</p>
@@ -1130,16 +860,6 @@
           <a routerLink="/privacidad">Política de privacidad</a>
           <a routerLink="/eliminacion-datos">Eliminar mis datos</a>
         </div>
-        <details class="pie__fotos">
-          <summary>Créditos de las fotos</summary>
-          <p>
-            Fotos de Wikimedia Commons, con licencia Creative Commons; se recortaron y se
-            redimensionaron:
-            @for (c of creditosFotos; track c) {
-              <span>{{ c }}{{ $last ? '.' : ';' }} </span>
-            }
-          </p>
-        </details>
       </div>
     </div>
   </footer>

@@ -36,14 +36,15 @@ import { PruebaGratisStore } from '../shared/prueba-gratis.store';
 import { environment } from '../../../environments/environment';
 
 /**
- * La página del motor de restaurante — «Una noche de servicio» (v2, 2026-12-09, identidad «Vino y
- * uchuva»; dirección en entregables/maquetas/landing-restaurante-vino/v2/DIRECCION.md).
+ * La página del motor de restaurante — v3 (2026-12-09, identidad «Vino y uchuva»; dirección en
+ * entregables/maquetas/landing-restaurante-vino/v3/DIRECCION.md).
  *
  * ## La idea
  *
- * La página entera es un relevo: llega el mensaje, el asistente contesta, el pedido entra al panel,
- * la comanda sale en cocina, el dinero aparece en caja. Lo que se enseña es la interfaz de verdad;
- * lo único dibujado a mano es el chat, porque es lo que se anima.
+ * Lo que se enseña es el SISTEMA: la pantalla real de Despacho con el chat que la alimenta en la
+ * primera pantalla, y las cinco pantallas grandes en un carrusel. Nada de fotos de comida ni de
+ * figuras de adorno; la paleta se usa como color, no se ilustra. Escala mesurada (v2 lo hacía todo
+ * enorme y el dueño la rechazó).
  *
  * ## Las tres reglas que la gobiernan
  *
@@ -52,8 +53,8 @@ import { environment } from '../../../environments/environment';
  *    el titular no lleva ninguna palabra coloreada ni etiqueta encima, y el botón dice lo que pasa
  *    al pulsarlo.
  * 2. **Todo se demuestra solo al entrar en pantalla.** La escena del héroe se representa sola una
- *    vez; las cifras se cuentan solas; el relevo lo mueve el scroll. El visitante puede tomar el
- *    control («Ver otra vez», las etiquetas del relevo), nunca al revés. El intento anterior
+ *    vez; las cifras se cuentan solas. El carrusel NO avanza solo: lo mueve el visitante
+ *    (pestañas, flechas, teclado o el dedo). El intento anterior
  *    esperaba a que alguien moviera un control y se quedaba mudo si nadie lo tocaba.
  * 3. **Marco con tope de ancho.** Nada se mide en `vw`. El contenido vive dentro de `.marco`
  *    (1280 px) y solo los campos de color sangran. El intento anterior no se probó por encima de
@@ -69,13 +70,11 @@ import { environment } from '../../../environments/environment';
  * producción (un restaurante, 30 días) y se dicen con esa salvedad delante.
  */
 
-/** Una parada del relevo: una captura del producto y la frase llana que la explica. */
+/** Una pantalla del carrusel: una captura del producto y la frase llana que la explica. */
 interface ParadaRelevo {
   id: string;
   /** La etiqueta del salto manual y de la barra de la pantalla. */
   etiqueta: string;
-  /** Lo que hace el restaurante en esa pantalla, en una palabra. Se pinta grande, de adorno. */
-  verbo: string;
   titulo: string;
   frase: string;
   /** Tres cosas concretas que se ven en esa misma captura. */
@@ -86,7 +85,7 @@ interface ParadaRelevo {
   alt: string;
 }
 
-/** Caja y Reportes: se dicen debajo del relevo, sin captura (no hay una nueva de esas pantallas). */
+/** Lo que se dice sin captura (no hay una nueva de esas pantallas): caja, reportes, carta y factura. */
 interface BloqueCierre {
   titulo: string;
   frase: string;
@@ -144,38 +143,10 @@ interface Burbuja {
   hora: string;
 }
 
-/**
- * Créditos de las fotos (Wikimedia Commons, Creative Commons). Se muestran como ambiente —platos
- * de Nariño y de Colombia—, nunca como el producto ni como un cliente de EscalApp. El CC BY-SA
- * obliga a dar el crédito y a compartir igual las versiones recortadas.
- */
-const CREDITOS_FOTOS: string[] = [
-  '«Hamburguesa argentina casera con papas fritas», Horacio Cambeiro, CC BY-SA 4.0',
-  '«Cuy asado», Pedro M. Martínez Corada, CC BY-SA 4.0',
-  '«Pollo asado a la parrilla con leña», Horacio Cambeiro, CC BY-SA 3.0',
-  '«Colombian empanadas with ají», Huhorihe2, CC BY-SA 4.0',
-  '«Physalis peruviana fruits close-up», Ivar Leidus, CC BY-SA 4.0',
-];
-
-/** Lo que pasa por la cinta: los módulos que trae el sistema, nada que no haga. */
-const MODULOS = [
-  'Pedidos',
-  'Mesas',
-  'Cocina',
-  'Despacho',
-  'Caja',
-  'Inventario',
-  'Carta con QR',
-  'Domicilios',
-  'Reportes',
-  'Factura electrónica',
-];
-
 const PARADAS: ParadaRelevo[] = [
   {
     id: 'pedidos',
     etiqueta: 'Pedidos',
-    verbo: 'Toma',
     titulo: 'Tomas y cobras en una pantalla',
     frase:
       'Eliges los platos, dejas la nota para cocina y cobras ahí mismo: efectivo o lo que sea, con descuento, propina o factura electrónica, sin abrir otra ventana.',
@@ -190,7 +161,6 @@ const PARADAS: ParadaRelevo[] = [
   {
     id: 'despacho',
     etiqueta: 'Despacho',
-    verbo: 'Despacha',
     titulo: 'El pedido entra solo',
     frase:
       'Nadie lo copia a mano del chat. Llega con los productos, las adiciones, la dirección y la forma de pago que acordó el asistente.',
@@ -205,7 +175,6 @@ const PARADAS: ParadaRelevo[] = [
   {
     id: 'mesas',
     etiqueta: 'Mesas',
-    verbo: 'Sirve',
     titulo: 'Sabes qué mesa lleva qué',
     frase:
       'El mapa del salón con lo que cada mesa tiene consumido. Se añade un plato desde la mesa y la cuenta va sola.',
@@ -220,7 +189,6 @@ const PARADAS: ParadaRelevo[] = [
   {
     id: 'cocina',
     etiqueta: 'Cocina',
-    verbo: 'Cocina',
     titulo: 'La comanda sale donde toca',
     frase:
       'Cada plato va a su cocina. Si el pedido toca dos, salen dos comandas, y la adición nunca se va a la cocina equivocada.',
@@ -235,7 +203,6 @@ const PARADAS: ParadaRelevo[] = [
   {
     id: 'tablero',
     etiqueta: 'Inicio',
-    verbo: 'Mira',
     titulo: 'El día, de un vistazo',
     frase:
       'Al entrar ves lo vendido hoy, lo que falta por cobrar y lo que pide tu atención: comandas atrasadas, insumos por reponer y pedidos de WhatsApp por confirmar.',
@@ -270,39 +237,27 @@ const AL_CERRAR: BloqueCierre[] = [
       'Se exporta a Excel y a PDF',
     ],
   },
+  {
+    titulo: 'Tu carta, con tu nombre',
+    frase:
+      'Un código QR en cada mesa y la carta en tu propia dirección. El cliente la mira en su celular, sin descargar nada.',
+    detalles: [
+      'Promociones con fecha de inicio y fin',
+      'Carga la carta con IA desde un PDF o fotos',
+      'El tiquete sale por la impresora térmica',
+    ],
+  },
+  {
+    titulo: 'La factura, si la piden',
+    frase:
+      'Si facturas con EscalApp, en cada cobro eliges si va con factura electrónica. Al cliente le llega por correo, con tu marca.',
+    detalles: [
+      'Factura electrónica ante la DIAN',
+      'Opcional, por cobro',
+      'Paquetes de cuota fija, nunca por documento',
+    ],
+  },
 ];
-
-/**
- * Un código QR de adorno para el sticker de mesa: 21 × 21 con sus tres marcas de esquina y un
- * relleno que se repite siempre igual (no se lee: es el dibujo de la pieza, no un enlace).
- */
-function dibujarQr(): [number, number][] {
-  const celdas: [number, number][] = [];
-  const esMarca = (x: number, y: number, ox: number, oy: number) => {
-    const dx = x - ox;
-    const dy = y - oy;
-    if (dx < 0 || dy < 0 || dx > 6 || dy > 6) return null;
-    const borde = dx === 0 || dy === 0 || dx === 6 || dy === 6;
-    const centro = dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4;
-    return borde || centro;
-  };
-  let semilla = 7;
-  for (let y = 0; y < 21; y++) {
-    for (let x = 0; x < 21; x++) {
-      const marca = esMarca(x, y, 0, 0) ?? esMarca(x, y, 14, 0) ?? esMarca(x, y, 0, 14);
-      if (marca !== null) {
-        if (marca) celdas.push([x, y]);
-        continue;
-      }
-      if ((x === 7 || y === 7 || x === 13 || y === 13) && (x < 8 || y < 8) && (x < 8 || x > 12) && (y < 8 || y > 12)) continue;
-      semilla = (semilla * 1103515245 + 12345) % 2147483648;
-      if (semilla % 7 < 3) celdas.push([x, y]);
-    }
-  }
-  return celdas;
-}
-
-const QR = dibujarQr();
 
 /**
  * Las cifras publicables. Producción, un restaurante, ventana de 30 días.
@@ -453,7 +408,7 @@ export class RestaurantesComponent {
   private readonly route = inject(ActivatedRoute);
 
   /**
-   * El propio elemento del componente, para buscar dentro los hitos del relevo.
+   * El propio elemento del componente, para buscar dentro la pista del carrusel.
    *
    * La app corre **sin zone.js** (`NoopNgZone`), así que una señal escrita desde el callback de un
    * `IntersectionObserver` programa la detección de cambios ella sola: no hace falta `zone.run`.
@@ -467,8 +422,6 @@ export class RestaurantesComponent {
 
   protected readonly paradas = PARADAS;
   protected readonly alCerrar = AL_CERRAR;
-  protected readonly modulos = MODULOS;
-  protected readonly qr = QR;
   protected readonly cifras = CIFRAS;
   protected readonly conversacion = CONVERSACION;
   protected readonly planes = PLANES;
@@ -506,11 +459,10 @@ export class RestaurantesComponent {
   private escenaLanzada = false;
   private cifrasLanzadas = false;
 
-  // ── El relevo ──
+  // ── El carrusel de pantallas ──
 
   protected readonly paradaActiva = signal(0);
 
-  protected readonly paradaVisible = computed(() => this.paradas[this.paradaActiva()]);
 
   // ── Las cifras ──
 
@@ -676,26 +628,9 @@ export class RestaurantesComponent {
     return this.assets.getAssetPath(`marca/${archivo}`);
   }
 
-  /**
-   * Las capturas se hicieron a 1280×800 y no a 1600×1000 a propósito: en el marco de la landing
-   * una captura de 1600 se encoge tanto que el panel deja de leerse, y una captura de software
-   * que no se lee no enseña nada.
-   */
-  /** Una pose de la mascota oficial (WebP con fondo transparente, a 480 o 960 px de ancho). */
-  protected mascota(pose: 'laptop' | 'guino' | 'sentado' | 'descanso', ancho: 480 | 960): string {
-    return this.assets.getAssetPath(`restaurante-vino/pulpo-${pose}-${ancho}.webp`);
-  }
-
-  protected readonly creditosFotos = CREDITOS_FOTOS;
-
   /** Un archivo suelto de la carpeta de la identidad (logos). */
   protected fotoRaw(archivo: string): string {
     return this.assets.getAssetPath(`restaurante-vino/${archivo}`);
-  }
-
-  /** Una foto de plato (WebP a 800 o 1600 px de ancho). */
-  protected foto(nombre: string, ancho: 800 | 1600): string {
-    return this.assets.getAssetPath(`restaurante-vino/foto-${nombre}-${ancho}.webp`);
   }
 
   /** Una captura del panel rediseñado, a 1280×800 o 640×400. */
@@ -778,7 +713,6 @@ export class RestaurantesComponent {
       pendiente = false;
       try {
         this.repasarEscena();
-        this.repasarRelevo();
         this.repasarCifras();
       } catch (err) {
         console.error('[restaurantes] fallo al repasar el scroll', err);
@@ -812,23 +746,66 @@ export class RestaurantesComponent {
     }
   }
 
-  /**
-   * El relevo: manda la última parada cuya cabecera ya pasó por la mitad de la ventana.
-   *
-   * Se vuelven a consultar los nodos **en cada repaso**, y ahí está la gracia: guardarlos una vez
-   * es lo que tenía el relevo clavado en la primera captura sesión tras sesión.
-   */
-  private repasarRelevo(): void {
-    const nodos = this.host.nativeElement.querySelectorAll<HTMLElement>('[data-parada]');
-    if (!nodos.length) return;
+  // ── El carrusel ──
 
-    const mitad = window.innerHeight / 2;
-    let activa = 0;
-    nodos.forEach((n) => {
-      const i = Number(n.dataset['parada']);
-      if (!Number.isNaN(i) && n.getBoundingClientRect().top <= mitad) activa = i;
+  /** La pista del carrusel (se busca cada vez: la hidratación puede sustituir el nodo). */
+  private get pista(): HTMLElement | null {
+    return this.buscar('.pista');
+  }
+
+  /**
+   * Lleva el carrusel a una pantalla. La pista es un scroll horizontal con `scroll-snap`, así que
+   * las flechas, las pestañas y el dedo mueven lo mismo; `alDeslizar` mantiene el índice al día.
+   */
+  protected irAParada(i: number): void {
+    const total = this.paradas.length;
+    const destino = Math.max(0, Math.min(total - 1, i));
+    this.paradaActiva.set(destino);
+    this.mostrarPestana(destino);
+    const pista = this.pista;
+    if (!pista) return;
+    pista.scrollTo({
+      left: destino * pista.clientWidth,
+      behavior: this.sinMovimiento ? 'auto' : 'smooth',
     });
-    if (activa !== this.paradaActiva()) this.paradaActiva.set(activa);
+  }
+
+  /** Al deslizar con el dedo (o con las flechas del teclado sobre la pista), la pestaña sigue. */
+  protected alDeslizar(): void {
+    const pista = this.pista;
+    if (!pista || !pista.clientWidth) return;
+    const i = Math.round(pista.scrollLeft / pista.clientWidth);
+    if (i !== this.paradaActiva()) {
+      this.paradaActiva.set(i);
+      this.mostrarPestana(i);
+    }
+  }
+
+  /**
+   * En el celular las pestañas no caben y se desplazan: la activa se trae a la vista dentro de su
+   * fila (sin mover la página, por eso no `scrollIntoView`).
+   */
+  private mostrarPestana(i: number): void {
+    const fila = this.buscar('.pestanas');
+    const pestana = this.buscar(`#pestana-${this.paradas[i].id}`);
+    if (!fila || !pestana || fila.scrollWidth <= fila.clientWidth) return;
+    const izquierda = pestana.offsetLeft - (fila.clientWidth - pestana.offsetWidth) / 2;
+    fila.scrollTo({ left: izquierda, behavior: this.sinMovimiento ? 'auto' : 'smooth' });
+  }
+
+  /** Teclado en las pestañas (patrón WAI-ARIA): flechas, Inicio y Fin; el foco sigue a la pestaña. */
+  protected teclaPestanas(evento: KeyboardEvent): void {
+    const total = this.paradas.length;
+    const actual = this.paradaActiva();
+    let siguiente: number | null = null;
+    if (evento.key === 'ArrowRight') siguiente = (actual + 1) % total;
+    else if (evento.key === 'ArrowLeft') siguiente = (actual - 1 + total) % total;
+    else if (evento.key === 'Home') siguiente = 0;
+    else if (evento.key === 'End') siguiente = total - 1;
+    if (siguiente === null) return;
+    evento.preventDefault();
+    this.irAParada(siguiente);
+    this.buscar(`#pestana-${this.paradas[siguiente].id}`)?.focus();
   }
 
   /** Las cifras se cuentan solas al entrar, una vez, y se quedan quietas. */
