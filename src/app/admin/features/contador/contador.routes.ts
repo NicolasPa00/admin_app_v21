@@ -12,6 +12,8 @@ import { CanActivateFn, Router, Routes } from '@angular/router';
  *   /admin/contador/empresa/:id_negocio/compras       → Compras y gastos (`?ver=todo|compras|gastos`)
  *   /admin/contador/empresa/:id_negocio/compras/efectivo → Pagos en efectivo (art. 771-5)
  *   /admin/contador/empresa/:id_negocio/gastos        → redirige a compras?ver=gastos (enlaces viejos)
+ *   /admin/contador/empresa/:id_negocio/contabilidad  → Contabilidad (C0/C1): cuentas, comprobantes,
+ *                                                       terceros, saldos iniciales y reportes
  *
  * El periodo vive en la URL (`?periodo=2026-11`) para que la contadora pueda compartir enlaces.
  */
@@ -93,6 +95,59 @@ export const CONTADOR_ROUTES: Routes = [
         title: 'Nómina electrónica',
       },
       // fin NOMINA
+      // CONTABILIDAD: contabilidad nativa C0 (ADR-036). Secciones en botoncitos dentro de la pestaña.
+      {
+        path: 'contabilidad',
+        loadComponent: () =>
+          import('./contabilidad/contabilidad.component').then((m) => m.ContabilidadComponent),
+        title: 'Contabilidad',
+        children: [
+          { path: '', redirectTo: 'cuentas', pathMatch: 'full' },
+          {
+            path: 'cuentas',
+            loadComponent: () =>
+              import('./contabilidad/plan-cuentas/plan-cuentas.component').then(
+                (m) => m.PlanCuentasComponent,
+              ),
+            title: 'Plan de cuentas',
+          },
+          {
+            path: 'comprobantes',
+            loadComponent: () =>
+              import('./contabilidad/comprobantes/comprobantes.component').then(
+                (m) => m.ComprobantesComponent,
+              ),
+            title: 'Comprobantes contables',
+          },
+          // `nuevo` y el id comparten ruta: al guardar el primer borrador la URL pasa de
+          // `comprobantes/nuevo` a `comprobantes/:id` sin volver a crear el componente.
+          {
+            path: 'comprobantes/:id_comprobante',
+            loadComponent: () =>
+              import('./contabilidad/comprobante/comprobante.component').then(
+                (m) => m.ComprobanteComponent,
+              ),
+            title: 'Comprobante contable',
+          },
+          {
+            path: 'terceros',
+            loadComponent: () =>
+              import('./contabilidad/terceros/terceros.component').then(
+                (m) => m.TercerosContablesComponent,
+              ),
+            title: 'Terceros y centros de costo',
+          },
+          {
+            path: 'reportes',
+            loadComponent: () =>
+              import('./contabilidad/reportes/reportes.component').then(
+                (m) => m.ReportesContablesComponent,
+              ),
+            title: 'Reportes contables',
+          },
+        ],
+      },
+      // fin CONTABILIDAD
     ],
   },
 ];

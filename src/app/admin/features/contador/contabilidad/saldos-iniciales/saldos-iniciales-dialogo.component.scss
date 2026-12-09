@@ -1,0 +1,180 @@
+// Saldos iniciales: fecha de corte, totales con la diferencia al centavo y las líneas del AP.
+// La zona de archivo, las cifras y las listas son las de `importar-dialogo.component.scss`.
+// «¿Cómo ingresar los saldos iniciales?»: abierto mientras no hay archivo elegido.
+.si__como {
+  flex: none;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+
+  summary {
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .em-ayuda {
+    margin: 0.5rem 0 0;
+  }
+}
+
+.si__pasos {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.375rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+}
+
+.si__paso {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  min-width: 0;
+
+  .em-ayuda {
+    flex: 1 1 240px;
+    min-width: 0;
+  }
+}
+
+.si__corte {
+  flex: 0 1 200px;
+}
+
+.si__totales {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-border);
+  overflow: hidden;
+
+  > div {
+    padding: 0.6rem 0.8rem;
+    background: var(--color-surface);
+    min-width: 0;
+  }
+
+  dt {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  dd {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0.1rem 0 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+.si__dif--ok dd {
+  color: var(--color-success);
+}
+
+.si__dif--mal {
+  background: var(--color-warning-bg) !important;
+
+  dd {
+    color: var(--color-warning);
+  }
+}
+
+.si__dif-lado {
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.si__lineas {
+  margin: 0.4rem 0 0;
+  padding: 0 0.5rem 0 0;
+  list-style: none;
+  max-height: 18rem;
+  overflow-y: auto;
+}
+
+.si__linea {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+  min-width: 0;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.si__cuenta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  b {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .imp__meta {
+    margin-left: 0;
+  }
+}
+
+.si__valor {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.si__lado {
+  display: inline-block;
+  min-width: 1.1rem;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .si__totales {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .si__lineas {
+    max-height: none;
+    padding-right: 0;
+  }
+
+  .si__linea {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.15rem;
+  }
+
+  .si__valor {
+    text-align: right;
+  }
+}

@@ -24,6 +24,7 @@ import { Observable, Subscription, combineLatest, distinctUntilChanged, filter, 
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   ArrowLeft,
+  BookOpen, // CONTABILIDAD: pestaña «Contabilidad»
   Briefcase, // NOMINA: pestaña «Nómina»
   ChartColumn,
   ChevronDown,
@@ -78,6 +79,7 @@ type Descarga = 'ventas' | 'documentos' | 'compras-gastos';
       multi: true,
       useValue: new LucideIconProvider({
         ArrowLeft,
+        BookOpen, // CONTABILIDAD
         Briefcase, // NOMINA
         ChartColumn,
         ChevronDown,

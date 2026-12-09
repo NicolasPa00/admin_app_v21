@@ -1,0 +1,444 @@
+<!-- Reportes contables (Contabilidad · C0). -->
+<div class="cb-seccion rp">
+  <p class="rp-nota" role="note">
+    <lucide-icon name="info" [size]="14" aria-hidden="true" />
+    Borrador: verifica antes de presentar.
+  </p>
+
+  <div class="ui-filtros" role="group" aria-label="Reporte">
+    @for (v of VISTAS; track v.id) {
+      <button
+        type="button"
+        class="ui-filtro"
+        [class.ui-filtro--on]="filtros().vista === v.id"
+        [attr.aria-pressed]="filtros().vista === v.id"
+        (click)="filtrar({ reporte: v.id === 'balance' ? null : v.id })"
+      >
+        {{ v.texto }}
+      </button>
+    }
+  </div>
+
+  <section class="ct-card rp-filtros" aria-label="Filtros del reporte">
+    <div class="cb-fechas rp-filtros__campos">
+      <label class="ct-campo">
+        <span>Desde</span>
+        <input
+          type="date"
+          [value]="filtros().desde"
+          (change)="filtrar({ desde: $any($event.target).value || null })"
+        />
+      </label>
+      <label class="ct-campo">
+        <span>Hasta</span>
+        <input
+          type="date"
+          [value]="filtros().hasta"
+          (change)="filtrar({ hasta: $any($event.target).value || null })"
+        />
+      </label>
+      @if (filtros().vista === 'balance') {
+        <label class="ct-campo">
+          <span>Hasta el nivel</span>
+          <select (change)="filtrar({ nivel: +$any($event.target).value })">
+            @for (n of NIVELES; track n) {
+              <option [value]="n" [selected]="n === filtros().nivel">{{ NIVEL[n] }}</option>
+            }
+          </select>
+        </label>
+      }
+      @if (filtros().vista === 'auxiliar') {
+        <div class="ct-campo rp-filtros__buscador">
+          <span>Cuenta</span>
+          <app-buscador
+            [opciones]="estado.opcionesCuenta()"
+            [valor]="filtros().cuenta"
+            etiqueta="Cuenta del auxiliar"
+            placeholder="Todas (elige cuenta o tercero)"
+            [maximo]="10"
+            (valorChange)="filtrar({ cuenta: $event })"
+          />
+        </div>
+        <div class="ct-campo rp-filtros__buscador">
+          <span>Tercero</span>
+          <app-buscador
+            [opciones]="estado.opcionesTercero()"
+            [valor]="filtros().tercero"
+            etiqueta="Tercero del auxiliar"
+            placeholder="Todos"
+            (valorChange)="filtrar({ tercero: $event })"
+          />
+        </div>
+      }
+    </div>
+    <div class="rp-filtros__pie">
+      @if (filtros().vista === 'balance') {
+        <label class="rp-check">
+          <input
+            type="checkbox"
+            [checked]="filtros().ceros"
+            (change)="filtrar({ ceros: $any($event.target).checked ? '1' : null })"
+          />
+          Incluir cuentas sin saldo ni movimientos
+        </label>
+      }
+      <button
+        type="button"
+        class="btn btn--outline rp-excel"
+        [disabled]="descargando() || rangoInvalido() || auxiliarSinFiltro()"
+        (click)="descargar()"
+      >
+        <lucide-icon
+          [name]="descargando() ? 'loader-2' : 'download'"
+          [size]="16"
+          [class.ct-girar]="descargando()"
+          aria-hidden="true"
+        />
+        {{ descargando() ? 'Descargando…' : 'Excel' }}
+      </button>
+    </div>
+  </section>
+
+  @if (rangoInvalido()) {
+    <div class="ct-banner ct-banner--error" role="alert">
+      <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+      <span>La fecha «desde» va antes de «hasta».</span>
+    </div>
+  } @else if (auxiliarSinFiltro()) {
+    <div class="ct-estado">
+      <lucide-icon name="chart-column" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">Elige la cuenta, el tercero o los dos</p>
+      <p class="ct-estado-desc">
+        Con una cuenta mayor (por ejemplo 1105) el auxiliar trae todas sus auxiliares; con un
+        tercero, todo lo que se movió con él.
+      </p>
+    </div>
+  } @else if (error(); as texto) {
+    <div class="ct-estado" role="alert">
+      <lucide-icon name="circle-alert" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">No se pudo armar el reporte</p>
+      <p class="ct-estado-desc">{{ texto }}</p>
+      <button type="button" class="btn btn--primary" (click)="consultar()">
+        <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
+      </button>
+    </div>
+  } @else {
+    <div class="rp-cuerpo" [class.rp-cuerpo--cargando]="cargando()" [attr.aria-busy]="cargando()">
+      @switch (filtros().vista) {
+        <!-- ───────── Balance de prueba ───────── -->
+        @case ('balance') {
+          @if (balance(); as b) {
+            <div class="ct-totales">
+              <div>
+                <p class="ct-total-label">Débitos del periodo</p>
+                <p class="ct-total-valor">{{ formatoMonto(b.totales.debitos) }}</p>
+              </div>
+              <div>
+                <p class="ct-total-label">Créditos del periodo</p>
+                <p class="ct-total-valor">{{ formatoMonto(b.totales.creditos) }}</p>
+              </div>
+              <div>
+                <p class="ct-total-label">Cuadre</p>
+                <p class="ct-total-valor rp-cuadre" [class.rp-cuadre--mal]="!b.totales.cuadra">
+                  <lucide-icon
+                    [name]="b.totales.cuadra ? 'circle-check' : 'triangle-alert'"
+                    [size]="18"
+                    aria-hidden="true"
+                  />
+                  {{
+                    b.totales.cuadra ? 'Cuadra' : 'Diferencia ' + formatoMonto(b.totales.diferencia)
+                  }}
+                </p>
+              </div>
+            </div>
+            @if (b.filas.length === 0) {
+              <div class="ct-estado">
+                <lucide-icon name="chart-column" [size]="32" aria-hidden="true" />
+                <p class="ct-estado-titulo">Sin movimientos contabilizados en estas fechas</p>
+                <p class="ct-estado-desc">Los borradores y los anulados no cuentan.</p>
+              </div>
+            } @else {
+              <div class="ct-tabla-wrap">
+                <table class="ct-tabla rp-tabla">
+                  <thead>
+                    <tr>
+                      <th scope="col">Cuenta</th>
+                      <th scope="col" class="ct-num">Saldo anterior</th>
+                      <th scope="col" class="ct-num">Débitos</th>
+                      <th scope="col" class="ct-num">Créditos</th>
+                      <th scope="col" class="ct-num">Saldo final</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (f of b.filas; track f.id_cuenta) {
+                      <tr [class.rp-mayor]="f.nivel <= 2">
+                        <td class="ct-ancho rp-cuenta">
+                          <span class="rp-cuenta__dentro" [style.padding-left]="sangria(f.nivel)">
+                            <span class="cb-codigo">{{ f.codigo }}</span>
+                            <span class="rp-cuenta__nombre">{{ f.nombre }}</span>
+                          </span>
+                        </td>
+                        <td
+                          data-label="Saldo anterior"
+                          class="ct-num"
+                          [class.cb-negativo]="negativo(f.saldo_anterior)"
+                        >
+                          {{ formatoMonto(f.saldo_anterior) }}
+                        </td>
+                        <td data-label="Débitos" class="ct-num">{{ formatoMonto(f.debitos) }}</td>
+                        <td data-label="Créditos" class="ct-num">{{ formatoMonto(f.creditos) }}</td>
+                        <td
+                          data-label="Saldo final"
+                          class="ct-num rp-final"
+                          [class.cb-negativo]="negativo(f.saldo_final)"
+                        >
+                          {{ formatoMonto(f.saldo_final) }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td class="ct-ancho">Totales</td>
+                      <td data-label="Saldo anterior (neto)" class="ct-num">
+                        {{ formatoMonto(b.totales.saldo_anterior_neto) }}
+                      </td>
+                      <td data-label="Débitos" class="ct-num">
+                        {{ formatoMonto(b.totales.debitos) }}
+                      </td>
+                      <td data-label="Créditos" class="ct-num">
+                        {{ formatoMonto(b.totales.creditos) }}
+                      </td>
+                      <td data-label="Saldo final (neto)" class="ct-num">
+                        {{ formatoMonto(b.totales.saldo_final_neto) }}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+              <p class="rp-pie">
+                Saldos según la naturaleza de cada cuenta; en rojo, los contrarios a ella. Los
+                totales netos (débitos menos créditos de todas las cuentas) son cero cuando todo
+                cuadra.
+              </p>
+            }
+          } @else {
+            <div class="ct-skeleton"><div class="ct-sk ct-sk--alto"></div></div>
+          }
+        }
+
+        <!-- ───────── Libro diario ───────── -->
+        @case ('diario') {
+          @if (diario(); as d) {
+            <div class="ct-totales">
+              <div>
+                <p class="ct-total-label">Comprobantes</p>
+                <p class="ct-total-valor">{{ d.total_comprobantes }}</p>
+              </div>
+              <div>
+                <p class="ct-total-label">Débitos</p>
+                <p class="ct-total-valor">{{ formatoMonto(d.totales.debitos) }}</p>
+              </div>
+              <div>
+                <p class="ct-total-label">Créditos</p>
+                <p class="ct-total-valor">{{ formatoMonto(d.totales.creditos) }}</p>
+              </div>
+            </div>
+            @if (d.comprobantes.length === 0) {
+              <div class="ct-estado">
+                <lucide-icon name="chart-column" [size]="32" aria-hidden="true" />
+                <p class="ct-estado-titulo">Sin comprobantes contabilizados en estas fechas</p>
+              </div>
+            } @else {
+              <div class="ct-tabla-wrap">
+                <table class="ct-tabla rp-tabla rp-diario">
+                  <thead>
+                    <tr>
+                      <th scope="col">Cuenta</th>
+                      <th scope="col">Tercero</th>
+                      <th scope="col">Detalle</th>
+                      <th scope="col" class="ct-num">Débito</th>
+                      <th scope="col" class="ct-num">Crédito</th>
+                    </tr>
+                  </thead>
+                  @for (c of d.comprobantes; track c.id_comprobante) {
+                    <tbody class="rp-grupo">
+                      <tr class="rp-grupo__cabeza">
+                        <th scope="rowgroup" colspan="5" class="ct-ancho">
+                          <b class="cb-codigo">{{ c.tipo }}-{{ c.numero }}</b>
+                          <span class="rp-grupo__fecha">{{ fechaContable(c.fecha) }}</span>
+                          @if (c.descripcion) {
+                            <span class="rp-grupo__desc">{{ c.descripcion }}</span>
+                          }
+                        </th>
+                      </tr>
+                      @for (l of c.lineas; track l.orden) {
+                        <tr>
+                          <td class="ct-ancho">
+                            <span class="cb-codigo">{{ l.cuenta_codigo }}</span>
+                            <span class="ct-sub">{{ l.cuenta_nombre }}</span>
+                          </td>
+                          <td data-label="Tercero">{{ l.tercero_nombre || '—' }}</td>
+                          <td data-label="Detalle" class="ct-sec">{{ l.detalle || '—' }}</td>
+                          <td data-label="Débito" class="ct-num">{{ montoOVacio(l.debito) }}</td>
+                          <td data-label="Crédito" class="ct-num">{{ montoOVacio(l.credito) }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  }
+                  <tfoot>
+                    <tr>
+                      <td class="ct-ancho" colspan="3">
+                        Totales del rango ({{ d.totales.lineas }} líneas)
+                      </td>
+                      <td data-label="Débitos" class="ct-num">
+                        {{ formatoMonto(d.totales.debitos) }}
+                      </td>
+                      <td data-label="Créditos" class="ct-num">
+                        {{ formatoMonto(d.totales.creditos) }}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+              @if (paginasDiario() > 1) {
+                <nav class="rp-paginas" aria-label="Páginas del libro diario">
+                  <button
+                    type="button"
+                    class="ct-icon-btn"
+                    [disabled]="d.pagina <= 1"
+                    (click)="filtrar({ pagina: d.pagina - 1 })"
+                  >
+                    <lucide-icon name="chevron-left" [size]="14" aria-hidden="true" /> Anterior
+                  </button>
+                  <span>Página {{ d.pagina }} de {{ paginasDiario() }}</span>
+                  <button
+                    type="button"
+                    class="ct-icon-btn"
+                    [disabled]="d.pagina >= paginasDiario()"
+                    (click)="filtrar({ pagina: d.pagina + 1 })"
+                  >
+                    Siguiente <lucide-icon name="chevron-right" [size]="14" aria-hidden="true" />
+                  </button>
+                </nav>
+              }
+            }
+          } @else {
+            <div class="ct-skeleton"><div class="ct-sk ct-sk--alto"></div></div>
+          }
+        }
+
+        <!-- ───────── Auxiliar ───────── -->
+        @case ('auxiliar') {
+          @if (auxiliar(); as a) {
+            <div class="ct-totales">
+              <div>
+                <p class="ct-total-label">Saldo anterior</p>
+                <p class="ct-total-valor">{{ formatoMonto(a.totales.saldo_anterior) }}</p>
+              </div>
+              <div>
+                <p class="ct-total-label">Débitos</p>
+                <p class="ct-total-valor">{{ formatoMonto(a.totales.debitos) }}</p>
+              </div>
+              <div>
+                <p class="ct-total-label">Créditos</p>
+                <p class="ct-total-valor">{{ formatoMonto(a.totales.creditos) }}</p>
+              </div>
+              <div>
+                <p class="ct-total-label">Saldo final</p>
+                <p class="ct-total-valor" [class.cb-negativo]="negativo(a.totales.saldo_final)">
+                  {{ formatoMonto(a.totales.saldo_final) }}
+                </p>
+              </div>
+            </div>
+            @if (a.cuentas.length === 0) {
+              <div class="ct-estado">
+                <lucide-icon name="chart-column" [size]="32" aria-hidden="true" />
+                <p class="ct-estado-titulo">Sin saldo ni movimientos en estas fechas</p>
+              </div>
+            } @else {
+              @for (cu of a.cuentas; track cu.id_cuenta) {
+                <section class="rp-aux" [attr.aria-label]="'Auxiliar de ' + cu.codigo">
+                  <header class="rp-aux__cabeza">
+                    <h3 class="rp-aux__titulo">
+                      <span class="cb-codigo">{{ cu.codigo }}</span> {{ cu.nombre }}
+                    </h3>
+                    <span class="rp-aux__saldo">
+                      Saldo anterior <b>{{ formatoMonto(cu.saldo_anterior) }}</b>
+                    </span>
+                  </header>
+                  @if (cu.movimientos.length) {
+                    <div class="ct-tabla-wrap">
+                      <table class="ct-tabla rp-tabla">
+                        <thead>
+                          <tr>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Comprobante</th>
+                            <th scope="col">Tercero</th>
+                            <th scope="col">Detalle</th>
+                            <th scope="col" class="ct-num">Débito</th>
+                            <th scope="col" class="ct-num">Crédito</th>
+                            <th scope="col" class="ct-num">Saldo</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (m of cu.movimientos; track $index) {
+                            <tr>
+                              <td data-label="Fecha" class="ct-nowrap">
+                                {{ fechaContable(m.fecha) }}
+                              </td>
+                              <td data-label="Comprobante" class="ct-nowrap">
+                                <b>{{ m.tipo }}-{{ m.numero }}</b>
+                              </td>
+                              <td data-label="Tercero">{{ m.tercero_nombre || '—' }}</td>
+                              <td data-label="Detalle" class="ct-ancho rp-detalle">
+                                {{ m.detalle || m.descripcion || '—' }}
+                              </td>
+                              <td data-label="Débito" class="ct-num">
+                                {{ montoOVacio(m.debito) }}
+                              </td>
+                              <td data-label="Crédito" class="ct-num">
+                                {{ montoOVacio(m.credito) }}
+                              </td>
+                              <td
+                                data-label="Saldo"
+                                class="ct-num rp-final"
+                                [class.cb-negativo]="negativo(m.saldo)"
+                              >
+                                {{ formatoMonto(m.saldo) }}
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                        <tfoot>
+                          <tr>
+                            <td class="ct-ancho" colspan="4">Total {{ cu.codigo }}</td>
+                            <td data-label="Débitos" class="ct-num">
+                              {{ formatoMonto(cu.debitos) }}
+                            </td>
+                            <td data-label="Créditos" class="ct-num">
+                              {{ formatoMonto(cu.creditos) }}
+                            </td>
+                            <td data-label="Saldo final" class="ct-num">
+                              {{ formatoMonto(cu.saldo_final) }}
+                            </td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+                  } @else {
+                    <p class="rp-pie">
+                      Sin movimientos en el rango; saldo final {{ formatoMonto(cu.saldo_final) }}.
+                    </p>
+                  }
+                </section>
+              }
+            }
+          } @else {
+            <div class="ct-skeleton"><div class="ct-sk ct-sk--alto"></div></div>
+          }
+        }
+      }
+    </div>
+  }
+</div>

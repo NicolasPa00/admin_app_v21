@@ -1,0 +1,116 @@
+// Combobox de búsqueda de la contabilidad. La lista flota bajo el campo y nunca es más ancha que
+// él: a 390 px no puede ensanchar la página.
+:host {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.bsc__input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 38px;
+  padding: 0 0.65rem;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  text-overflow: ellipsis;
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--color-focus);
+    box-shadow: var(--focus-ring);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+
+  &:disabled {
+    background: var(--color-surface-hover);
+    color: var(--color-text-secondary);
+  }
+
+  @media (pointer: coarse) {
+    height: 44px;
+    font-size: 16px;
+  }
+}
+
+.bsc__lista {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  max-height: 18rem;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  transform-origin: top center;
+  animation: bsc-entrar 140ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.bsc__opcion {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+  cursor: pointer;
+  min-width: 0;
+
+  b {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-primary);
+  }
+
+  span {
+    min-width: 0;
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  &--activa {
+    background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+
+    span {
+      color: var(--color-text-primary);
+    }
+  }
+
+  &[aria-selected='true'] b {
+    color: var(--color-primary);
+  }
+}
+
+.bsc__vacio {
+  padding: 0.6rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+@keyframes bsc-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bsc__lista {
+    animation: none;
+  }
+}

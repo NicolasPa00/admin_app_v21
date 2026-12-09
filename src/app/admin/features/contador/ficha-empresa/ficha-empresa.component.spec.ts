@@ -101,6 +101,7 @@ describe('FichaEmpresaComponent', () => {
       'Compras y gastos',
       'Soporte',
       'Nómina',
+      'Contabilidad',
     ]);
     // El texto de la alerta llega tal cual, con su enlace a Documentos filtrado.
     expect(el.textContent).toContain('2 documentos rechazados por la DIAN');
@@ -119,7 +120,7 @@ describe('FichaEmpresaComponent', () => {
         semaforo: 'VERDE',
       }),
     );
-    expect(pestanas).toEqual(['Resumen', 'Ventas y caja', 'Compras y gastos']);
+    expect(pestanas).toEqual(['Resumen', 'Ventas y caja', 'Compras y gastos', 'Contabilidad']);
     expect(el.textContent).toContain('No emite con EscalApp');
   });
 
@@ -127,7 +128,7 @@ describe('FichaEmpresaComponent', () => {
     const otro = resumen({ modulo: 'RESERVA', alertas: [], semaforo: 'VERDE' });
     otro.cifras = { ...otro.cifras!, soportado: false };
     const { pestanas, el } = await abrir('/admin/contador/empresa/41?periodo=2026-11', otro);
-    expect(pestanas).toEqual(['Resumen', 'Documentos', 'Soporte', 'Nómina']);
+    expect(pestanas).toEqual(['Resumen', 'Documentos', 'Soporte', 'Nómina', 'Contabilidad']);
     expect(el.textContent).toContain('módulo reserva');
   });
 
@@ -135,7 +136,14 @@ describe('FichaEmpresaComponent', () => {
     const emisor = resumen({ modulo: 'ESCALAPP', alertas: [], semaforo: 'VERDE' });
     emisor.cifras = { ...emisor.cifras!, soportado: false, gastos_soportado: true };
     const { pestanas } = await abrir('/admin/contador/empresa/41?periodo=2026-11', emisor);
-    expect(pestanas).toEqual(['Resumen', 'Documentos', 'Compras y gastos', 'Soporte', 'Nómina']);
+    expect(pestanas).toEqual([
+      'Resumen',
+      'Documentos',
+      'Compras y gastos',
+      'Soporte',
+      'Nómina',
+      'Contabilidad',
+    ]);
   });
 
   it('un 403 CONTADOR_SIN_ACCESO se explica en palabras', async () => {

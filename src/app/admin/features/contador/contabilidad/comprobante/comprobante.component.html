@@ -1,0 +1,428 @@
+<!-- Comprobante contable: nuevo, borrador (editable) o contabilizado/anulado (lectura). -->
+<div class="cb-seccion cbt">
+  <div class="cbt__cabeza">
+    <button type="button" class="cbt__volver" (click)="volver()">
+      <lucide-icon name="arrow-left" [size]="16" aria-hidden="true" /> Comprobantes
+    </button>
+  </div>
+
+  @if (errorCarga(); as texto) {
+    <div class="ct-estado" role="alert">
+      <lucide-icon name="circle-alert" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">No se pudo abrir el comprobante</p>
+      <p class="ct-estado-desc">{{ texto }}</p>
+      <button type="button" class="btn btn--primary" (click)="cargar()">
+        <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
+      </button>
+    </div>
+  } @else if (ocupado() === 'cargando' || estado.cuentas() === null) {
+    <div class="ct-skeleton" aria-busy="true" aria-label="Cargando el comprobante">
+      <div class="ct-sk ct-sk--bajo"></div>
+      <div class="ct-sk ct-sk--alto"></div>
+    </div>
+  } @else if (editable() && sinCatalogo()) {
+    <div class="ct-estado">
+      <lucide-icon name="info" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">Primero el plan de cuentas</p>
+      <p class="ct-estado-desc">
+        Para registrar comprobantes la empresa necesita cuentas auxiliares activas y tipos de
+        comprobante. Créalos desde el plan de cuentas (el PUC de comerciantes trae los dos).
+      </p>
+      <button type="button" class="btn btn--primary" (click)="irACuentas()">
+        Ir al plan de cuentas
+      </button>
+    </div>
+  } @else if (!editable() && comprobante(); as c) {
+    <!-- ───────────── Lectura: contabilizado o anulado ───────────── -->
+    <section class="ct-card cbt-ficha" [class.cbt-ficha--anulado]="c.estado === 'ANULADO'">
+      <div class="cbt-ficha__fila">
+        <div class="cbt-ficha__titulo">
+          <h2 class="cbt-ficha__numero">{{ titulo() }}</h2>
+          <span
+            class="ct-pill"
+            [class.ct-pill--ok]="c.estado === 'CONTABILIZADO'"
+            [class.ct-pill--anulado]="c.estado === 'ANULADO'"
+          >
+            <lucide-icon
+              [name]="ESTADO_COMPROBANTE[c.estado].icono"
+              [size]="12"
+              aria-hidden="true"
+            />
+            {{ ESTADO_COMPROBANTE[c.estado].texto }}
+          </span>
+        </div>
+        @if (c.estado === 'CONTABILIZADO') {
+          <button type="button" class="btn btn--outline cbt__anular" (click)="pedirAnular()">
+            <lucide-icon name="ban" [size]="16" aria-hidden="true" /> Anular
+          </button>
+        }
+      </div>
+      <dl class="cbt-datos">
+        <div>
+          <dt>Fecha</dt>
+          <dd>{{ fechaContable(c.fecha) }}</dd>
+        </div>
+        <div>
+          <dt>Contabilizado</dt>
+          <dd>{{ fechaHora(c.contabilizado_en) }}</dd>
+        </div>
+        <div class="cbt-datos__ancho">
+          <dt>Descripción</dt>
+          <dd>{{ c.descripcion || '—' }}</dd>
+        </div>
+      </dl>
+      @if (c.estado === 'ANULADO') {
+        <div class="ct-banner ct-banner--error" role="note">
+          <lucide-icon name="ban" [size]="16" aria-hidden="true" />
+          <span>
+            Anulado el {{ fechaHora(c.anulado_en) }}. Motivo: {{ c.anulado_motivo }}. No cuenta en
+            los reportes.
+          </span>
+        </div>
+      }
+    </section>
+
+    <div class="ct-tabla-wrap">
+      <table class="ct-tabla cbt-lectura">
+        <thead>
+          <tr>
+            <th scope="col">Cuenta</th>
+            <th scope="col">Tercero</th>
+            <th scope="col">Centro</th>
+            <th scope="col">Detalle</th>
+            <th scope="col" class="ct-num">Débito</th>
+            <th scope="col" class="ct-num">Crédito</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of c.lineas; track l.id_movimiento) {
+            <tr>
+              <td class="ct-ancho">
+                <span class="cb-codigo">{{ l.cuenta_codigo }}</span>
+                <span class="ct-sub">{{ l.cuenta_nombre }}</span>
+              </td>
+              <td data-label="Tercero">
+                @if (l.tercero_nombre) {
+                  {{ l.tercero_nombre }}
+                  <span class="ct-sub">{{ l.tercero_documento }}</span>
+                } @else {
+                  <span class="ct-muted">—</span>
+                }
+              </td>
+              <td data-label="Centro">{{ l.centro_codigo || '—' }}</td>
+              <td data-label="Detalle" class="ct-ancho">{{ l.detalle || '—' }}</td>
+              <td data-label="Débito" class="ct-num">{{ montoOVacio(l.debito) }}</td>
+              <td data-label="Crédito" class="ct-num">{{ montoOVacio(l.credito) }}</td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td class="ct-ancho" colspan="4">Totales</td>
+            <td data-label="Débitos" class="ct-num">{{ totalLectura('debitos') }}</td>
+            <td data-label="Créditos" class="ct-num">{{ totalLectura('creditos') }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  } @else {
+    <!-- ───────────── Edición: nuevo o borrador ───────────── -->
+    <form class="cbt-form" (submit)="$event.preventDefault(); guardar()" novalidate>
+      <section class="ct-card cbt-encabezado" aria-labelledby="cbt-titulo">
+        <div class="cbt-ficha__titulo">
+          <h2 class="cbt-ficha__numero" id="cbt-titulo">{{ titulo() }}</h2>
+          @if (comprobante()) {
+            <span class="ct-pill ct-pill--aviso">
+              <lucide-icon name="pencil" [size]="12" aria-hidden="true" /> Borrador
+            </span>
+          }
+        </div>
+        <div class="cbt-campos">
+          <label class="ct-campo">
+            <span>Tipo</span>
+            <select
+              class="cbt-input"
+              [attr.aria-invalid]="intentado() && !idTipo() ? 'true' : null"
+              (change)="idTipo.set(+$any($event.target).value || null)"
+            >
+              <option value="" [selected]="!idTipo()">Elige el tipo</option>
+              @for (t of estado.tiposActivos(); track t.id_tipo_comprobante) {
+                <option
+                  [value]="t.id_tipo_comprobante"
+                  [selected]="t.id_tipo_comprobante === idTipo()"
+                >
+                  {{ t.codigo }} · {{ t.nombre }}
+                </option>
+              }
+            </select>
+          </label>
+          <label class="ct-campo">
+            <span>Fecha</span>
+            <input
+              class="cbt-input"
+              type="date"
+              [value]="fecha()"
+              (change)="fecha.set($any($event.target).value)"
+            />
+          </label>
+          <label class="ct-campo cbt-campos__ancho">
+            <span>Descripción</span>
+            <input
+              class="cbt-input"
+              type="text"
+              maxlength="500"
+              placeholder="Por ejemplo: pago de arriendo de noviembre"
+              [value]="descripcion()"
+              (input)="descripcion.set($any($event.target).value)"
+            />
+          </label>
+        </div>
+        @if (tipoElegido(); as t) {
+          <p class="cbt-ayuda">
+            Al contabilizar recibe el número {{ t.codigo }}-{{ t.consecutivo + 1 }} o el siguiente
+            libre.
+          </p>
+        }
+      </section>
+
+      <section class="ct-card cbt-lineas" aria-labelledby="cbt-lineas-titulo">
+        <h2 class="ct-card-title" id="cbt-lineas-titulo">Movimientos</h2>
+        <div class="ln-lista">
+          <div class="ln ln--cabeza" aria-hidden="true">
+            <span>Cuenta</span>
+            <span>Tercero</span>
+            <span>Centro de costo</span>
+            <span>Detalle</span>
+            <span class="ln__num">Débito</span>
+            <span class="ln__num">Crédito</span>
+            <span></span>
+          </div>
+          @for (l of lineas(); track l.clave; let i = $index) {
+            @let cta = cuenta(l.id_cuenta);
+            @let prob = problemas().get(l.clave) ?? [];
+            <div
+              class="ln"
+              role="group"
+              [attr.aria-label]="'Línea ' + (i + 1)"
+              [attr.data-linea]="l.clave"
+              [class.ln--error]="prob.length && verProblemas(l)"
+            >
+              <div class="ln__celda ln__cuenta">
+                <span class="ln__l">Cuenta</span>
+                <app-buscador
+                  [opciones]="estado.opcionesCuentaMovimiento()"
+                  [valor]="l.id_cuenta"
+                  [etiqueta]="'Cuenta de la línea ' + (i + 1)"
+                  placeholder="Código o nombre"
+                  [invalido]="intentado() && !l.id_cuenta && !!prob.length"
+                  vacio="Ninguna cuenta auxiliar activa coincide"
+                  (valorChange)="cambiar(l.clave, 'id_cuenta', $event)"
+                />
+              </div>
+              <div class="ln__celda ln__tercero">
+                <span class="ln__l">
+                  Tercero
+                  @if (cta?.exige_tercero) {
+                    <span class="ln__pide">(lo pide la cuenta)</span>
+                  }
+                </span>
+                <app-buscador
+                  [opciones]="estado.opcionesTercero()"
+                  [valor]="l.id_tercero"
+                  [etiqueta]="'Tercero de la línea ' + (i + 1)"
+                  [placeholder]="cta?.exige_tercero ? 'Obligatorio' : 'Opcional'"
+                  [invalido]="!!cta?.exige_tercero && !l.id_tercero && verProblemas(l)"
+                  vacio="Ningún tercero coincide (créalo en Terceros)"
+                  (valorChange)="cambiar(l.clave, 'id_tercero', $event)"
+                />
+              </div>
+              <div class="ln__celda ln__centro">
+                <span class="ln__l">
+                  Centro de costo
+                  @if (cta?.exige_centro_costo) {
+                    <span class="ln__pide">(lo pide la cuenta)</span>
+                  }
+                </span>
+                <app-buscador
+                  [opciones]="estado.opcionesCentro()"
+                  [valor]="l.id_centro_costo"
+                  [etiqueta]="'Centro de costo de la línea ' + (i + 1)"
+                  [placeholder]="cta?.exige_centro_costo ? 'Obligatorio' : 'Opcional'"
+                  [invalido]="!!cta?.exige_centro_costo && !l.id_centro_costo && verProblemas(l)"
+                  vacio="Ningún centro coincide"
+                  (valorChange)="cambiar(l.clave, 'id_centro_costo', $event)"
+                />
+              </div>
+              <label class="ln__celda ln__detalle">
+                <span class="ln__l">Detalle</span>
+                <input
+                  class="cbt-input"
+                  type="text"
+                  maxlength="300"
+                  placeholder="Opcional"
+                  [attr.aria-label]="'Detalle de la línea ' + (i + 1)"
+                  [value]="l.detalle"
+                  (input)="cambiar(l.clave, 'detalle', $any($event.target).value)"
+                />
+              </label>
+              <label class="ln__celda ln__debito">
+                <span class="ln__l">Débito</span>
+                <input
+                  class="cbt-input ln__monto"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  [attr.aria-label]="'Débito de la línea ' + (i + 1)"
+                  [value]="l.debito"
+                  (input)="cambiar(l.clave, 'debito', $any($event.target).value)"
+                  (blur)="formatear(l.clave, 'debito')"
+                  (keydown.enter)="enterEnValor($event, l.clave)"
+                />
+              </label>
+              <label class="ln__celda ln__credito">
+                <span class="ln__l">Crédito</span>
+                <input
+                  class="cbt-input ln__monto"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  [attr.aria-label]="'Crédito de la línea ' + (i + 1)"
+                  [value]="l.credito"
+                  (input)="cambiar(l.clave, 'credito', $any($event.target).value)"
+                  (blur)="formatear(l.clave, 'credito')"
+                  (keydown.enter)="enterEnValor($event, l.clave)"
+                />
+              </label>
+              <div class="ln__acciones">
+                <button
+                  type="button"
+                  class="ln__quitar"
+                  [disabled]="lineas().length <= 1"
+                  [attr.aria-label]="'Quitar la línea ' + (i + 1)"
+                  (click)="quitar(l.clave)"
+                >
+                  <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+                </button>
+              </div>
+              @if (prob.length && verProblemas(l)) {
+                <p class="ln__problema">
+                  <lucide-icon name="circle-alert" [size]="14" aria-hidden="true" />
+                  {{ prob[0] }}
+                </p>
+              } @else if (hayDiferencia() && !l.debito.trim() && !l.credito.trim() && l.id_cuenta) {
+                <p class="ln__sugerencia">
+                  <button type="button" class="ln__cuadrar" (click)="cuadrarCon(l.clave)">
+                    Poner aquí la diferencia
+                  </button>
+                </p>
+              }
+            </div>
+          }
+        </div>
+        <button type="button" class="cbt-agregar" (click)="agregar()">
+          <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Agregar línea
+        </button>
+        <p class="cbt-ayuda">
+          Escribe los valores como en el banco: 1.250.000 o 1.250.000,50. Enter en el valor de la
+          última línea agrega otra.
+        </p>
+      </section>
+
+      @if (errorServidor(); as texto) {
+        <div class="ct-banner ct-banner--error cbt-error" role="alert">
+          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+          <span>{{ texto }}</span>
+        </div>
+      }
+
+      <!-- Totales y acciones: siempre a la vista mientras se escriben las líneas. -->
+      <div class="cbt-barra" [class.cbt-barra--cuadra]="totales().cuadra">
+        <dl class="cbt-totales" aria-live="polite">
+          <div>
+            <dt>Débitos</dt>
+            <dd>{{ formatoMonto(totales().debitos) }}</dd>
+          </div>
+          <div>
+            <dt>Créditos</dt>
+            <dd>{{ formatoMonto(totales().creditos) }}</dd>
+          </div>
+          <div class="cbt-totales__dif">
+            <dt>Diferencia</dt>
+            <dd>
+              @if (totales().cuadra) {
+                <lucide-icon name="circle-check" [size]="16" aria-hidden="true" /> Cuadra
+              } @else {
+                <span [class.cb-negativo]="hayDiferencia()">
+                  {{ formatoMonto(totales().diferencia) }}
+                </span>
+              }
+            </dd>
+          </div>
+        </dl>
+        <div class="cbt-botones">
+          @if (comprobante()) {
+            <button
+              type="button"
+              class="btn btn--ghost cbt__eliminar"
+              [disabled]="!!ocupado()"
+              (click)="pedirEliminar()"
+            >
+              <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+              <span class="cb-texto-ancho">Eliminar</span>
+              <span class="sr-only">Eliminar borrador</span>
+            </button>
+          }
+          <button type="submit" class="btn btn--outline" [disabled]="!puedeGuardar()">
+            @if (ocupado() === 'guardando') {
+              <lucide-icon name="loader-2" [size]="16" class="ct-girar" aria-hidden="true" />
+              Guardando…
+            } @else {
+              <lucide-icon name="save" [size]="16" aria-hidden="true" /> Guardar borrador
+            }
+          </button>
+          <button
+            type="button"
+            class="btn btn--primary"
+            [disabled]="!puedeContabilizar()"
+            [attr.aria-describedby]="falta() ? 'cbt-falta' : null"
+            (click)="contabilizar()"
+          >
+            @if (ocupado() === 'contabilizando') {
+              <lucide-icon name="loader-2" [size]="16" class="ct-girar" aria-hidden="true" />
+              Contabilizando…
+            } @else {
+              <lucide-icon name="circle-check" [size]="16" aria-hidden="true" /> Contabilizar
+            }
+          </button>
+          @if (falta(); as texto) {
+            <p class="cbt-falta" id="cbt-falta">{{ texto }}</p>
+          }
+        </div>
+      </div>
+    </form>
+  }
+</div>
+
+<app-confirmar-dialogo
+  #dlgEliminar
+  titulo="Eliminar borrador"
+  [subtitulo]="titulo()"
+  accion="Eliminar borrador"
+  (confirmado)="eliminar()"
+>
+  El borrador y sus líneas se borran. No afecta la numeración: los borradores no tienen número.
+</app-confirmar-dialogo>
+
+<app-confirmar-dialogo
+  #dlgAnular
+  titulo="Anular comprobante"
+  [subtitulo]="titulo()"
+  icono="triangle-alert"
+  accion="Anular comprobante"
+  [motivo]="true"
+  (confirmado)="anular($event)"
+>
+  El comprobante conserva su número y queda a la vista como anulado, pero deja de contar en el
+  balance, el libro diario y los auxiliares. No se puede deshacer: si hace falta, registra uno
+  nuevo.
+</app-confirmar-dialogo>

@@ -1,0 +1,214 @@
+// Plan de cuentas. Tabla y estados de `contador-comun.scss`; aquí el árbol y la empresa sin plan.
+
+// ── Empresa sin plan: dos caminos con presencia ──
+.pc-vacio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
+  border: 1px solid color-mix(in srgb, var(--color-primary) 14%, var(--color-border));
+  min-width: 0;
+}
+
+.pc-vacio__opciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+
+.pc-opcion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+
+  .btn {
+    margin-top: auto;
+  }
+}
+
+.pc-opcion__botones {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.pc-opcion__icono {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+}
+
+.pc-opcion__titulo {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.pc-opcion__texto {
+  margin: 0 0 0.4rem;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+// ── Barra ──
+.pc__acciones {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.pc__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.pc__plegar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.pc__plegar-etiqueta {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.pc__resumen {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+// ── Árbol ──
+.pc-tabla {
+  td {
+    height: 38px;
+  }
+}
+
+.pc-fila--mayor td {
+  background: color-mix(in srgb, var(--color-primary) 3%, var(--color-surface));
+}
+
+.pc-fila--mayor .pc-nombre > .ct-tachar,
+.pc-fila--mayor .cb-codigo {
+  font-weight: 700;
+}
+
+.pc-codigo {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.pc-codigo__dentro {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.pc-plegar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--color-surface-hover);
+      color: var(--color-primary);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  &--hueco {
+    cursor: default;
+  }
+}
+
+.pc-nombre {
+  min-width: 14rem;
+  overflow-wrap: anywhere;
+}
+
+.pc-nombre-movil {
+  display: none;
+}
+
+.pc-acciones {
+  text-align: right;
+  white-space: nowrap;
+
+  .ct-icon-btn {
+    margin-left: 4px;
+  }
+}
+
+// A 390 px cada cuenta es una tarjeta: código y nombre arriba, las acciones abajo. El árbol se
+// lee por la sangría del código, que en el celular se reduce para no comerse el ancho.
+@media (max-width: 720px) {
+  .pc-codigo {
+    width: auto;
+    white-space: normal;
+  }
+
+  .pc-codigo__dentro {
+    display: flex;
+    flex-wrap: wrap;
+    padding-left: 0 !important;
+  }
+
+  .pc-nombre-movil {
+    display: inline;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .pc-nombre {
+    min-width: 0;
+
+    > .ct-tachar {
+      display: none;
+    }
+  }
+
+  .pc-acciones {
+    text-align: left;
+    white-space: normal;
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+
+    .ct-icon-btn {
+      margin: 0;
+    }
+  }
+}

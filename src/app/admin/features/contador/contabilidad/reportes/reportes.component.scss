@@ -1,0 +1,213 @@
+// Reportes contables. Tablas, totales y estados de `contador-comun.scss`.
+.rp-nota {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: flex-start;
+  margin: 0;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-full);
+  background: var(--color-warning-bg);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+
+  lucide-icon {
+    color: var(--color-warning);
+  }
+}
+
+.rp-filtros {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rp-filtros__campos {
+  .ct-campo {
+    flex: 1 1 150px;
+  }
+
+  .rp-filtros__buscador {
+    flex: 2 1 240px;
+  }
+}
+
+.rp-filtros__pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.rp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  cursor: pointer;
+
+  input {
+    accent-color: var(--color-primary);
+  }
+}
+
+.rp-excel {
+  margin-left: auto;
+}
+
+.rp-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-width: 0;
+  transition: opacity var(--transition-fast);
+
+  &--cargando {
+    opacity: 0.55;
+  }
+}
+
+.rp-cuadre {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--color-success);
+
+  &--mal {
+    color: var(--color-error);
+  }
+}
+
+@media (min-width: 721px) {
+  .rp-tabla td {
+    height: 36px;
+  }
+}
+
+.rp-mayor td {
+  background: color-mix(in srgb, var(--color-primary) 3%, var(--color-surface));
+  font-weight: 700;
+}
+
+.rp-cuenta {
+  min-width: 16rem;
+}
+
+.rp-cuenta__dentro {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.rp-cuenta__nombre {
+  overflow-wrap: anywhere;
+}
+
+.rp-final {
+  font-weight: 700;
+}
+
+.rp-pie {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.rp-grupo__cabeza th {
+  background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  color: var(--color-text-primary);
+  white-space: normal;
+}
+
+.rp-grupo__fecha {
+  margin-left: 0.6rem;
+  color: var(--color-text-secondary);
+}
+
+.rp-grupo__desc {
+  margin-left: 0.6rem;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.rp-detalle {
+  min-width: 10rem;
+  overflow-wrap: anywhere;
+}
+
+.rp-paginas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.rp-aux {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.rp-aux__cabeza {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.rp-aux__titulo {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.rp-aux__saldo {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+
+  b {
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (max-width: 720px) {
+  .rp-cuenta,
+  .rp-detalle {
+    min-width: 0;
+  }
+
+  .rp-cuenta__dentro {
+    padding-left: 0 !important;
+    flex-wrap: wrap;
+  }
+
+  .rp-excel {
+    width: 100%;
+    justify-content: center;
+  }
+
+  // El grupo del libro diario: su cabecera es la primera tarjeta de cada comprobante.
+  .rp-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .rp-grupo__cabeza th {
+    background: transparent;
+  }
+}
