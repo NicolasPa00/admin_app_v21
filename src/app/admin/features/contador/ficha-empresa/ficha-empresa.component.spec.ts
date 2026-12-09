@@ -99,6 +99,7 @@ describe('FichaEmpresaComponent', () => {
       'Ventas y caja',
       'Documentos',
       'Compras y gastos',
+      'Reportes',
       'Soporte',
       'Nómina',
       'Contabilidad',
@@ -120,7 +121,7 @@ describe('FichaEmpresaComponent', () => {
         semaforo: 'VERDE',
       }),
     );
-    expect(pestanas).toEqual(['Resumen', 'Ventas y caja', 'Compras y gastos', 'Contabilidad']);
+    expect(pestanas).toEqual(['Resumen', 'Ventas y caja', 'Compras y gastos', 'Reportes', 'Contabilidad']);
     expect(el.textContent).toContain('No emite con EscalApp');
   });
 
@@ -140,6 +141,7 @@ describe('FichaEmpresaComponent', () => {
       'Resumen',
       'Documentos',
       'Compras y gastos',
+      'Reportes',
       'Soporte',
       'Nómina',
       'Contabilidad',

@@ -216,6 +216,18 @@
           <lucide-icon name="shopping-cart" [size]="16" aria-hidden="true" /> Compras y gastos
         </a>
       }
+      @if (estado.comprasSoportado() || estado.gastosSoportado()) {
+        <a
+          class="ui-pestana"
+          routerLink="reportes"
+          [queryParams]="{ periodo: periodo() }"
+          routerLinkActive="ui-pestana--on"
+          [routerLinkActiveOptions]="ACTIVA_SIN_QUERY"
+          ariaCurrentWhenActive="page"
+        >
+          <lucide-icon name="chart-column" [size]="16" aria-hidden="true" /> Reportes
+        </a>
+      }
       <!-- DOCUMENTO-SOPORTE: pestaña «Soporte» (estado vacío si el DS no está habilitado) -->
       @if (estado.feConfigurada()) {
         <a

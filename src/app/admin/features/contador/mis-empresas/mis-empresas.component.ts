@@ -258,7 +258,10 @@ export class MisEmpresasComponent {
    * con EscalApp). Entonces la tarjeta lleva una sola línea del módulo, nunca un bloque gris.
    */
   protected sinCifras(e: Empresa): boolean {
-    return !!e.cifras && !e.cifras.soportado && !e.fe?.configurada;
+    const c = e.cifras;
+    if (!c) return false;
+    const conLibro = (c.compras_n ?? 0) > 0 || (c.gastos_n ?? 0) > 0 || (c.soporte_n ?? 0) > 0;
+    return !c.soportado && !e.fe?.configurada && !conLibro;
   }
 
   /** «RESERVA» → «Reserva»; sin módulo, vacío. */

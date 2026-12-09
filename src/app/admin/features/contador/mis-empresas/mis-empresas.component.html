@@ -221,13 +221,35 @@
                       <dd class="num">{{ dinero(c.documentado) }}</dd>
                     </div>
                   }
-                  @if (c.soportado) {
+                  @if (c.soportado || (c.compras_n ?? 0) > 0) {
                     <div>
                       <dt>Compras</dt>
                       <dd class="num">{{ dinero(c.compras) }}</dd>
                     </div>
                   }
+                  @if (c.soportado || (c.gastos_n ?? 0) > 0) {
+                    <div>
+                      <dt>Gastos</dt>
+                      <dd class="num">{{ dinero(c.gastos ?? 0) }}</dd>
+                    </div>
+                  }
+                  @if ((c.soporte_n ?? 0) > 0) {
+                    <div>
+                      <dt>Doc. soporte ({{ c.soporte_n }})</dt>
+                      <dd class="num">{{ dinero(c.soporte_total ?? 0) }}</dd>
+                    </div>
+                  }
                 </dl>
+                @if (c.resultado_indicativo !== null && c.resultado_indicativo !== undefined) {
+                  <p
+                    class="es-capa es-negocio__capa es-negocio__capa--linea"
+                    title="Ventas cobradas menos compras y gastos del periodo. No es el estado de resultados."
+                  >
+                    Cobrado − compras − gastos:
+                    <strong class="num">{{ dinero(c.resultado_indicativo) }}</strong>
+                    <span class="es-negocio__indicativo">(indicativo)</span>
+                  </p>
+                }
               }
             }
 

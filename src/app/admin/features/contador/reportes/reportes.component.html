@@ -1,0 +1,184 @@
+<!--
+  Reportes de compras y gastos (Portal del contador). Una sección de la ficha: dentro, botoncitos
+  para cambiar de reporte (filtran la misma pantalla). Las anuladas no cuentan.
+-->
+<div class="rp">
+  <div class="rp__barra">
+    <div class="es-filtros">
+      <span class="es-filtros-rotulo">Reporte</span>
+      <div class="ui-filtros" role="group" aria-label="Qué reporte ver">
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="vista() === 'tercero'"
+          [attr.aria-pressed]="vista() === 'tercero'"
+          title="Compras y gastos juntos, agrupados por quién se pagó"
+          (click)="elegirVista('tercero')"
+        >
+          Por tercero
+        </button>
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="vista() === 'categoria'"
+          [attr.aria-pressed]="vista() === 'categoria'"
+          title="Solo gastos, agrupados por categoría (arriendo, servicios, aseo…)"
+          (click)="elegirVista('categoria')"
+        >
+          Por categoría de gasto
+        </button>
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="vista() === 'proveedor'"
+          [attr.aria-pressed]="vista() === 'proveedor'"
+          title="Solo compras, agrupadas por proveedor"
+          (click)="elegirVista('proveedor')"
+        >
+          Compras por proveedor
+        </button>
+      </div>
+    </div>
+    <button
+      type="button"
+      class="btn btn--secondary"
+      (click)="descargar()"
+      [disabled]="descargando()"
+    >
+      <lucide-icon
+        [name]="descargando() ? 'loader-2' : 'download'"
+        [size]="16"
+        [class.ct-girar]="descargando()"
+        aria-hidden="true"
+      />
+      {{ descargando() ? 'Descargando…' : 'Excel de los tres reportes' }}
+    </button>
+  </div>
+
+  @if (error(); as texto) {
+    <div class="ct-estado" role="alert">
+      <lucide-icon name="circle-alert" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">No se pudieron cargar los reportes</p>
+      <p class="ct-estado-desc">{{ texto }}</p>
+      <button type="button" class="btn btn--primary" (click)="reintentar()">
+        <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
+      </button>
+    </div>
+  } @else if (cargando() && !datos()) {
+    <div class="ct-skeleton" aria-busy="true" aria-label="Cargando los reportes">
+      <div class="ct-sk ct-sk--bajo"></div>
+      <div class="ct-sk ct-sk--alto"></div>
+    </div>
+  } @else {
+    @if (datos()?.totales; as t) {
+      <div class="ct-totales" [attr.aria-label]="'Totales de ' + etiquetaRango()">
+        <div>
+          <p class="ct-total-label">Compras</p>
+          <p class="ct-total-valor">{{ dinero(t.compras) }}</p>
+        </div>
+        <div>
+          <p class="ct-total-label">Gastos</p>
+          <p class="ct-total-valor">{{ dinero(t.gastos) }}</p>
+        </div>
+        <div>
+          <p class="ct-total-label">En efectivo</p>
+          <p class="ct-total-valor">{{ dinero(t.efectivo) }}</p>
+        </div>
+        <div>
+          <p class="ct-total-label">Sin soporte electrónico</p>
+          <p class="ct-total-valor">{{ numero(t.sin_soporte) }}</p>
+        </div>
+      </div>
+    }
+
+    @if (!hayDatos()) {
+      <div class="ct-estado">
+        <lucide-icon name="chart-column" [size]="32" aria-hidden="true" />
+        <p class="ct-estado-titulo">No hay datos para este reporte en {{ etiquetaRango() }}</p>
+        <p class="ct-estado-desc">
+          {{
+            vista() === 'categoria'
+              ? 'Aparecen cuando hay gastos registrados en el periodo.'
+              : 'Aparecen cuando hay compras o gastos registrados en el periodo.'
+          }}
+        </p>
+      </div>
+    } @else if (vista() === 'categoria') {
+      <div class="ct-tabla-wrap" [attr.aria-busy]="cargando()">
+        <table class="ct-tabla">
+          <thead>
+            <tr>
+              <th scope="col">Categoría</th>
+              <th scope="col" class="ct-num">Gastos</th>
+              <th scope="col" class="ct-num">Subtotal</th>
+              <th scope="col" class="ct-num">Impuesto</th>
+              <th scope="col" class="ct-num">Total</th>
+              <th scope="col" class="ct-num">% del gasto</th>
+              <th scope="col" class="ct-num">En efectivo</th>
+              <th scope="col" class="ct-num">Sin soporte</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of categorias(); track c.categoria) {
+              <tr>
+                <th scope="row" data-label="Categoría">{{ textoCategoria(c.categoria) }}</th>
+                <td data-label="Gastos" class="ct-num">{{ numero(c.n) }}</td>
+                <td data-label="Subtotal" class="ct-num">{{ dinero(c.subtotal) }}</td>
+                <td data-label="Impuesto" class="ct-num">{{ dinero(c.impuesto) }}</td>
+                <td data-label="Total" class="ct-num">{{ dinero(c.total) }}</td>
+                <td data-label="% del gasto" class="ct-num">{{ porcentaje(c.porcentaje) }}</td>
+                <td data-label="En efectivo" class="ct-num">{{ dinero(c.efectivo) }}</td>
+                <td data-label="Sin soporte" class="ct-num">{{ numero(c.sin_soporte) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="ct-tabla-wrap" [attr.aria-busy]="cargando()">
+        <table class="ct-tabla">
+          <thead>
+            <tr>
+              <th scope="col">{{ vista() === 'proveedor' ? 'Proveedor' : 'Tercero' }}</th>
+              <th scope="col" class="ct-num">Registros</th>
+              <th scope="col" class="ct-num">Subtotal</th>
+              <th scope="col" class="ct-num">Impuesto</th>
+              <th scope="col" class="ct-num">Total</th>
+              <th scope="col" class="ct-num">En efectivo</th>
+              <th scope="col">Soporte electrónico</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (g of filas(); track g.tercero + (g.documento ?? '')) {
+              <tr>
+                <th scope="row" data-label="Tercero">
+                  {{ g.tercero }}
+                  @if (g.documento) {
+                    <span class="ct-sub">{{ g.documento }}</span>
+                  }
+                  @if (vista() === 'tercero') {
+                    <span class="ct-sub">
+                      {{ numero(g.n_compras) }}
+                      {{ g.n_compras === 1 ? 'compra' : 'compras' }} · {{ numero(g.n_gastos) }}
+                      {{ g.n_gastos === 1 ? 'gasto' : 'gastos' }}
+                    </span>
+                  }
+                </th>
+                <td data-label="Registros" class="ct-num">{{ numero(g.n) }}</td>
+                <td data-label="Subtotal" class="ct-num">{{ dinero(g.subtotal) }}</td>
+                <td data-label="Impuesto" class="ct-num">{{ dinero(g.impuesto) }}</td>
+                <td data-label="Total" class="ct-num">{{ dinero(g.total) }}</td>
+                <td data-label="En efectivo" class="ct-num">{{ dinero(g.efectivo) }}</td>
+                <td data-label="Soporte electrónico" class="ct-muted">{{ soporte(g) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <p class="ct-sub rp__nota">
+      Sin tercero se agrupa como «Sin proveedor». «Soporte electrónico» cuenta la factura
+      electrónica marcada en el registro o un documento soporte válido. Las anuladas no suman.
+    </p>
+  }
+</div>

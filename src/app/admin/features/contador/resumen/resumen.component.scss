@@ -159,3 +159,16 @@
     }
   }
 }
+
+/* «Ingresos − gastos»: cifra grande y la advertencia de que es indicativa. */
+.rs__tarjeta--resultado {
+  border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+}
+
+.rs__valor--negativo {
+  color: var(--color-error, #b42318);
+}
+
+.rs__nota--aviso {
+  font-style: italic;
+}

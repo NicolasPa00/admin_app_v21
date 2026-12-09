@@ -70,7 +70,9 @@
             </p>
           </div>
         </article>
+      }
 
+      @if (c.soportado || (c.compras_n ?? 0) > 0) {
         <article class="rs__tarjeta">
           <span class="rs__icono" aria-hidden="true"
             ><lucide-icon name="shopping-cart" [size]="18"
@@ -86,6 +88,63 @@
             </p>
           </div>
         </article>
+      }
+
+      @if (c.soportado || (c.gastos_n ?? 0) > 0) {
+        <article class="rs__tarjeta">
+          <span class="rs__icono" aria-hidden="true"><lucide-icon name="coins" [size]="18" /></span>
+          <div>
+            <p class="rs__label">Gastos</p>
+            <p class="rs__valor">{{ dinero(e.gastos?.total ?? c.gastos ?? 0) }}</p>
+            <p class="rs__nota">
+              {{ numero(e.gastos?.n ?? c.gastos_n ?? 0) }}
+              {{ (e.gastos?.n ?? c.gastos_n ?? 0) === 1 ? 'gasto' : 'gastos' }}
+              @for (o of origenesGasto(); track o.origen) {
+                · {{ o.texto }} {{ dinero(o.valor) }}
+              }
+            </p>
+          </div>
+        </article>
+      }
+
+      @if ((c.soporte_n ?? 0) > 0) {
+        <article class="rs__tarjeta">
+          <span class="rs__icono" aria-hidden="true"
+            ><lucide-icon name="file-text" [size]="18"
+          /></span>
+          <div>
+            <p class="rs__label">Documentos soporte emitidos</p>
+            <p class="rs__valor">{{ dinero(c.soporte_total ?? 0) }}</p>
+            <p class="rs__nota">
+              {{ numero(c.soporte_n ?? 0) }}
+              {{ c.soporte_n === 1 ? 'documento válido' : 'documentos válidos' }} en {{ mes() }}
+            </p>
+          </div>
+        </article>
+      }
+
+      @if (e.resultado; as res) {
+        @if (res.disponible) {
+          <article class="rs__tarjeta rs__tarjeta--resultado">
+            <span class="rs__icono" aria-hidden="true"
+              ><lucide-icon name="scale" [size]="18"
+            /></span>
+            <div>
+              <p class="rs__label">Ingresos − gastos</p>
+              <p class="rs__valor" [class.rs__valor--negativo]="(res.valor ?? 0) < 0">
+                {{ dinero(res.valor) }}
+              </p>
+              <p class="rs__nota">
+                Cobrado {{ dinero(res.ventas_cobradas) }} − compras
+                {{ dinero(res.compras.total) }} − gastos {{ dinero(res.gastos.total) }}
+              </p>
+              <p class="rs__nota rs__nota--aviso">
+                Indicativo: no es el estado de resultados. Lo cobrado no incluye la propina, y no se
+                descuentan nómina, impuestos ni depreciación.
+              </p>
+            </div>
+          </article>
+        }
       }
     </section>
 
