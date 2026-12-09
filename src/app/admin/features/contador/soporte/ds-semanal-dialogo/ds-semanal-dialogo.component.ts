@@ -152,7 +152,7 @@ export class DsSemanalDialogoComponent {
     this.cargandoTerceros.set(true);
     this.soporte.terceros(this.idNegocio()).subscribe({
       next: (lista) => {
-        this.terceros.set(lista.filter((t) => !t.obligado_facturar));
+        this.terceros.set(lista.filter((t) => !t.obligado_facturar && !t.es_generico));
         this.cargandoTerceros.set(false);
       },
       error: (err) => {

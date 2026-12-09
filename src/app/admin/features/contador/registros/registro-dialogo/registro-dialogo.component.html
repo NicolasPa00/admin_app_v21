@@ -92,7 +92,8 @@
                 </option>
                 @for (t of terceros(); track t.id_tercero) {
                   <option [value]="t.id_tercero" [selected]="t.id_tercero === idTercero()">
-                    {{ t.nombre }} · {{ t.numero_documento }}{{ t.dv ? '-' + t.dv : '' }}
+                    {{ t.nombre }}{{ t.es_generico ? '' : ' · ' + t.numero_documento
+                    }}{{ !t.es_generico && t.dv ? '-' + t.dv : '' }}
                   </option>
                 }
               </select>
@@ -101,6 +102,10 @@
               <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Nuevo proveedor
             </button>
           </div>
+          <p class="em-ayuda">
+            Si quien cobró no tiene NIT ni razón social, elige «Consumidor final / Otros». A un
+            consumidor final no se le hace documento soporte.
+          </p>
 
           <label class="em-campo em-campo--ancho">
             <span>Concepto</span>
@@ -259,7 +264,7 @@
         <dl>
           @if (tercero(); as t) {
             <dt>Proveedor</dt>
-            <dd>{{ t.nombre }} · {{ t.numero_documento }}</dd>
+            <dd>{{ t.nombre }}{{ t.es_generico ? '' : ' · ' + t.numero_documento }}</dd>
           }
           <dt>Concepto</dt>
           <dd>{{ concepto() }}</dd>

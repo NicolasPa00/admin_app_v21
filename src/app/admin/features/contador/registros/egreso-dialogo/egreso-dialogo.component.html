@@ -1,0 +1,108 @@
+<dialog
+  #dialogo
+  class="em-dialogo es-modal__tarjeta"
+  aria-labelledby="eg-titulo"
+  (cancel)="$event.preventDefault(); cerrar()"
+>
+  <app-modal-cabecera
+    icono="receipt"
+    titulo="Completar el egreso de caja"
+    subtitulo="Se anota solo en el portal: no cambia la caja del negocio"
+    tituloId="eg-titulo"
+    [bloqueado]="enviando()"
+    (cerrar)="cerrar()"
+  />
+
+  <form class="em-cuerpo" (submit)="$event.preventDefault(); guardar()">
+    <fieldset class="em-fieldset" [disabled]="enviando()">
+      @if (egreso(); as e) {
+        <p class="em-ayuda">
+          <b>{{ e.concepto || 'Sin concepto' }}</b> · {{ dinero(e.monto) }} · {{ e.fecha }}
+        </p>
+      }
+
+      <label class="em-campo">
+        <span>Categoría del gasto</span>
+        <select (change)="categoria.set($any($event.target).value)">
+          <option value="" [selected]="!categoria()">— Sin categoría —</option>
+          @for (c of CATEGORIAS; track c.codigo) {
+            <option [value]="c.codigo" [selected]="categoria() === c.codigo">{{ c.texto }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="em-fila-boton">
+        <label class="em-campo eg-proveedor">
+          <span>Proveedor</span>
+          <select
+            [disabled]="cargandoTerceros() || terceroFijo()"
+            (change)="idTercero.set(+$any($event.target).value || null)"
+          >
+            <option value="" [selected]="!idTercero()">
+              {{ cargandoTerceros() ? 'Cargando…' : '— Sin proveedor —' }}
+            </option>
+            @for (t of terceros(); track t.id_tercero) {
+              <option [value]="t.id_tercero" [selected]="t.id_tercero === idTercero()">
+                {{ t.nombre }}{{ t.es_generico ? '' : ' · ' + t.numero_documento
+                }}{{ !t.es_generico && t.dv ? '-' + t.dv : '' }}
+              </option>
+            }
+          </select>
+        </label>
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [disabled]="terceroFijo()"
+          (click)="nuevoProveedor()"
+        >
+          <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Nuevo proveedor
+        </button>
+      </div>
+      @if (terceroFijo()) {
+        <p class="em-ayuda">
+          Este egreso ya tiene documento soporte: para cambiar el proveedor, primero emite la nota
+          de ajuste de ese documento.
+        </p>
+      } @else {
+        <p class="em-ayuda">
+          Si quien cobró no tiene NIT ni razón social, elige «Consumidor final / Otros». A un
+          consumidor final no se le hace documento soporte.
+        </p>
+      }
+
+      <label class="em-campo em-campo--ancho">
+        <span>Nota (opcional)</span>
+        <input
+          type="text"
+          maxlength="300"
+          autocomplete="off"
+          placeholder="Por ejemplo: factura pendiente de pedir"
+          [value]="nota()"
+          (input)="nota.set($any($event.target).value)"
+        />
+      </label>
+
+      @if (error(); as texto) {
+        <div class="em-aviso em-aviso--error" role="alert">
+          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+          <div>{{ texto }}</div>
+        </div>
+      }
+    </fieldset>
+  </form>
+
+  <footer class="em-pie es-modal__pie">
+    <button type="button" class="btn btn--secondary" [disabled]="enviando()" (click)="cerrar()">
+      Cancelar
+    </button>
+    <button type="button" class="btn btn--primary" [disabled]="enviando()" (click)="guardar()">
+      @if (enviando()) {
+        <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" /> Guardando…
+      } @else {
+        Guardar
+      }
+    </button>
+  </footer>
+</dialog>
+
+<app-tercero-dialogo [idNegocio]="idNegocio()" (guardado)="terceroGuardado($event)" />

@@ -62,6 +62,30 @@ export interface RegistroEditable {
   cufe: string | null;
 }
 
+/** Lo que la contadora completa de un egreso de caja (libro propio; no toca la caja). */
+export interface AnotacionEgresoPeticion {
+  categoria: CategoriaGasto | null;
+  id_tercero: number | null;
+  nota: string | null;
+}
+
+export interface AnotacionEgreso extends AnotacionEgresoPeticion {
+  id_movimiento: number;
+}
+
+/** Lo que el diálogo necesita para completar un egreso (sale de la fila de Gastos). */
+export interface EgresoParaAnotar {
+  id_movimiento: number;
+  fecha: string;
+  concepto: string;
+  monto: number;
+  categoria: CategoriaGasto | null;
+  id_tercero: number | null;
+  nota: string | null;
+  /** Ya tiene documento soporte: el proveedor no se puede cambiar. */
+  conDocumentoSoporte: boolean;
+}
+
 export const MEDIOS_REGISTRO: { codigo: MedioRegistro; texto: string }[] = [
   { codigo: '10', texto: 'Efectivo' },
   { codigo: '47', texto: 'Transferencia' },

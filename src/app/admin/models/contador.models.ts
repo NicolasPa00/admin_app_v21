@@ -424,6 +424,8 @@ export interface CompraContador {
   con_factura_electronica?: boolean;
   cufe?: string | null;
   motivo_anulacion?: string | null;
+  /** El proveedor es «Consumidor final / Otros»: no lleva documento soporte. */
+  tercero_generico?: boolean;
 }
 
 export interface TotalesCompras {
@@ -579,6 +581,11 @@ export interface GastoContador {
   id_caja?: number | null;
   moneda?: string | null;
   monto_original?: number | null;
+  /** Egresos de caja: nota de la contadora y qué falta completar (`categoria`, `proveedor`). */
+  nota?: string | null;
+  falta?: ('categoria' | 'proveedor')[];
+  /** El proveedor es «Consumidor final / Otros»: no lleva documento soporte. */
+  tercero_generico?: boolean;
 }
 
 export interface GastosContador {

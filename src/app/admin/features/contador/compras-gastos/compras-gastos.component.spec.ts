@@ -163,6 +163,29 @@ describe('ComprasGastosEmpresaComponent — una sola pestaña', () => {
     expect(nombres).toEqual(['Compra de hielo', 'Doña Rosa', 'Doña Rosa']);
   });
 
+  it('un egreso de caja sin anotar dice qué falta y ofrece «Completar»; uno con consumidor final no ofrece documento soporte', async () => {
+    const lista = datos({
+      items: [
+        gasto(7, { categoria: null, id_tercero: null, falta: ['categoria', 'proveedor'] }),
+        gasto(8, {
+          categoria: 'TRANSPORTE',
+          tercero: 'Consumidor final / Otros',
+          id_tercero: 3,
+          tercero_generico: true,
+          falta: [],
+        }),
+      ] as never,
+      total: 2,
+    });
+    const { el } = await montar({ ver: 'gastos' }, lista);
+    const filas = [...el.querySelectorAll('tbody tr')];
+    expect(filas[0].textContent).toContain('Falta categoría y proveedor');
+    expect(filas[0].querySelector('td[data-label="Registro"]')?.textContent).toContain('Completar');
+    expect(filas[1].textContent).not.toContain('Falta');
+    expect(filas[1].textContent).toContain('Transporte');
+    expect(filas[1].textContent).toContain('Consumidor final / Otros');
+  });
+
   it('pinta el medio de cada fila con su palabra', async () => {
     const { el } = await montar({}, datos());
     const pills = [...el.querySelectorAll('tbody tr')].map((tr) =>

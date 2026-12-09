@@ -4,7 +4,12 @@ import { Observable, map } from 'rxjs';
 
 import { environment } from '../../../../../environments/environment';
 import { ApiResponse } from '../../../../auth/models/auth.models';
-import { RegistroPeticion, RegistroPortal } from './registros.models';
+import {
+  AnotacionEgreso,
+  AnotacionEgresoPeticion,
+  RegistroPeticion,
+  RegistroPortal,
+} from './registros.models';
 
 /**
  * Registro de compras y gastos del libro propio del portal. Como toda escritura del portal, cada una
@@ -13,6 +18,7 @@ import { RegistroPeticion, RegistroPortal } from './registros.models';
  *   POST /contador/empresas/:id/registros
  *   PUT  /contador/empresas/:id/registros/:id_registro
  *   POST /contador/empresas/:id/registros/:id_registro/anular
+ *   PUT  /contador/empresas/:id/gastos/caja/:id_movimiento/anotacion  (categoría y proveedor de un egreso de caja)
  */
 @Injectable({ providedIn: 'root' })
 export class RegistrosContadorService {
@@ -51,6 +57,20 @@ export class RegistrosContadorService {
         ApiResponse<RegistroPortal>
       >(`${this.API}/${idNegocio}/registros/${idRegistro}/anular`, { motivo }, { headers: this.cabecera(llave) })
       .pipe(map((r) => r.data as RegistroPortal));
+  }
+
+  /** Completa un egreso de caja: su categoría y su proveedor (todo vacío quita la anotación). */
+  anotarEgreso(
+    idNegocio: number,
+    idMovimiento: number,
+    datos: AnotacionEgresoPeticion,
+    llave: string,
+  ): Observable<{ id_movimiento: number; anotacion: AnotacionEgreso | null }> {
+    return this.http
+      .put<
+        ApiResponse<{ id_movimiento: number; anotacion: AnotacionEgreso | null }>
+      >(`${this.API}/${idNegocio}/gastos/caja/${idMovimiento}/anotacion`, datos, { headers: this.cabecera(llave) })
+      .pipe(map((r) => r.data as { id_movimiento: number; anotacion: AnotacionEgreso | null }));
   }
 
   private cabecera(llave: string): HttpHeaders {

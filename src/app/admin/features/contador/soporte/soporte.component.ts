@@ -240,7 +240,7 @@ export class SoporteEmpresaComponent {
     this.llaveVendedor = nuevaLlave();
     this.dialogoVendedor()?.nativeElement.showModal();
     this.soporte.terceros(id).subscribe({
-      next: (lista) => this.terceros.set(lista.filter((t) => !t.obligado_facturar)),
+      next: (lista) => this.terceros.set(lista.filter((t) => !t.obligado_facturar && !t.es_generico)),
       error: (err) =>
         this.errorVendedor.set(
           errorDeEmision(err, 'No se pudieron cargar los vendedores.').message,

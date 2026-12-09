@@ -247,7 +247,8 @@ export class DsDialogoComponent {
     this.cargandoTerceros.set(true);
     this.soporte.terceros(this.idNegocio()).subscribe({
       next: (lista) => {
-        this.terceros.set(lista);
+        // «Consumidor final / Otros» no tiene documento soporte: no se ofrece como vendedor.
+        this.terceros.set(lista.filter((t) => !t.es_generico));
         this.cargandoTerceros.set(false);
         if (elegir) this.idTercero.set(elegir);
         else if (this.compra()?.idTercero) this.idTercero.set(this.compra()!.idTercero!);
