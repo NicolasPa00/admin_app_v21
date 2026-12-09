@@ -267,7 +267,7 @@ const PLANES: Plan[] = [
   {
     id: 'base',
     nombre: 'Emprendedor',
-    mensual: 27999,
+    mensual: 19999,
     que: 'El sistema completo para operar el restaurante desde el primer día.',
     destacados: [
       '15 usuarios y 1 caja incluidos',
@@ -282,7 +282,7 @@ const PLANES: Plan[] = [
   {
     id: 'asistente',
     nombre: 'Emprendedor con asistente',
-    mensual: 67999,
+    mensual: 49999,
     que: 'Un asistente de IA que atiende tu WhatsApp por ti.',
     antesDeLista: 'Todo lo del Emprendedor, más:',
     destacados: [

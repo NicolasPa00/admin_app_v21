@@ -142,7 +142,7 @@ const COMUNES: Comun[] = [
   {
     titulo: 'Los mismos planes y precios',
     texto:
-      `Emprendedor a ${pesos(27999)} al mes y con asistente a ${pesos(67999)}. Si pagas el año, te regalamos 2 meses: ${pesos(precioAnual(27999))} y ${pesos(precioAnual(67999))} al año. El asistente trae 1.000 mensajes de WhatsApp al mes; si tu negocio escribe más, cada mensaje extra (unos $2,54) lo cobra WhatsApp a tu tarjeta, no nosotros.`,
+      `Emprendedor a ${pesos(19999)} al mes y con asistente a ${pesos(49999)}. Si pagas el año, te regalamos 2 meses: ${pesos(precioAnual(19999))} y ${pesos(precioAnual(49999))} al año. El asistente trae 1.000 mensajes de WhatsApp al mes; si tu negocio escribe más, cada mensaje extra (unos $2,54) lo cobra WhatsApp a tu tarjeta, no nosotros.`,
   },
 ];
 

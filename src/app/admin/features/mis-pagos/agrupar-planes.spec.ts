@@ -28,8 +28,8 @@ describe('agruparPlanes', () => {
     plan('BASICO', 27999),
     plan('EMPRESARIAL_2500', 94999),
     plan('EMPRENDEDOR_FE_ILIMITADA', 99999),
-    plan('EMPRENDEDOR_FE_5500', 74999),
-    plan('EMPRESARIAL_5500', 114999),
+    plan('EMPRENDEDOR_FE_10000', 74999),
+    plan('EMPRESARIAL_10000', 114999),
   ];
 
   it('ocho filas se ven como CUATRO tarjetas, en el orden de la landing', () => {
@@ -51,10 +51,10 @@ describe('agruparPlanes', () => {
 
     expect(emprendedor.titulo).toBe('Emprendedor + Facturación');
     expect(emprendedor.facturacion).toBe('obligatoria');
-    expect(emprendedor.opciones.map((o) => o.tramo)).toEqual(['2500', '5500', 'ILIMITADA']);
+    expect(emprendedor.opciones.map((o) => o.tramo)).toEqual(['2500', '10000', 'ILIMITADA']);
     expect(emprendedor.opciones.map((o) => o.plan.codigo)).toEqual([
       'EMPRENDEDOR_FE_2500',
-      'EMPRENDEDOR_FE_5500',
+      'EMPRENDEDOR_FE_10000',
       'EMPRENDEDOR_FE_ILIMITADA',
     ]);
   });
@@ -71,7 +71,7 @@ describe('agruparPlanes', () => {
     const empresarial = agruparPlanes(catalogo()).tarjetas[3];
 
     expect(empresarial.facturacion).toBe('obligatoria');
-    expect(empresarial.opciones.map((o) => o.tramo)).toEqual(['2500', '5500', 'ILIMITADA']);
+    expect(empresarial.opciones.map((o) => o.tramo)).toEqual(['2500', '10000', 'ILIMITADA']);
   });
 
   it('el precio es el de la FILA real: no se calcula ni se suma nada', () => {
@@ -135,7 +135,7 @@ describe('agruparPlanes', () => {
   });
 
   it('familiaDe dice a qué tarjeta pertenece un plan', () => {
-    expect(familiaDe(plan('EMPRESARIAL_5500'))).toBe('empresarial');
+    expect(familiaDe(plan('EMPRESARIAL_10000'))).toBe('empresarial');
     expect(familiaDe(plan('DESCONOCIDO'))).toBeNull();
     expect(familiaDe(undefined)).toBeNull();
   });
@@ -149,9 +149,9 @@ describe('opcionInicial — qué combinación enseña cada tarjeta', () => {
   const filas = [
     plan('BASICO', 27999),
     plan('EMPRENDEDOR_FE_2500', 54999),
-    plan('EMPRENDEDOR_FE_5500', 74999),
+    plan('EMPRENDEDOR_FE_10000', 74999),
     plan('EMPRESARIAL_2500', 94999),
-    plan('EMPRESARIAL_5500', 114999),
+    plan('EMPRESARIAL_10000', 114999),
   ];
   const { tarjetas } = agruparPlanes(filas);
   const emprendedor = tarjetas[1];
@@ -159,11 +159,11 @@ describe('opcionInicial — qué combinación enseña cada tarjeta', () => {
   const idDe = (codigo: string) => filas.find((f) => f.codigo === codigo)!.id_plan;
 
   it('el plan ACTUAL viene preseleccionado, con su paquete', () => {
-    // Plan actual EMPRENDEDOR_FE_5500 → tarjeta Emprendedor + Facturación con 5.500 preseleccionado.
+    // Plan actual EMPRENDEDOR_FE_10000 → tarjeta Emprendedor + Facturación con 10.000 preseleccionado.
     expect(emprendedor.id).toBe('emprendedor-fe');
-    const o = opcionInicial(emprendedor, { idPlanMarcado: null, idPlanActual: idDe('EMPRENDEDOR_FE_5500') });
-    expect(o.plan.codigo).toBe('EMPRENDEDOR_FE_5500');
-    expect(o.tramo).toBe('5500');
+    const o = opcionInicial(emprendedor, { idPlanMarcado: null, idPlanActual: idDe('EMPRENDEDOR_FE_10000') });
+    expect(o.plan.codigo).toBe('EMPRENDEDOR_FE_10000');
+    expect(o.tramo).toBe('10000');
   });
 
   it('sin plan actual en la tarjeta, arranca en la primera opción (paquete 2.500)', () => {
@@ -178,7 +178,7 @@ describe('opcionInicial — qué combinación enseña cada tarjeta', () => {
   it('el plan MARCADO manda sobre el actual y sobre lo tocado antes', () => {
     const o = opcionInicial(emprendedor, {
       idPlanMarcado: idDe('EMPRENDEDOR_FE_2500'),
-      idPlanActual: idDe('EMPRENDEDOR_FE_5500'),
+      idPlanActual: idDe('EMPRENDEDOR_FE_10000'),
       tramoLocal: null,
     });
     expect(o.plan.codigo).toBe('EMPRENDEDOR_FE_2500');
@@ -187,7 +187,7 @@ describe('opcionInicial — qué combinación enseña cada tarjeta', () => {
   it('lo que el cliente tocó en una tarjeta sin elegirla manda sobre el plan actual', () => {
     const o = opcionInicial(emprendedor, {
       idPlanMarcado: idDe('EMPRESARIAL_2500'), // el marcado es de OTRA tarjeta
-      idPlanActual: idDe('EMPRENDEDOR_FE_5500'),
+      idPlanActual: idDe('EMPRENDEDOR_FE_10000'),
       tramoLocal: '2500',
     });
     expect(o.plan.codigo).toBe('EMPRENDEDOR_FE_2500');

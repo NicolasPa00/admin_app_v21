@@ -4,7 +4,7 @@ import { PlanDisponible } from '../../models/cobranza.models';
  * Los planes de la base, vistos como los ve el cliente: TRES planes.
  *
  * `gener_plan` guarda una fila por cada combinación que se vende (Básico, Avanzado, «Emprendedor
- * + Facturación» 2.500/5.500/Ilimitada, «Plan Empresarial» igual…). Esa separación es de la empresa —cada
+ * + Facturación» 2.500/10.000/Ilimitada, «Plan Empresarial» igual…). Esa separación es de la empresa —cada
  * fila tiene su precio, sus límites y sus características— y no se toca. Lo que el cliente
  * entiende son CUATRO planes; en los dos que llevan facturación electrónica elige además el
  * paquete de documentos.
@@ -33,21 +33,21 @@ export type FamiliaId = 'basico' | 'avanzado' | 'emprendedor-fe' | 'empresarial'
  * `docs/precios-y-planes.md` §0); los tramos S–XL de Factus quedaron retirados en la base y sus
  * clientes pasaron al 2.500 (`migrate_cobranza_tarifa_2026_11.js`).
  */
-export type Tramo = '2500' | '5500' | 'ILIMITADA';
+export type Tramo = '2500' | '10000' | 'ILIMITADA';
 
-export const TRAMOS: readonly Tramo[] = ['2500', '5500', 'ILIMITADA'];
+export const TRAMOS: readonly Tramo[] = ['2500', '10000', 'ILIMITADA'];
 
 /** Cómo se lee el paquete en el botón. */
 export const NOMBRE_TRAMO: Record<Tramo, string> = {
   '2500': '2.500',
-  '5500': '5.500',
+  '10000': '10.000',
   ILIMITADA: 'Ilimitada',
 };
 
 /** Lo que significa cada paquete, en lenguaje de cliente (mismos que la landing). */
 export const DOCUMENTOS_POR_TRAMO: Record<Tramo, string> = {
   '2500': 'hasta 2.500 documentos al mes',
-  '5500': 'hasta 5.500 documentos al mes',
+  '10000': 'hasta 10.000 documentos al mes',
   ILIMITADA: 'sin tope de documentos',
 };
 
@@ -100,11 +100,11 @@ export const FAMILIAS_CON_ASISTENTE: readonly FamiliaId[] = ['avanzado', 'empres
 export const CODIGOS: Readonly<Record<string, { familia: FamiliaId; tramo: Tramo | null }>> = {
   BASICO: { familia: 'basico', tramo: null },
   EMPRENDEDOR_FE_2500: { familia: 'emprendedor-fe', tramo: '2500' },
-  EMPRENDEDOR_FE_5500: { familia: 'emprendedor-fe', tramo: '5500' },
+  EMPRENDEDOR_FE_10000: { familia: 'emprendedor-fe', tramo: '10000' },
   EMPRENDEDOR_FE_ILIMITADA: { familia: 'emprendedor-fe', tramo: 'ILIMITADA' },
   AVANZADO: { familia: 'avanzado', tramo: null },
   EMPRESARIAL_2500: { familia: 'empresarial', tramo: '2500' },
-  EMPRESARIAL_5500: { familia: 'empresarial', tramo: '5500' },
+  EMPRESARIAL_10000: { familia: 'empresarial', tramo: '10000' },
   EMPRESARIAL_ILIMITADA: { familia: 'empresarial', tramo: 'ILIMITADA' },
 };
 

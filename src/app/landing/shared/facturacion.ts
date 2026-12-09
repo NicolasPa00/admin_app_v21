@@ -3,12 +3,13 @@
  * `/reservas` y `/celulares` vende los mismos paquetes al mismo precio, así que los precios no se
  * escriben tres veces.
  *
- * **Desde 2026-11-22: tres paquetes del emisor propio** (`admin_ws/docs/precios-y-planes.md` §0,
- * «DECIDIDO 2026-11-22»): 2.500 documentos $54.999, 5.500 $74.999 e Ilimitada $99.999; con el
- * asistente de WhatsApp, $40.000 más. Reemplazan los cuatro de 2026-11-14 (2.500 a Ilimitada, de
- * $69.999 a $159.999) y, antes, los tramos S–XL de Factus.
+ * **Desde 2026-12-09: tarifa de diciembre** (`admin_ws/docs/precios-y-planes.md` §0): 2.500
+ * documentos $44.999, 10.000 $59.999 (antes 5.500) e Ilimitada $99.999 (sin cambio); con el asistente de
+ * WhatsApp, $74.999 / $89.999 / $139.999. Antes (2026-11-22) eran $54.999 / $74.999 / $99.999 y
+ * +$40.000 con asistente; antes aún, los cuatro de 2026-11-14 y los tramos S–XL de Factus.
  *
- * Cada paquete ES un plan de `gener_plan` (migración `cobranza-tarifa-2026-11` del backend), así
+ * Cada paquete ES un plan de `gener_plan` (migraciones `cobranza-tarifa-2026-11` y
+ * `cobranza-tarifa-2026-12` del backend), así
  * que «Adquirir» lo vende directo con `codigoBase` / `codigoAsistente`. Si se cambia un precio
  * aquí, se cambia también en esa migración: lo que se cobra sale de la base, no de esta lista.
  */
@@ -34,19 +35,19 @@ export const TRAMOS_FE: TramoFe[] = [
     nombre: '2.500 documentos',
     detalle: 'Al mes, unos 80 al día',
     tope: 2500,
-    base: 54999,
-    asistente: 94999,
+    base: 44999,
+    asistente: 74999,
     codigoBase: 'EMPRENDEDOR_FE_2500',
     codigoAsistente: 'EMPRESARIAL_2500',
   },
   {
-    nombre: '5.500 documentos',
-    detalle: 'Al mes, unos 180 al día',
-    tope: 5500,
-    base: 74999,
-    asistente: 114999,
-    codigoBase: 'EMPRENDEDOR_FE_5500',
-    codigoAsistente: 'EMPRESARIAL_5500',
+    nombre: '10.000 documentos',
+    detalle: 'Al mes, unos 330 al día',
+    tope: 10000,
+    base: 59999,
+    asistente: 89999,
+    codigoBase: 'EMPRENDEDOR_FE_10000',
+    codigoAsistente: 'EMPRESARIAL_10000',
   },
   {
     nombre: 'Ilimitada',
