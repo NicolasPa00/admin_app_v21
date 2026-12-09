@@ -14,6 +14,35 @@
   />
 
   <div class="em-cuerpo">
+    <details class="si__como" [open]="!nombre()">
+      <summary>¿Cómo ingresar los saldos iniciales?</summary>
+      <ol class="si__pasos">
+        <li>
+          En el programa anterior (por ejemplo, Siigo) saca el <b>balance de prueba</b> a la fecha de
+          corte, al nivel de las cuentas de movimiento, con terceros donde la cuenta los lleve.
+        </li>
+        <li>
+          Pásalo a la plantilla (botón «Descargar la plantilla»): código de cuenta, documento y nombre
+          del tercero si aplica, y débito y crédito o el saldo. Solo las cuentas de balance: clases
+          1, 2 y 3 (y las de orden, 8 y 9). Las de resultados (4 a 7) no van: la utilidad o pérdida
+          del año ya cerrado entra en el patrimonio (3605 o 3610).
+        </li>
+        <li>
+          Elige aquí la fecha de corte y el archivo. Verás la vista previa con los totales y si
+          cuadra; si hay filas con error, corrígelas en el archivo y vuelve a elegirlo.
+        </li>
+        <li>
+          Al crear, queda un comprobante <b>AP</b> en <b>borrador</b>: todavía no mueve los saldos.
+          Revísalo y, cuando esté bien, tócalo y elige «Contabilizar». Si la fecha de corte es de un
+          mes anterior, búscalo cambiando el periodo de la ficha.
+        </li>
+      </ol>
+      <p class="em-ayuda">
+        Propiedad, planta y equipo (grupo 15) y su depreciación acumulada (1592) se cargan como el
+        saldo de cada cuenta, igual que las demás.
+      </p>
+    </details>
+
     <div class="si__paso">
       <label class="em-campo si__corte">
         <span>Fecha de corte</span>

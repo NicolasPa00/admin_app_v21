@@ -1,5 +1,36 @@
 // Saldos iniciales: fecha de corte, totales con la diferencia al centavo y las líneas del AP.
 // La zona de archivo, las cifras y las listas son las de `importar-dialogo.component.scss`.
+// «¿Cómo ingresar los saldos iniciales?»: abierto mientras no hay archivo elegido.
+.si__como {
+  flex: none;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+
+  summary {
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .em-ayuda {
+    margin: 0.5rem 0 0;
+  }
+}
+
+.si__pasos {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.375rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+}
+
 .si__paso {
   display: flex;
   align-items: flex-end;
