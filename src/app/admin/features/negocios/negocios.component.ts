@@ -12,10 +12,27 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, debounceTime, forkJoin, of, switchMap, tap } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
-  Plus, Search, Building2, Pencil, Power, X, AlertCircle, Loader2,
-  Check, UserRound, UserPlus, CalendarRange, TriangleAlert, Trash2, History,
-  MapPin, CornerDownRight,
+  Plus,
+  Search,
+  Building2,
+  Pencil,
+  Power,
+  X,
+  AlertCircle,
+  Loader2,
+  Check,
+  UserRound,
+  UserPlus,
+  CalendarRange,
+  TriangleAlert,
+  Trash2,
+  History,
+  MapPin,
+  CornerDownRight,
+  DotsThree,
 } from '../../../core/icons/phosphor';
+/** Las acciones que viven en el menú «Más acciones». */
+type AccionMenu = 'sedes' | 'historial' | 'estado' | 'eliminar';
 
 import { AuthService } from '../../../auth/data-access/auth.service';
 import { SUPER_ADMIN_ROL } from '../../guards/admin.guard';
@@ -28,40 +45,70 @@ import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cab
 import { Paso, PasosComponent } from '../../../shared/pasos/pasos.component';
 import { PersonalNegocioComponent } from './personal-negocio/personal-negocio.component';
 import {
-  DIAS_PRUEBA, diaBogota, formatearDia, hoyBogota, sumarPeriodo, vigenciaPrevista,
+  DIAS_PRUEBA,
+  diaBogota,
+  formatearDia,
+  hoyBogota,
+  sumarPeriodo,
+  vigenciaPrevista,
 } from '../../../core/utils/vigencia';
 import {
-  ClaveVencimiento, OPCIONES_VENCIMIENTO, Vencimiento, evaluarVencimiento,
+  ClaveVencimiento,
+  OPCIONES_VENCIMIENTO,
+  Vencimiento,
+  claseSello,
+  enFrase,
+  evaluarVencimiento,
 } from '../../../core/utils/estado-plan';
 import {
-  NegocioAdmin, TipoNegocio, Rubro, Plan, PlanInfo, LoadingState,
-  RegistrarClienteRequest, UsuarioBusqueda, EliminacionNegocio, NegocioEventoHistorial,
-  SedesDeNegocio, CrearSedeRequest,
+  NegocioAdmin,
+  TipoNegocio,
+  Rubro,
+  Plan,
+  PlanInfo,
+  LoadingState,
+  RegistrarClienteRequest,
+  UsuarioBusqueda,
+  EliminacionNegocio,
+  NegocioEventoHistorial,
+  SedesDeNegocio,
+  CrearSedeRequest,
 } from '../../models/admin.models';
 import { ComplementoNegocio, LimitesNegocio, TotalMensual } from '../../models/cobranza.models';
 
 type UserMode = 'nuevo' | 'existente';
 
 interface CreateForm {
-  nombre: string; id_rubro: string; nit: string;
+  nombre: string;
+  id_rubro: string;
+  nit: string;
   email_contacto: string;
   /** Teléfono completo con indicativo (`+573001234567`), o vacío. */
   telefono: string;
-  direccion: string; pais: string;
+  direccion: string;
+  pais: string;
   /** '' = sin plan → prueba de DIAS_PRUEBA días. */
   id_plan: string;
   meses: string;
   /** 'YYYY-MM-DD', día de Bogotá. */
   fecha_inicio: string;
-  a_primer_nombre: string; a_primer_apellido: string;
-  a_num_identificacion: string; a_email: string; a_password: string;
+  a_primer_nombre: string;
+  a_primer_apellido: string;
+  a_num_identificacion: string;
+  a_email: string;
+  a_password: string;
   /** Teléfono completo con indicativo, o vacío. */
   a_telefono: string;
 }
 
 interface EditForm {
-  id_negocio: number; nombre: string; nit: string;
-  email_contacto: string; telefono: string; direccion: string; id_rubro: string;
+  id_negocio: number;
+  nombre: string;
+  nit: string;
+  email_contacto: string;
+  telefono: string;
+  direccion: string;
+  id_rubro: string;
   pais: string;
 }
 
@@ -116,14 +163,32 @@ interface SedeForm {
 }
 
 const EMPTY_SEDE: SedeForm = {
-  nombre: '', direccion: '', telefono: '', email_contacto: '',
-  id_plan: '', meses: '1', fecha_inicio: '', clonar: true,
+  nombre: '',
+  direccion: '',
+  telefono: '',
+  email_contacto: '',
+  id_plan: '',
+  meses: '1',
+  fecha_inicio: '',
+  clonar: true,
 };
 
 const EMPTY_CREATE: CreateForm = {
-  nombre: '', id_rubro: '', nit: '', email_contacto: '', telefono: '', direccion: '', pais: 'CO',
-  id_plan: '', meses: '1', fecha_inicio: '',
-  a_primer_nombre: '', a_primer_apellido: '', a_num_identificacion: '', a_email: '', a_password: '',
+  nombre: '',
+  id_rubro: '',
+  nit: '',
+  email_contacto: '',
+  telefono: '',
+  direccion: '',
+  pais: 'CO',
+  id_plan: '',
+  meses: '1',
+  fecha_inicio: '',
+  a_primer_nombre: '',
+  a_primer_apellido: '',
+  a_num_identificacion: '',
+  a_email: '',
+  a_password: '',
   a_telefono: '',
 };
 
@@ -151,20 +216,44 @@ const PASOS_CREAR: readonly Paso[] = [
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    LucideAngularModule, TelefonoPaisComponent, PersonalNegocioComponent, PaginadorComponent,
-    NgTemplateOutlet, ModalCabeceraComponent, PasosComponent,
+    LucideAngularModule,
+    TelefonoPaisComponent,
+    PersonalNegocioComponent,
+    PaginadorComponent,
+    NgTemplateOutlet,
+    ModalCabeceraComponent,
+    PasosComponent,
   ],
   providers: [
     {
       provide: LUCIDE_ICONS,
       multi: true,
       useValue: new LucideIconProvider({
-        Plus, Search, Building2, Pencil, Power, X, AlertCircle, Loader2,
-        Check, UserRound, UserPlus, CalendarRange, TriangleAlert, Trash2, History,
-        MapPin, CornerDownRight,
+        Plus,
+        Search,
+        Building2,
+        Pencil,
+        Power,
+        X,
+        AlertCircle,
+        Loader2,
+        Check,
+        UserRound,
+        UserPlus,
+        CalendarRange,
+        TriangleAlert,
+        Trash2,
+        History,
+        MapPin,
+        CornerDownRight,
+        DotsThree,
       }),
     },
   ],
+  host: {
+    '(document:pointerdown)': 'clicFueraDelMenu($event)',
+    '(window:resize)': 'cerrarMenu(false)',
+  },
   templateUrl: './negocios.component.html',
   styleUrl: './negocios.component.scss',
 })
@@ -225,19 +314,24 @@ export class NegociosComponent implements OnInit, OnDestroy {
 
     const suelto = this.tipos().find((t) => String(t.id_tipo_negocio) === actual);
     if (!suelto) return grupos;
-    return [...grupos, {
-      modulo: 'Sin módulo',
-      rubros: [{
-        id_tipo_negocio: suelto.id_tipo_negocio,
-        nombre: suelto.nombre,
-        etiqueta: suelto.descripcion || suelto.nombre,
-        icono: suelto.icono ?? null,
-        color_hex: suelto.color_hex ?? null,
-        orden: 999,
-        id_tipo_modulo: suelto.id_tipo_negocio,
+    return [
+      ...grupos,
+      {
         modulo: 'Sin módulo',
-      } as Rubro],
-    }];
+        rubros: [
+          {
+            id_tipo_negocio: suelto.id_tipo_negocio,
+            nombre: suelto.nombre,
+            etiqueta: suelto.descripcion || suelto.nombre,
+            icono: suelto.icono ?? null,
+            color_hex: suelto.color_hex ?? null,
+            orden: 999,
+            id_tipo_modulo: suelto.id_tipo_negocio,
+            modulo: 'Sin módulo',
+          } as Rubro,
+        ],
+      },
+    ];
   });
 
   /**
@@ -268,8 +362,10 @@ export class NegociosComponent implements OnInit, OnDestroy {
   protected readonly isSuperAdmin = computed(() => {
     const u = this.auth.currentUser();
     if (!u) return false;
-    return u.roles_globales.some((r) => r.descripcion === SUPER_ADMIN_ROL) ||
-           u.negocios.some((n) => n.roles.some((r) => r.descripcion === SUPER_ADMIN_ROL));
+    return (
+      u.roles_globales.some((r) => r.descripcion === SUPER_ADMIN_ROL) ||
+      u.negocios.some((n) => n.roles.some((r) => r.descripcion === SUPER_ADMIN_ROL))
+    );
   });
 
   // ── Modal: personal del negocio ─────────────────────────────
@@ -344,7 +440,8 @@ export class NegociosComponent implements OnInit, OnDestroy {
           const negocio = this.editNegocio();
           const plan = this.planForm();
           if (!negocio || !plan) return of(null);
-          const idPlan = plan.id_plan && plan.id_plan !== PLAN_NINGUNO ? Number(plan.id_plan) : null;
+          const idPlan =
+            plan.id_plan && plan.id_plan !== PLAN_NINGUNO ? Number(plan.id_plan) : null;
           return this.service
             .getTotalMensual(negocio.id_negocio, {
               id_plan: idPlan,
@@ -407,7 +504,11 @@ export class NegociosComponent implements OnInit, OnDestroy {
    *
    * Lo cobrado nunca puede superar lo asignado: se recorta solo.
    */
-  protected cambiarComplemento(codigo: string, campo: 'cantidad' | 'cantidad_facturable', valor: string): void {
+  protected cambiarComplemento(
+    codigo: string,
+    campo: 'cantidad' | 'cantidad_facturable',
+    valor: string,
+  ): void {
     const n = Math.max(0, Math.trunc(Number(valor) || 0));
     this.complementos.update((lista) =>
       lista.map((c) => {
@@ -599,8 +700,11 @@ export class NegociosComponent implements OnInit, OnDestroy {
     const a = this.planForm();
     const b = this.planInicial();
     if (!a || !b) return false;
-    return a.id_plan !== b.id_plan || a.fecha_inicio !== b.fecha_inicio ||
-      (a.id_plan !== '' && a.meses !== b.meses);
+    return (
+      a.id_plan !== b.id_plan ||
+      a.fecha_inicio !== b.fecha_inicio ||
+      (a.id_plan !== '' && a.meses !== b.meses)
+    );
   });
 
   /** ¿Se va a aplicar un plan al guardar? */
@@ -664,9 +768,10 @@ export class NegociosComponent implements OnInit, OnDestroy {
       modulo: rubro?.modulo ?? '—',
       pais: PAISES.find((p) => p.codigo === f.pais)?.nombre ?? f.pais,
       plan,
-      admin: this.userMode() === 'existente' && usuario
-        ? `${usuario.primer_nombre} ${usuario.primer_apellido}`.trim()
-        : `${f.a_primer_nombre} ${f.a_primer_apellido}`.trim(),
+      admin:
+        this.userMode() === 'existente' && usuario
+          ? `${usuario.primer_nombre} ${usuario.primer_apellido}`.trim()
+          : `${f.a_primer_nombre} ${f.a_primer_apellido}`.trim(),
     };
   });
 
@@ -681,8 +786,7 @@ export class NegociosComponent implements OnInit, OnDestroy {
 
   protected readonly createValid = computed(() => {
     const f = this.createForm();
-    const base =
-      f.nombre.trim().length > 0 && f.id_rubro !== '' && this.createVigencia() !== null;
+    const base = f.nombre.trim().length > 0 && f.id_rubro !== '' && this.createVigencia() !== null;
     if (this.userMode() === 'existente') return base && this.usuarioSeleccionado() !== null;
     return (
       base &&
@@ -701,10 +805,15 @@ export class NegociosComponent implements OnInit, OnDestroy {
   );
 
   // ── Lifecycle ───────────────────────────────────────────────
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void {
+    this.load();
+  }
 
   ngOnDestroy(): void {
     if (this.searchTimer) clearTimeout(this.searchTimer);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('scroll', this.alDesplazar, { capture: true });
+    }
   }
 
   // ── Filtros ─────────────────────────────────────────────────
@@ -726,7 +835,9 @@ export class NegociosComponent implements OnInit, OnDestroy {
     this.vencimientoFilter.set((e.target as HTMLSelectElement).value as ClaveVencimiento | 'ALL');
     this.pagina.set(1);
   }
-  protected cambiarPagina(p: number): void { this.pagina.set(p); }
+  protected cambiarPagina(p: number): void {
+    this.pagina.set(p);
+  }
   protected cambiarTamano(t: number): void {
     this.tamano.set(t);
     this.pagina.set(1);
@@ -756,14 +867,20 @@ export class NegociosComponent implements OnInit, OnDestroy {
     this.usuarioQuery.set(q);
     this.usuarioSeleccionado.set(null);
     if (this.searchTimer) clearTimeout(this.searchTimer);
-    if (q.trim().length < 2) { this.usuarioResults.set([]); return; }
+    if (q.trim().length < 2) {
+      this.usuarioResults.set([]);
+      return;
+    }
     this.searchTimer = setTimeout(() => this.doSearch(q.trim()), 350);
   }
 
   private doSearch(q: string): void {
     this.searchLoading.set(true);
     this.service.buscarUsuarios(q).subscribe({
-      next: (r) => { this.usuarioResults.set(r); this.searchLoading.set(false); },
+      next: (r) => {
+        this.usuarioResults.set(r);
+        this.searchLoading.set(false);
+      },
       error: () => this.searchLoading.set(false),
     });
   }
@@ -820,24 +937,25 @@ export class NegociosComponent implements OnInit, OnDestroy {
       ? { id_plan: Number(f.id_plan), meses: Number(f.meses), fecha_inicio: f.fecha_inicio }
       : { id_plan: null, fecha_inicio: f.fecha_inicio };
 
-    const payload: RegistrarClienteRequest = this.userMode() === 'existente'
-      ? {
-          negocio: negocioPayload,
-          plan: planPayload,
-          id_usuario_existente: this.usuarioSeleccionado()!.id_usuario,
-        }
-      : {
-          negocio: negocioPayload,
-          plan: planPayload,
-          admin: {
-            primer_nombre: f.a_primer_nombre.trim(),
-            primer_apellido: f.a_primer_apellido.trim(),
-            num_identificacion: f.a_num_identificacion.trim(),
-            email: f.a_email.trim() || null,
-            telefono: f.a_telefono.trim() || null,
-            password: f.a_password,
-          },
-        };
+    const payload: RegistrarClienteRequest =
+      this.userMode() === 'existente'
+        ? {
+            negocio: negocioPayload,
+            plan: planPayload,
+            id_usuario_existente: this.usuarioSeleccionado()!.id_usuario,
+          }
+        : {
+            negocio: negocioPayload,
+            plan: planPayload,
+            admin: {
+              primer_nombre: f.a_primer_nombre.trim(),
+              primer_apellido: f.a_primer_apellido.trim(),
+              num_identificacion: f.a_num_identificacion.trim(),
+              email: f.a_email.trim() || null,
+              telefono: f.a_telefono.trim() || null,
+              password: f.a_password,
+            },
+          };
 
     this.service.registrarCliente(payload).subscribe({
       next: () => {
@@ -888,13 +1006,14 @@ export class NegociosComponent implements OnInit, OnDestroy {
     const inicio = diaBogota(plan.fecha_inicio) || hoyBogota();
     const fin = diaBogota(plan.fecha_fin);
     const esPagado = plan.id_plan !== null && this.planes().some((p) => p.id_plan === plan.id_plan);
-    const esPrueba = !!fin && sumarPeriodo(inicio, { dias: DIAS_PRUEBA }) === fin &&
-      plan.codigo === 'BASICO';
+    const esPrueba =
+      !!fin && sumarPeriodo(inicio, { dias: DIAS_PRUEBA }) === fin && plan.codigo === 'BASICO';
 
     let meses = 1;
     if (fin) {
-      const exacto = Array.from({ length: 60 }, (_, i) => i + 1)
-        .find((m) => sumarPeriodo(inicio, { meses: m }) === fin);
+      const exacto = Array.from({ length: 60 }, (_, i) => i + 1).find(
+        (m) => sumarPeriodo(inicio, { meses: m }) === fin,
+      );
       if (exacto) {
         meses = exacto;
       } else {
@@ -955,64 +1074,84 @@ export class NegociosComponent implements OnInit, OnDestroy {
     const conComplementos = this.complementosModificados();
     const hecho = { datos: false, plan: false };
 
-    this.service.updateNegocio(f.id_negocio, {
-      nombre: f.nombre.trim(),
-      nit: f.nit.trim() || null,
-      email_contacto: f.email_contacto.trim() || null,
-      telefono: f.telefono.trim() || null,
-      direccion: f.direccion.trim() || null,
-      id_rubro: f.id_rubro ? Number(f.id_rubro) : undefined,
-      pais: f.pais || 'CO',
-    }).pipe(
-      tap(() => { hecho.datos = true; }),
-      switchMap(() => {
-        if (!plan) return of(undefined);
-        return this.service.cambiarPlan(f.id_negocio, plan.id_plan
-          ? { id_plan: Number(plan.id_plan), meses: Number(plan.meses), fecha_inicio: plan.fecha_inicio }
-          : { prueba: true, fecha_inicio: plan.fecha_inicio });
-      }),
-      tap(() => { hecho.plan = !!plan; }),
-      switchMap(() => {
-        if (!conComplementos) return of(null);
-        return this.service.guardarComplementos(
-          f.id_negocio,
-          this.complementos().map((c) => ({
-            codigo: c.codigo,
-            cantidad: c.cantidad,
-            cantidad_facturable: c.cantidad_facturable,
-          })),
-        );
-      }),
-    ).subscribe({
-      next: () => {
-        this.saving.set(false);
-        this.closeModal();
-        this.load();
-        const extras = [plan && 'plan', conComplementos && 'complementos'].filter(Boolean).join(' y ');
-        this.toast.exito(
-          extras ? `«${f.nombre.trim()}» actualizado (${extras}).` : `«${f.nombre.trim()}» actualizado.`,
-        );
-      },
-      error: (err) => {
-        this.saving.set(false);
-        const msg = err.error?.message;
-        const guardado = [hecho.datos && 'los datos', hecho.plan && 'el plan'].filter(Boolean);
-        const fallo = !hecho.datos
-          ? 'los datos del negocio'
-          : plan && !hecho.plan ? 'el plan' : 'los complementos';
+    this.service
+      .updateNegocio(f.id_negocio, {
+        nombre: f.nombre.trim(),
+        nit: f.nit.trim() || null,
+        email_contacto: f.email_contacto.trim() || null,
+        telefono: f.telefono.trim() || null,
+        direccion: f.direccion.trim() || null,
+        id_rubro: f.id_rubro ? Number(f.id_rubro) : undefined,
+        pais: f.pais || 'CO',
+      })
+      .pipe(
+        tap(() => {
+          hecho.datos = true;
+        }),
+        switchMap(() => {
+          if (!plan) return of(undefined);
+          return this.service.cambiarPlan(
+            f.id_negocio,
+            plan.id_plan
+              ? {
+                  id_plan: Number(plan.id_plan),
+                  meses: Number(plan.meses),
+                  fecha_inicio: plan.fecha_inicio,
+                }
+              : { prueba: true, fecha_inicio: plan.fecha_inicio },
+          );
+        }),
+        tap(() => {
+          hecho.plan = !!plan;
+        }),
+        switchMap(() => {
+          if (!conComplementos) return of(null);
+          return this.service.guardarComplementos(
+            f.id_negocio,
+            this.complementos().map((c) => ({
+              codigo: c.codigo,
+              cantidad: c.cantidad,
+              cantidad_facturable: c.cantidad_facturable,
+            })),
+          );
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.saving.set(false);
+          this.closeModal();
+          this.load();
+          const extras = [plan && 'plan', conComplementos && 'complementos']
+            .filter(Boolean)
+            .join(' y ');
+          this.toast.exito(
+            extras
+              ? `«${f.nombre.trim()}» actualizado (${extras}).`
+              : `«${f.nombre.trim()}» actualizado.`,
+          );
+        },
+        error: (err) => {
+          this.saving.set(false);
+          const msg = err.error?.message;
+          const guardado = [hecho.datos && 'los datos', hecho.plan && 'el plan'].filter(Boolean);
+          const fallo = !hecho.datos
+            ? 'los datos del negocio'
+            : plan && !hecho.plan
+              ? 'el plan'
+              : 'los complementos';
 
-        if (guardado.length === 0) {
-          this.formError.set(msg ?? 'No se pudo actualizar el negocio.');
-          this.toast.errorHttp(err, 'No se pudo actualizar el negocio.');
-          return;
-        }
+          if (guardado.length === 0) {
+            this.formError.set(msg ?? 'No se pudo actualizar el negocio.');
+            this.toast.errorHttp(err, 'No se pudo actualizar el negocio.');
+            return;
+          }
 
-        const texto = `Se guardaron ${guardado.join(' y ')}, pero NO se guardó ${fallo}${msg ? `: ${msg}` : '.'}`;
-        this.formError.set(texto);
-        this.toast.aviso(texto);
-        this.ponerAlDiaTrasGuardadoParcial(f.id_negocio, hecho.plan);
-      },
-    });
+          const texto = `Se guardaron ${guardado.join(' y ')}, pero NO se guardó ${fallo}${msg ? `: ${msg}` : '.'}`;
+          this.formError.set(texto);
+          this.toast.aviso(texto);
+          this.ponerAlDiaTrasGuardadoParcial(f.id_negocio, hecho.plan);
+        },
+      });
   }
 
   /**
@@ -1263,31 +1402,35 @@ export class NegociosComponent implements OnInit, OnDestroy {
 
     this.sedeGuardando.set(true);
     this.sedeError.set(null);
-    this.service.crearSede(matriz.id_negocio, payload)
-      .subscribe({
-        next: () => {
-          this.sedeGuardando.set(false);
-          this.sedeFormAbierto.set(false);
-          this.toast.exito(`Sede «${f.nombre.trim()}» creada.`);
-          this.cargarSedes(matriz.id_negocio);
-          // La lista de negocios cambia: la sede nueva es una fila más y la matriz pasa a
-          // contar una sede.
-          this.load();
-        },
-        error: (err: { error?: { message?: string } }) => {
-          this.sedeGuardando.set(false);
-          this.sedeError.set(err?.error?.message ?? 'No se pudo crear la sede.');
-        },
-      });
+    this.service.crearSede(matriz.id_negocio, payload).subscribe({
+      next: () => {
+        this.sedeGuardando.set(false);
+        this.sedeFormAbierto.set(false);
+        this.toast.exito(`Sede «${f.nombre.trim()}» creada.`);
+        this.cargarSedes(matriz.id_negocio);
+        // La lista de negocios cambia: la sede nueva es una fila más y la matriz pasa a
+        // contar una sede.
+        this.load();
+      },
+      error: (err: { error?: { message?: string } }) => {
+        this.sedeGuardando.set(false);
+        this.sedeError.set(err?.error?.message ?? 'No se pudo crear la sede.');
+      },
+    });
   }
 
   protected etiquetaEvento(e: NegocioEventoHistorial): string {
     switch (e.accion) {
-      case 'negocio_inactivado': return 'Inactivado';
-      case 'negocio_reactivado': return 'Reactivado';
-      case 'negocio_eliminado': return 'Eliminado';
-      case 'usuario_desvinculado': return `Desvinculó a ${e.detalle?.nombre ?? 'una persona'}`;
-      default: return e.accion;
+      case 'negocio_inactivado':
+        return 'Inactivado';
+      case 'negocio_reactivado':
+        return 'Reactivado';
+      case 'negocio_eliminado':
+        return 'Eliminado';
+      case 'usuario_desvinculado':
+        return `Desvinculó a ${e.detalle?.nombre ?? 'una persona'}`;
+      default:
+        return e.accion;
     }
   }
 
@@ -1308,13 +1451,175 @@ export class NegociosComponent implements OnInit, OnDestroy {
     if (this.pagina() > ultima) this.pagina.set(ultima);
   }
 
-  protected retry(): void { this.load(); }
+  protected retry(): void {
+    this.load();
+  }
 
   // ── Helpers ─────────────────────────────────────────────────
 
   /** Estado del vencimiento de un negocio de la tabla. */
   protected venc(n: NegocioAdmin): Vencimiento {
     return this.vencimientos().get(n.id_negocio) ?? evaluarVencimiento(n.plan);
+  }
+
+  /** Clases del sello del plan: el mismo mapa en Inicio, Negocios y Mis pagos. */
+  protected readonly sello = claseSello;
+
+  /** La línea pequeña bajo el sello de vencimiento (tabla y tarjeta del celular). */
+  protected fechaVenc(v: Vencimiento): string {
+    switch (v.clave) {
+      case 'PENDIENTE':
+        return `Inicia ${formatearDia(v.inicio)}`;
+      case 'GRACIA':
+        return `Venció ${formatearDia(v.fin)} · bloqueo ${formatearDia(v.limiteGracia)}`;
+      case 'VENCIDO':
+        return `Venció ${formatearDia(v.fin)}`;
+      case 'SIN_PLAN':
+        return '';
+      default:
+        return v.fin ? `Vence ${formatearDia(v.fin)}` : 'Sin fecha de fin';
+    }
+  }
+
+  // ── Menú «Más acciones» ─────────────────────────────────────
+  //
+  // Uno solo para toda la página, con `position: fixed` junto al botón que lo abrió: dentro de la
+  // tabla (que se desplaza en horizontal) un menú absoluto quedaba recortado.
+
+  /** Negocio del menú abierto y dónde se pinta. `null` = cerrado. */
+  protected readonly menu = signal<{
+    id: number;
+    top: number;
+    left: number;
+    arriba: boolean;
+  } | null>(null);
+  /** El botón «···» que lo abrió: ahí vuelve el foco al cerrar con Escape. */
+  private botonMenu: HTMLElement | null = null;
+  private readonly alDesplazar = () => this.cerrarMenu(false);
+
+  protected readonly negocioDelMenu = computed(() => {
+    const m = this.menu();
+    return m ? (this._negocios().find((n) => n.id_negocio === m.id) ?? null) : null;
+  });
+
+  protected alternarMenu(n: NegocioAdmin, ev: Event, foco: 'primero' | 'ultimo' = 'primero'): void {
+    if (this.menu()?.id === n.id_negocio) {
+      this.cerrarMenu(true);
+      return;
+    }
+    const boton = ev.currentTarget as HTMLElement;
+    this.botonMenu = boton;
+    const r = boton.getBoundingClientRect();
+    const ancho = 232;
+    const items = n.id_negocio_padre === null ? 4 : 3;
+    const alto = items * 38 + 21;
+    const abajoCabe = r.bottom + 4 + alto <= window.innerHeight - 8;
+    this.menu.set({
+      id: n.id_negocio,
+      left: Math.max(8, Math.min(r.right - ancho, window.innerWidth - ancho - 8)),
+      top: abajoCabe ? r.bottom + 4 : Math.max(8, r.top - 4 - alto),
+      arriba: !abajoCabe,
+    });
+    window.addEventListener('scroll', this.alDesplazar, { capture: true, once: true });
+    setTimeout(() => {
+      const lista = this.itemsMenu();
+      (foco === 'ultimo' ? lista[lista.length - 1] : lista[0])?.focus();
+    });
+  }
+
+  /** En el botón «···»: flecha abajo abre en la primera opción; flecha arriba, en la última. */
+  protected teclaBotonMenu(n: NegocioAdmin, ev: KeyboardEvent): void {
+    if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+    ev.preventDefault();
+    if (this.menu()?.id !== n.id_negocio) {
+      this.alternarMenu(n, ev, ev.key === 'ArrowUp' ? 'ultimo' : 'primero');
+    }
+  }
+
+  private itemsMenu(): HTMLElement[] {
+    return Array.from(
+      document.querySelectorAll<HTMLElement>('#neg-menu [role="menuitem"]:not(:disabled)'),
+    );
+  }
+
+  protected teclaMenu(ev: KeyboardEvent): void {
+    const lista = this.itemsMenu();
+    const i = lista.indexOf(document.activeElement as HTMLElement);
+    let destino: number;
+    switch (ev.key) {
+      case 'ArrowDown':
+        destino = (i + 1) % lista.length;
+        break;
+      case 'ArrowUp':
+        destino = i <= 0 ? lista.length - 1 : i - 1;
+        break;
+      case 'Home':
+        destino = 0;
+        break;
+      case 'End':
+        destino = lista.length - 1;
+        break;
+      case 'Escape':
+        ev.preventDefault();
+        this.cerrarMenu(true);
+        return;
+      case 'Tab':
+        this.cerrarMenu(false);
+        return;
+      default:
+        return;
+    }
+    ev.preventDefault();
+    lista[destino]?.focus();
+  }
+
+  protected cerrarMenu(devolverFoco: boolean): void {
+    if (!this.menu()) return;
+    this.menu.set(null);
+    window.removeEventListener('scroll', this.alDesplazar, { capture: true });
+    if (devolverFoco) this.botonMenu?.focus();
+  }
+
+  protected clicFueraDelMenu(ev: Event): void {
+    if (!this.menu()) return;
+    const t = ev.target as Node;
+    if (document.getElementById('neg-menu')?.contains(t) || this.botonMenu?.contains(t)) return;
+    this.cerrarMenu(false);
+  }
+
+  /** Cada opción del menú hace exactamente lo mismo que hacía su botón en la fila. */
+  protected desdeMenu(accion: AccionMenu): void {
+    const n = this.negocioDelMenu();
+    if (!n) return;
+    this.cerrarMenu(false);
+    switch (accion) {
+      case 'sedes':
+        this.abrirSedes(n);
+        break;
+      case 'historial':
+        this.abrirHistorial(n);
+        break;
+      case 'estado':
+        this.pedirCambioEstado(n);
+        break;
+      case 'eliminar':
+        this.pedirEliminar(n);
+        break;
+    }
+  }
+
+  /**
+   * La línea bajo el nombre: «Sede de X · Restaurante · NIT 123». El tipo va en frase normal
+   * (el catálogo lo guarda en MAYÚSCULAS) y lo que falta no se pinta: sin nada, no hay línea.
+   */
+  protected lineaTipo(n: NegocioAdmin): string {
+    return [
+      n.matriz_nombre ? `Sede de ${n.matriz_nombre}` : '',
+      enFrase(n.tipo_nombre),
+      n.nit ? `NIT ${n.nit}` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
   }
 
   /** Estado del vencimiento de un plan suelto (el actual, en el modal). */

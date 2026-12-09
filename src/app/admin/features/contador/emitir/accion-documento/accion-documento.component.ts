@@ -23,7 +23,7 @@ import { ToastService } from '../../../../../shared/toast/toast.service';
 import { EmisionContadorService, errorDeEmision, nuevaLlave } from '../emision.service';
 import { CompradorFe } from '../emision.models';
 
-export type AccionDocumento = 'ANULAR' | 'REENVIAR' | 'COMPRADOR' | 'REINTENTAR';
+export type AccionDocumento = 'ANULAR' | 'REENVIAR' | 'COMPRADOR' | 'REINTENTAR' | 'DESCARTAR';
 
 export interface DocumentoAccion {
   id: string;
@@ -39,6 +39,7 @@ const TITULOS: Record<AccionDocumento, { titulo: string; icono: string }> = {
   REENVIAR: { titulo: 'Reenviar por correo', icono: 'mail' },
   COMPRADOR: { titulo: 'Corregir el comprador', icono: 'pencil' },
   REINTENTAR: { titulo: 'Reintentar el envío', icono: 'history' },
+  DESCARTAR: { titulo: 'Descartar documento', icono: 'trash-2' },
 };
 
 /**
@@ -232,6 +233,12 @@ export class AccionDocumentoComponent {
         });
         break;
       }
+      case 'DESCARTAR':
+        this.emision.descartar(id, doc.id, this.llave).subscribe({
+          next: () => fin('Documento descartado. Ya no aparece en Errores.'),
+          error: falla,
+        });
+        break;
       default:
         this.emision
           .reintentar(id, doc.id, this.llave)

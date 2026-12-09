@@ -6,26 +6,52 @@ import {
   computed,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { Router }            from '@angular/router';
-import { TitleCasePipe }     from '@angular/common';
+import { Router } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
-  AlertCircle, Building2, ArrowRight, Hash, Phone, Mail,
-  DollarSign, Receipt, TrendingUp, TrendingDown, Minus,
-  TriangleAlert, Lock, CalendarClock, CalendarRange, X, Wallet,
-  UtensilsCrossed, CalendarCheck, Dumbbell, Car, Store, Smartphone, Trophy,
+  AlertCircle,
+  Building2,
+  ArrowRight,
+  Hash,
+  Phone,
+  Mail,
+  DollarSign,
+  Receipt,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  TriangleAlert,
+  Lock,
+  CalendarClock,
+  CalendarRange,
+  X,
+  Wallet,
+  UtensilsCrossed,
+  CalendarCheck,
+  Dumbbell,
+  Car,
+  Store,
+  Smartphone,
+  Trophy,
+  CircleCheck,
+  Clock,
 } from '../../../core/icons/phosphor';
+import { inicialesNegocio } from '../../../core/utils/iniciales-negocio';
 
 import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
-import { AuthService }          from '../../../auth/data-access/auth.service';
-import { AdminService }         from '../../data-access/admin.service';
+import { AuthService } from '../../../auth/data-access/auth.service';
+import { AdminService } from '../../data-access/admin.service';
 import { Negocio, TipoNegocio, LoadingState, MetricasResumen } from '../../models/admin.models';
 import { SUPER_ADMIN_ROL, esSoloContador } from '../../guards/admin.guard';
-import { environment }          from '../../../../environments/environment';
-import { formatearDia }         from '../../../core/utils/vigencia';
+import { environment } from '../../../../environments/environment';
+import { formatearDia } from '../../../core/utils/vigencia';
 import {
-  DIAS_GRACIA_PLAN, Vencimiento, evaluarVencimiento,
+  DIAS_GRACIA_PLAN,
+  Vencimiento,
+  enFrase,
+  claseSello,
+  evaluarVencimiento,
 } from '../../../core/utils/estado-plan';
 
 /** Negocio enriquecido con el nombre legible de su tipo y el estado de su plan. */
@@ -37,6 +63,25 @@ interface NegocioVista extends Negocio {
   /** `null` cuando el backend no manda el plan: no se bloquea ni se avisa. */
   vencimiento: Vencimiento | null;
 }
+
+/** Un grupo de tarjetas del Inicio: «Requieren atención» o «Al día». */
+interface GrupoNegocios {
+  id: 'atencion' | 'al-dia';
+  titulo: string;
+  negocios: NegocioVista[];
+}
+
+/**
+ * Orden de urgencia dentro de «Requieren atención»: lo que no puede entrar primero. Lo que no está
+ * aquí (al día, o sin dato del plan) va al grupo «Al día».
+ */
+const ORDEN_URGENCIA: Readonly<Partial<Record<Vencimiento['clave'], number>>> = {
+  SIN_PLAN: 0,
+  VENCIDO: 1,
+  GRACIA: 2,
+  POR_VENCER: 3,
+  PENDIENTE: 4,
+};
 
 /** Tarjeta de métrica del dashboard (solo Super Admin). */
 interface KpiMetrica {
@@ -71,26 +116,48 @@ interface KpiMetrica {
   selector: 'app-admin-dashboard',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule, TitleCasePipe, ModalCabeceraComponent],
+  imports: [LucideAngularModule, ModalCabeceraComponent],
   providers: [
     {
       provide: LUCIDE_ICONS,
       multi: true,
       useValue: new LucideIconProvider({
-        AlertCircle, Building2, ArrowRight, Hash, Phone, Mail,
-        DollarSign, Receipt, TrendingUp, TrendingDown, Minus,
-        TriangleAlert, Lock, CalendarClock, CalendarRange, X, Wallet,
-  UtensilsCrossed, CalendarCheck, Dumbbell, Car, Store, Smartphone, Trophy,
+        AlertCircle,
+        Building2,
+        ArrowRight,
+        Hash,
+        Phone,
+        Mail,
+        DollarSign,
+        Receipt,
+        TrendingUp,
+        TrendingDown,
+        Minus,
+        TriangleAlert,
+        Lock,
+        CalendarClock,
+        CalendarRange,
+        X,
+        Wallet,
+        UtensilsCrossed,
+        CalendarCheck,
+        Dumbbell,
+        Car,
+        Store,
+        Smartphone,
+        Trophy,
+        CircleCheck,
+        Clock,
       }),
     },
   ],
   templateUrl: './admin-dashboard.component.html',
-  styleUrl:    './admin-dashboard.component.scss',
+  styleUrl: './admin-dashboard.component.scss',
 })
 export class AdminDashboardComponent implements OnInit {
-  private readonly authService  = inject(AuthService);
+  private readonly authService = inject(AuthService);
   private readonly adminService = inject(AdminService);
-  private readonly router       = inject(Router);
+  private readonly router = inject(Router);
 
   protected readonly formatearDia = formatearDia;
   protected readonly diasGracia = DIAS_GRACIA_PLAN;
@@ -99,7 +166,7 @@ export class AdminDashboardComponent implements OnInit {
 
   protected readonly loadingState = signal<LoadingState>('idle');
   private readonly _negocios = signal<Negocio[]>([]);
-  private readonly _tipos    = signal<TipoNegocio[]>([]);
+  private readonly _tipos = signal<TipoNegocio[]>([]);
 
   /** Negocio cuyo plan pide un aviso antes de entrar (abre el modal). */
   protected readonly aviso = signal<NegocioVista | null>(null);
@@ -111,8 +178,10 @@ export class AdminDashboardComponent implements OnInit {
   protected readonly isSuperAdmin = computed(() => {
     const u = this.user();
     if (!u) return false;
-    return u.roles_globales.some((r) => r.descripcion === SUPER_ADMIN_ROL) ||
-           u.negocios.some((n) => n.roles.some((r) => r.descripcion === SUPER_ADMIN_ROL));
+    return (
+      u.roles_globales.some((r) => r.descripcion === SUPER_ADMIN_ROL) ||
+      u.negocios.some((n) => n.roles.some((r) => r.descripcion === SUPER_ADMIN_ROL))
+    );
   });
 
   /** Mapa id_tipo_negocio → nombre del tipo, para etiquetar cada negocio. */
@@ -135,6 +204,31 @@ export class AdminDashboardComponent implements OnInit {
     })),
   );
 
+  /**
+   * Las tarjetas en dos grupos y por urgencia. Dentro de cada clave, el que vence antes primero;
+   * a igualdad, por nombre. Un grupo vacío no se devuelve (y así no se pinta su rótulo).
+   */
+  protected readonly grupos = computed<GrupoNegocios[]>(() => {
+    const atencion: NegocioVista[] = [];
+    const alDia: NegocioVista[] = [];
+    for (const n of this.negocios()) {
+      const clave = n.vencimiento?.clave;
+      if (clave && ORDEN_URGENCIA[clave] !== undefined) atencion.push(n);
+      else alDia.push(n);
+    }
+    const porNombre = (a: NegocioVista, b: NegocioVista) => a.nombre.localeCompare(b.nombre, 'es');
+    atencion.sort(
+      (a, b) =>
+        ORDEN_URGENCIA[a.vencimiento!.clave]! - ORDEN_URGENCIA[b.vencimiento!.clave]! ||
+        (a.vencimiento!.dias ?? 0) - (b.vencimiento!.dias ?? 0) ||
+        porNombre(a, b),
+    );
+    return [
+      { id: 'atencion' as const, titulo: 'Requieren atención', negocios: atencion },
+      { id: 'al-dia' as const, titulo: 'Al día', negocios: alDia },
+    ].filter((g) => g.negocios.length > 0);
+  });
+
   // ── Métricas (solo Super Admin) ─────────────────────────────
   protected readonly metricas = signal<MetricasResumen | null>(null);
 
@@ -142,15 +236,38 @@ export class AdminDashboardComponent implements OnInit {
     const m = this.metricas();
     if (!m) return [];
     return [
-      { icon: 'building-2', accent: 'blue', label: 'Negocios activos hoy',
-        valor: String(m.negocios_activos.valor), tendencia: m.negocios_activos.tendencia, sub: 'vs ayer' },
-      { icon: 'dollar-sign', accent: 'green', label: 'Ingresos del día',
-        valor: this.formatCOP(m.ingresos.valor), tendencia: m.ingresos.tendencia, sub: 'vs ayer' },
-      { icon: 'receipt', accent: 'purple', label: 'Transacciones hoy',
-        valor: String(m.transacciones.valor), tendencia: m.transacciones.tendencia, sub: 'vs ayer' },
-      { icon: 'trending-up', accent: 'orange', label: 'Conversión a plan',
-        valor: `${m.conversion.valor}%`, tendencia: m.conversion.tendencia,
-        sub: `${m.conversion.pagados} de ${m.conversion.total} negocios` },
+      {
+        icon: 'building-2',
+        accent: 'blue',
+        label: 'Negocios activos hoy',
+        valor: String(m.negocios_activos.valor),
+        tendencia: m.negocios_activos.tendencia,
+        sub: 'vs ayer',
+      },
+      {
+        icon: 'dollar-sign',
+        accent: 'green',
+        label: 'Ingresos del día',
+        valor: this.formatCOP(m.ingresos.valor),
+        tendencia: m.ingresos.tendencia,
+        sub: 'vs ayer',
+      },
+      {
+        icon: 'receipt',
+        accent: 'purple',
+        label: 'Transacciones hoy',
+        valor: String(m.transacciones.valor),
+        tendencia: m.transacciones.tendencia,
+        sub: 'vs ayer',
+      },
+      {
+        icon: 'trending-up',
+        accent: 'orange',
+        label: 'Conversión a plan',
+        valor: `${m.conversion.valor}%`,
+        tendencia: m.conversion.tendencia,
+        sub: `${m.conversion.pagados} de ${m.conversion.total} negocios`,
+      },
     ];
   });
 
@@ -161,22 +278,22 @@ export class AdminDashboardComponent implements OnInit {
   private readonly MODULO_APPS: Record<string, string> = {
     PARQUEADERO: environment.parqueaderoAppUrl,
     RESTAURANTE: environment.negocioAppUrl,
-    GIMNASIO:    environment.gymAppUrl,
-    TIENDA:      environment.tiendaAppUrl,
-    RESERVA:     environment.reservaAppUrl,
-    CELULARES:   environment.celularesAppUrl,
-    EVENTOS:     environment.eventosAppUrl,
+    GIMNASIO: environment.gymAppUrl,
+    TIENDA: environment.tiendaAppUrl,
+    RESERVA: environment.reservaAppUrl,
+    CELULARES: environment.celularesAppUrl,
+    EVENTOS: environment.eventosAppUrl,
   };
 
   /** El ícono de la tarjeta según el módulo: se reconoce de un vistazo qué clase de negocio es. */
   private readonly ICONO_MODULO: Record<string, string> = {
     RESTAURANTE: 'utensils-crossed',
-    RESERVA:     'calendar-check',
-    CELULARES:   'smartphone',
-    GIMNASIO:    'dumbbell',
+    RESERVA: 'calendar-check',
+    CELULARES: 'smartphone',
+    GIMNASIO: 'dumbbell',
     PARQUEADERO: 'car',
-    TIENDA:      'store',
-    EVENTOS:     'trophy',
+    TIENDA: 'store',
+    EVENTOS: 'trophy',
   };
 
   protected iconoModulo(tipoNombre: string | undefined): string {
@@ -226,7 +343,7 @@ export class AdminDashboardComponent implements OnInit {
 
   // ===================== Acciones =====================
 
-  /** «Administrar»: revisa el plan y entra, avisa y entra, o avisa y se queda. */
+  /** «Entrar»: revisa el plan y entra, avisa y entra, o avisa y se queda. */
   protected administrar(negocio: NegocioVista): void {
     const v = negocio.vencimiento;
     if (!v || !v.requiereAviso) {
@@ -267,15 +384,131 @@ export class AdminDashboardComponent implements OnInit {
     this.router.navigate(['/admin/mis-pagos']);
   }
 
-  /** Texto corto bajo el identificador de la tarjeta. */
-  protected detallePlan(v: Vencimiento): string {
+  /**
+   * ¿El negocio no tiene plan y este usuario puede elegirlo? Entonces su botón es «Elegir plan»,
+   * no «Administrar». Mis pagos es solo del ADMINISTRADOR del negocio (y del super admin): a un
+   * cajero se le deja «Administrar», cuyo aviso le dice a quién acudir.
+   */
+  protected sinPlan(n: NegocioVista): boolean {
+    if (n.vencimiento?.clave !== 'SIN_PLAN') return false;
+    if (this.isSuperAdmin()) return true;
+    const mio = this.user()?.negocios.find((x) => x.id_negocio === n.id_negocio);
+    return !!mio?.roles.some((r) => r.descripcion.trim().toUpperCase() === 'ADMINISTRADOR');
+  }
+
+  /**
+   * «Elegir plan» y «Ver plan»: a Mis pagos con este negocio ya elegido (`?negocio=<id>` lo
+   * preselecciona).
+   */
+  protected elegirPlan(n: NegocioVista): void {
+    this.router.navigate(['/admin/mis-pagos'], { queryParams: { negocio: n.id_negocio } });
+  }
+
+  /** El oficio en frase normal (ver `enFrase` en estado-plan.ts). */
+  protected readonly enFrase = enFrase;
+
+  /** Clases del sello del plan: el mismo mapa de color que Negocios y Mis pagos. */
+  protected readonly claseSello = claseSello;
+
+  /** Iniciales para el cuadro del negocio (no hay logo en lo que manda `/mis-negocios`). */
+  protected readonly iniciales = inicialesNegocio;
+
+  /** Negocios cuyo logo no cargó: vuelven a las iniciales. */
+  private readonly _logosFallidos = signal<ReadonlySet<number>>(new Set());
+
+  /** URL absoluta del logo (lo sirve la API: su origen, sin `/admin`), o null si no hay o falló. */
+  protected urlLogo(n: Negocio): string | null {
+    const ruta = n.logo_url;
+    if (!ruta || this._logosFallidos().has(n.id_negocio)) return null;
+    if (/^https?:\/\//i.test(ruta)) return ruta;
+    return `${environment.apiUrl.replace(/\/admin\/?$/, '')}${ruta.startsWith('/') ? '' : '/'}${ruta}`;
+  }
+
+  protected logoFallido(n: Negocio): void {
+    this._logosFallidos.update((s) => new Set(s).add(n.id_negocio));
+  }
+
+  /**
+   * La línea gris bajo el nombre: oficio · NIT. La ciudad y el número de usuarios no vienen en
+   * `/admin/mis-negocios`; cuando vengan, se suman aquí y nada más cambia.
+   */
+  protected lineaNegocio(n: NegocioVista): string {
+    return [enFrase(n.oficioNombre), n.nit ? `NIT ${n.nit}` : ''].filter(Boolean).join(' · ');
+  }
+
+  /** Nombre del plan: en una prueba, el plan que se está probando. */
+  protected nombrePlan(n: NegocioVista): string {
+    const p = n.plan;
+    if (!p) return '';
+    return (p.es_prueba && p.nombre_plan) || p.nombre;
+  }
+
+  /**
+   * Detalle bajo el nombre del plan: si es prueba, lo dice; si no, qué módulos aparte trae (por
+   * feature, nunca por el nombre del plan — ADR-021). El cupo de facturas al mes no viene en
+   * `/mis-negocios`: no se inventa.
+   */
+  protected detallePlanTarjeta(n: NegocioVista): string {
+    if (n.plan?.es_prueba) return 'Prueba gratuita';
+    const f = n.features ?? [];
+    const wa = f.includes('asistente_ia');
+    const fe = f.includes('facturacion_electronica');
+    if (wa && fe) return 'Con WhatsApp y facturación';
+    if (fe) return 'Con facturación electrónica';
+    if (wa) return 'Con asistente de WhatsApp';
+    return '';
+  }
+
+  /** Monto del próximo pago: el precio del plan. `0` es un plan sin costo. */
+  protected montoPlan(n: NegocioVista): string {
+    const precio = Number(n.plan?.precio ?? 0);
+    return precio > 0 ? this.formatCOP(precio) : 'Sin costo';
+  }
+
+  /** La fecha del próximo pago, dicha según la situación del plan. */
+  protected fechaPago(v: Vencimiento): string {
     switch (v.clave) {
-      case 'PENDIENTE': return v.inicio ? `Inicia el ${formatearDia(v.inicio)}` : 'Aún no inicia';
-      case 'GRACIA':    return `Venció el ${formatearDia(v.fin)}`;
-      case 'VENCIDO':   return v.fin ? `Venció el ${formatearDia(v.fin)}` : 'Plan vencido';
-      case 'SIN_PLAN':  return 'No tiene un plan activo';
-      default:          return v.fin ? `Vence el ${formatearDia(v.fin)}` : 'Sin fecha de vencimiento';
+      case 'PENDIENTE':
+        return v.inicio ? `Inicia el ${formatearDia(v.inicio)}` : 'Aún no inicia';
+      case 'GRACIA':
+      case 'VENCIDO':
+        return v.fin ? `Venció el ${formatearDia(v.fin)}` : 'Plan vencido';
+      default:
+        return v.fin ? formatearDia(v.fin) : 'Sin fecha de vencimiento';
     }
+  }
+
+  /**
+   * «Ver plan» lleva a Mis pagos, que es solo del ADMINISTRADOR del negocio (y del super admin):
+   * a los demás roles no se les ofrece un botón que el guard les cerraría.
+   */
+  protected puedeVerPlan(n: NegocioVista): boolean {
+    if (this.isSuperAdmin()) return true;
+    const mio = this.user()?.negocios.find((x) => x.id_negocio === n.id_negocio);
+    return !!mio?.roles.some((r) => r.descripcion.trim().toUpperCase() === 'ADMINISTRADOR');
+  }
+
+  /** Ícono de la situación del plan: se lee el estado sin depender del color. */
+  protected iconoSituacion(v: Vencimiento): string {
+    switch (v.clave) {
+      case 'AL_DIA':
+        return v.fin ? 'calendar-check' : 'circle-check';
+      case 'POR_VENCER':
+        return 'clock';
+      case 'GRACIA':
+        return 'triangle-alert';
+      case 'VENCIDO':
+        return 'lock';
+      case 'PENDIENTE':
+        return 'calendar-clock';
+      default:
+        return 'alert-circle';
+    }
+  }
+
+  /** Vencido, sin plan o por iniciar: el botón lleva candado y el aviso explica por qué. */
+  protected bloqueado(n: NegocioVista): boolean {
+    return !!n.vencimiento && !n.vencimiento.puedeEntrar;
   }
 
   /**
@@ -295,36 +528,59 @@ export class AdminDashboardComponent implements OnInit {
     }
 
     const token = this.authService.getAccessToken();
-    if (!token) { this.authService.logout(); return; }
+    if (!token) {
+      this.authService.logout();
+      return;
+    }
 
-    const moduloPath: 'restaurante' | 'parqueadero' | 'gym' | 'tienda' | 'reserva' | 'celulares' | 'eventos' | null =
-      appUrl === environment.negocioAppUrl     ? 'restaurante' :
-      appUrl === environment.parqueaderoAppUrl ? 'parqueadero' :
-      appUrl === environment.gymAppUrl         ? 'gym' :
-      appUrl === environment.tiendaAppUrl      ? 'tienda' :
-      appUrl === environment.reservaAppUrl     ? 'reserva' :
-      appUrl === environment.celularesAppUrl   ? 'celulares' :
-      appUrl === environment.eventosAppUrl     ? 'eventos' :
-      null;
+    const moduloPath:
+      | 'restaurante'
+      | 'parqueadero'
+      | 'gym'
+      | 'tienda'
+      | 'reserva'
+      | 'celulares'
+      | 'eventos'
+      | null =
+      appUrl === environment.negocioAppUrl
+        ? 'restaurante'
+        : appUrl === environment.parqueaderoAppUrl
+          ? 'parqueadero'
+          : appUrl === environment.gymAppUrl
+            ? 'gym'
+            : appUrl === environment.tiendaAppUrl
+              ? 'tienda'
+              : appUrl === environment.reservaAppUrl
+                ? 'reserva'
+                : appUrl === environment.celularesAppUrl
+                  ? 'celulares'
+                  : appUrl === environment.eventosAppUrl
+                    ? 'eventos'
+                    : null;
 
     if (!moduloPath) {
       window.location.href = `${appUrl}/`;
       return;
     }
 
-    this.adminService.generarCodigoAcceso(moduloPath, {
-      token,
-      id_negocio: negocio.id_negocio,
-    }).subscribe({
-      next: (code) => {
-        if (!code) { this.authService.logout(); return; }
-        window.location.href = `${appUrl}/auth/callback?code=${encodeURIComponent(code)}`;
-      },
-      error: () => {
-        // Sin código no podemos transferir sesión: forzar relogin.
-        this.authService.logout();
-      },
-    });
+    this.adminService
+      .generarCodigoAcceso(moduloPath, {
+        token,
+        id_negocio: negocio.id_negocio,
+      })
+      .subscribe({
+        next: (code) => {
+          if (!code) {
+            this.authService.logout();
+            return;
+          }
+          window.location.href = `${appUrl}/auth/callback?code=${encodeURIComponent(code)}`;
+        },
+        error: () => {
+          // Sin código no podemos transferir sesión: forzar relogin.
+          this.authService.logout();
+        },
+      });
   }
 
   protected retry(): void {
@@ -337,9 +593,7 @@ export class AdminDashboardComponent implements OnInit {
     this.loadingState.set('loading');
     forkJoin({
       negocios: this.adminService.getMisNegociosUsuario(),
-      tipos: this.adminService.getTiposNegocio().pipe(
-        catchError(() => of([] as TipoNegocio[])),
-      ),
+      tipos: this.adminService.getTiposNegocio().pipe(catchError(() => of([] as TipoNegocio[]))),
     }).subscribe({
       next: ({ negocios, tipos }) => {
         this._negocios.set(negocios);

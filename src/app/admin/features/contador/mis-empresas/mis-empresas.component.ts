@@ -6,7 +6,6 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { TitleCasePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Subscription, distinctUntilChanged, map } from 'rxjs';
@@ -21,13 +20,22 @@ import {
   TriangleAlert,
   XCircle,
   CircleAlert,
+  Building2,
+  UtensilsCrossed,
+  CalendarCheck,
+  Smartphone,
+  Dumbbell,
+  Car,
+  Store,
+  Trophy,
 } from '../../../../core/icons/phosphor';
 
 import { ContadorService } from '../../../data-access/contador.service';
 import { InvitacionesContadorComponent } from './invitaciones/invitaciones.component';
 import { AuthService } from '../../../../auth/data-access/auth.service';
 import { esSuperAdmin } from '../../../../auth/models/roles';
-import { AlertaEmpresa, Empresa } from '../../../models/contador.models';
+import { LogoNegocioComponent } from '../logo-negocio/logo-negocio.component';
+import { AlertaEmpresa, Empresa, NivelAlerta } from '../../../models/contador.models';
 import {
   NIVEL_ALERTA,
   SEMAFORO,
@@ -44,6 +52,17 @@ import {
 
 type FiltroEmpresas = 'todas' | 'alertas';
 
+/** El ícono de cada módulo (el mismo mapa que las tarjetas de negocio del Inicio). */
+const ICONO_MODULO: Record<string, string> = {
+  RESTAURANTE: 'utensils-crossed',
+  RESERVA: 'calendar-check',
+  CELULARES: 'smartphone',
+  GIMNASIO: 'dumbbell',
+  PARQUEADERO: 'car',
+  TIENDA: 'store',
+  EVENTOS: 'trophy',
+};
+
 /** Cuántas alertas se enseñan en la tarjeta; el resto está en la ficha. */
 const ALERTAS_EN_TARJETA = 3;
 
@@ -59,7 +78,7 @@ const ALERTAS_EN_TARJETA = 3;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   // CUENTAS-Y-MODOS (ADR-034 Enmienda 1): invitaciones y «Pedir acceso» de la contadora.
-  imports: [RouterLink, LucideAngularModule, TitleCasePipe, InvitacionesContadorComponent],
+  imports: [RouterLink, LucideAngularModule, InvitacionesContadorComponent, LogoNegocioComponent],
   providers: [
     {
       provide: LUCIDE_ICONS,
@@ -74,6 +93,14 @@ const ALERTAS_EN_TARJETA = 3;
         Search,
         TriangleAlert,
         XCircle,
+        Building2,
+        UtensilsCrossed,
+        CalendarCheck,
+        Smartphone,
+        Dumbbell,
+        Car,
+        Store,
+        Trophy,
       }),
     },
   ],
@@ -108,6 +135,8 @@ export class MisEmpresasComponent {
   protected readonly etiquetaMes = computed(() => etiquetaPeriodo(this.periodo()));
 
   protected readonly empresas = this.contador.empresas;
+  /** Empresas ligadas que no se listan porque su plan no trae el portal. */
+  protected readonly sinPortal = this.contador.sinPortal;
   protected readonly cargando = this.contador.cargando;
   protected readonly error = signal<string | null>(null);
   /** Ya contestó el servidor al menos una vez (para no pintar «no hay empresas» mientras carga). */
@@ -116,8 +145,16 @@ export class MisEmpresasComponent {
   protected readonly filtro = signal<FiltroEmpresas>('todas');
   protected readonly busqueda = signal('');
 
+  /** Las que no están al día (ámbar o rojo): el mismo criterio del semáforo del servidor. */
   protected readonly conAlertas = computed(
     () => this.empresas().filter((e) => e.semaforo !== 'VERDE').length,
+  );
+
+  /** Las que, además de lo que tienen todas, tienen algo suyo (para el subtítulo). */
+  protected readonly conAlgoPropio = computed(
+    () =>
+      this.empresas().filter((e) => e.semaforo !== 'VERDE' && this.alertasPropias(e).length > 0)
+        .length,
   );
 
   protected readonly visibles = computed(() => {
@@ -135,7 +172,10 @@ export class MisEmpresasComponent {
       })
       .sort(
         (a, b) =>
-          pesoSemaforo(a) - pesoSemaforo(b) || (a.nombre ?? '').localeCompare(b.nombre ?? '', 'es'),
+          pesoSemaforo(a) - pesoSemaforo(b) ||
+          // Dentro del mismo color, primero la que tiene algo propio (no solo lo de todas).
+          Number(this.alertasPropias(b).length > 0) - Number(this.alertasPropias(a).length > 0) ||
+          (a.nombre ?? '').localeCompare(b.nombre ?? '', 'es'),
       );
   });
 
@@ -171,18 +211,92 @@ export class MisEmpresasComponent {
     });
   }
 
+  /**
+   * Los avisos que tienen TODAS las empresas (con dos o más): se dicen una vez arriba, en una
+   * franja, en vez de repetirlos en cada tarjeta. Solo cambia dónde se pintan, no cuáles hay.
+   */
+  protected readonly alertasComunes = computed<AlertaEmpresa[]>(() => {
+    const es = this.empresas();
+    if (es.length < 2) return [];
+    const [primera, ...resto] = es;
+    return ordenarAlertas(primera.alertas).filter((a) =>
+      resto.every((e) => (e.alertas ?? []).some((b) => b.texto === a.texto)),
+    );
+  });
+
+  /** Lo que distingue a la empresa: sus avisos menos los que tienen todas. */
+  protected alertasPropias(e: Empresa): AlertaEmpresa[] {
+    const comunes = new Set(this.alertasComunes().map((a) => a.texto));
+    return ordenarAlertas(e.alertas).filter((a) => !comunes.has(a.texto));
+  }
+
   protected alertasVisibles(e: Empresa): AlertaEmpresa[] {
-    return ordenarAlertas(e.alertas).slice(0, ALERTAS_EN_TARJETA);
+    return this.alertasPropias(e).slice(0, ALERTAS_EN_TARJETA);
   }
 
   protected alertasOcultas(e: Empresa): number {
-    return Math.max(0, (e.alertas?.length ?? 0) - ALERTAS_EN_TARJETA);
+    return Math.max(0, this.alertasPropias(e).length - ALERTAS_EN_TARJETA);
+  }
+
+  /**
+   * El aviso común en la franja: minúscula solo la primera letra, y solo si la segunda no es
+   * mayúscula (así «DIAN», «NIT» o «RUT» al principio no se vuelven «dian»).
+   */
+  protected enFrase(texto: string): string {
+    const t = (texto ?? '').trim().replace(/\.+$/, '');
+    const [a, b] = [t.charAt(0), t.charAt(1)];
+    const sigla = !!b && b === b.toUpperCase() && b !== b.toLowerCase();
+    return sigla ? t : a.toLowerCase() + t.slice(1);
+  }
+
+  protected nombre(e: Empresa): string {
+    return e.nombre || 'Empresa #' + e.id_negocio;
+  }
+
+  /**
+   * ¿La empresa no tiene cifras que el portal sepa leer? (su módulo no se lee todavía y no emite
+   * con EscalApp). Entonces la tarjeta lleva una sola línea del módulo, nunca un bloque gris.
+   */
+  protected sinCifras(e: Empresa): boolean {
+    return !!e.cifras && !e.cifras.soportado && !e.fe?.configurada;
+  }
+
+  /** «RESERVA» → «Reserva»; sin módulo, vacío. */
+  protected nombreModulo(e: Empresa): string {
+    const t = (e.modulo ?? '').trim().toLocaleLowerCase('es');
+    return t ? t.charAt(0).toLocaleUpperCase('es') + t.slice(1) : '';
+  }
+
+  /** El ícono del módulo, el mismo que en las tarjetas del Inicio. */
+  protected iconoModulo(modulo: string | null | undefined): string {
+    return ICONO_MODULO[(modulo ?? '').toUpperCase().replace(/\s+/g, '_')] ?? 'building-2';
+  }
+
+  /** Nivel de la alerta → modificador de `.es-negocio__aviso`. */
+  protected tonoAlerta(nivel: NivelAlerta): 'error' | 'warning' | 'info' {
+    return nivel === 'ROJO' ? 'error' : nivel === 'AMBAR' ? 'warning' : 'info';
   }
 
   protected nit(e: Empresa): string | null {
     const f = e.fiscal;
     if (!f?.numero_documento) return null;
     return f.dv ? `${f.numero_documento}-${f.dv}` : f.numero_documento;
+  }
+
+  /**
+   * La segunda línea gris de la tarjeta: régimen, responsabilidades y si emite con EscalApp. Vacía
+   * si la empresa no tiene nada de eso registrado.
+   */
+  protected lineaFiscal(e: Empresa): string {
+    const partes = this.responsabilidades(e);
+    if (e.fe) {
+      partes.push(
+        e.fe.configurada
+          ? `Factura electrónica: ${etiquetaFe(e.fe.estado, e.fe.ambiente)}`
+          : 'No emite con EscalApp',
+      );
+    }
+    return partes.join(' · ');
   }
 
   protected responsabilidades(e: Empresa): string[] {

@@ -1,4 +1,5 @@
-// Índigo corporativo (`--color-*` de `src/styles/_theme.scss`), igual que el resto de la consola.
+// Panel del asistente comercial de EscalApp. Piezas globales de `_theme.scss` (sellos, capas) y
+// pestañas de `_pestanas.scss`; aquí solo la colocación.
 
 :host {
   display: block;
@@ -8,14 +9,20 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 24px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: 24px;
+
+  > div:first-child {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
 
   h1 {
     margin: 0 0 4px;
     font-size: 1.5rem;
     font-weight: 700;
+    letter-spacing: -0.01em;
   }
 
   p {
@@ -27,109 +34,197 @@
   }
 }
 
-.wae-estado {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+// Subtítulo de una línea con su «¿Cómo funciona?» detrás, en el mismo renglón. Va en línea (no en
+// flex) para que en el teléfono el botón siga a la última palabra en vez de bajar a un renglón
+// propio: dos renglones en vez de tres.
+.wae-sub > span {
+  margin-right: 6px;
+}
 
-  li {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    background: var(--color-surface, #fff);
-    color: var(--color-text-secondary);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
+.wae-como {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 6px;
+  white-space: nowrap;
+  vertical-align: baseline;
+  border: 0;
+  border-radius: var(--radius-pieza, 6px);
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out, ease);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    }
   }
 
-  &__alerta {
-    border-color: color-mix(in srgb, #d97706 45%, transparent) !important;
-    background: #fffbeb !important;
-    color: #92400e !important;
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  &[aria-expanded='true'] {
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
   }
 }
 
-.wae-pestanas {
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--color-border);
-  margin-bottom: 18px;
+.wae-como-panel {
+  max-width: 68ch;
+  margin-top: 10px;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  animation: wae-como-entra 180ms var(--ease-out, ease);
 
-  button {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 10px 16px;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    background: transparent;
-    color: var(--color-text-secondary);
-    font-family: inherit;
-    font-size: 0.875rem;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: color 120ms ease-out;
-
-    &:hover:not(:disabled) {
-      color: var(--color-primary);
-    }
-
-    &:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+  &[hidden] {
+    display: none;
   }
 
-  &__activa {
-    color: var(--color-primary) !important;
-    border-bottom-color: var(--color-primary) !important;
+  ul {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding-left: 1.1em;
+  }
+
+  li::marker {
+    color: var(--color-primary);
+  }
+}
+
+@keyframes wae-como-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+// Estado del asistente: el número en sello callado; «N esperando asesor» relleno porque pide
+// contestar ya. Sin nadie esperando, la cifra de la semana va como texto.
+.wae-estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-top: 4px;
+
+  &__texto {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+}
+
+// En el celular las cuatro pestañas no caben y la fila se desliza: un desvanecido de 24 px en el
+// lado donde queda algo escondido dice «hay más» (una pestaña cortada en seco parecía un error).
+.wae-pestanas {
+  --fade-izq: 0px;
+  --fade-der: 0px;
+  margin-bottom: 20px;
+  scroll-padding-inline: 24px;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    black var(--fade-izq),
+    black calc(100% - var(--fade-der)),
+    transparent 100%
+  );
+
+  &--izq {
+    --fade-izq: 24px;
+  }
+
+  &--der {
+    --fade-der: 24px;
+  }
+
+  // Rótulo corto solo en el teléfono (ver abajo). `display: none` lo saca también del árbol de
+  // accesibilidad: el nombre de la pestaña es siempre el que se ve.
+  .wae-corto {
+    display: none;
+  }
+
+  // A 390 las cuatro pestañas caben sin desplazar (ronda 3): sin ícono, 14 px y rótulos cortos
+  // en las dos largas («Chats», «Ajustes»). Antes la fila se deslizaba y dejaba una pestaña
+  // partida a la izquierda («…cimiento»).
+  @media (max-width: 480px) {
+    .ui-pestana {
+      gap: 0;
+      padding: 0 0.5rem;
+      font-size: var(--font-size-sm);
+
+      lucide-icon {
+        display: none;
+      }
+    }
+
+    .wae-largo {
+      display: none;
+    }
+
+    .wae-corto {
+      display: inline;
+    }
   }
 }
 
 .wae-aviso {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
-  padding: 10px 14px;
   margin-bottom: 16px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
-  color: var(--color-primary);
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+  color: var(--color-text-primary);
+
+  > lucide-icon {
+    flex: none;
+  }
 
   span {
-    flex: 1 1 auto;
+    flex: 1 1 240px;
+    min-width: 0;
   }
 
   code {
     padding: 1px 6px;
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    border-radius: var(--radius-pieza);
+    background: var(--color-surface);
     font-size: 0.85em;
+    // El comando no se parte («--» en un renglón y «aplicar» en el otro): si no cabe en la línea,
+    // baja entero al suyo y se desliza de lado.
+    white-space: nowrap;
+
+    @media (max-width: 600px) {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      margin-top: 4px;
+      overflow-x: auto;
+    }
   }
 
-  button {
-    border: 1px solid currentColor;
-    border-radius: 6px;
-    background: transparent;
-    color: inherit;
-    padding: 4px 10px;
-    font: inherit;
-    cursor: pointer;
+  &--aviso {
+    background: var(--color-warning-bg);
+
+    > lucide-icon {
+      color: var(--color-warning);
+    }
   }
 
   &--error {
-    background: #fef2f2;
-    color: #b91c1c;
+    background: var(--color-error-bg);
+
+    > lucide-icon {
+      color: var(--color-error);
+    }
   }
 }
 
@@ -153,7 +248,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wae-spin {
+  .wae-spin,
+  .wae-como-panel {
     animation: none;
   }
+
+  .wae-como {
+    transition: none;
+  }
+}
+
+/* La Bandeja calcula su alto como «pantalla menos 8rem»; aquí, encima tiene el título, el
+   subtítulo y las pestañas (~9,5rem más), y sin descontarlos el campo para escribir quedaba
+   debajo del borde de la pantalla a 1440×900 (comentario 4.2 del dueño). */
+.wae-bandeja {
+  --bdj-extra: 9.5rem;
 }

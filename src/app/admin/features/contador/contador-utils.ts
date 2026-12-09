@@ -3,8 +3,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   AlertaEmpresa,
   EstadoDocumentoFe,
+  MedioTipo,
   NivelAlerta,
   Semaforo,
+  SemaforoEfectivo,
   TipoDocumentoFe,
 } from '../../models/contador.models';
 
@@ -86,10 +88,45 @@ const formatoPesos = new Intl.NumberFormat('es-CO', {
   maximumFractionDigits: 0,
 });
 
+/** El año de un periodo `AAAA-MM`; si no es válido, el del mes en curso. */
+export function anioDe(periodo: string | null | undefined): number {
+  const m = /^(\d{4})-/.exec(periodo ?? '');
+  return m ? Number(m[1]) : Number(periodoActual().slice(0, 4));
+}
+
+/** Medio de pago de una compra o gasto: texto y tono del sello (siempre con palabra, no solo color). */
+export const MEDIO_TIPO: Record<MedioTipo, { texto: string; clase: string }> = {
+  EFECTIVO: { texto: 'Efectivo', clase: 'ct-pill--aviso' },
+  BANCARIZADO: { texto: 'Bancarizado', clase: 'ct-pill--ok' },
+  SIN_MEDIO: { texto: 'Sin medio', clase: '' },
+};
+
+/** Semáforo del informe de efectivo (el servidor dice AMARILLO, no AMBAR). */
+export const SEMAFORO_EFECTIVO: Record<
+  SemaforoEfectivo,
+  { texto: string; icono: string; clase: string }
+> = {
+  ROJO: { texto: 'Requiere acción', icono: 'x-circle', clase: 'ct-pill--error' },
+  AMARILLO: { texto: 'Revisar', icono: 'triangle-alert', clase: 'ct-pill--aviso' },
+  VERDE: { texto: 'Dentro de los límites', icono: 'circle-check', clase: 'ct-pill--ok' },
+};
+
+/** Tono de una barra de proporción: lo que ya pasó del límite, o está cerca, no pasa en silencio. */
+export function tonoProporcion(proporcion: number | null | undefined): 'ok' | 'aviso' | 'error' {
+  const p = Number(proporcion) || 0;
+  return p >= 1 ? 'error' : p >= 0.8 ? 'aviso' : 'ok';
+}
+
 /** `$ 1.234.567`. Un `null` se pinta como raya. */
 export function dinero(valor: number | null | undefined): string {
   if (valor === null || valor === undefined || Number.isNaN(Number(valor))) return '—';
   return formatoPesos.format(Number(valor));
+}
+
+/** `12,5 %` — un decimal, con coma. `valor` ya viene en porcentaje (45 = 45 %). */
+export function porcentaje(valor: number | null | undefined): string {
+  const n = Number(valor) || 0;
+  return `${n.toLocaleString('es-CO', { maximumFractionDigits: 1 })} %`;
 }
 
 /** `1.234`. */

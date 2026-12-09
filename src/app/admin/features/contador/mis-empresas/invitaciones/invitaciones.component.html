@@ -28,7 +28,7 @@
             <div class="inv-acciones">
               <button
                 type="button"
-                class="btn btn--outline"
+                class="btn btn--secondary"
                 (click)="responder(v, 'rechazar')"
                 [disabled]="respondiendo() === v.id_vinculo"
               >
@@ -71,7 +71,7 @@
             (input)="nit.set($any($event.target).value)"
           />
         </label>
-        <button type="submit" class="btn btn--outline" [disabled]="enviando()">
+        <button type="submit" class="btn btn--secondary" [disabled]="enviando()">
           <lucide-icon name="send" [size]="16" aria-hidden="true" /> Pedir acceso
         </button>
       </form>

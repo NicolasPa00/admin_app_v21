@@ -19,8 +19,13 @@
     <!-- Los tutoriales de habilitación ante la DIAN (centro de ayuda, consola → facturacion).
          Visible aquí y no solo detrás del «?» del encabezado: es lo primero que busca quien
          llega a esta pantalla. -->
-    <a class="fac__ayuda" href="/ayuda/consola/facturacion" target="_blank" rel="noopener">
-      <lucide-icon name="circle-play" [size]="18"></lucide-icon>
+    <a
+      class="btn btn--secondary fac__guia"
+      href="/ayuda/consola/facturacion"
+      target="_blank"
+      rel="noopener"
+    >
+      <lucide-icon name="circle-play" [size]="18" aria-hidden="true"></lucide-icon>
       Cómo habilitarte ante la DIAN
     </a>
   </header>
@@ -63,11 +68,8 @@
       <p>No tienes ningún negocio activo.</p>
     </div>
   } @else if (!enAsistente()) {
-    <article class="fac__card">
-      <h2 class="fac__card-title">
-        <lucide-icon name="building-2" [size]="18"></lucide-icon>
-        ¿Tu negocio está constituido legalmente?
-      </h2>
+    <article class="es-card fac__card">
+      <h2 class="fac__card-title" id="fac-constituido">¿Tu negocio está constituido legalmente?</h2>
       <p class="fac__ayuda">
         Nos referimos a si está inscrito en la Cámara de Comercio y tiene RUT ante la DIAN.
         <strong>Si todavía no, no pasa nada</strong>: tu negocio funciona igual y no te vamos a
@@ -92,14 +94,17 @@
           }
         </p>
       } @else {
-        <div class="fac__opciones">
+        <div class="fac__opciones" role="radiogroup" aria-labelledby="fac-constituido">
           <button
             type="button"
             class="fac__opcion"
             [class.is-activa]="estadoRegistro() === 'REGISTRADO'"
+            role="radio"
+            [attr.aria-checked]="estadoRegistro() === 'REGISTRADO'"
             [disabled]="guardando()"
             (click)="declararRegistro('REGISTRADO')"
           >
+            <span class="fac__radio" aria-hidden="true"></span>
             <strong>Sí, está constituido</strong>
             <span>Tiene Cámara de Comercio y RUT</span>
           </button>
@@ -108,9 +113,12 @@
             type="button"
             class="fac__opcion"
             [class.is-activa]="estadoRegistro() === 'SIN_REGISTRO'"
+            role="radio"
+            [attr.aria-checked]="estadoRegistro() === 'SIN_REGISTRO'"
             [disabled]="guardando()"
             (click)="declararRegistro('SIN_REGISTRO')"
           >
+            <span class="fac__radio" aria-hidden="true"></span>
             <strong>Todavía no</strong>
             <span>Mi negocio no está formalizado</span>
           </button>
@@ -176,7 +184,7 @@
           }
         }
         <div class="fac__acciones">
-          <button type="button" class="fac__btn fac__btn--primario" (click)="abrirAsistente()">
+          <button type="button" class="btn btn--primary" (click)="abrirAsistente()">
             <lucide-icon name="file-text" [size]="16"></lucide-icon>
             {{
               ficha()?.numero_documento ? 'Ver o editar datos legales' : 'Registrar datos legales'
@@ -198,7 +206,7 @@
     </article>
 
     @if (estadoRegistro() === 'SIN_REGISTRO') {
-      <article class="fac__card fac__card--calma">
+      <article class="es-card fac__card fac__card--calma">
         <h2 class="fac__card-title">
           <lucide-icon name="circle-check" [size]="18"></lucide-icon>
           Listo, no necesitas nada más
@@ -230,7 +238,7 @@
       }
     </ol>
 
-    <article class="fac__card">
+    <article class="es-card fac__card">
       <h2 class="fac__card-title">{{ pasos[paso()].titulo }}</h2>
 
       @switch (paso()) {
@@ -569,14 +577,17 @@
               nombre. Los datos del RUT que corregiste ya quedaron guardados.
             </p>
           } @else {
-            <div class="fac__opciones">
+            <div class="fac__opciones" role="radiogroup" aria-label="Modo de facturación">
               <button
                 type="button"
                 class="fac__opcion"
                 [class.is-activa]="ficha()?.modo_facturacion === 'NINGUNO'"
+                role="radio"
+                [attr.aria-checked]="ficha()?.modo_facturacion === 'NINGUNO'"
                 [disabled]="guardando() || !planPermiteFacturar()"
                 (click)="declararModo('NINGUNO')"
               >
+                <span class="fac__radio" aria-hidden="true"></span>
                 <strong>Apagada</strong>
                 <span>No se transmite nada a la DIAN</span>
               </button>
@@ -585,9 +596,12 @@
                 type="button"
                 class="fac__opcion"
                 [class.is-activa]="ficha()?.modo_facturacion === 'POS'"
+                role="radio"
+                [attr.aria-checked]="ficha()?.modo_facturacion === 'POS'"
                 [disabled]="guardando() || !planPermiteFacturar()"
                 (click)="declararModo('POS')"
               >
+                <span class="fac__radio" aria-hidden="true"></span>
                 <strong>Tiquete POS electrónico</strong>
                 <span>Y factura de venta cuando el cliente la pida</span>
               </button>
@@ -596,9 +610,12 @@
                 type="button"
                 class="fac__opcion"
                 [class.is-activa]="ficha()?.modo_facturacion === 'COMPLETO'"
+                role="radio"
+                [attr.aria-checked]="ficha()?.modo_facturacion === 'COMPLETO'"
                 [disabled]="guardando() || !planPermiteFacturar()"
                 (click)="declararModo('COMPLETO')"
               >
+                <span class="fac__radio" aria-hidden="true"></span>
                 <strong>Completa</strong>
                 <span>POS electrónico y factura de venta automática</span>
               </button>
@@ -614,18 +631,16 @@
       }
 
       <div class="fac__nav">
-        <button type="button" class="fac__btn" [disabled]="guardando()" (click)="atras()">
+        <button type="button" class="btn btn--secondary" [disabled]="guardando()" (click)="atras()">
           {{ paso() === 0 ? 'Cancelar' : 'Atrás' }}
         </button>
 
         @if (paso() < 2) {
-          <button type="button" class="fac__btn fac__btn--primario" (click)="siguiente()">
-            Continuar
-          </button>
+          <button type="button" class="btn btn--primary" (click)="siguiente()">Continuar</button>
         } @else if (paso() === 2) {
           <button
             type="button"
-            class="fac__btn fac__btn--primario"
+            class="btn btn--primary"
             [disabled]="guardando()"
             (click)="guardarYContinuar()"
           >
@@ -637,7 +652,7 @@
             Guardar y continuar
           </button>
         } @else {
-          <button type="button" class="fac__btn fac__btn--primario" (click)="cerrarAsistente()">
+          <button type="button" class="btn btn--primary" (click)="cerrarAsistente()">
             Finalizar
           </button>
         }

@@ -32,7 +32,7 @@ import {
  *   GET  /contador/empresas/:id/documentos/:doc/lineas
  *   GET  /contador/empresas/:id/comprador?tipo_documento&numero_documento
  *   POST /contador/empresas/:id/facturas
- *   POST /contador/empresas/:id/documentos/:doc/(nota-credito|nota-debito|reintentar|reenviar-correo|anular)
+ *   POST /contador/empresas/:id/documentos/:doc/(nota-credito|nota-debito|reintentar|reenviar-correo|anular|descartar)
  *   PUT  /contador/empresas/:id/documentos/:doc/comprador
  */
 @Injectable({ providedIn: 'root' })
@@ -136,6 +136,18 @@ export class EmisionContadorService {
     llave: string,
   ): Observable<{ documento: ResumenEmision; nota: ResumenEmision | null }> {
     return this.escribir('POST', `${this.doc(idNegocio, idDocumento)}/anular`, { motivo }, llave);
+  }
+
+  /**
+   * Descarta un documento que nunca llegó a la DIAN (un cobro de $0 en error): pasa a ANULADO y sale
+   * de «Error». No se borra. Responde `{ id_documento, estado: 'ANULADO' }`.
+   */
+  descartar(
+    idNegocio: number,
+    idDocumento: string,
+    llave: string,
+  ): Observable<{ id_documento: string; estado: string }> {
+    return this.escribir('POST', `${this.doc(idNegocio, idDocumento)}/descartar`, {}, llave);
   }
 
   // ── Privados ───────────────────────────────────────────────

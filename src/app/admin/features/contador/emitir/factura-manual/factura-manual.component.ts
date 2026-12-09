@@ -9,6 +9,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, catchError, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   CircleAlert,
@@ -22,6 +25,7 @@ import {
 
 import { ModalCabeceraComponent } from '../../../../../shared/modal-cabecera/modal-cabecera.component';
 import { ToastService } from '../../../../../shared/toast/toast.service';
+import { ContadorService } from '../../../../data-access/contador.service';
 import { dinero, fechaHora } from '../../contador-utils';
 import { EmisionContadorService, errorDeEmision, nuevaLlave } from '../emision.service';
 import {
@@ -72,7 +76,7 @@ export function hoyBogota(): string {
 }
 
 /**
- * «Nueva factura» del Portal del contador: la factura MANUAL, una venta libre sin pedido
+ * «Facturar una venta» del Portal del contador: la factura MANUAL, una venta libre sin pedido
  * (matriz §1). No mueve caja ni inventario; si es de contado, queda como alerta para que el negocio
  * la concilie. Se abre con `abrir()`; cada apertura crea UNA Idempotency-Key que se reutiliza en
  * los reintentos del mismo formulario.
@@ -81,7 +85,7 @@ export function hoyBogota(): string {
   selector: 'app-factura-manual',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule, ModalCabeceraComponent],
+  imports: [LucideAngularModule, ModalCabeceraComponent, RouterLink],
   providers: [
     {
       provide: LUCIDE_ICONS,
@@ -103,6 +107,7 @@ export function hoyBogota(): string {
 export class FacturaManualComponent {
   private readonly emision = inject(EmisionContadorService);
   private readonly toast = inject(ToastService);
+  private readonly contador = inject(ContadorService);
 
   readonly idNegocio = input.required<number>();
   readonly estado = input.required<EstadoEmision>();
@@ -137,6 +142,29 @@ export class FacturaManualComponent {
   protected readonly revisando = signal(false);
   /** Precios escritos ANTES de impuesto (la base de una cotización B2B); el servidor suma el impuesto. */
   protected readonly sinImpuesto = signal(false);
+
+  /**
+   * El NIT del comprador es de un proveedor del negocio: casi seguro quería registrar una COMPRA y no
+   * facturar una venta (pasó en Mi Pueblo Pastuso, 2026-12-07). Solo avisa; no bloquea, porque un
+   * proveedor también puede ser cliente.
+   */
+  protected readonly proveedorDetectado = signal<{ nombre: string | null } | null>(null);
+  private readonly documentoEscrito = new Subject<string>();
+
+  constructor() {
+    this.documentoEscrito
+      .pipe(
+        debounceTime(400),
+        distinctUntilChanged(),
+        switchMap((doc) =>
+          doc.replace(/\D/g, '').length < 5 || this.consumidorFinal()
+            ? of(null)
+            : this.contador.esProveedor(this.idNegocio(), doc).pipe(catchError(() => of(null))),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((r) => this.proveedorDetectado.set(r?.es_proveedor ? { nombre: r.nombre } : null));
+  }
 
   protected readonly impuestos = computed(() => this.estado().impuestos ?? []);
   protected readonly medios = computed(() => this.estado().medios_pago ?? []);
@@ -199,6 +227,7 @@ export class FacturaManualComponent {
     this.confirmarDuplicado.set(false);
     this.revisando.set(false);
     this.sinImpuesto.set(false);
+    this.proveedorDetectado.set(null);
     const d = this.dialogo()?.nativeElement;
     if (d && !d.open) d.showModal();
   }
@@ -217,6 +246,14 @@ export class FacturaManualComponent {
       return nuevo;
     });
     this.coincidencias.set([]);
+    if (campo === 'numero_documento') this.documentoEscrito.next(valor.trim());
+  }
+
+  protected consumidorFinalCambio(valor: boolean): void {
+    this.consumidorFinal.set(valor);
+    this.coincidencias.set([]);
+    if (valor) this.proveedorDetectado.set(null);
+    else this.documentoEscrito.next(this.comprador().numero_documento.trim());
   }
 
   protected buscarComprador(): void {

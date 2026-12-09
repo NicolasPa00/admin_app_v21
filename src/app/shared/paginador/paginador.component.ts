@@ -13,22 +13,44 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
   template: `
     @if (total() > 0) {
       <nav class="pag" aria-label="Paginación">
-        <span class="pag__info">{{ desde() }}–{{ hasta() }} de {{ total() }}</span>
+        <span class="pag__info"
+          >{{ miles(desde()) }}–{{ miles(hasta()) }} de {{ miles(total()) }}</span
+        >
 
         <div class="pag__nums">
-          <button type="button" class="pag__btn" [disabled]="pagina() <= 1"
-                  (click)="cambiarPagina.emit(pagina() - 1)" aria-label="Página anterior">‹</button>
+          <button
+            type="button"
+            class="pag__btn"
+            [disabled]="pagina() <= 1"
+            (click)="cambiarPagina.emit(pagina() - 1)"
+            aria-label="Página anterior"
+          >
+            ‹
+          </button>
           @for (p of paginas(); track $index) {
             @if (p === null) {
               <span class="pag__gap">…</span>
             } @else {
-              <button type="button" class="pag__btn" [class.pag__btn--on]="p === pagina()"
-                      [attr.aria-current]="p === pagina() ? 'page' : null"
-                      (click)="cambiarPagina.emit(p)">{{ p }}</button>
+              <button
+                type="button"
+                class="pag__btn"
+                [class.pag__btn--on]="p === pagina()"
+                [attr.aria-current]="p === pagina() ? 'page' : null"
+                (click)="cambiarPagina.emit(p)"
+              >
+                {{ miles(p) }}
+              </button>
             }
           }
-          <button type="button" class="pag__btn" [disabled]="pagina() >= totalPaginas()"
-                  (click)="cambiarPagina.emit(pagina() + 1)" aria-label="Página siguiente">›</button>
+          <button
+            type="button"
+            class="pag__btn"
+            [disabled]="pagina() >= totalPaginas()"
+            (click)="cambiarPagina.emit(pagina() + 1)"
+            aria-label="Página siguiente"
+          >
+            ›
+          </button>
         </div>
 
         @if (tamanos().length > 1) {
@@ -55,36 +77,79 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
       font-size: 0.8125rem;
       color: var(--color-text-secondary);
     }
-    .pag__nums { display: flex; align-items: center; gap: 0.25rem; }
+    .pag__nums {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
     .pag__btn {
       min-width: 2rem;
       height: 2rem;
       padding: 0 0.5rem;
       border: 1px solid var(--color-border);
-      border-radius: 8px;
+      border-radius: var(--radius-pieza, 6px);
       background: var(--color-surface);
       color: var(--color-text-primary);
       font: inherit;
+      font-variant-numeric: tabular-nums;
       cursor: pointer;
     }
-    .pag__btn:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); }
-    .pag__btn:disabled { opacity: 0.4; cursor: default; }
+    @media (hover: hover) and (pointer: fine) {
+      .pag__btn:hover:not(:disabled) {
+        border-color: var(--color-primary);
+        color: var(--color-primary);
+      }
+    }
+    .pag__btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
     .pag__btn--on {
       background: var(--color-primary);
       border-color: var(--color-primary);
-      color: #fff;
+      color: var(--color-on-primary);
       font-weight: 600;
     }
-    .pag__btn--on:hover:not(:disabled) { color: #fff; }
-    .pag__gap { padding: 0 0.25rem; }
-    .pag__tam { display: flex; align-items: center; gap: 0.375rem; }
+    .pag__btn--on:hover:not(:disabled) {
+      color: var(--color-on-primary);
+    }
+    .pag__gap {
+      padding: 0 0.25rem;
+    }
+    .pag__tam {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+    /* La flecha va aquí mismo (la caret de Phosphor, la de los demás desplegables): el paginador
+       también se usa fuera del panel y no puede depender del estilo global. */
     .pag__tam select {
+      appearance: none;
+      -webkit-appearance: none;
       height: 2rem;
+      min-width: 4.25rem;
+      padding: 0 1.75rem 0 0.625rem;
       border: 1px solid var(--color-border);
-      border-radius: 8px;
-      background: var(--color-surface);
+      border-radius: var(--radius-pieza, 6px);
+      background-color: var(--color-surface);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%236c6987' d='m213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.5rem center;
+      background-size: 12px 12px;
       color: var(--color-text-primary);
       font: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition:
+        border-color 120ms ease,
+        box-shadow 120ms ease;
+    }
+    /* Foco de UNA línea, como cualquier campo del panel: borde violeta + halo suave (sin el
+       contorno global, que con el halo hacía doble línea). */
+    .pag__tam select:focus-visible {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: var(--focus-campo, 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent));
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -92,7 +157,13 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 export class PaginadorComponent {
   readonly pagina = input.required<number>();
   readonly total = input.required<number>();
+
+  /** Cifras en es-CO (327.244), sin depender de registrar el locale en Angular. */
+  protected miles(n: number | string): string {
+    return typeof n === 'number' ? n.toLocaleString('es-CO') : n;
+  }
   readonly tamano = input(10);
+  /** Las filas por página que se ofrecen en «Filas». */
   readonly tamanos = input<number[]>([10, 25, 50]);
 
   readonly cambiarPagina = output<number>();

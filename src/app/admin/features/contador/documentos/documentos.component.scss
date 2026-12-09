@@ -16,41 +16,19 @@
 
     /* El buscador cabe entero («Número, CUFE o comprador» salía cortado en 240 px). */
     .ct-buscar {
-      flex: 0 1 300px;
+      flex: 1 1 220px;
       max-width: 300px;
     }
   }
 
-  /* Rango de fechas (2026-12-04): desde / hasta, con su etiqueta encima. */
-  &__rango {
-    display: flex;
-    align-items: flex-end;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    min-width: 0;
-
-    > lucide-icon {
-      color: var(--color-text-muted);
-      margin-bottom: 0.55rem;
-    }
+  /* Rango y tipo: `.ct-control` de contador-comun.scss (etiqueta dentro, 40 px). */
+  &__rango,
+  &__tipo {
+    flex: none;
   }
 
-  &__fecha {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    min-width: 0;
-
-    span {
-      font-size: var(--font-size-xs);
-      font-weight: 600;
-      color: var(--color-text-muted);
-    }
-
-    input {
-      min-width: 0;
-      width: 9.5rem;
-    }
+  &__tipo .ct-control__campo {
+    width: 10rem;
   }
 
   &__sr {
@@ -87,20 +65,16 @@
   .dc__busqueda {
     justify-content: stretch;
 
-    > .ct-select,
     .ct-buscar,
-    .dc__rango {
+    .dc__rango,
+    .dc__tipo {
       flex: 1 1 100%;
       max-width: none;
     }
   }
 
-  .dc__fecha {
-    flex: 1 1 0;
-
-    input {
-      width: 100%;
-    }
+  .dc__tipo .ct-control__campo {
+    width: auto;
   }
 
   .dc__accion {
@@ -118,7 +92,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  border-left: 3px solid var(--color-warning);
 }
 
 .dc__nueva {
@@ -171,3 +144,12 @@
   }
 }
 /* --- fin EMISION-FV-NOTAS --- */
+
+.dc__ayuda-venta {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.dc__nota {
+  margin-left: 0.35rem;
+}

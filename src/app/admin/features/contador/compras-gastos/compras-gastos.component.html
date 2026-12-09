@@ -1,0 +1,476 @@
+<!--
+  Compras y gastos en UNA pestaña (Portal del contador, 2026-12-07).
+  Compra = algo para vender o preparar. Gasto = algo para funcionar. Sin texto sobre deducibilidad.
+-->
+<div class="cg">
+  <div class="ct-toolbar">
+    <div class="cg__filtros">
+      <div class="es-filtros">
+        <span class="es-filtros-rotulo">Mostrar</span>
+        <div class="ui-filtros" role="group" aria-label="Qué mostrar">
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="vista() === 'todo'"
+            [attr.aria-pressed]="vista() === 'todo'"
+            (click)="elegirVista('todo')"
+          >
+            Todo
+          </button>
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="vista() === 'compras'"
+            [attr.aria-pressed]="vista() === 'compras'"
+            title="Algo para vender o preparar: carne, pan, gaseosas, desechables"
+            (click)="elegirVista('compras')"
+          >
+            Compras
+          </button>
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="vista() === 'gastos'"
+            [attr.aria-pressed]="vista() === 'gastos'"
+            title="Algo para funcionar: arriendo, servicios, gas, aseo, mantenimiento, honorarios"
+            (click)="elegirVista('gastos')"
+          >
+            Gastos
+          </button>
+        </div>
+      </div>
+
+      @if (hayFiltrosCompras()) {
+        <div class="es-filtros">
+          <span class="es-filtros-rotulo">Filtros</span>
+          <div class="ui-filtros" role="group" aria-label="Filtrar compras">
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="fFiltro() === 'todas'"
+              [attr.aria-pressed]="fFiltro() === 'todas'"
+              (click)="elegirFiltro('todas')"
+            >
+              Todas
+            </button>
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="fFiltro() === 'sin_adjunto'"
+              [attr.aria-pressed]="fFiltro() === 'sin_adjunto'"
+              (click)="elegirFiltro('sin_adjunto')"
+            >
+              Sin adjunto
+            </button>
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="fFiltro() === 'con_adjunto'"
+              [attr.aria-pressed]="fFiltro() === 'con_adjunto'"
+              (click)="elegirFiltro('con_adjunto')"
+            >
+              Con adjunto
+            </button>
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="fFiltro() === 'efectivo'"
+              [attr.aria-pressed]="fFiltro() === 'efectivo'"
+              (click)="elegirFiltro('efectivo')"
+            >
+              Efectivo
+            </button>
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="fFiltro() === 'sin_medio'"
+              [attr.aria-pressed]="fFiltro() === 'sin_medio'"
+              (click)="elegirFiltro('sin_medio')"
+            >
+              Sin medio
+            </button>
+          </div>
+        </div>
+      } @else if (vista() === 'gastos' && hayDosOrigenes()) {
+        <div class="es-filtros">
+          <span class="es-filtros-rotulo">Origen</span>
+          <div class="ui-filtros" role="group" aria-label="Origen de los gastos">
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="fOrigen() === 'todos'"
+              [attr.aria-pressed]="fOrigen() === 'todos'"
+              (click)="elegirOrigen('todos')"
+            >
+              Todos
+            </button>
+            @for (o of origenes(); track o) {
+              <button
+                type="button"
+                class="ui-filtro"
+                [class.ui-filtro--on]="fOrigen() === o"
+                [attr.aria-pressed]="fOrigen() === o"
+                (click)="elegirOrigen(o)"
+              >
+                {{ TEXTO_ORIGEN[o] }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="cg__barra">
+      <form class="ct-buscar" role="search" (submit)="$event.preventDefault(); buscar(campo.value)">
+        <lucide-icon name="search" [size]="16" aria-hidden="true" />
+        <input
+          #campo
+          type="search"
+          maxlength="80"
+          placeholder="Proveedor o concepto"
+          aria-label="Buscar por proveedor o concepto"
+          [value]="fQ()"
+          (search)="buscar(campo.value)"
+        />
+      </form>
+      @if (puedeRegistrar()) {
+        <button type="button" class="btn btn--primary" (click)="registrar()">
+          <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Registrar compra o gasto
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Art. 771-5 ET: orientativo, la decisión fiscal es de la contadora. -->
+  @if (informe(); as i) {
+    <section class="ct-card cp-efectivo" [attr.aria-label]="'Pagos en efectivo ' + i.anio">
+      <div class="cp-efectivo__cab">
+        <div>
+          <h2 class="ct-card-title">Pagos en efectivo · todo {{ i.anio }} (art. 771-5)</h2>
+          <p class="ct-card-desc">
+            Suma las compras y gastos registrados del año, no solo el periodo de la lista.
+          </p>
+        </div>
+        <span class="ct-pill" [class]="SEMAFORO_EFECTIVO[i.semaforo].clase">
+          <lucide-icon
+            [name]="SEMAFORO_EFECTIVO[i.semaforo].icono"
+            [size]="12"
+            aria-hidden="true"
+          />
+          {{ SEMAFORO_EFECTIVO[i.semaforo].texto }}
+        </span>
+      </div>
+      <div class="cp-efectivo__cifras">
+        <div>
+          <p class="ct-total-label">En efectivo</p>
+          <p class="ct-total-valor">{{ porcentaje(i.totales.porcentaje_efectivo) }}</p>
+          <p class="ct-sub">{{ dinero(i.totales.efectivo) }}</p>
+          <p class="ct-sub cp-efectivo__desglose">
+            Compras {{ dinero(i.totales.efectivo_compras ?? 0) }}
+            @if ((i.totales.efectivo_gastos ?? 0) > 0) {
+              ·
+              <a
+                [routerLink]="['/admin/contador/empresa', estado.idNegocio(), 'compras']"
+                [queryParams]="{ periodo: estado.periodo(), ver: 'gastos' }"
+              >
+                Gastos {{ dinero(i.totales.efectivo_gastos ?? 0) }}
+              </a>
+            }
+          </p>
+        </div>
+        <div>
+          <p class="ct-total-label">Pagos sobre 100 UVT</p>
+          <p class="ct-total-valor">{{ numero(i.pagos_sobre_100_uvt.n) }}</p>
+          <p class="ct-sub">{{ dinero(i.pagos_sobre_100_uvt.total) }}</p>
+        </div>
+        <div>
+          <p class="ct-total-label">Compras sin medio</p>
+          <p class="ct-total-valor">{{ numero(i.totales.n_sin_medio) }}</p>
+          <p class="ct-sub">{{ dinero(i.totales.sin_medio) }}</p>
+        </div>
+        <a
+          class="btn btn--secondary cp-efectivo__ver"
+          [routerLink]="['/admin/contador/empresa', estado.idNegocio(), 'compras', 'efectivo']"
+          [queryParams]="{ periodo: estado.periodo() }"
+        >
+          Ver detalle
+        </a>
+      </div>
+      @if (i.semaforo !== 'VERDE' && i.avisos.length > 0) {
+        <p class="ct-sub cp-efectivo__motivo">{{ i.avisos[0] }}</p>
+      }
+    </section>
+  }
+
+  @if (error(); as texto) {
+    <div class="ct-estado" role="alert">
+      <lucide-icon name="circle-alert" [size]="32" aria-hidden="true" />
+      <p class="ct-estado-titulo">No se pudieron cargar las compras y gastos</p>
+      <p class="ct-estado-desc">{{ texto }}</p>
+      <button type="button" class="btn btn--primary" (click)="reintentar()">
+        <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
+      </button>
+    </div>
+  } @else if (cargando() && !datos()) {
+    <div class="ct-skeleton" aria-busy="true" aria-label="Cargando las compras y gastos">
+      <div class="ct-sk ct-sk--bajo"></div>
+      <div class="ct-sk ct-sk--alto"></div>
+    </div>
+  } @else {
+    <!-- Sin filas no se pinta una fila de ceros encima del estado vacío. -->
+    @if (items().length > 0 && totales(); as t) {
+      <div class="ct-totales" [attr.aria-label]="'Totales de compras y gastos de ' + mes()">
+        @if (vista() !== 'gastos') {
+          <div>
+            <p class="ct-total-label">Compras</p>
+            <p class="ct-total-valor">{{ numero(t.compras.n) }}</p>
+          </div>
+          <div>
+            <p class="ct-total-label">Total de compras</p>
+            <p class="ct-total-valor">{{ dinero(t.compras.total) }}</p>
+          </div>
+          @if (vista() === 'compras') {
+            <div>
+              <p class="ct-total-label">Impuesto registrado</p>
+              <p class="ct-total-valor">{{ dinero(t.compras.impuesto_registrado) }}</p>
+            </div>
+            <div>
+              <p class="ct-total-label">Sin documento adjunto</p>
+              <p class="ct-total-valor">{{ numero(t.compras.sin_adjunto) }}</p>
+            </div>
+          }
+        }
+        @if (vista() !== 'compras') {
+          <div>
+            <p class="ct-total-label">Gastos</p>
+            <p class="ct-total-valor">{{ numero(t.gastos.n) }}</p>
+          </div>
+          <div>
+            <p class="ct-total-label">Total de gastos</p>
+            <p class="ct-total-valor">{{ dinero(t.gastos.monto) }}</p>
+          </div>
+          @if (t.gastos.sin_tasa) {
+            <div>
+              <p class="ct-total-label">Sin tasa de cambio</p>
+              <p class="ct-total-valor">{{ numero(t.gastos.sin_tasa) }}</p>
+            </div>
+          }
+        }
+        @if (vista() === 'todo') {
+          <div>
+            <p class="ct-total-label">Total pagado</p>
+            <p class="ct-total-valor">{{ dinero(t.total) }}</p>
+          </div>
+        }
+      </div>
+    }
+
+    @if (items().length === 0) {
+      <div class="ct-estado">
+        <lucide-icon name="shopping-cart" [size]="32" aria-hidden="true" />
+        @if (fFiltro() !== 'todas' || fQ() || fOrigen() !== 'todos') {
+          <p class="ct-estado-titulo">Nada coincide con el filtro</p>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            (click)="filtrar({ filtro: null, origen: null, q: null })"
+          >
+            Quitar filtros
+          </button>
+        } @else {
+          <p class="ct-estado-titulo">
+            {{
+              vista() === 'compras'
+                ? 'Todavía no hay compras en ' + mes()
+                : vista() === 'gastos'
+                  ? 'Todavía no hay gastos en ' + mes()
+                  : 'Todavía no hay compras ni gastos en ' + mes()
+            }}
+          </p>
+          <p class="ct-estado-desc">
+            @if (puedeRegistrar()) {
+              Si el negocio pagó algo, anótalo aquí con «Registrar compra o gasto».
+              {{ avisoCaja() ? 'Lo que el negocio anota en su caja también sale en esta lista.' : '' }}
+            } @else {
+              Si el negocio pagó algo, pídele las facturas o los recibos.
+            }
+          </p>
+          @if (puedeRegistrar()) {
+            <button type="button" class="btn btn--primary" (click)="registrar()">
+              <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Registrar compra o gasto
+            </button>
+          }
+        }
+      </div>
+    } @else {
+      <div class="ct-tabla-wrap" [attr.aria-busy]="cargando()">
+        <table class="ct-tabla">
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Proveedor o concepto</th>
+              <th scope="col">Medio de pago</th>
+              <th scope="col" class="ct-num">Total</th>
+              @if (soportes().habilitado) {
+                <th scope="col">Documento soporte</th>
+              }
+              @if (puedeRegistrar() && hayPortal()) {
+                <th scope="col">Registro</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of items(); track claveFila(f)) {
+              <tr [class.is-anulado]="f.estado === 'ANULADA'">
+                <td data-label="Fecha" class="ct-nowrap">{{ diaCorto(f.fecha) }}</td>
+                <td data-label="Tipo">
+                  <span
+                    class="ct-pill"
+                    [class.cg__tipo--compra]="esCompra(f)"
+                    [class.cg__tipo--gasto]="esGasto(f)"
+                    >{{ esCompra(f) ? 'Compra' : 'Gasto' }}</span
+                  >
+                </td>
+                <td data-label="Proveedor o concepto" class="ct-ancho">
+                  <b class="ct-tachar">{{ nombre(f) }}</b>
+                  @if (esPortal(f)) {
+                    <span class="ct-pill cg__portal" title="Lo anotó la contadora en el portal"
+                      >Portal</span
+                    >
+                  } @else if (esGasto(f) && f.origen === 'escalapp') {
+                    <span class="ct-pill">EscalApp</span>
+                  }
+                  @if (f.estado === 'ANULADA') {
+                    <span class="ct-pill ct-pill--anulado">Anulada · no suma</span>
+                  }
+                  @for (linea of detalle(f); track $index) {
+                    <span class="ct-sub">{{ linea }}</span>
+                  }
+                  @if (esCompra(f)) {
+                    @if (f.adjunto === 'CON_ADJUNTO') {
+                      @if (enlaceAdjunto(f); as url) {
+                        <a
+                          class="ct-icon-btn cg__adjunto"
+                          [href]="url"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          [attr.aria-label]="
+                            'Ver el documento adjunto de la compra a ' + (f.proveedor || 'proveedor')
+                          "
+                        >
+                          <lucide-icon name="paperclip" [size]="14" aria-hidden="true" /> Ver adjunto
+                        </a>
+                      } @else {
+                        <span class="ct-pill ct-pill--ok">
+                          <lucide-icon name="paperclip" [size]="12" aria-hidden="true" /> Con adjunto
+                        </span>
+                      }
+                    } @else if (f.adjunto === 'SIN_ADJUNTO') {
+                      <span class="ct-pill">Sin adjunto</span>
+                    }
+                  }
+                </td>
+                <td data-label="Medio de pago">
+                  @if (f.medio_tipo; as tipo) {
+                    <span class="ct-pill" [class]="MEDIO_TIPO[tipo].clase">{{
+                      MEDIO_TIPO[tipo].texto
+                    }}</span>
+                  }
+                  @if (medioTexto(f); as medio) {
+                    <span class="ct-sub">{{ medio }}</span>
+                  } @else if (!f.medio_tipo) {
+                    <span class="ct-sec">—</span>
+                  }
+                </td>
+                <td data-label="Total" class="ct-num">
+                  @if (valor(f) === null) {
+                    <span class="ct-pill ct-pill--aviso">Sin tasa de cambio</span>
+                  } @else {
+                    <b class="ct-tachar">{{ dinero(valor(f) ?? 0) }}</b>
+                  }
+                  @if (enOtraMoneda(f); as otra) {
+                    <span class="ct-sub">{{ otra }}</span>
+                  }
+                </td>
+                @if (soportes().habilitado) {
+                  <td data-label="Documento soporte">
+                    @if (dsDe(f); as ds) {
+                      <span class="ct-pill ct-pill--ok">
+                        <lucide-icon name="circle-check" [size]="12" aria-hidden="true" />
+                        {{ ds.numero || 'En proceso' }}{{ ds.semanal ? ' · semanal' : '' }}
+                      </span>
+                    } @else if (conFacturaElectronica(f)) {
+                      <span class="ct-sec" title="El proveedor ya le dio factura electrónica">
+                        Con factura electrónica
+                      </span>
+                    } @else if (puedeSoportar(f)) {
+                      <button
+                        type="button"
+                        class="ct-icon-btn"
+                        (click)="documentoSoporte(f)"
+                        [attr.aria-label]="'Documento soporte de ' + nombre(f)"
+                      >
+                        <lucide-icon name="file-text" [size]="14" aria-hidden="true" /> Documento
+                        soporte
+                      </button>
+                    } @else {
+                      <span class="ct-sec">—</span>
+                    }
+                  </td>
+                }
+                @if (puedeRegistrar() && hayPortal()) {
+                  <td data-label="Registro">
+                    @if (puedeEditar(f)) {
+                      <div class="cg__acciones">
+                        <button
+                          type="button"
+                          class="ct-icon-btn"
+                          (click)="corregir(f)"
+                          [attr.aria-label]="'Corregir ' + nombre(f)"
+                        >
+                          <lucide-icon name="pencil" [size]="14" aria-hidden="true" /> Corregir
+                        </button>
+                        <button
+                          type="button"
+                          class="ct-icon-btn"
+                          (click)="anular(f)"
+                          [attr.aria-label]="'Anular ' + nombre(f)"
+                        >
+                          <lucide-icon name="x-circle" [size]="14" aria-hidden="true" /> Anular
+                        </button>
+                      </div>
+                    } @else if (esPortal(f) && dsDe(f)) {
+                      <span
+                        class="ct-sub"
+                        title="Para cambiarlo, primero la nota de ajuste del documento soporte"
+                        >Con documento soporte</span
+                      >
+                    } @else {
+                      <span class="ct-sec">—</span>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+        <app-paginador
+          [pagina]="datos()?.pagina ?? pagina()"
+          [total]="datos()?.total ?? items().length"
+          [tamano]="datos()?.por_pagina ?? POR_PAGINA"
+          [tamanos]="[]"
+          (cambiarPagina)="irAPagina($event)"
+        />
+      </div>
+    }
+  }
+</div>
+
+@if (estado.idNegocio(); as id) {
+  <app-ds-dialogo [idNegocio]="id" (emitido)="soporteEmitido()" />
+  @if (puedeRegistrar()) {
+    <app-registro-dialogo [idNegocio]="id" (guardado)="registroCambiado()" />
+    <app-registro-anular-dialogo [idNegocio]="id" (anulado)="registroCambiado()" />
+  }
+}

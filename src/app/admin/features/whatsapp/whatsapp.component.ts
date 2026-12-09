@@ -1,8 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   OnInit,
   PLATFORM_ID,
+  afterRenderEffect,
   computed,
   inject,
   signal,
@@ -14,6 +16,7 @@ import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-an
 import {
   AlertCircle,
   BookOpen,
+  CircleHelp,
   Loader2,
   MessageCircle,
   Settings,
@@ -29,7 +32,12 @@ import { AsistenteConocimientoComponent } from './asistente-conocimiento.compone
 import { AsistenteConfigComponent } from './asistente-config.component';
 
 type Pestana = 'conversaciones' | 'conocimiento' | 'configuracion' | 'inquilinos';
-const PESTANAS: readonly Pestana[] = ['conversaciones', 'conocimiento', 'configuracion', 'inquilinos'];
+const PESTANAS: readonly Pestana[] = [
+  'conversaciones',
+  'conocimiento',
+  'configuracion',
+  'inquilinos',
+];
 
 /**
  * WhatsappComponent — el WhatsApp de EscalApp (+57 318 033 2988), administrado desde aquí.
@@ -42,6 +50,8 @@ const PESTANAS: readonly Pestana[] = ['conversaciones', 'conocimiento', 'configu
  *
  * - **Conversaciones**: la Bandeja de siempre, fijada al negocio EscalApp. Ahí se retoma un chat
  *   que el asistente pasó a un asesor, y se le devuelve al asistente al terminar.
+ * - Las **Promociones** de EscalApp ya no son una pestaña: desde el 2026-12-06 tienen su entrada
+ *   propia en el menú (`/admin/promociones`). Un enlace viejo con `?tab=promociones` lleva allí.
  * - **Conocimiento**: lo que el asistente sabe y no está en la base (visitas, capacitación,
  *   promociones). Guardar es publicar: el asistente lo lee en el siguiente mensaje.
  * - **Configuración**: a quién avisar por correo cuando alguien pide un asesor.
@@ -67,10 +77,18 @@ const PESTANAS: readonly Pestana[] = ['conversaciones', 'conocimiento', 'configu
       provide: LUCIDE_ICONS,
       multi: true,
       useValue: new LucideIconProvider({
-        AlertCircle, BookOpen, Loader2, MessageCircle, Settings, Smartphone, Users,
+        AlertCircle,
+        BookOpen,
+        CircleHelp,
+        Loader2,
+        MessageCircle,
+        Settings,
+        Smartphone,
+        Users,
       }),
     },
   ],
+  host: { '(window:resize)': 'medirDesborde()' },
   templateUrl: './whatsapp.component.html',
   styleUrl: './whatsapp.component.scss',
 })
@@ -79,12 +97,15 @@ export class WhatsappComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly _resumen = signal<ResumenAsistenteEscalapp | null>(null);
   readonly resumen = this._resumen.asReadonly();
   readonly estado = signal<'cargando' | 'listo' | 'sin-configurar' | 'error'>('cargando');
 
   readonly pestana = signal<Pestana>(this.pestanaDeLaUrl());
+  /** «¿Cómo funciona?» de la cabecera: cerrado, el subtítulo cabe en una línea. */
+  readonly comoAbierto = signal(false);
   readonly conversacionInicial = this.route.snapshot.queryParamMap.get('conversacion');
 
   readonly idNegocio = computed(() => this._resumen()?.negocio.id_negocio ?? null);
@@ -93,7 +114,48 @@ export class WhatsappComponent implements OnInit {
     return n && n.estado === 'A' ? n.numero_e164 || 'conectado' : null;
   });
 
+  constructor() {
+    // En el celular las cuatro pestañas no caben y la fila se desplaza: la activa (p. ej.
+    // «Inquilinos», a la que se salta sola sin configurar) se trae a la vista. Solo se mueve la
+    // fila, nunca la página.
+    afterRenderEffect(() => {
+      this.pestana();
+      this.traerPestanaActiva();
+      // La fuente llega después del primer pintado y ensancha las pestañas: se vuelve a medir.
+      void document.fonts?.ready.then(() => this.traerPestanaActiva());
+    });
+  }
+
+  /** ¿Queda pestaña escondida a la izquierda / a la derecha? Pinta el desvanecido de ese lado. */
+  readonly masIzquierda = signal(false);
+  readonly masDerecha = signal(false);
+
+  /** Lleva la activa a la vista lo justo (como `scrollIntoView({ inline: 'nearest' })`, pero
+   *  sin mover la página) y deja 24 px para que el desvanecido no la tape. */
+  private traerPestanaActiva(): void {
+    const fila = this.host.nativeElement.querySelector<HTMLElement>('.wae-pestanas');
+    const activa = fila?.querySelector<HTMLElement>('.ui-pestana--on');
+    if (fila && activa && fila.scrollWidth > fila.clientWidth) {
+      const f = fila.getBoundingClientRect();
+      const a = activa.getBoundingClientRect();
+      if (a.right > f.right - 24) fila.scrollLeft += a.right - f.right + 24;
+      else if (a.left < f.left + 24) fila.scrollLeft -= f.left - a.left + 24;
+    }
+    this.medirDesborde();
+  }
+
+  medirDesborde(): void {
+    const fila = this.host.nativeElement.querySelector<HTMLElement>('.wae-pestanas');
+    if (!fila) return;
+    this.masIzquierda.set(fila.scrollLeft > 1);
+    this.masDerecha.set(fila.scrollLeft + fila.clientWidth < fila.scrollWidth - 1);
+  }
+
   ngOnInit(): void {
+    if (this.route.snapshot.queryParamMap.get('tab') === 'promociones') {
+      void this.router.navigate(['/admin/promociones'], { replaceUrl: true });
+      return;
+    }
     // En el servidor no hay sesión: la consulta fallaría y la página saldría con el error pintado.
     if (isPlatformBrowser(this.platformId)) this.cargar();
   }

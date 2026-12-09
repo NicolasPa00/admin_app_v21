@@ -4,11 +4,13 @@
 -->
 <section class="feh" aria-labelledby="feh-titulo">
   <header class="feh__head">
-    <h2 class="feh__title" id="feh-titulo">
-      <lucide-icon name="key-round" [size]="18" aria-hidden="true" />
-      Habilitación DS / Nómina
-      <span class="feh__solo">Solo super admin</span>
-    </h2>
+    <div class="feh__title-fila">
+      <h2 class="feh__title" id="feh-titulo">Habilitación DS / Nómina</h2>
+      <span class="feh__solo">
+        <lucide-icon name="lock" [size]="14" aria-hidden="true" />
+        Solo super admin
+      </span>
+    </div>
     <p class="feh__sub">
       El documento soporte y la nómina electrónica se habilitan ante la DIAN aparte de la factura:
       otro Software ID, su PIN y su set de pruebas. Nacen apagados; en pruebas emiten en el ambiente
@@ -37,16 +39,14 @@
     <div class="feh__rejilla">
       @for (h of lista(); track h.documento) {
         @let f = formularios()[h.documento];
-        <article class="feh__card">
+        <article class="feh__card es-card">
+          <!-- El estado lo dice (y lo cambia) el segmentado de abajo: sin un sello que lo repita. -->
           <div class="feh__card-head">
             <h3 class="feh__card-title">{{ NOMBRE[h.documento] }}</h3>
-            <span class="feh__chip" [attr.data-estado]="h.estado">{{
-              TEXTO_ESTADO[h.estado]
-            }}</span>
           </div>
 
           <div class="feh__campos">
-            <label class="feh__campo">
+            <label class="feh__campo feh__campo--ancho">
               <span>Software ID</span>
               <input
                 type="text"
@@ -56,7 +56,7 @@
                 (input)="campo(h.documento, 'software_id', $any($event.target).value)"
               />
             </label>
-            <label class="feh__campo">
+            <label class="feh__campo feh__campo--ancho">
               <span>PIN {{ h.tiene_pin ? '(guardado: escríbelo solo para cambiarlo)' : '' }}</span>
               <input
                 type="password"
@@ -66,7 +66,7 @@
                 (input)="campo(h.documento, 'pin', $any($event.target).value)"
               />
             </label>
-            <label class="feh__campo">
+            <label class="feh__campo feh__campo--ancho">
               <span>TestSetId</span>
               <input
                 type="text"
@@ -76,7 +76,7 @@
                 (input)="campo(h.documento, 'test_set_id', $any($event.target).value)"
               />
             </label>
-            <label class="feh__campo">
+            <label class="feh__campo feh__campo--fila">
               <span>Ambiente</span>
               <select (change)="campo(h.documento, 'ambiente', $any($event.target).value)">
                 <option value="PRUEBAS" [selected]="f.ambiente === 'PRUEBAS'">
@@ -92,25 +92,27 @@
           <div class="feh__acciones">
             <button
               type="button"
-              class="btn btn--outline"
+              class="btn btn--secondary"
               [disabled]="!!ocupado()"
               (click)="guardar(h.documento)"
             >
               <lucide-icon name="save" [size]="16" aria-hidden="true" /> Guardar datos
             </button>
+            <!-- Botones con aria-pressed (no radios): cada cambio llama a la DIAN o pide
+                 confirmación, así que las flechas no deben activarlo al pasar. -->
             <div
-              class="ui-filtros"
+              class="es-segmentado feh__estado"
               role="group"
               [attr.aria-label]="'Estado de ' + NOMBRE[h.documento]"
             >
               @for (e of ESTADOS; track e) {
                 <button
                   type="button"
-                  class="ui-filtro"
-                  [class.ui-filtro--on]="h.estado === e"
+                  class="es-segmentado__opcion"
+                  [class.es-segmentado__opcion--exito]="e === 'ACTIVO'"
                   [attr.aria-pressed]="h.estado === e"
-                  [disabled]="!!ocupado() || h.estado === e"
-                  (click)="cambiarEstado(h.documento, e)"
+                  [disabled]="!!ocupado()"
+                  (click)="h.estado !== e && cambiarEstado(h.documento, e)"
                 >
                   {{ TEXTO_ESTADO[e] }}
                 </button>
@@ -128,7 +130,7 @@
               <div class="feh__confirmar-acciones">
                 <button
                   type="button"
-                  class="btn btn--outline btn--sm"
+                  class="btn btn--secondary btn--sm"
                   (click)="confirmandoActivo.set(null)"
                 >
                   Volver
@@ -153,7 +155,7 @@
                 ajuste, que pone el negocio. Se usa en «Rangos de numeración» de arriba.
               </p>
               <div class="feh__campos">
-                <label class="feh__campo">
+                <label class="feh__campo feh__campo--fila">
                   <span>Tipo</span>
                   <select (change)="campoRango('tipo_documento', $any($event.target).value)">
                     <option value="DS" [selected]="rango().tipo_documento === 'DS'">
@@ -164,7 +166,7 @@
                     </option>
                   </select>
                 </label>
-                <label class="feh__campo">
+                <label class="feh__campo feh__campo--ancho">
                   <span>Prefijo</span>
                   <input
                     type="text"
@@ -192,7 +194,7 @@
                   />
                 </label>
                 @if (rango().tipo_documento === 'DS') {
-                  <label class="feh__campo">
+                  <label class="feh__campo feh__campo--ancho">
                     <span>Resolución</span>
                     <input
                       type="text"
@@ -205,6 +207,7 @@
                     <span>Vigente desde</span>
                     <input
                       type="date"
+                      [class.feh__fecha-vacia]="!rango().vigencia_desde"
                       [value]="rango().vigencia_desde"
                       (change)="campoRango('vigencia_desde', $any($event.target).value)"
                     />
@@ -213,6 +216,7 @@
                     <span>Vigente hasta</span>
                     <input
                       type="date"
+                      [class.feh__fecha-vacia]="!rango().vigencia_hasta"
                       [value]="rango().vigencia_hasta"
                       (change)="campoRango('vigencia_hasta', $any($event.target).value)"
                     />
@@ -222,7 +226,7 @@
               <div class="feh__acciones">
                 <button
                   type="button"
-                  class="btn btn--outline"
+                  class="btn btn--secondary"
                   [disabled]="!!ocupado()"
                   (click)="registrarRango()"
                 >

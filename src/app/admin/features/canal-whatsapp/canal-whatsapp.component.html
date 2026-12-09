@@ -31,7 +31,7 @@
   }
 
   @if (error()) {
-    <div class="cw__alerta cw__alerta--error" role="alert">
+    <div class="cw__alerta cw__alerta--error es-capa" role="alert">
       <lucide-icon name="alert-circle" [size]="18"></lucide-icon>
       <span>{{ error() }}</span>
     </div>
@@ -43,14 +43,14 @@
       <span>Cargando…</span>
     </div>
   } @else if (negocios().length === 0) {
-    <div class="cw__vacio">
+    <div class="es-card es-vacio">
       <lucide-icon name="store" [size]="28"></lucide-icon>
-      <p>No tienes ningún negocio activo.</p>
+      <p class="es-vacio__titulo">No tienes ningún negocio activo</p>
     </div>
   } @else if (conectado()) {
     @if (caidoEnMeta()) {
       <!-- 2026-10-29: la fila decía «conectado» y Meta tenía el número fuera de la Cloud API. -->
-      <div class="cw__aviso cw__aviso--caido" role="alert">
+      <div class="cw__aviso cw__aviso--caido es-capa" role="alert">
         <strong>Meta tiene este número desconectado: el asistente no está recibiendo mensajes.</strong>
         <span>
           Estado en Meta: {{ estadoCanal()?.meta?.status }} · {{ estadoCanal()?.meta?.platformType }}.
@@ -61,18 +61,32 @@
           Platform» y el código).
         </span>
         @if (esPropio()) {
-          <button type="button" class="cw__boton" (click)="pedirConfirmacionDesconectar()">
+          <button
+            type="button"
+            class="btn btn--secondary cw__boton cw__boton--peligro"
+            (click)="pedirConfirmacionDesconectar()"
+          >
             Desconectar para volver a conectar
           </button>
         }
       </div>
     }
     <!-- ════════ Ya conectado ════════ -->
-    <article class="cw__card cw__card--ok" [class.cw__card--apagada]="caidoEnMeta()">
-      <h2 class="cw__card-title">
-        <lucide-icon name="circle-check" [size]="18"></lucide-icon>
-        WhatsApp conectado
-      </h2>
+    <article class="cw__card es-card" [class.cw__card--apagada]="caidoEnMeta()">
+      <div class="cw__card-cab">
+        <h2 class="cw__card-title">WhatsApp conectado</h2>
+        @if (caidoEnMeta()) {
+          <span class="es-sello es-sello--error es-sello--accion">
+            <lucide-icon name="alert-circle" [size]="13"></lucide-icon>
+            Desconectado en Meta
+          </span>
+        } @else {
+          <span class="es-sello es-sello--success">
+            <lucide-icon name="circle-check" [size]="13"></lucide-icon>
+            Conectado
+          </span>
+        }
+      </div>
       <p class="cw__ayuda">
         @if (esPropio()) {
           Tu propio número está conectado
@@ -102,29 +116,47 @@
         </ul>
       }
 
-      <button type="button" class="cw__boton cw__boton--outline" (click)="verConversaciones()">
+      <button
+        type="button"
+        class="btn btn--secondary btn--lg cw__boton"
+        (click)="verConversaciones()"
+      >
         <lucide-icon name="message-circle" [size]="16"></lucide-icon>
         Ver conversaciones
       </button>
 
       @if (esPropio()) {
         @if (!confirmandoDesconectar()) {
-          <button type="button" class="cw__boton cw__boton--peligro" (click)="pedirConfirmacionDesconectar()">
+          <button
+            type="button"
+            class="btn btn--secondary btn--lg cw__boton cw__boton--peligro"
+            (click)="pedirConfirmacionDesconectar()"
+          >
             <lucide-icon name="unlink" [size]="16"></lucide-icon>
             Desconectar este número
           </button>
         } @else {
-          <div class="cw__confirmar">
+          <div class="cw__confirmar es-capa">
             <p class="cw__confirmar-texto">
               <lucide-icon name="alert-circle" [size]="16"></lucide-icon>
               El asistente deja de responder por este número hasta que lo vuelvas a conectar.
               ¿Seguro?
             </p>
             <div class="cw__confirmar-botones">
-              <button type="button" class="cw__boton cw__boton--outline" (click)="cancelarDesconectar()" [disabled]="desconectando()">
+              <button
+                type="button"
+                class="btn btn--secondary btn--lg cw__boton"
+                (click)="cancelarDesconectar()"
+                [disabled]="desconectando()"
+              >
                 Cancelar
               </button>
-              <button type="button" class="cw__boton cw__boton--peligro" (click)="confirmarDesconectar()" [disabled]="desconectando()">
+              <button
+                type="button"
+                class="btn btn--peligro btn--lg cw__boton"
+                (click)="confirmarDesconectar()"
+                [disabled]="desconectando()"
+              >
                 @if (desconectando()) {
                   <lucide-icon name="loader-2" [size]="16" class="cw__spin"></lucide-icon>
                   Desconectando…
@@ -140,7 +172,7 @@
   } @else {
     <!-- ════════ Las dos opciones ════════ -->
     <div class="cw__opciones">
-      <article class="cw__card">
+      <article class="cw__card es-card">
         <h2 class="cw__card-title">
           <lucide-icon name="store" [size]="18"></lucide-icon>
           Gestionado por EscalApp
@@ -149,12 +181,17 @@
           EscalApp se encarga de la gestión completa de tu asistente inteligente: responderá y
           dará servicio a tu negocio por WhatsApp, sin que tengas que hacer ningún trámite.
         </p>
-        <a class="cw__boton cw__boton--outline" [href]="whatsappSoporte" target="_blank" rel="noopener">
+        <a
+          class="btn btn--secondary btn--lg cw__boton"
+          [href]="whatsappSoporte"
+          target="_blank"
+          rel="noopener"
+        >
           Escríbenos para activarlo
         </a>
       </article>
 
-      <article class="cw__card">
+      <article class="cw__card es-card">
         <h2 class="cw__card-title">
           <lucide-icon name="smartphone" [size]="18"></lucide-icon>
           Tu propio número
@@ -178,7 +215,7 @@
             </p>
           }
 
-          <div class="cw__antes">
+          <div class="cw__antes es-capa">
             <strong>Antes de empezar</strong>
             <ul class="cw__lista">
               <li>Entra con el Facebook del negocio o del dueño, no con el de otra persona.</li>
@@ -194,12 +231,16 @@
           </div>
 
           @if (sdkEstado() === 'error') {
-            <div class="cw__aviso">
+            <div class="cw__aviso es-capa">
               <span>
                 No se pudo cargar el conector de Facebook. Puede ser un bloqueador de anuncios, la
                 protección contra rastreo del navegador o la conexión.
               </span>
-              <button type="button" class="cw__boton cw__boton--outline" (click)="reintentarSdk()">
+              <button
+                type="button"
+                class="btn btn--secondary btn--sm cw__boton"
+                (click)="reintentarSdk()"
+              >
                 <lucide-icon name="refresh-cw" [size]="16"></lucide-icon>
                 Reintentar
               </button>
@@ -207,7 +248,7 @@
           }
 
           @if (conectando()) {
-            <div class="cw__aviso" role="status">
+            <div class="cw__aviso es-capa" role="status">
               <span>
                 Termina los pasos en la ventana de Facebook.
                 @if (modoEnCurso() === 'coexistencia') {
@@ -216,7 +257,11 @@
                 Si la ventana no se abrió, permite las ventanas emergentes para este sitio y vuelve
                 a intentarlo.
               </span>
-              <button type="button" class="cw__boton cw__boton--outline" (click)="cancelarConexion()">
+              <button
+                type="button"
+                class="btn btn--secondary btn--sm cw__boton"
+                (click)="cancelarConexion()"
+              >
                 Cancelar
               </button>
             </div>
@@ -225,7 +270,7 @@
           <div class="cw__caminos">
             <button
               type="button"
-              class="cw__boton cw__camino"
+              class="btn cw__boton cw__camino"
               [disabled]="sdkEstado() !== 'listo' || conectando()"
               (click)="conectar('coexistencia')"
             >
@@ -242,7 +287,7 @@
             </button>
             <button
               type="button"
-              class="cw__boton cw__boton--outline cw__camino"
+              class="btn btn--secondary cw__boton cw__camino"
               [disabled]="sdkEstado() !== 'listo' || conectando()"
               (click)="conectar('nuevo')"
             >
@@ -262,7 +307,7 @@
 
   <!-- Ayuda: al final de la vista, para quien se atasca en la activación o en un trámite. -->
   @if (!cargando() && negocios().length > 0) {
-    <aside class="cw__soporte" aria-labelledby="cw-soporte-titulo">
+    <aside class="cw__soporte es-capa" aria-labelledby="cw-soporte-titulo">
       <div class="cw__soporte-texto">
         <strong id="cw-soporte-titulo">¿Necesitas ayuda?</strong>
         <span>
@@ -270,7 +315,7 @@
         </span>
       </div>
       <a
-        class="cw__boton cw__boton--outline"
+        class="btn btn--secondary cw__boton"
         [href]="whatsappAyuda"
         target="_blank"
         rel="noopener noreferrer"

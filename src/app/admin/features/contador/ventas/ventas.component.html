@@ -24,34 +24,37 @@
       </p>
     </div>
   } @else if (datos(); as d) {
-    <div class="ui-filtros" role="group" aria-label="Qué ver">
-      <button
-        type="button"
-        class="ui-filtro"
-        [class.ui-filtro--on]="vista() === 'dia'"
-        [attr.aria-pressed]="vista() === 'dia'"
-        (click)="elegirVista('dia')"
-      >
-        Por día <span class="ui-filtro__n">{{ dias().length }}</span>
-      </button>
-      <button
-        type="button"
-        class="ui-filtro"
-        [class.ui-filtro--on]="vista() === 'cierres'"
-        [attr.aria-pressed]="vista() === 'cierres'"
-        (click)="elegirVista('cierres')"
-      >
-        Cierres <span class="ui-filtro__n">{{ cierres().length }}</span>
-      </button>
-      <button
-        type="button"
-        class="ui-filtro"
-        [class.ui-filtro--on]="vista() === 'egresos'"
-        [attr.aria-pressed]="vista() === 'egresos'"
-        (click)="elegirVista('egresos')"
-      >
-        Egresos <span class="ui-filtro__n">{{ egresos().length }}</span>
-      </button>
+    <div class="es-filtros">
+      <span class="es-filtros-rotulo">Vista</span>
+      <div class="ui-filtros" role="group" aria-label="Qué ver">
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="vista() === 'dia'"
+          [attr.aria-pressed]="vista() === 'dia'"
+          (click)="elegirVista('dia')"
+        >
+          Por día <span class="ui-filtro__n">{{ dias().length }}</span>
+        </button>
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="vista() === 'cierres'"
+          [attr.aria-pressed]="vista() === 'cierres'"
+          (click)="elegirVista('cierres')"
+        >
+          Cierres <span class="ui-filtro__n">{{ cierres().length }}</span>
+        </button>
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="vista() === 'egresos'"
+          [attr.aria-pressed]="vista() === 'egresos'"
+          (click)="elegirVista('egresos')"
+        >
+          Egresos <span class="ui-filtro__n">{{ egresos().length }}</span>
+        </button>
+      </div>
     </div>
 
     <!-- Totales del mes, fijos arriba -->

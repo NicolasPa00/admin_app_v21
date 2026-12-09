@@ -4,16 +4,113 @@
 // ============================================================
 
 :host {
-  --sb-w: 256px;
-  --sb-w-collapsed: 76px;
-  --hdr-h: 64px;
+  --sb-w: 232px;
+  --sb-w-collapsed: 72px;
+  --hdr-h: 60px;
+  // Títulos de grupo: el texto de la barra rebajado hacia el azul noche (≈ #9e9bbc, 5,6:1).
+  // Sale de los dos tokens de la barra para no meter otro hexadecimal.
+  --sb-grupo: color-mix(in oklab, var(--color-sidebar-text) 72%, var(--color-sidebar-bg));
+  --sb-item-h: 36px;
+  --sb-gap: 2px;
+  --sb-grupo-arriba: 16px;
+  --sb-grupo-abajo: 4px;
+  --sb-grupo-lh: 16px;
+  // Activo, reposo y hover deben leerse como tres cosas distintas, SIN raya lateral: el activo
+  // dobla el fondo del hover (10 % frente a 5 %), suma un filo interior de 1 px que lo vuelve
+  // pieza, y sube el peso. El ícono en reposo baja al 72 % para que el activo (blanco) se note.
+  --sb-hover: color-mix(in srgb, var(--color-sidebar-text-strong) 5%, transparent);
+  --sb-activo: color-mix(in srgb, var(--color-primary) 38%, var(--color-sidebar-bg));
+  // Ícono del activo: lavanda clara sacada del violeta de marca (≈ #c9c4f0), sin hexadecimal.
+  --sb-activo-icono: color-mix(in oklab, var(--color-primary) 30%, white);
+  --sb-activo-filo: color-mix(in srgb, var(--color-sidebar-text-strong) 7%, transparent);
+  --sb-icono: color-mix(in srgb, var(--color-sidebar-text-strong) 72%, transparent);
+  // Cuánto se desvanece el borde inferior del menú cuando hay más por bajar.
+  --sb-fin: 32px;
+  // Sombra del pie cuando la lista sigue por debajo: el azul noche oscurecido, sin hexadecimal.
+  --sb-sombra: color-mix(in oklab, var(--color-sidebar-bg) 45%, black);
   display: block;
+}
+
+// Una pantalla de portátil no debe pedir scroll para ver el menú del super admin: los ítems, los
+// huecos y los títulos se aprietan. A 900 px de alto cabe entero; a 768 (el portátil más común)
+// no cabe de ninguna forma con títulos, así que el borde inferior se desvanece para decir «hay más».
+// Lo que se aprieta primero es el alto del ítem, nunca el aire ENCIMA del título: ese aire es lo
+// que agrupa (el título queda siempre más cerca de sus ítems que del grupo anterior).
+@media (max-height: 980px) {
+  :host {
+    --sb-item-h: 34px;
+    --sb-grupo-arriba: 14px;
+  }
+}
+@media (max-height: 920px) {
+  :host {
+    --sb-item-h: 32px;
+    --sb-gap: 0px;
+    --sb-grupo-arriba: 11px;
+    --sb-grupo-abajo: 2px;
+    --sb-grupo-lh: 14px;
+  }
+}
+// 768 px de alto (el portátil más común): el menú del super admin (18 ítems, 6 grupos) cabe entero
+// sin desplazar. Ítems de 28 px —siguen por encima de los 24 de WCAG, y aquí se usa ratón— y los
+// títulos con 6 px arriba y nada abajo: el título sigue más cerca de sus ítems que del grupo de
+// encima. El pie y la lista ceden 4 px de relleno cada uno.
+@media (max-height: 800px) and (min-width: 1025px) {
+  :host {
+    --sb-item-h: 28px;
+    --sb-gap: 0px;
+    --sb-grupo-arriba: 6px;
+    --sb-grupo-abajo: 0px;
+    --sb-grupo-lh: 14px;
+  }
+
+  .adm__sidebar .adm__nav,
+  .adm__sidebar .adm__sidebar-foot {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
 }
 
 .adm {
   display: flex;
   min-height: 100vh;
   background: var(--color-bg);
+}
+
+// Oculto a la vista pero leído por el lector de pantalla (el nombre del ítem contraído).
+@mixin visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+// «Saltar al contenido»: el primer enfocable de la página, visible solo al llegarle con Tab.
+.adm__saltar {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 8px 14px;
+  border-radius: var(--radius-pieza);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 16px));
+
+  &:focus-visible {
+    transform: none;
+    box-shadow: var(--shadow-flotante);
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }
 
 // ── Sidebar ─────────────────────────────────────────────────
@@ -28,21 +125,24 @@
   flex-direction: column;
   background: var(--color-sidebar-bg);
   color: var(--color-sidebar-text);
-  transition: width var(--transition-normal);
+  transition: width 200ms var(--ease-out);
   z-index: 50;
 }
 
-.adm--collapsed .adm__sidebar {
-  width: var(--sb-w-collapsed);
+// Contraído solo existe en escritorio: en tableta el menú es un cajón siempre ancho.
+@media (min-width: 1025px) {
+  .adm--collapsed .adm__sidebar {
+    width: var(--sb-w-collapsed);
+  }
 }
 
 .adm__sidebar-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-sm);
+  gap: 8px;
   height: var(--hdr-h);
-  padding: 0 var(--spacing-md) 0 var(--spacing-lg);
+  padding: 0 12px 0 16px;
   border-bottom: 1px solid var(--color-sidebar-border);
   flex-shrink: 0;
 }
@@ -50,14 +150,26 @@
 .adm__brand {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
   min-width: 0;
+  border-radius: var(--radius-pieza);
   text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-sidebar-focus);
+    outline-offset: 4px;
+  }
 }
 
 .adm__logo {
   display: block;
-  height: 28px;
+  height: 26px;
+  width: auto;
+}
+
+// Isotipo: solo con el menú contraído (ver «Estado contraído»).
+.adm__isotipo {
+  display: none;
+  height: 24px;
   width: auto;
 }
 
@@ -69,15 +181,24 @@
   height: 32px;
   flex-shrink: 0;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pieza);
   background: transparent;
   color: var(--color-sidebar-text);
   cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 120ms var(--ease-out);
 
-  &:hover {
-    background: var(--color-sidebar-hover);
-    color: var(--color-sidebar-text-strong);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--color-sidebar-hover);
+      color: var(--color-sidebar-text-strong);
+    }
+  }
+
+  &:active {
+    transform: scale(0.94);
   }
 
   &:focus-visible {
@@ -91,47 +212,114 @@
 .adm__nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: var(--spacing-md) var(--spacing-sm);
-  flex: 1;
+  gap: var(--sb-gap);
+  padding: 8px;
+  // Ocupa lo que mide, no todo el alto; si no cabe, encoge y se desplaza. El pie (Configuración,
+  // Cerrar sesión) va SIEMPRE al fondo con `margin-top: auto` (pedido del dueño, 2026-12-07).
+  flex: 0 1 auto;
+  min-height: 0;
   overflow-y: auto;
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-sidebar-text-strong) 18%, transparent) transparent;
+
+  // Solo mientras queda lista por debajo (lo mide el componente): el borde inferior se desvanece
+  // —el ítem cortado se lee como «sigue», no como un error— y el teclado no deja un ítem enfocado
+  // debajo del desvanecido. Al llegar al final se quita y el último ítem se ve entero. La máscara
+  // solo lee el alfa: `black` es «opaco», no un color de la interfaz.
+  &--hay-mas {
+    scroll-padding-bottom: var(--sb-fin);
+    mask-image: linear-gradient(to bottom, black calc(100% - var(--sb-fin)), transparent);
+  }
+}
+
+.adm__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sb-gap);
+}
+
+// Título de grupo: 12/600, en minúscula con su mayúscula inicial y sin espaciado. Más chico y
+// más apagado que el ítem (14/500, blanco al 80 %), pero con peso: se lee como rótulo y no como
+// un ítem más. Mucho aire arriba y poco abajo, para que pegue con SU grupo.
+.adm__grupo-titulo {
+  margin: var(--sb-grupo-arriba) 10px var(--sb-grupo-abajo);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: var(--sb-grupo-lh);
+  color: var(--sb-grupo);
+  white-space: nowrap;
+}
+
+// El divisor que reemplaza al título cuando el menú está contraído.
+.adm__grupo-sep {
+  display: none;
 }
 
 .adm__sidebar-foot {
-  padding: var(--spacing-sm);
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  // Al fondo del lateral aunque el menú sea corto (p. ej. una cuenta solo de contador).
+  margin-top: auto;
   border-top: 1px solid var(--color-sidebar-border);
+  flex-shrink: 0;
+  transition: box-shadow 200ms ease;
+
+  // Con lista escondida debajo, el pie proyecta una sombra hacia arriba: la lista pasa POR DEBAJO
+  // de él. Es la pista fija de «hay más» en un portátil de 768 px, aunque el desvanecido se vea poco.
+  &--hay-mas {
+    box-shadow: 0 -10px 14px -10px var(--sb-sombra);
+  }
 }
 
 .adm__nav-item {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--spacing-md);
+  gap: 10px;
   width: 100%;
-  padding: var(--spacing-sm) var(--spacing-md);
+  height: var(--sb-item-h);
+  flex-shrink: 0;
+  padding: 0 10px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pieza);
   background: transparent;
   color: var(--color-sidebar-text);
   font-family: var(--font-family);
-  font-size: var(--font-size-sm);
+  font-size: 14px;
   font-weight: 500;
+  line-height: 20px;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 200ms var(--ease-out);
 
   lucide-icon {
     flex-shrink: 0;
+    display: flex;
+    line-height: 0;
+    color: var(--sb-icono);
+    transition: color 150ms ease;
   }
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      background: var(--color-sidebar-hover);
+      background: var(--sb-hover);
       color: var(--color-sidebar-text-strong);
+
+      lucide-icon {
+        color: var(--color-sidebar-text-strong);
+      }
     }
+  }
+
+  &:active {
+    background: var(--sb-activo);
   }
 
   // Sobre el azul noche el anillo violeta no se ve: el foco va en lavanda clara.
@@ -141,37 +329,128 @@
     box-shadow: none;
   }
 
-  // Activo: una pastilla lavanda y el rótulo en blanco. Sin raya lateral: sobre la barra oscura
-  // el cambio de brillo ya dice dónde se está.
-  &.is-active {
-    background: var(--color-sidebar-active);
+  // Activo: una pieza, no una franja con raya. Fondo blanco al 10 %, filo interior de 1 px,
+  // rótulo e ícono en blanco y peso 600. Contraído se lee igual: un recuadro de 40 px encendido.
+  &.is-active,
+  &.is-active:focus-visible {
+    background: var(--sb-activo);
     color: var(--color-sidebar-text-strong);
     font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--sb-activo-filo);
+
+    lucide-icon {
+      color: var(--sb-activo-icono);
+    }
   }
 
-  &--logout:hover {
-    background: rgba(244, 154, 146, 0.14);
-    color: #f6b0a9;
+  @media (hover: hover) and (pointer: fine) {
+    &--logout:hover {
+      background: rgba(244, 154, 146, 0.14);
+      color: #f6b0a9;
+
+      lucide-icon {
+        color: inherit;
+      }
+    }
   }
 }
 
-// ── Estado colapsado (desktop): solo íconos ─────────────────
-// El logo se oculta y queda únicamente el botón de colapsar centrado,
-// que ahora actúa como botón de "expandir" (icono panel-left).
-.adm--collapsed {
-  .adm__brand {
-    display: none;
+// ── Estado contraído (escritorio): solo íconos ──────────────
+// Arriba queda el isotipo (en 72 px no cabe el logo) y, DEBAJO de él, el mismo botón de alternar:
+// no cambia de sitio entre los dos estados, así la mano lo encuentra donde lo dejó.
+@media (min-width: 1025px) {
+  .adm--collapsed {
+    .adm__logo {
+      display: none;
+    }
+    .adm__isotipo {
+      display: block;
+    }
+    .adm__brand {
+      padding: 6px;
+    }
+    .adm__sidebar-head {
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      height: auto;
+      min-height: var(--hdr-h);
+      padding: 12px 8px 10px;
+    }
+    .adm__collapse-btn {
+      width: 40px;
+      height: 40px;
+    }
+    // Contraído, cada ítem es una pastilla de 40 px centrada en el riel (no de borde a borde):
+    // el activo se lee como una pieza y no como una franja.
+    .adm__nav-item {
+      justify-content: center;
+      width: 40px;
+      align-self: center;
+      padding: 0;
+    }
+    .adm__sidebar-foot {
+      justify-items: center;
+    }
+    // El nombre sigue ahí para el lector; a la vista lo da el rótulo flotante.
+    .adm__nav-label,
+    .adm__grupo-titulo {
+      @include visualmente-oculto;
+    }
+    // Con el menú contraído no hay sitio: la pastilla «Nuevo» se ve al abrirlo.
+    .adm__nuevo {
+      display: none;
+    }
+    .adm__grupo-sep {
+      display: block;
+      height: 1px;
+      margin: 7px 14px;
+      background: var(--color-sidebar-border);
+    }
   }
-  .adm__sidebar-head {
-    justify-content: center;
-    padding: 0 var(--spacing-sm);
+}
+
+// ── Rótulo flotante (menú contraído) ────────────────────────
+.adm__rotulo {
+  position: fixed;
+  // Despegado 10 px del riel y con su propio borde claro: con el mismo azul noche de la barra y
+  // pegado a ella se leía como una pestaña que se salía del menú, montada sobre la página.
+  left: calc(var(--sb-w-collapsed) + 10px);
+  z-index: 300;
+  padding: 6px 10px;
+  // Un tono más oscuro que la barra y borde al 16 %: cae a menudo sobre la cabecera azul noche de
+  // una tarjeta destacada (Mis pagos, Cartera) y con el mismo azul se fundía con ella.
+  border: 1px solid color-mix(in srgb, var(--color-sidebar-text-strong) 16%, transparent);
+  border-radius: var(--radius-pieza);
+  background: color-mix(in oklab, var(--color-sidebar-bg) 72%, black);
+  color: var(--color-sidebar-text-strong);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-flotante);
+  transform: translateY(-50%);
+  transition:
+    opacity 120ms var(--ease-out),
+    transform 120ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translate(-4px, -50%);
   }
-  .adm__nav-item {
-    justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 120ms ease;
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-50%);
+    }
   }
-  .adm__nav-label {
+
+  // Solo existe con el menú de escritorio contraído.
+  @media (max-width: 1024px) {
     display: none;
   }
 }
@@ -185,21 +464,25 @@
 }
 
 // ── Header ──────────────────────────────────────────────────
+// Blanca y callada: el peso está en el menú lateral y en el h1 de la página. Sin sticky (se pidió
+// en la tanda 2): al bajar, la página recupera los 60 px. Los botones son de 36 px sin borde; la
+// cuenta es el único bloque con algo de cuerpo, porque es lo único que dice quién está dentro.
 .adm__header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
+  // Estática y sin z-index: no crea contexto de apilamiento, así sus menús (campana, cuenta)
+  // quedan por encima del botón flotante de WhatsApp (z 900) en vez de debajo.
+  position: static;
   height: var(--hdr-h);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-md);
-  padding: 0 var(--spacing-xl);
+  gap: 12px;
+  padding: 0 32px;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
 
-  @media (max-width: 600px) {
-    padding: 0 var(--spacing-md);
+  @media (max-width: 767px) {
+    height: 56px;
+    padding: 0 16px;
   }
 }
 
@@ -207,96 +490,373 @@
 .adm__header-right {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
   min-width: 0;
+}
+
+.adm__header-left {
+  gap: 8px;
+}
+
+// «?» · campana a 4 px entre sí; 12 px antes de la cuenta.
+.adm__header-right {
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.adm__cuenta {
+  position: relative;
+  margin-left: 8px;
 }
 
 .adm__hamburger {
   display: none;
 }
 
-// ── Breadcrumb ──────────────────────────────────────────────
+// ── Miga: «Grupo › [Padre ›] Pantalla» ──────────────────────
+// El grupo orienta (gris, 400), el padre de una subruta es enlace (500) y la pantalla dice dónde
+// se está (15/650). En la tableta y el celular basta la última: el ancho es para ella.
 .adm__breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
   min-width: 0;
 }
 
-.adm__breadcrumb-root {
+.adm__breadcrumb-lista {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   font-size: var(--font-size-sm);
-  font-weight: 500;
-  color: var(--color-text-muted);
+  line-height: 20px;
 
-  @media (max-width: 480px) {
-    display: none;
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
   }
 }
 
-.adm__breadcrumb-sep {
-  color: var(--color-text-muted);
-  flex-shrink: 0;
-
-  @media (max-width: 480px) {
-    display: none;
-  }
-}
-
+.adm__breadcrumb-grupo,
+.adm__breadcrumb-padre,
 .adm__breadcrumb-current {
-  font-size: var(--font-size-base);
-  font-weight: 700;
-  color: var(--color-text-primary);
-  letter-spacing: -0.01em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-// ── Identidad del usuario (chip estático) ───────────────────
+.adm__breadcrumb-grupo {
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.adm__breadcrumb-padre {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-pieza);
+  transition: color 150ms ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--color-primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.adm__breadcrumb-sep {
+  flex-shrink: 0;
+  display: flex;
+  line-height: 0;
+  color: var(--color-text-muted);
+}
+
+.adm__breadcrumb-current {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 1024px) {
+  .adm__breadcrumb-lista li:not(:last-child) {
+    display: none;
+  }
+}
+
+// ── Título del celular: el nombre de la pantalla ────────────
+// Solo ≤767 px (la barra inferior manda y no hay hamburguesa). La miga se esconde y queda su
+// último tramo, la pantalla, en 15/650: lo mismo que dice la miga en escritorio. Se recorta con
+// puntos suspensivos antes de empujar a «?», campana y cuenta.
+.adm__movil-titulo {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .adm__breadcrumb {
+    display: none;
+  }
+
+  .adm__movil-titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    max-width: calc(100vw - 180px);
+  }
+}
+
+.adm__movil-isotipo {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.adm__movil-pantalla {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--color-text-primary);
+}
+
+// La vuelta al padre en una subruta: solo la flecha, 44×44 (se toca con el dedo). El nombre del
+// padre va en su aria-label; a la vista queda el de la subpantalla.
+.adm__movil-volver {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin-left: -12px;
+  margin-right: -6px;
+  border-radius: var(--radius-pieza);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+
+  lucide-icon {
+    display: flex;
+    line-height: 0;
+  }
+
+  &:active {
+    background: var(--color-surface-sunken);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+}
+
+// ── La cuenta (avatar + nombre + rol) ───────────────────────
+// Un botón sin borde: el círculo azul noche (el color del menú, así la cuenta y el lateral se
+// leen como una pieza) y, en escritorio ancho, nombre 14/600 y rol 12/500 apilados.
 .adm__user {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  height: 40px;
-  padding: 0 var(--spacing-sm) 0 6px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  max-width: 220px;
+  gap: 8px;
+  height: 44px;
+  max-width: 240px;
+  padding: 0 8px 0 4px;
+  border: none;
+  border-radius: var(--radius-capa);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--color-surface-sunken);
+
+      .adm__avatar {
+        box-shadow:
+          0 0 0 2px var(--color-surface),
+          0 0 0 4px var(--color-border);
+      }
+    }
+  }
+
+  &[aria-expanded='true'] {
+    background: var(--color-surface-sunken);
+
+    .adm__user-caret {
+      transform: rotate(180deg);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  &:active .adm__avatar {
+    transform: scale(0.96);
+  }
 }
 
 .adm__avatar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   border-radius: var(--radius-full);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: var(--font-size-xs);
+  background: var(--color-sidebar-bg);
+  color: var(--color-sidebar-text-strong);
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
+  transition:
+    box-shadow 150ms ease,
+    transform 160ms var(--ease-out);
 }
 
-.adm__user-name {
+.adm__user-texto {
+  display: grid;
+  min-width: 0;
+}
+
+.adm__user-name,
+.adm__user-rol {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 130px;
+}
+
+.adm__user-name {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--color-text-primary);
+}
+
+.adm__user-rol {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--color-text-secondary);
+}
+
+.adm__user-caret {
+  display: flex;
+  flex-shrink: 0;
+  line-height: 0;
+  color: var(--color-text-muted);
+  transition: transform 200ms var(--ease-out);
+}
+
+// Por debajo de 1100 px la cuenta queda solo como el círculo (36 px de toque; 44 con el dedo).
+@media (max-width: 1100px) {
+  .adm__user {
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: var(--radius-full);
+
+    @media (pointer: coarse) {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  .adm__user-texto,
+  .adm__user-caret {
+    display: none;
+  }
+}
+
+// El menú de la cuenta: el `.es-menu` global, colgado del avatar y alineado a su derecha.
+.adm__cuenta-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 950;
+  width: 248px;
+}
+
+// Quién está dentro. No es una opción (no se enfoca ni se elige), así que no lleva fondo ni radio
+// —con fondo gris parecía un ítem seleccionado—: texto sobre el blanco y una línea que lo separa
+// de las opciones. El separador de abajo se esconde, para no dibujar dos líneas seguidas.
+.adm__cuenta-cab {
+  display: grid;
+  gap: 2px;
+  margin: 0 -6px 6px;
+  padding: 8px 16px 12px;
+  border-bottom: 1px solid var(--color-border);
+  min-width: 0;
+}
+
+.adm__cuenta-correo {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.adm__cuenta-nombre {
   font-size: var(--font-size-sm);
   font-weight: 600;
   color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
 
-  @media (max-width: 600px) {
+.adm__cuenta-rol {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.adm__cuenta-menu a.es-menu__item {
+  text-decoration: none;
+}
+
+// En escritorio ancho el botón ya enseña nombre y rol: la cabecera no los repite y se queda con
+// lo que el botón no dice (correo y, si hay uno, el negocio).
+@media (min-width: 1101px) {
+  .adm__cuenta-nombre,
+  .adm__cuenta-rol--repite {
     display: none;
   }
+
+  .adm__cuenta-correo {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+  }
+}
+
+// Sin «Volver» ni «Configuración» (quien solo es contador), la línea de la cabecera ya separa.
+.adm__cuenta-cab + .es-menu__sep {
+  display: none;
 }
 
 // ── Contenido ───────────────────────────────────────────────
 .adm__content {
   flex: 1;
+
+  &:focus {
+    outline: none;
+  }
+
   padding: var(--spacing-xl);
 
   @media (max-width: 600px) {
@@ -323,7 +883,7 @@
   max-width: calc(100% - 2rem);
   padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-sm) var(--spacing-lg);
   border: 1px solid color-mix(in srgb, var(--color-warning, #d97706) 55%, var(--color-border));
-  border-radius: var(--radius-lg, 12px);
+  border-radius: var(--radius-tarjeta);
   background: color-mix(in srgb, var(--color-warning, #d97706) 10%, var(--color-surface));
   color: var(--color-text);
   box-shadow: 0 8px 24px rgba(15, 10, 42, 0.18);
@@ -342,8 +902,10 @@
   color: var(--color-text-secondary, var(--color-text));
   cursor: pointer;
 
-  &:hover {
-    background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: color-mix(in srgb, var(--color-text) 8%, transparent);
+    }
   }
 }
 
@@ -379,14 +941,16 @@
   gap: var(--spacing-xs);
   padding: var(--spacing-xs) var(--spacing-md);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--radius-pieza);
   background: var(--color-surface);
   color: var(--color-text);
   font-weight: 600;
   cursor: pointer;
 
-  &:hover {
-    background: var(--color-surface-hover, var(--color-bg));
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--color-surface-hover, var(--color-bg));
+    }
   }
 }
 
@@ -406,20 +970,27 @@
     color: var(--color-warning, #d97706);
   }
 
-  span { flex: 1; line-height: 1.35; }
+  span {
+    flex: 1;
+    line-height: 1.35;
+  }
 }
 
 .adm__plan-aviso-btn {
   flex: 0 0 auto;
   padding: var(--spacing-xs) var(--spacing-md);
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--radius-pieza);
   background: var(--color-warning, #d97706);
   color: #fff;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 
-  &:hover { filter: brightness(1.08); }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      filter: brightness(1.08);
+    }
+  }
 }
 
 .adm__plan-aviso-close {
@@ -434,7 +1005,11 @@
   color: inherit;
   cursor: pointer;
 
-  &:hover { background: color-mix(in srgb, var(--color-warning, #d97706) 20%, transparent); }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: color-mix(in srgb, var(--color-warning, #d97706) 20%, transparent);
+    }
+  }
 }
 
 @media (max-width: 767px) {
@@ -443,7 +1018,10 @@
     padding: var(--spacing-sm) var(--spacing-md);
     font-size: 0.82rem;
   }
-  .adm__plan-aviso span { flex-basis: 100%; order: 2; }
+  .adm__plan-aviso span {
+    flex-basis: 100%;
+    order: 2;
+  }
 }
 
 // ── Overlay (móvil) ─────────────────────────────────────────
@@ -468,20 +1046,10 @@
     box-shadow: 8px 0 32px rgba(15, 15, 34, 0.28);
   }
 
-  // En modo drawer nunca se colapsa a riel: siempre ancho completo
-  .adm--collapsed .adm__sidebar {
-    width: var(--sb-w);
-  }
-  .adm--collapsed .adm__brand {
-    display: flex;
-  }
-  .adm--collapsed .adm__nav-item {
-    justify-content: flex-start;
-    padding-left: var(--spacing-md);
-    padding-right: var(--spacing-md);
-  }
-  .adm--collapsed .adm__nav-label {
-    display: inline;
+  // En modo cajón nunca se contrae a riel (las reglas de contraído son solo ≥1025 px).
+  // Ítems de 40 px: aquí se toca con el dedo.
+  .adm__sidebar {
+    --sb-item-h: 40px;
   }
 
   .adm--mobile-open .adm__sidebar {
@@ -513,7 +1081,6 @@
   :host {
     --inf-h: 62px;
   }
-
 
   .adm__sidebar,
   .adm__overlay,
@@ -601,7 +1168,7 @@
     z-index: 260;
     max-height: 60vh;
     background: var(--color-surface);
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-tarjeta) var(--radius-tarjeta) 0 0;
     box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.18);
   }
 
@@ -628,62 +1195,103 @@
     color: var(--color-text-muted);
     cursor: pointer;
 
-    &:hover {
-      background: var(--color-surface-hover);
-      color: var(--color-text-primary);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--color-surface-hover);
+        color: var(--color-text-primary);
+      }
     }
   }
 
+  // Si la lista sigue por debajo, el borde inferior se desvanece (pista de que hay más). El relleno
+  // de abajo deja que el último ítem salga del desvanecido al llegar al final.
   .adm__mas-lista {
-    padding: 0.4rem 0.4rem 0;
+    padding: 4px 8px 20px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    mask-image: linear-gradient(to bottom, black calc(100% - 24px), transparent);
+  }
+
+  .adm__mas-grupo {
+    display: flex;
+    flex-direction: column;
+  }
+
+  // Los mismos títulos del lateral, sobre fondo claro.
+  .adm__mas-titulo {
+    margin: 12px 12px 4px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: var(--color-text-secondary);
+  }
+
+  .adm__mas-pie {
+    display: flex;
+    flex-direction: column;
+    margin: 8px -8px 0;
+    padding: 6px 8px 0;
+    border-top: 1px solid var(--color-border);
   }
 
   .adm__mas-item {
+    position: relative;
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 0.8rem;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 12px;
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-pieza);
     background: transparent;
     cursor: pointer;
     font-family: inherit;
-    font-size: 0.9rem;
+    font-size: 15px;
     font-weight: 500;
     text-align: left;
     text-decoration: none;
-    color: var(--color-text-secondary);
+    color: var(--color-text-primary);
 
     lucide-icon {
       flex-shrink: 0;
       display: flex;
       line-height: 0;
+      color: var(--color-text-secondary);
     }
 
-    &:hover {
-      background: var(--color-surface-hover);
-      color: var(--color-text-primary);
-    }
-
-    &.is-active {
-      background: var(--color-primary);
-      color: var(--color-on-primary);
-    }
-
-    // Cierra el panel: separador de borde a borde y la fila apoyada en el fondo.
-    &--salir {
-      width: auto;
-      margin: 0.25rem -0.4rem 0;
-      padding: 0.85rem 1.2rem;
-      border-top: 1px solid var(--color-border);
-      border-radius: 0;
-
+    @media (hover: hover) and (pointer: fine) {
       &:hover {
-        background: var(--color-error-bg);
-        color: var(--color-error);
+        background: var(--color-surface-hover);
+        color: var(--color-text-primary);
       }
+    }
+
+    &:active {
+      background: var(--color-surface-sunken);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: -2px;
+    }
+
+    // Activo como en el lateral, sobre fondo claro: una pieza hundida con el rótulo en violeta y
+    // peso 600, sin raya lateral.
+    &.is-active {
+      background: var(--color-surface-sunken);
+      color: var(--color-primary);
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px var(--color-border);
+
+      lucide-icon {
+        color: var(--color-primary);
+      }
+    }
+
+    &--salir:active {
+      background: var(--color-error-bg);
+      color: var(--color-error);
     }
   }
 
@@ -695,67 +1303,104 @@
 }
 
 // ── Botón flotante WhatsApp ─────────────────────────────────
+// El círculo mide siempre 52 px: la caja no cambia de tamaño y nada se reacomoda. El rótulo es una
+// pastilla detrás del círculo que se descubre hacia la izquierda con `clip-path` (sin recalcular
+// la maquetación en cada cuadro). Texto e ícono en azul noche sobre el verde de WhatsApp: el
+// blanco daba 1,98:1; el azul noche da ~8:1.
 .adm__wa-fab {
   position: fixed;
   bottom: 24px;
   right: 24px;
   z-index: 900;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
+  display: block;
+  width: 52px;
   height: 52px;
-  max-width: 52px;
-  padding: 0;
   border-radius: var(--radius-full, 9999px);
-  background-color: #25d366;
-  color: #ffffff;
-  box-shadow: 0 4px 16px rgba(37, 211, 102, 0.45);
+  color: var(--color-sidebar-bg);
   text-decoration: none;
-  overflow: hidden;
-  transition:
-    max-width var(--transition-base, 0.3s) ease,
-    padding var(--transition-base, 0.3s) ease,
-    box-shadow var(--transition-fast);
-
-  &:hover,
-  &:focus-visible {
-    max-width: 260px;
-    padding-left: 18px;
-    box-shadow: 0 8px 24px rgba(37, 211, 102, 0.55);
-  }
+  // Una sola vez: la usan :hover y :focus-visible.
+  --wa-sombra-hover: 0 8px 24px rgba(37, 211, 102, 0.55);
+  --wa-verde: #25d366;
 
   &:focus-visible {
-    outline: 2px solid #25d366;
+    outline: 2px solid var(--wa-verde);
     outline-offset: 3px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: box-shadow var(--transition-fast);
   }
 }
 
 .adm__wa-fab-icon {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 52px;
   height: 52px;
-  flex-shrink: 0;
+  border-radius: inherit;
+  background-color: var(--wa-verde);
+  box-shadow: 0 4px 16px rgba(37, 211, 102, 0.45);
+  transition:
+    box-shadow 160ms ease,
+    transform 120ms var(--ease-out);
+
+  .adm__wa-fab:active & {
+    transform: scale(0.96);
+  }
+
+  .adm__wa-fab:focus-visible & {
+    box-shadow: var(--wa-sombra-hover);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .adm__wa-fab:hover & {
+      box-shadow: var(--wa-sombra-hover);
+    }
+  }
 }
 
 .adm__wa-fab-label {
-  white-space: nowrap;
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 64px 0 18px;
+  border-radius: inherit;
+  background-color: var(--wa-verde);
   font-size: var(--font-size-sm, 0.875rem);
   font-weight: 600;
-  opacity: 0;
-  transform: translateX(8px);
-  transition:
-    opacity var(--transition-base, 0.3s) ease,
-    transform var(--transition-base, 0.3s) ease;
+  white-space: nowrap;
+  // Cerrado: recortado al círculo (queda escondido detrás del ícono).
+  clip-path: inset(0 0 0 calc(100% - 52px) round 26px);
+  transition: clip-path 180ms var(--ease-out);
 
-  .adm__wa-fab:hover &,
   .adm__wa-fab:focus-visible & {
-    opacity: 1;
-    transform: translateX(0);
+    clip-path: inset(0 round 26px);
   }
+
+  @media (hover: hover) and (pointer: fine) {
+    .adm__wa-fab:hover & {
+      clip-path: inset(0 round 26px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// Pastilla «Nuevo» de un ítem del menú (se apaga sola tras la primera visita; ver `esNuevo`).
+// Ámbar con texto oscuro: se lee sobre la barra azul noche y sobre la hoja clara del móvil.
+.adm__nuevo {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f5b942;
+  color: #2a1a00;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  flex: none;
 }

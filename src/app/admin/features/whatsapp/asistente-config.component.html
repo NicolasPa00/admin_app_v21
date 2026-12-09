@@ -1,5 +1,5 @@
 <form class="ac-form ac-form--plano" (ngSubmit)="guardar()">
-  <section class="acf-bloque">
+  <section class="acf-bloque es-card">
     <h2>Avisos cuando piden un asesor</h2>
     <p>
       Cada conversación que pasa a un asesor manda un correo a estas direcciones, con el teléfono de
@@ -10,7 +10,7 @@
     @if (correos().length) {
       <ul class="acf-correos">
         @for (c of correos(); track c) {
-          <li>
+          <li class="es-sello es-sello--neutral">
             <lucide-icon name="mail" [size]="14" aria-hidden="true" />
             {{ c }}
             <button type="button" (click)="quitarCorreo(c)" [attr.aria-label]="'Quitar ' + c">
@@ -20,7 +20,9 @@
         }
       </ul>
     } @else {
-      <p class="acf-alerta">Sin correos: cuando alguien pida un asesor no le llegará aviso a nadie.</p>
+      <p class="acf-alerta es-capa">
+        Sin correos: cuando alguien pida un asesor no le llegará aviso a nadie.
+      </p>
     }
 
     <div class="acf-agregar">
@@ -33,13 +35,18 @@
         (ngModelChange)="nuevoCorreo.set($event)"
         (keydown.enter)="$event.preventDefault(); agregarCorreo()"
       />
-      <button type="button" class="ac-boton" [disabled]="!correoValido()" (click)="agregarCorreo()">
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [disabled]="!correoValido()"
+        (click)="agregarCorreo()"
+      >
         <lucide-icon name="plus" [size]="14" aria-hidden="true" /> Añadir
       </button>
     </div>
   </section>
 
-  <section class="acf-bloque">
+  <section class="acf-bloque es-card">
     <h2>Sitio de los enlaces</h2>
     <p>
       La raíz de los enlaces que reparte el asistente: la prueba gratis (<code>/?prueba=1</code>),
@@ -57,7 +64,7 @@
     </label>
   </section>
 
-  <section class="acf-bloque">
+  <section class="acf-bloque es-card">
     <h2>Número de WhatsApp</h2>
     <p>
       El número se conecta con Meta en coexistencia: sigues usando la app de WhatsApp Business en el
@@ -80,7 +87,7 @@
 
   <div class="ac-form__pie">
     <span class="ac-hueco"></span>
-    <button type="submit" class="ac-boton ac-boton--primario" [disabled]="!sucio() || guardando()">
+    <button type="submit" class="btn" [disabled]="!sucio() || guardando()">
       @if (guardando()) {
         <lucide-icon name="loader-2" [size]="14" class="ac-spin" aria-hidden="true" />
       } @else {

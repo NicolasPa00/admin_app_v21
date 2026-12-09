@@ -7,11 +7,26 @@ import {
   computed,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
+
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
-  Bot, Search, X, ChevronLeft, ChevronRight, Loader2, AlertCircle,
-  MessageSquare, Zap, CircleAlert, CircleCheck, Timer, Wrench, Coins, Filter, BellOff,
+  Bot,
+  Search,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  AlertCircle,
+  MessageSquare,
+  Zap,
+  CircleAlert,
+  CircleCheck,
+  Timer,
+  Wrench,
+  Coins,
+  Filter,
+  BellOff,
+  WhatsappLogo,
 } from '../../../core/icons/phosphor';
 
 import { IntelligenceService } from '../../data-access/intelligence.service';
@@ -23,6 +38,7 @@ import {
   TurnoLedger,
 } from '../../models/intelligence.models';
 import { LoadingState } from '../../models/admin.models';
+import { PaginadorComponent } from '../../../shared/paginador/paginador.component';
 
 const LIMIT = 25;
 
@@ -49,14 +65,29 @@ const LIMIT = 25;
   selector: 'app-intelligence',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DatePipe, DecimalPipe, PercentPipe, LucideAngularModule, ModalCabeceraComponent],
+  imports: [FormsModule, LucideAngularModule, ModalCabeceraComponent, PaginadorComponent],
   providers: [
     {
       provide: LUCIDE_ICONS,
       multi: true,
       useValue: new LucideIconProvider({
-        Bot, Search, X, ChevronLeft, ChevronRight, Loader2, AlertCircle,
-        MessageSquare, Zap, CircleAlert, CircleCheck, Timer, Wrench, Coins, Filter, BellOff,
+        Bot,
+        Search,
+        X,
+        ChevronLeft,
+        ChevronRight,
+        Loader2,
+        AlertCircle,
+        MessageSquare,
+        Zap,
+        CircleAlert,
+        CircleCheck,
+        Timer,
+        Wrench,
+        Coins,
+        Filter,
+        BellOff,
+        WhatsappLogo,
       }),
     },
   ],
@@ -179,6 +210,105 @@ export class IntelligenceComponent implements OnInit {
     if (!this.haySiguiente()) return;
     this.offset.update((o) => o + LIMIT);
     this.cargar();
+  }
+
+  /** Desde el paginador compartido: la página pedida (mismo `offset` que Anterior/Siguiente). */
+  irAPagina(p: number): void {
+    const destino = Math.min(Math.max(1, p), this.totalPaginas());
+    if (destino === this.pagina()) return;
+    this.offset.set((destino - 1) * LIMIT);
+    this.cargar();
+  }
+
+  // ── Presentación (solo cómo se lee; el dato no cambia) ───────────────────
+  private static readonly ESTADOS: Record<
+    string,
+    { texto: string; tono: string; accion: boolean }
+  > = {
+    activa: { texto: 'Activa', tono: 'success', accion: false },
+    handoff_humano: { texto: 'Con una persona', tono: 'warning', accion: false },
+    bloqueada: { texto: 'Bloqueada', tono: 'neutral', accion: false },
+    error: { texto: 'Con error', tono: 'error', accion: true },
+    cerrada: { texto: 'Cerrada', tono: 'neutral', accion: false },
+    ok: { texto: 'Correcto', tono: 'success', accion: false },
+    denegado: { texto: 'Denegado', tono: 'warning', accion: false },
+  };
+
+  /** «handoff_humano» → «Con una persona», con su sello. Lo desconocido, tal cual y en gris. */
+  estadoVisible(valor: string | null | undefined): {
+    texto: string;
+    tono: string;
+    accion: boolean;
+  } {
+    if (!valor) return { texto: '—', tono: 'neutral', accion: false };
+    const conocido = IntelligenceComponent.ESTADOS[valor];
+    if (conocido) return conocido;
+    const t = valor.replace(/_/g, ' ');
+    return { texto: t.charAt(0).toUpperCase() + t.slice(1), tono: 'neutral', accion: false };
+  }
+
+  /** Nivel de la escalera (ADR-018): «deterministico» → «Determinístico»… sin inventar nombres. */
+  nivelTexto(nivel: string | null | undefined): string {
+    if (!nivel) return '—';
+    const t = nivel.replace(/_/g, ' ');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  private readonly numFmt = new Intl.NumberFormat('es-CO');
+
+  /** Nombre del canal para la fila (solo se pinta cuando no es WhatsApp). */
+  canalTexto(canal: string | null | undefined): string {
+    if (canal === 'webchat' || canal === 'web') return 'Chat web';
+    const t = String(canal ?? '').replace(/_/g, ' ');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  fmtNum(n: number | string | null | undefined): string {
+    return this.numFmt.format(Number(n ?? 0));
+  }
+
+  /** «US$0,03»: el costo del modelo es en dólares. */
+  fmtUsd(n: number | string | null | undefined): string {
+    const v = Number(n ?? 0);
+    return `US$${v.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  /** 0,988 → «98,8 %». */
+  fmtPct(fraccion: number | null | undefined): string {
+    if (fraccion === null || fraccion === undefined) return '—';
+    return `${(fraccion * 100).toLocaleString('es-CO', { maximumFractionDigits: 1 })} %`;
+  }
+
+  private static readonly MESES = [
+    'ene',
+    'feb',
+    'mar',
+    'abr',
+    'may',
+    'jun',
+    'jul',
+    'ago',
+    'sep',
+    'oct',
+    'nov',
+    'dic',
+  ];
+
+  /** «5 dic · 00:08» en hora de Bogotá. */
+  fmtFechaCorta(iso: string | null | undefined): string {
+    if (!iso) return '—';
+    const f = new Date(iso);
+    if (Number.isNaN(f.getTime())) return '—';
+    const p = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Bogota',
+      day: 'numeric',
+      month: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(f);
+    const v = (t: string) => p.find((x) => x.type === t)?.value ?? '';
+    return `${Number(v('day'))} ${IntelligenceComponent.MESES[Number(v('month')) - 1]} · ${v('hour')}:${v('minute')}`;
   }
 
   abrirDetalle(conversacion: ConversacionResumen): void {

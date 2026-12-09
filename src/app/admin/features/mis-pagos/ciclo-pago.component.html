@@ -1,0 +1,89 @@
+<section class="cp" [class.cp--confirmando]="confirmando()" aria-labelledby="cp-titulo">
+  <div class="cp__cab">
+    <h3 id="cp-titulo" class="cp__titulo">¿Cómo quieres pagar?</h3>
+    <p class="cp__sub">{{ regla() }}</p>
+  </div>
+
+  <!--
+    Las dos formas como opciones lado a lado (radio), ANTES del pago: la decisión se toma mirando
+    el monto. Elegir la otra no cambia nada todavía: abre la confirmación de abajo.
+  -->
+  <div class="cp__opciones" role="radiogroup" aria-labelledby="cp-titulo">
+    <button
+      type="button"
+      role="radio"
+      class="cp__opcion"
+      [class.cp__opcion--on]="!esAnual()"
+      [attr.aria-checked]="!esAnual()"
+      [disabled]="guardando()"
+      (click)="elegir('mensual')"
+    >
+      <span class="cp__marca" aria-hidden="true"></span>
+      <span class="cp__opcion-texto">
+        <span class="cp__nombre">Mensual</span>
+        @if (precios(); as p) {
+          <span class="cp__precio num"
+            >{{ dinero(p.mensual) }} <span class="cp__por">al mes</span></span
+          >
+        } @else {
+          <span class="cp__precio">Pagas mes a mes</span>
+        }
+      </span>
+    </button>
+
+    <button
+      type="button"
+      role="radio"
+      class="cp__opcion cp__opcion--anual"
+      [class.cp__opcion--on]="esAnual()"
+      [attr.aria-checked]="esAnual()"
+      [disabled]="guardando()"
+      (click)="elegir('anual')"
+    >
+      <span class="cp__marca" aria-hidden="true"></span>
+      <span class="cp__opcion-texto">
+        <span class="cp__nombre">
+          Anual
+          <span class="cp__regalo">2 meses gratis</span>
+        </span>
+        @if (precios(); as p) {
+          <span class="cp__precio num"
+            >{{ dinero(p.anual) }} <span class="cp__por">al año</span></span
+          >
+          <span class="cp__ahorro num">Ahorras {{ dinero(p.ahorro) }}</span>
+        } @else {
+          <span class="cp__precio">Pagas 10 meses y usas 12</span>
+        }
+      </span>
+    </button>
+  </div>
+
+  @if (confirmando()) {
+    <div class="cp__confirmar" role="group" aria-labelledby="cp-pregunta">
+      <p id="cp-pregunta" class="cp__pregunta">
+        {{ esAnual() ? '¿Volver a pagar mes a mes?' : '¿Pasar a pago anual?' }}
+        @if (precios(); as p) {
+          <span class="cp__pregunta-sub num">
+            Tu cobro pendiente pasa a {{ dinero(esAnual() ? p.mensual : p.anual) }}.
+          </span>
+        }
+      </p>
+      <div class="cp__acciones">
+        <button type="button" class="btn btn--primary" [disabled]="guardando()" (click)="cambiar()">
+          @if (guardando()) {
+            <lucide-icon name="loader-2" [size]="16" class="girando" aria-hidden="true" />
+          }
+          Sí, cambiar
+        </button>
+        <button
+          type="button"
+          class="btn btn--secondary"
+          [disabled]="guardando()"
+          (click)="confirmando.set(false)"
+        >
+          Cancelar
+        </button>
+      </div>
+    </div>
+  }
+</section>

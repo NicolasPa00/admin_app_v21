@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   PLATFORM_ID,
   computed,
   effect,
@@ -49,6 +50,23 @@ function mismasFacturas(a: readonly number[], b: readonly number[]): boolean {
   return x.length === y.length && x.every((v, i) => v === y[i]);
 }
 
+/** Suma de los totales de las facturas, en pesos enteros (como los compara el backend). */
+function sumaTotales(facturas: readonly FacturaPendiente[]): number {
+  return Math.round(facturas.reduce((s, f) => s + Number(f.total ?? 0), 0));
+}
+
+/**
+ * La clave con la que se decide si hay que pedir OTRO cobro: las facturas Y su total. Solo con los
+ * ids, al pasar a anual (misma factura, otro total) el panel seguía pidiendo el monto mensual.
+ */
+export function claveDeFacturas(facturas: readonly FacturaPendiente[]): string {
+  return facturas
+    .filter((f) => typeof f.id_factura === 'number' && f.id_factura > 0)
+    .map((f) => `${f.id_factura}:${Math.round(Number(f.total ?? 0))}`)
+    .sort()
+    .join(',');
+}
+
 /** Cómo se presenta: ventana encima de la pantalla o panel dentro de ella (Mis pagos). */
 export type ModoBreb = 'modal' | 'en-linea';
 
@@ -93,8 +111,8 @@ export function faseDeCobro(pago: PagoBreb, ahora = Date.now()): FaseBreb {
  * MONTO EXACTO, y pregunta cada 5 s si ya llegó (`GET /cobranza/breb/:id`). El pago lo confirma el
  * aviso del banco que lee nuestro celular con EscalApp Cobros: nadie aprieta «ya pagué».
  *
- * El cobro se pide una vez por juego de facturas (si la pantalla recarga y llegan las mismas, no se
- * pide otro). El sondeo se detiene al cerrar, al confirmarse, al vencer y al destruir el
+ * El cobro se pide una vez por juego de facturas y su total (si la pantalla recarga y llegan las
+ * mismas, no se pide otro; si cambió el total —pasó a anual, cambió de plan— sí). El sondeo se detiene al cerrar, al confirmarse, al vencer y al destruir el
  * componente, y solo corre en el navegador (en el servidor no hay ni intervalos ni petición).
  *
  * Diseño: `admin_ws/docs/diseno-escalapp-cobros-cuentas-y-mensualidades.md` §3.
@@ -129,6 +147,7 @@ export class PagoBrebComponent {
   private readonly toast = inject(ToastService);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Las facturas que se pagan juntas en UNA transferencia. */
   readonly facturas = input.required<FacturaPendiente[]>();
@@ -150,6 +169,12 @@ export class PagoBrebComponent {
   readonly pagado = output<PagoBreb>();
   /** No se pudo preparar el cobro: la pantalla puede abrir las otras formas de pago. */
   readonly fallo = output<void>();
+  /**
+   * El cobro que se mostraba quedó cancelado porque el total de las facturas cambió (otra pestaña,
+   * u otra persona, pasó a anual o cambió de plan): ya se pidió uno nuevo; la pantalla recarga
+   * para que la tarjeta de la factura muestre el total nuevo.
+   */
+  readonly totalCambio = output<PagoBreb>();
 
   protected readonly uid = `pb${++siguienteUid}`;
 
@@ -192,20 +217,62 @@ export class PagoBrebComponent {
   private cerrado = false;
   private qrDe: string | null = null;
 
-  /** Las facturas como texto («41,42»): cambia solo si cambia el juego, no si llegan objetos nuevos. */
-  private readonly claveFacturas = computed(() =>
-    [...this.idsFacturas()].sort((a, b) => a - b).join(','),
-  );
+  /**
+   * Las facturas con su total, como texto («41:69999,42:27999»): cambia si cambia el juego O su
+   * total (pasar a anual, volver a mensual, cambiar de plan), no si llegan objetos iguales nuevos.
+   */
+  private readonly claveFacturas = computed(() => claveDeFacturas(this.facturas()));
   private clavePreparada: string | null = null;
 
   constructor() {
     this.destroyRef.onDestroy(() => this.soltarTodo());
-    // Un cobro por juego de facturas: al montar y solo de nuevo si el juego cambia.
+    this.igualarQrAlTexto();
+    // Un cobro por juego de facturas y total: al montar y de nuevo solo si cambia alguno.
     effect(() => {
       const clave = this.claveFacturas();
       if (clave === this.clavePreparada) return;
       this.clavePreparada = clave;
       untracked(() => this.preparar(true));
+    });
+  }
+
+  /**
+   * En escritorio (panel en línea) el QR va a la derecha y mide lo mismo que la columna de texto,
+   * desde «Transfiere exactamente» hasta el paso 3 (pedido del dueño, 2026-12-06). CSS no puede
+   * atar el ancho de una columna al alto de la otra, así que se mide el texto y el lado del QR va
+   * en `--pb-qr-lado`. En el celular (una columna) no se toca: manda el tamaño por defecto.
+   */
+  private igualarQrAlTexto(): void {
+    if (!isPlatformBrowser(this.platformId) || typeof ResizeObserver === 'undefined') return;
+    const raiz = this.host.nativeElement;
+    const medir = () => {
+      const monto = raiz.querySelector<HTMLElement>('.pb--en-linea .pb__monto');
+      const pasos = raiz.querySelector<HTMLElement>('.pb--en-linea .pb__pasos');
+      const fig = raiz.querySelector<HTMLElement>('.pb--en-linea .pb__qr');
+      const pie = fig?.querySelector<HTMLElement>('figcaption');
+      // Solo con el QR al lado del texto (la rejilla de dos columnas del contenedor ancho).
+      const alLado =
+        !!monto && !!fig && fig.getBoundingClientRect().left > monto.getBoundingClientRect().left;
+      if (!monto || !pasos || !fig || !alLado) {
+        raiz.style.removeProperty('--pb-qr-lado');
+        return;
+      }
+      const alto = pasos.getBoundingClientRect().bottom - monto.getBoundingClientRect().top;
+      const estilo = getComputedStyle(fig);
+      const relleno = parseFloat(estilo.paddingTop) + parseFloat(estilo.paddingBottom);
+      const borde = parseFloat(estilo.borderTopWidth) + parseFloat(estilo.borderBottomWidth);
+      const resto = (pie?.getBoundingClientRect().height ?? 0) + parseFloat(estilo.rowGap || '0');
+      const lado = Math.round(Math.min(340, Math.max(160, alto - relleno - borde - resto)));
+      raiz.style.setProperty('--pb-qr-lado', `${lado}px`);
+    };
+    const observador = new ResizeObserver(() => requestAnimationFrame(medir));
+    observador.observe(raiz);
+    // El texto aparece y cambia con la fase (y el aviso del descuento): se vuelve a medir.
+    const mutaciones = new MutationObserver(() => requestAnimationFrame(medir));
+    mutaciones.observe(raiz, { childList: true, subtree: true });
+    this.destroyRef.onDestroy(() => {
+      observador.disconnect();
+      mutaciones.disconnect();
     });
   }
 
@@ -237,7 +304,13 @@ export class PagoBrebComponent {
     this.avisoEmitido = false;
 
     const previo = primeraVez ? this.previo() : null;
-    if (previo && mismasFacturas(previo.id_facturas, ids)) {
+    // El previo sirve solo si cobra lo que hoy valen las facturas (si no, pasó a anual o cambió de plan).
+    const total = sumaTotales(this.facturas());
+    if (
+      previo &&
+      mismasFacturas(previo.id_facturas, ids) &&
+      Math.round(Number(previo.total_facturas)) === total
+    ) {
       const f = faseDeCobro(previo);
       if (f === 'esperando' || f === 'aplicando') {
         this.aplicar(previo);
@@ -320,6 +393,13 @@ export class PagoBrebComponent {
           this.consulta = null;
           if (this.cerrado) return;
           this.fallos4xx = 0;
+          // Cancelado porque el total cambió: no es un «venció», es «hay un monto nuevo». Se pide
+          // otro cobro en silencio (el backend lo arma con el total de hoy) y la pantalla recarga.
+          if (nuevo.estado === 'CANCELADO' && nuevo.motivo_cancelacion === 'TOTAL_CAMBIO') {
+            this.totalCambio.emit(nuevo);
+            this.preparar();
+            return;
+          }
           this.aplicar(nuevo);
         },
         error: (err: unknown) => {
@@ -379,11 +459,15 @@ export class PagoBrebComponent {
     this.cerrar.emit();
   }
 
-  protected async copiar(texto: string | number | null | undefined, que: string): Promise<void> {
+  protected async copiar(
+    texto: string | number | null | undefined,
+    que: string,
+    participio = 'copiado',
+  ): Promise<void> {
     if (!isPlatformBrowser(this.platformId) || texto === null || texto === undefined) return;
     try {
       await navigator.clipboard.writeText(String(texto));
-      this.toast.exito(`${que} copiado.`);
+      this.toast.exito(`${que} ${participio}.`);
     } catch {
       this.toast.error('No se pudo copiar: selecciónalo y cópialo a mano.');
     }

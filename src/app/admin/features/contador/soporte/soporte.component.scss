@@ -41,3 +41,10 @@
     max-width: none;
   }
 }
+
+.ds__acciones-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+}

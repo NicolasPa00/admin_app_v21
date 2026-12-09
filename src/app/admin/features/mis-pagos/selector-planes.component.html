@@ -1,71 +1,89 @@
 <div class="sp" role="group" aria-label="Planes disponibles">
-  <div class="sp__tarjetas">
+  <div class="sp__tarjetas" [class.sp__tarjetas--reco]="recomendada() !== null">
     @for (t of agrupado().tarjetas; track t.id) {
       @let op = opcionDe(t.id);
-      <article class="sp__tarjeta" [class.sp__tarjeta--elegida]="estaElegida(t.id)">
-        <header class="sp__cab">
-          <h4 class="sp__titulo">{{ t.titulo }}</h4>
-          @if (esActual(t.id)) {
-            <span class="sp__chip">Tu plan actual</span>
-          }
-        </header>
+      @let reco = t.id === recomendada();
+      <article
+        class="sp__tarjeta es-card"
+        [class.es-card--destacada]="reco"
+        [class.sp__tarjeta--reco]="reco"
+        [class.sp__tarjeta--elegida]="estaElegida(t.id)"
+      >
+        <!--
+          Solo al contratar el primer plan: cabecera azul noche, como la destacada de la consola. La
+          recomendada SOBRESALE hacia arriba el alto de su cabecera: los cuerpos de todas arrancan
+          a la misma altura sin dejar una banda vacía en las hermanas.
+        -->
+        @if (reco) {
+          <div class="es-card__cab sp__reco">Recomendado</div>
+        }
+        <div class="sp__cuerpo">
+          <header class="sp__cab">
+            <h4 class="sp__titulo">{{ t.titulo }}</h4>
+            @if (esActual(t.id)) {
+              <span class="es-sello es-sello--success sp__chip">Tu plan actual</span>
+            }
+          </header>
 
-        <p class="sp__incluye">{{ t.incluye }}</p>
+          <p class="sp__incluye">{{ t.incluye }}</p>
 
-        @if (t.facturacion !== 'no') {
-          <div class="sp__fe">
-            <span class="sp__fe-titulo" [id]="'sp-fe-' + t.id">
-              Facturación electrónica incluida: elige tu paquete
-            </span>
-            <div class="sp__tramos" role="radiogroup" [attr.aria-labelledby]="'sp-fe-' + t.id">
-              @for (o of t.opciones; track o.plan.id_plan) {
-                <button
-                  type="button"
-                  role="radio"
-                  class="sp__tramo"
-                  [attr.aria-checked]="op.plan.id_plan === o.plan.id_plan"
-                  [class.sp__tramo--on]="op.plan.id_plan === o.plan.id_plan"
-                  [disabled]="deshabilitado()"
-                  (click)="elegirTramo(t.id, o)"
-                >
-                  {{ nombreTramo(o.tramo) }}
-                </button>
+          @if (t.facturacion !== 'no') {
+            <div class="sp__fe">
+              <span class="sp__fe-titulo" [id]="'sp-fe-' + t.id">
+                Facturación electrónica incluida: elige tu paquete
+              </span>
+              <div class="sp__tramos" role="radiogroup" [attr.aria-labelledby]="'sp-fe-' + t.id">
+                @for (o of t.opciones; track o.plan.id_plan) {
+                  <button
+                    type="button"
+                    role="radio"
+                    class="sp__tramo num"
+                    [attr.aria-checked]="op.plan.id_plan === o.plan.id_plan"
+                    [class.sp__tramo--on]="op.plan.id_plan === o.plan.id_plan"
+                    [disabled]="deshabilitado()"
+                    (click)="elegirTramo(t.id, o)"
+                  >
+                    {{ nombreTramo(o.tramo) }}
+                  </button>
+                }
+              </div>
+              @if (op.tramo; as tr) {
+                <span class="sp__docs num">{{ documentos(tr) }}</span>
               }
             </div>
-            @if (op.tramo; as tr) {
-              <span class="sp__docs">{{ documentos(tr) }}</span>
+          }
+
+          <div class="sp__pie">
+            <div class="sp__precio">
+              <strong class="num">{{ dinero(op.plan.precio, op.plan.moneda) }}</strong>
+              <span>al mes</span>
+            </div>
+
+            @if (modo() === 'contratar') {
+              <button
+                type="button"
+                class="btn btn--sm"
+                [class.btn--primary]="reco || recomendada() === null"
+                [class.btn--secondary]="!reco && recomendada() !== null"
+                [disabled]="deshabilitado() || ocupadoId() !== null"
+                (click)="elegirTarjeta(t.id)"
+              >
+                Elegir este plan
+              </button>
+            } @else if (op.plan.id_plan === idPlanMarcado()) {
+              <span class="sp__elegido">Elegido</span>
+            } @else {
+              <button
+                type="button"
+                class="btn btn--outline btn--sm"
+                [attr.aria-pressed]="false"
+                [disabled]="deshabilitado()"
+                (click)="elegirTarjeta(t.id)"
+              >
+                Elegir
+              </button>
             }
           </div>
-        }
-
-        <div class="sp__pie">
-          <div class="sp__precio">
-            <strong>{{ dinero(op.plan.precio, op.plan.moneda) }}</strong>
-            <span>al mes</span>
-          </div>
-
-          @if (modo() === 'contratar') {
-            <button
-              type="button"
-              class="btn btn--primary btn--sm"
-              [disabled]="deshabilitado() || ocupadoId() !== null"
-              (click)="elegirTarjeta(t.id)"
-            >
-              Elegir este plan
-            </button>
-          } @else if (op.plan.id_plan === idPlanMarcado()) {
-            <span class="sp__elegido">Elegido</span>
-          } @else {
-            <button
-              type="button"
-              class="btn btn--outline btn--sm"
-              [attr.aria-pressed]="false"
-              [disabled]="deshabilitado()"
-              (click)="elegirTarjeta(t.id)"
-            >
-              Elegir
-            </button>
-          }
         </div>
       </article>
     }
@@ -76,12 +94,12 @@
       <h4 class="sp__otros-titulo">Otros planes</h4>
       <ul class="sp__otros-lista">
         @for (p of agrupado().otros; track p.id_plan) {
-          <li class="sp__otro" [class.sp__otro--elegido]="p.id_plan === idPlanMarcado()">
+          <li class="sp__otro es-capa" [class.sp__otro--elegido]="p.id_plan === idPlanMarcado()">
             <div>
               <strong>{{ p.nombre }}</strong>
-              <span class="sp__docs">{{ dinero(p.precio, p.moneda) }} al mes</span>
+              <span class="sp__docs num">{{ dinero(p.precio, p.moneda) }} al mes</span>
               @if (p.id_plan === idPlanActual()) {
-                <span class="sp__chip">Tu plan actual</span>
+                <span class="es-sello es-sello--success sp__chip">Tu plan actual</span>
               }
             </div>
             @if (p.id_plan === idPlanMarcado() && modo() === 'cambiar') {

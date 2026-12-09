@@ -25,13 +25,30 @@ import { ToastService } from '../../../../../shared/toast/toast.service';
 import { diaCorto, dinero } from '../../contador-utils';
 import { errorDeEmision, nuevaLlave } from '../../emitir/emision.service';
 import { SoporteContadorService } from '../soporte.service';
-import { MEDIOS_PAGO, ResumenSoporte, TerceroFiscal, VerticalCompra } from '../soporte.models';
+import {
+  MEDIOS_PAGO,
+  OrigenGastoSoporte,
+  ResumenSoporte,
+  TerceroFiscal,
+  VerticalCompra,
+} from '../soporte.models';
 import { TerceroDialogoComponent } from '../tercero-dialogo/tercero-dialogo.component';
 
 /** Lo que el diálogo necesita de una compra para hacerle su documento soporte. */
 export interface CompraParaSoporte {
   id: number;
-  vertical: VerticalCompra;
+  /** De una compra: su vertical. De un gasto: no se usa (va `gasto`). */
+  vertical?: VerticalCompra;
+  /** Si es un gasto (de caja o de EscalApp) y no una compra. */
+  gasto?: OrigenGastoSoporte;
+  /** Si es un registro del libro propio del portal (compra o gasto que anotó la contadora). */
+  registro?: boolean;
+  /** El proveedor del registro: el DS sale a su nombre y no se cambia aquí (se corrige el registro). */
+  idTercero?: number | null;
+  /** El registro se pagó a crédito: pide la fecha de vencimiento. */
+  credito?: boolean;
+  /** Lo que dice el concepto del gasto (el gasto de caja no tiene proveedor). */
+  concepto?: string | null;
   fecha: string;
   referencia: string | null;
   proveedor: string | null;
@@ -179,6 +196,32 @@ export class DsDialogoComponent {
     this.mostrar();
   }
 
+  /**
+   * DS sobre un gasto de caja o de EscalApp: igual que sobre una compra, pero el tercero siempre se
+   * elige (la caja no tiene proveedor; el de EscalApp se escoge entre los vendedores del exterior).
+   */
+  abrirGasto(gasto: Omit<CompraParaSoporte, 'vertical'> & { gasto: OrigenGastoSoporte }): void {
+    this.compra.set(gasto);
+    this.reiniciar();
+    this.mostrar();
+  }
+
+  /**
+   * DS sobre un registro del portal: el proveedor ya viene elegido (si lo hay) y el servidor usa el
+   * del registro; a crédito se pide cuándo vence.
+   */
+  abrirRegistro(registro: Omit<CompraParaSoporte, 'vertical' | 'gasto'>): void {
+    this.compra.set({ ...registro, registro: true });
+    this.reiniciar();
+    if (registro.credito) this.formaPago.set('2');
+    this.mostrar();
+  }
+
+  protected readonly esGasto = computed(() => !!this.compra()?.gasto);
+  protected readonly esRegistro = computed(() => !!this.compra()?.registro);
+  /** El proveedor del registro está fijo: no se elige otro desde el diálogo. */
+  protected readonly terceroFijo = computed(() => !!this.compra()?.idTercero);
+
   private reiniciar(): void {
     this.hoy.set(hoyBogota());
     this.fecha.set(this.hoy());
@@ -207,6 +250,7 @@ export class DsDialogoComponent {
         this.terceros.set(lista);
         this.cargandoTerceros.set(false);
         if (elegir) this.idTercero.set(elegir);
+        else if (this.compra()?.idTercero) this.idTercero.set(this.compra()!.idTercero!);
         else if (this.compra()?.identificacion) {
           // Si el proveedor de la compra ya está registrado como tercero, se propone.
           const ident = this.compra()!.identificacion!.replace(/\D/g, '');
@@ -274,37 +318,48 @@ export class DsDialogoComponent {
     const motivo = this.necesitaMotivo() ? this.motivoObligado().trim() : null;
     const vence = this.formaPago() === '2' ? this.venceEn() : null;
     const c = this.compra();
-    const peticion = c
-      ? this.soporte.emitirDesdeCompra(
+    const cuerpoCompra = {
+      id_tercero: this.idTercero()!,
+      confirmar_obligado_motivo: motivo,
+      medio_pago: this.medioPago(),
+      vence_en: vence,
+    };
+    const peticion = c?.registro
+      ? this.soporte.emitirDesdeRegistro(
           this.idNegocio(),
-          c.vertical,
           c.id,
-          {
-            id_tercero: this.idTercero()!,
-            confirmar_obligado_motivo: motivo,
-            medio_pago: this.medioPago(),
-            vence_en: vence,
-          },
+          // Con proveedor en el registro, el DS sale a su nombre: no se manda otro.
+          { ...cuerpoCompra, id_tercero: c.idTercero ? undefined : this.idTercero()! },
           this.llave,
         )
-      : this.soporte.emitirSuelto(
-          this.idNegocio(),
-          {
-            id_tercero: this.idTercero()!,
-            fecha_operacion: this.fecha(),
-            items: this.lineas().map((l) => ({
-              descripcion: l.descripcion.trim(),
-              cantidad: l.cantidad,
-              valor_unitario: l.valor_unitario,
-            })),
-            forma_pago: this.formaPago(),
-            medio_pago: this.medioPago(),
-            vence_en: vence,
-            nota: this.nota().trim() || null,
-            confirmar_obligado_motivo: motivo,
-          },
-          this.llave,
-        );
+      : c?.gasto
+        ? this.soporte.emitirDesdeGasto(this.idNegocio(), c.gasto, c.id, cuerpoCompra, this.llave)
+        : c
+        ? this.soporte.emitirDesdeCompra(
+            this.idNegocio(),
+            c.vertical ?? 'restaurante',
+            c.id,
+            cuerpoCompra,
+            this.llave,
+          )
+        : this.soporte.emitirSuelto(
+            this.idNegocio(),
+            {
+              id_tercero: this.idTercero()!,
+              fecha_operacion: this.fecha(),
+              items: this.lineas().map((l) => ({
+                descripcion: l.descripcion.trim(),
+                cantidad: l.cantidad,
+                valor_unitario: l.valor_unitario,
+              })),
+              forma_pago: this.formaPago(),
+              medio_pago: this.medioPago(),
+              vence_en: vence,
+              nota: this.nota().trim() || null,
+              confirmar_obligado_motivo: motivo,
+            },
+            this.llave,
+          );
     this.enviando.set(true);
     this.error.set(null);
     peticion.subscribe({

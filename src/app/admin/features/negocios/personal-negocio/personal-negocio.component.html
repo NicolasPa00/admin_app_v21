@@ -2,8 +2,8 @@
   Personal adscrito a un negocio. El backend filtra por `id_negocio`, así que los roles que se
   ven aquí son los de ESTE negocio, no todos los de la persona.
 -->
-<div class="pers" (click)="cerrar.emit()">
-  <div class="pers__card" role="dialog" aria-modal="true" aria-labelledby="pers-title"
+<div class="pers es-modal" (click)="cerrar.emit()">
+  <div class="pers__card es-modal__tarjeta" role="dialog" aria-modal="true" aria-labelledby="pers-title"
        (click)="$event.stopPropagation()">
     <app-modal-cabecera icono="users" titulo="Personal del negocio" tituloId="pers-title"
                         [subtitulo]="subtitulo()" (cerrar)="cerrar.emit()" />

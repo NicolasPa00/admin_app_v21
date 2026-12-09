@@ -5,7 +5,10 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import { ApiResponse } from '../../../../auth/models/auth.models';
 import {
+  CandidatosSemanales,
   LineasSoporte,
+  OrigenGastoSoporte,
+  SoporteSemanalPeticion,
   ListaSoporte,
   NotaAjustePeticion,
   ResumenSoporte,
@@ -31,6 +34,11 @@ import {
  *   POST /contador/empresas/:id/compras/:vertical/:id_compra/soporte
  *   GET  /contador/empresas/:id/compras/:vertical/soporte?ids=
  *   POST /contador/empresas/:id/soporte/:doc/nota-ajuste
+ *   POST /contador/empresas/:id/gastos/:origen/:id_gasto/soporte
+ *   POST /contador/empresas/:id/registros/:id_registro/soporte
+ *   GET  /contador/empresas/:id/gastos/:origen/soporte?ids=
+ *   GET  /contador/empresas/:id/soporte/semanal/candidatos?id_tercero=&semana=
+ *   POST /contador/empresas/:id/soporte/semanal
  */
 @Injectable({ providedIn: 'root' })
 export class SoporteContadorService {
@@ -111,6 +119,81 @@ export class SoporteContadorService {
         ApiResponse<SoporteDeCompras>
       >(`${this.API}/${idNegocio}/compras/${vertical}/soporte`, { params })
       .pipe(map((r) => r.data ?? { habilitado: false, documentos: {} }));
+  }
+
+  /** DS de un gasto de caja o de EscalApp (el tercero se elige en el diálogo). */
+  emitirDesdeGasto(
+    idNegocio: number,
+    origen: OrigenGastoSoporte,
+    idGasto: number,
+    datos: SoporteCompraPeticion,
+    llave: string,
+  ): Observable<ResumenSoporte> {
+    return this.escribir(
+      'POST',
+      `${this.API}/${idNegocio}/gastos/${origen}/${idGasto}/soporte`,
+      datos,
+      llave,
+    );
+  }
+
+  /**
+   * DS de un registro del libro propio del portal. El vendedor es el proveedor del registro (si
+   * tiene); un gasto sin proveedor lleva el `id_tercero` que se elija.
+   */
+  emitirDesdeRegistro(
+    idNegocio: number,
+    idRegistro: number,
+    datos: SoporteCompraPeticion,
+    llave: string,
+  ): Observable<ResumenSoporte> {
+    return this.escribir(
+      'POST',
+      `${this.API}/${idNegocio}/registros/${idRegistro}/soporte`,
+      datos,
+      llave,
+    );
+  }
+
+  dsDeGastos(
+    idNegocio: number,
+    origen: OrigenGastoSoporte,
+    ids: number[],
+  ): Observable<SoporteDeCompras> {
+    const params = new HttpParams().set('ids', ids.slice(0, 200).join(','));
+    return this.http
+      .get<
+        ApiResponse<SoporteDeCompras>
+      >(`${this.API}/${idNegocio}/gastos/${origen}/soporte`, { params })
+      .pipe(map((r) => r.data ?? { habilitado: false, documentos: {} }));
+  }
+
+  /** Operaciones elegibles de la semana de `semana` para un tercero (compras y gastos sin DS). */
+  candidatosSemanales(
+    idNegocio: number,
+    idTercero: number,
+    semana: string,
+  ): Observable<CandidatosSemanales> {
+    const params = new HttpParams().set('id_tercero', idTercero).set('semana', semana);
+    return this.http
+      .get<
+        ApiResponse<CandidatosSemanales | CandidatosSemanales['items']>
+      >(`${this.API}/${idNegocio}/soporte/semanal/candidatos`, { params })
+      .pipe(
+        map((r) => {
+          const d = r.data;
+          if (Array.isArray(d)) return { items: d };
+          return { ...(d ?? {}), items: d?.items ?? [] };
+        }),
+      );
+  }
+
+  emitirSemanal(
+    idNegocio: number,
+    datos: SoporteSemanalPeticion,
+    llave: string,
+  ): Observable<ResumenSoporte> {
+    return this.escribir('POST', `${this.API}/${idNegocio}/soporte/semanal`, datos, llave);
   }
 
   notaAjuste(

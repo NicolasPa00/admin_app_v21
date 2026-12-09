@@ -8,29 +8,35 @@
   </a>
 
   <header class="ct-head">
-    <div>
-      <h1 class="ct-title">
-        {{ resumen()?.nombre ?? (cargando() ? 'Cargando empresa…' : 'Empresa') }}
-      </h1>
-      @if (resumen()) {
-        <p class="ct-subtitle fe__fiscal">
-          @for (parte of lineaFiscal(); track $index) {
-            <span>{{ parte }}</span>
-          }
-        </p>
-      } @else {
-        <p class="ct-subtitle">Ficha de la empresa para el periodo elegido.</p>
+    <div class="fe__id">
+      @if (resumen(); as r) {
+        <app-logo-negocio [logoUrl]="r.logo_url" [nombre]="r.nombre" />
       }
+      <div>
+        <h1 class="ct-title">
+          {{ resumen()?.nombre ?? (cargando() ? 'Cargando empresa…' : 'Empresa') }}
+        </h1>
+        @if (resumen()) {
+          <p class="ct-subtitle fe__fiscal">
+            @for (parte of lineaFiscal(); track $index) {
+              <span>{{ parte }}</span>
+            }
+          </p>
+        } @else {
+          <p class="ct-subtitle">Ficha de la empresa para el periodo elegido.</p>
+        }
+        @if (resumen()?.portal_contador === false) {
+          <p class="ct-subtitle" role="note">
+            Soporte: el plan de este negocio no incluye el Portal del contador.
+          </p>
+        }
+      </div>
     </div>
 
     <div class="ct-head-actions fe__acciones">
-      <label class="ct-campo">
-        <span>Periodo</span>
-        <select
-          class="ct-select"
-          aria-label="Periodo"
-          (change)="elegirPeriodo($any($event.target).value)"
-        >
+      <label class="ct-control">
+        <span class="ct-control__etq">Periodo</span>
+        <select class="ct-control__campo" (change)="elegirPeriodo($any($event.target).value)">
           @for (p of periodos(); track p) {
             <option [value]="p" [selected]="p === periodo()">{{ etiquetaCorta(p) }}</option>
           }
@@ -38,7 +44,7 @@
       </label>
 
       <a
-        class="btn btn--outline fe__btn"
+        class="btn btn--secondary fe__btn"
         routerLink="/admin/facturacion"
         [queryParams]="{ negocio: idNegocio() }"
         title="Ver y editar los datos del RUT del negocio"
@@ -92,7 +98,7 @@
       <p class="ct-estado-titulo">No se pudo abrir esta empresa</p>
       <p class="ct-estado-desc">{{ texto }}</p>
       <div class="fe__estado-acciones">
-        <a class="btn btn--outline" routerLink="/admin/contador">Volver a Mis empresas</a>
+        <a class="btn btn--secondary" routerLink="/admin/contador">Volver a Mis empresas</a>
         <button type="button" class="btn btn--primary" (click)="cargar()">
           <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
         </button>
@@ -134,7 +140,7 @@
           <lucide-icon name="receipt-text" [size]="16" aria-hidden="true" /> Documentos
         </a>
       }
-      @if (estado.soportado()) {
+      @if (estado.comprasSoportado() || estado.gastosSoportado()) {
         <a
           class="ui-pestana"
           routerLink="compras"
@@ -143,7 +149,7 @@
           [routerLinkActiveOptions]="ACTIVA_SIN_QUERY"
           ariaCurrentWhenActive="page"
         >
-          <lucide-icon name="shopping-cart" [size]="16" aria-hidden="true" /> Compras
+          <lucide-icon name="shopping-cart" [size]="16" aria-hidden="true" /> Compras y gastos
         </a>
       }
       <!-- DOCUMENTO-SOPORTE: pestaña «Soporte» (estado vacío si el DS no está habilitado) -->

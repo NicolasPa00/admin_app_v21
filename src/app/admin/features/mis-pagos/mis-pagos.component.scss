@@ -51,50 +51,41 @@
   }
 
   /* ── Tarjeta del negocio ── */
+  /* Fondo, radio y sombra los pone `.es-card`. */
   &__negocio {
-    border: 1px solid var(--color-border);
-    border-radius: 0.875rem;
-    background: var(--color-surface);
     overflow: hidden;
   }
 
+  /* El negocio arriba; debajo, el plan (16/700) con su sello al lado: se leen juntos. */
   &__negocio-head {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 1rem;
-    padding: 1rem 1.125rem 0.25rem;
-  }
-
-  &__negocio-titulo {
-    display: flex;
     flex-direction: column;
-    gap: 0.125rem;
+    gap: 0.375rem;
     min-width: 0;
+    padding: 1.125rem 1.125rem 0.375rem;
 
     h2 {
       margin: 0;
-      font-size: 1rem;
+      font-size: var(--font-size-lg);
       font-weight: 700;
-      color: var(--color-text);
+      letter-spacing: -0.01em;
+      color: var(--color-text-primary);
+      overflow-wrap: anywhere;
     }
   }
 
-  &__chip {
-    flex-shrink: 0;
-    padding: 0.2rem 0.7rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    white-space: nowrap;
+  &__negocio-plan {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.375rem 0.625rem;
+  }
 
-    &--success { background: var(--color-success-bg); color: var(--color-success); }
-    &--warning { background: var(--color-warning-bg); color: var(--color-warning); }
-    &--error   { background: var(--color-error-bg);   color: var(--color-error); }
-    &--info {
-      background: color-mix(in srgb, var(--color-accent-blue) 10%, transparent);
-      color: var(--color-accent-blue);
-    }
+  /* El plan en violeta: es lo que se contrató y lo que se cambia en esta pantalla. */
+  &__plan-nombre {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-primary);
   }
 
   &__vigencia {
@@ -106,7 +97,9 @@
     font-size: 0.8125rem;
     color: var(--color-text-secondary);
 
-    &--alerta { color: var(--color-error); }
+    &--alerta {
+      color: var(--color-error);
+    }
   }
 
   /* ── Cambio de plan ── */
@@ -120,11 +113,6 @@
   /* Panel de la pestaña «Pagar»: da el mismo respiro bajo las tabs que `__plan`. */
   &__panel {
     padding-top: 1rem;
-
-    > .mp__factura:first-child { border-top: 0; padding-top: 0; }
-    /* Con la tarjeta de pago automático arriba, la primera factura sigue sin raya: la tarjeta ya
-       separa, y una línea a todo lo ancho debajo de una tarjeta con margen se ve descuadrada. */
-    > app-pago-automatico + .mp__factura { border-top: 0; padding-top: 0; }
   }
 
   /* ── Pestañas ──
@@ -132,6 +120,24 @@
      parrilla de planes para llegar al botón de pagar. */
   &__tabs {
     margin: 0 1.125rem;
+    /* En el celular «Historial» queda a la derecha: mientras quede pestaña por ver, el borde se
+       desvanece (40 px), como en el selector de negocios. Lo mueve el propio desplazamiento; si
+       todas caben, o al llegar al final, no hay desvanecido. */
+    mask-image: linear-gradient(to left, transparent 0, black var(--mp-fade));
+
+    @supports (animation-timeline: scroll()) {
+      animation: mp-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
+
+    /* Sin ícono en ningún ancho (la raya y el texto bastan). Por debajo de 420 px, 12 px de
+       relleno para que las tres quepan. */
+    @media (max-width: 420px) {
+      .ui-pestana {
+        padding: 0 12px;
+        font-size: var(--font-size-sm);
+      }
+    }
   }
 
   /* Cuántos cobros esperan. Es el dato que decide a qué pestaña entrar. */
@@ -162,7 +168,10 @@
       min-width: 0;
     }
 
-    lucide-icon { flex-shrink: 0; margin-top: 0.1rem; }
+    lucide-icon {
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
   }
 
   /* Botón de verdad, no un enlace subrayado: tiene que verse que el cambio se puede quitar. */
@@ -173,20 +182,27 @@
     gap: 0.375rem;
     padding: 0.5rem 0.875rem;
     border: 1px solid var(--color-warning);
-    border-radius: var(--radius-md, 8px);
-    background: var(--color-surface, #fff);
+    border-radius: var(--radius-pieza);
+    background: var(--color-surface);
     color: var(--color-warning);
     font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
 
-    &:hover:not(:disabled) {
-      background: var(--color-warning);
-      color: #fff;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background: var(--color-warning);
+        color: var(--color-on-primary);
+      }
     }
 
-    &:disabled { opacity: 0.6; cursor: not-allowed; }
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
   }
 
   &__plan-titulo {
@@ -195,7 +211,9 @@
     color: var(--color-text-primary);
   }
 
-  &__plan-ayuda { margin: 0; }
+  &__plan-ayuda {
+    margin: 0;
+  }
 
   /* ── Complementos ── */
   &__comps {
@@ -212,9 +230,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.625rem 0.875rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.625rem;
+    /* Capa hundida (`.es-capa`): cada complemento se lee como una pieza, sin borde. */
   }
 
   &__comp-info {
@@ -223,7 +239,10 @@
     gap: 0.15rem;
     min-width: 0;
 
-    .mp__chip--activa { align-self: flex-start; margin-top: 0.15rem; }
+    .mp__chip--activa {
+      align-self: flex-start;
+      margin-top: 0.15rem;
+    }
   }
 
   /* Más/menos en vez de un campo numérico: son cantidades de una cifra y se tocan con el dedo. */
@@ -239,20 +258,35 @@
     place-items: center;
     width: 2rem;
     height: 2rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
+    border: none;
+    border-radius: var(--radius-pieza);
     background: var(--color-surface);
+    box-shadow: var(--shadow-card);
     color: var(--color-text-primary);
     cursor: pointer;
+    transition:
+      color 150ms ease,
+      transform 160ms var(--ease-out);
 
-    &:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); }
-    &:disabled { opacity: 0.45; cursor: not-allowed; }
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        color: var(--color-primary);
+      }
+    }
+    &:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
   }
 
   &__comp-numero {
     min-width: 1.5rem;
     text-align: center;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
 
   /* El resumen de la decisión: cuánto quedará y qué pasa al guardar. */
@@ -261,11 +295,19 @@
     flex-direction: column;
     gap: 0.625rem;
     margin-top: 0.25rem;
-    padding: 0.875rem;
-    border-radius: 0.75rem;
-    background: var(--color-bg-subtle, color-mix(in srgb, var(--color-primary) 5%, transparent));
 
-    .btn { align-self: flex-start; }
+    .btn {
+      align-self: flex-start;
+    }
+  }
+
+  /* «Sin cambios»: el botón sigue ahí, pero se lee como apagado a propósito (gris de la capa
+     hundida), no como un violeta lavado que parece roto. */
+  &__guardar:disabled {
+    opacity: 1;
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text-muted);
+    box-shadow: inset 0 0 0 1px var(--color-border);
   }
 
   &__plan-total {
@@ -274,7 +316,13 @@
     flex-wrap: wrap;
     gap: 0.5rem;
 
-    strong { font-size: 1.125rem; color: var(--color-text-primary); }
+    strong {
+      font-size: 1.375rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-text-primary);
+    }
   }
 
   &__plan-explica {
@@ -307,10 +355,12 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
-    padding: var(--spacing-md);
-    border: 1px dashed var(--color-warning, #d97706);
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--color-warning, #d97706) 6%, transparent);
+    margin: 0.75rem 1.125rem 1.25rem;
+
+    /* Aire entre la explicación y las tarjetas de planes. */
+    app-selector-planes {
+      margin-top: var(--spacing-sm);
+    }
   }
 
   &__sinplan-titulo {
@@ -323,15 +373,6 @@
     color: var(--color-text-primary);
   }
 
-  &__chip--activa {
-    padding: 0.15rem 0.625rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-    color: var(--color-primary);
-  }
-
   &__plan-aviso {
     display: flex;
     align-items: center;
@@ -341,37 +382,59 @@
     color: var(--color-success);
   }
 
-  /* ── Sin facturas ── */
-  &__ok {
+  /* ── Tu mensualidad ── la destacada de «Pagar mi plan» cuando no hay factura pendiente:
+     cabecera azul noche con el próximo cobro y, en el cuerpo blanco, la cifra grande. Si hay una
+     factura pendiente, la destacada es la factura (nunca dos a la vez). */
+  /* Vive DENTRO de la tarjeta del negocio: no flota con una segunda sombra, se recorta con un
+     anillo de 1 px (la cabecera azul noche ya la destaca). */
+  &__mensualidad,
+  &__factura {
+    box-shadow: 0 0 0 1px var(--color-border);
+  }
+
+  &__mensualidad {
+    margin: 0 1.125rem 1.125rem;
+  }
+
+  /* La cifra a la izquierda y la nota (fecha, «sin facturas pendientes») a la derecha, centradas
+     en alto: así el cuerpo no deja un vacío de 1000 px. En el celular, la nota baja. */
+  &__mensualidad-cuerpo {
     display: flex;
     align-items: center;
-    gap: 0.875rem;
-    margin: 0 1.125rem 1.125rem;
-    padding: 0.875rem 1rem;
-    border-radius: 0.75rem;
-    background: var(--color-success-bg);
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
   }
 
-  &__ok-icono {
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    flex-shrink: 0;
-    border-radius: 50%;
-    color: var(--color-success);
-    background: color-mix(in srgb, var(--color-success) 14%, transparent);
-  }
-
-  &__ok-texto {
+  &__mensualidad-valor {
     display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
 
-    strong {
-      font-size: 0.9375rem;
-      color: var(--color-text);
+  &__mensualidad-nota {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+    margin: 0;
+    text-align: right;
+
+    @media (max-width: 600px) {
+      text-align: left;
     }
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+
+    lucide-icon {
+      flex-shrink: 0;
+      color: var(--color-success);
+    }
+  }
+
+  &__nocorte {
+    white-space: nowrap;
   }
 
   &__sin-cobro {
@@ -380,37 +443,46 @@
     gap: 0.625rem;
     margin: 0 1.125rem 1.125rem;
     padding: 0.875rem 1rem;
-    border-radius: 0.75rem;
     font-size: 0.875rem;
     color: var(--color-text-secondary);
-    background: color-mix(in srgb, var(--color-text-secondary) 7%, transparent);
+
+    lucide-icon {
+      flex-shrink: 0;
+      color: var(--color-text-muted);
+    }
   }
 
-  /* ── Factura pendiente ── */
+  /* ── Factura pendiente ──
+     Lo destacado de la pantalla (`.es-card--destacada`): cabecera azul noche con el concepto y la
+     cifra grande en el cuerpo blanco. Cada factura es su propia pieza, con aire alrededor. */
   &__factura {
+    margin: 0 1.125rem 1.125rem;
+  }
+
+  &__factura-cuerpo {
     display: flex;
     flex-direction: column;
     gap: 0.875rem;
-    padding: 1rem 1.125rem 1.125rem;
-    border-top: 1px solid var(--color-border);
   }
 
   &__factura-datos {
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
+    gap: 0.25rem;
   }
 
   &__concepto {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    color: inherit;
   }
 
   &__monto {
-    font-size: 1.625rem;
-    line-height: 1.2;
-    color: var(--color-text);
+    font-size: 2rem;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    color: var(--color-text-primary);
   }
 
   /* ── Elegir pasarela y pagar ── */
@@ -432,9 +504,8 @@
   */
   &__otras {
     min-width: 0;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md, 0.5rem);
-    background: var(--color-surface);
+    border-radius: var(--radius-capa);
+    background: var(--color-surface-sunken);
   }
 
   &__otras-sum {
@@ -459,7 +530,7 @@
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
-        background: var(--color-bg);
+        background: var(--color-surface-hover);
       }
     }
   }
@@ -480,7 +551,7 @@
   &__otras-flecha {
     flex: none;
     color: var(--color-text-secondary);
-    transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    transition: transform 200ms var(--ease-out);
   }
 
   &__otras[open] &__otras-flecha {
@@ -488,8 +559,8 @@
   }
 
   &__otras[open] &__otras-sum {
-    border-bottom: 1px solid var(--color-border);
-    border-radius: var(--radius-md, 0.5rem) var(--radius-md, 0.5rem) 0 0;
+    border-bottom: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-capa) var(--radius-capa) 0 0;
   }
 
   &__otras-cuerpo {
@@ -511,7 +582,7 @@
     gap: 0.5rem;
     margin: 0;
     padding: 0.625rem 0.75rem;
-    border-radius: var(--radius-md, 0.5rem);
+    border-radius: var(--radius-capa);
     font-size: 0.8125rem;
     line-height: 1.4;
 
@@ -576,13 +647,24 @@
     gap: 0.375rem;
     padding: 1rem 0.875rem 0.75rem;
     border: 2px solid var(--color-border);
-    border-radius: 0.75rem;
+    border-radius: var(--radius-capa);
     background: var(--color-surface);
     cursor: pointer;
     text-align: center;
-    transition: border-color 0.15s, background 0.15s;
+    transition:
+      border-color 0.15s,
+      background-color 0.15s,
+      transform 160ms var(--ease-out);
 
-    &:hover { border-color: color-mix(in srgb, var(--marca) 45%, var(--color-border)); }
+    &:active {
+      transform: scale(0.98);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: color-mix(in srgb, var(--marca) 45%, var(--color-border));
+      }
+    }
 
     &--activo {
       border-color: var(--marca);
@@ -605,7 +687,9 @@
     accent-color: var(--marca);
     cursor: pointer;
 
-    &:disabled { cursor: default; }
+    &:disabled {
+      cursor: default;
+    }
   }
 
   &__medio-marca {
@@ -657,14 +741,20 @@
     gap: 0.5rem;
     margin: 0;
     padding: 0.75rem 1rem;
-    border-radius: 0.625rem;
+    border-radius: var(--radius-capa);
     font-size: 0.875rem;
 
-    &--ok    { background: var(--color-success-bg); color: var(--color-success); }
-    &--error { background: var(--color-error-bg);   color: var(--color-error); }
+    &--ok {
+      background: var(--color-success-bg);
+      color: var(--color-success);
+    }
+    &--error {
+      background: var(--color-error-bg);
+      color: var(--color-error);
+    }
     &--info {
-      background: color-mix(in srgb, var(--color-accent-blue) 10%, transparent);
-      color: var(--color-accent-blue);
+      background: color-mix(in oklab, var(--color-info) 9%, var(--color-surface));
+      color: var(--color-info);
     }
   }
 
@@ -679,7 +769,12 @@
      tú con los demás botones, y en el móvil ocupa la fila entera. */
   &__btn-pagar {
     padding: 0.7rem 1.25rem;
-    box-shadow: 0 6px 16px color-mix(in srgb, var(--color-primary) 28%, transparent);
+    box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--color-primary) 70%, transparent);
+    transition: transform 160ms var(--ease-out);
+
+    &:active:not(:disabled) {
+      transform: scale(0.98);
+    }
 
     @media (max-width: 600px) {
       width: 100%;
@@ -699,43 +794,59 @@
   &__tabla-wrap {
     overflow-x: auto;
     margin: 0 1.125rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg, 0.75rem);
+    padding: 0.25rem 0.375rem;
   }
 
+  /* En la capa hundida: encabezado discreto y filas que se iluminan en blanco al pasar el ratón. */
   &__tabla {
     width: 100%;
     border-collapse: collapse;
     font-size: var(--font-size-sm, 0.875rem);
 
     thead th {
-      padding: 0.75rem 0.875rem;
+      padding: 0.625rem 0.75rem;
       text-align: left;
       font-size: var(--font-size-xs, 0.75rem);
-      font-weight: 700;
-      color: var(--color-text-muted, var(--color-text-secondary));
-      background: var(--color-bg);
-      border-bottom: 1px solid var(--color-border);
+      font-weight: 600;
+      color: var(--color-text-secondary);
       white-space: nowrap;
     }
 
     tbody td {
       /* Celdas en bloque y nunca `display:flex`: un `<td>` flex rompe los bordes de celda. */
-      padding: 0.75rem 0.875rem;
-      border-bottom: 1px solid var(--color-border);
+      padding: 0.75rem;
+      border-top: 1px solid var(--color-border-strong);
       vertical-align: middle;
       color: var(--color-text-primary);
     }
 
-    tbody tr:last-child td { border-bottom: none; }
-    tbody tr:hover { background: var(--color-surface-hover); }
+    tbody tr {
+      transition: background-color 150ms ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      tbody tr:hover {
+        background: var(--color-surface);
+      }
+    }
   }
 
-  &__col-num { text-align: right; }
-  &__col-acc { width: 1%; white-space: nowrap; }
-  &__nowrap { white-space: nowrap; }
-  &__mono { font-variant-numeric: tabular-nums; }
-  &__romper { overflow-wrap: anywhere; }
+  &__col-num {
+    text-align: right;
+  }
+  &__col-acc {
+    width: 1%;
+    white-space: nowrap;
+  }
+  &__nowrap {
+    white-space: nowrap;
+  }
+  &__mono {
+    font-variant-numeric: tabular-nums;
+  }
+  &__romper {
+    overflow-wrap: anywhere;
+  }
 
   &__pago-concepto {
     display: block;
@@ -747,7 +858,9 @@
      son lo que nadie puede perder. El detalle los sigue mostrando todos. */
   @media (max-width: 720px) {
     &__col-ref,
-    &__col-medio { display: none; }
+    &__col-medio {
+      display: none;
+    }
   }
 
   &__acc {
@@ -756,32 +869,9 @@
     justify-content: flex-end;
   }
 
-  &__icono-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md, 8px);
-    background: var(--color-surface);
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    transition: background var(--transition-fast), color var(--transition-fast),
-      border-color var(--transition-fast);
-
-    &:hover:not(:disabled) {
-      border-color: var(--color-primary);
-      color: var(--color-primary);
-      background: var(--color-surface-hover);
-    }
-
-    &:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-    &:disabled { opacity: 0.45; cursor: not-allowed; }
+  &__historial-nota {
+    margin: 0.75rem 1.125rem 0;
   }
-
-  &__historial-nota { margin: 0.75rem 1.125rem 0; }
 
   /* ── Ficha del pago y envío por correo ── */
   &__overlay {
@@ -792,7 +882,6 @@
     align-items: center;
     justify-content: center;
     padding: 1rem;
-    background: rgba(0, 0, 0, 0.45);
   }
 
   &__ficha {
@@ -804,12 +893,11 @@
     /* El scroll va en `__ficha-scroll`: sobre la tarjeta redondeada la barra queda recortada
        por el radio (mismo motivo que en Personas y Negocios). */
     overflow: hidden;
-    background: var(--color-surface, #fff);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg, 0.75rem);
-    box-shadow: var(--shadow-xl, 0 8px 24px rgba(0, 0, 0, 0.12));
+    /* Fondo y radio de `.es-card`; sombra larga porque flota sobre el velo. */
 
-    &--angosta { width: min(420px, calc(100vw - 2rem)); }
+    &--angosta {
+      width: min(420px, calc(100vw - 2rem));
+    }
   }
 
   &__ficha-scroll {
@@ -828,12 +916,13 @@
     flex-wrap: wrap;
     gap: 0.5rem;
     padding: 0.875rem 1rem;
-    border-radius: 0.75rem;
-    background: var(--color-bg-subtle, color-mix(in srgb, var(--color-primary) 5%, transparent));
 
     strong {
-      font-size: 1.5rem;
+      font-size: 1.75rem;
+      font-weight: 750;
+      letter-spacing: -0.025em;
       line-height: 1.1;
+      font-variant-numeric: tabular-nums;
       color: var(--color-text-primary);
     }
   }
@@ -846,7 +935,8 @@
 
     dt {
       font-size: 0.75rem;
-      color: var(--color-text-secondary);
+      font-weight: 500;
+      color: var(--color-text-muted);
     }
 
     dd {
@@ -884,9 +974,28 @@
     }
   }
 
-  &__spin { animation: mp-spin 1s linear infinite; }
+  &__spin {
+    animation: mp-spin 1s linear infinite;
+  }
 }
 
 @keyframes mp-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@property --mp-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes mp-fade {
+  from {
+    --mp-fade: 40px;
+  }
+  to {
+    --mp-fade: 0px;
+  }
 }

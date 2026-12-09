@@ -1,46 +1,102 @@
 <header class="wae-cabecera">
   <div>
     <h1>WhatsApp de EscalApp</h1>
-    <p>
-      El asistente que atiende a quien pregunta por EscalApp: planes, para qué negocios sirve y cómo
-      empezar. Cuando alguien pide un asesor, les llega un correo y el chat queda aquí para
-      retomarlo.
+    <!-- Una línea (2026-12-06): el párrafo de tres renglones empujaba la Bandeja hacia abajo. Lo
+         demás va detrás de «¿Cómo funciona?», un desplegable que no tapa nada al abrirse. -->
+    <p class="wae-sub">
+      <span>El asistente que atiende a quien pregunta por EscalApp</span>
+      <button
+        type="button"
+        class="wae-como"
+        aria-controls="wae-como-panel"
+        [attr.aria-expanded]="comoAbierto()"
+        (click)="comoAbierto.set(!comoAbierto())"
+      >
+        <lucide-icon name="circle-help" [size]="15" aria-hidden="true" />
+        ¿Cómo funciona?
+      </button>
     </p>
+    <div
+      id="wae-como-panel"
+      class="wae-como-panel es-capa"
+      role="region"
+      aria-label="Cómo funciona el asistente de EscalApp"
+      [hidden]="!comoAbierto()"
+    >
+      <ul>
+        <li>Contesta sobre los planes, para qué negocios sirve EscalApp y cómo empezar.</li>
+        <li>
+          Cuando alguien pide un asesor, les llega un correo a los de «Configuración» y el chat
+          queda en «Conversaciones» para retomarlo.
+        </li>
+        <li>
+          Lo que sabe y no está en la base (visitas, capacitación, promociones) se edita en
+          «Conocimiento». Los precios los lee del catálogo de cobro.
+        </li>
+      </ul>
+    </div>
   </div>
   @if (resumen(); as r) {
-    <ul class="wae-estado" aria-label="Estado del asistente">
-      <li [class.wae-estado__alerta]="!numero()">
-        <lucide-icon name="smartphone" [size]="15" aria-hidden="true" />
-        {{ numero() ?? 'Número sin conectar' }}
-      </li>
-      <li [class.wae-estado__alerta]="r.cifras.esperando > 0">
-        <lucide-icon name="message-circle" [size]="15" aria-hidden="true" />
-        @if (r.cifras.esperando > 0) {
-          {{ r.cifras.esperando }} esperando asesor
-        } @else {
+    <div class="wae-estado" aria-label="Estado del asistente" role="group">
+      @if (numero(); as n) {
+        <span class="es-sello es-sello--neutral num">
+          <lucide-icon name="smartphone" [size]="13" aria-hidden="true" />
+          {{ n }}
+        </span>
+      } @else {
+        <!-- Sellos de contorno, no rellenos (ronda 2): rellenos pesaban más que el título. -->
+        <span class="es-sello es-sello--warning">
+          <lucide-icon name="smartphone" [size]="13" aria-hidden="true" />
+          Número sin conectar
+        </span>
+      }
+      <!-- «Pasaron a un asesor» y no «esperan respuesta»: esta cifra (del resumen) cuenta TODAS
+           las que piden una persona, también las de ventana cerrada (más de 24 h sin escribir),
+           que ya no se pueden contestar desde aquí. «Esperan respuesta», en la Bandeja, son solo
+           las que todavía se pueden contestar. Son dos medidas distintas: dos palabras distintas. -->
+      @if (r.cifras.esperando > 0) {
+        <span
+          class="es-sello es-sello--warning num"
+          title="Incluye las de ventana cerrada (más de 24 h), que ya no se pueden contestar desde aquí"
+        >
+          <lucide-icon name="message-circle" [size]="13" aria-hidden="true" />
+          {{ r.cifras.esperando }} {{ r.cifras.esperando === 1 ? 'pasó' : 'pasaron' }} a un asesor
+        </span>
+      } @else {
+        <span class="wae-estado__texto num">
           {{ r.cifras.conversaciones_7d }} conversaciones en 7 días
-        }
-      </li>
-    </ul>
+        </span>
+      }
+    </div>
   }
 </header>
 
-<nav class="wae-pestanas" role="tablist" aria-label="Secciones del asistente">
+<nav
+  class="wae-pestanas ui-pestanas"
+  [class.wae-pestanas--izq]="masIzquierda()"
+  [class.wae-pestanas--der]="masDerecha()"
+  role="tablist"
+  aria-label="Secciones del asistente de EscalApp"
+  (scroll)="medirDesborde()"
+>
   <button
     type="button"
     role="tab"
+    class="ui-pestana"
+    [class.ui-pestana--on]="pestana() === 'conversaciones'"
     [attr.aria-selected]="pestana() === 'conversaciones'"
-    [class.wae-pestanas__activa]="pestana() === 'conversaciones'"
     [disabled]="estado() === 'sin-configurar'"
     (click)="verPestana('conversaciones')"
   >
-    <lucide-icon name="message-circle" [size]="16" aria-hidden="true" /> Conversaciones
+    <lucide-icon name="message-circle" [size]="16" aria-hidden="true" />
+    <span class="wae-largo">Conversaciones</span><span class="wae-corto">Chats</span>
   </button>
   <button
     type="button"
     role="tab"
+    class="ui-pestana"
+    [class.ui-pestana--on]="pestana() === 'conocimiento'"
     [attr.aria-selected]="pestana() === 'conocimiento'"
-    [class.wae-pestanas__activa]="pestana() === 'conocimiento'"
     [disabled]="estado() === 'sin-configurar'"
     (click)="verPestana('conocimiento')"
   >
@@ -49,18 +105,21 @@
   <button
     type="button"
     role="tab"
+    class="ui-pestana"
+    [class.ui-pestana--on]="pestana() === 'configuracion'"
     [attr.aria-selected]="pestana() === 'configuracion'"
-    [class.wae-pestanas__activa]="pestana() === 'configuracion'"
     [disabled]="estado() === 'sin-configurar'"
     (click)="verPestana('configuracion')"
   >
-    <lucide-icon name="settings" [size]="16" aria-hidden="true" /> Configuración
+    <lucide-icon name="settings" [size]="16" aria-hidden="true" />
+    <span class="wae-largo">Configuración</span><span class="wae-corto">Ajustes</span>
   </button>
   <button
     type="button"
     role="tab"
+    class="ui-pestana"
+    [class.ui-pestana--on]="pestana() === 'inquilinos'"
     [attr.aria-selected]="pestana() === 'inquilinos'"
-    [class.wae-pestanas__activa]="pestana() === 'inquilinos'"
     (click)="verPestana('inquilinos')"
   >
     <lucide-icon name="users" [size]="16" aria-hidden="true" /> Inquilinos
@@ -68,7 +127,7 @@
 </nav>
 
 @if (estado() === 'sin-configurar') {
-  <div class="wae-aviso" role="status">
+  <div class="wae-aviso es-capa wae-aviso--aviso" role="status">
     <lucide-icon name="alert-circle" [size]="16" aria-hidden="true" />
     <span>
       El asistente de EscalApp aún no está configurado en esta base. En el servidor:
@@ -88,18 +147,22 @@
         Cargando…
       </div>
     } @else if (estado() === 'error') {
-      <div class="wae-aviso wae-aviso--error" role="alert">
+      <div class="wae-aviso es-capa wae-aviso--error" role="alert">
         <lucide-icon name="alert-circle" [size]="16" aria-hidden="true" />
         <span>No se pudo cargar el asistente.</span>
-        <button type="button" (click)="cargar()">Reintentar</button>
+        <button type="button" class="btn btn--secondary btn--sm" (click)="cargar()">
+          Reintentar
+        </button>
       </div>
     } @else if (idNegocio(); as id) {
       @switch (pestana()) {
         @case ('conversaciones') {
           <app-bandeja
+            class="wae-bandeja"
             [negocioFijo]="id"
             [sinAjustesDeNegocio]="true"
             [conversacionInicial]="conversacionInicial"
+            [numeroEnvio]="numero()"
           />
         }
         @case ('conocimiento') {

@@ -2,19 +2,12 @@
 // RegistrarComponent — Tipos de negocio (Super Admin)
 // ============================================================
 
-// En escritorio la pantalla cabe entera: el shell no scrollea y cada tarjeta desplaza su propio
-// contenido si no le alcanza. El descuento es el de la cabecera + el padding del contenido (mismo
-// criterio que la bandeja). En pantallas angostas las tarjetas se apilan y la página scrollea.
+// El formulario se ve entero (nunca queda la vista previa o la rejilla de íconos detrás de un
+// scroll interno) y la página desplaza si hace falta. En escritorio ancho la lista de tipos mide lo
+// que mida el formulario y desplaza su propio contenido: 29 tipos no alargan la página.
 .reg {
   /* Ancho completo, como el resto de la consola y del restaurante: el margen lo pone el layout. */
   width: 100%;
-
-  @media (min-width: 1101px) {
-    display: flex;
-    flex-direction: column;
-    height: calc(100dvh - 8rem);
-    min-height: 0;
-  }
 }
 
 .reg__head {
@@ -43,12 +36,6 @@
   // Las dos tarjetas MISMA altura: se estiran a la de la fila en vez de medir lo que cada una lleve.
   align-items: stretch;
 
-  @media (min-width: 1101px) {
-    flex: 1;
-    min-height: 0;
-    grid-template-rows: minmax(0, 1fr);
-  }
-
   @media (max-width: 1100px) {
     grid-template-columns: 1fr;
   }
@@ -74,50 +61,52 @@
   min-height: 0;
   /* Sin esto el panel medía lo que su contenido (424 px en un teléfono de 373). */
   min-width: 0;
+}
 
-  @media (max-width: 1100px) {
-    min-height: 320px;
-    max-height: 80dvh;
+// Desplazamiento interno SOLO para la lista y SOLO en escritorio ancho (>1100). `contain: size`
+// hace que la lista no cuente para la altura de la fila: la fija el formulario y la lista se estira
+// a ella. Por debajo de 1100 las tarjetas se apilan y la página desplaza.
+@media (min-width: 1101px) {
+  .reg__panel--list {
+    contain: size;
+    min-height: 420px;
+  }
+
+  .reg__panel--list .reg__list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+    margin-right: -4px;
+    // La lista se corta abajo: un desvanecido dice «hay más». El relleno de abajo deja que el
+    // último tipo salga del desvanecido al llegar al final.
+    padding-bottom: 24px;
+    mask-image: linear-gradient(180deg, black calc(100% - 40px), transparent);
   }
 }
 
-.reg__panel-body,
-.reg__panel--list .reg__list {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding-right: 4px;
-  margin-right: -4px;
-}
-
 .reg__count {
-  margin-left: auto;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: 400;
   color: var(--color-text-secondary);
 }
 
 .reg__panel {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-xl);
+  padding: 24px;
+
+  @media (max-width: 600px) {
+    padding: 20px;
+  }
 }
 
 .reg__panel-title {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--spacing-sm);
-  font-size: var(--font-size-base);
+  font-size: 1rem;
   font-weight: 700;
   color: var(--color-text-primary);
   margin: 0 0 var(--spacing-lg);
-
-  lucide-icon { color: var(--color-primary); }
 }
 
 // ── Campos ──────────────────────────────────────────────────
@@ -134,7 +123,9 @@
   color: var(--color-text-primary);
   margin-bottom: var(--spacing-xs);
 
-  lucide-icon { color: var(--color-text-muted); }
+  lucide-icon {
+    color: var(--color-text-muted);
+  }
 }
 
 .reg__textarea {
@@ -146,32 +137,43 @@
 // ── Selector de íconos ──────────────────────────────────────
 .reg__icon-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
-  gap: var(--spacing-xs);
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
 }
 
+// Piezas hundidas sin borde; la elegida sube (blanca, con relieve y contorno violeta).
 .reg__icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 46px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-pieza);
+  background: var(--color-surface-sunken);
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    transform 160ms var(--ease-out);
 
-  &:hover {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(.is-selected) {
+      color: var(--color-text-primary);
+    }
+  }
+
+  &:active {
+    transform: scale(0.95);
   }
 
   &.is-selected {
-    border-color: var(--color-primary);
+    background: var(--color-surface);
     color: var(--color-primary);
-    background: rgba(var(--color-primary-rgb), 0.1);
-    box-shadow: inset 0 0 0 1px var(--color-primary);
+    box-shadow: var(--shadow-pieza);
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
   }
 
   &:focus-visible {
@@ -191,26 +193,22 @@
   width: 48px;
   height: 40px;
   padding: 2px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pieza);
   background: var(--color-surface);
   cursor: pointer;
 }
 
 .reg__color-hex {
-  font-family: var(--font-mono);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
-  text-transform: uppercase;
 }
 
 // ── Preview ─────────────────────────────────────────────────
 .reg__preview {
   margin: var(--spacing-md) 0;
-  padding: var(--spacing-md);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
+  padding: 14px 16px;
 }
 
 .reg__preview-label {
@@ -232,7 +230,7 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-capa);
   flex-shrink: 0;
 }
 
@@ -249,19 +247,18 @@
   color: var(--color-text-secondary);
 }
 
+// El aplicativo es un dato, no un estado: texto, sin píldora.
 .reg__tag {
   margin-left: auto;
   flex-shrink: 0;
-  padding: 2px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--color-border);
-  background: var(--color-bg);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  color: var(--color-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
   white-space: nowrap;
 
-  &--none { color: var(--color-text-muted); font-weight: 500; }
+  &--none {
+    color: var(--color-text-muted);
+  }
 }
 
 // ── Mensaje ─────────────────────────────────────────────────
@@ -289,10 +286,15 @@
 .reg__submit {
   width: 100%;
   margin-top: var(--spacing-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-xs);
+  flex: none;
+}
+
+// Qué falta para poder crear (el botón deshabilitado no explica nada solo).
+.reg__falta {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  text-align: center;
 }
 
 // ── Listado ─────────────────────────────────────────────────
@@ -307,17 +309,26 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
 }
 
+// Filas de 64 px separadas por una línea fina, dentro de la tarjeta.
 .reg__list-item {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-sm) var(--spacing-md);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  gap: 14px;
+  min-height: 64px;
+  padding: 8px 4px;
+
+  & + & {
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.reg__list-icon {
+  display: flex;
+  flex: none;
+  color: var(--color-text-secondary);
 }
 
 .reg__list-text {
@@ -327,13 +338,24 @@
 }
 
 .reg__list-name {
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--color-text-primary);
+  overflow-wrap: anywhere;
 }
 
-.reg__list-desc {
+// La clave guardada, solo cuando difiere del nombre: 12 px gris, en la letra del panel (la
+// monoespaciada en mayúsculas era el tic de «MAYÚSCULAS espaciadas»).
+// El valor guardado va en minúscula a la vista (se guarda en MAYÚSCULAS sin tilde, y así gritaba);
+// el dato no cambia.
+.reg__clave-valor {
+  text-transform: lowercase;
+}
+
+.reg__list-clave {
   font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
 }
 
 // ── Spinner ─────────────────────────────────────────────────
@@ -342,9 +364,13 @@
 }
 
 @keyframes reg-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reg__spin { animation: none; }
+  .reg__spin {
+    animation: none;
+  }
 }

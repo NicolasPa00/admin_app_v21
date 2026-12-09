@@ -8,17 +8,35 @@ import {
 } from '@angular/core';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
-  Wallet, Search, RotateCcw, Loader2, FilePlus2, CheckCircle2, Ban,
-  ChevronDown, ChevronRight, AlertCircle, TrendingUp, CreditCard, Zap,
+  Wallet,
+  Search,
+  RotateCcw,
+  Loader2,
+  FilePlus2,
+  CheckCircle2,
+  Ban,
+  ChevronDown,
+  ChevronRight,
+  AlertCircle,
+  TrendingUp,
+  CreditCard,
+  Zap,
+  DotsThree,
 } from '../../../core/icons/phosphor';
 
 import { CobranzaService } from '../../data-access/cobranza.service';
 import {
-  EstadoSuscripcion, Factura, FilaCartera, IngresoMes, ResumenCobro,
+  EstadoFactura,
+  EstadoSuscripcion,
+  Factura,
+  FilaCartera,
+  IngresoMes,
+  ResumenCobro,
 } from '../../models/cobranza.models';
 import { LoadingState } from '../../models/admin.models';
 import { PaginadorComponent, paginar } from '../../../shared/paginador/paginador.component';
 import { ToastService } from '../../../shared/toast/toast.service';
+import { MenuAcciones } from '../../../shared/menu-acciones/menu-acciones';
 
 /** Etiquetas legibles de los estados de suscripción. */
 const ESTADOS: Record<EstadoSuscripcion, string> = {
@@ -28,6 +46,29 @@ const ESTADOS: Record<EstadoSuscripcion, string> = {
   suspendida: 'Suspendida',
   cancelada: 'Cancelada',
 };
+
+/** Cómo se pinta cada estado de la suscripción: solo lo vencido pide actuar ya (relleno). */
+const TONO_SUSCRIPCION: Record<EstadoSuscripcion, { tono: string; accion: boolean }> = {
+  trial: { tono: 'info', accion: false },
+  activa: { tono: 'success', accion: false },
+  en_gracia: { tono: 'warning', accion: false },
+  suspendida: { tono: 'error', accion: true },
+  cancelada: { tono: 'neutral', accion: false },
+};
+
+const ESTADO_FACTURA: Record<EstadoFactura, { texto: string; tono: string }> = {
+  pendiente: { texto: 'Pendiente', tono: 'warning' },
+  pagada: { texto: 'Pagada', tono: 'success' },
+  fallida: { texto: 'Fallida', tono: 'error' },
+  anulada: { texto: 'Anulada', tono: 'neutral' },
+};
+
+interface EstadoVisible {
+  clase: string;
+  texto: string;
+  tono: string;
+  accion: boolean;
+}
 
 /**
  * CobranzaComponent — la cartera de EscalApp: quién nos paga, quién nos debe y cuánto llegó
@@ -48,13 +89,29 @@ const ESTADOS: Record<EstadoSuscripcion, string> = {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LucideAngularModule, PaginadorComponent],
+  host: {
+    '(document:pointerdown)': 'menu.clicFuera($event)',
+    '(window:resize)': 'menu.cerrar(false)',
+  },
   providers: [
     {
       provide: LUCIDE_ICONS,
       multi: true,
       useValue: new LucideIconProvider({
-        Wallet, Search, RotateCcw, Loader2, FilePlus2, CheckCircle2, Ban,
-        ChevronDown, ChevronRight, AlertCircle, TrendingUp, CreditCard, Zap,
+        Wallet,
+        Search,
+        RotateCcw,
+        Loader2,
+        FilePlus2,
+        CheckCircle2,
+        Ban,
+        ChevronDown,
+        ChevronRight,
+        AlertCircle,
+        TrendingUp,
+        CreditCard,
+        Zap,
+        DotsThree,
       }),
     },
   ],
@@ -108,12 +165,16 @@ export class CobranzaComponent implements OnInit {
     this.cartera().reduce((suma, f) => suma + Number(f.deuda ?? 0), 0),
   );
 
-  protected readonly morosos = computed(() =>
-    this.cartera().filter((f) => Number(f.deuda ?? 0) > 0).length,
+  protected readonly morosos = computed(
+    () => this.cartera().filter((f) => Number(f.deuda ?? 0) > 0).length,
   );
 
-  protected readonly activos = computed(() =>
-    this.cartera().filter((f) => f.estado === 'activa' || f.estado === 'trial').length,
+  protected readonly facturasPendientes = computed(() =>
+    this.cartera().reduce((suma, f) => suma + Number(f.facturas_pendientes ?? 0), 0),
+  );
+
+  protected readonly activos = computed(
+    () => this.cartera().filter((f) => f.estado === 'activa' || f.estado === 'trial').length,
   );
 
   /** Página efectiva: si al recargar la cartera hay menos filas, baja a la última que exista. */
@@ -125,6 +186,17 @@ export class CobranzaComponent implements OnInit {
   protected readonly filasPagina = computed<FilaCartera[]>(() =>
     paginar(this.cartera(), this.pagina(), this.tamano()),
   );
+
+  /**
+   * ¿Alguna fila de la página admite «Generar cobro»? Si ninguna, la columna «Cobro» no se pinta:
+   * una cabecera sobre diez celdas vacías parecía un dato sin cargar.
+   */
+  protected readonly hayCobroGenerable = computed(() =>
+    this.filasPagina().some((f) => this.puedeGenerar(f)),
+  );
+
+  /** Columnas de la tabla principal (para el `colspan` del detalle). */
+  protected readonly columnas = computed(() => (this.hayCobroGenerable() ? 7 : 6));
 
   /** El mes corriente es el primero: el backend ordena por mes descendente. */
   protected readonly mesActual = computed<IngresoMes | null>(() => this.ingresos()[0] ?? null);
@@ -378,6 +450,8 @@ export class CobranzaComponent implements OnInit {
 
   /** Id de transacción de Wompi a verificar (se pega desde el panel o la pantalla de resultado). */
   protected readonly fIdTransaccion = signal('');
+  /** Se pulsó «Verificar pago» con el campo vacío: lo dice junto al campo, no con el botón gris. */
+  protected readonly faltaIdTransaccion = signal(false);
 
   /**
    * Confirma un pago de Wompi por su id. En local es la única forma de cerrar un pago de prueba;
@@ -385,7 +459,10 @@ export class CobranzaComponent implements OnInit {
    */
   protected verificarPagoWompi(): void {
     const id = this.fIdTransaccion().trim();
-    if (!id) return;
+    if (!id) {
+      this.faltaIdTransaccion.set(true);
+      return;
+    }
 
     this.guardando.set(true);
     this.error.set(null);
@@ -454,11 +531,14 @@ export class CobranzaComponent implements OnInit {
   // ── Formato ─────────────────────────────────────────────
   protected dinero(valor: string | number | null | undefined, moneda = 'COP'): string {
     const numero = Number(valor ?? 0);
+    // Una sola forma en toda la consola: `$20.700`, sin espacio tras el signo (Intl pone uno duro).
     return new Intl.NumberFormat('es-CO', {
       style: 'currency',
       currency: moneda || 'COP',
       maximumFractionDigits: 0,
-    }).format(numero);
+    })
+      .format(numero)
+      .replace(/\s/g, '');
   }
 
   /**
@@ -467,20 +547,68 @@ export class CobranzaComponent implements OnInit {
    * casi 50 días de deuda (auditoría 2026-10-14). Si la suscripción está activa, manda lo que ve
    * el cliente: el vencimiento del plan y la deuda.
    */
-  protected estadoVisible(fila: FilaCartera): { clase: string; texto: string } {
+  protected estadoVisible(fila: FilaCartera): EstadoVisible {
     if (fila.estado === 'activa' && Number(fila.deuda) > 0) {
       const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
       const vencido = !!fila.plan_hasta && fila.plan_hasta.slice(0, 10) < hoy;
       return vencido
-        ? { clase: 'suspendida', texto: 'Vencido' }
-        : { clase: 'en_gracia', texto: 'Por pagar' };
+        ? { clase: 'suspendida', texto: 'Vencido', tono: 'error', accion: true }
+        : { clase: 'en_gracia', texto: 'Por pagar', tono: 'warning', accion: false };
     }
-    return { clase: fila.estado, texto: ESTADOS[fila.estado] };
+    return { clase: fila.estado, texto: ESTADOS[fila.estado], ...TONO_SUSCRIPCION[fila.estado] };
+  }
+
+  /** Sello de una factura del detalle: solo presentación (el dato no cambia). */
+  protected estadoFactura(estado: EstadoFactura): { texto: string; tono: string } {
+    return ESTADO_FACTURA[estado] ?? { texto: estado, tono: 'neutral' };
+  }
+
+  /** «wompi» → «Wompi»: la pasarela se lee como nombre propio. */
+  protected nombrePasarela(pasarela: string | null | undefined): string {
+    if (!pasarela) return '—';
+    return pasarela.charAt(0).toUpperCase() + pasarela.slice(1);
+  }
+
+  // ── «Más acciones» de una factura pendiente ─────────────
+  protected readonly menu = new MenuAcciones('cob-menu');
+
+  protected readonly facturaDelMenu = computed<Factura | null>(() => {
+    const m = this.menu.abierto();
+    return m ? (this.detalle()?.facturas.find((f) => f.id_factura === m.id) ?? null) : null;
+  });
+
+  protected opcionesMenu(f: Factura): number {
+    return f.pasarela !== 'manual' ? 2 : 1;
+  }
+
+  protected desdeMenu(accion: 'cobrar' | 'anular'): void {
+    const f = this.facturaDelMenu();
+    if (!f) return;
+    this.menu.cerrar(false);
+    if (accion === 'cobrar') this.cobrarPorPasarela(f);
+    else this.anular(f);
   }
 
   protected fecha(valor: string | null | undefined): string {
     if (!valor) return '—';
-    return String(valor).slice(0, 10);
+    // `2027-08-19` → `19 ago 2027` (solo presentación; el dato no cambia).
+    const [a, m, d] = String(valor).slice(0, 10).split('-').map(Number);
+    if (!a || !m || !d) return String(valor).slice(0, 10);
+    const meses = [
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'may',
+      'jun',
+      'jul',
+      'ago',
+      'sep',
+      'oct',
+      'nov',
+      'dic',
+    ];
+    return `${d} ${meses[m - 1]} ${a}`;
   }
 
   /** El backend manda mensajes de dominio útiles; se prefieren al texto genérico. */

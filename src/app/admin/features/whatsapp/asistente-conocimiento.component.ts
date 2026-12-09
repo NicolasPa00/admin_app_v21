@@ -10,7 +10,16 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
-import { Check, Loader2, Pencil, Plus, Trash2, X } from '../../../core/icons/phosphor';
+import {
+  AlertCircle,
+  BookOpen,
+  Check,
+  Loader2,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from '../../../core/icons/phosphor';
 
 import { AsistenteEscalappService } from '../../data-access/asistente-escalapp.service';
 import {
@@ -24,7 +33,11 @@ const MAX_CONTENIDO = 2000;
 
 const TIPOS: readonly { valor: TipoConocimiento; etiqueta: string; ayuda: string }[] = [
   { valor: 'servicio', etiqueta: 'Servicio', ayuda: 'Algo que ofrecemos además del software' },
-  { valor: 'promocion', etiqueta: 'Promoción', ayuda: 'Con fecha de fin: vencida, el asistente deja de decirla' },
+  {
+    valor: 'promocion',
+    etiqueta: 'Promoción',
+    ayuda: 'Con fecha de fin: vencida, el asistente deja de decirla',
+  },
   { valor: 'pregunta', etiqueta: 'Pregunta frecuente', ayuda: 'Una pregunta con su respuesta' },
   { valor: 'dato', etiqueta: 'Dato', ayuda: 'Cualquier otra cosa que el asistente deba saber' },
 ];
@@ -58,7 +71,16 @@ function vacia(): DatosConocimiento {
     {
       provide: LUCIDE_ICONS,
       multi: true,
-      useValue: new LucideIconProvider({ Check, Loader2, Pencil, Plus, Trash2, X }),
+      useValue: new LucideIconProvider({
+        AlertCircle,
+        BookOpen,
+        Check,
+        Loader2,
+        Pencil,
+        Plus,
+        Trash2,
+        X,
+      }),
     },
   ],
   templateUrl: './asistente-conocimiento.component.html',
@@ -84,8 +106,20 @@ export class AsistenteConocimientoComponent implements OnInit {
   readonly guardando = signal(false);
   readonly confirmandoBorrar = signal<number | null>(null);
 
-  readonly etiquetaTipo = (tipo: TipoConocimiento) => TIPOS.find((t) => t.valor === tipo)?.etiqueta ?? tipo;
-  readonly ayudaTipo = computed(() => TIPOS.find((t) => t.valor === this.borrador().tipo)?.ayuda ?? '');
+  readonly etiquetaTipo = (tipo: TipoConocimiento) =>
+    TIPOS.find((t) => t.valor === tipo)?.etiqueta ?? tipo;
+  /** Sello del tipo: la promoción vence (ámbar), la pregunta informa (azul), el dato es callado. */
+  readonly claseTipo = (tipo: TipoConocimiento): string =>
+    tipo === 'promocion'
+      ? 'es-sello--warning'
+      : tipo === 'pregunta'
+        ? 'es-sello--info'
+        : tipo === 'dato'
+          ? 'es-sello--neutral'
+          : 'es-sello--primary';
+  readonly ayudaTipo = computed(
+    () => TIPOS.find((t) => t.valor === this.borrador().tipo)?.ayuda ?? '',
+  );
 
   readonly faltaFecha = computed(
     () => this.borrador().tipo === 'promocion' && !this.borrador().vigente_hasta,

@@ -1,16 +1,15 @@
 <!-- ============================================================
   AdminLayoutComponent — Shell: sidebar + header + contenido
   ============================================================ -->
-<div
-  class="adm"
-  [class.adm--collapsed]="collapsed()"
-  [class.adm--mobile-open]="mobileOpen()"
->
+<div class="adm" [class.adm--collapsed]="collapsed()" [class.adm--mobile-open]="mobileOpen()">
   <!-- Overlay (solo móvil, al abrir el drawer) -->
   <div class="adm__overlay" (click)="closeMobile()" aria-hidden="true"></div>
 
+  <a class="adm__saltar" href="#main-content">Saltar al contenido</a>
+
   <!-- ── Sidebar ─────────────────────────────────────────────── -->
-  <aside class="adm__sidebar" aria-label="Navegación principal">
+  <!-- Escape cierra el rótulo flotante (WCAG 1.4.13: lo que aparece al pasar se puede descartar). -->
+  <aside class="adm__sidebar" aria-label="Navegación principal" (keydown.escape)="ocultarRotulo()">
     <div class="adm__sidebar-head">
       <a
         routerLink="/admin/dashboard"
@@ -18,7 +17,9 @@
         (click)="closeMobile()"
         aria-label="EscalApp, ir al inicio"
       >
-        <!-- El logo oficial en blanco, sobre el azul noche de la barra (libro de marca 2026-10-26). -->
+        <!-- El logo oficial en blanco, sobre el azul noche de la barra (libro de marca 2026-10-26).
+             Contraído, en 72 px solo cabe el isotipo: la marca no desaparece. Los dos van en el
+             DOM y el CSS elige, porque «contraído» solo existe en escritorio. -->
         <img
           class="adm__logo"
           [src]="assets.getAssetPath('marca/logo-horizontal-blanco.svg')"
@@ -26,50 +27,125 @@
           width="116"
           height="32"
         />
+        <img
+          class="adm__isotipo"
+          [src]="assets.getAssetPath('marca/isotipo-blanco.svg')"
+          alt=""
+          width="19"
+          height="24"
+        />
       </a>
 
+      <!-- Un solo botón, siempre arriba: abierto, junto al logo; contraído, debajo del isotipo.
+           No cambia de sitio, así la mano lo encuentra donde lo dejó. -->
       <button
         type="button"
         class="adm__collapse-btn"
         (click)="toggleCollapsed()"
-        [attr.aria-label]="collapsed() ? 'Expandir menú' : 'Colapsar menú'"
-        [attr.aria-pressed]="collapsed()"
+        [attr.aria-label]="collapsed() ? 'Expandir menú' : 'Contraer menú'"
+        [attr.aria-expanded]="!collapsed()"
+        aria-controls="adm-nav"
+        (mouseenter)="pedirRotulo('Expandir menú', $event)"
+        (mouseleave)="ocultarRotulo()"
+        (focus)="enfocarRotulo('Expandir menú', $event)"
+        (blur)="ocultarRotulo()"
       >
-        @if (collapsed()) {
-          <lucide-icon name="panel-left" [size]="18" aria-hidden="true" />
-        } @else {
-          <lucide-icon name="panel-left-close" [size]="18" aria-hidden="true" />
-        }
+        <lucide-icon
+          [name]="collapsed() ? 'panel-left' : 'panel-left-close'"
+          [size]="18"
+          aria-hidden="true"
+        />
       </button>
     </div>
 
-    <nav class="adm__nav" aria-label="Secciones">
-      @for (item of visibleNavItems(); track item.route) {
-        <a
-          [routerLink]="item.route"
-          routerLinkActive="is-active"
-          class="adm__nav-item"
-          [title]="item.label"
-          (click)="closeMobile()"
+    <!-- Grupos: solo cortan la lista (el orden es el de siempre). Los títulos no son encabezados:
+         irían antes del h1 de la página; nombran el grupo para el lector con aria-labelledby. -->
+    <!-- El rótulo es fijo en la ventana: si el menú se desplaza, se quitaría de su ítem. -->
+    <nav
+      #navLista
+      id="adm-nav"
+      class="adm__nav"
+      [class.adm__nav--hay-mas]="navHayMas()"
+      aria-label="Secciones"
+      (mouseleave)="ocultarRotulo()"
+      (scroll)="alDesplazarNav()"
+    >
+      @for (g of visibleGrupos(); track g.id) {
+        <div
+          class="adm__grupo"
+          role="group"
+          [attr.aria-labelledby]="g.titulo ? 'adm-g-' + g.id : null"
         >
-          <lucide-icon [name]="item.icon" [size]="20" aria-hidden="true" />
-          <span class="adm__nav-label">{{ item.label }}</span>
-        </a>
+          @if (g.titulo) {
+            <span class="adm__grupo-titulo" [id]="'adm-g-' + g.id">{{ g.titulo }}</span>
+            <span class="adm__grupo-sep" aria-hidden="true"></span>
+          }
+          @for (item of g.items; track item.route) {
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="is-active"
+              ariaCurrentWhenActive="page"
+              class="adm__nav-item"
+              [attr.aria-label]="collapsed() ? item.label : null"
+              (mouseenter)="pedirRotulo(item.label, $event)"
+              (focus)="enfocarRotulo(item.label, $event)"
+              (blur)="ocultarRotulo()"
+              (click)="closeMobile(); ocultarRotulo()"
+            >
+              <lucide-icon [name]="item.icon" [size]="18" aria-hidden="true" />
+              <span class="adm__nav-label">{{ item.label }}</span>
+              @if (esNuevo(item)) {
+                <span class="adm__nuevo">Nuevo</span>
+              }
+            </a>
+          }
+        </div>
       }
     </nav>
 
-    <div class="adm__sidebar-foot">
+    <!-- Pie: también es navegación (Configuración), así el lector lo encuentra entre los puntos
+         de referencia y no como un bloque suelto. -->
+    <nav
+      class="adm__sidebar-foot"
+      [class.adm__sidebar-foot--hay-mas]="navHayMas()"
+      aria-label="Cuenta"
+      (mouseleave)="ocultarRotulo()"
+    >
+      @if (configVisible()) {
+        <a
+          routerLink="/admin/configuracion"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          class="adm__nav-item"
+          [attr.aria-label]="collapsed() ? 'Configuración' : null"
+          (mouseenter)="pedirRotulo('Configuración', $event)"
+          (focus)="enfocarRotulo('Configuración', $event)"
+          (blur)="ocultarRotulo()"
+          (click)="closeMobile(); ocultarRotulo()"
+        >
+          <lucide-icon name="settings" [size]="18" aria-hidden="true" />
+          <span class="adm__nav-label">Configuración</span>
+        </a>
+      }
       <button
         type="button"
         class="adm__nav-item adm__nav-item--logout"
+        [attr.aria-label]="collapsed() ? 'Cerrar sesión' : null"
+        (mouseenter)="pedirRotulo('Cerrar sesión', $event)"
+        (focus)="enfocarRotulo('Cerrar sesión', $event)"
+        (blur)="ocultarRotulo()"
         (click)="logout()"
-        title="Cerrar sesión"
       >
-        <lucide-icon name="log-out" [size]="20" aria-hidden="true" />
+        <lucide-icon name="log-out" [size]="18" aria-hidden="true" />
         <span class="adm__nav-label">Cerrar sesión</span>
       </button>
-    </div>
+    </nav>
   </aside>
+
+  <!-- Nombre del ítem junto al ícono, con el menú contraído (ver `rotulo`). -->
+  @if (rotulo(); as r) {
+    <div class="adm__rotulo" aria-hidden="true" [style.top.px]="r.y">{{ r.texto }}</div>
+  }
 
   <!-- ── Columna principal ───────────────────────────────────── -->
   <div class="adm__main">
@@ -85,31 +161,83 @@
           <lucide-icon name="menu" [size]="20" aria-hidden="true" />
         </button>
 
-        <nav class="adm__breadcrumb" aria-label="Ruta de navegación">
-          <span class="adm__breadcrumb-root">Panel</span>
-          <lucide-icon
-            name="chevron-right"
-            [size]="15"
-            class="adm__breadcrumb-sep"
-            aria-hidden="true"
-          />
-          <span class="adm__breadcrumb-current">{{ pageTitle() }}</span>
+        <!-- «Grupo › Pantalla», y en una subruta «Grupo › Padre › Subpantalla» con el padre como
+             enlace. En tableta y celular solo la última (el CSS esconde las demás). -->
+        <nav class="adm__breadcrumb" aria-label="Estás en">
+          <ol class="adm__breadcrumb-lista">
+            @if (grupoActual(); as grupo) {
+              <li>
+                <span class="adm__breadcrumb-grupo">{{ grupo }}</span>
+                <lucide-icon
+                  class="adm__breadcrumb-sep"
+                  name="chevron-right"
+                  [size]="14"
+                  aria-hidden="true"
+                />
+              </li>
+            }
+            @if (subruta(); as sub) {
+              <li>
+                <a class="adm__breadcrumb-padre" [routerLink]="sub.ruta">{{ pageTitle() }}</a>
+                <lucide-icon
+                  class="adm__breadcrumb-sep"
+                  name="chevron-right"
+                  [size]="14"
+                  aria-hidden="true"
+                />
+              </li>
+              <li>
+                <span class="adm__breadcrumb-current" aria-current="page">{{ sub.titulo }}</span>
+              </li>
+            } @else {
+              <li>
+                <span class="adm__breadcrumb-current" aria-current="page">{{ pageTitle() }}</span>
+              </li>
+            }
+          </ol>
         </nav>
+
+        <!-- Celular (≤767 px): el NOMBRE DE LA PANTALLA, el último tramo de la miga. Poner aquí la
+             sección del menú («Cobros», «Mi cuenta») se leía como un título equivocado encima del
+             h1. En una subruta, una flecha de vuelta al padre (44 px, se toca con el dedo) y el
+             nombre de la subpantalla. -->
+        <div class="adm__movil-titulo">
+          @if (subruta(); as sub) {
+            <a
+              class="adm__movil-volver"
+              [routerLink]="sub.ruta"
+              [attr.aria-label]="'Volver a ' + pageTitle()"
+            >
+              <lucide-icon name="chevron-left" [size]="20" aria-hidden="true" />
+            </a>
+            <span class="adm__movil-pantalla">{{ sub.titulo }}</span>
+          } @else {
+            <img
+              class="adm__movil-isotipo"
+              [src]="assets.getAssetPath('marca/isotipo-color.svg')"
+              alt=""
+              width="24"
+              height="24"
+            />
+            <span class="adm__movil-pantalla">{{ pageTitle() }}</span>
+          }
+        </div>
       </div>
 
+      <!-- La derecha: «?» · campana · cuenta. Callada: botones sin borde; el peso está en el menú
+           lateral y en el h1 de la página. -->
       <div class="adm__header-right">
         <!-- Ayuda de ESTA pantalla, como el «?» de las verticales: /ayuda/ir traduce la ruta al
              módulo de ayuda (el mapeo vive en la base). Pestaña nueva para no perder lo que se
              está llenando. -->
         <a
-          class="topbar-icon-btn"
+          class="topbar-icon-btn adm__ayuda"
           [href]="enlaceAyuda()"
           target="_blank"
           rel="noopener"
-          title="Ayuda de esta pantalla"
           aria-label="Ayuda de esta pantalla"
         >
-          <lucide-icon name="circle-help" [size]="20" />
+          <lucide-icon name="circle-help" [size]="20" aria-hidden="true" />
         </a>
 
         <!-- Notificaciones. No para quien solo es contador (ver `soloContador`). -->
@@ -117,11 +245,91 @@
           <app-notificaciones-bell />
         }
 
-        <!-- Identidad del usuario (navegación y logout viven en el sidebar) -->
+        <!-- La cuenta: el círculo con las iniciales, y en escritorio ancho el nombre y el rol.
+             Abre un menú con lo mismo del pie del lateral (Configuración, Cerrar sesión) y, si es
+             una impersonación, «Volver a mi cuenta»: en el celular evita abrir «Más» para salir. -->
         @if (user()) {
-          <div class="adm__user" aria-label="Sesión activa">
-            <span class="adm__avatar" aria-hidden="true">{{ initials() }}</span>
-            <span class="adm__user-name">{{ displayName() }}</span>
+          <div class="adm__cuenta">
+            <button
+              #cuentaBoton
+              type="button"
+              class="adm__user"
+              aria-haspopup="menu"
+              [attr.aria-expanded]="cuentaAbierta()"
+              aria-controls="adm-cuenta-menu"
+              [attr.aria-label]="'Tu cuenta: ' + displayName() + ', ' + rolTexto()"
+              (click)="alternarCuenta()"
+              (keydown)="teclaBotonCuenta($event)"
+            >
+              <span class="adm__avatar" aria-hidden="true">{{ initials() }}</span>
+              <span class="adm__user-texto" aria-hidden="true">
+                <span class="adm__user-name">{{ displayName() }}</span>
+                <span class="adm__user-rol">{{ rolTexto() }}</span>
+              </span>
+              <lucide-icon
+                class="adm__user-caret"
+                name="chevron-down"
+                [size]="14"
+                aria-hidden="true"
+              />
+            </button>
+
+            @if (cuentaAbierta()) {
+              <div
+                id="adm-cuenta-menu"
+                class="es-menu adm__cuenta-menu"
+                role="menu"
+                aria-label="Tu cuenta"
+                (keydown)="teclaCuenta($event)"
+              >
+                <!-- Lo que el botón NO dice: el correo con el que entra y, si lleva un solo
+                     negocio, cuál. El nombre se queda porque por debajo de 1100 px el botón es
+                     solo el círculo de las iniciales. -->
+                <div class="adm__cuenta-cab" aria-hidden="true">
+                  <span class="adm__cuenta-nombre">{{ displayName() }}</span>
+                  @if (user()?.email; as correo) {
+                    <span class="adm__cuenta-correo">{{ correo }}</span>
+                  }
+                  <span
+                    class="adm__cuenta-rol"
+                    [class.adm__cuenta-rol--repite]="rolYNegocio() === rolTexto()"
+                    >{{ rolYNegocio() }}</span
+                  >
+                </div>
+                @if (isImpersonating()) {
+                  <button
+                    type="button"
+                    class="es-menu__item"
+                    role="menuitem"
+                    (click)="cerrarCuenta(false); stopImpersonation()"
+                  >
+                    <lucide-icon name="arrow-left" [size]="16" aria-hidden="true" />
+                    Volver a mi cuenta
+                  </button>
+                }
+                @if (configVisible()) {
+                  <a
+                    class="es-menu__item"
+                    role="menuitem"
+                    routerLink="/admin/configuracion"
+                    (click)="cerrarCuenta(false)"
+                  >
+                    <lucide-icon name="settings" [size]="16" aria-hidden="true" />
+                    Configuración
+                  </a>
+                }
+                <div class="es-menu__sep" role="separator"></div>
+                <button
+                  type="button"
+                  class="es-menu__item"
+                  role="menuitem"
+                  (click)="cerrarCuenta(false); logout()"
+                >
+                  <lucide-icon name="log-out" [size]="16" aria-hidden="true" />
+                  Cerrar sesión
+                </button>
+              </div>
+            }
           </div>
         }
       </div>
@@ -137,8 +345,12 @@
           para actualizar tu pago; después se bloqueará el acceso al sistema.
         </span>
         <a class="adm__plan-aviso-btn" routerLink="/admin/configuracion">Ver mi plan</a>
-        <button type="button" class="adm__plan-aviso-close" aria-label="Ocultar aviso"
-                (click)="ocultarAvisoPlan()">
+        <button
+          type="button"
+          class="adm__plan-aviso-close"
+          aria-label="Ocultar aviso"
+          (click)="ocultarAvisoPlan()"
+        >
           <lucide-icon name="x" [size]="15" aria-hidden="true" />
         </button>
       </div>
@@ -182,7 +394,7 @@
     }
 
     <!-- Contenido -->
-    <main class="adm__content" id="main-content">
+    <main class="adm__content" id="main-content" tabindex="-1">
       <router-outlet />
     </main>
     <app-toast-host />
@@ -191,7 +403,7 @@
   <!-- ── Barra inferior (solo móvil) ──────────────────────────
        En el teléfono el menú lateral desaparece: la navegación baja al borde donde llega el
        pulgar y el contenido recupera el ancho completo. Misma lista filtrada por rol. -->
-  <nav class="adm__inferior" aria-label="Navegación principal">
+  <nav class="adm__inferior" aria-label="Accesos rápidos">
     @for (item of principalesMovil(); track item.route) {
       <a
         class="adm__inferior-item"
@@ -205,57 +417,109 @@
     }
     <button
       type="button"
-      class="adm__inferior-item"
-      [class.is-active]="masAbierto()"
+      class="adm__inferior-item adm__inferior-mas"
+      [class.is-active]="masAbierto() || rutaEnMas()"
       (click)="alternarMas()"
       [attr.aria-expanded]="masAbierto()"
+      aria-haspopup="dialog"
     >
       <lucide-icon name="menu" [size]="21" aria-hidden="true" />
       <span>Más</span>
     </button>
   </nav>
 
-  <!-- Panel «Más»: lo que no cupo en la barra, más el cierre de sesión -->
+  <!-- Panel «Más»: lo que no cupo en la barra, con los mismos grupos del lateral, más
+       Configuración (si no está en la barra) y el cierre de sesión. Es un diálogo: el foco entra,
+       Tab no se sale y Escape lo cierra devolviendo el foco a «Más». -->
   @if (masAbierto()) {
-    <div class="adm__mas-fondo" (click)="cerrarMas()" aria-hidden="true"></div>
-    <div class="adm__mas" role="dialog" aria-label="Más opciones">
+    <div class="adm__mas-fondo" (click)="cerrarMas(true)" aria-hidden="true"></div>
+    <div
+      class="adm__mas"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="adm-mas-titulo"
+      (keydown)="teclaMas($event)"
+    >
       <header class="adm__mas-head">
-        <span>Más opciones</span>
-        <button type="button" class="adm__mas-x" (click)="cerrarMas()" aria-label="Cerrar">
+        <span id="adm-mas-titulo">Más opciones</span>
+        <button type="button" class="adm__mas-x" (click)="cerrarMas(true)" aria-label="Cerrar">
           <lucide-icon name="x" [size]="18" aria-hidden="true" />
         </button>
       </header>
       <div class="adm__mas-lista">
-        @for (item of secundariosMovil(); track item.route) {
-          <a
-            class="adm__mas-item"
-            [routerLink]="item.route"
-            routerLinkActive="is-active"
-            (click)="cerrarMas()"
+        @for (g of gruposMas(); track g.id) {
+          <div
+            class="adm__mas-grupo"
+            role="group"
+            [attr.aria-labelledby]="g.titulo ? 'adm-mg-' + g.id : null"
           >
-            <lucide-icon [name]="item.icon" [size]="19" aria-hidden="true" />
-            <span>{{ item.label }}</span>
-          </a>
+            @if (g.titulo) {
+              <span class="adm__mas-titulo" [id]="'adm-mg-' + g.id">{{ g.titulo }}</span>
+            }
+            @for (item of g.items; track item.route) {
+              <a
+                class="adm__mas-item"
+                [routerLink]="item.route"
+                routerLinkActive="is-active"
+                ariaCurrentWhenActive="page"
+                (click)="cerrarMas()"
+              >
+                <lucide-icon [name]="item.icon" [size]="19" aria-hidden="true" />
+                <span>{{ item.label }}</span>
+                @if (esNuevo(item)) {
+                  <span class="adm__nuevo">Nuevo</span>
+                }
+              </a>
+            }
+          </div>
         }
-        <button type="button" class="adm__mas-item adm__mas-item--salir" (click)="logout()">
-          <lucide-icon name="log-out" [size]="19" aria-hidden="true" />
-          <span>Cerrar sesión</span>
-        </button>
+        <div class="adm__mas-pie">
+          @if (configEnMas()) {
+            <a
+              class="adm__mas-item"
+              routerLink="/admin/configuracion"
+              routerLinkActive="is-active"
+              ariaCurrentWhenActive="page"
+              (click)="cerrarMas()"
+            >
+              <lucide-icon name="settings" [size]="19" aria-hidden="true" />
+              <span>Configuración</span>
+            </a>
+          }
+          <button type="button" class="adm__mas-item adm__mas-item--salir" (click)="logout()">
+            <lucide-icon name="log-out" [size]="19" aria-hidden="true" />
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
       </div>
     </div>
   }
 
   <!-- Botón flotante WhatsApp (se expande al pasar el cursor). Solo en el inicio: en las
        pantallas de trabajo se sentaba encima de lo que hay en esa esquina. -->
-  @if (mostrarWaFab()) {
-  <a [href]="waUrl" target="_blank" rel="noopener noreferrer"
-     class="adm__wa-fab" aria-label="¿Necesitas ayuda? Escríbenos por WhatsApp">
-    <span class="adm__wa-fab-label">¿Necesitas ayuda?</span>
-    <span class="adm__wa-fab-icon" aria-hidden="true">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
-        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-      </svg>
-    </span>
-  </a>
+  @if (mostrarWaFab() && !masAbierto()) {
+    <a
+      [href]="waUrl"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="adm__wa-fab"
+      aria-label="¿Necesitas ayuda? Escríbenos por WhatsApp"
+    >
+      <span class="adm__wa-fab-label">¿Necesitas ayuda?</span>
+      <span class="adm__wa-fab-icon" aria-hidden="true">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          width="26"
+          height="26"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
+          />
+        </svg>
+      </span>
+    </a>
   }
 </div>

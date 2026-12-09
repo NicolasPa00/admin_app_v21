@@ -34,26 +34,29 @@
            pero van justo debajo de la raya de pestañas de la ficha y dos rayas seguidas parecen un
            error. Por eso van en botoncitos. -->
       <div class="ct-toolbar">
-        <div class="ui-filtros" role="group" aria-label="Vista de la nómina">
-          <button
-            type="button"
-            class="ui-filtro"
-            [class.ui-filtro--on]="vista() === 'mes'"
-            [attr.aria-pressed]="vista() === 'mes'"
-            (click)="elegirVista('mes')"
-          >
-            Liquidación del mes
-          </button>
-          <button
-            type="button"
-            class="ui-filtro"
-            [class.ui-filtro--on]="vista() === 'empleados'"
-            [attr.aria-pressed]="vista() === 'empleados'"
-            (click)="elegirVista('empleados')"
-          >
-            Empleados
-            <span class="ui-filtro__n">{{ empleadosActivos().length }}</span>
-          </button>
+        <div class="es-filtros">
+          <span class="es-filtros-rotulo">Vista</span>
+          <div class="ui-filtros" role="group" aria-label="Vista de la nómina">
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="vista() === 'mes'"
+              [attr.aria-pressed]="vista() === 'mes'"
+              (click)="elegirVista('mes')"
+            >
+              Liquidación del mes
+            </button>
+            <button
+              type="button"
+              class="ui-filtro"
+              [class.ui-filtro--on]="vista() === 'empleados'"
+              [attr.aria-pressed]="vista() === 'empleados'"
+              (click)="elegirVista('empleados')"
+            >
+              Empleados
+              <span class="ui-filtro__n">{{ empleadosActivos().length }}</span>
+            </button>
+          </div>
         </div>
         <p class="ne-rotulo">{{ e.rotulo }}</p>
       </div>
@@ -241,7 +244,7 @@
               <div class="ne-acciones">
                 <button
                   type="button"
-                  class="btn btn--outline"
+                  class="btn btn--secondary"
                   (click)="recargar()"
                   [disabled]="cargando()"
                 >
@@ -268,7 +271,7 @@
               <div class="ct-estado">
                 <lucide-icon name="users" [size]="32" aria-hidden="true" />
                 <p class="ct-estado-titulo">No hay empleados para liquidar</p>
-                <button type="button" class="btn btn--outline" (click)="elegirVista('empleados')">
+                <button type="button" class="btn btn--secondary" (click)="elegirVista('empleados')">
                   Registrar empleados
                 </button>
               </div>
@@ -330,7 +333,7 @@
                           @if (editable(f)) {
                             <button
                               type="button"
-                              class="btn btn--outline ne-btn"
+                              class="btn btn--secondary ne-btn"
                               (click)="liquidar(f)"
                             >
                               <lucide-icon name="pencil" [size]="16" aria-hidden="true" />
@@ -387,7 +390,7 @@
 
 <dialog
   #transmitirDialogo
-  class="em-dialogo em-dialogo--estrecho"
+  class="em-dialogo es-modal__tarjeta em-dialogo--estrecho"
   aria-labelledby="ne-tx-titulo"
   (cancel)="$event.preventDefault(); cerrarTransmitir()"
 >
@@ -418,10 +421,10 @@
       </div>
     }
   </div>
-  <footer class="em-pie">
+  <footer class="em-pie es-modal__pie">
     <button
       type="button"
-      class="btn btn--outline"
+      class="btn btn--secondary"
       [disabled]="transmitiendo()"
       (click)="cerrarTransmitir()"
     >
@@ -443,7 +446,7 @@
 
 <dialog
   #eliminarDialogo
-  class="em-dialogo em-dialogo--estrecho"
+  class="em-dialogo es-modal__tarjeta em-dialogo--estrecho"
   aria-labelledby="ne-el-titulo"
   (cancel)="$event.preventDefault(); cerrarEliminar()"
 >
@@ -460,14 +463,19 @@
       Se envía una nota de ajuste «Eliminar»: el documento queda invalidado ante la DIAN (sigue
       existiendo, marcado). Úsala solo si se transmitió por error.
     </p>
-    <label class="em-campo">
-      <span>Motivo ({{ motivoEliminar().trim().length }}/250)</span>
-      <textarea
-        maxlength="250"
-        [value]="motivoEliminar()"
-        (input)="motivoEliminar.set($any($event.target).value)"
-      ></textarea>
-    </label>
+    <section class="em-seccion es-modal__grupo" aria-labelledby="ne-el-g-motivo">
+      <h3 class="es-modal__grupo-titulo" id="ne-el-g-motivo">Motivo</h3>
+      <div class="es-capa em-capa">
+        <label class="em-campo">
+          <span>Por qué se elimina ({{ motivoEliminar().trim().length }}/250)</span>
+          <textarea
+            maxlength="250"
+            [value]="motivoEliminar()"
+            (input)="motivoEliminar.set($any($event.target).value)"
+          ></textarea>
+        </label>
+      </div>
+    </section>
     @if (errorEliminar(); as texto) {
       <div class="em-aviso em-aviso--error" role="alert">
         <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
@@ -475,10 +483,10 @@
       </div>
     }
   </div>
-  <footer class="em-pie">
+  <footer class="em-pie es-modal__pie">
     <button
       type="button"
-      class="btn btn--outline"
+      class="btn btn--secondary"
       [disabled]="eliminando()"
       (click)="cerrarEliminar()"
     >

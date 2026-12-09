@@ -7,11 +7,17 @@ import { ApiResponse } from '../../auth/models/auth.models';
 import {
   ArchivoDescargado,
   ComprasContador,
+  ComprasGastosContador,
+  EsProveedor,
+  FiltrosComprasGastos,
   DocumentosContador,
   Empresa,
   EmpresaResumen,
   EmpresasRespuesta,
   FiltrosCompras,
+  FiltrosGastos,
+  GastosContador,
+  InformeEfectivo,
   FiltrosDocumentos,
   VentasContador,
 } from '../models/contador.models';
@@ -29,6 +35,8 @@ import {
  *   GET /admin/contador/empresas/:id_negocio/reporte.xlsx?periodo
  *   GET /admin/contador/empresas/:id_negocio/compras?periodo&filtro&q&pagina&por_pagina
  *   GET /admin/contador/empresas/:id_negocio/compras.xlsx?periodo
+ *   GET /admin/contador/empresas/:id_negocio/compras/efectivo(.xlsx)?anio
+ *   GET /admin/contador/empresas/:id_negocio/gastos(.xlsx)?periodo&origen&q&pagina&por_pagina
  *
  * El servidor decide a qué negocios llega (`exigirAccesoContador`): aquí nunca se manda una lista
  * de negocios, solo el `id_negocio` de la ruta, y un 403 `CONTADOR_SIN_ACCESO` se muestra tal cual.
@@ -42,9 +50,12 @@ export class ContadorService {
   private readonly _empresas = signal<Empresa[]>([]);
   private readonly _cargando = signal(false);
   private readonly _periodo = signal<string | null>(null);
+  private readonly _sinPortal = signal(0);
 
   readonly empresas = this._empresas.asReadonly();
   readonly cargando = this._cargando.asReadonly();
+  /** Cuántas empresas ligadas quedaron fuera de la lista por no tener el portal en su plan. */
+  readonly sinPortal = this._sinPortal.asReadonly();
   /** El periodo que devolvió el servidor en la última carga (lo normaliza él, no el cliente). */
   readonly periodo = this._periodo.asReadonly();
 
@@ -59,10 +70,12 @@ export class ContadorService {
         map((res) => ({
           periodo: res.data?.periodo ?? periodo ?? '',
           empresas: res.data?.empresas ?? [],
+          sin_portal: res.data?.sin_portal ?? 0,
         })),
         tap((data) => {
           this._empresas.set(data.empresas);
           this._periodo.set(data.periodo || null);
+          this._sinPortal.set(data.sin_portal ?? 0);
         }),
         finalize(() => this._cargando.set(false)),
       );
@@ -100,6 +113,44 @@ export class ContadorService {
       .pipe(map((res) => ({ soportado: false, items: [], ...(res.data ?? {}) })));
   }
 
+  /** Informe de pagos en efectivo del año (art. 771-5 ET). */
+  comprasEfectivo(idNegocio: number, anio: number): Observable<InformeEfectivo> {
+    return this.http
+      .get<ApiResponse<InformeEfectivo>>(`${this.base(idNegocio)}/compras/efectivo`, {
+        params: this.params({ anio }),
+      })
+      .pipe(map((res) => res.data as InformeEfectivo));
+  }
+
+  gastos(idNegocio: number, filtros: FiltrosGastos): Observable<GastosContador> {
+    return this.http
+      .get<ApiResponse<GastosContador>>(`${this.base(idNegocio)}/gastos`, {
+        params: this.params({ ...filtros }),
+      })
+      .pipe(map((res) => ({ soportado: false, items: [], ...(res.data ?? {}) })));
+  }
+
+  /** Compras y gastos juntos (pestaña única «Compras y gastos»). */
+  comprasGastos(
+    idNegocio: number,
+    filtros: FiltrosComprasGastos,
+  ): Observable<ComprasGastosContador> {
+    return this.http
+      .get<ApiResponse<ComprasGastosContador>>(`${this.base(idNegocio)}/compras-gastos`, {
+        params: this.params({ ...filtros }),
+      })
+      .pipe(map((res) => ({ soportado: false, items: [], ...(res.data ?? {}) })));
+  }
+
+  /** ¿El documento es de un proveedor del negocio? Para avisar antes de facturar una venta. */
+  esProveedor(idNegocio: number, documento: string): Observable<EsProveedor> {
+    return this.http
+      .get<ApiResponse<EsProveedor>>(`${this.base(idNegocio)}/proveedores/es-proveedor`, {
+        params: this.params({ documento }),
+      })
+      .pipe(map((res) => res.data ?? { es_proveedor: false, nombre: null }));
+  }
+
   // ── Descargas (Blob con el Bearer: un <a href> no llevaría el token) ──
 
   descargarVentas(idNegocio: number, periodo: string): Observable<ArchivoDescargado> {
@@ -130,6 +181,40 @@ export class ContadorService {
       `${this.base(idNegocio)}/compras.xlsx`,
       { periodo },
       `compras-${periodo}.xlsx`,
+    );
+  }
+
+  /** Excel con una hoja de compras y otra de gastos. */
+  descargarComprasGastos(
+    idNegocio: number,
+    periodo: string,
+    tipo?: FiltrosComprasGastos['tipo'],
+    origen?: FiltrosComprasGastos['origen'],
+  ): Observable<ArchivoDescargado> {
+    return this.archivo(
+      `${this.base(idNegocio)}/compras-gastos.xlsx`,
+      { periodo, tipo, origen },
+      `compras-y-gastos-${periodo}.xlsx`,
+    );
+  }
+
+  descargarComprasEfectivo(idNegocio: number, anio: number): Observable<ArchivoDescargado> {
+    return this.archivo(
+      `${this.base(idNegocio)}/compras/efectivo.xlsx`,
+      { anio },
+      `pagos-en-efectivo-${anio}.xlsx`,
+    );
+  }
+
+  descargarGastos(
+    idNegocio: number,
+    periodo: string,
+    origen?: FiltrosGastos['origen'],
+  ): Observable<ArchivoDescargado> {
+    return this.archivo(
+      `${this.base(idNegocio)}/gastos.xlsx`,
+      { periodo, origen },
+      `gastos-${periodo}.xlsx`,
     );
   }
 

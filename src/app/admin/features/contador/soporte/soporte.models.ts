@@ -6,7 +6,8 @@
 
 export type EstadoHabilitacion = 'APAGADO' | 'EN_PRUEBAS' | 'ACTIVO' | 'SUSPENDIDO';
 export type TipoSoporte = 'DS' | 'NAS';
-export type VerticalCompra = 'restaurante' | 'celulares';
+/** `portal`: una compra o gasto que la contadora anotó en el libro propio del portal. */
+export type VerticalCompra = 'restaurante' | 'celulares' | 'portal';
 
 /** Tabla 16.2.1 del anexo DS v1.1: el residente siempre con NIT (31). */
 export type TipoDocumentoTercero = '21' | '22' | '31' | '41' | '42' | '47' | '50';
@@ -63,7 +64,7 @@ export interface DocumentoSoporte {
   emitido_por: string | null;
   creado_en: string;
   concepto_nota: string | null;
-  /** `RESTAURANTE:COMPRA`, `CELULARES:COMPRA` o `CONTADOR:SOPORTE`. */
+  /** `RESTAURANTE:COMPRA`, `CELULARES:COMPRA`, `CONTADOR:REGISTRO` o `CONTADOR:SOPORTE`. */
   origen: string;
   referencia: string | null;
   id_documento_referencia: string | null;
@@ -99,7 +100,8 @@ export interface SoporteSueltoPeticion {
 }
 
 export interface SoporteCompraPeticion {
-  id_tercero: number;
+  /** En un registro del portal con proveedor se ignora: el DS sale a nombre del proveedor del registro. */
+  id_tercero?: number;
   confirmar_obligado_motivo?: string | null;
   medio_pago?: string | null;
   vence_en?: string | null;
@@ -146,7 +148,51 @@ export interface LineasSoporte {
 /** Si el DS está habilitado y los DS ya hechos: `documentos["<id_compra>"]`. */
 export interface SoporteDeCompras {
   habilitado: boolean;
-  documentos: Record<string, { id_documento: string; numero: string | null; estado: string }>;
+  documentos: Record<
+    string,
+    {
+      id_documento: string;
+      numero: string | null;
+      estado: string;
+      /** La operación está dentro de un DS semanal (no tiene uno propio). */
+      semanal?: boolean;
+    }
+  >;
+}
+
+/** De dónde sale un gasto que se soporta: la caja del restaurante o los gastos de EscalApp. */
+export type OrigenGastoSoporte = 'caja' | 'escalapp' | 'portal';
+
+/** Operaciones que admite el DS semanal (contrato del backend). */
+export type OrigenSemanal =
+  | 'compra_restaurante'
+  | 'gasto_caja'
+  | 'gasto_escalapp'
+  | 'registro_portal';
+
+export interface CandidatoSemanal {
+  origen: OrigenSemanal;
+  id: number;
+  fecha: string;
+  descripcion: string | null;
+  referencia: string | null;
+  total: number;
+}
+
+export interface CandidatosSemanales {
+  /** Lunes y domingo de la semana (`AAAA-MM-DD`), si el servidor los manda. */
+  desde?: string | null;
+  hasta?: string | null;
+  items: CandidatoSemanal[];
+}
+
+export interface SoporteSemanalPeticion {
+  id_tercero: number;
+  /** Cualquier día de la semana: el servidor lo normaliza al lunes. */
+  semana: string;
+  items: { origen: OrigenSemanal; id: number }[];
+  medio_pago?: string | null;
+  confirmar_obligado_motivo?: string | null;
 }
 
 /** Conceptos de la nota de ajuste (tabla 16.2.4 del anexo DS v1.1). */

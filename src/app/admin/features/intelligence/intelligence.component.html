@@ -9,108 +9,173 @@
       <h1 class="int__title">Intelligence</h1>
       <p class="int__subtitle">Conversaciones del asistente, turno a turno</p>
     </div>
-    <span class="int__count">{{ total() }} {{ total() === 1 ? 'conversación' : 'conversaciones' }}</span>
   </header>
 
   @if (sinMigrar()) {
     <!-- 503: la fase no está desplegada en este entorno. No es una avería. -->
-    <div class="int__state">
-      <lucide-icon name="bot" [size]="24" aria-hidden="true" />
-      <span>EscalApp Intelligence todavía no está migrado en este entorno.</span>
-      <code class="int__code">npm run migrate:intelligence-ledger</code>
+    <div class="es-card">
+      <div class="es-vacio">
+        <lucide-icon name="bot" [size]="28" aria-hidden="true" />
+        <p class="es-vacio__titulo">Sin migrar en este entorno</p>
+        <p>EscalApp Intelligence todavía no está migrado aquí.</p>
+        <code class="int__code">npm run migrate:intelligence-ledger</code>
+      </div>
     </div>
   } @else {
     <!-- ── Métricas: las doce preguntas de ADR-022, hasta donde F5 llega ── -->
     @if (estadoMetricas() === 'success' && metricas(); as m) {
-      <section class="int__metricas" aria-label="Métricas del asistente">
-        <div class="int__metrica">
-          <lucide-icon name="message-square" [size]="16" aria-hidden="true" />
-          <span class="int__metrica-valor">{{ m.conversaciones.conversaciones }}</span>
-          <span class="int__metrica-label">conversaciones</span>
-        </div>
-        <div class="int__metrica">
-          <lucide-icon name="zap" [size]="16" aria-hidden="true" />
-          <span class="int__metrica-valor">{{ m.turnos.turnos }}</span>
-          <span class="int__metrica-label">turnos</span>
-        </div>
-        <div class="int__metrica">
-          <lucide-icon name="circle-check" [size]="16" aria-hidden="true" />
-          <span class="int__metrica-valor">
-            {{ m.tasa_resolucion === null ? '—' : (m.tasa_resolucion | percent: '1.0-1') }}
+      <!-- La cifra: qué parte resolvió el asistente; el resto, en una capa debajo. -->
+      <section class="int__hero es-card es-card--destacada" aria-label="Métricas del asistente">
+        <header class="es-card__cab">
+          <h2>Conversaciones del asistente</h2>
+          <span class="es-card__cab-extra num">
+            {{ fmtNum(m.conversaciones.conversaciones) }} desde el inicio
           </span>
-          <span class="int__metrica-label">resueltos</span>
-        </div>
-        <div class="int__metrica" [class.int__metrica--alerta]="m.turnos.con_error > 0">
-          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
-          <span class="int__metrica-valor">{{ m.turnos.con_error }}</span>
-          <span class="int__metrica-label">con error</span>
-        </div>
-        <div class="int__metrica">
-          <lucide-icon name="timer" [size]="16" aria-hidden="true" />
-          <span class="int__metrica-valor">{{ m.turnos.latencia_p95_ms | number }} ms</span>
-          <span class="int__metrica-label">latencia p95</span>
-        </div>
-        <!--
-          El costo $0.00 se muestra a propósito: en F5 no hay IA y ése es el resultado que la
-          fase promete, no una columna vacía. En F6 se llenará solo.
-        -->
-        <div class="int__metrica" [class.int__metrica--ok]="sinCosto()">
-          <lucide-icon name="coins" [size]="16" aria-hidden="true" />
-          <span class="int__metrica-valor">${{ m.costo_total_usd | number: '1.2-2' }}</span>
-          <span class="int__metrica-label">
-            @if (sinCosto()) { sin IA — Nivel 1 } @else { costo }
-          </span>
+        </header>
+        <div class="es-card__cuerpo int__hero-cuerpo">
+          <div class="int__hero-principal">
+            <p class="int__hero-valor num">
+              {{ fmtPct(m.tasa_resolucion) }}
+              <span class="int__hero-unidad">resueltos</span>
+            </p>
+            @if (m.turnos.con_error > 0) {
+              <button
+                type="button"
+                class="es-sello es-sello--error es-sello--accion int__hero-err"
+                [attr.aria-pressed]="soloErrores()"
+                (click)="!soloErrores() && alternarErrores()"
+              >
+                <lucide-icon name="circle-alert" [size]="13" aria-hidden="true" />
+                {{ fmtNum(m.turnos.con_error) }} con error
+              </button>
+            }
+          </div>
+          <dl class="int__hero-capa es-capa">
+            <div>
+              <dt>Turnos</dt>
+              <dd class="num">{{ fmtNum(m.turnos.turnos) }}</dd>
+            </div>
+            <div>
+              <dt>Con error</dt>
+              <dd class="num" [class.int__hero-mal]="m.turnos.con_error > 0">
+                {{ fmtNum(m.turnos.con_error) }}
+              </dd>
+            </div>
+            <div>
+              <dt>Latencia p95</dt>
+              <dd class="num">{{ fmtNum(m.turnos.latencia_p95_ms) }} ms</dd>
+            </div>
+            <!--
+              El costo US$0,00 se muestra a propósito: en F5 no hay IA y ése es el resultado que la
+              fase promete, no una columna vacía. En F6 se llenará solo.
+            -->
+            <div>
+              <dt>{{ sinCosto() ? 'Sin IA — Nivel 1' : 'Costo' }}</dt>
+              <dd class="num">{{ fmtUsd(m.costo_total_usd) }}</dd>
+            </div>
+          </dl>
         </div>
       </section>
 
       @if (m.capacidades.length > 0) {
-        <section class="int__caps" aria-label="Capacidades ejecutadas">
-          <h2 class="int__caps-title">
-            <lucide-icon name="wrench" [size]="14" aria-hidden="true" /> Capacidades ejecutadas
-          </h2>
-          <ul class="int__caps-list">
-            @for (c of m.capacidades; track c.capacidad) {
-              <li class="int__cap">
-                <span class="int__cap-nombre">{{ c.capacidad }}</span>
-                <span class="int__cap-vertical">{{ c.vertical }}</span>
-                <span class="int__cap-n">{{ c.invocaciones }}</span>
-                @if (c.errores > 0) {
-                  <span class="int__cap-err">{{ c.errores }} err</span>
+        <details class="int__caps es-card" aria-label="Capacidades ejecutadas" open>
+          <summary class="int__caps-title">
+            <lucide-icon
+              name="chevron-right"
+              [size]="16"
+              class="int__caps-flecha"
+              aria-hidden="true"
+            />
+            Capacidades ejecutadas
+            <span class="int__caps-n num">{{ m.capacidades.length }}</span>
+          </summary>
+          <div class="es-tabla-envoltura">
+            <table class="es-tabla es-tabla--densa int__caps-tabla">
+              <thead>
+                <tr>
+                  <th scope="col">Capacidad</th>
+                  <th scope="col" class="int__c-vertical">Vertical</th>
+                  <th scope="col" class="num">Veces</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of m.capacidades; track c.capacidad) {
+                  <tr>
+                    <td>
+                      <span class="int__cap-nombre">{{ c.capacidad }}</span>
+                      <!-- En el celular la columna Vertical se esconde y el dato baja aquí. -->
+                      <span class="int__cap-vertical-movil">{{ nivelTexto(c.vertical) }}</span>
+                    </td>
+                    <td class="int__cap-vertical int__c-vertical">{{ nivelTexto(c.vertical) }}</td>
+                    <!-- El sello va ANTES de la cifra: la cifra queda siempre al borde derecho. -->
+                    <td class="num">
+                      <span class="int__veces">
+                        @if (c.errores > 0) {
+                          <span class="es-sello es-sello--error">
+                            {{ fmtNum(c.errores) }} con error
+                          </span>
+                        }
+                        <span class="int__veces-n">{{ fmtNum(c.invocaciones) }}</span>
+                      </span>
+                    </td>
+                  </tr>
                 }
-              </li>
-            }
-          </ul>
-        </section>
+              </tbody>
+            </table>
+          </div>
+        </details>
       }
     }
 
     <!-- ── Filtros ── -->
-    <div class="int__search">
-      <lucide-icon name="search" [size]="16" class="int__search-icon" aria-hidden="true" />
-      <input
-        type="search"
-        class="input int__search-input"
-        placeholder="Buscar por sesión o identificador del canal…"
-        aria-label="Buscar conversaciones"
-        [(ngModel)]="busqueda"
-        (keyup.enter)="buscar()"
-      />
-      @if (filtroBusqueda()) {
-        <button type="button" class="int__search-clear" (click)="limpiarBusqueda()" aria-label="Limpiar búsqueda">
-          <lucide-icon name="x" [size]="16" aria-hidden="true" />
+    <div class="int__buscador">
+      <div class="int__search">
+        <lucide-icon name="search" [size]="16" class="int__search-icon" aria-hidden="true" />
+        <input
+          type="search"
+          class="input int__search-input"
+          placeholder="Buscar por sesión o identificador del canal…"
+          aria-label="Buscar conversaciones"
+          [(ngModel)]="busqueda"
+          (keyup.enter)="buscar()"
+        />
+        @if (filtroBusqueda()) {
+          <button
+            type="button"
+            class="int__search-clear"
+            (click)="limpiarBusqueda()"
+            aria-label="Limpiar búsqueda"
+          >
+            <lucide-icon name="x" [size]="16" aria-hidden="true" />
+          </button>
+        }
+      </div>
+      <div class="int__search-acciones">
+        <button type="button" class="btn btn--secondary int__search-btn" (click)="buscar()">
+          Buscar
         </button>
-      }
-      <button type="button" class="btn int__search-btn" (click)="buscar()">Buscar</button>
-      <!-- El primer clic de cualquier depuración: por eso está a la vista. -->
-      <button
-        type="button"
-        class="btn int__filtro"
-        [class.int__filtro--activo]="soloErrores()"
-        (click)="alternarErrores()"
-        [attr.aria-pressed]="soloErrores()"
-      >
-        <lucide-icon name="filter" [size]="14" aria-hidden="true" /> Solo con errores
-      </button>
+        <!-- El primer clic de cualquier depuración: por eso está a la vista. Es un filtro. -->
+        <div class="ui-filtros" role="group" aria-label="Filtrar conversaciones">
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="!soloErrores()"
+            [attr.aria-pressed]="!soloErrores()"
+            (click)="soloErrores() && alternarErrores()"
+          >
+            Todas
+          </button>
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="soloErrores()"
+            [attr.aria-pressed]="soloErrores()"
+            (click)="!soloErrores() && alternarErrores()"
+          >
+            Con errores
+          </button>
+        </div>
+      </div>
     </div>
 
     @if (estado() === 'loading') {
@@ -125,76 +190,100 @@
         <button type="button" class="btn" (click)="cargar()">Reintentar</button>
       </div>
     } @else if (conversaciones().length === 0) {
-      <div class="int__state">
-        <lucide-icon name="bot" [size]="24" aria-hidden="true" />
-        @if (soloErrores()) {
-          <span>Ninguna conversación con errores. Buena señal.</span>
-        } @else if (filtroBusqueda()) {
-          <span>Ninguna conversación coincide con «{{ filtroBusqueda() }}».</span>
-        } @else {
-          <span>Todavía no hay conversaciones. Se crean cuando alguien escribe al asistente.</span>
-        }
+      <div class="es-card">
+        <div class="es-vacio">
+          <lucide-icon name="bot" [size]="28" aria-hidden="true" />
+          @if (soloErrores()) {
+            <p class="es-vacio__titulo">Ninguna conversación con errores</p>
+            <p>Buena señal.</p>
+          } @else if (filtroBusqueda()) {
+            <p class="es-vacio__titulo">Sin resultados</p>
+            <p>Ninguna conversación coincide con «{{ filtroBusqueda() }}».</p>
+          } @else {
+            <p class="es-vacio__titulo">Todavía no hay conversaciones</p>
+            <p>Se crean cuando alguien escribe al asistente.</p>
+          }
+        </div>
       </div>
     } @else {
-      <div class="int__tabla-wrap">
-        <table class="int__tabla">
-          <thead>
-            <tr>
-              <th scope="col">Conversación</th>
-              <th scope="col">Negocio</th>
-              <th scope="col">Estado</th>
-              <th scope="col" class="int__num">Turnos</th>
-              <th scope="col" class="int__num">Mensajes</th>
-              <th scope="col" class="int__num">Costo</th>
-              <th scope="col">Último mensaje</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (c of conversaciones(); track c.id_conversacion) {
-              <tr
-                class="int__fila"
-                [class.int__fila--error]="c.turnos_con_error > 0"
-                (click)="abrirDetalle(c)"
-                tabindex="0"
-                (keyup.enter)="abrirDetalle(c)"
-              >
-                <td>
-                  <span class="int__canal">{{ c.canal }}</span>
-                  <span class="int__externo">{{ c.id_externo }}</span>
-                </td>
-                <td>{{ c.negocio || '—' }}</td>
-                <td>
-                  <span class="int__badge int__badge--{{ c.estado }}">{{ c.estado }}</span>
-                  @if (c.tarea_actual) {
-                    <span class="int__tarea">{{ c.tarea_actual }}</span>
-                  }
-                </td>
-                <td class="int__num">
-                  {{ c.turnos }}
-                  @if (c.turnos_con_error > 0) {
-                    <span class="int__err-chip">{{ c.turnos_con_error }}</span>
-                  }
-                </td>
-                <td class="int__num">{{ c.mensajes }}</td>
-                <td class="int__num">${{ +c.costo_usd | number: '1.2-2' }}</td>
-                <td>{{ c.ultimo_mensaje_en ? (c.ultimo_mensaje_en | date: 'dd/MM/yy HH:mm') : '—' }}</td>
+      <div class="int__tabla-card es-card">
+        <div class="es-tabla-envoltura">
+          <table class="es-tabla es-tabla--apilada int__tabla">
+            <thead>
+              <tr>
+                <th scope="col">Conversación</th>
+                <th scope="col">Negocio</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="num">Turnos</th>
+                <th scope="col" class="num">Mensajes</th>
+                <th scope="col" class="num">Costo</th>
+                <th scope="col" class="num">Último mensaje</th>
               </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <div class="int__pag">
-        <!-- De contorno: moverse entre páginas no es la acción principal de la pantalla. -->
-        <button type="button" class="btn btn--outline" [disabled]="!hayAnterior()"
-                (click)="paginaAnterior()">
-          <lucide-icon name="chevron-left" [size]="16" aria-hidden="true" /> Anterior
-        </button>
-        <span>Página {{ pagina() }} de {{ totalPaginas() }}</span>
-        <button type="button" class="btn btn--outline" [disabled]="!haySiguiente()"
-                (click)="paginaSiguiente()">
-          Siguiente <lucide-icon name="chevron-right" [size]="16" aria-hidden="true" />
-        </button>
+            </thead>
+            <tbody>
+              @for (c of conversaciones(); track c.id_conversacion) {
+                @let ev = estadoVisible(c.estado);
+                <tr
+                  class="int__fila"
+                  [class.int__fila--error]="c.turnos_con_error > 0"
+                  (click)="abrirDetalle(c)"
+                  tabindex="0"
+                  (keyup.enter)="abrirDetalle(c)"
+                >
+                  <td class="es-ancho int__c-conv">
+                    <!-- WhatsApp es el canal de casi todas: no se repite en cada fila. Solo se
+                         nombra el canal cuando es otro. -->
+                    <span class="int__conv">
+                      <span class="int__externo num">{{ c.id_externo }}</span>
+                      @if (c.canal !== 'whatsapp') {
+                        <span class="int__canal-txt">{{ canalTexto(c.canal) }}</span>
+                      }
+                    </span>
+                    <span class="int__negocio-movil">{{ c.negocio || '—' }}</span>
+                  </td>
+                  <td class="int__c-negocio">{{ c.negocio || '—' }}</td>
+                  <td data-label="Estado">
+                    <!-- «Activa» es lo normal: texto llano. El sello queda para lo que se sale
+                         (con una persona, bloqueada, con error). -->
+                    @if (c.estado === 'activa') {
+                      <span class="int__activa">{{ ev.texto }}</span>
+                    } @else {
+                      <span
+                        [class]="'es-sello es-sello--' + ev.tono"
+                        [class.es-sello--accion]="ev.accion"
+                      >
+                        {{ ev.texto }}
+                      </span>
+                    }
+                    @if (c.tarea_actual) {
+                      <span class="int__tarea">{{ c.tarea_actual }}</span>
+                    }
+                  </td>
+                  <td class="num es-sec" data-label="Turnos">
+                    {{ fmtNum(c.turnos) }}
+                    @if (c.turnos_con_error > 0) {
+                      <span class="es-sello es-sello--error int__err-chip">
+                        {{ c.turnos_con_error }} con error
+                      </span>
+                    }
+                  </td>
+                  <td class="num" data-label="Mensajes">{{ fmtNum(c.mensajes) }}</td>
+                  <td class="num es-sec" data-label="Costo">{{ fmtUsd(c.costo_usd) }}</td>
+                  <td class="es-sec num" data-label="Último mensaje">
+                    {{ fmtFechaCorta(c.ultimo_mensaje_en) }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-paginador
+          [pagina]="pagina()"
+          [total]="total()"
+          [tamano]="limit"
+          [tamanos]="[limit]"
+          (cambiarPagina)="irAPagina($event)"
+        />
       </div>
     }
   }
@@ -202,8 +291,8 @@
 
 <!-- ── Detalle: la pantalla que sustituye a leer logs ── -->
 @if (estadoDetalle() !== 'idle') {
-  <div class="int__modal" role="dialog" aria-modal="true" aria-label="Detalle de la conversación">
-    <div class="int__modal-caja">
+  <div class="int__modal es-modal" role="dialog" aria-modal="true" aria-label="Detalle de la conversación">
+    <div class="int__modal-caja es-modal__tarjeta es-card">
       <app-modal-cabecera icono="eye" titulo="Conversación" (cerrar)="cerrarDetalle()" />
 
       @if (estadoDetalle() === 'loading') {
@@ -219,15 +308,33 @@
       } @else if (detalle(); as d) {
         <div class="int__modal-body">
           <dl class="int__meta">
-            <div><dt>Canal</dt><dd>{{ d.conversacion.canal }}</dd></div>
-            <div><dt>Sesión</dt><dd>{{ d.conversacion.id_externo }}</dd></div>
-            <div><dt>Negocio</dt><dd>{{ d.conversacion.negocio || '—' }}</dd></div>
-            <div><dt>Estado</dt><dd>{{ d.conversacion.estado }}</dd></div>
+            <div>
+              <dt>Canal</dt>
+              <dd>{{ d.conversacion.canal }}</dd>
+            </div>
+            <div>
+              <dt>Sesión</dt>
+              <dd>{{ d.conversacion.id_externo }}</dd>
+            </div>
+            <div>
+              <dt>Negocio</dt>
+              <dd>{{ d.conversacion.negocio || '—' }}</dd>
+            </div>
+            <div>
+              <dt>Estado</dt>
+              <dd>{{ estadoVisible(d.conversacion.estado).texto }}</dd>
+            </div>
             @if (d.conversacion.persona) {
-              <div><dt>Persona</dt><dd>{{ d.conversacion.persona }}</dd></div>
+              <div>
+                <dt>Persona</dt>
+                <dd>{{ d.conversacion.persona }}</dd>
+              </div>
             }
             @if (d.conversacion.tarea_actual) {
-              <div><dt>Tarea</dt><dd>{{ d.conversacion.tarea_actual }}</dd></div>
+              <div>
+                <dt>Tarea</dt>
+                <dd>{{ d.conversacion.tarea_actual }}</dd>
+              </div>
             }
           </dl>
 
@@ -243,7 +350,7 @@
               <div class="int__baja-form">
                 <input
                   type="text"
-                  class="int__input"
+                  class="input int__input"
                   placeholder="¿Por qué se deshace? (queda auditado)"
                   [(ngModel)]="motivoDesbloqueo"
                   [disabled]="desbloqueando()"
@@ -251,7 +358,7 @@
                 />
                 <button
                   type="button"
-                  class="int__btn"
+                  class="btn int__btn"
                   (click)="desbloquear()"
                   [disabled]="desbloqueando()"
                 >
@@ -274,11 +381,16 @@
             <article class="int__turno" [class.int__turno--error]="t.resultado === 'error'">
               <header class="int__turno-head">
                 <span class="int__turno-n">Turno {{ t.secuencia }}</span>
-                <span class="int__badge int__badge--{{ t.nivel }}">{{ t.nivel }}</span>
-                <span class="int__badge">{{ t.resultado || t.estado }}</span>
+                <span class="es-sello es-sello--info">{{ nivelTexto(t.nivel) }}</span>
+                @let rt = estadoVisible(t.resultado || t.estado);
+                <span
+                  [class]="'es-sello es-sello--' + rt.tono"
+                  [class.es-sello--accion]="rt.accion"
+                  >{{ rt.texto }}</span
+                >
                 <span class="int__turno-ms">{{ duracion(t) }}</span>
                 @if (t.intentos > 1) {
-                  <span class="int__err-chip">{{ t.intentos - 1 }} reintento(s)</span>
+                  <span class="es-sello es-sello--warning">{{ t.intentos - 1 }} reintento(s)</span>
                 }
               </header>
 
@@ -324,9 +436,10 @@
                   @for (i of t.invocaciones; track i.capacidad) {
                     <div class="int__inv" [class.int__inv--error]="i.resultado !== 'ok'">
                       <span class="int__inv-nombre">{{ i.capacidad }}</span>
-                      <span class="int__badge">{{ i.resultado }}</span>
+                      @let ri = estadoVisible(i.resultado);
+                      <span [class]="'es-sello es-sello--' + ri.tono">{{ ri.texto }}</span>
                       @if (i.error_codigo) {
-                        <span class="int__err-chip">{{ i.error_codigo }}</span>
+                        <span class="es-sello es-sello--error">{{ i.error_codigo }}</span>
                       }
                       <span class="int__turno-ms">{{ i.latencia_ms }} ms</span>
                       @if (i.argumentos) {

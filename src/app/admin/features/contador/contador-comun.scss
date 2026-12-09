@@ -5,6 +5,11 @@
   Estándar del panel: tokens `--color-*` (`_theme.scss`), h1 24/700 + subtítulo 14, ancho completo
   (el margen lo pone el layout), tarjetas con presencia y `min-width: 0` en todo lo que vive dentro
   de una fila flexible o rejilla, para que nada ensanche la página a 390 px.
+
+  Piel B (rediseño 2026-12): las piezas de aquí tienen la piel de las globales — `.ct-card` y
+  `.ct-totales` como `.es-card`, `.ct-pill` como `.es-sello` (relleno SOLO lo urgente),
+  `.ct-tabla` como `.es-tabla` con filas de 44 px (excepción documentada: la contadora trabaja con
+  tablas densas). El semáforo de Mis empresas usa `.es-sello` directamente.
   Las pestañas (`.ui-pestanas`) y los filtros (`.ui-filtros`) son los globales de `_pestanas.scss`.
 */
 :host {
@@ -53,16 +58,18 @@
 .ct-select {
   font: inherit;
   font-size: var(--font-size-sm);
-  padding: 0.45rem 0.75rem;
+  height: var(--control-h);
+  padding: 0 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background-color: var(--color-surface);
   color: var(--color-text-primary);
   max-width: 100%;
 
   &:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 1px;
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: var(--focus-campo);
   }
 }
 
@@ -97,13 +104,128 @@
   input {
     width: 100%;
     min-width: 0;
+    height: var(--control-h);
     font: inherit;
     font-size: var(--font-size-sm);
-    padding: 0.5rem 0.75rem 0.5rem 2.1rem;
-    border: 1px solid var(--color-border);
+    padding: 0 0.75rem 0 2.1rem;
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
     background: var(--color-surface);
     color: var(--color-text-primary);
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: var(--focus-campo);
+    }
+  }
+}
+
+.ct-toolbar {
+  display: flex;
+  // Abajo: los grupos de filtro pueden llevar su rótulo encima; los campos se alinean con su caja.
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/*
+  Control de filtro con la etiqueta DENTRO (2026-12-06, comentario del dueño: en Documentos
+  «Desde»/«Hasta» llevaban la etiqueta encima y el resto no, y quedaban a distinta altura). Todos
+  los controles de una fila de filtros miden `--control-h` y se leen en una sola línea:
+    <label class="ct-control"><span class="ct-control__etq">Periodo</span>
+      <select class="ct-control__campo">…</select></label>
+  El borde y el foco (una línea: borde violeta + halo) son de la caja, no del campo interior.
+  `.ct-rango` junta «Desde» y «Hasta» en una sola caja con el ícono del calendario dentro.
+*/
+.ct-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: var(--control-h);
+  padding: 0 0.25rem 0 0.75rem;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+
+  &:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: var(--focus-campo);
+  }
+
+  &__icono {
+    flex: none;
+    color: var(--color-text-muted);
+  }
+
+  &__etq {
+    flex: none;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+  }
+
+  // El campo de adentro no tiene borde ni halo propios: los pone la caja.
+  &__campo {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100% !important;
+    padding: 0 0.5rem 0 0 !important;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+
+    &:focus,
+    &:focus-visible {
+      outline: none;
+      box-shadow: none !important;
+    }
+
+    // La lista conserva el hueco de su flecha (la pinta el tema como fondo, a la derecha).
+    &:is(select) {
+      padding-right: 1.9rem !important;
+    }
+
+    &::-webkit-calendar-picker-indicator {
+      opacity: 0.55;
+      cursor: pointer;
+    }
+  }
+
+  // Quitar el rango: una X dentro de la caja, sin cambiarle la altura.
+  &__quitar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: var(--radius-pieza);
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--color-surface-hover);
+        color: var(--color-text-primary);
+      }
+    }
 
     &:focus-visible {
       outline: 2px solid var(--color-focus);
@@ -112,40 +234,59 @@
   }
 }
 
-.ct-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.ct-rango {
   gap: 0.75rem;
-  flex-wrap: wrap;
-  min-width: 0;
-}
 
-/* ── Semáforo y alertas: siempre texto + ícono ──────────── */
-.ct-semaforo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.2rem 0.6rem;
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  white-space: nowrap;
+  &__parte {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    height: 100%;
 
-  &--ROJO {
-    background: var(--color-error-bg);
-    color: var(--color-error);
+    .ct-control__campo {
+      width: 8.4rem;
+      flex: 0 1 auto;
+      padding-right: 0 !important;
+    }
   }
-  &--AMBAR {
-    background: var(--color-warning-bg);
-    color: var(--color-warning);
-  }
-  &--VERDE {
-    background: var(--color-success-bg);
-    color: var(--color-success);
+
+  // «Hasta» se separa de la primera fecha con una línea fina, como dos mitades de un control.
+  &__parte + &__parte {
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--color-border);
   }
 }
 
+@media (max-width: 720px) {
+  .ct-control {
+    width: 100%;
+  }
+
+  // En el celular las dos fechas se reparten la caja y el ícono sobra (las etiquetas lo dicen).
+  .ct-rango {
+    gap: 0.5rem;
+
+    .ct-control__icono {
+      display: none;
+    }
+
+    &__parte {
+      flex: 1 1 0;
+
+      .ct-control__campo {
+        width: auto;
+        flex: 1 1 auto;
+      }
+    }
+
+    &__parte + &__parte {
+      padding-left: 0.5rem;
+    }
+  }
+}
+
+/* ── Alertas: siempre texto + ícono ─────────────────────── */
 .ct-alertas {
   position: relative; /* contiene los `.sr-only` del nivel de cada alerta */
   list-style: none;
@@ -204,54 +345,52 @@
   border: 0;
 }
 
-/* ── Píldoras de estado ─────────────────────────────────── */
+/* ── Estado de un documento: la piel del sello del tema ─── */
+/* Fondo blanco y borde fino del color del estado; solo «Rechazado» (error) va relleno, porque es
+   lo único que pide actuar ya. Contingencia: aceptada con reservas, en ámbar y con su palabra. */
 .ct-pill {
+  --estado: var(--color-neutral);
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-xs);
+  gap: 5px;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-pieza);
+  font-size: 0.78125rem;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.2;
   white-space: nowrap;
-  background: color-mix(in srgb, var(--color-text-primary) 7%, transparent);
-  color: var(--color-text-secondary);
+  color: var(--estado);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--estado) 40%, white);
 
   &--ok {
-    background: var(--color-success-bg);
-    color: var(--color-success);
+    --estado: var(--color-success);
   }
-  /* Contingencia: aceptada con reservas, NO igual que aceptada. Borde punteado y tono naranja. */
-  &--contingencia {
-    background: color-mix(in srgb, var(--color-accent-orange) 12%, transparent);
-    color: var(--color-accent-orange);
-    outline: 1px dashed color-mix(in srgb, var(--color-accent-orange) 60%, transparent);
-  }
+  &--contingencia,
   &--aviso {
-    background: var(--color-warning-bg);
-    color: var(--color-warning);
+    --estado: var(--color-warning);
   }
   &--error {
-    background: var(--color-error-bg);
-    color: var(--color-error);
+    --estado: var(--color-error);
+    color: var(--color-on-primary);
+    background: var(--estado);
+    box-shadow: none;
   }
   &--anulado {
     text-decoration: line-through;
   }
   &--info {
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-    color: var(--color-primary);
+    --estado: var(--color-info);
   }
 }
 
 /* ── Tarjetas con presencia ─────────────────────────────── */
 .ct-card {
-  padding: 1.1rem 1.25rem 1.25rem;
+  padding: 20px;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-tarjeta);
+  box-shadow: var(--shadow-card);
   min-width: 0;
 }
 
@@ -276,11 +415,10 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
   gap: 0.75rem 1.25rem;
-  padding: 0.85rem 1.1rem;
+  padding: 14px 20px;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-tarjeta);
+  box-shadow: var(--shadow-card);
   min-width: 0;
 
   > div {
@@ -298,20 +436,21 @@
 .ct-total-valor {
   margin: 0.1rem 0 0;
   font-size: 1.125rem;
-  font-weight: 800;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--color-text-primary);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
-/* ── Tablas densas (40 px por fila) ─────────────────────── */
+/* ── Tablas densas (44 px por fila) ─────────────────────── */
 .ct-tabla-wrap {
   position: relative;
   min-width: 0;
   overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-tarjeta);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .ct-tabla {
@@ -321,32 +460,47 @@
 
   th,
   td {
-    height: 40px;
-    padding: 0.4rem 0.75rem;
+    height: 44px;
+    padding: 6px 14px;
     text-align: left;
-    border-bottom: 1px solid var(--color-border);
     vertical-align: middle;
   }
 
   thead th {
     font-size: var(--font-size-xs);
-    font-weight: 700;
-    color: var(--color-text-muted);
-    background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    background: var(--color-surface);
+    // Cabecera blanca cerrada con borde fuerte: solo la fila con el ratón encima se tiñe, así no
+    // se confunde con ella (misma regla que `.es-tabla`, comentario 2.3 del dueño, ronda 2).
+    border-bottom: 1px solid var(--color-border-strong);
     white-space: nowrap;
   }
 
-  tbody tr:last-child td {
-    border-bottom: none;
+  tbody td {
+    border-top: 1px solid var(--color-border);
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
   }
-  tbody tr:hover td {
-    background: var(--color-surface-hover);
+
+  tbody tr:first-child td {
+    border-top: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    tbody tr:hover td {
+      background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+    }
+
+    tbody tr:hover td:first-child {
+      color: var(--color-primary);
+    }
   }
 
   tfoot td {
     font-weight: 700;
     border-top: 2px solid var(--color-border);
-    border-bottom: none;
   }
 
   .is-anulado td {
@@ -386,19 +540,30 @@
   align-items: center;
   justify-content: center;
   gap: 0.3rem;
-  padding: 0.3rem 0.55rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  min-height: 30px;
+  padding: 0 0.6rem;
+  border: none;
+  border-radius: var(--radius-pieza);
   background: var(--color-surface);
-  color: var(--color-text-primary);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+  color: var(--color-primary);
   font: inherit;
   font-size: var(--font-size-xs);
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 160ms var(--ease-out);
 
-  &:hover:not(:disabled) {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: var(--color-surface-hover);
+      box-shadow: inset 0 0 0 1px var(--color-primary-light);
+    }
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
   }
   &:focus-visible {
     outline: 2px solid var(--color-focus);
@@ -418,8 +583,9 @@
 @media (max-width: 720px) {
   .ct-tabla-wrap {
     overflow-x: visible;
-    border: none;
     background: transparent;
+    box-shadow: none;
+    border-radius: 0;
   }
 
   .ct-tabla {
@@ -442,10 +608,10 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 0.15rem 0.75rem;
-      padding: 0.7rem 0.85rem;
+      padding: 12px 14px;
       background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-tarjeta);
+      box-shadow: var(--shadow-card);
     }
 
     th,
@@ -464,7 +630,7 @@
       display: block;
       font-size: var(--font-size-xs);
       font-weight: 600;
-      color: var(--color-text-muted);
+      color: var(--color-text-secondary);
     }
 
     .ct-ancho {
@@ -479,6 +645,10 @@
     tbody tr:hover td {
       background: transparent;
     }
+    tbody tr:hover td:first-child {
+      color: inherit;
+    }
+    tbody td,
     tfoot td {
       border: none;
     }
@@ -494,8 +664,8 @@
   padding: 2.5rem 1rem;
   text-align: center;
   color: var(--color-text-muted);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-tarjeta);
   min-width: 0;
 }
 
@@ -517,7 +687,7 @@
   gap: 0.6rem;
   align-items: flex-start;
   padding: 0.75rem 1rem;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-capa);
   border: 1px solid transparent;
   font-size: var(--font-size-sm);
   line-height: 1.45;
@@ -542,8 +712,7 @@
   }
 
   &--nota {
-    background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
-    border-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
+    background: var(--color-surface-sunken);
     lucide-icon {
       color: var(--color-primary);
     }
@@ -558,8 +727,8 @@
 
 .ct-sk {
   height: 110px;
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-text-primary) 6%, transparent);
+  border-radius: var(--radius-tarjeta);
+  background: var(--color-surface-sunken);
   animation: ct-pulso 1.4s ease-in-out infinite;
 
   &--bajo {

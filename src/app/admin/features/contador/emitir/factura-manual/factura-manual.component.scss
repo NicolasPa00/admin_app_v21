@@ -9,7 +9,7 @@
 
 .fm-pago {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--control-h);
   gap: var(--spacing-sm);
   align-items: end;
   min-width: 0;
@@ -22,4 +22,14 @@
 .fm-confirmar {
   margin-top: 0.5rem;
   font-weight: 600;
+}
+
+.fm-proveedor {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+.fm-proveedor__ir {
+  display: inline-flex;
+  margin-top: 0.4rem;
 }

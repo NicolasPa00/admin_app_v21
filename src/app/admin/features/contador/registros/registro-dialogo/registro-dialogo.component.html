@@ -1,0 +1,319 @@
+<dialog
+  #dialogo
+  class="em-dialogo es-modal__tarjeta"
+  aria-labelledby="rg-titulo"
+  (cancel)="$event.preventDefault(); cerrar()"
+>
+  <app-modal-cabecera
+    icono="receipt"
+    [titulo]="titulo()"
+    subtitulo="Se anota solo en el portal: no cambia la caja ni el inventario del negocio"
+    tituloId="rg-titulo"
+    [bloqueado]="enviando()"
+    (cerrar)="cerrar()"
+  />
+
+  @if (eligiendo()) {
+    <div class="em-cuerpo">
+      <section class="em-seccion es-modal__grupo">
+        <h3 class="es-modal__grupo-titulo">¿Qué pagó el negocio?</h3>
+        <div class="rg-tipos">
+          <button type="button" class="rg-tipo" (click)="elegirTipo('COMPRA')">
+            <b class="rg-tipo__titulo">Algo para vender o preparar</b>
+            <span class="rg-tipo__ejemplos">Es una <b>compra</b>: carne, pan, gaseosas, desechables.</span>
+          </button>
+          <button type="button" class="rg-tipo" (click)="elegirTipo('GASTO')">
+            <b class="rg-tipo__titulo">Algo para funcionar</b>
+            <span class="rg-tipo__ejemplos"
+              >Es un <b>gasto</b>: arriendo, servicios, gas, aseo, mantenimiento, honorarios.</span
+            >
+          </button>
+        </div>
+        <p class="em-ayuda">
+          Si el proveedor te dio factura electrónica, solo regístrala. Si no factura (una persona
+          que te vende sin factura), al guardar podrás hacerle el documento soporte.
+        </p>
+      </section>
+    </div>
+  } @else {
+  <form class="em-cuerpo" (submit)="$event.preventDefault(); guardar()">
+    @if (!editando()) {
+      <p class="rg-tipo-actual">
+        Vas a registrar <b>{{ esCompra() ? 'una compra' : 'un gasto' }}</b>
+        {{ esCompra() ? '(algo para vender o preparar)' : '(algo para funcionar)' }}.
+        <button type="button" class="rg-cambiar" [disabled]="revisando() || enviando()" (click)="cambiarTipo()">
+          Cambiar
+        </button>
+      </p>
+    }
+    <fieldset class="em-fieldset" [disabled]="revisando() || enviando()">
+      <section class="em-seccion es-modal__grupo">
+        <h3 class="es-modal__grupo-titulo">{{ esCompra() ? 'La compra' : 'El gasto' }}</h3>
+        <div class="es-capa em-capa">
+          <div class="em-rejilla">
+            <label class="em-campo">
+              <span>Fecha</span>
+              <input
+                type="date"
+                [max]="hoy()"
+                [value]="fecha()"
+                (change)="fecha.set($any($event.target).value)"
+              />
+            </label>
+            <label class="em-campo">
+              <span>{{
+                esCompra() ? 'N.º de la factura (si la hay)' : 'N.º del documento (si lo hay)'
+              }}</span>
+              <input
+                type="text"
+                maxlength="60"
+                autocomplete="off"
+                [value]="referencia()"
+                (input)="referencia.set($any($event.target).value)"
+              />
+            </label>
+          </div>
+
+          <div class="em-fila-boton">
+            <label class="em-campo ds-vendedor">
+              <span>{{ esCompra() ? 'Proveedor' : 'Proveedor (si lo hay)' }}</span>
+              <select
+                [disabled]="cargandoTerceros()"
+                (change)="idTercero.set(+$any($event.target).value || null)"
+              >
+                <option value="" [selected]="!idTercero()">
+                  {{
+                    cargandoTerceros()
+                      ? 'Cargando…'
+                      : esCompra()
+                        ? '— Elegir —'
+                        : '— Sin proveedor —'
+                  }}
+                </option>
+                @for (t of terceros(); track t.id_tercero) {
+                  <option [value]="t.id_tercero" [selected]="t.id_tercero === idTercero()">
+                    {{ t.nombre }} · {{ t.numero_documento }}{{ t.dv ? '-' + t.dv : '' }}
+                  </option>
+                }
+              </select>
+            </label>
+            <button type="button" class="btn btn--secondary" (click)="nuevoProveedor()">
+              <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Nuevo proveedor
+            </button>
+          </div>
+
+          <label class="em-campo em-campo--ancho">
+            <span>Concepto</span>
+            <input
+              type="text"
+              maxlength="300"
+              autocomplete="off"
+              [placeholder]="
+                esCompra()
+                  ? 'Por ejemplo: papa y cebolla de la semana'
+                  : 'Por ejemplo: recibo de la luz de noviembre'
+              "
+              [value]="concepto()"
+              (input)="concepto.set($any($event.target).value)"
+            />
+          </label>
+
+          @if (!esCompra()) {
+            <label class="em-campo">
+              <span>Categoría</span>
+              <select (change)="categoria.set($any($event.target).value)">
+                <option value="" [selected]="!categoria()">— Elegir —</option>
+                @for (c of CATEGORIAS; track c.codigo) {
+                  <option [value]="c.codigo" [selected]="categoria() === c.codigo">
+                    {{ c.texto }}
+                  </option>
+                }
+              </select>
+            </label>
+          }
+        </div>
+      </section>
+
+      <section class="em-seccion es-modal__grupo">
+        <h3 class="es-modal__grupo-titulo">Valor</h3>
+        <div class="es-capa em-capa">
+          <div class="em-rejilla">
+            <label class="em-campo">
+              <span>Subtotal (antes del impuesto)</span>
+              <input
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0"
+                [value]="subtotal()"
+                (input)="subtotal.set($any($event.target).value)"
+              />
+            </label>
+            <label class="em-campo">
+              <span>Impuesto (IVA)</span>
+              <input
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0"
+                [value]="impuesto()"
+                (input)="impuesto.set($any($event.target).value)"
+              />
+            </label>
+          </div>
+          <p class="em-ayuda">
+            El total es el subtotal más el impuesto. Si la factura no cobra impuesto, déjalo vacío.
+          </p>
+        </div>
+      </section>
+
+      <section class="em-seccion es-modal__grupo">
+        <h3 class="es-modal__grupo-titulo">Pago</h3>
+        <div class="es-capa em-capa">
+          <div class="em-rejilla">
+            <label class="em-campo">
+              <span>Se pagó</span>
+              <select (change)="elegirForma($any($event.target).value)">
+                <option value="CONTADO" [selected]="formaPago() === 'CONTADO'">De contado</option>
+                <option value="CREDITO" [selected]="formaPago() === 'CREDITO'">
+                  A crédito (se paga después)
+                </option>
+              </select>
+            </label>
+            @if (formaPago() === 'CONTADO') {
+              <label class="em-campo">
+                <span>Medio de pago</span>
+                <select (change)="medioPago.set($any($event.target).value)">
+                  @for (m of MEDIOS; track m.codigo) {
+                    <option [value]="m.codigo" [selected]="medioPago() === m.codigo">
+                      {{ m.texto }}
+                    </option>
+                  }
+                </select>
+              </label>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="em-seccion es-modal__grupo">
+        <h3 class="es-modal__grupo-titulo">¿El proveedor te dio factura electrónica?</h3>
+        <div class="es-capa em-capa rg-ayuda-caja">
+          <label class="em-check">
+            <input
+              type="radio"
+              name="rg-fe"
+              [checked]="conFactura()"
+              (change)="conFactura.set(true)"
+            />
+            <span>Sí, me dio factura electrónica</span>
+          </label>
+          <label class="em-check">
+            <input
+              type="radio"
+              name="rg-fe"
+              [checked]="!conFactura()"
+              (change)="conFactura.set(false)"
+            />
+            <span>No me dio factura</span>
+          </label>
+          <p class="em-ayuda">
+            Marca «Sí» si el proveedor es de los que facturan por internet (la factura llega al
+            correo, con un código llamado CUFE). Marca «No» si compraste donde no entregan factura,
+            por ejemplo en la plaza o a una persona que no factura: para esas compras tú puedes
+            hacer un documento soporte.
+          </p>
+          @if (conFactura()) {
+            <label class="em-campo">
+              <span>Código CUFE (opcional)</span>
+              <input
+                type="text"
+                maxlength="120"
+                autocomplete="off"
+                [value]="cufe()"
+                (input)="cufe.set($any($event.target).value)"
+              />
+            </label>
+          }
+        </div>
+      </section>
+
+      @if (fechaFutura()) {
+        <div class="em-aviso em-aviso--error" role="alert">
+          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+          <div>La fecha no puede ser posterior a hoy.</div>
+        </div>
+      }
+
+      @if (error(); as texto) {
+        <div class="em-aviso em-aviso--error" role="alert">
+          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+          <div>{{ texto }}</div>
+        </div>
+      }
+    </fieldset>
+
+    @if (revisando()) {
+      <section class="em-confirmar" role="alert" aria-labelledby="rg-confirmar">
+        <h3 id="rg-confirmar">¿Guardar {{ esCompra() ? 'esta compra' : 'este gasto' }}?</h3>
+        <dl>
+          @if (tercero(); as t) {
+            <dt>Proveedor</dt>
+            <dd>{{ t.nombre }} · {{ t.numero_documento }}</dd>
+          }
+          <dt>Concepto</dt>
+          <dd>{{ concepto() }}</dd>
+          <dt>Total</dt>
+          <dd class="rg-resumen-total">{{ dinero(total()) }}</dd>
+          <dt>Pago</dt>
+          <dd>{{ formaPago() === 'CREDITO' ? 'A crédito' : 'De contado' }}</dd>
+        </dl>
+        <p>
+          Queda anotado en el portal y el administrador del negocio recibe un aviso. No cambia la
+          caja ni el inventario.
+        </p>
+      </section>
+    }
+  </form>
+  }
+
+  <footer class="em-pie es-modal__pie">
+    <p class="em-total">
+      <span class="em-total__etq">Total</span>
+      <b class="em-total__valor">{{ dinero(total()) }}</b>
+    </p>
+    @if (eligiendo()) {
+      <button type="button" class="btn btn--secondary" (click)="cerrar()">Cancelar</button>
+    } @else if (revisando()) {
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [disabled]="enviando()"
+        (click)="revisando.set(false)"
+      >
+        Volver
+      </button>
+      <button type="button" class="btn btn--primary" [disabled]="enviando()" (click)="guardar()">
+        @if (enviando()) {
+          <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" /> Guardando…
+        } @else {
+          Sí, guardar
+        }
+      </button>
+    } @else {
+      <button type="button" class="btn btn--secondary" [disabled]="enviando()" (click)="cerrar()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn--primary"
+        [disabled]="!valido() || enviando()"
+        (click)="guardar()"
+      >
+        {{ editando() ? 'Guardar cambios' : esCompra() ? 'Registrar compra' : 'Registrar gasto' }}
+      </button>
+    }
+  </footer>
+</dialog>
+
+<app-tercero-dialogo [idNegocio]="idNegocio()" (guardado)="terceroGuardado($event)" />

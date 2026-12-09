@@ -85,7 +85,7 @@ describe('FichaEmpresaComponent', () => {
 
   afterEach(() => http.verify());
 
-  it('pide el resumen con el periodo de la URL y enseña las 4 pestañas de un restaurante', async () => {
+  it('pide el resumen con el periodo de la URL y enseña las pestañas de un restaurante', async () => {
     const { el, pestanas, periodo } = await abrir(
       '/admin/contador/empresa/41?periodo=2026-11',
       resumen(),
@@ -98,7 +98,7 @@ describe('FichaEmpresaComponent', () => {
       'Resumen',
       'Ventas y caja',
       'Documentos',
-      'Compras',
+      'Compras y gastos',
       'Soporte',
       'Nómina',
       'Contabilidad',
@@ -120,7 +120,7 @@ describe('FichaEmpresaComponent', () => {
         semaforo: 'VERDE',
       }),
     );
-    expect(pestanas).toEqual(['Resumen', 'Ventas y caja', 'Compras', 'Contabilidad']);
+    expect(pestanas).toEqual(['Resumen', 'Ventas y caja', 'Compras y gastos', 'Contabilidad']);
     expect(el.textContent).toContain('No emite con EscalApp');
   });
 
@@ -130,6 +130,20 @@ describe('FichaEmpresaComponent', () => {
     const { pestanas, el } = await abrir('/admin/contador/empresa/41?periodo=2026-11', otro);
     expect(pestanas).toEqual(['Resumen', 'Documentos', 'Soporte', 'Nómina', 'Contabilidad']);
     expect(el.textContent).toContain('módulo reserva');
+  });
+
+  it('el negocio emisor de EscalApp (no restaurante) conserva la pestaña Compras y gastos', async () => {
+    const emisor = resumen({ modulo: 'ESCALAPP', alertas: [], semaforo: 'VERDE' });
+    emisor.cifras = { ...emisor.cifras!, soportado: false, gastos_soportado: true };
+    const { pestanas } = await abrir('/admin/contador/empresa/41?periodo=2026-11', emisor);
+    expect(pestanas).toEqual([
+      'Resumen',
+      'Documentos',
+      'Compras y gastos',
+      'Soporte',
+      'Nómina',
+      'Contabilidad',
+    ]);
   });
 
   it('un 403 CONTADOR_SIN_ACCESO se explica en palabras', async () => {

@@ -1,15 +1,32 @@
 // «Cómo se presenta tu asistente» (pulido 2026-11-03). Formulario a la izquierda con anchos
 // contenidos; a la derecha un chat de WhatsApp que se queda a la vista al bajar. Tokens --color-*:
 // la paleta del negocio solo en el acento; los colores de WhatsApp solo dentro de la vista previa.
-:host { display: block; }
+//
+// Dos columnas o una según el ancho del MODAL, no de la ventana (2026-12-06): con `@media` el
+// cambio miraba la ventana, y en un modal de ~576 px la columna del formulario quedaba en ~170 px
+// («Nombre / del / asistente» palabra por palabra, apodos en columna, «Sin apodo» cortado). El
+// host es el contenedor; por debajo de 760 px la vista previa baja debajo del formulario.
+:host {
+  display: block;
+  container-type: inline-size;
+  container-name: pa;
+}
 
 .pa {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(min(20rem, 100%), 24rem);
-  gap: 1.25rem 2.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+  gap: 1.25rem 2rem;
   align-items: start;
+}
 
-  @media (max-width: 900px) { grid-template-columns: minmax(0, 1fr); }
+@container pa (max-width: 760px) {
+  .pa {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pa .pa__previa {
+    position: static;
+  }
 }
 
 .pa__form {
@@ -92,7 +109,8 @@
 
 .pa__chips {
   display: flex;
-  flex-wrap: wrap;
+  flex-flow: row wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 
@@ -106,6 +124,7 @@
   font: inherit;
   font-size: 0.875rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease,
     transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
@@ -128,18 +147,22 @@
   }
 }
 
+// A todo el ancho del formulario, con las tres opciones del mismo tamaño: medio ancho dejaba
+// «Sin emojis» partido en dos renglones dentro de su botón.
 .pa__segmento {
-  display: inline-flex;
-  align-self: flex-start;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-self: stretch;
   padding: 0.1875rem;
   border-radius: 0.75rem;
   background: color-mix(in srgb, var(--color-text-primary) 6%, var(--color-surface));
 
   button {
-    height: 2rem;
-    padding: 0 0.875rem;
+    height: 2.25rem;
+    padding: 0 0.5rem;
     border: 0;
     border-radius: 0.5625rem;
+    white-space: nowrap;
     background: none;
     color: var(--color-text-secondary);
     font: inherit;
@@ -252,8 +275,6 @@
     font-weight: 600;
     color: var(--color-text-primary);
   }
-
-  @media (max-width: 900px) { position: static; }
 }
 
 .pa__telefono {

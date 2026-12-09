@@ -3,27 +3,78 @@
   El orden de las tarjetas es el orden del alta: credenciales → probar → rangos → activar.
 -->
 <section class="feo" aria-labelledby="feo-titulo">
-  <header class="feo__head">
-    <div>
-      <h2 class="feo__title" id="feo-titulo">
-        <lucide-icon name="shield-check" [size]="18"></lucide-icon>
-        Emisión
-        <span class="feo__solo">Solo super admin</span>
-      </h2>
-      <p class="feo__sub">
-        Con qué certificado y software emite este negocio ante la DIAN, su numeración y cuándo
-        empieza a emitir.
-      </p>
-    </div>
+  <!--
+    Cabecera de sección FUERA de tarjeta, igual que «Habilitación DS / Nómina»: título 18/700, UN
+    solo sello de estado y la marca «Solo super admin» (texto, no botón). Debajo, qué es la
+    sección y, en una capa, cómo está hoy.
+  -->
+  <header class="feo__seccion-cab">
+    <h2 id="feo-titulo" class="feo__seccion-titulo">Emisión</h2>
     @if (!cargando() && vista()) {
-      <div class="feo__chips">
-        <span class="feo__chip" [attr.data-estado]="estado()">{{ textoEstado(estado()) }}</span>
-        <span class="feo__chip" [class.feo__chip--real]="ambiente() === 'PRODUCCION'">
-          {{ ambiente() === 'PRODUCCION' ? 'Producción' : 'Pruebas' }}
-        </span>
-      </div>
+      <span class="es-sello" [class]="'es-sello--' + tonoEstado(estado())">
+        {{ textoEstado(estado()) }}
+      </span>
     }
+    <span class="feo__solo">
+      <lucide-icon name="lock" [size]="14" aria-hidden="true"></lucide-icon>
+      Solo super admin
+    </span>
   </header>
+  <p class="feo__seccion-sub">
+    Con qué certificado y software emite este negocio ante la DIAN, su numeración y cuándo empieza a
+    emitir.
+  </p>
+  <div
+    class="es-capa feo__estado"
+    [class.feo__estado--ok]="vista()?.debe_facturar?.facturar"
+    [class.feo__estado--pendiente]="vista() && !vista()?.debe_facturar?.facturar"
+  >
+    <div class="feo__estado-cuerpo">
+      @if (cargando()) {
+        <div class="feo__cargando">
+          <lucide-icon name="loader-2" [size]="20" class="feo__spin"></lucide-icon>
+          <span>Cargando la configuración de emisión…</span>
+        </div>
+      } @else if (vista(); as v) {
+        <div class="feo__estado-linea">
+          @if (v.debe_facturar.facturar) {
+            <p class="feo__estado-titulo feo__estado-titulo--ok">
+              <lucide-icon name="check" [size]="18" aria-hidden="true"></lucide-icon>
+              Está facturando
+            </p>
+          } @else {
+            <p class="feo__estado-titulo">
+              <lucide-icon name="triangle-alert" [size]="18" aria-hidden="true"></lucide-icon>
+              Todavía no factura
+            </p>
+          }
+          <span class="feo__estado-ambiente">
+            Ambiente de {{ ambiente() === 'PRODUCCION' ? 'producción' : 'pruebas' }}
+          </span>
+        </div>
+        @if (v.debe_facturar.facturar) {
+          <p class="feo__estado-texto">Cada cobro genera su factura.</p>
+        } @else if (motivo()) {
+          <div class="feo__estado-texto">
+            {{ motivo() }}
+            @if (faltan().length) {
+              <ul class="feo__lista">
+                @for (f of faltan(); track f) {
+                  <li>{{ f }}</li>
+                }
+              </ul>
+            }
+          </div>
+        }
+        @for (a of v.alertas; track a) {
+          <p class="feo__estado-alerta">
+            <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true"></lucide-icon>
+            <span>{{ a }}</span>
+          </p>
+        }
+      }
+    </div>
+  </div>
 
   @if (error()) {
     <div class="feo__alerta feo__alerta--error" role="alert">
@@ -38,63 +89,43 @@
     </div>
   }
 
-  @if (cargando()) {
-    <div class="feo__cargando">
-      <lucide-icon name="loader-2" [size]="20" class="feo__spin"></lucide-icon>
-      <span>Cargando la configuración de emisión…</span>
-    </div>
-  } @else if (vista(); as v) {
-    <!-- Qué falta para que este negocio facture -->
-    @if (v.debe_facturar.facturar) {
-      <div class="feo__alerta feo__alerta--ok">
-        <lucide-icon name="check" [size]="18"></lucide-icon>
-        <span>Este negocio está facturando: cada cobro genera su factura.</span>
-      </div>
-    } @else if (motivo()) {
-      <div class="feo__alerta feo__alerta--aviso">
-        <lucide-icon name="triangle-alert" [size]="18"></lucide-icon>
-        <div>
-          <strong>Todavía no factura.</strong> {{ motivo() }}
-          @if (faltan().length) {
-            <ul class="feo__lista">
-              @for (f of faltan(); track f) {
-                <li>{{ f }}</li>
-              }
-            </ul>
-          }
-        </div>
-      </div>
-    }
-    @for (a of v.alertas; track a) {
-      <div class="feo__alerta feo__alerta--aviso">
-        <lucide-icon name="triangle-alert" [size]="18"></lucide-icon>
-        <span>{{ a }}</span>
-      </div>
-    }
-
-    <!-- 1. Credenciales -->
-    <article class="feo__card">
-      <h3 class="feo__card-title">
-        <lucide-icon name="key-round" [size]="16"></lucide-icon>
-        1. Certificado y software
+  @if (vista(); as v) {
+    <!-- 1. Credenciales. Hecho el paso, se pliega en una línea; abrirlo deja reemplazarlas. -->
+    <details class="feo__card feo__paso es-card" [open]="!v.config?.tiene_credenciales">
+      <summary class="feo__paso-resumen">
+        <h3 class="feo__card-title">1. Certificado y software</h3>
         @if (v.config?.tiene_credenciales) {
-          <span class="feo__ok"><lucide-icon name="check" [size]="14"></lucide-icon> Guardadas</span>
+          <span class="es-sello es-sello--success">
+            <lucide-icon name="check" [size]="13" aria-hidden="true"></lucide-icon> Guardadas
+          </span>
+          <span class="feo__paso-nota">Se guardan cifradas; ábrelo para reemplazarlas.</span>
         }
-      </h3>
+        <lucide-icon
+          class="feo__paso-flecha"
+          name="chevron-down"
+          [size]="18"
+          aria-hidden="true"
+        ></lucide-icon>
+      </summary>
 
       <p class="feo__ayuda">
         Emite el <strong>emisor propio de EscalApp</strong>: firma con el certificado del negocio y
         transmite directo a la DIAN, sin costo por documento. Hace falta el certificado de firma del
-        <strong>negocio</strong> (.p12 o .pfx) con su clave, y lo que el portal de habilitación de la
-        DIAN asignó al registrar «Software propio»: el identificador del software y el PIN que se eligió.
-        Se guardan cifrados y no se vuelven a mostrar.
+        <strong>negocio</strong> (.p12 o .pfx) con su clave, y lo que el portal de habilitación de
+        la DIAN asignó al registrar «Software propio»: el identificador del software y el PIN que se
+        eligió. Se guardan cifrados y no se vuelven a mostrar.
       </p>
 
-      <div class="feo__fila">
+      <div class="feo__fila feo__fila--ambiente">
         <label class="feo__campo">
           <span>Ambiente</span>
-          <select class="feo__input" [ngModel]="ambiente()" (ngModelChange)="cambiarAmbiente($event)"
-            [disabled]="ocupado() !== null" name="feo-ambiente">
+          <select
+            class="feo__input"
+            [ngModel]="ambiente()"
+            (ngModelChange)="cambiarAmbiente($event)"
+            [disabled]="ocupado() !== null"
+            name="feo-ambiente"
+          >
             <option value="PRUEBAS">Pruebas (habilitación de la DIAN)</option>
             <option value="PRODUCCION">Producción</option>
           </select>
@@ -102,67 +133,117 @@
       </div>
 
       <div class="feo__grid">
-        <label class="feo__campo">
-          <span>Certificado (.p12 / .pfx)</span>
-          <input class="feo__input" type="file" accept=".p12,.pfx,application/x-pkcs12" name="feo-p12"
-            (change)="leerCertificado($event)" />
-          @if (archivoCertificado()) {
-            <small class="feo__nota">{{ archivoCertificado() }}</small>
-          }
-        </label>
+        <div class="feo__campo">
+          <span id="feo-p12-etiqueta">Certificado (.p12 / .pfx)</span>
+          <div class="feo__archivo-fila">
+            <label class="btn btn--secondary feo__archivo-btn">
+              <lucide-icon name="upload" [size]="16" aria-hidden="true"></lucide-icon>
+              Elegir certificado
+              <input
+                class="visualmente-oculto"
+                type="file"
+                accept=".p12,.pfx,application/x-pkcs12"
+                name="feo-p12"
+                aria-labelledby="feo-p12-etiqueta"
+                (change)="leerCertificado($event)"
+              />
+            </label>
+            <small class="feo__nota">{{ archivoCertificado() || 'Ningún archivo elegido' }}</small>
+          </div>
+        </div>
         <label class="feo__campo">
           <span>Clave del certificado</span>
-          <input class="feo__input" type="password" autocomplete="new-password" name="feo-clave-p12"
-            [ngModel]="credencialesPropio().clave_certificado" (ngModelChange)="credencialPropio('clave_certificado', $event)" />
+          <input
+            class="feo__input"
+            type="password"
+            autocomplete="new-password"
+            name="feo-clave-p12"
+            [ngModel]="credencialesPropio().clave_certificado"
+            (ngModelChange)="credencialPropio('clave_certificado', $event)"
+          />
         </label>
         <label class="feo__campo">
           <span>Identificador del software (DIAN)</span>
-          <input class="feo__input" autocomplete="off" name="feo-software-id"
-            [ngModel]="credencialesPropio().software_id" (ngModelChange)="credencialPropio('software_id', $event)" />
+          <input
+            class="feo__input"
+            autocomplete="off"
+            name="feo-software-id"
+            [ngModel]="credencialesPropio().software_id"
+            (ngModelChange)="credencialPropio('software_id', $event)"
+          />
         </label>
         <label class="feo__campo">
           <span>PIN del software</span>
-          <input class="feo__input" type="password" autocomplete="off" name="feo-pin"
-            [ngModel]="credencialesPropio().pin" (ngModelChange)="credencialPropio('pin', $event)" />
+          <input
+            class="feo__input"
+            type="password"
+            autocomplete="off"
+            name="feo-pin"
+            [ngModel]="credencialesPropio().pin"
+            (ngModelChange)="credencialPropio('pin', $event)"
+          />
         </label>
       </div>
 
       <div class="feo__acciones">
-        <button type="button" class="feo__btn feo__btn--primario"
-          [disabled]="!credencialesCompletas() || ocupado() !== null" (click)="guardarCredenciales()">
-          <lucide-icon [name]="ocupado() === 'credenciales' ? 'loader-2' : 'save'" [size]="16"
-            [class.feo__spin]="ocupado() === 'credenciales'"></lucide-icon>
+        <button
+          type="button"
+          class="btn feo__guardar"
+          [class.btn--primary]="credencialesCompletas()"
+          [class.btn--secondary]="!credencialesCompletas()"
+          [disabled]="!credencialesCompletas() || ocupado() !== null"
+          [attr.aria-describedby]="credencialesCompletas() ? null : 'feo-guardar-ayuda'"
+          (click)="guardarCredenciales()"
+        >
+          <lucide-icon
+            [name]="ocupado() === 'credenciales' ? 'loader-2' : 'save'"
+            [size]="16"
+            [class.feo__spin]="ocupado() === 'credenciales'"
+          ></lucide-icon>
           {{ v.config?.tiene_credenciales ? 'Reemplazar certificado' : 'Guardar certificado' }}
         </button>
+        @if (!credencialesCompletas()) {
+          <p class="feo__guardar-ayuda" id="feo-guardar-ayuda">
+            Elige el certificado y escribe su clave, el identificador y el PIN del software.
+          </p>
+        }
       </div>
-    </article>
+    </details>
 
     @if (v.config?.tiene_credenciales) {
       <!-- 2. Probar -->
-      <article class="feo__card">
-        <h3 class="feo__card-title">
-          <lucide-icon name="plug" [size]="16"></lucide-icon>
-          2. Revisar el certificado
-        </h3>
+      <article class="feo__card es-card">
+        <h3 class="feo__card-title">2. Revisar el certificado</h3>
         <div class="feo__acciones">
-          <button type="button" class="feo__btn" [disabled]="ocupado() !== null" (click)="probar()">
-            <lucide-icon [name]="ocupado() === 'probar' ? 'loader-2' : 'plug'" [size]="16"
-              [class.feo__spin]="ocupado() === 'probar'"></lucide-icon>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            [disabled]="ocupado() !== null"
+            (click)="probar()"
+          >
+            <lucide-icon
+              [name]="ocupado() === 'probar' ? 'loader-2' : 'plug'"
+              [size]="16"
+              [class.feo__spin]="ocupado() === 'probar'"
+            ></lucide-icon>
             Revisar certificado
           </button>
         </div>
         @if (prueba(); as p) {
           <p class="feo__dato">
-            Titular del certificado: <strong>{{ p.empresa.razon_social || '—' }}</strong>
-            · vence {{ p.empresa.vence }}
-            @if (p.empresa.nit) { · NIT {{ p.empresa.nit }} }
+            Titular del certificado: <strong>{{ p.empresa.razon_social || '—' }}</strong> · vence
+            {{ p.empresa.vence }}
+            @if (p.empresa.nit) {
+              · NIT {{ p.empresa.nit }}
+            }
           </p>
           @if (!p.coincide_nit && p.empresa.nit) {
             <div class="feo__alerta feo__alerta--aviso">
               <lucide-icon name="triangle-alert" [size]="18"></lucide-icon>
               <span>
-                Ese NIT no es el de la ficha fiscal del negocio ({{ p.nit_del_negocio || 'sin NIT cargado' }}).
-                Con este certificado se facturaría a nombre de otra empresa.
+                Ese NIT no es el de la ficha fiscal del negocio ({{
+                  p.nit_del_negocio || 'sin NIT cargado'
+                }}). Con este certificado se facturaría a nombre de otra empresa.
               </span>
             </div>
           }
@@ -170,17 +251,17 @@
       </article>
 
       <!-- 3. Rangos -->
-      <article class="feo__card">
+      <article class="feo__card es-card">
         <h3 class="feo__card-title">3. Numeración</h3>
         <p class="feo__ayuda">
-          <strong>EscalApp lleva el consecutivo</strong>, sin huecos. Hace falta un rango de facturas
-          en uso (el que autorizó la DIAN, con su clave técnica) y, para poder anular, uno de notas
-          crédito (prefijo y rango los eliges tú).
+          <strong>EscalApp lleva el consecutivo</strong>, sin huecos. Hace falta un rango de
+          facturas en uso (el que autorizó la DIAN, con su clave técnica) y, para poder anular, uno
+          de notas crédito (prefijo y rango los eliges tú).
         </p>
 
         @if (rangos().length) {
           <div class="feo__tabla-wrap">
-            <table class="feo__tabla">
+            <table class="feo__tabla es-tabla es-tabla--densa">
               <thead>
                 <tr>
                   <th>Tipo</th>
@@ -189,7 +270,7 @@
                   <th>Hasta</th>
                   <th>Vence</th>
                   <th>Clave técnica</th>
-                  <th></th>
+                  <th><span class="visualmente-oculto">Acción</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -199,14 +280,31 @@
                     <td>{{ r.prefijo || '—' }}</td>
                     <td>{{ r.consecutivo_actual ?? '—' }}</td>
                     <td>{{ r.rango_hasta ?? '—' }}</td>
-                    <td>{{ r.vencida ? 'Vencida' : (r.vigencia_hasta || '—') }}</td>
-                    <td>{{ r.tipo_documento !== 'FV' ? 'No aplica' : r.clave_tecnica ? 'Registrada' : 'Falta' }}</td>
+                    <td>{{ r.vencida ? 'Vencida' : r.vigencia_hasta || '—' }}</td>
+                    <td>
+                      {{
+                        r.tipo_documento !== 'FV'
+                          ? 'No aplica'
+                          : r.clave_tecnica
+                            ? 'Registrada'
+                            : 'Falta'
+                      }}
+                    </td>
                     <td class="feo__celda-accion">
                       @if (r.en_uso) {
-                        <span class="feo__ok"><lucide-icon name="check" [size]="14"></lucide-icon> En uso</span>
+                        <span class="es-sello es-sello--success"
+                          ><lucide-icon name="check" [size]="13" aria-hidden="true"></lucide-icon>
+                          En uso</span
+                        >
                       } @else {
-                        <button type="button" class="feo__btn feo__btn--mini"
-                          [disabled]="r.vencida || ocupado() !== null" (click)="usar(r)">Usar</button>
+                        <button
+                          type="button"
+                          class="btn btn--secondary btn--sm"
+                          [disabled]="r.vencida || ocupado() !== null"
+                          (click)="usar(r)"
+                        >
+                          Usar
+                        </button>
                       }
                     </td>
                   </tr>
@@ -215,29 +313,49 @@
             </table>
           </div>
         } @else {
-          <p class="feo__vacio">Todavía no hay rangos. Regístralo abajo con los datos de la DIAN.</p>
+          <p class="feo__vacio">
+            Todavía no hay rangos. Regístralo abajo con los datos de la DIAN.
+          </p>
         }
 
         <div class="feo__acciones">
-          <button type="button" class="feo__btn" [disabled]="ocupado() !== null || ambiente() !== 'PRODUCCION'"
-            (click)="sincronizar()" [title]="ambiente() !== 'PRODUCCION' ? 'En habilitación la DIAN no consulta rangos: regístralo a mano' : ''">
-            <lucide-icon [name]="ocupado() === 'sincronizar' ? 'loader-2' : 'refresh-cw'" [size]="16"
-              [class.feo__spin]="ocupado() === 'sincronizar'"></lucide-icon>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            [disabled]="ocupado() !== null || ambiente() !== 'PRODUCCION'"
+            (click)="sincronizar()"
+            [title]="
+              ambiente() !== 'PRODUCCION'
+                ? 'En habilitación la DIAN no consulta rangos: regístralo a mano'
+                : ''
+            "
+          >
+            <lucide-icon
+              [name]="ocupado() === 'sincronizar' ? 'loader-2' : 'refresh-cw'"
+              [size]="16"
+              [class.feo__spin]="ocupado() === 'sincronizar'"
+            ></lucide-icon>
             Traer de la DIAN (producción)
           </button>
         </div>
 
-        <details class="feo__crear" open>
+        <details class="feo__crear" [open]="!rangos().length">
           <summary>Registrar un rango</summary>
           <p class="feo__ayuda">
-            En <strong>habilitación</strong> el rango de prueba, su resolución y su clave técnica están en el
-            portal de la DIAN («Participantes» → «Facturador» → el modo «Software propio»). En producción,
-            son los de la resolución de numeración que el negocio pidió en MUISCA.
+            En <strong>habilitación</strong> el rango de prueba, su resolución y su clave técnica
+            están en el portal de la DIAN («Participantes» → «Facturador» → el modo «Software
+            propio»). En producción, son los de la resolución de numeración que el negocio pidió en
+            MUISCA.
           </p>
           <div class="feo__grid">
             <label class="feo__campo">
               <span>Tipo</span>
-              <select class="feo__input" [ngModel]="registro().tipo" (ngModelChange)="campoRegistro('tipo', $event)" name="feo-reg-tipo">
+              <select
+                class="feo__input"
+                [ngModel]="registro().tipo"
+                (ngModelChange)="campoRegistro('tipo', $event)"
+                name="feo-reg-tipo"
+              >
                 <option value="FV">Factura de venta</option>
                 <option value="NC">Nota crédito</option>
                 <option value="ND">Nota débito</option>
@@ -247,49 +365,91 @@
             </label>
             <label class="feo__campo">
               <span>Prefijo</span>
-              <input class="feo__input" maxlength="10" [ngModel]="registro().prefijo"
-                (ngModelChange)="campoRegistro('prefijo', $event)" name="feo-reg-prefijo" />
+              <input
+                class="feo__input"
+                maxlength="10"
+                [ngModel]="registro().prefijo"
+                (ngModelChange)="campoRegistro('prefijo', $event)"
+                name="feo-reg-prefijo"
+              />
             </label>
             <label class="feo__campo">
               <span>Desde</span>
-              <input class="feo__input" inputmode="numeric" [ngModel]="registro().desde"
-                (ngModelChange)="campoRegistro('desde', $event)" name="feo-reg-desde" />
+              <input
+                class="feo__input"
+                inputmode="numeric"
+                [ngModel]="registro().desde"
+                (ngModelChange)="campoRegistro('desde', $event)"
+                name="feo-reg-desde"
+              />
             </label>
             <label class="feo__campo">
               <span>Hasta</span>
-              <input class="feo__input" inputmode="numeric" [ngModel]="registro().hasta"
-                (ngModelChange)="campoRegistro('hasta', $event)" name="feo-reg-hasta" />
+              <input
+                class="feo__input"
+                inputmode="numeric"
+                [ngModel]="registro().hasta"
+                (ngModelChange)="campoRegistro('hasta', $event)"
+                name="feo-reg-hasta"
+              />
             </label>
             @if (registro().tipo === 'FV' || registro().tipo === 'POS') {
               <label class="feo__campo">
                 <span>Número de resolución</span>
-                <input class="feo__input" inputmode="numeric" [ngModel]="registro().resolucion"
-                  (ngModelChange)="campoRegistro('resolucion', $event)" name="feo-reg-resolucion" />
+                <input
+                  class="feo__input"
+                  inputmode="numeric"
+                  [ngModel]="registro().resolucion"
+                  (ngModelChange)="campoRegistro('resolucion', $event)"
+                  name="feo-reg-resolucion"
+                />
               </label>
               @if (registro().tipo === 'FV') {
                 <label class="feo__campo">
                   <span>Clave técnica</span>
-                  <input class="feo__input" autocomplete="off" [ngModel]="registro().clave"
-                    (ngModelChange)="campoRegistro('clave', $event)" name="feo-reg-clave" />
+                  <input
+                    class="feo__input"
+                    autocomplete="off"
+                    [ngModel]="registro().clave"
+                    (ngModelChange)="campoRegistro('clave', $event)"
+                    name="feo-reg-clave"
+                  />
                 </label>
               }
               <label class="feo__campo">
                 <span>Vigente desde</span>
-                <input class="feo__input" type="date" [ngModel]="registro().vigenciaDesde"
-                  (ngModelChange)="campoRegistro('vigenciaDesde', $event)" name="feo-reg-vig-desde" />
+                <input
+                  class="feo__input"
+                  type="date"
+                  [ngModel]="registro().vigenciaDesde"
+                  (ngModelChange)="campoRegistro('vigenciaDesde', $event)"
+                  name="feo-reg-vig-desde"
+                />
               </label>
               <label class="feo__campo">
                 <span>Vigente hasta</span>
-                <input class="feo__input" type="date" [ngModel]="registro().vigenciaHasta"
-                  (ngModelChange)="campoRegistro('vigenciaHasta', $event)" name="feo-reg-vig-hasta" />
+                <input
+                  class="feo__input"
+                  type="date"
+                  [ngModel]="registro().vigenciaHasta"
+                  (ngModelChange)="campoRegistro('vigenciaHasta', $event)"
+                  name="feo-reg-vig-hasta"
+                />
               </label>
             }
           </div>
           <div class="feo__acciones">
-            <button type="button" class="feo__btn feo__btn--primario"
-              [disabled]="!registroValido() || ocupado() !== null" (click)="registrarRango()">
-              <lucide-icon [name]="ocupado() === 'registrar-rango' ? 'loader-2' : 'save'" [size]="16"
-                [class.feo__spin]="ocupado() === 'registrar-rango'"></lucide-icon>
+            <button
+              type="button"
+              class="btn btn--primary"
+              [disabled]="!registroValido() || ocupado() !== null"
+              (click)="registrarRango()"
+            >
+              <lucide-icon
+                [name]="ocupado() === 'registrar-rango' ? 'loader-2' : 'save'"
+                [size]="16"
+                [class.feo__spin]="ocupado() === 'registrar-rango'"
+              ></lucide-icon>
               Registrar rango
             </button>
           </div>
@@ -297,17 +457,22 @@
       </article>
 
       <!-- 4. Impuestos por defecto -->
-      <article class="feo__card">
+      <article class="feo__card es-card">
         <h3 class="feo__card-title">4. Impuestos por defecto</h3>
         <p class="feo__ayuda">
-          Lo que se aplica a un producto que no tiene el suyo. Lo decide el contador del cliente,
-          no nosotros. Si el negocio no es responsable de IVA ni de impoconsumo, nada lleva impuesto.
+          Lo que se aplica a un producto que no tiene el suyo. Lo decide el contador del cliente, no
+          nosotros. Si el negocio no es responsable de IVA ni de impoconsumo, nada lleva impuesto.
         </p>
         <div class="feo__grid">
           <label class="feo__campo">
             <span>Productos</span>
-            <select class="feo__input" [ngModel]="impuestoDefecto()" name="feo-imp-defecto"
-              (ngModelChange)="guardarImpuesto('defecto', $event)" [disabled]="ocupado() !== null">
+            <select
+              class="feo__input"
+              [ngModel]="impuestoDefecto()"
+              name="feo-imp-defecto"
+              (ngModelChange)="guardarImpuesto('defecto', $event)"
+              [disabled]="ocupado() !== null"
+            >
               @for (i of impuestos(); track i.id_impuesto) {
                 <option [value]="claveDe(i)">{{ etiquetaDe(i) }}</option>
               }
@@ -315,8 +480,13 @@
           </label>
           <label class="feo__campo">
             <span>Domicilio</span>
-            <select class="feo__input" [ngModel]="impuestoDomicilio()" name="feo-imp-domicilio"
-              (ngModelChange)="guardarImpuesto('domicilio', $event)" [disabled]="ocupado() !== null">
+            <select
+              class="feo__input"
+              [ngModel]="impuestoDomicilio()"
+              name="feo-imp-domicilio"
+              (ngModelChange)="guardarImpuesto('domicilio', $event)"
+              [disabled]="ocupado() !== null"
+            >
               @for (i of impuestos(); track i.id_impuesto) {
                 <option [value]="claveDe(i)">{{ etiquetaDe(i) }}</option>
               }
@@ -325,9 +495,9 @@
         </div>
         <h4 class="feo__subtitulo">Logo de la factura</h4>
         <p class="feo__ayuda">
-          El logo con el que salen el PDF y el correo de las facturas de este negocio. PNG o JPG de hasta
-          1 MB, idealmente con fondo transparente. Sin él se usa el logo de la marca del negocio si es PNG o
-          JPG; si no, su inicial en el color de la marca.
+          El logo con el que salen el PDF y el correo de las facturas de este negocio. PNG o JPG de
+          hasta 1 MB, idealmente con fondo transparente. Sin él se usa el logo de la marca del
+          negocio si es PNG o JPG; si no, su inicial en el color de la marca.
         </p>
         <div class="feo__logo">
           <div class="feo__logo-marco">
@@ -338,15 +508,31 @@
             }
           </div>
           <div class="feo__acciones">
-            <label class="feo__btn" [class.is-deshabilitado]="ocupado() !== null">
-              <lucide-icon [name]="ocupado() === 'logo' ? 'loader-2' : 'image-icon'" [size]="16"
-                [class.feo__spin]="ocupado() === 'logo'"></lucide-icon>
+            <label
+              class="btn btn--secondary feo__subir"
+              [class.is-deshabilitado]="ocupado() !== null"
+            >
+              <lucide-icon
+                [name]="ocupado() === 'logo' ? 'loader-2' : 'image-icon'"
+                [size]="16"
+                [class.feo__spin]="ocupado() === 'logo'"
+              ></lucide-icon>
               {{ logoFactura() ? 'Cambiar logo' : 'Subir logo' }}
-              <input type="file" accept="image/png,image/jpeg" class="feo__archivo"
-                [disabled]="ocupado() !== null" (change)="subirLogo($event)" />
+              <input
+                type="file"
+                accept="image/png,image/jpeg"
+                class="visualmente-oculto"
+                [disabled]="ocupado() !== null"
+                (change)="subirLogo($event)"
+              />
             </label>
             @if (logoFactura()) {
-              <button type="button" class="feo__btn" [disabled]="ocupado() !== null" (click)="quitarLogo()">
+              <button
+                type="button"
+                class="btn btn--secondary"
+                [disabled]="ocupado() !== null"
+                (click)="quitarLogo()"
+              >
                 <lucide-icon name="trash-2" [size]="16"></lucide-icon>
                 Quitar
               </button>
@@ -355,91 +541,160 @@
         </div>
 
         <label class="feo__check">
-          <input type="checkbox" [ngModel]="v.config?.enviar_correo ?? true" name="feo-correo"
-            (ngModelChange)="guardarCorreo($event)" [disabled]="ocupado() !== null" />
+          <input
+            type="checkbox"
+            [ngModel]="v.config?.enviar_correo ?? true"
+            name="feo-correo"
+            (ngModelChange)="guardarCorreo($event)"
+            [disabled]="ocupado() !== null"
+          />
           <span>Enviar la factura por correo al comprador cuando dé su correo</span>
         </label>
       </article>
 
       <!-- Qué se factura -->
-      <article class="feo__card">
+      <article class="feo__card es-card">
         <h3 class="feo__card-title">5. Qué cobros se facturan</h3>
         <p class="feo__ayuda">
-          Lo normal es facturar <strong>solo el cobro en el que el cajero lo pide</strong>: un negocio
-          con un paquete pequeño de documentos no puede gastarlo en cada venta. Enciéndelo para el
-          que quiera facturar todo lo que cobra.
+          Lo normal es facturar <strong>solo el cobro en el que el cajero lo pide</strong>: un
+          negocio con un paquete pequeño de documentos no puede gastarlo en cada venta. Enciéndelo
+          para el que quiera facturar todo lo que cobra.
         </p>
         <label class="feo__check">
-          <input type="checkbox" [ngModel]="v.config?.facturar_todo ?? false" name="feo-todo"
-            (ngModelChange)="guardarFacturarTodo($event)" [disabled]="ocupado() !== null" />
+          <input
+            type="checkbox"
+            [ngModel]="v.config?.facturar_todo ?? false"
+            name="feo-todo"
+            (ngModelChange)="guardarFacturarTodo($event)"
+            [disabled]="ocupado() !== null"
+          />
           <span>Facturar todos los cobros (a consumidor final si no se dice otra cosa)</span>
         </label>
 
         <h4 class="feo__subtitulo">Tiquete POS electrónico</h4>
         <p class="feo__ayuda">
           El cobro en el que <strong>nadie pidió factura</strong> puede salir como
-          <strong>tiquete POS electrónico</strong> (documento equivalente) a consumidor final, sin tope de
-          valor. La factura sigue saliendo cuando el cajero la pide. Hace falta un rango
+          <strong>tiquete POS electrónico</strong> (documento equivalente) a consumidor final, sin
+          tope de valor. La factura sigue saliendo cuando el cajero la pide. Hace falta un rango
           <strong>Tiquete POS</strong> en uso (con su resolución de la DIAN), uno de
           <strong>Nota de ajuste al tiquete POS</strong> para anular o devolver, el
-          <strong>Software ID del tiquete POS</strong> y los datos de la caja, que la DIAN exige en cada tiquete.
+          <strong>Software ID del tiquete POS</strong> y los datos de la caja, que la DIAN exige en
+          cada tiquete.
         </p>
         <p class="feo__ayuda">
           Al asociar «Documentos equivalentes» en el portal de habilitación, la DIAN le da al POS
-          <strong>otro Software ID</strong>, distinto del de la factura: es el de la tabla del portal, no el que
-          se ve en el formulario antes de asociar. Si el PIN que se escribió ahí es el mismo de la factura, deja
-          el PIN vacío.
+          <strong>otro Software ID</strong>, distinto del de la factura: es el de la tabla del
+          portal, no el que se ve en el formulario antes de asociar. Si el PIN que se escribió ahí
+          es el mismo de la factura, deja el PIN vacío.
         </p>
         <div class="feo__grid">
           <label class="feo__campo">
             <span>Software ID del tiquete POS</span>
-            <input class="feo__input" maxlength="100" [ngModel]="softwarePosId()"
-              (ngModelChange)="softwarePosId.set($event)" name="feo-pos-software" autocomplete="off"
-              placeholder="2e4e893d-1926-40f7-b706-80b4a5ac8613" />
+            <input
+              class="feo__input"
+              maxlength="100"
+              [ngModel]="softwarePosId()"
+              (ngModelChange)="softwarePosId.set($event)"
+              name="feo-pos-software"
+              autocomplete="off"
+              placeholder="2e4e893d-1926-40f7-b706-80b4a5ac8613"
+            />
           </label>
           <label class="feo__campo">
             <span>PIN del tiquete POS (si es otro)</span>
-            <input class="feo__input" type="password" maxlength="20" [ngModel]="softwarePosPin()"
-              (ngModelChange)="softwarePosPin.set($event)" name="feo-pos-pin" autocomplete="new-password"
-              [placeholder]="v.config?.software_pos?.pin_propio ? 'Guardado: escríbelo solo para cambiarlo' : 'El mismo de la factura'" />
+            <input
+              class="feo__input"
+              type="password"
+              maxlength="20"
+              [ngModel]="softwarePosPin()"
+              (ngModelChange)="softwarePosPin.set($event)"
+              name="feo-pos-pin"
+              autocomplete="new-password"
+              [placeholder]="
+                v.config?.software_pos?.pin_propio
+                  ? 'Guardado: escríbelo solo para cambiarlo'
+                  : 'El mismo de la factura'
+              "
+            />
           </label>
         </div>
         <div class="feo__acciones">
-          <button type="button" class="feo__btn" [disabled]="!softwarePosId().trim() || ocupado() !== null"
-            (click)="guardarSoftwarePos()">
-            <lucide-icon [name]="ocupado() === 'pos-software' ? 'loader-2' : 'save'" [size]="16"
-              [class.feo__spin]="ocupado() === 'pos-software'"></lucide-icon>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            [disabled]="!softwarePosId().trim() || ocupado() !== null"
+            (click)="guardarSoftwarePos()"
+          >
+            <lucide-icon
+              [name]="ocupado() === 'pos-software' ? 'loader-2' : 'save'"
+              [size]="16"
+              [class.feo__spin]="ocupado() === 'pos-software'"
+            ></lucide-icon>
             Guardar software del POS
           </button>
         </div>
         <div class="feo__grid">
           <label class="feo__campo">
             <span>Placa o serial de la caja</span>
-            <input class="feo__input" maxlength="50" [ngModel]="caja().placa"
-              (ngModelChange)="campoCaja('placa', $event)" name="feo-caja-placa" placeholder="CAJA-01" />
+            <input
+              class="feo__input"
+              maxlength="50"
+              [ngModel]="caja().placa"
+              (ngModelChange)="campoCaja('placa', $event)"
+              name="feo-caja-placa"
+              placeholder="CAJA-01"
+            />
           </label>
           <label class="feo__campo">
             <span>Ubicación de la caja</span>
-            <input class="feo__input" maxlength="100" [ngModel]="caja().ubicacion"
-              (ngModelChange)="campoCaja('ubicacion', $event)" name="feo-caja-ubicacion" placeholder="Mostrador principal" />
+            <input
+              class="feo__input"
+              maxlength="100"
+              [ngModel]="caja().ubicacion"
+              (ngModelChange)="campoCaja('ubicacion', $event)"
+              name="feo-caja-ubicacion"
+              placeholder="Mostrador principal"
+            />
           </label>
           <label class="feo__campo">
             <span>Tipo de caja</span>
-            <input class="feo__input" maxlength="50" [ngModel]="caja().tipo"
-              (ngModelChange)="campoCaja('tipo', $event)" name="feo-caja-tipo" placeholder="Caja registradora" />
+            <input
+              class="feo__input"
+              maxlength="50"
+              [ngModel]="caja().tipo"
+              (ngModelChange)="campoCaja('tipo', $event)"
+              name="feo-caja-tipo"
+              placeholder="Caja registradora"
+            />
           </label>
         </div>
         <div class="feo__acciones">
-          <button type="button" class="feo__btn" [disabled]="!cajaCompleta() || ocupado() !== null" (click)="guardarCaja()">
-            <lucide-icon [name]="ocupado() === 'pos-caja' ? 'loader-2' : 'save'" [size]="16"
-              [class.feo__spin]="ocupado() === 'pos-caja'"></lucide-icon>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            [disabled]="!cajaCompleta() || ocupado() !== null"
+            (click)="guardarCaja()"
+          >
+            <lucide-icon
+              [name]="ocupado() === 'pos-caja' ? 'loader-2' : 'save'"
+              [size]="16"
+              [class.feo__spin]="ocupado() === 'pos-caja'"
+            ></lucide-icon>
             Guardar caja
           </button>
         </div>
         <label class="feo__check">
-          <input type="checkbox" [ngModel]="v.config?.emite_pos ?? false" name="feo-pos"
+          <input
+            type="checkbox"
+            [ngModel]="v.config?.emite_pos ?? false"
+            name="feo-pos"
             (ngModelChange)="guardarEmitePos($event)"
-            [disabled]="ocupado() !== null || (!(v.config?.emite_pos ?? false) && (!cajaCompleta() || !hayRangoPos() || !haySoftwarePos()))" />
+            [disabled]="
+              ocupado() !== null ||
+              (!(v.config?.emite_pos ?? false) &&
+                (!cajaCompleta() || !hayRangoPos() || !haySoftwarePos()))
+            "
+          />
           <span>Emitir tiquete POS electrónico en los cobros sin factura</span>
         </label>
         @if (!(v.config?.emite_pos ?? false) && faltaParaPos().length) {
@@ -448,7 +703,7 @@
       </article>
 
       <!-- 6. Estado -->
-      <article class="feo__card">
+      <article class="feo__card es-card">
         <h3 class="feo__card-title">6. Empezar a emitir</h3>
         @if (porConfirmar(); as e) {
           <div class="feo__alerta feo__alerta--aviso">
@@ -456,25 +711,47 @@
             <span>{{ textoConfirmar(e) }}</span>
           </div>
           <div class="feo__acciones">
-            <button type="button" class="feo__btn" (click)="porConfirmar.set(null)">Cancelar</button>
-            <button type="button" class="feo__btn feo__btn--primario" (click)="confirmarEstado()">
-              Sí, {{ e === 'SUSPENDIDO' ? 'suspender' : e === 'ACTIVO' ? 'activar' : 'pasar a pruebas' }}
+            <button type="button" class="btn btn--secondary" (click)="porConfirmar.set(null)">
+              Cancelar
+            </button>
+            <button type="button" class="btn btn--primary" (click)="confirmarEstado()">
+              Sí,
+              {{
+                e === 'SUSPENDIDO' ? 'suspender' : e === 'ACTIVO' ? 'activar' : 'pasar a pruebas'
+              }}
             </button>
           </div>
         } @else {
           <div class="feo__acciones">
             @if (estado() !== 'EN_PRUEBAS') {
-              <button type="button" class="feo__btn" [disabled]="ocupado() !== null" (click)="porConfirmar.set('EN_PRUEBAS')">
+              <button
+                type="button"
+                class="btn btn--secondary"
+                [disabled]="ocupado() !== null"
+                (click)="porConfirmar.set('EN_PRUEBAS')"
+              >
                 Pasar a pruebas
               </button>
             }
             @if (estado() !== 'ACTIVO') {
-              <button type="button" class="feo__btn feo__btn--primario" [disabled]="ocupado() !== null"
-                (click)="porConfirmar.set('ACTIVO')">Activar</button>
+              <button
+                type="button"
+                class="btn btn--primary"
+                [disabled]="ocupado() !== null"
+                (click)="porConfirmar.set('ACTIVO')"
+              >
+                Activar
+              </button>
             }
             @if (estado() === 'EN_PRUEBAS' || estado() === 'ACTIVO') {
-              <button type="button" class="feo__btn feo__btn--peligro" [disabled]="ocupado() !== null"
-                (click)="porConfirmar.set('SUSPENDIDO')">Suspender</button>
+              <button
+                type="button"
+                class="btn btn--secondary feo__peligro"
+                [disabled]="ocupado() !== null"
+                (click)="porConfirmar.set('SUSPENDIDO')"
+              >
+                Suspender
+              </button>
             }
           </div>
         }

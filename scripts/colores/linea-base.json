@@ -1,0 +1,20 @@
+{
+  "src/app/admin/features/admin-dashboard/admin-dashboard.component.scss": 1,
+  "src/app/admin/features/bandeja/bandeja-chat.scss": 35,
+  "src/app/admin/features/bandeja/bandeja.component.scss": 49,
+  "src/app/admin/features/bandeja/personalidad-asistente/personalidad-asistente.scss": 18,
+  "src/app/admin/features/mis-pagos/pago-breb.component.scss": 2,
+  "src/app/admin/features/negocio-card/negocio-card.component.scss": 1,
+  "src/app/admin/features/negocios/negocios.component.scss": 4,
+  "src/app/admin/features/personas/personas.component.scss": 7,
+  "src/app/admin/layout/admin-layout.component.scss": 21,
+  "src/app/adquirir/adquirir-page.component.scss": 18,
+  "src/app/auth/features/register/register.component.scss": 13,
+  "src/app/auth/features/reset-password/reset-password.component.scss": 4,
+  "src/app/auth/shared/escenas/escenas-login.component.scss": 39,
+  "src/app/auth/shared/_acceso.scss": 18,
+  "src/app/ayuda/ayuda-shell.component.scss": 26,
+  "src/app/ayuda/ayuda-tema.component.scss": 1,
+  "src/app/legal/legal-page.component.scss": 9,
+  "src/app/pagos/pagar-page.component.scss": 12
+}

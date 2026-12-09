@@ -1,203 +1,255 @@
-/* CobranzaComponent — la cartera de mensualidades del Super Admin. */
+/* CobranzaComponent — la cartera de mensualidades del Super Admin (rediseño 2026-12, tanda 3). */
 .cob {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 16px;
 
   &__head {
     display: flex;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 8px;
   }
 
   &__title {
     margin: 0;
     font-size: var(--font-size-xl);
     font-weight: 700;
-    color: var(--color-text);
+    color: var(--color-text-primary);
   }
 
   &__subtitle {
-    margin: 0.25rem 0 0;
-    font-size: 0.875rem;
+    margin: 4px 0 0;
+    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
   }
 
-  &__acciones-head {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    flex-wrap: wrap;
-    /* Puede encogerse con la cabecera en el celular (medía 378 px en 373). */
-    min-width: 0;
-    max-width: 100%;
-  }
-
-  &__verificar {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-
-    min-width: 0;
-    max-width: 100%;
-
-    /* 15 rem en escritorio; en el celular se encoge con la barra en vez de desbordarla. */
-    .input { width: 15rem; min-width: 0; flex: 0 1 15rem; }
-  }
-
-  /* ── Indicadores ── */
+  /* ── Indicadores: la deuda manda (≈ 40 %), dos indicadores al lado ── */
   &__kpis {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 0.75rem;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.5fr);
+    gap: 16px;
+    align-items: stretch;
   }
 
-  &__kpi {
+  /* La destacada: cifra y nota anclados abajo, a la misma altura que los de los indicadores. */
+  &__hero {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    padding: 0.9rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
 
-    &.is-alert {
-      border-color: color-mix(in srgb, var(--color-warning) 40%, transparent);
-      background: color-mix(in srgb, var(--color-warning) 6%, var(--color-surface));
+    .es-card__cuerpo {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 4px;
+      padding-bottom: 20px;
     }
   }
 
-  &__kpi-label {
-    font-size: 0.75rem;
-    /* Debajo de la cifra, como Estadísticas, Terceros y Cartera (estándar 2026-10-14). */
-    order: 2;
-    color: var(--color-text-secondary);
-  }
-
-  &__kpi-value {
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: var(--color-text);
+  &__hero-valor {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 750;
+    letter-spacing: -0.025em;
     line-height: 1.1;
+    color: var(--color-text-primary);
+
+    &.is-deuda {
+      color: var(--color-warning);
+    }
   }
 
-  &__kpi-foot {
-    order: 3;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: 0.75rem;
+  &__hero-nota {
+    margin: 0;
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
+  }
+
+  /* Los dos indicadores: etiqueta arriba (alto fijo, quepa o no el sello) y cifra + contexto
+     anclados abajo, en la misma línea que la cifra de la destacada. */
+  &__metric {
+    .es-metric__header {
+      min-height: 24px;
+    }
+
+    .es-metric__value {
+      margin-top: auto;
+    }
+  }
+
+  &__metric-nota {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+  }
+
+  /* ── Verificar un pago de Wompi (plegado) ── */
+  &__verificar {
+    padding: 0;
+
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 14px;
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      color: var(--color-text-primary);
+      cursor: pointer;
+      list-style: none;
+      border-radius: var(--radius-capa);
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+    }
+
+    &[open] .cob__verificar-flecha {
+      transform: rotate(90deg);
+    }
+  }
+
+  &__verificar-flecha {
+    display: flex;
+    color: var(--color-text-secondary);
+    transition: transform 160ms var(--ease-out);
+  }
+
+  &__verificar-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 0 14px 14px;
+
+    .input {
+      flex: 0 1 18rem;
+      min-width: 0;
+      background: var(--color-surface);
+    }
+  }
+
+  &__verificar-ayuda {
+    flex: 1 0 100%;
+    margin: 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+
+    &.is-error {
+      font-weight: 600;
+      color: var(--color-error);
+    }
   }
 
   /* ── Filtros ── */
   &__filters {
     display: flex;
-    gap: 0.5rem;
+    gap: 8px 12px;
     flex-wrap: wrap;
     align-items: center;
   }
 
+  /* La lupa va DENTRO del campo, a la izquierda. */
   &__search {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
+    position: relative;
+    display: flex;
     flex: 1 1 240px;
     max-width: 360px;
-    color: var(--color-text-secondary);
 
-    .input { flex: 1; }
+    .input {
+      flex: 1;
+      min-width: 0;
+      padding-left: 36px;
+    }
   }
 
-  &__select { max-width: 220px; }
+  &__search-icono {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    display: flex;
+    color: var(--color-text-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  &__filtros-fila {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__select {
+    max-width: 220px;
+  }
 
   /* ── Avisos ── */
   &__aviso,
   &__error {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
     margin: 0;
-    padding: 0.625rem 0.875rem;
-    border-radius: 0.5rem;
-    font-size: 0.875rem;
+    font-size: var(--font-size-sm);
+    overflow-wrap: anywhere;
+
+    lucide-icon {
+      flex: none;
+    }
   }
 
   &__aviso {
     color: var(--color-success);
-    background: color-mix(in srgb, var(--color-success) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-success) 30%, transparent);
+    background: var(--color-success-bg);
   }
 
   &__error {
     color: var(--color-error);
-    background: color-mix(in srgb, var(--color-error) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-error) 30%, transparent);
+    background: var(--color-error-bg);
   }
 
   &__vacio {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
     margin: 0;
-    padding: 1.25rem;
+    padding: 20px;
     color: var(--color-text-secondary);
-    font-size: 0.875rem;
+    font-size: var(--font-size-sm);
   }
 
   /* ── Tabla ── */
-  &__tabla-wrap {
-    overflow-x: auto;
-    border: 1px solid var(--color-border);
-    border-radius: 0.75rem;
-    background: var(--color-surface);
+  &__tabla-card {
+    overflow: hidden;
   }
 
   &__tabla {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.875rem;
-    min-width: 900px;
+    min-width: 860px;
+  }
 
-    th {
-      text-align: left;
-      font-size: 0.75rem;
-      color: var(--color-text-secondary);
-      padding: 0.625rem 0.75rem;
-      border-bottom: 1px solid var(--color-border);
-      white-space: nowrap;
-    }
+  &__toggle-celda {
+    width: 52px;
+    padding-right: 0 !important;
+  }
 
-    td {
-      padding: 0.625rem 0.75rem;
-      border-bottom: 1px solid var(--color-border);
-      vertical-align: top;
-      color: var(--color-text);
-    }
+  &__toggle lucide-icon {
+    display: flex;
+    transition: transform 160ms var(--ease-out);
+  }
 
-    .is-num { text-align: right; }
+  &__toggle[aria-expanded='true'] lucide-icon {
+    transform: rotate(90deg);
   }
 
   &__fila.is-open > td {
-    background: color-mix(in srgb, var(--color-primary) 4%, transparent);
-    border-bottom-color: transparent;
-  }
-
-  &__toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.375rem;
-    background: transparent;
-    color: var(--color-text-secondary);
-    cursor: pointer;
-
-    &:hover { border-color: var(--color-primary); color: var(--color-primary); }
+    background: var(--color-surface-sunken);
   }
 
   /* Los <td> nunca llevan display:flex — rompe los bordes de celda. Spans en bloque. */
@@ -208,14 +260,23 @@
 
   &__meta {
     display: block;
-    font-size: 0.75rem;
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
+
+    &--cap::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  &__c-acceso {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   &__ref {
     display: block;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
   &__deuda {
@@ -224,47 +285,39 @@
     color: var(--color-warning);
   }
 
-  /* ── Chips de estado ── */
-  &__chip {
-    display: inline-block;
-    margin-top: 0.15rem;
-    padding: 0.1rem 0.5rem;
-    border-radius: 999px;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    text-transform: capitalize;
-    background: color-mix(in srgb, var(--color-text-secondary) 12%, transparent);
+  &__accion {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* «Sin saldo» pesa como una cifra (14, gris), alineado a la derecha igual que las deudas. */
+  &__sin-saldo {
+    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
+  }
 
-    &--activa,
-    &--pagada {
-      background: color-mix(in srgb, var(--color-success) 14%, transparent);
-      color: var(--color-success);
-    }
+  &__nota {
+    margin: 0 0 -4px;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+  }
 
-    &--en_gracia,
-    &--pendiente {
-      background: color-mix(in srgb, var(--color-warning) 16%, transparent);
-      color: var(--color-warning);
-    }
-
-    &--suspendida,
-    &--fallida {
-      background: color-mix(in srgb, var(--color-error) 14%, transparent);
-      color: var(--color-error);
-    }
-
-    &--info {
-      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-      color: var(--color-primary);
-      text-transform: none;
-    }
+  &__anulada {
+    text-decoration: line-through;
   }
 
   /* ── Detalle ── */
   &__detalle > td {
-    background: color-mix(in srgb, var(--color-primary) 4%, transparent);
-    padding: 0 0.75rem 0.875rem;
+    padding: 0 16px 16px;
+    background: var(--color-surface-sunken);
+    border-top: none;
+  }
+
+  &__detalle-capa {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 4px 0 0;
   }
 
   /* Interruptor de Bre-B por cliente, arriba de las facturas del detalle. */
@@ -272,19 +325,17 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    margin: 0.75rem 0;
-    padding: 0.625rem 0.875rem;
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
+    gap: 8px 16px;
+    padding: 12px 14px;
+    border-radius: var(--radius-capa);
     background: var(--color-surface);
   }
 
   &__switch {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
-    font-size: 0.875rem;
+    gap: 10px;
+    font-size: var(--font-size-sm);
     font-weight: 600;
     color: var(--color-text-primary);
     cursor: pointer;
@@ -292,7 +343,7 @@
     > span {
       display: inline-flex;
       align-items: center;
-      gap: 0.375rem;
+      gap: 6px;
     }
 
     input {
@@ -315,8 +366,8 @@
         width: 1rem;
         height: 1rem;
         border-radius: 50%;
-        background: #fff;
-        transition: transform 160ms ease;
+        background: var(--color-surface);
+        transition: transform 160ms var(--ease-out);
       }
 
       &:checked {
@@ -344,41 +395,28 @@
     }
   }
 
+  /* La subtabla va sin tarjeta: el papel blanco sobre la capa hundida. */
   &__subtabla {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.8125rem;
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-capa);
+    overflow: hidden;
 
-    th {
-      text-align: left;
-      font-size: 0.6875rem;
-      color: var(--color-text-secondary);
-      padding: 0.5rem 0.625rem;
-      border-bottom: 1px solid var(--color-border);
+    tbody tr {
+      height: 52px;
     }
-
-    td {
-      padding: 0.5rem 0.625rem;
-      border-bottom: 1px solid var(--color-border);
-      vertical-align: top;
-    }
-
-    .is-num { text-align: right; }
   }
 
   /* ── Formulario de confirmación de pago ── */
+  &__form-fila > td {
+    background: var(--color-surface-sunken);
+  }
+
   &__form {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 12px;
     align-items: flex-end;
-    padding: 0.875rem;
-    border: 1px dashed var(--color-border);
-    border-radius: 0.5rem;
-    background: var(--color-surface);
+    padding: 4px 0;
   }
 
   &__form-titulo {
@@ -390,18 +428,21 @@
   &__campo {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 4px;
     flex: 1 1 150px;
+    min-width: 0;
 
     span {
-      font-size: 0.75rem;
+      font-size: var(--font-size-xs);
+      font-weight: 600;
       color: var(--color-text-secondary);
     }
   }
 
   &__form-acciones {
     display: flex;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 8px;
     flex: 1 1 100%;
   }
 
@@ -411,7 +452,126 @@
 }
 
 @keyframes cob-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 960px) {
+  .cob__kpis {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .cob__hero {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Dos indicadores a media columna: etiqueta y nota reservan dos líneas, así las cifras quedan
+   a la misma altura aunque un texto parta y el otro no. */
+@media (max-width: 600px) {
+  .cob__metric .es-metric__header,
+  .cob__metric-nota {
+    min-height: 2lh;
+    align-items: flex-start;
+  }
+}
+
+/* Celular: la tabla se vuelve tarjetas (`.es-tabla--apilada` del tema). */
+@media (max-width: 720px) {
+  .cob__filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cob__search {
+    flex: none;
+    max-width: none;
+  }
+  .cob__filtros-fila .cob__select {
+    flex: 1;
+    max-width: none;
+  }
+
+  .cob__tabla,
+  .cob__subtabla {
+    min-width: 0;
+  }
+
+  .cob__tabla-card {
+    overflow: visible;
+  }
+
+  /* El chevron sube a la esquina de su tarjeta. Tarjeta compacta: nombre y plan, luego
+     estado | deuda; el acceso y la acción solo si dicen algo. */
+  .cob__tabla > tbody > .cob__fila {
+    position: relative;
+    padding: 12px 56px 12px 16px;
+    row-gap: 6px;
+  }
+  .cob__plan > span {
+    display: inline;
+  }
+  .cob__plan > span + span::before {
+    content: ' · ';
+  }
+  .cob__plan .cob__meta {
+    font-size: inherit;
+  }
+  .cob__toggle-celda {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: auto;
+  }
+  /* Estado | Deuda primero; el acceso y la acción, después. */
+  .cob__c-acceso {
+    order: 1;
+  }
+  .cob__c-accion {
+    order: 2;
+  }
+  .cob__accion {
+    text-align: left;
+    white-space: normal;
+  }
+  .cob__accion .btn {
+    width: 100%;
+  }
+  /* Con saldo, la deuda es lo que se lee primero en la tarjeta. */
+  .cob__deuda {
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+
+  /* El detalle se pega a su fila: la misma tarjeta, continuada en gris. */
+  .cob__tabla > tbody > .cob__fila.is-open {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .cob__tabla > tbody > .cob__fila.is-open > td {
+    background: transparent;
+  }
+  .cob__tabla > tbody > .cob__detalle {
+    margin-top: -10px;
+    padding: 0;
+    background: var(--color-surface-sunken);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    box-shadow: var(--shadow-card);
+  }
+  .cob__detalle > td {
+    padding: 12px;
+  }
+
+  .cob__subtabla {
+    background: transparent;
+    overflow: visible;
+  }
+  .cob__subtabla tbody tr {
+    box-shadow: none;
+  }
+  .cob__subtabla .es-acciones-fila {
+    justify-content: flex-start;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

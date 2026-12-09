@@ -103,9 +103,9 @@
 
 <!-- Ficha de una persona -->
 @if (estadoFicha() !== 'idle') {
-  <div class="per__overlay" (click)="cerrarFicha()">
+  <div class="per__overlay es-modal" (click)="cerrarFicha()">
     <aside
-      class="per__panel"
+      class="per__panel es-modal__tarjeta"
       role="dialog"
       aria-modal="true"
       aria-label="Ficha de la persona"

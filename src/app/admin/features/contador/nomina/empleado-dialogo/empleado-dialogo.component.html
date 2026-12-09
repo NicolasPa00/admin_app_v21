@@ -1,7 +1,7 @@
 <!-- Alta, edición y retiro de un empleado de la nómina electrónica (matriz §1). -->
 <dialog
   #dialogo
-  class="em-dialogo"
+  class="em-dialogo es-modal__tarjeta"
   aria-labelledby="ne-emp-titulo"
   (cancel)="$event.preventDefault(); cerrar()"
 >
@@ -32,224 +32,233 @@
           El empleado no se borra: queda retirado con su historia. Al negocio le llega un aviso.
         </div>
       </div>
-      <div class="em-rejilla">
-        <label class="em-campo">
-          <span>Fecha de retiro</span>
-          <input
-            type="date"
-            [value]="retiro().fecha_retiro"
-            (input)="ponerRetiro('fecha_retiro', $any($event.target).value)"
-          />
-        </label>
-        <label class="em-campo em-campo--ancho">
-          <span>Motivo</span>
-          <textarea
-            maxlength="250"
-            [value]="retiro().motivo"
-            (input)="ponerRetiro('motivo', $any($event.target).value)"
-          ></textarea>
-        </label>
-      </div>
-    } @else {
-      <section class="em-seccion" aria-labelledby="ne-emp-id">
-        <h3 id="ne-emp-id">Identificación</h3>
-        <div class="em-rejilla">
+      <section class="em-seccion es-modal__grupo" aria-labelledby="ne-emp-retiro">
+        <h3 class="es-modal__grupo-titulo" id="ne-emp-retiro">Retiro</h3>
+        <div class="es-capa em-rejilla">
           <label class="em-campo">
-            <span>Tipo de documento</span>
-            <select (change)="poner('tipo_documento', $any($event.target).value)">
-              @for (t of TIPOS_DOCUMENTO; track t.codigo) {
-                <option [value]="t.codigo" [selected]="form().tipo_documento === t.codigo">
-                  {{ t.texto }}
-                </option>
-              }
-            </select>
-          </label>
-          <label class="em-campo">
-            <span>Número (sin DV)</span>
-            <input
-              inputmode="numeric"
-              maxlength="20"
-              [value]="form().numero_documento"
-              (input)="poner('numero_documento', $any($event.target).value)"
-            />
-          </label>
-          <label class="em-campo">
-            <span>Primer nombre</span>
-            <input
-              maxlength="60"
-              [value]="form().primer_nombre"
-              (input)="poner('primer_nombre', $any($event.target).value)"
-            />
-          </label>
-          <label class="em-campo">
-            <span>Otros nombres</span>
-            <input
-              maxlength="60"
-              [value]="form().otros_nombres"
-              (input)="poner('otros_nombres', $any($event.target).value)"
-            />
-          </label>
-          <label class="em-campo">
-            <span>Primer apellido</span>
-            <input
-              maxlength="60"
-              [value]="form().primer_apellido"
-              (input)="poner('primer_apellido', $any($event.target).value)"
-            />
-          </label>
-          <label class="em-campo">
-            <span>Segundo apellido</span>
-            <input
-              maxlength="60"
-              [value]="form().segundo_apellido"
-              (input)="poner('segundo_apellido', $any($event.target).value)"
-            />
-          </label>
-          <label class="em-campo">
-            <span>Correo (opcional)</span>
-            <input
-              type="email"
-              maxlength="150"
-              [value]="form().correo"
-              (input)="poner('correo', $any($event.target).value)"
-            />
-          </label>
-        </div>
-      </section>
-
-      <section class="em-seccion" aria-labelledby="ne-emp-contrato">
-        <h3 id="ne-emp-contrato">Contrato y lugar de trabajo</h3>
-        <div class="em-rejilla">
-          <label class="em-campo">
-            <span>Tipo de contrato</span>
-            <select (change)="poner('tipo_contrato', $any($event.target).value)">
-              @for (t of TIPOS_CONTRATO; track t.codigo) {
-                <option [value]="t.codigo" [selected]="form().tipo_contrato === t.codigo">
-                  {{ t.texto }}
-                </option>
-              }
-            </select>
-          </label>
-          <label class="em-campo">
-            <span>Se le paga</span>
-            <select (change)="poner('periodicidad_pago', $any($event.target).value)">
-              @for (p of PERIODICIDADES; track p.codigo) {
-                <option [value]="p.codigo" [selected]="form().periodicidad_pago === p.codigo">
-                  {{ p.texto }}
-                </option>
-              }
-            </select>
-          </label>
-          <label class="em-campo">
-            <span>Sueldo mensual</span>
-            <input
-              type="number"
-              min="0"
-              step="1"
-              inputmode="decimal"
-              [value]="form().sueldo"
-              (input)="poner('sueldo', +$any($event.target).value)"
-            />
-          </label>
-          <label class="em-campo">
-            <span>Fecha de ingreso</span>
+            <span>Fecha de retiro</span>
             <input
               type="date"
-              [value]="form().fecha_ingreso"
-              (input)="poner('fecha_ingreso', $any($event.target).value)"
-            />
-          </label>
-          <label class="em-campo">
-            <span>Municipio (código DANE)</span>
-            <input
-              inputmode="numeric"
-              maxlength="5"
-              placeholder="52001"
-              [value]="form().municipio_dane"
-              (input)="poner('municipio_dane', $any($event.target).value)"
+              [value]="retiro().fecha_retiro"
+              (input)="ponerRetiro('fecha_retiro', $any($event.target).value)"
             />
           </label>
           <label class="em-campo em-campo--ancho">
-            <span>Dirección de trabajo</span>
-            <input
-              maxlength="200"
-              [value]="form().direccion"
-              (input)="poner('direccion', $any($event.target).value)"
-            />
-          </label>
-          <label class="em-check em-campo--ancho">
-            <input
-              type="checkbox"
-              [checked]="form().salario_integral"
-              (change)="poner('salario_integral', $any($event.target).checked)"
-            />
-            <span>Salario integral</span>
+            <span>Motivo</span>
+            <textarea
+              maxlength="250"
+              [value]="retiro().motivo"
+              (input)="ponerRetiro('motivo', $any($event.target).value)"
+            ></textarea>
           </label>
         </div>
       </section>
-
-      <section class="em-seccion" aria-labelledby="ne-emp-pago">
-        <h3 id="ne-emp-pago">Cómo se le paga</h3>
-        <div class="em-rejilla">
-          <label class="em-campo">
-            <span>Medio de pago</span>
-            <select (change)="poner('metodo_pago', $any($event.target).value)">
-              @for (m of MEDIOS_PAGO; track m.codigo) {
-                <option [value]="m.codigo" [selected]="form().metodo_pago === m.codigo">
-                  {{ m.texto }}
-                </option>
-              }
-            </select>
-          </label>
-          @if (conBanco()) {
+    } @else {
+      <section class="em-seccion es-modal__grupo" aria-labelledby="ne-emp-id">
+        <h3 class="es-modal__grupo-titulo" id="ne-emp-id">Identificación</h3>
+        <div class="es-capa em-capa">
+          <div class="em-rejilla">
             <label class="em-campo">
-              <span>Banco o entidad</span>
-              <input
-                maxlength="80"
-                [value]="form().banco"
-                (input)="poner('banco', $any($event.target).value)"
-              />
-            </label>
-            <label class="em-campo">
-              <span>Tipo de cuenta</span>
-              <select (change)="poner('tipo_cuenta', $any($event.target).value)">
-                <option value="AHORROS" [selected]="form().tipo_cuenta === 'AHORROS'">
-                  Ahorros
-                </option>
-                <option value="CORRIENTE" [selected]="form().tipo_cuenta === 'CORRIENTE'">
-                  Corriente
-                </option>
-                <option
-                  value="DEPOSITO_ELECTRONICO"
-                  [selected]="form().tipo_cuenta === 'DEPOSITO_ELECTRONICO'"
-                >
-                  Depósito electrónico
-                </option>
+              <span>Tipo de documento</span>
+              <select (change)="poner('tipo_documento', $any($event.target).value)">
+                @for (t of TIPOS_DOCUMENTO; track t.codigo) {
+                  <option [value]="t.codigo" [selected]="form().tipo_documento === t.codigo">
+                    {{ t.texto }}
+                  </option>
+                }
               </select>
             </label>
             <label class="em-campo">
-              <span>
-                Número de cuenta
-                @if (empleado()?.cuenta_enmascarada) {
-                  (hoy {{ empleado()?.cuenta_enmascarada }})
-                }
-              </span>
+              <span>Número (sin DV)</span>
               <input
                 inputmode="numeric"
-                maxlength="30"
-                autocomplete="off"
-                [placeholder]="
-                  empleado()?.cuenta_enmascarada ? 'Déjalo vacío para no cambiarla' : ''
-                "
-                [value]="form().numero_cuenta"
-                (input)="poner('numero_cuenta', $any($event.target).value)"
+                maxlength="20"
+                [value]="form().numero_documento"
+                (input)="poner('numero_documento', $any($event.target).value)"
               />
             </label>
-          }
+            <label class="em-campo">
+              <span>Primer nombre</span>
+              <input
+                maxlength="60"
+                [value]="form().primer_nombre"
+                (input)="poner('primer_nombre', $any($event.target).value)"
+              />
+            </label>
+            <label class="em-campo">
+              <span>Otros nombres</span>
+              <input
+                maxlength="60"
+                [value]="form().otros_nombres"
+                (input)="poner('otros_nombres', $any($event.target).value)"
+              />
+            </label>
+            <label class="em-campo">
+              <span>Primer apellido</span>
+              <input
+                maxlength="60"
+                [value]="form().primer_apellido"
+                (input)="poner('primer_apellido', $any($event.target).value)"
+              />
+            </label>
+            <label class="em-campo">
+              <span>Segundo apellido</span>
+              <input
+                maxlength="60"
+                [value]="form().segundo_apellido"
+                (input)="poner('segundo_apellido', $any($event.target).value)"
+              />
+            </label>
+            <label class="em-campo">
+              <span>Correo (opcional)</span>
+              <input
+                type="email"
+                maxlength="150"
+                [value]="form().correo"
+                (input)="poner('correo', $any($event.target).value)"
+              />
+            </label>
+          </div>
         </div>
-        <p class="em-ayuda">
-          La cuenta se guarda cifrada y en pantalla solo se ven sus cuatro últimos dígitos.
-        </p>
+      </section>
+
+      <section class="em-seccion es-modal__grupo" aria-labelledby="ne-emp-contrato">
+        <h3 class="es-modal__grupo-titulo" id="ne-emp-contrato">Contrato y lugar de trabajo</h3>
+        <div class="es-capa em-capa">
+          <div class="em-rejilla">
+            <label class="em-campo">
+              <span>Tipo de contrato</span>
+              <select (change)="poner('tipo_contrato', $any($event.target).value)">
+                @for (t of TIPOS_CONTRATO; track t.codigo) {
+                  <option [value]="t.codigo" [selected]="form().tipo_contrato === t.codigo">
+                    {{ t.texto }}
+                  </option>
+                }
+              </select>
+            </label>
+            <label class="em-campo">
+              <span>Se le paga</span>
+              <select (change)="poner('periodicidad_pago', $any($event.target).value)">
+                @for (p of PERIODICIDADES; track p.codigo) {
+                  <option [value]="p.codigo" [selected]="form().periodicidad_pago === p.codigo">
+                    {{ p.texto }}
+                  </option>
+                }
+              </select>
+            </label>
+            <label class="em-campo">
+              <span>Sueldo mensual</span>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                inputmode="decimal"
+                [value]="form().sueldo"
+                (input)="poner('sueldo', +$any($event.target).value)"
+              />
+            </label>
+            <label class="em-campo">
+              <span>Fecha de ingreso</span>
+              <input
+                type="date"
+                [value]="form().fecha_ingreso"
+                (input)="poner('fecha_ingreso', $any($event.target).value)"
+              />
+            </label>
+            <label class="em-campo">
+              <span>Municipio (código DANE)</span>
+              <input
+                inputmode="numeric"
+                maxlength="5"
+                placeholder="52001"
+                [value]="form().municipio_dane"
+                (input)="poner('municipio_dane', $any($event.target).value)"
+              />
+            </label>
+            <label class="em-campo em-campo--ancho">
+              <span>Dirección de trabajo</span>
+              <input
+                maxlength="200"
+                [value]="form().direccion"
+                (input)="poner('direccion', $any($event.target).value)"
+              />
+            </label>
+            <label class="em-check em-campo--ancho">
+              <input
+                type="checkbox"
+                [checked]="form().salario_integral"
+                (change)="poner('salario_integral', $any($event.target).checked)"
+              />
+              <span>Salario integral</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="em-seccion es-modal__grupo" aria-labelledby="ne-emp-pago">
+        <h3 class="es-modal__grupo-titulo" id="ne-emp-pago">Cómo se le paga</h3>
+        <div class="es-capa em-capa">
+          <div class="em-rejilla">
+            <label class="em-campo">
+              <span>Medio de pago</span>
+              <select (change)="poner('metodo_pago', $any($event.target).value)">
+                @for (m of MEDIOS_PAGO; track m.codigo) {
+                  <option [value]="m.codigo" [selected]="form().metodo_pago === m.codigo">
+                    {{ m.texto }}
+                  </option>
+                }
+              </select>
+            </label>
+            @if (conBanco()) {
+              <label class="em-campo">
+                <span>Banco o entidad</span>
+                <input
+                  maxlength="80"
+                  [value]="form().banco"
+                  (input)="poner('banco', $any($event.target).value)"
+                />
+              </label>
+              <label class="em-campo">
+                <span>Tipo de cuenta</span>
+                <select (change)="poner('tipo_cuenta', $any($event.target).value)">
+                  <option value="AHORROS" [selected]="form().tipo_cuenta === 'AHORROS'">
+                    Ahorros
+                  </option>
+                  <option value="CORRIENTE" [selected]="form().tipo_cuenta === 'CORRIENTE'">
+                    Corriente
+                  </option>
+                  <option
+                    value="DEPOSITO_ELECTRONICO"
+                    [selected]="form().tipo_cuenta === 'DEPOSITO_ELECTRONICO'"
+                  >
+                    Depósito electrónico
+                  </option>
+                </select>
+              </label>
+              <label class="em-campo">
+                <span>
+                  Número de cuenta
+                  @if (empleado()?.cuenta_enmascarada) {
+                    (hoy {{ empleado()?.cuenta_enmascarada }})
+                  }
+                </span>
+                <input
+                  inputmode="numeric"
+                  maxlength="30"
+                  autocomplete="off"
+                  [placeholder]="
+                    empleado()?.cuenta_enmascarada ? 'Déjalo vacío para no cambiarla' : ''
+                  "
+                  [value]="form().numero_cuenta"
+                  (input)="poner('numero_cuenta', $any($event.target).value)"
+                />
+              </label>
+            }
+          </div>
+          <p class="em-ayuda">
+            La cuenta se guarda cifrada y en pantalla solo se ven sus cuatro últimos dígitos.
+          </p>
+        </div>
       </section>
     }
 
@@ -261,11 +270,8 @@
     }
   </form>
 
-  <footer class="em-pie">
-    @if (faltan().length) {
-      <p class="em-pie__total">Falta {{ faltan().join(', ') }}.</p>
-    }
-    <button type="button" class="btn btn--outline" [disabled]="enviando()" (click)="cerrar()">
+  <footer class="em-pie es-modal__pie">
+    <button type="button" class="btn btn--secondary" [disabled]="enviando()" (click)="cerrar()">
       Cancelar
     </button>
     <button
@@ -279,5 +285,8 @@
       }
       {{ modo() === 'retirar' ? 'Retirar' : 'Guardar' }}
     </button>
+    @if (faltan().length) {
+      <p class="em-pie__falta">Falta {{ faltan().join(', ') }}.</p>
+    }
   </footer>
 </dialog>

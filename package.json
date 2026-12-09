@@ -9,7 +9,8 @@
     "test": "ng test",
     "serve:ssr:admin_app-v21": "node dist/admin_app-v21/server/server.mjs",
     "iconos:generar": "node scripts/iconos/inventario.mjs && node scripts/iconos/mapa.mjs && node scripts/iconos/generar.mjs",
-    "iconos:verificar": "node scripts/iconos/validar.mjs && node scripts/iconos/centinela.mjs"
+    "iconos:verificar": "node scripts/iconos/validar.mjs && node scripts/iconos/centinela.mjs",
+    "colores:verificar": "node scripts/colores/verificar.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.4",

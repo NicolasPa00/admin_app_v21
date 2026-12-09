@@ -5,114 +5,78 @@
 }
 
 .sc {
-  display: flex;
-  flex-direction: column;
-  gap: 0.875rem;
   min-width: 0;
-  padding: 1.125rem 1.25rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  padding: 20px;
 
-  &__head {
+  &__cab {
     display: flex;
     align-items: flex-start;
-    gap: 0.875rem;
+    justify-content: space-between;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  &__titulo {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  &__cuenta {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+  }
+
+  &__cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
     min-width: 0;
   }
 
-  &__icono {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-    color: var(--color-primary);
-  }
-
-  &__tit {
-    flex: 1;
-    min-width: 0;
-
-    h2 {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--color-text);
-    }
-
-    p {
-      margin: 0.125rem 0 0;
-      font-size: 0.875rem;
-      color: var(--color-text-secondary);
-    }
-  }
-
-  &__recargar {
-    flex: none;
+  &__sub {
+    margin: 4px 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
   }
 
   &__cargando {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 0.875rem;
+    gap: 8px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
   }
 
   &__alerta {
     display: flex;
     align-items: flex-start;
-    gap: 0.5rem;
-    padding: 0.625rem 0.75rem;
-    border-radius: var(--radius-md);
+    gap: 8px;
     background: var(--color-error-bg);
     color: var(--color-error);
-    font-size: 0.875rem;
+    font-size: var(--font-size-sm);
   }
 
   &__resumen {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    align-items: center;
+    gap: 8px;
   }
 
-  &__chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.1875rem 0.625rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    white-space: nowrap;
-    background: var(--color-bg);
+  &__nada {
+    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
-
-    &--ok {
-      background: var(--color-success-bg);
-      color: var(--color-success);
-    }
-
-    &--error {
-      background: var(--color-error-bg);
-      color: var(--color-error);
-    }
-
-    &--aviso {
-      background: var(--color-warning-bg);
-      color: var(--color-warning);
-    }
   }
 
   &__lista {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
-    gap: 0.75rem;
+    gap: 10px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -121,52 +85,44 @@
   &__sin-dueno {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding-top: 0.875rem;
+    gap: 8px;
+    padding-top: 14px;
     border-top: 1px solid var(--color-border);
 
     h3 {
       display: flex;
       align-items: center;
-      gap: 0.375rem;
+      gap: 8px;
       margin: 0;
       font-size: 0.9375rem;
-      font-weight: 700;
-      color: var(--color-text);
+      font-weight: 650;
+      color: var(--color-text-primary);
+
+      lucide-icon {
+        color: var(--color-text-muted);
+      }
     }
   }
 
   &__sin-aplicar {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding: 0.75rem 0.875rem;
-    border: 1px solid color-mix(in srgb, var(--color-warning) 40%, var(--color-border));
-    border-radius: var(--radius-md);
+    gap: 8px;
     background: var(--color-warning-bg);
 
     h3 {
       display: flex;
       align-items: center;
-      gap: 0.375rem;
+      gap: 8px;
       margin: 0;
       font-size: 0.9375rem;
-      font-weight: 700;
-      color: var(--color-text);
+      font-weight: 650;
+      color: var(--color-text-primary);
 
       lucide-icon {
         color: var(--color-warning);
       }
     }
-  }
-
-  &__n {
-    padding: 0 0.5rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    background: var(--color-warning-bg);
-    color: var(--color-warning);
   }
 
   &__vacio,
@@ -179,7 +135,7 @@
   &__pagos {
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
+    gap: 6px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -190,66 +146,35 @@
   }
 }
 
-/* Un celular: el borde izquierdo dice su estado de lejos. */
+/* Un celular: capa hundida; el estado lo dice su sello (relleno solo si dejó de leer). */
 .sc-cel {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 4px;
   min-width: 0;
-  padding: 0.75rem 0.875rem 0.75rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  overflow: hidden;
 
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 4px;
-    background: var(--color-success);
-  }
-
+  /* El que dejó de leer pagos se tiñe apenas: se ve de lejos sin raya lateral. */
   &--error {
-    border-color: color-mix(in srgb, var(--color-error) 35%, var(--color-border));
-    background: color-mix(in srgb, var(--color-error) 4%, var(--color-surface));
-
-    &::before {
-      background: var(--color-error);
-    }
-  }
-
-  &--aviso {
-    border-color: color-mix(in srgb, var(--color-warning) 35%, var(--color-border));
-
-    &::before {
-      background: var(--color-warning);
-    }
-  }
-
-  /* Un estado que la consola no conoce: ni bien ni mal, gris. */
-  &--neutro::before {
-    background: var(--color-text-muted);
+    background: var(--color-error-bg);
   }
 
   &__ocultas,
   &__cierres {
-    font-size: 0.75rem;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-warning);
   }
 
   &__diario {
     align-self: flex-start;
-    margin-top: 0.25rem;
+    margin-top: 6px;
   }
 
   &__fila {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: 8px;
     min-width: 0;
   }
 
@@ -259,6 +184,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 0.9375rem;
+    font-weight: 650;
     color: var(--color-text-primary);
   }
 
@@ -272,13 +198,13 @@
   &__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 0.5rem;
-    font-size: 0.75rem;
+    gap: 2px 8px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
 
     span + span::before {
       content: '·';
-      margin-right: 0.5rem;
+      margin-right: 8px;
     }
   }
 
@@ -288,7 +214,7 @@
   }
 
   &__ayuda {
-    font-size: 0.75rem;
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
   }
 }
@@ -299,9 +225,8 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.625rem 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--color-warning) 30%, var(--color-border));
-  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  border-radius: var(--radius-pieza);
   background: var(--color-surface);
   font-size: 0.875rem;
   color: var(--color-text-primary);
@@ -320,10 +245,10 @@
   align-items: center;
   gap: 0.75rem;
   width: 100%;
-  padding: 0.625rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radius-pieza);
+  background: var(--color-surface-sunken);
   font: inherit;
   font-size: 0.875rem;
   text-align: left;
@@ -331,8 +256,11 @@
   cursor: pointer;
   transition: background-color 140ms ease;
 
-  &:hover:not(:disabled) {
-    background: var(--color-surface-hover);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: var(--color-surface-hover);
+      box-shadow: inset 0 0 0 1px var(--color-border);
+    }
   }
 
   &:disabled {
@@ -345,6 +273,7 @@
   }
 
   &__monto {
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
 

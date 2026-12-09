@@ -1,0 +1,64 @@
+<dialog
+  #dialogo
+  class="em-dialogo es-modal__tarjeta"
+  aria-labelledby="rga-titulo"
+  (cancel)="$event.preventDefault(); cerrar()"
+>
+  <app-modal-cabecera
+    icono="trash-2"
+    titulo="Anular el registro"
+    subtitulo="Deja de contar en los totales, pero queda a la vista como anulado"
+    tituloId="rga-titulo"
+    [bloqueado]="enviando()"
+    (cerrar)="cerrar()"
+  />
+
+  <form class="em-cuerpo" (submit)="$event.preventDefault(); anular()">
+    <fieldset class="em-fieldset" [disabled]="enviando()">
+      @if (registro(); as r) {
+        <p class="em-ayuda">
+          <b>{{ r.concepto }}</b> · {{ dinero(r.total) }}
+        </p>
+      }
+      <label class="em-campo em-campo--ancho">
+        <span>¿Por qué lo anulas?</span>
+        <input
+          type="text"
+          maxlength="250"
+          autocomplete="off"
+          placeholder="Por ejemplo: lo registré dos veces"
+          [value]="motivo()"
+          (input)="motivo.set($any($event.target).value)"
+        />
+      </label>
+      <p class="em-ayuda">
+        Si ya tiene documento soporte, primero hay que hacer la nota de ajuste de ese documento.
+      </p>
+
+      @if (error(); as texto) {
+        <div class="em-aviso em-aviso--error" role="alert">
+          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+          <div>{{ texto }}</div>
+        </div>
+      }
+    </fieldset>
+  </form>
+
+  <footer class="em-pie es-modal__pie">
+    <button type="button" class="btn btn--secondary" [disabled]="enviando()" (click)="cerrar()">
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn--peligro"
+      [disabled]="!valido() || enviando()"
+      (click)="anular()"
+    >
+      @if (enviando()) {
+        <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" /> Anulando…
+      } @else {
+        Anular registro
+      }
+    </button>
+  </footer>
+</dialog>

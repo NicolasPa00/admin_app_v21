@@ -3,35 +3,37 @@
     <h1>Centro de ayuda</h1>
     <p>Los tutoriales que ven los clientes en <code>/ayuda</code>, para todos los aplicativos.</p>
   </div>
-  <a class="aa-boton aa-boton--suave" href="/ayuda" target="_blank" rel="noopener">
-    <lucide-icon name="external-link" [size]="16" />
+  <a class="btn btn--secondary" href="/ayuda" target="_blank" rel="noopener">
+    <lucide-icon name="external-link" [size]="16" aria-hidden="true" />
     Ver el centro público
   </a>
 </div>
 
-<nav class="aa-pestanas" role="tablist">
+<nav class="aa-pestanas ui-pestanas" role="tablist" aria-label="Secciones del centro de ayuda">
   <button
     type="button"
     role="tab"
+    class="ui-pestana"
+    [class.ui-pestana--on]="pestania() === 'contenido'"
     [attr.aria-selected]="pestania() === 'contenido'"
-    [class.aa-pestanas__activa]="pestania() === 'contenido'"
     (click)="verPestania('contenido')"
   >
-    <lucide-icon name="book-open" [size]="16" /> Contenido
+    <lucide-icon name="book-open" [size]="16" aria-hidden="true" /> Contenido
   </button>
   <button
     type="button"
     role="tab"
+    class="ui-pestana"
+    [class.ui-pestana--on]="pestania() === 'pendientes'"
     [attr.aria-selected]="pestania() === 'pendientes'"
-    [class.aa-pestanas__activa]="pestania() === 'pendientes'"
     (click)="verPestania('pendientes')"
   >
-    <lucide-icon name="bar-chart-3" [size]="16" /> Qué grabar
+    <lucide-icon name="bar-chart-3" [size]="16" aria-hidden="true" /> Qué grabar
   </button>
 </nav>
 
 @if (aviso(); as a) {
-  <div class="aa-aviso" [class.aa-aviso--error]="a.tipo === 'error'" role="status">
+  <div class="aa-aviso es-capa" [class.aa-aviso--error]="a.tipo === 'error'" role="status">
     <lucide-icon [name]="a.tipo === 'error' ? 'alert-circle' : 'check'" [size]="16" />
     <span>{{ a.texto }}</span>
     <button type="button" (click)="cerrarAviso()" aria-label="Cerrar">
@@ -45,7 +47,7 @@
 } @else if (pestania() === 'contenido') {
   <div class="aa-columnas">
     <!-- ── Árbol: aplicativo → módulo ──────────────────────────────────────────────────────── -->
-    <aside class="aa-arbol">
+    <aside class="aa-arbol es-card">
       <h2>Aplicativos</h2>
       <ul class="aa-lista">
         @for (app of aplicativos(); track app.id_aplicativo) {
@@ -57,7 +59,9 @@
             >
               <lucide-icon [name]="icono(app.icono)" [size]="16" />
               <span class="aa-lista__nombre">{{ app.nombre }}</span>
-              <span class="aa-lista__cuenta">{{ app.total_modulos }}</span>
+              <span class="aa-lista__cuenta num" [class.aa-lista__cuenta--cero]="!app.total_modulos">{{
+                app.total_modulos
+              }}</span>
             </button>
           </li>
         }
@@ -66,8 +70,8 @@
       @if (idAplicativo()) {
         <div class="aa-arbol__titulo">
           <h2>Módulos</h2>
-          <button type="button" class="aa-mini" (click)="nuevoModulo()">
-            <lucide-icon name="plus" [size]="14" /> Nuevo
+          <button type="button" class="btn btn--secondary btn--sm" (click)="nuevoModulo()">
+            <lucide-icon name="plus" [size]="14" aria-hidden="true" /> Nuevo
           </button>
         </div>
         <ul class="aa-lista">
@@ -83,17 +87,17 @@
                 <span class="aa-lista__nombre">{{ mod.nombre }}</span>
                 <!-- Un módulo sin tutoriales no se esconde aquí: es justo lo que hay que ver
                      para saber qué falta. En el centro público sí se omite. -->
-                <span class="aa-lista__cuenta" [class.aa-lista__cuenta--cero]="!mod.total_temas">
+                <span class="aa-lista__cuenta num" [class.aa-lista__cuenta--cero]="!mod.total_temas">
                   {{ mod.total_temas }}
                 </span>
               </button>
               <button
                 type="button"
-                class="aa-lapiz"
+                class="es-accion-fila aa-lista__editar"
                 [attr.aria-label]="'Editar ' + mod.nombre"
                 (click)="editarModulo(mod)"
               >
-                <lucide-icon name="pencil" [size]="13" />
+                <lucide-icon name="pencil" [size]="15" aria-hidden="true" />
               </button>
             </li>
           }
@@ -104,7 +108,7 @@
     <!-- ── Panel derecho ───────────────────────────────────────────────────────────────────── -->
     <section class="aa-panel">
       @if (editandoModulo(); as mod) {
-        <article class="aa-ficha">
+        <article class="aa-ficha es-card">
           <h2>{{ mod.id_modulo ? 'Editar módulo' : 'Nuevo módulo' }}</h2>
           <div class="aa-campos">
             <label>
@@ -181,20 +185,20 @@
             </label>
           </div>
           <div class="aa-acciones">
-            <button type="button" class="aa-boton" [disabled]="guardando()" (click)="guardarModulo()">
-              <lucide-icon name="save" [size]="16" /> Guardar módulo
+            <button type="button" class="btn" [disabled]="guardando()" (click)="guardarModulo()">
+              <lucide-icon name="save" [size]="16" aria-hidden="true" /> Guardar módulo
             </button>
-            <button type="button" class="aa-boton aa-boton--suave" (click)="editandoModulo.set(null)">
+            <button type="button" class="btn btn--secondary" (click)="editandoModulo.set(null)">
               Cancelar
             </button>
           </div>
         </article>
       } @else if (editando(); as t) {
-        <article class="aa-ficha">
+        <article class="aa-ficha es-card">
           <div class="aa-ficha__cabecera">
             <h2>{{ t.id_tema ? 'Editar tutorial' : 'Nuevo tutorial' }}</h2>
-            <button type="button" class="aa-mini" (click)="cerrarEditor()">
-              <lucide-icon name="x" [size]="14" /> Cerrar
+            <button type="button" class="btn btn--secondary btn--sm" (click)="cerrarEditor()">
+              <lucide-icon name="x" [size]="14" aria-hidden="true" /> Cerrar
             </button>
           </div>
 
@@ -224,7 +228,7 @@
                   <span>Nivel</span>
                   <select [ngModel]="t.nivel" (ngModelChange)="campo('nivel', $event)">
                     @for (n of ['basico', 'intermedio', 'avanzado']; track n) {
-                      <option [value]="n" [selected]="n === t.nivel">{{ n }}</option>
+                      <option [value]="n" [selected]="n === t.nivel">{{ nombreNivel(n) }}</option>
                     }
                   </select>
                 </label>
@@ -346,7 +350,7 @@
               @if (videoPrevio(); as v) {
                 <app-video-player [video]="v" [apiBase]="apiBase" />
               } @else {
-                <div class="aa-sin-video">
+                <div class="aa-sin-video es-capa">
                   <lucide-icon name="clapperboard" [size]="22" />
                   <span>Sin video. Los pasos funcionan igual como guía escrita.</span>
                 </div>
@@ -359,18 +363,22 @@
                        el paso y pulsa. Teclear 02:15 cuarenta veces es cómo se abandona esto. -->
                   <button
                     type="button"
-                    class="aa-boton aa-boton--marcar"
+                    class="btn btn--sm"
                     [disabled]="!videoPrevio()"
                     (click)="marcarAqui()"
                   >
-                    <lucide-icon name="timer" [size]="15" /> Marcar aquí
+                    <lucide-icon name="timer" [size]="15" aria-hidden="true" /> Marcar aquí
                   </button>
-                  <button type="button" class="aa-mini" (click)="anadirPaso()">
-                    <lucide-icon name="plus" [size]="13" /> Paso
+                  <button type="button" class="btn btn--secondary btn--sm" (click)="anadirPaso()">
+                    <lucide-icon name="plus" [size]="13" aria-hidden="true" /> Paso
                   </button>
                   @if (capitulos().length > 1) {
-                    <button type="button" class="aa-mini" (click)="ordenarPorTiempo()">
-                      <lucide-icon name="list-ordered" [size]="13" /> Ordenar
+                    <button
+                      type="button"
+                      class="btn btn--secondary btn--sm"
+                      (click)="ordenarPorTiempo()"
+                    >
+                      <lucide-icon name="list-ordered" [size]="13" aria-hidden="true" /> Ordenar
                     </button>
                   }
                 </div>
@@ -379,7 +387,7 @@
               @if (capitulos().length) {
                 <ol class="aa-pasos">
                   @for (cap of capitulos(); track $index) {
-                    <li>
+                    <li class="es-capa">
                       <div class="aa-pasos__fila">
                         <input
                           class="aa-pasos__tiempo"
@@ -397,7 +405,7 @@
                         />
                         <button
                           type="button"
-                          class="aa-lapiz"
+                          class="es-accion-fila"
                           [disabled]="!videoPrevio()"
                           aria-label="Comprobar en el video"
                           (click)="probarPaso(cap.t_inicio_seg)"
@@ -406,7 +414,7 @@
                         </button>
                         <button
                           type="button"
-                          class="aa-lapiz"
+                          class="es-accion-fila"
                           [disabled]="$index === 0"
                           aria-label="Subir"
                           (click)="moverPaso($index, -1)"
@@ -415,7 +423,7 @@
                         </button>
                         <button
                           type="button"
-                          class="aa-lapiz"
+                          class="es-accion-fila"
                           [disabled]="$index === capitulos().length - 1"
                           aria-label="Bajar"
                           (click)="moverPaso($index, 1)"
@@ -424,7 +432,7 @@
                         </button>
                         <button
                           type="button"
-                          class="aa-lapiz aa-lapiz--borrar"
+                          class="es-accion-fila aa-borrar"
                           aria-label="Quitar paso"
                           (click)="quitarPaso($index)"
                         >
@@ -450,11 +458,11 @@
           </div>
 
           <div class="aa-acciones">
-            <button type="button" class="aa-boton" [disabled]="guardando()" (click)="guardarTema()">
-              <lucide-icon name="save" [size]="16" />
+            <button type="button" class="btn" [disabled]="guardando()" (click)="guardarTema()">
+              <lucide-icon name="save" [size]="16" aria-hidden="true" />
               {{ guardando() ? 'Guardando…' : 'Guardar tutorial' }}
             </button>
-            <button type="button" class="aa-boton aa-boton--suave" (click)="cerrarEditor()">
+            <button type="button" class="btn btn--secondary" (click)="cerrarEditor()">
               Cancelar
             </button>
           </div>
@@ -462,93 +470,102 @@
       } @else if (idModulo()) {
         <div class="aa-ficha__cabecera">
           <h2>{{ moduloActual()?.nombre }}</h2>
-          <button type="button" class="aa-boton" (click)="nuevoTema()">
-            <lucide-icon name="plus" [size]="16" /> Nuevo tutorial
+          <button type="button" class="btn" (click)="nuevoTema()">
+            <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Nuevo tutorial
           </button>
         </div>
 
         @if (temas().length) {
-          <table class="aa-tabla">
-            <thead>
-              <tr>
-                <th>Tutorial</th>
-                <th>Video</th>
-                <th>Pasos</th>
-                <th>Revisado</th>
-                <th>Estado</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (tema of temas(); track tema.id_tema) {
-                <tr [class.aa-tabla__inactiva]="tema.estado !== 'A'">
-                  <td>
-                    <!-- Celdas con spans en bloque y NO display:flex en el <td>: un td flex rompe
-                         los bordes de celda (gotcha de CLAUDE.md). -->
-                    <span class="aa-celda">
-                      <strong>{{ tema.titulo }}</strong>
-                      <small>{{ tema.clave }}</small>
-                    </span>
-                  </td>
-                  <td>
-                    @if (tema.proveedor) {
-                      <span class="aa-chip aa-chip--ok">{{ tema.proveedor }}</span>
-                    } @else {
-                      <span class="aa-chip">solo texto</span>
-                    }
-                  </td>
-                  <td>{{ tema.total_capitulos }}</td>
-                  <td>
-                    @if (tema.fecha_revision) {
-                      {{ tema.fecha_revision }}
-                    } @else {
-                      <span class="aa-chip aa-chip--aviso">nunca</span>
-                    }
-                  </td>
-                  <td>
-                    @if (tema.estado === 'A') {
-                      <span class="aa-chip aa-chip--ok">público</span>
-                    } @else {
-                      <span class="aa-chip">retirado</span>
-                    }
-                  </td>
-                  <td>
-                    <span class="aa-celda aa-celda--acciones">
-                      <button type="button" class="aa-lapiz" aria-label="Editar" (click)="abrirTema(tema.id_tema)">
-                        <lucide-icon name="pencil" [size]="14" />
-                      </button>
-                      <a
-                        class="aa-lapiz"
-                        [href]="enlacePublico(tema)"
-                        target="_blank"
-                        rel="noopener"
-                        aria-label="Ver como lo ve el cliente"
-                      >
-                        <lucide-icon name="external-link" [size]="14" />
-                      </a>
-                      <button
-                        type="button"
-                        class="aa-lapiz"
-                        [attr.aria-label]="tema.estado === 'A' ? 'Retirar' : 'Publicar'"
-                        (click)="cambiarEstadoTema(tema)"
-                      >
-                        <lucide-icon [name]="tema.estado === 'A' ? 'eye-off' : 'eye'" [size]="14" />
-                      </button>
-                    </span>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+          <div class="es-card aa-tabla-card">
+            <div class="es-tabla-envoltura">
+              <table class="es-tabla es-tabla--apilada aa-tabla">
+                <thead>
+                  <tr>
+                    <th>Tutorial</th>
+                    <th>Estado</th>
+                    <th>Video</th>
+                    <th class="num">Pasos</th>
+                    <th>Revisado</th>
+                    <th><span class="visualmente-oculto">Acciones</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (tema of temas(); track tema.id_tema) {
+                    <tr [class.aa-tabla__inactiva]="tema.estado !== 'A'">
+                      <td class="es-ancho">
+                        <!-- Celdas con spans en bloque y NO display:flex en el <td>: un td flex
+                             rompe los bordes de celda (gotcha de CLAUDE.md). -->
+                        <span class="aa-celda">
+                          <strong>{{ tema.titulo }}</strong>
+                          <small>{{ tema.clave }}</small>
+                        </span>
+                      </td>
+                      <td data-label="Estado">
+                        @if (tema.estado === 'A') {
+                          <span class="es-sello es-sello--success">Público</span>
+                        } @else {
+                          <span class="es-sello es-sello--neutral">Retirado</span>
+                        }
+                      </td>
+                      <td data-label="Video">
+                        @if (tema.proveedor) {
+                          <span class="aa-dato">{{ nombreProveedor(tema.proveedor) }}</span>
+                        } @else {
+                          <span class="aa-dato aa-dato--apagado">Solo texto</span>
+                        }
+                      </td>
+                      <td class="num es-sec" data-label="Pasos">{{ tema.total_capitulos }}</td>
+                      <td class="es-sec" data-label="Revisado">
+                        @if (tema.fecha_revision) {
+                          <span class="num">{{ tema.fecha_revision }}</span>
+                        } @else {
+                          <span class="es-sello es-sello--warning">Nunca</span>
+                        }
+                      </td>
+                      <td class="aa-tabla__acciones">
+                        <div class="es-acciones-fila">
+                          <button
+                            type="button"
+                            class="es-accion-fila"
+                            [attr.aria-label]="'Editar ' + tema.titulo"
+                            data-rotulo="Editar"
+                            (click)="abrirTema(tema.id_tema)"
+                          >
+                            <lucide-icon name="pencil" [size]="18" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            class="es-accion-fila"
+                            [class.is-on]="menu.esDe(tema.id_tema)"
+                            aria-haspopup="menu"
+                            [attr.aria-expanded]="menu.esDe(tema.id_tema)"
+                            [attr.aria-controls]="menu.esDe(tema.id_tema) ? 'aa-menu' : null"
+                            [attr.aria-label]="'Más acciones de ' + tema.titulo"
+                            (click)="menu.alternar(tema.id_tema, $event, 2)"
+                            (keydown)="menu.teclaBoton(tema.id_tema, $event, 2)"
+                          >
+                            <lucide-icon name="dots-three" [size]="18" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
         } @else {
-          <p class="aa-pista aa-pista--centro">
-            Este módulo no tiene tutoriales. Mientras esté vacío no aparece en el centro público.
-          </p>
+          <div class="es-card es-vacio">
+            <lucide-icon name="clapperboard" [size]="28" aria-hidden="true" />
+            <p class="es-vacio__titulo">Este módulo no tiene tutoriales</p>
+            <p class="aa-vacio__nota">Mientras esté vacío no aparece en el centro público.</p>
+          </div>
         }
       } @else {
-        <p class="aa-pista aa-pista--centro">
-          Elige un aplicativo y un módulo a la izquierda.
-        </p>
+        <div class="es-card es-vacio">
+          <lucide-icon name="book-open" [size]="28" aria-hidden="true" />
+          <p class="es-vacio__titulo">Elige un aplicativo y un módulo</p>
+        </div>
       }
     </section>
   </div>
@@ -556,27 +573,27 @@
   <!-- ── Qué grabar ────────────────────────────────────────────────────────────────────────── -->
   @if (metricas(); as m) {
     <div class="aa-kpis">
-      <div class="aa-kpi">
-        <strong>{{ m.resumen.temas_activos ?? 0 }}</strong>
-        <span>tutoriales públicos</span>
+      <div class="es-metric">
+        <span class="es-metric__value">{{ m.resumen.temas_activos ?? 0 }}</span>
+        <span class="es-metric__label">Tutoriales públicos</span>
       </div>
-      <div class="aa-kpi">
-        <strong>{{ m.resumen.temas_sin_video ?? 0 }}</strong>
-        <span>sin video (solo texto)</span>
+      <div class="es-metric">
+        <span class="es-metric__value">{{ m.resumen.temas_sin_video ?? 0 }}</span>
+        <span class="es-metric__label">Sin video (solo texto)</span>
       </div>
-      <div class="aa-kpi aa-kpi--aviso">
-        <strong>{{ m.resumen.temas_sin_revisar ?? 0 }}</strong>
-        <span>sin revisar en 6 meses</span>
+      <div class="es-metric" [class.aa-kpi--aviso]="(m.resumen.temas_sin_revisar ?? 0) > 0">
+        <span class="es-metric__value">{{ m.resumen.temas_sin_revisar ?? 0 }}</span>
+        <span class="es-metric__label">Sin revisar en 6 meses</span>
       </div>
-      <div class="aa-kpi">
-        <strong>{{ m.resumen.modulos_vacios ?? 0 }}</strong>
-        <span>módulos sin ningún tutorial</span>
+      <div class="es-metric">
+        <span class="es-metric__value">{{ m.resumen.modulos_vacios ?? 0 }}</span>
+        <span class="es-metric__label">Módulos sin ningún tutorial</span>
       </div>
     </div>
 
-    <section class="aa-ficha">
+    <section class="aa-ficha es-card">
       <h2>
-        <lucide-icon name="search" [size]="16" />
+        <lucide-icon name="search" [size]="16" aria-hidden="true" />
         Lo que buscaron y no encontraron
       </h2>
       <!-- La tabla más valiosa del módulo: son peticiones de ayuda textuales, de clientes reales,
@@ -586,20 +603,22 @@
         esta es la lista de lo próximo que conviene grabar o escribir.
       </p>
       @if (m.sin_resultado.length) {
-        <table class="aa-tabla">
-          <thead>
-            <tr><th>Buscaron</th><th>Veces</th><th>Última vez</th></tr>
-          </thead>
-          <tbody>
-            @for (fila of m.sin_resultado; track fila.termino) {
-              <tr>
-                <td><strong>{{ fila.termino }}</strong></td>
-                <td>{{ fila.veces }}</td>
-                <td>{{ fila.ultima }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+        <div class="es-tabla-envoltura">
+          <table class="es-tabla es-tabla--densa aa-tabla">
+            <thead>
+              <tr><th>Buscaron</th><th class="num">Veces</th><th>Última vez</th></tr>
+            </thead>
+            <tbody>
+              @for (fila of m.sin_resultado; track fila.termino) {
+                <tr>
+                  <td><strong>{{ fila.termino }}</strong></td>
+                  <td class="num">{{ fila.veces }}</td>
+                  <td class="num">{{ fila.ultima }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       } @else {
         <p class="aa-pista aa-pista--centro">
           Nadie se ha quedado sin respuesta en este periodo.
@@ -608,53 +627,104 @@
     </section>
 
     @if (m.votos_negativos.length) {
-      <section class="aa-ficha">
+      <section class="aa-ficha es-card">
         <h2>
-          <lucide-icon name="thumbs-down" [size]="16" />
+          <lucide-icon name="thumbs-down" [size]="16" aria-hidden="true" />
           Tutoriales que no sirvieron
         </h2>
         <p class="aa-pista">
           Un «no me sirvió» repetido suele decir menos del tutorial y más de la pantalla que
           explica: es el mejor aviso de dónde confunde el producto.
         </p>
-        <table class="aa-tabla">
-          <thead>
-            <tr><th>Tutorial</th><th>Módulo</th><th>No sirvió</th><th>Sí sirvió</th></tr>
-          </thead>
-          <tbody>
-            @for (fila of m.votos_negativos; track fila.id_tema) {
+        <div class="es-tabla-envoltura">
+          <table class="es-tabla es-tabla--densa aa-tabla">
+            <thead>
               <tr>
-                <td><strong>{{ fila.titulo }}</strong></td>
-                <td>{{ fila.app_clave }} · {{ fila.modulo_nombre }}</td>
-                <td>{{ fila.no_sirvio }}</td>
-                <td>{{ fila.sirvio }}</td>
+                <th>Tutorial</th>
+                <th>Módulo</th>
+                <th class="num">No sirvió</th>
+                <th class="num">Sí sirvió</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (fila of m.votos_negativos; track fila.id_tema) {
+                <tr>
+                  <td><strong>{{ fila.titulo }}</strong></td>
+                  <td>{{ fila.app_clave }} · {{ fila.modulo_nombre }}</td>
+                  <td class="num">{{ fila.no_sirvio }}</td>
+                  <td class="num">{{ fila.sirvio }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </section>
     }
 
     @if (m.mas_visto.length) {
-      <section class="aa-ficha">
-        <h2><lucide-icon name="eye" [size]="16" /> Los más vistos</h2>
-        <table class="aa-tabla">
-          <thead>
-            <tr><th>Tutorial</th><th>Módulo</th><th>Vistas</th></tr>
-          </thead>
-          <tbody>
-            @for (fila of m.mas_visto; track fila.id_tema) {
-              <tr>
-                <td><strong>{{ fila.titulo }}</strong></td>
-                <td>{{ fila.app_clave }} · {{ fila.modulo_nombre }}</td>
-                <td>{{ fila.vistas }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+      <section class="aa-ficha es-card">
+        <h2><lucide-icon name="eye" [size]="16" aria-hidden="true" /> Los más vistos</h2>
+        <div class="es-tabla-envoltura">
+          <table class="es-tabla es-tabla--densa aa-tabla">
+            <thead>
+              <tr><th>Tutorial</th><th>Módulo</th><th class="num">Vistas</th></tr>
+            </thead>
+            <tbody>
+              @for (fila of m.mas_visto; track fila.id_tema) {
+                <tr>
+                  <td><strong>{{ fila.titulo }}</strong></td>
+                  <td>{{ fila.app_clave }} · {{ fila.modulo_nombre }}</td>
+                  <td class="num">{{ fila.vistas }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </section>
     }
   } @else {
     <p class="aa-estado">Cargando métricas…</p>
+  }
+}
+
+<!--
+  «Más acciones» de un tutorial: un solo menú para la página, fijo junto a «···». Flechas, Inicio y
+  Fin recorren; Escape cierra y devuelve el foco; un clic fuera, Tab o desplazar lo cierran.
+-->
+@if (menu.abierto(); as m) {
+  @if (temaDelMenu(); as tema) {
+    <div
+      id="aa-menu"
+      class="es-menu es-menu--fijo"
+      role="menu"
+      [attr.aria-label]="'Más acciones de ' + tema.titulo"
+      [style.top.px]="m.top"
+      [style.left.px]="m.left"
+      [class.es-menu--arriba]="m.arriba"
+      (keydown)="menu.tecla($event)"
+    >
+      <a
+        role="menuitem"
+        tabindex="-1"
+        class="es-menu__item"
+        [href]="enlacePublico(tema)"
+        target="_blank"
+        rel="noopener"
+        (click)="menu.cerrar(false)"
+      >
+        <lucide-icon name="external-link" [size]="16" aria-hidden="true" />
+        Ver como lo ve el cliente
+      </a>
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        class="es-menu__item"
+        (click)="menu.cerrar(false); cambiarEstadoTema(tema)"
+      >
+        <lucide-icon [name]="tema.estado === 'A' ? 'eye-off' : 'eye'" [size]="16" aria-hidden="true" />
+        {{ tema.estado === 'A' ? 'Retirar del público' : 'Publicar' }}
+      </button>
+    </div>
   }
 }

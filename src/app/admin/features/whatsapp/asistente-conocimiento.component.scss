@@ -1,6 +1,8 @@
+// Conocimiento del asistente comercial. Comparte hoja con `asistente-config` (sus `.ac-form`,
+// `.ac-campo`). Piezas globales: `.es-card`, `.es-sello`, `.es-vacio`, `.btn`.
+
 :host {
   display: block;
-  max-width: 960px;
 }
 
 .ac-intro {
@@ -8,47 +10,44 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 
   p {
     margin: 0;
-    max-width: 70ch;
+    max-width: 72ch;
     color: var(--color-text-secondary);
     font-size: 0.875rem;
     line-height: 1.55;
   }
+
+  .btn {
+    flex: none;
+  }
 }
 
-.ac-vacio {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 28px 20px;
-  border: 1px dashed var(--color-border);
-  border-radius: 10px;
-  color: var(--color-text-secondary);
-  font-size: 0.875rem;
+.ac-vacio__nota {
+  margin: 0;
+  max-width: 52ch;
   line-height: 1.5;
 }
 
 .ac-lista {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
+  align-items: start;
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .ac-entrada {
-  padding: 14px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: var(--color-surface, #fff);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
 
+  // Inactiva o vencida: el asistente no la dice. Se apaga el texto, no la tarjeta entera.
   &--apagada {
-    background: var(--color-surface-alt, #f8fafc);
-
     h3,
     .ac-entrada__texto {
       color: var(--color-text-secondary);
@@ -60,12 +59,15 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
 
     h3 {
-      margin: 0;
-      font-size: 0.9375rem;
+      flex: 1 1 100%;
+      order: 2;
+      margin: 4px 0 0;
+      font-size: 1rem;
       font-weight: 700;
+      line-height: 1.35;
     }
   }
 
@@ -81,7 +83,7 @@
   }
 
   &__claves {
-    margin: 6px 0 0;
+    margin: 8px 0 0;
     color: var(--color-text-secondary);
     font-size: 0.75rem;
   }
@@ -91,46 +93,14 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px solid var(--color-border);
-  }
-}
-
-.ac-chip {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-  color: var(--color-primary);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-
-  &[data-tipo='promocion'] {
-    background: #fef3c7;
-    color: #92400e;
-  }
-
-  &[data-tipo='pregunta'] {
-    background: #e0f2fe;
-    color: #075985;
-  }
-
-  &[data-tipo='dato'] {
-    background: var(--color-surface-alt, #f1f5f9);
-    color: var(--color-text-secondary);
+    margin-top: auto;
+    padding-top: 16px;
   }
 }
 
 .ac-marca {
   color: var(--color-text-secondary);
   font-size: 0.75rem;
-
-  &--alerta {
-    color: #b45309;
-    font-weight: 600;
-  }
 }
 
 .ac-hueco {
@@ -142,60 +112,11 @@
   font-weight: 600;
 }
 
-.ac-boton {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-surface, #fff);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 120ms ease-out,
-    border-color 120ms ease-out;
-
-  &:hover:not(:disabled) {
-    border-color: var(--color-primary);
-  }
-
-  &:active:not(:disabled) {
-    transform: scale(0.98);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  &--primario {
-    border-color: var(--color-primary);
-    background: var(--color-primary);
-    color: #fff;
-
+// Borrar: ícono solo, en rojo al acercarse (lo peligroso se reconoce antes de tocarlo).
+.ac-borrar {
+  @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
-      background: var(--color-primary-hover, #4f46e5);
-    }
-  }
-
-  &--peligro {
-    border-color: #dc2626;
-    background: #dc2626;
-    color: #fff;
-  }
-
-  &--icono {
-    padding: 7px 9px;
-    color: var(--color-text-secondary);
-
-    &:hover:not(:disabled) {
-      border-color: #dc2626;
-      color: #dc2626;
+      color: var(--color-error);
     }
   }
 }
@@ -217,23 +138,25 @@
 // ── Formulario ──────────────────────────────────────────────────────────────────────────────
 
 .ac-lista__formulario {
+  grid-column: 1 / -1;
   list-style: none;
 }
 
+// La entrada que se edita: tarjeta con el anillo violeta (es la que tiene el foco del trabajo).
 .ac-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-bottom: 14px;
-  padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--color-primary) 3%, var(--color-surface, #fff));
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 20px;
+  box-shadow:
+    var(--shadow-card),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 40%, transparent);
 
   &__fila {
     display: flex;
     flex-wrap: wrap;
-    gap: 14px;
+    gap: 16px;
   }
 
   &__pie {
@@ -247,11 +170,12 @@
 .ac-campo {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   position: relative;
+  min-width: 0;
 
   > span {
-    font-size: 0.8125rem;
+    font-size: var(--font-size-xs);
     font-weight: 600;
 
     em {
@@ -264,18 +188,19 @@
   input,
   select,
   textarea {
-    padding: 9px 11px;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    background: #fff;
-    color: var(--color-text);
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pieza);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
     font: inherit;
     font-size: 0.875rem;
 
     &:focus {
-      outline: 2px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
-      outline-offset: 1px;
+      outline: none;
       border-color: var(--color-primary);
+      box-shadow: var(--focus-campo);
     }
   }
 
@@ -308,16 +233,16 @@
   font-variant-numeric: tabular-nums;
 
   &--alerta {
-    color: #b45309 !important;
+    color: var(--color-warning) !important;
   }
 }
 
 .ac-invalido {
-  border-color: #dc2626 !important;
+  border-color: var(--color-error) !important;
 }
 
 .ac-error {
-  color: #b91c1c !important;
+  color: var(--color-error) !important;
 }
 
 .ac-spin {
@@ -334,14 +259,14 @@
   .ac-spin {
     animation: none;
   }
-
-  .ac-boton:active:not(:disabled) {
-    transform: none;
-  }
 }
 
 @media (max-width: 640px) {
   .ac-intro {
     flex-direction: column;
+
+    .btn {
+      width: 100%;
+    }
   }
 }

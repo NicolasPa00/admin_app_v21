@@ -5,50 +5,19 @@
   ============================================================ -->
 
 <div class="dashboard">
-
-  <!-- ── Fila de métricas (solo Super Admin) ── -->
-  <!-- @if (kpis().length > 0) {
-    <section class="kpi-grid" aria-label="Métricas de hoy">
-      @for (k of kpis(); track k.label) {
-        <article class="kpi es-card">
-          <header class="kpi__head">
-            <span class="kpi__icon" [class]="'kpi__icon--' + k.accent">
-              <lucide-icon [name]="k.icon" [size]="22" aria-hidden="true" />
-            </span>
-          </header>
-          <p class="kpi__value">{{ k.valor }}</p>
-          <p class="kpi__label">{{ k.label }}</p>
-          <p class="kpi__trend" [class]="'kpi__trend--' + trendClass(k.tendencia)">
-            <lucide-icon [name]="trendIcon(k.tendencia)" [size]="14" aria-hidden="true" />
-            @if (k.tendencia !== null) {
-              <span>{{ k.tendencia > 0 ? '+' : '' }}{{ k.tendencia }}% · {{ k.sub }}</span>
-            } @else {
-              <span>{{ k.sub }}</span>
-            }
-          </p>
-        </article>
-      }
-    </section>
-  } -->
-
   <!-- Encabezado de sección -->
   <section class="dashboard__section-header" aria-labelledby="section-title">
     <div>
       <h1 id="section-title" class="dashboard__title">Mis negocios</h1>
-      <p class="dashboard__subtitle">
-        Selecciona un negocio para administrarlo
-      </p>
+      <p class="dashboard__subtitle">Selecciona un negocio para administrarlo</p>
     </div>
-    @if (isSuperAdmin()) {
-      <span class="dashboard__role-badge">Super Administrador</span>
-    }
   </section>
 
   <!-- ── ESTADO: Cargando (skeleton) ── -->
   @if (loadingState() === 'loading' || loadingState() === 'idle') {
     <div class="dashboard__grid" aria-busy="true" aria-label="Cargando negocios">
-      @for (_ of [1,2,3]; track $index) {
-        <div class="skeleton-card" aria-hidden="true">
+      @for (_ of [1, 2, 3]; track $index) {
+        <div class="skeleton-card es-card" aria-hidden="true">
           <div class="skeleton skeleton--header"></div>
           <div class="skeleton skeleton--title"></div>
           <div class="skeleton skeleton--text"></div>
@@ -64,9 +33,7 @@
       <lucide-icon name="alert-circle" [size]="40" aria-hidden="true" />
       <p class="dashboard__state-title">No se pudo cargar la información</p>
       <p class="dashboard__state-desc">Verifica tu conexión o intenta de nuevo.</p>
-      <button type="button" class="btn btn--primary" (click)="retry()">
-        Reintentar
-      </button>
+      <button type="button" class="btn btn--primary" (click)="retry()">Reintentar</button>
     </div>
   }
 
@@ -81,103 +48,154 @@
     </div>
   }
 
-  <!-- ── ESTADO: Grid de negocios ── -->
+  <!--
+    ── ESTADO: Grid de negocios ──
+    Ordenados por urgencia en dos grupos: primero los que piden hacer algo (sin plan, vencidos, en
+    plazo de gracia, por vencer, por iniciar) y después los que están al día. Un grupo vacío no
+    pinta su rótulo.
+  -->
   @if (loadingState() === 'success' && negocios().length > 0) {
-    <div
-      class="dashboard__grid"
-      role="list"
-      [attr.aria-label]="negocios().length + ' negocios activos'"
-    >
-      @for (negocio of negocios(); track negocio.id_negocio) {
-        <article
-          class="neg-card"
-          role="listitem"
-          [class.neg-card--bloqueado]="negocio.vencimiento && !negocio.vencimiento.puedeEntrar"
-          [attr.aria-label]="negocio.nombre + ' — ' + (negocio.oficioNombre | titlecase)"
+    @for (g of grupos(); track g.id) {
+      <section class="dashboard__grupo" [attr.aria-labelledby]="'grupo-' + g.id">
+        <!-- Si es el único grupo, el rótulo sobra: queda solo para el lector de pantalla -->
+        <p
+          class="dashboard__grupo-rot"
+          [class.sr-only]="grupos().length === 1"
+          [id]="'grupo-' + g.id"
         >
-          <!-- Icono + nombre + tipo -->
-          <header class="neg-card__header">
-            <div class="neg-card__icon" aria-hidden="true">
-              <lucide-icon [name]="iconoModulo(negocio.tipoNombre)" [size]="22" />
-            </div>
-            <div class="neg-card__heading">
-              <h2 class="neg-card__name" [title]="negocio.nombre">{{ negocio.nombre }}</h2>
-              <span class="neg-card__type">{{ negocio.oficioNombre | titlecase }}</span>
-            </div>
-          </header>
-
-          <!-- Identificador del plan: salta a la vista si está vencido o no ha iniciado -->
-          @if (negocio.vencimiento; as v) {
-            <div class="neg-card__plan" [class]="'neg-card__plan neg-card__plan--' + v.tono">
-              <span
-                class="es-badge"
-                [class.es-badge--success]="v.tono === 'success'"
-                [class.es-badge--warning]="v.tono === 'warning'"
-                [class.es-badge--error]="v.tono === 'error'"
-                [class.es-badge--info]="v.tono === 'info'"
-              >
-                @switch (v.clave) {
-                  @case ('VENCIDO') { <lucide-icon name="lock" [size]="12" aria-hidden="true" /> }
-                  @case ('SIN_PLAN') { <lucide-icon name="lock" [size]="12" aria-hidden="true" /> }
-                  @case ('PENDIENTE') { <lucide-icon name="calendar-clock" [size]="12" aria-hidden="true" /> }
-                  @case ('GRACIA') { <lucide-icon name="triangle-alert" [size]="12" aria-hidden="true" /> }
-                  @case ('POR_VENCER') { <lucide-icon name="triangle-alert" [size]="12" aria-hidden="true" /> }
-                  @default { <lucide-icon name="calendar-range" [size]="12" aria-hidden="true" /> }
-                }
-                {{ v.etiqueta }}
-              </span>
-              <span class="neg-card__plan-txt">{{ detallePlan(v) }}</span>
-            </div>
-          }
-
-          <!-- Datos del negocio (siempre las 3 filas, para altura uniforme) -->
-          <dl class="neg-card__meta">
-            <div class="neg-card__meta-row">
-              <lucide-icon name="hash" [size]="13" aria-hidden="true" />
-              <dt class="neg-card__meta-label">NIT</dt>
-              <dd [class.neg-card__meta-empty]="!negocio.nit">
-                {{ negocio.nit || 'Sin definir' }}
-              </dd>
-            </div>
-            <div class="neg-card__meta-row">
-              <lucide-icon name="phone" [size]="13" aria-hidden="true" />
-              <dt class="neg-card__meta-label">Teléfono</dt>
-              <dd [class.neg-card__meta-empty]="!negocio.telefono">
-                {{ negocio.telefono || 'Sin definir' }}
-              </dd>
-            </div>
-            <div class="neg-card__meta-row">
-              <lucide-icon name="mail" [size]="13" aria-hidden="true" />
-              <dt class="neg-card__meta-label">Email</dt>
-              <dd
-                [class.neg-card__meta-empty]="!negocio.email_contacto"
-                [title]="negocio.email_contacto || ''"
-              >
-                {{ negocio.email_contacto || 'Sin definir' }}
-              </dd>
-            </div>
-          </dl>
-
-          <!-- Acción -->
-          <footer class="neg-card__footer">
-            <button
-              type="button"
-              class="btn btn--primary neg-card__enter-btn"
-              (click)="administrar(negocio)"
-              [attr.aria-label]="'Administrar ' + negocio.nombre"
+          {{ g.titulo }}
+          <span class="dashboard__grupo-n num" aria-hidden="true">· {{ g.negocios.length }}</span>
+        </p>
+        <div
+          class="dashboard__grid"
+          role="list"
+          [attr.aria-label]="
+            g.negocios.length + (g.negocios.length === 1 ? ' negocio' : ' negocios')
+          "
+        >
+          @for (negocio of g.negocios; track negocio.id_negocio) {
+            <!--
+              Tarjeta `.es-negocio` (lámina tarjetas-pildoras, opción B «Capas con sello»): blanca,
+              con el cuadro del negocio, el nombre y su línea gris; el sello del plan debajo; la capa
+              hundida con el plan y el próximo pago; y el pie con «Entrar» y «Ver plan».
+            -->
+            <article
+              class="es-negocio"
+              role="listitem"
+              [attr.aria-labelledby]="'neg-' + negocio.id_negocio"
             >
-              @if (negocio.vencimiento && !negocio.vencimiento.puedeEntrar) {
-                <lucide-icon name="lock" [size]="16" aria-hidden="true" />
-              }
-              Administrar
-              <lucide-icon name="arrow-right" [size]="16" aria-hidden="true" />
-            </button>
-          </footer>
-        </article>
-      }
-    </div>
-  }
+              <div class="es-negocio__cab">
+                @if (urlLogo(negocio); as logo) {
+                  <span class="es-negocio__logo es-negocio__logo--img">
+                    <img
+                      [src]="logo"
+                      [alt]="negocio.nombre"
+                      loading="lazy"
+                      (error)="logoFallido(negocio)"
+                    />
+                  </span>
+                } @else {
+                  <span class="es-negocio__logo" aria-hidden="true">{{
+                    iniciales(negocio.nombre)
+                  }}</span>
+                }
+                <div class="es-negocio__id">
+                  <h2
+                    class="es-negocio__nombre"
+                    [id]="'neg-' + negocio.id_negocio"
+                    [title]="negocio.nombre"
+                  >
+                    {{ negocio.nombre }}
+                  </h2>
+                  <p class="es-negocio__sub">{{ lineaNegocio(negocio) }}</p>
+                </div>
+                @if (negocio.vencimiento; as v) {
+                  <span [class]="claseSello(v) + ' es-negocio__sello'">
+                    <lucide-icon [name]="iconoSituacion(v)" [size]="13" aria-hidden="true" />
+                    {{ v.etiqueta }}
+                  </span>
+                }
+              </div>
 
+              <!-- La capa: plan y próximo pago; sin plan, una sola línea que lo dice. -->
+              @if (negocio.vencimiento; as v) {
+                @if (v.clave === 'SIN_PLAN' || !negocio.plan) {
+                  <p class="es-capa es-negocio__capa es-negocio__capa--linea">
+                    No tiene un plan activo
+                  </p>
+                } @else {
+                  <dl class="es-capa es-negocio__capa es-negocio__datos">
+                    <div>
+                      <dt>Plan</dt>
+                      <dd>
+                        {{ nombrePlan(negocio) }}
+                        @if (detallePlanTarjeta(negocio); as d) {
+                          <small>{{ d }}</small>
+                        }
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Próximo pago</dt>
+                      <dd class="num">
+                        {{ montoPlan(negocio) }}
+                        <small>{{ fechaPago(v) }}</small>
+                      </dd>
+                    </div>
+                  </dl>
+                }
+              }
+
+              <!--
+                Acciones. Sin plan (y quien puede pagarlo): «Elegir plan» es la principal y lleva a
+                Mis pagos con este negocio ya elegido. Con plan: «Entrar» (revisa el plan antes de
+                salir) y «Ver plan» a Mis pagos, solo para quien puede abrirlo.
+              -->
+              <div class="es-negocio__pie">
+                @if (sinPlan(negocio)) {
+                  <button
+                    type="button"
+                    class="btn btn--primary es-negocio__principal"
+                    (click)="elegirPlan(negocio)"
+                    [attr.aria-label]="'Elegir plan para ' + negocio.nombre"
+                  >
+                    Elegir plan
+                    <lucide-icon
+                      class="es-negocio__flecha"
+                      name="arrow-right"
+                      [size]="16"
+                      aria-hidden="true"
+                    />
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn btn--primary es-negocio__principal"
+                    (click)="administrar(negocio)"
+                    [attr.aria-label]="'Entrar a ' + negocio.nombre"
+                  >
+                    @if (bloqueado(negocio)) {
+                      <lucide-icon name="lock" [size]="16" aria-hidden="true" />
+                    }
+                    Entrar
+                  </button>
+                  @if (negocio.plan && puedeVerPlan(negocio)) {
+                    <button
+                      type="button"
+                      class="btn btn--secondary"
+                      (click)="elegirPlan(negocio)"
+                      [attr.aria-label]="'Ver el plan de ' + negocio.nombre"
+                    >
+                      Ver plan
+                    </button>
+                  }
+                }
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+  }
 </div>
 
 <!-- ════════════ Aviso del plan antes de entrar ════════════ -->
@@ -185,7 +203,7 @@
   @if (n.vencimiento; as v) {
     <div class="dash-modal" (click)="cerrarAviso()">
       <div
-        class="dash-modal__card"
+        class="dash-modal__card es-card"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="dash-aviso-title"
@@ -193,10 +211,22 @@
         (click)="$event.stopPropagation()"
       >
         <app-modal-cabecera
-          [icono]="v.clave === 'GRACIA' ? 'triangle-alert' : v.clave === 'PENDIENTE' ? 'calendar-clock' : 'lock'"
-          [titulo]="v.clave === 'GRACIA' ? 'Tu plan está vencido'
-            : v.clave === 'VENCIDO' ? 'Acceso bloqueado'
-            : v.clave === 'PENDIENTE' ? 'El plan aún no inicia' : 'Sin plan activo'"
+          [icono]="
+            v.clave === 'GRACIA'
+              ? 'triangle-alert'
+              : v.clave === 'PENDIENTE'
+                ? 'calendar-clock'
+                : 'lock'
+          "
+          [titulo]="
+            v.clave === 'GRACIA'
+              ? 'Tu plan está vencido'
+              : v.clave === 'VENCIDO'
+                ? 'Acceso bloqueado'
+                : v.clave === 'PENDIENTE'
+                  ? 'El plan aún no inicia'
+                  : 'Sin plan activo'
+          "
           tituloId="dash-aviso-title"
           (cerrar)="cerrarAviso()"
         />
@@ -206,34 +236,42 @@
             @case ('GRACIA') {
               <p class="dash-modal__lead">
                 El plan de <strong>{{ n.nombre }}</strong> venció el
-                <strong>{{ formatearDia(v.fin) }}</strong>.
+                <strong>{{ formatearDia(v.fin) }}</strong
+                >.
               </p>
               <p class="dash-modal__note">
                 Puedes seguir entrando
-                @if (v.dias !== null) { {{ v.dias }} {{ v.dias === 1 ? 'día' : 'días' }} más, }
-                hasta el <strong>{{ formatearDia(v.limiteGracia) }}</strong>. Después el acceso se
-                bloquea hasta que pagues el plan.
+                @if (v.dias !== null) {
+                  {{ v.dias }} {{ v.dias === 1 ? 'día' : 'días' }} más,
+                }
+                hasta el <strong>{{ formatearDia(v.limiteGracia) }}</strong
+                >. Después el acceso se bloquea hasta que pagues el plan.
               </p>
             }
             @case ('VENCIDO') {
               <p class="dash-modal__lead">
                 El plan de <strong>{{ n.nombre }}</strong> venció el
-                <strong>{{ formatearDia(v.fin) }}</strong>.
+                <strong>{{ formatearDia(v.fin) }}</strong
+                >.
               </p>
               <p class="dash-modal__note">
                 El plazo de {{ diasGracia }} días terminó el
-                <strong>{{ formatearDia(v.limiteGracia) }}</strong>. Para volver a administrar el
-                negocio hay que pagar el plan.
+                <strong>{{ formatearDia(v.limiteGracia) }}</strong
+                >. Para volver a administrar el negocio hay que pagar el plan.
               </p>
             }
             @case ('PENDIENTE') {
               <p class="dash-modal__lead">
                 El plan de <strong>{{ n.nombre }}</strong> inicia el
-                <strong>{{ formatearDia(v.inicio) }}</strong>.
+                <strong>{{ formatearDia(v.inicio) }}</strong
+                >.
               </p>
               <p class="dash-modal__note">
                 Podrás administrar el negocio desde ese día
-                @if (v.dias !== null && v.dias > 0) { (faltan {{ v.dias }} {{ v.dias === 1 ? 'día' : 'días' }}) }.
+                @if (v.dias !== null && v.dias > 0) {
+                  (faltan {{ v.dias }} {{ v.dias === 1 ? 'día' : 'días' }})
+                }
+                .
               </p>
             }
             @default {
@@ -268,7 +306,9 @@
               </button>
             }
             @case ('PENDIENTE') {
-              <button type="button" class="btn btn--primary" (click)="cerrarAviso()">Entendido</button>
+              <button type="button" class="btn btn--primary" (click)="cerrarAviso()">
+                Entendido
+              </button>
             }
             @default {
               <button type="button" class="btn btn--outline" (click)="cerrarAviso()">Cerrar</button>

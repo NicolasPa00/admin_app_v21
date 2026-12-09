@@ -14,29 +14,21 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { PersonalidadAsistenteComponent, PersonalidadAsistente } from './personalidad-asistente/personalidad-asistente';
-import { FormsModule } from '@angular/forms';
-import { DatePipe, DecimalPipe, isPlatformBrowser } from '@angular/common';
-import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
-  MessageSquare, Send, Loader2, AlertCircle, Bot, Clock, TriangleAlert, RefreshCw, Inbox,
-  Search, X, Check, Building2, CheckCheck, BotMessageSquare, Ban, BellOff,
-  Flag, ShieldAlert, MessageCircle, User, FileText, Settings, Smartphone, Pause, Play, ChartColumn,
-  ClipboardList, MousePointerClick, Reply, Sparkles, Download, Lock,
-  // Los de Ajustes, el historial de análisis y la vista previa del saludo (2026-11-03).
-  Bike, History, Info, Package, RotateCcw, ShoppingBag, Wallet, ChevronDown, ListChecks,
-  // Archivos, respuestas rápidas y barra de 24 h (2026-11-10).
-  Paperclip, Timer, Plus, Pencil, Trash2, ImageIcon, ChevronUp,
-  // La flecha de volver del chat a pantalla completa y el visor de fotos y videos (2026-11-11).
-  ArrowLeft, ChevronLeft, ChevronRight,
-  // Lo que llega sin texto: ubicación, contacto, reacción (2026-11-11).
-  MapPin, Contact, ThumbsUp,
-} from '../../../core/icons/phosphor';
+  PersonalidadAsistenteComponent,
+  PersonalidadAsistente,
+} from './personalidad-asistente/personalidad-asistente';
+import { FormsModule } from '@angular/forms';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
+import { LucideAngularModule } from 'lucide-angular';
+import { PROVEEDOR_ICONOS_BANDEJA } from './bandeja.iconos';
+import { MenuAcciones } from '../../../shared/menu-acciones/menu-acciones';
 
 import { BandejaService } from '../../data-access/bandeja.service';
 import { PantallaAnchaService } from '../../../core/services/pantalla-ancha.service';
 import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
 import { ToastService } from '../../../shared/toast/toast.service';
+import { AssetService } from '../../../core/services/asset.service';
 import {
   ConversacionBandeja,
   ConfiguracionReactivacion,
@@ -96,7 +88,6 @@ function textoDelDia(fecha: number, ahora = Date.now()): string {
   const texto = DIA_EN_LETRAS.format(fecha).replace(',', '');
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
-
 
 /**
  * BandejaComponent — donde el negocio contesta cuando el asistente no supo.
@@ -220,39 +211,194 @@ const ARCHIVOS_WHATSAPP: Record<string, { tipo: string; max: number }> = {
   'audio/ogg': { tipo: 'audio', max: 16 },
   'application/pdf': { tipo: 'document', max: 16 },
   'application/msword': { tipo: 'document', max: 16 },
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': { tipo: 'document', max: 16 },
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': {
+    tipo: 'document',
+    max: 16,
+  },
   'application/vnd.ms-excel': { tipo: 'document', max: 16 },
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': { tipo: 'document', max: 16 },
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': {
+    tipo: 'document',
+    max: 16,
+  },
   'application/vnd.ms-powerpoint': { tipo: 'document', max: 16 },
-  'application/vnd.openxmlformats-officedocument.presentationml.presentation': { tipo: 'document', max: 16 },
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': {
+    tipo: 'document',
+    max: 16,
+  },
   'text/plain': { tipo: 'document', max: 16 },
 };
 
 /** Los emojis del selector, por grupo. Los más usados en un chat de ventas primero. */
 const EMOJIS: { grupo: string; lista: string[] }[] = [
-  { grupo: 'Frecuentes', lista: ['😊', '🙌', '👍', '🙏', '❤️', '😂', '😉', '👌', '✅', '🔥', '🎉', '🤝', '👋', '😍', '🥰', '💯'] },
-  { grupo: 'Caras', lista: ['😀', '😃', '😄', '😁', '😅', '🤣', '🙂', '😇', '😌', '😋', '😎', '🤩', '🥳', '🤗', '🤔', '🤭', '😐', '😶', '🙄', '😏', '😮', '😯', '😲', '😴', '🤤', '😪', '😕', '😟', '🙁', '😢', '😭', '😤', '😡', '🥺', '😱', '🤯'] },
-  { grupo: 'Manos', lista: ['👍', '👎', '👏', '🙌', '👐', '🤲', '🙏', '✌️', '🤞', '🤟', '🤙', '👈', '👉', '👆', '👇', '☝️', '✋', '🖐️', '👊', '💪'] },
-  { grupo: 'Negocio', lista: ['📱', '💻', '⌚', '🎧', '🔋', '🔌', '📦', '🚚', '🛵', '🏍️', '🛒', '🏪', '💵', '💳', '🧾', '📍', '🕐', '📅', '📞', '✉️', '🎁', '🏷️', '🔧', '🛠️'] },
-  { grupo: 'Comida', lista: ['🍔', '🍟', '🍕', '🌭', '🌮', '🥪', '🍗', '🍖', '🥗', '🍝', '🍣', '🍩', '🍰', '🍦', '☕', '🥤', '🍺', '🧃'] },
-  { grupo: 'Símbolos', lista: ['❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '💖', '✨', '⭐', '🌟', '⚡', '💥', '✔️', '❌', '⚠️', '❗', '❓', '➡️', '⬅️', '🔝', '🆕', '🆗', '💲'] },
+  {
+    grupo: 'Frecuentes',
+    lista: [
+      '😊',
+      '🙌',
+      '👍',
+      '🙏',
+      '❤️',
+      '😂',
+      '😉',
+      '👌',
+      '✅',
+      '🔥',
+      '🎉',
+      '🤝',
+      '👋',
+      '😍',
+      '🥰',
+      '💯',
+    ],
+  },
+  {
+    grupo: 'Caras',
+    lista: [
+      '😀',
+      '😃',
+      '😄',
+      '😁',
+      '😅',
+      '🤣',
+      '🙂',
+      '😇',
+      '😌',
+      '😋',
+      '😎',
+      '🤩',
+      '🥳',
+      '🤗',
+      '🤔',
+      '🤭',
+      '😐',
+      '😶',
+      '🙄',
+      '😏',
+      '😮',
+      '😯',
+      '😲',
+      '😴',
+      '🤤',
+      '😪',
+      '😕',
+      '😟',
+      '🙁',
+      '😢',
+      '😭',
+      '😤',
+      '😡',
+      '🥺',
+      '😱',
+      '🤯',
+    ],
+  },
+  {
+    grupo: 'Manos',
+    lista: [
+      '👍',
+      '👎',
+      '👏',
+      '🙌',
+      '👐',
+      '🤲',
+      '🙏',
+      '✌️',
+      '🤞',
+      '🤟',
+      '🤙',
+      '👈',
+      '👉',
+      '👆',
+      '👇',
+      '☝️',
+      '✋',
+      '🖐️',
+      '👊',
+      '💪',
+    ],
+  },
+  {
+    grupo: 'Negocio',
+    lista: [
+      '📱',
+      '💻',
+      '⌚',
+      '🎧',
+      '🔋',
+      '🔌',
+      '📦',
+      '🚚',
+      '🛵',
+      '🏍️',
+      '🛒',
+      '🏪',
+      '💵',
+      '💳',
+      '🧾',
+      '📍',
+      '🕐',
+      '📅',
+      '📞',
+      '✉️',
+      '🎁',
+      '🏷️',
+      '🔧',
+      '🛠️',
+    ],
+  },
+  {
+    grupo: 'Comida',
+    lista: [
+      '🍔',
+      '🍟',
+      '🍕',
+      '🌭',
+      '🌮',
+      '🥪',
+      '🍗',
+      '🍖',
+      '🥗',
+      '🍝',
+      '🍣',
+      '🍩',
+      '🍰',
+      '🍦',
+      '☕',
+      '🥤',
+      '🍺',
+      '🧃',
+    ],
+  },
+  {
+    grupo: 'Símbolos',
+    lista: [
+      '❤️',
+      '🧡',
+      '💛',
+      '💚',
+      '💙',
+      '💜',
+      '🖤',
+      '💖',
+      '✨',
+      '⭐',
+      '🌟',
+      '⚡',
+      '💥',
+      '✔️',
+      '❌',
+      '⚠️',
+      '❗',
+      '❓',
+      '➡️',
+      '⬅️',
+      '🔝',
+      '🆕',
+      '🆗',
+      '💲',
+    ],
+  },
 ];
-
-/**
- * Los íconos que pinta la Bandeja. Tiene su PROPIO proveedor y, como LUCIDE_ICONS es `multi`, el
- * más cercano tapa al de la app: un ícono que no esté aquí no sale aunque exista en
- * `core/icons/phosphor` (y Angular corta el render). Exportado para que
- * `bandeja.iconos.spec.ts` lo compare con la plantilla.
- */
-export const ICONOS_BANDEJA = {
-  MessageSquare, Send, Loader2, AlertCircle, Bot, Clock, TriangleAlert,
-  RefreshCw, Inbox, Search, X, Check, Building2, CheckCheck, BotMessageSquare, Ban, BellOff,
-  Flag, ShieldAlert, MessageCircle, User, FileText, Settings, Smartphone, Pause, Play, ChartColumn,
-  ClipboardList, MousePointerClick, Reply, Sparkles, Download, Lock,
-  Bike, History, Info, Package, RotateCcw, ShoppingBag, Wallet, ChevronDown, ListChecks,
-  Paperclip, Timer, Plus, Pencil, Trash2, ImageIcon, ChevronUp, ArrowLeft, ChevronLeft, ChevronRight,
-  MapPin, Contact, ThumbsUp,
-};
 
 /**
  * Lo que WhatsApp entrega sin texto y el backend guarda como `[tipo]`: en la burbuja se dice en
@@ -269,20 +415,21 @@ const SIN_TEXTO: Record<string, { icono: string; texto: string }> = {
   selector: 'app-bandeja',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DatePipe, DecimalPipe, LucideAngularModule, ModalCabeceraComponent, PersonalidadAsistenteComponent],
+  imports: [
+    FormsModule,
+    DatePipe,
+    LucideAngularModule,
+    ModalCabeceraComponent,
+    PersonalidadAsistenteComponent,
+  ],
   // `viewProviders` y no `providers`: los `providers` también los ven los hijos PROYECTADOS
   // (<ng-content>), y como LUCIDE_ICONS es multi, un ícono declarado por quien proyecta (el botón
   // «Tu número» de WhatsApp) se buscaba aquí, no lo encontraba y cortaba el render de la bandeja.
-  viewProviders: [
-    {
-      provide: LUCIDE_ICONS,
-      multi: true,
-      useValue: new LucideIconProvider(ICONOS_BANDEJA),
-    },
-  ],
+  viewProviders: [PROVEEDOR_ICONOS_BANDEJA],
   // Tocar fuera del panel de emojis lo cierra, como cualquier menú (2026-11-11).
   host: {
-    '(document:pointerdown)': 'alTocarFuera($event)',
+    '(document:pointerdown)': 'alTocarFuera($event); menu.clicFuera($event)',
+    '(window:resize)': 'menu.cerrar(false)',
     '(document:keydown.escape)': 'emojisAbierto.set(false)',
   },
   templateUrl: './bandeja.component.html',
@@ -297,6 +444,14 @@ export class BandejaComponent implements OnInit, OnDestroy {
   private readonly toast = inject(ToastService);
   /** ¿Esta instancia tiene pedido el ancho completo al layout? Para soltarlo una sola vez. */
   private anchoPedido = false;
+  /**
+   * ≤480 px (teléfono): el texto de ayuda del compositor va corto para caber en UNA línea
+   * («Escribe un mensaje»); la pista de «/» se pierde ahí, pero el botón de respuestas rápidas
+   * sigue al lado. Se escucha el cambio (girar el teléfono).
+   */
+  protected readonly angosta = signal(false);
+  private consultaAngosta: MediaQueryList | null = null;
+  private readonly alCambiarAncho = (e: MediaQueryListEvent) => this.angosta.set(e.matches);
   private temporizador: ReturnType<typeof setInterval> | null = null;
 
   /** El contenedor del hilo. Se necesita para bajarlo, no para leerlo. */
@@ -338,6 +493,12 @@ export class BandejaComponent implements OnInit, OnDestroy {
   readonly sinAjustesDeNegocio = input(false);
   /** Conversación que se abre al cargar: el enlace del correo que avisa a los asesores. */
   readonly conversacionInicial = input<string | null>(null);
+  /**
+   * El número desde el que salen los mensajes, para la nota del panel vacío (2026-12-06). Lo pasa
+   * quien lo sabe (la pantalla de WhatsApp de EscalApp): `undefined` = no se sabe (se nombra solo
+   * el negocio); `null` = se sabe que no hay número conectado.
+   */
+  readonly numeroEnvio = input<string | null | undefined>(undefined);
   private conversacionInicialAbierta = false;
   readonly gestionarNumero = output<void>();
 
@@ -389,7 +550,8 @@ export class BandejaComponent implements OnInit, OnDestroy {
   readonly ventanaViva = computed(() => {
     const v = this.detalle()?.ventana;
     const expira = v?.expira_en ? Date.parse(v.expira_en) : NaN;
-    if (!v || Number.isNaN(expira)) return { abierta: false, restanteMs: 0, fraccion: 0, nivel: 'cerrada' as NivelVentana };
+    if (!v || Number.isNaN(expira))
+      return { abierta: false, restanteMs: 0, fraccion: 0, nivel: 'cerrada' as NivelVentana };
     const restanteMs = Math.max(0, expira - this.ahora());
     return {
       abierta: restanteMs > 0,
@@ -403,12 +565,17 @@ export class BandejaComponent implements OnInit, OnDestroy {
   readonly textoVentana = computed(() => textoRestante(this.ventanaViva().restanteMs));
 
   /** La ventana de una fila de la lista, o `null` si ya está cerrada (no se pinta nada). */
-  ventanaDeLista(c: ConversacionBandeja): { texto: string; nivel: NivelVentana; fraccion: number } | null {
+  ventanaDeLista(
+    c: ConversacionBandeja,
+  ): { texto: string; nivel: NivelVentana; fraccion: number } | null {
     if (!c.ultimo_entrante_en) return null;
     const restanteMs = Date.parse(c.ultimo_entrante_en) + VENTANA_MS - this.ahora();
     if (!(restanteMs > 0)) return null;
     return {
-      texto: restanteMs >= 3600000 ? `${Math.floor(restanteMs / 3600000)} h` : `${Math.max(1, Math.floor(restanteMs / 60000))} min`,
+      texto:
+        restanteMs >= 3600000
+          ? `${Math.floor(restanteMs / 3600000)} h`
+          : `${Math.max(1, Math.floor(restanteMs / 60000))} min`,
       nivel: nivelVentana(restanteMs),
       fraccion: Math.min(1, restanteMs / VENTANA_MS),
     };
@@ -441,7 +608,10 @@ export class BandejaComponent implements OnInit, OnDestroy {
         const actual = this.detalle();
         if (!actual || actual.conversacion.id_conversacion !== id) return;
         const ya = new Set(actual.mensajes.map((m) => m.id_mensaje));
-        this.detalle.set({ ...actual, mensajes: [...mensajes.filter((m) => !ya.has(m.id_mensaje)), ...actual.mensajes] });
+        this.detalle.set({
+          ...actual,
+          mensajes: [...mensajes.filter((m) => !ya.has(m.id_mensaje)), ...actual.mensajes],
+        });
         this.hayAnteriores.set(hay_anteriores);
         this.pedirArchivos(id, mensajes);
         // Lo nuevo entra ARRIBA: se corre el scroll lo mismo que creció, y el mensaje que se
@@ -495,16 +665,21 @@ export class BandejaComponent implements OnInit, OnDestroy {
   adjuntar(archivo: File): void {
     const regla = ARCHIVOS_WHATSAPP[(archivo.type || '').toLowerCase()];
     if (!regla) {
-      this.errorEnvio.set('WhatsApp no acepta ese tipo de archivo. Fotos en JPG o PNG, videos en MP4, y documentos PDF, Word, Excel o PowerPoint.');
+      this.errorEnvio.set(
+        'WhatsApp no acepta ese tipo de archivo. Fotos en JPG o PNG, videos en MP4, y documentos PDF, Word, Excel o PowerPoint.',
+      );
       return;
     }
     if (archivo.size > regla.max * 1024 * 1024) {
-      this.errorEnvio.set(`Ese archivo pesa demasiado: WhatsApp acepta hasta ${regla.max} MB para este tipo.`);
+      this.errorEnvio.set(
+        `Ese archivo pesa demasiado: WhatsApp acepta hasta ${regla.max} MB para este tipo.`,
+      );
       return;
     }
     this.quitarAdjunto();
     this.errorEnvio.set(null);
-    const url = regla.tipo === 'image' || regla.tipo === 'video' ? URL.createObjectURL(archivo) : null;
+    const url =
+      regla.tipo === 'image' || regla.tipo === 'video' ? URL.createObjectURL(archivo) : null;
     this.adjunto.set({ archivo, url, tipo: regla.tipo });
   }
 
@@ -515,7 +690,9 @@ export class BandejaComponent implements OnInit, OnDestroy {
   }
 
   tamanoLegible(bytes: number): string {
-    return bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    return bytes >= 1048576
+      ? `${(bytes / 1048576).toFixed(1)} MB`
+      : `${Math.max(1, Math.round(bytes / 1024))} KB`;
   }
 
   // ── Emojis ──
@@ -585,12 +762,16 @@ export class BandejaComponent implements OnInit, OnDestroy {
     if (this.rapidasAbierto()) return todas;
     if (q === null || this.rapidasDescartadas() === this.borrador()) return [];
     const empieza = todas.filter((r) => r.atajo.startsWith(q));
-    const contiene = todas.filter((r) => !r.atajo.startsWith(q) && (r.atajo.includes(q) || r.texto.toLowerCase().includes(q)));
+    const contiene = todas.filter(
+      (r) => !r.atajo.startsWith(q) && (r.atajo.includes(q) || r.texto.toLowerCase().includes(q)),
+    );
     return [...empieza, ...contiene].slice(0, 8);
   });
 
   readonly mostrandoRapidas = computed(
-    () => this.rapidasAbierto() || (this.consultaRapida() !== null && this.rapidasDescartadas() !== this.borrador()),
+    () =>
+      this.rapidasAbierto() ||
+      (this.consultaRapida() !== null && this.rapidasDescartadas() !== this.borrador()),
   );
 
   alternarRapidas(): void {
@@ -819,6 +1000,17 @@ export class BandejaComponent implements OnInit, OnDestroy {
   readonly infoAbierta = signal(false);
   /** La ventana «Configuración del asistente» (vuelve tras, entrega, domicilio, info). */
   readonly configAbierta = signal(false);
+
+  // ── «Más acciones» de la barra (rediseño 2026-12, tanda 3) ──
+  // Configuración del asistente, Informe y Gestionar número: lo que se usa poco va en «···».
+  // Las mismas condiciones con las que antes se pintaba cada botón en la barra.
+  protected readonly menu = new MenuAcciones('bdj-menu', 272);
+  readonly opcionesMas = computed(
+    () =>
+      (this.config() && !this.sinAjustesDeNegocio() ? 1 : 0) +
+      (this.config()?.puede_editar ? 1 : 0) +
+      (this.mostrarGestionarNumero() ? 1 : 0),
+  );
   readonly infoTexto = signal('');
   readonly guardandoInfo = signal(false);
 
@@ -879,7 +1071,9 @@ export class BandejaComponent implements OnInit, OnDestroy {
   variacion(actual: number, anterior: number): string {
     if (!anterior) return '';
     const p = Math.round((100 * (actual - anterior)) / anterior);
-    return p === 0 ? 'igual que antes' : `${p > 0 ? '+' : '−'}${Math.abs(p)} % frente al periodo anterior`;
+    return p === 0
+      ? 'igual que antes'
+      : `${p > 0 ? '+' : '−'}${Math.abs(p)} % frente al periodo anterior`;
   }
 
   // ── Recomendaciones con IA (fase 2 del diagnóstico) ──────────────────────────────────────
@@ -1005,7 +1199,9 @@ export class BandejaComponent implements OnInit, OnDestroy {
   resumenAnalisis(a: AnalisisResumido): string {
     if (a.tipo === 'revision') {
       const n = a.resumen.pendientes ?? 0;
-      return n === 0 ? 'Revisión de la carta · sin puntos por mejorar' : `Revisión de la carta · ${n} ${n === 1 ? 'punto' : 'puntos'} por mejorar`;
+      return n === 0
+        ? 'Revisión de la carta · sin puntos por mejorar'
+        : `Revisión de la carta · ${n} ${n === 1 ? 'punto' : 'puntos'} por mejorar`;
     }
     const c = a.resumen.cambios ?? 0;
     return `Análisis con IA · ${c} ${c === 1 ? 'cambio propuesto' : 'cambios propuestos'}`;
@@ -1013,16 +1209,17 @@ export class BandejaComponent implements OnInit, OnDestroy {
 
   // ── Personalidad del asistente (2026-11-03) ─────────────────────────────────────────────
   /** El nombre del negocio de los ajustes, para la vista previa del saludo. */
-  readonly nombreNegocioConfig = computed(() => {
-    const id = this.negocioConfig();
-    return this.negocios().find((n) => n.id_negocio === id)?.nombre ?? '';
-  });
+  // Con el negocio fijado (pestaña Inquilinos) la lista de negocios puede no traerlo: entonces se
+  // toma de las conversaciones, en vez de pintar «Tu negocio» en la vista previa.
+  readonly nombreNegocioConfig = computed(() => this.negocioDelNumero() ?? '');
 
   personalidadGuardada(p: PersonalidadAsistente | null): void {
     const c = this.config();
     if (c) this.config.set({ ...c, asistente_personalidad: p });
     this.toast.exito(
-      p ? 'Listo: así se presentará el asistente desde el próximo saludo.' : 'El asistente vuelve a presentarse como siempre.',
+      p
+        ? 'Listo: así se presentará el asistente desde el próximo saludo.'
+        : 'El asistente vuelve a presentarse como siempre.',
     );
   }
 
@@ -1174,6 +1371,59 @@ export class BandejaComponent implements OnInit, OnDestroy {
 
   readonly escaladas = computed(() => this.conversaciones().filter((c) => c.escalada).length);
 
+  // ── El panel sin conversación abierta (2026-12-06) ─────────────────────────────────────────
+  // Era un vacío blanco con «Elige una conversación». Ahora lleva el papel del chat, el isotipo
+  // en verde WhatsApp y las cifras del día que la lista ya tiene: no pide nada al servidor.
+
+  /** El isotipo blanco de la marca, sobre el círculo verde. El mismo archivo que la barra. */
+  readonly isotipo = inject(AssetService).getAssetPath('marca/isotipo-blanco.svg');
+
+  /** Conversaciones de hoy que lleva el asistente: ni esperan a una persona ni las tomó una. */
+  readonly atendidasHoy = computed(() => {
+    const hoy = new Date(this.ahora()).toDateString();
+    return this.conversaciones().filter((c) => {
+      const ultimo = c.ultimo_mensaje_en ?? c.creado_en;
+      return (
+        !c.escalada &&
+        c.estado !== 'handoff_humano' &&
+        c.estado !== 'bloqueada' &&
+        !!ultimo &&
+        new Date(ultimo).toDateString() === hoy
+      );
+    }).length;
+  });
+
+  /** El negocio dueño del número: el fijado o filtrado, o el único que aparece en la lista. */
+  readonly negocioDelNumero = computed<string | null>(() => {
+    const id = this.negocioConfig();
+    const porId = id === null ? null : this.negocios().find((n) => n.id_negocio === id)?.nombre;
+    if (porId) return porId;
+    const nombres = new Set(
+      this.conversaciones()
+        .map((c) => c.negocio)
+        .filter((n) => !!n),
+    );
+    return nombres.size === 1 ? [...nombres][0] : null;
+  });
+
+  /** La nota del candado. Varios negocios sin filtro: cada uno escribe desde el suyo. */
+  readonly notaEnvio = computed(() => {
+    const numero = this.numeroEnvio();
+    const negocio = this.negocioDelNumero();
+    if (numero === null) {
+      return negocio
+        ? `${negocio} aún no tiene un número conectado: lo que escribas no saldrá hasta conectarlo`
+        : 'Aún no hay un número conectado: lo que escribas no saldrá hasta conectarlo';
+    }
+    // Solo un número de verdad («conectado» es lo que pone WhatsApp cuando no trae el E.164).
+    if (numero && /\d/.test(numero) && negocio)
+      return `Los mensajes se envían desde el ${numero} de ${negocio}`;
+    if (negocio) return `Los mensajes se envían desde el número de ${negocio}`;
+    if (this.variosNegocios() && this.negocioActivo() === null)
+      return 'Cada mensaje sale del número del negocio de esa conversación';
+    return 'Los mensajes se envían desde el número del negocio';
+  });
+
   /** La búsqueda sí es local: filtra lo que ya está en pantalla, como la de WhatsApp. */
   // ── Conversaciones que esperan respuesta y YA se abrieron ──
   // Pedido del dueño (2026-10-02): el recuadro de «espera respuesta» se quita al ABRIR la
@@ -1197,7 +1447,8 @@ export class BandejaComponent implements OnInit, OnDestroy {
     const nuevas = { ...this.vistas(), [c.id_conversacion]: marca };
     // Tope: las más viejas se olvidan (el orden de inserción de un objeto se conserva).
     const claves = Object.keys(nuevas);
-    for (const k of claves.slice(0, Math.max(0, claves.length - BandejaComponent.MAX_VISTAS))) delete nuevas[k];
+    for (const k of claves.slice(0, Math.max(0, claves.length - BandejaComponent.MAX_VISTAS)))
+      delete nuevas[k];
     this.vistas.set(nuevas);
     if (!isPlatformBrowser(this.platformId)) return;
     try {
@@ -1221,7 +1472,9 @@ export class BandejaComponent implements OnInit, OnDestroy {
     const q = this.busqueda().trim().toLowerCase();
     const lista = q
       ? this.conversaciones().filter((c) =>
-          `${this.quien(c)} ${c.perfil_nombre ?? ''} ${c.id_externo} ${c.ultimo_texto ?? ''}`.toLowerCase().includes(q),
+          `${this.quien(c)} ${c.perfil_nombre ?? ''} ${c.id_externo} ${c.ultimo_texto ?? ''}`
+            .toLowerCase()
+            .includes(q),
         )
       : this.conversaciones();
     // Por fecha, como siempre: anclar arriba las que esperan respuesta se probó y se retiró el
@@ -1276,6 +1529,15 @@ export class BandejaComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Dólares en es-CO y de una sola forma en todo el panel: `US$3,07` (sin espacio). */
+  usd(valor: number | null | undefined, decimales = 2): string {
+    const cifra = new Intl.NumberFormat('es-CO', {
+      minimumFractionDigits: decimales,
+      maximumFractionDigits: decimales,
+    }).format(Number(valor ?? 0));
+    return `US$${cifra}`;
+  }
+
   private claveVistaPrep(idNegocio: number): string {
     return `escalapp.preparacion.vista.${idNegocio}`;
   }
@@ -1286,11 +1548,16 @@ export class BandejaComponent implements OnInit, OnDestroy {
       next: (p) => {
         if (this.negocioConfig() !== idNegocio) return;
         this.preparacion.set(p);
-        if (!abrirSiFalta || !p || p.pendientes === 0) return;
+        // Se abre sola solo con algo CRÍTICO (rediseño 2026-12): con solo «recomendados» basta el
+        // sello de la barra, y la ventana tapaba la pantalla a quien solo entraba a mirar.
+        if (!abrirSiFalta || !p || p.criticos === 0) return;
         let yaVista = false;
         if (isPlatformBrowser(this.platformId)) {
           try {
-            yaVista = sessionStorage.getItem(this.claveVistaPrep(idNegocio)) === '1';
+            // localStorage y no sessionStorage: cerrada una vez, no vuelve en cada pestaña nueva.
+            // Se guarda CUÁNTOS críticos había al cerrarla: si mañana aparece uno nuevo, el número
+            // cambia y la ventana vuelve a abrirse sola una vez.
+            yaVista = localStorage.getItem(this.claveVistaPrep(idNegocio)) === `1:${p.criticos}`;
           } catch {
             yaVista = false;
           }
@@ -1306,7 +1573,7 @@ export class BandejaComponent implements OnInit, OnDestroy {
     const id = this.negocioConfig();
     if (id === null || !isPlatformBrowser(this.platformId)) return;
     try {
-      sessionStorage.setItem(this.claveVistaPrep(id), '1');
+      localStorage.setItem(this.claveVistaPrep(id), `1:${this.preparacion()?.criticos ?? 0}`);
     } catch {
       /* sin almacenamiento: solo se vuelve a abrir al recargar */
     }
@@ -1400,7 +1667,8 @@ export class BandejaComponent implements OnInit, OnDestroy {
 
   guardarDomicilio(): void {
     const c = this.config();
-    if (!c || !this.domicilioSucio() || !this.domicilioValido() || this.guardandoDomicilio()) return;
+    if (!c || !this.domicilioSucio() || !this.domicilioValido() || this.guardandoDomicilio())
+      return;
 
     const min = this.domicilioMin();
     // Un «máximo» igual al mínimo no es un rango: se guarda como valor único.
@@ -1492,10 +1760,20 @@ export class BandejaComponent implements OnInit, OnDestroy {
     if (!d) return [];
     const items: ItemHilo[] = [
       ...d.mensajes.map(
-        (m): ItemHilo => ({ tipo: 'msg', clave: `m-${m.id_mensaje}`, fecha: Date.parse(m.creado_en), m }),
+        (m): ItemHilo => ({
+          tipo: 'msg',
+          clave: `m-${m.id_mensaje}`,
+          fecha: Date.parse(m.creado_en),
+          m,
+        }),
       ),
       ...(d.retomadas ?? []).map(
-        (r, i): ItemHilo => ({ tipo: 'retomo', clave: `r-${i}-${r.fecha}`, fecha: Date.parse(r.fecha), r }),
+        (r, i): ItemHilo => ({
+          tipo: 'retomo',
+          clave: `r-${i}-${r.fecha}`,
+          fecha: Date.parse(r.fecha),
+          r,
+        }),
       ),
       ...this.locales().map(
         (m): ItemHilo => ({ tipo: 'msg', clave: m.id_mensaje, fecha: Date.parse(m.creado_en), m }),
@@ -1512,7 +1790,12 @@ export class BandejaComponent implements OnInit, OnDestroy {
       }
       const dia = DIA_BOGOTA.format(it.fecha);
       if (dia !== diaAnterior) {
-        conDias.push({ tipo: 'dia', clave: `d-${dia}`, fecha: it.fecha, texto: textoDelDia(it.fecha) });
+        conDias.push({
+          tipo: 'dia',
+          clave: `d-${dia}`,
+          fecha: it.fecha,
+          texto: textoDelDia(it.fecha),
+        });
         diaAnterior = dia;
       }
       conDias.push(it);
@@ -1541,6 +1824,11 @@ export class BandejaComponent implements OnInit, OnDestroy {
     this.reloj = setInterval(() => this.ahora.set(Date.now()), 30000);
     // Al volver a la pestaña se refresca enseguida, sin esperar al siguiente latido.
     document.addEventListener('visibilitychange', this.alVolverALaPestana);
+    if (typeof matchMedia === 'function') {
+      this.consultaAngosta = matchMedia('(max-width: 30rem)');
+      this.angosta.set(this.consultaAngosta.matches);
+      this.consultaAngosta.addEventListener?.('change', this.alCambiarAncho);
+    }
     this.cargarRapidas();
   }
 
@@ -1550,6 +1838,7 @@ export class BandejaComponent implements OnInit, OnDestroy {
     if (this.reloj) clearInterval(this.reloj);
     if (isPlatformBrowser(this.platformId)) {
       document.removeEventListener('visibilitychange', this.alVolverALaPestana);
+      this.consultaAngosta?.removeEventListener?.('change', this.alCambiarAncho);
     }
     this.quitarAdjunto();
     if (this.anchoPedido) this.pantallaAncha.soltar();
@@ -1710,7 +1999,11 @@ export class BandejaComponent implements OnInit, OnDestroy {
     }
   }
 
-  private cargarArchivo(idConversacion: string, idMensaje: string, alTerminar?: (url: string) => void): void {
+  private cargarArchivo(
+    idConversacion: string,
+    idMensaje: string,
+    alTerminar?: (url: string) => void,
+  ): void {
     this.archivos.update((a) => ({ ...a, [idMensaje]: { estado: 'cargando' } }));
     this.service.archivoDeMensaje(idConversacion, idMensaje).subscribe({
       next: (blob) => {
@@ -1775,7 +2068,9 @@ export class BandejaComponent implements OnInit, OnDestroy {
         : [],
     ),
   );
-  readonly visorIndice = computed(() => this.medios().findIndex((m) => m.id_mensaje === this.visorId()));
+  readonly visorIndice = computed(() =>
+    this.medios().findIndex((m) => m.id_mensaje === this.visorId()),
+  );
   readonly visorActual = computed(() => this.medios()[this.visorIndice()] ?? null);
 
   verMedio(m: MensajeBandeja): void {
@@ -1807,13 +2102,16 @@ export class BandejaComponent implements OnInit, OnDestroy {
   /** Un toque en lo oscuro (fuera de la foto y de los botones) cierra, como en WhatsApp. */
   alClicVisor(ev: MouseEvent): void {
     const t = ev.target as HTMLElement | null;
-    if (t && (t === ev.currentTarget || t.classList.contains('bdj-visor__escena'))) this.cerrarVisor();
+    if (t && (t === ev.currentTarget || t.classList.contains('bdj-visor__escena')))
+      this.cerrarVisor();
   }
 
   /** El nombre con que se descarga: el del archivo si lo trae, o uno por su tipo. */
   nombreDescarga(m: MensajeBandeja): string {
     if (m.media?.nombre) return m.media.nombre;
-    const ext = (m.media?.mime ?? '').split('/')[1]?.split(';')[0] || (m.media?.tipo === 'video' ? 'mp4' : 'jpg');
+    const ext =
+      (m.media?.mime ?? '').split('/')[1]?.split(';')[0] ||
+      (m.media?.tipo === 'video' ? 'mp4' : 'jpg');
     return `${m.media?.tipo === 'video' ? 'video' : 'foto'}-${m.creado_en.slice(0, 10)}.${ext}`;
   }
 
@@ -1832,9 +2130,13 @@ export class BandejaComponent implements OnInit, OnDestroy {
   /** Qué es, en palabras, para los avisos («Cargando la foto…»). */
   nombreDeArchivo(tipo: string): string {
     return (
-      { image: 'la foto', sticker: 'el sticker', audio: 'el audio', video: 'el video', document: 'el documento' }[
-        tipo
-      ] ?? 'el archivo'
+      {
+        image: 'la foto',
+        sticker: 'el sticker',
+        audio: 'el audio',
+        video: 'el video',
+        document: 'el documento',
+      }[tipo] ?? 'el archivo'
     );
   }
 
@@ -1927,7 +2229,8 @@ export class BandejaComponent implements OnInit, OnDestroy {
     this.bloqueando.set(true);
     this.errorBloqueo.set(null);
 
-    this.service.bloquear(actual.conversacion.id_conversacion, this.motivoBloqueo().trim() || undefined)
+    this.service
+      .bloquear(actual.conversacion.id_conversacion, this.motivoBloqueo().trim() || undefined)
       .subscribe({
         next: () => {
           this.detalle.set({
@@ -1942,7 +2245,9 @@ export class BandejaComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.bloqueando.set(false);
-          this.errorBloqueo.set(err?.error?.message || 'No se pudo reportar y bloquear al usuario.');
+          this.errorBloqueo.set(
+            err?.error?.message || 'No se pudo reportar y bloquear al usuario.',
+          );
           this.toast.errorHttp(err, 'No se pudo reportar y bloquear al usuario.');
         },
       });
@@ -2014,7 +2319,12 @@ export class BandejaComponent implements OnInit, OnDestroy {
       creado_en: new Date().toISOString(),
       origen: 'humano',
       media: adjunto
-        ? { tipo: adjunto.tipo, mime: adjunto.archivo.type, caption: texto || null, nombre: adjunto.archivo.name }
+        ? {
+            tipo: adjunto.tipo,
+            mime: adjunto.archivo.type,
+            caption: texto || null,
+            nombre: adjunto.archivo.name,
+          }
         : null,
       local: adjunto ? { url: adjunto.url, estado: 'subiendo' } : undefined,
     };
@@ -2048,9 +2358,7 @@ export class BandejaComponent implements OnInit, OnDestroy {
         if (adjunto) this.adjunto.set(adjunto);
         // El 409 es el caso previsto —la ventana se cerró mientras escribía— y merece el
         // mensaje del backend, que dice exactamente qué pasó.
-        this.errorEnvio.set(
-          err?.error?.message ?? 'No se pudo enviar. Inténtalo de nuevo.',
-        );
+        this.errorEnvio.set(err?.error?.message ?? 'No se pudo enviar. Inténtalo de nuevo.');
         if (err?.status === 409) this.cargarHilo(id, true);
       },
     });
@@ -2087,7 +2395,8 @@ export class BandejaComponent implements OnInit, OnDestroy {
    * teléfono, y mostrarlos como «+1084…» invita a llamar a un número que no existe.
    */
   contacto(c: ConversacionBandeja): string {
-    if (this.esIdSinNumero(c.id_externo) && !c.telefono_e164) return 'WhatsApp no comparte su número';
+    if (this.esIdSinNumero(c.id_externo) && !c.telefono_e164)
+      return 'WhatsApp no comparte su número';
     // Sin nombre, el título ya ES el número: repetirlo debajo («+57 315… / 573156…») solo
     // ocupa el renglón que en el teléfono no sobra (auditoría móvil, 2026-10-16).
     if (!this.tieneNombre(c) && !this.nombreDePerfil(c)) return 'Sin nombre en WhatsApp';
@@ -2194,7 +2503,9 @@ export class BandejaComponent implements OnInit, OnDestroy {
    * El formulario de entrega, en el orden en que el cliente lo llenó y con nombres de persona.
    * Lo que no esté en la lista (un campo nuevo) va al final con su clave tal cual.
    */
-  camposFormulario(f: Record<string, string>): { clave: string; etiqueta: string; valor: string }[] {
+  camposFormulario(
+    f: Record<string, string>,
+  ): { clave: string; etiqueta: string; valor: string }[] {
     const ORDEN: Record<string, string> = {
       entrega: 'Cómo lo recibe',
       barrio: 'Barrio',
@@ -2243,8 +2554,11 @@ export class BandejaComponent implements OnInit, OnDestroy {
       .replace(/'/g, '&#39;');
     const marca = (s: string, signo: string, etiqueta: string): string =>
       s.replace(
-        new RegExp(`(^|[\\s(¡¿"'«\\-])\\${signo}(?=\\S)([^${signo}\\n]*?\\S)\\${signo}(?=$|[\\s.,;:!?)»"'\\-])`, 'g'),
-        `$1<${etiqueta}>$2</${etiqueta}>`
+        new RegExp(
+          `(^|[\\s(¡¿"'«\\-])\\${signo}(?=\\S)([^${signo}\\n]*?\\S)\\${signo}(?=$|[\\s.,;:!?)»"'\\-])`,
+          'g',
+        ),
+        `$1<${etiqueta}>$2</${etiqueta}>`,
       );
     // Los enlaces se apartan ANTES de las marcas: un `_` o un `*` dentro de una dirección web no
     // es cursiva ni negrita. Se cortan antes de la puntuación final y de las comillas (escapadas).

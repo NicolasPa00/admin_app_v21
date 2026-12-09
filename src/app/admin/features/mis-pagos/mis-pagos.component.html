@@ -8,10 +8,12 @@
     <p class="mp__subtitle">La mensualidad de EscalApp de tus negocios</p>
   </header>
 
-  <!-- Varios negocios: un chip por cada uno. Con uno solo no se dibuja nada. -->
+  <!-- Varios negocios: un chip por cada uno (con más de 6, campo con buscador). Con uno solo no
+       se dibuja nada. -->
   <app-selector-negocio
     idBase="mp-neg"
-    [conPanel]="true"
+    [conPanel]="conPestanasNegocio()"
+    [envolver]="true"
     [negocios]="opcionesNegocio()"
     [seleccionado]="idActivo()"
     (cambiar)="elegirNegocio($event)"
@@ -72,21 +74,27 @@
 
   @for (c of visibles(); track idDe(c)) {
     <section
-      class="mp__negocio"
-      [attr.role]="variosNegocios() ? 'tabpanel' : null"
-      [attr.id]="variosNegocios() ? 'mp-neg-panel-' + idDe(c) : null"
-      [attr.aria-labelledby]="variosNegocios() ? 'mp-neg-tab-' + idDe(c) : null"
+      class="mp__negocio es-card"
+      [attr.role]="conPestanasNegocio() ? 'tabpanel' : null"
+      [attr.id]="conPestanasNegocio() ? 'mp-neg-panel-' + idDe(c) : null"
+      [attr.aria-labelledby]="conPestanasNegocio() ? 'mp-neg-tab-' + idDe(c) : null"
     >
+      <!-- El negocio y, debajo, su plan con el sello al lado: lo que se viene a mirar. -->
       <header class="mp__negocio-head">
-        <div class="mp__negocio-titulo">
-          <h2>{{ c.negocio }}</h2>
-          @if (c.plan) { <span class="mp__meta">{{ c.plan }}</span> }
+        <h2>{{ c.negocio }}</h2>
+        <div class="mp__negocio-plan">
+          @if (c.plan) {
+            <span class="mp__plan-nombre">{{ c.plan }}</span>
+          }
+          @if (c.sin_plan) {
+            <span [class]="sello(null)">Sin plan</span>
+          } @else if (c.es_prueba && estaAlDia(c.vencimiento)) {
+            <!-- En prueba, «Al día» junto a «Prueba gratuita» se contradecía: el sello dice la prueba. -->
+            <span class="es-sello es-sello--info">En prueba</span>
+          } @else {
+            <span [class]="sello(c.vencimiento)">{{ c.vencimiento.etiqueta }}</span>
+          }
         </div>
-        @if (c.sin_plan) {
-          <span class="mp__chip mp__chip--warning">Sin plan</span>
-        } @else {
-          <span [class]="'mp__chip mp__chip--' + c.vencimiento.tono">{{ c.vencimiento.etiqueta }}</span>
-        }
       </header>
 
       <!--
@@ -94,11 +102,10 @@
         puede hacer es elegir el primero, y al elegirlo el negocio pasa al flujo de siempre.
       -->
       @if (c.sin_plan) {
+        <!-- Sin capa alrededor: los planes son tarjetas y no van una dentro de otra. -->
         <div class="mp__sinplan" role="status">
-          <h3 class="mp__sinplan-titulo">
-            <lucide-icon name="alert-circle" [size]="18" aria-hidden="true" />
-            Este negocio aún no tiene plan
-          </h3>
+          <!-- Sin ícono: el sello «Sin plan» de arriba ya avisa. -->
+          <h3 class="mp__sinplan-titulo">Este negocio aún no tiene plan</h3>
           <p class="mp__meta">
             Elige uno para empezar. Te generamos el cobro del primer mes y, cuando lo pagues, tu
             negocio queda activo.
@@ -112,106 +119,115 @@
               [planes]="c.planes!"
               [ocupadoId]="eligiendoPlan()"
               [deshabilitado]="eligiendoPlan() !== null"
-              (elegir)="elegirPrimerPlanPorId(c, $event)" />
+              (elegir)="elegirPrimerPlanPorId(c, $event)"
+            />
           }
         </div>
       } @else {
+        <!-- Una sola fecha, la que importa: cuándo vence o venció el plan. En «Pagar mi plan» sin
+             facturas la dice la destacada «Tu mensualidad», así que aquí no se repite. -->
+        @if (!muestraMensualidad(c)) {
+          <p class="mp__vigencia" [class.mp__vigencia--alerta]="!estaAlDia(c.vencimiento)">
+            <lucide-icon name="clock" [size]="14" aria-hidden="true" />
+            {{ detalleVigencia(c.vencimiento, !!c.es_prueba) }}
+          </p>
+        }
 
-      <!-- Una sola fecha, la que importa: cuándo vence o venció el plan. -->
-      <p class="mp__vigencia" [class.mp__vigencia--alerta]="!estaAlDia(c.vencimiento)">
-        <lucide-icon name="clock" [size]="14" aria-hidden="true" />
-        {{ detalleVigencia(c.vencimiento, !!c.es_prueba) }}
-      </p>
-
-      <!--
+        <!--
         Tres pestañas, porque son tres momentos distintos y casi nunca coinciden: casi siempre se
         entra a pagar, de vez en cuando a cambiar de plan, y alguna vez a buscar el comprobante de
         un pago viejo. Apilarlo todo obligaba a recorrer la parrilla de planes para llegar al
         botón de pagar.
       -->
-      <nav class="mp__tabs ui-pestanas" role="tablist" [attr.aria-label]="'Opciones de ' + c.negocio">
-        <button
-          type="button"
-          role="tab"
-          class="ui-pestana"
-          [class.ui-pestana--on]="tabDe(c) === 'pagar'"
-          [attr.aria-selected]="tabDe(c) === 'pagar'"
-          (click)="verTab(c, 'pagar')"
+        <nav
+          class="mp__tabs ui-pestanas"
+          role="tablist"
+          [attr.aria-label]="'Opciones de ' + c.negocio"
         >
-          <lucide-icon name="credit-card" [size]="15" aria-hidden="true" />
-          Pagar mi plan
-          @if (c.facturas.length) {
-            <span class="ui-pestana__n">{{ c.facturas.length }}</span>
-          }
-        </button>
-        <!-- Sin catálogo de planes no hay nada que cambiar: la pestaña no se dibuja. -->
-        @if (c.planes?.length) {
           <button
             type="button"
             role="tab"
             class="ui-pestana"
-            [class.ui-pestana--on]="tabDe(c) === 'plan'"
-            [attr.aria-selected]="tabDe(c) === 'plan'"
-            (click)="verTab(c, 'plan')"
+            [class.ui-pestana--on]="tabDe(c) === 'pagar'"
+            [attr.aria-selected]="tabDe(c) === 'pagar'"
+            (click)="verTab(c, 'pagar')"
           >
-            <lucide-icon name="wallet" [size]="15" aria-hidden="true" />
-            Cambiar plan
-            @if (c.plan_solicitado || pendienteDe(c).length) {
-              <span class="mp__tab-punto" aria-label="Tienes un cambio pendiente"></span>
+            Pagar mi plan
+            @if (c.facturas.length) {
+              <span class="ui-pestana__n">{{ c.facturas.length }}</span>
             }
           </button>
-        }
-        <button
-          type="button"
-          role="tab"
-          class="ui-pestana"
-          [class.ui-pestana--on]="tabDe(c) === 'historial'"
-          [attr.aria-selected]="tabDe(c) === 'historial'"
-          (click)="verTab(c, 'historial')"
-        >
-          <!-- «Historial» y no «Mis pagos»: la pantalla entera ya se llama así. -->
-          <lucide-icon name="receipt" [size]="15" aria-hidden="true" />
-          Historial
-          @if (pagosDe(c).length) {
-            <span class="ui-pestana__n">{{ pagosDe(c).length }}</span>
+          <!-- Sin catálogo de planes no hay nada que cambiar: la pestaña no se dibuja. -->
+          @if (c.planes?.length) {
+            <button
+              type="button"
+              role="tab"
+              class="ui-pestana"
+              [class.ui-pestana--on]="tabDe(c) === 'plan'"
+              [attr.aria-selected]="tabDe(c) === 'plan'"
+              (click)="verTab(c, 'plan')"
+            >
+              Cambiar plan
+              @if (c.plan_solicitado || pendienteDe(c).length) {
+                <span class="mp__tab-punto" aria-label="Tienes un cambio pendiente"></span>
+              }
+            </button>
           }
-        </button>
-      </nav>
+          <button
+            type="button"
+            role="tab"
+            class="ui-pestana"
+            [class.ui-pestana--on]="tabDe(c) === 'historial'"
+            [attr.aria-selected]="tabDe(c) === 'historial'"
+            (click)="verTab(c, 'historial')"
+          >
+            <!-- «Historial» y no «Mis pagos»: la pantalla entera ya se llama así. -->
+            Historial
+            @if (pagosDe(c).length) {
+              <span class="ui-pestana__n">{{ pagosDe(c).length }}</span>
+            }
+          </button>
+        </nav>
 
-      <!--
+        <!--
         Plan y complementos, en un solo panel y con una sola cuenta: cambiar de plan y añadir un
         usuario a la vez se cobra por la diferencia NETA. Nada cambia sin pagar: lo elegido queda
         pedido y se aplica cuando se paga el cobro que lo lleva.
       -->
-      @if (c.planes?.length && tabDe(c) === 'plan') {
-        <div class="mp__plan">
-          <!-- Lo que ya pidió y está esperando pago. -->
-          @if (c.plan_solicitado || pendienteDe(c).length) {
-            <div class="mp__plan-pendiente">
-              <p>
-                <lucide-icon name="clock" [size]="14" aria-hidden="true" />
-                <span>
-                  @if (c.plan_solicitado) {
-                    Pediste pasar al <strong>{{ c.plan_solicitado }}</strong>.
-                  }
-                  @for (x of pendienteDe(c); track x.codigo) {
-                    Pediste
-                    <strong>{{ x.cantidad_solicitada }}</strong> {{ x.nombre }}
-                    (hoy tienes {{ x.cantidad }}).
-                  }
-                  Se aplica cuando pagues el cobro correspondiente.
-                </span>
-              </p>
-              <button type="button" class="mp__plan-deshacer" [disabled]="cambiandoPlan()"
-                      (click)="cancelarSolicitud(c)">
-                <lucide-icon name="x" [size]="14" aria-hidden="true" />
-                Cancelar el cambio
-              </button>
-            </div>
-          }
+        @if (c.planes?.length && tabDe(c) === 'plan') {
+          <div class="mp__plan">
+            <!-- Lo que ya pidió y está esperando pago. -->
+            @if (c.plan_solicitado || pendienteDe(c).length) {
+              <div class="mp__plan-pendiente">
+                <p>
+                  <lucide-icon name="clock" [size]="14" aria-hidden="true" />
+                  <span>
+                    @if (c.plan_solicitado) {
+                      Pediste pasar al <strong>{{ c.plan_solicitado }}</strong
+                      >.
+                    }
+                    @for (x of pendienteDe(c); track x.codigo) {
+                      Pediste
+                      <strong>{{ x.cantidad_solicitada }}</strong> {{ x.nombre }} (hoy tienes
+                      {{ x.cantidad }}).
+                    }
+                    Se aplica cuando pagues el cobro correspondiente.
+                  </span>
+                </p>
+                <button
+                  type="button"
+                  class="mp__plan-deshacer"
+                  [disabled]="cambiandoPlan()"
+                  (click)="cancelarSolicitud(c)"
+                >
+                  <lucide-icon name="x" [size]="14" aria-hidden="true" />
+                  Cancelar el cambio
+                </button>
+              </div>
+            }
 
-          <!-- ── Planes ── -->
-          <h3 class="mp__plan-titulo">Tu plan</h3>
+            <!-- ── Planes ── -->
+            <h3 class="mp__plan-titulo">Tu plan</h3>
             <!-- Tres planes para el cliente (agrupados por `codigo`); por dentro, elegir es marcar
                  el id_plan de la fila real. «Elegir» es un paso previo: la acción que cierra es
                  «Guardar cambios», abajo. -->
@@ -220,7 +236,8 @@
               [idPlanActual]="c.id_plan ?? null"
               [idPlanMarcado]="planMarcado(c)"
               [deshabilitado]="cambiandoPlan()"
-              (elegir)="marcarPlan(c, $event)" />
+              (elegir)="marcarPlan(c, $event)"
+            />
 
             <!-- ── Complementos ── -->
             @if (c.complementos?.complementos?.length) {
@@ -231,26 +248,36 @@
 
               <ul class="mp__comps">
                 @for (x of c.complementos!.complementos; track x.codigo) {
-                  <li class="mp__comp">
+                  <li class="mp__comp es-capa">
                     <div class="mp__comp-info">
                       <strong>{{ x.nombre }}</strong>
-                      <span class="mp__meta">{{ dinero(x.precio, c.moneda) }} al mes cada uno</span>
+                      <span class="mp__meta num"
+                        >{{ dinero(x.precio, c.moneda) }} al mes cada uno</span
+                      >
                       @if (x.cortesia > 0) {
-                        <span class="mp__chip mp__chip--activa">
+                        <span class="es-sello es-sello--primary mp__chip--activa">
                           {{ x.cortesia }} sin costo para ti
                         </span>
                       }
                     </div>
                     <div class="mp__comp-cant">
-                      <button type="button" class="mp__comp-btn" aria-label="Quitar uno"
-                              [disabled]="cambiandoPlan() || cantidadDe(x) === 0"
-                              (click)="ajustarComplemento(c, x, -1)">
+                      <button
+                        type="button"
+                        class="mp__comp-btn"
+                        aria-label="Quitar uno"
+                        [disabled]="cambiandoPlan() || cantidadDe(x) === 0"
+                        (click)="ajustarComplemento(c, x, -1)"
+                      >
                         <lucide-icon name="minus" [size]="15" aria-hidden="true" />
                       </button>
-                      <span class="mp__comp-numero">{{ cantidadDe(x) }}</span>
-                      <button type="button" class="mp__comp-btn" aria-label="Añadir uno"
-                              [disabled]="cambiandoPlan() || cantidadDe(x) >= x.cantidad_maxima"
-                              (click)="ajustarComplemento(c, x, 1)">
+                      <span class="mp__comp-numero num">{{ cantidadDe(x) }}</span>
+                      <button
+                        type="button"
+                        class="mp__comp-btn"
+                        aria-label="Añadir uno"
+                        [disabled]="cambiandoPlan() || cantidadDe(x) >= x.cantidad_maxima"
+                        (click)="ajustarComplemento(c, x, 1)"
+                      >
                         <lucide-icon name="plus" [size]="15" aria-hidden="true" />
                       </button>
                     </div>
@@ -268,12 +295,12 @@
             }
 
             <!-- ── El resumen de la decisión ── -->
-            <div class="mp__plan-pie">
+            <div class="mp__plan-pie es-capa">
               <div class="mp__plan-total">
                 <span class="mp__meta">Tu mensualidad quedaría en</span>
-                <strong>{{ dinero(mensualPrevisto(c), c.moneda) }}</strong>
+                <strong class="num">{{ dinero(mensualPrevisto(c), c.moneda) }}</strong>
                 @if (hayCambios(c)) {
-                  <span class="mp__meta">
+                  <span class="mp__meta num">
                     (hoy pagas {{ dinero(mensualActual(c), c.moneda) }})
                   </span>
                 }
@@ -290,16 +317,19 @@
                     <!-- El monto exacto lo calcula el backend al guardar (prorrateo en
                          cobranzaService.cobrarDiferenciaAhora); aquí no se duplica la fórmula. -->
                     @if (planActualDe(c); as actual) {
-                      Tienes activo el <strong>{{ nombreConPlan(actual.nombre) }}</strong>.
+                      Tienes activo el <strong>{{ nombreConPlan(actual.nombre) }}</strong
+                      >.
                     }
                     @if (simulacion(); as sim) {
-                      Hoy pagarás <strong>{{ dinero(sim.total!, sim.moneda ?? c.moneda) }}</strong>
-                      ({{ sim.dias_restantes }}
+                      Hoy pagarás
+                      <strong>{{ dinero(sim.total!, sim.moneda ?? c.moneda) }}</strong> ({{
+                        sim.dias_restantes
+                      }}
                       {{ sim.dias_restantes === 1 ? 'día restante' : 'días restantes' }}), no el
                       valor completo.
                     } @else {
                       Solo pagarás la diferencia proporcional a los días que le quedan a tu plan
-                      actual@if (diasRestantes(c.vencimiento); as dias) { ({{ dias }} {{ dias === 1 ? 'día' : 'días' }})}, no el valor completo.
+                      actual{{ textoDias(c.vencimiento) }}, no el valor completo.
                     }
                     Cuando lo pagues, el cambio queda activo y tu fecha de vencimiento no se mueve.
                   } @else {
@@ -309,9 +339,12 @@
                 </p>
               }
 
-              <button type="button" class="btn btn--primary"
-                      [disabled]="cambiandoPlan() || !hayCambios(c)"
-                      (click)="guardarCambios(c)">
+              <button
+                type="button"
+                class="btn btn--primary mp__guardar"
+                [disabled]="cambiandoPlan() || !hayCambios(c)"
+                (click)="guardarCambios(c)"
+              >
                 @if (cambiandoPlan()) {
                   <lucide-icon name="loader-2" [size]="16" class="mp__spin" aria-hidden="true" />
                 }
@@ -319,338 +352,414 @@
               </button>
             </div>
 
-          @if (avisoPlan(); as texto) {
-            <p class="mp__plan-aviso" role="status">
-              <lucide-icon name="check-circle-2" [size]="15" aria-hidden="true" />
-              {{ texto }}
-            </p>
-          }
-        </div>
-      }
+            @if (avisoPlan(); as texto) {
+              <p class="mp__plan-aviso" role="status">
+                <lucide-icon name="check-circle-2" [size]="15" aria-hidden="true" />
+                {{ texto }}
+              </p>
+            }
+          </div>
+        }
 
-      <!-- ═══ Pestaña «Pagar mi plan» ═══ -->
-      @if (tabDe(c) === 'pagar') {
-      <div class="mp__panel">
+        <!-- ═══ Pestaña «Pagar mi plan» ═══ -->
+        @if (tabDe(c) === 'pagar') {
+          <div class="mp__panel">
+            <!--
+              «Tu mensualidad»: la destacada de la pestaña cuando no hay factura pendiente (si la
+              hay, la destacada es la factura). Cabecera azul noche y la cifra grande en el cuerpo
+              blanco. En prueba gratuita la cifra son los días que quedan; con plan pago, la
+              mensualidad. Todo sale de lo que la pantalla ya tiene: sin dato, no hay cifra.
+            -->
+            @if (muestraMensualidad(c)) {
+              <article class="mp__mensualidad es-card es-card--destacada" role="status">
+                <div class="es-card__cab">
+                  <h3>Tu mensualidad</h3>
+                  @if (venceEl(c); as fecha) {
+                    <span class="es-card__cab-extra">Vence el {{ fecha }}</span>
+                  }
+                </div>
+                <div class="es-card__cuerpo mp__mensualidad-cuerpo">
+                  @if (diasDePrueba(c); as dias) {
+                    <div class="mp__mensualidad-valor">
+                      <strong class="mp__monto num"
+                        >{{ dias }} {{ dias === 1 ? 'día' : 'días' }}</strong
+                      >
+                      <span class="mp__meta">de prueba gratuita</span>
+                    </div>
+                  } @else if (!c.es_prueba && mensualActual(c) > 0) {
+                    <div class="mp__mensualidad-valor">
+                      <strong class="mp__monto num">{{
+                        dinero(mensualActual(c), c.moneda)
+                      }}</strong>
+                      <span class="mp__meta">al mes</span>
+                    </div>
+                  }
+                  @let nota = notaMensualidad(c);
+                  @let corte = nota.indexOf(' · ');
+                  <p class="mp__mensualidad-nota">
+                    @if (estaAlDia(c.vencimiento) && !c.es_prueba) {
+                      <lucide-icon name="check-circle-2" [size]="15" aria-hidden="true" />
+                    }
+                    <!-- «· sin facturas pendientes» no se parte: el punto no queda colgando. -->
+                    <span>
+                      @if (corte > -1) {
+                        {{ nota.slice(0, corte) }}
+                        <span class="mp__nocorte">· {{ nota.slice(corte + 3) }}</span>
+                      } @else {
+                        {{ nota }}
+                      }
+                    </span>
+                  </p>
+                </div>
+              </article>
+            }
 
-      <!--
+            <!--
+        Pago anual (paga 10 meses y usa 12, 2026-11-22): desde 2026-12-06 es la PRIMERA decisión,
+        encima del pago, con el monto de cada opción y el ahorro (antes era una línea con un enlace
+        bajo el pago automático y no se veía). Cambiarla recalcula el cobro pendiente y el panel
+        Bre-B de abajo prepara otro con el monto nuevo.
+      -->
+            @if (!c.sin_plan && !c.es_prueba) {
+              <app-ciclo-pago
+                [idNegocio]="idDe(c)"
+                [ciclo]="c.ciclo"
+                [total]="totalRenovacion(c)"
+                [moneda]="c.moneda || 'COP'"
+                (actualizado)="cargar()"
+              />
+            }
+
+            <!--
         Bre-B es la PRIMERA forma de pago cuando está encendido (va antes que el pago automático y
         el anual, a pedido del dueño, 2026-12-03): un panel con el QR, la llave y el
         monto a la vista. Cubre TODAS las facturas pendientes en una sola transferencia (un cobro
         por factura cancelaría el cobro vivo de la otra). Las pasarelas quedan en cada factura,
         dentro de «Otras formas de pago».
       -->
-      @if (brebEnLinea(c)) {
-        <div class="mp__breb-linea">
-          <app-pago-breb
-            modo="en-linea"
-            [facturas]="pagablesBreb(c)"
-            [moneda]="c.facturas[0].moneda || 'COP'"
-            [previo]="brebPrevio(c)"
-            (preparado)="brebPreparado($event)"
-            (confirmado)="brebConfirmado($event)"
-            (pagado)="brebPagado($event)"
-            (fallo)="brebFallo(c)"
-          />
-        </div>
-      }
+            @if (brebEnLinea(c)) {
+              <div class="mp__breb-linea">
+                <app-pago-breb
+                  modo="en-linea"
+                  [facturas]="pagablesBreb(c)"
+                  [moneda]="c.facturas[0].moneda || 'COP'"
+                  [previo]="brebPrevio(c)"
+                  (preparado)="brebPreparado($event)"
+                  (confirmado)="brebConfirmado($event)"
+                  (pagado)="brebPagado($event)"
+                  (fallo)="brebFallo(c)"
+                  (totalCambio)="cargar()"
+                />
+              </div>
+            }
 
-      <!-- Débito mensual OPCIONAL: quien lo activa no vuelve a pagar con el enlace de abajo. -->
-      @if (!c.sin_plan) {
-        <app-pago-automatico
-          [idNegocio]="idDe(c)"
-          [nombreNegocio]="c.negocio"
-          (actualizado)="cargar()"
-        />
-      }
+            <!-- Débito mensual OPCIONAL: quien lo activa no vuelve a pagar con el enlace de abajo. -->
+            @if (!c.sin_plan) {
+              <app-pago-automatico
+                [idNegocio]="idDe(c)"
+                [nombreNegocio]="c.negocio"
+                (actualizado)="cargar()"
+              />
+            }
 
-      <!-- Pago anual: paga 10 meses y usa 12 (2026-11-22). -->
-      @if (!c.sin_plan && !c.es_prueba) {
-        <app-ciclo-pago [idNegocio]="idDe(c)" [ciclo]="c.ciclo" (actualizado)="cargar()" />
-      }
+            <!-- Plan vencido y sin cobro todavía: nada de ✓ verde, porque no está todo bien. -->
+            @if (c.facturas.length === 0 && !estaAlDia(c.vencimiento)) {
+              <div class="mp__sin-cobro es-capa" role="status">
+                <lucide-icon name="clock" [size]="18" aria-hidden="true" />
+                <span
+                  >Aún no hay un cobro para renovar tu plan. Aparecerá aquí en cuanto esté
+                  listo.</span
+                >
+              </div>
+            }
 
-      @if (c.facturas.length === 0) {
-        @if (estaAlDia(c.vencimiento)) {
-          <div class="mp__ok" role="status">
-            <span class="mp__ok-icono">
-              <lucide-icon name="check-circle-2" [size]="22" aria-hidden="true" />
-            </span>
-            <div class="mp__ok-texto">
-              <strong>No tienes facturas pendientes</strong>
-              <span class="mp__meta">Tu próximo cobro se genera 5 días antes del vencimiento.</span>
-            </div>
-          </div>
-        } @else {
-          <!-- Plan vencido y sin cobro todavía: nada de ✓ verde, porque no está todo bien. -->
-          <div class="mp__sin-cobro" role="status">
-            <lucide-icon name="clock" [size]="18" aria-hidden="true" />
-            <span>Aún no hay un cobro para renovar tu plan. Aparecerá aquí en cuanto esté listo.</span>
-          </div>
-        }
-      }
+            <!-- Quien retiene en la fuente paga menos que el total: el Bre-B automático no le sirve. -->
+            @if (c.breb && c.es_retenedor && c.facturas.length) {
+              <p class="mp__breb-no" role="note">
+                <lucide-icon name="alert-circle" [size]="16" aria-hidden="true" />
+                <span>
+                  Bre-B no aplica para este negocio: retiene en la fuente y transferiría menos que
+                  el total, así que no podríamos confirmarlo solos. Paga con la pasarela.
+                </span>
+              </p>
+            }
 
-      <!-- Quien retiene en la fuente paga menos que el total: el Bre-B automático no le sirve. -->
-      @if (c.breb && c.es_retenedor && c.facturas.length) {
-        <p class="mp__breb-no" role="note">
-          <lucide-icon name="alert-circle" [size]="16" aria-hidden="true" />
-          <span>
-            Bre-B no aplica para este negocio: retiene en la fuente y transferiría menos que el
-            total, así que no podríamos confirmarlo solos. Paga con la pasarela.
-          </span>
-        </p>
-      }
-
-      @for (f of c.facturas; track f.referencia) {
-        <article class="mp__factura">
-          <!--
+            @for (f of c.facturas; track f.referencia) {
+              <article class="mp__factura es-card es-card--destacada">
+                <!--
             El concepto sale del PLAN DE ESTA FACTURA, no del plan que el negocio tiene hoy: quien
             pidió subir de plan tiene un cobro por el plan nuevo mientras sigue usando el viejo, y
             titularlo con el actual mostraba el nombre de un plan con el precio de otro.
           -->
-          <div class="mp__factura-datos">
-            <span class="mp__concepto">{{ conceptoDe(c, f) }}</span>
-            <strong class="mp__monto">{{ dinero(f.total, f.moneda) }}</strong>
-
-            @if (f.lineas?.length && f.lineas!.length > 1) {
-              <ul class="mp__lineas">
-                @for (l of f.lineas; track l.descripcion) {
-                  <li>
-                    <span>
-                      {{ l.descripcion }}
-                      @if (l.cantidad > 1) { <span class="mp__meta">× {{ l.cantidad }}</span> }
-                    </span>
-                    <span>{{ dinero(l.subtotal, f.moneda) }}</span>
-                  </li>
-                }
-              </ul>
-            }
-
-            <span class="mp__meta">{{ efectoDeFactura(c, f) }}</span>
-          </div>
-
-          <!--
-            Elegir y después pagar. El select se abre en la pasarela recomendada para el país del
-            negocio (lo decide el backend), así que quien no quiera elegir solo pulsa «Pagar».
-            Con Bre-B en el panel de arriba, las pasarelas van plegadas en «Otras formas de pago».
-          -->
-          <div class="mp__pago">
-            @if (facturaBloqueada(f)) {
-              <p class="mp__breb-recibido" role="status">
-                <lucide-icon name="check-circle-2" [size]="16" aria-hidden="true" />
-                Recibimos tu pago por Bre-B; en unos minutos se verá aplicado.
-              </p>
-            } @else if (brebEnLinea(c) && c.pasarelas.length) {
-              <details class="mp__otras" [open]="otrasAbiertas(c)">
-                <summary class="mp__otras-sum">
-                  <span class="mp__otras-texto">
-                    <span class="mp__otras-tit">Otras formas de pago</span>
-                    <span class="mp__meta">{{ nombresPasarelas(c) }}</span>
-                  </span>
-                  <lucide-icon
-                    name="chevron-down"
-                    [size]="18"
-                    class="mp__otras-flecha"
-                    aria-hidden="true"
-                  />
-                </summary>
-                <div class="mp__otras-cuerpo">
-                  <ng-container
-                    [ngTemplateOutlet]="pasarelasTpl"
-                    [ngTemplateOutletContext]="{ $implicit: f, c: c }"
-                  />
+                <!-- Lo destacado de la pantalla: cabecera azul noche con el concepto y, abajo, la cifra. -->
+                <div class="es-card__cab mp__factura-cab">
+                  <span class="mp__concepto">{{ conceptoDe(c, f) }}</span>
                 </div>
-              </details>
-            } @else if (!brebEnLinea(c)) {
-              <ng-container
-                [ngTemplateOutlet]="pasarelasTpl"
-                [ngTemplateOutletContext]="{ $implicit: f, c: c }"
-              />
+                <div class="es-card__cuerpo mp__factura-cuerpo">
+                  <div class="mp__factura-datos">
+                    <strong class="mp__monto num">{{ dinero(f.total, f.moneda) }}</strong>
+
+                    @if (f.lineas?.length && f.lineas!.length > 1) {
+                      <ul class="mp__lineas">
+                        @for (l of f.lineas; track l.descripcion) {
+                          <li>
+                            <span>
+                              {{ l.descripcion }}
+                              @if (l.cantidad > 1) {
+                                <span class="mp__meta num">× {{ l.cantidad }}</span>
+                              }
+                            </span>
+                            <span class="num">{{ dinero(l.subtotal, f.moneda) }}</span>
+                          </li>
+                        }
+                      </ul>
+                    }
+
+                    <span class="mp__meta">{{ efectoDeFactura(c, f) }}</span>
+                  </div>
+
+                  <!--
+              Elegir y después pagar. El select se abre en la pasarela recomendada para el país
+              del negocio (lo decide el backend), así que quien no quiera elegir solo pulsa
+              «Pagar». Con Bre-B en el panel de arriba, las pasarelas van plegadas en «Otras
+              formas de pago».
+            -->
+                  <div class="mp__pago">
+                    @if (facturaBloqueada(f)) {
+                      <p class="mp__breb-recibido" role="status">
+                        <lucide-icon name="check-circle-2" [size]="16" aria-hidden="true" />
+                        Recibimos tu pago por Bre-B; en unos minutos se verá aplicado.
+                      </p>
+                    } @else if (brebEnLinea(c) && c.pasarelas.length) {
+                      <details class="mp__otras" [open]="otrasAbiertas(c)">
+                        <summary class="mp__otras-sum">
+                          <span class="mp__otras-texto">
+                            <span class="mp__otras-tit">Otras formas de pago</span>
+                            <span class="mp__meta">{{ nombresPasarelas(c) }}</span>
+                          </span>
+                          <lucide-icon
+                            name="chevron-down"
+                            [size]="18"
+                            class="mp__otras-flecha"
+                            aria-hidden="true"
+                          />
+                        </summary>
+                        <div class="mp__otras-cuerpo">
+                          <ng-container
+                            [ngTemplateOutlet]="pasarelasTpl"
+                            [ngTemplateOutletContext]="{ $implicit: f, c: c }"
+                          />
+                        </div>
+                      </details>
+                    } @else if (!brebEnLinea(c)) {
+                      <ng-container
+                        [ngTemplateOutlet]="pasarelasTpl"
+                        [ngTemplateOutletContext]="{ $implicit: f, c: c }"
+                      />
+                    }
+                  </div>
+                </div>
+              </article>
             }
-          </div>
-        </article>
-      }
 
-      <ng-template #pasarelasTpl let-f let-c="c">
-            @if (c.pasarelas.length === 0) {
-              <span class="mp__meta">
-                El pago en línea no está disponible en este momento. Intenta de nuevo más tarde.
-              </span>
-            } @else {
-              @let sel = elegida(f.referencia, c.pasarelas);
-              @let m = marca(sel);
+            <ng-template #pasarelasTpl let-f let-c="c">
+              @if (c.pasarelas.length === 0) {
+                <span class="mp__meta">
+                  El pago en línea no está disponible en este momento. Intenta de nuevo más tarde.
+                </span>
+              } @else {
+                @let sel = elegida(f.referencia, c.pasarelas);
+                @let m = marca(sel);
 
-              <fieldset class="mp__medios">
-                <legend class="mp__medios-label">¿Con cuál quieres pagar?</legend>
+                <fieldset class="mp__medios">
+                  <legend class="mp__medios-label">¿Con cuál quieres pagar?</legend>
 
-                <div class="mp__medios-lista">
-                  @for (p of c.pasarelas; track p.codigo) {
-                    @let mp = marca(p.codigo, p.nombre);
-                    <!--
+                  <div class="mp__medios-lista">
+                    @for (p of c.pasarelas; track p.codigo) {
+                      @let mp = marca(p.codigo, p.nombre);
+                      <!--
                       Radio de verdad, no un div con (click): así funciona con teclado, con
                       lector de pantalla y con las flechas del grupo, gratis.
                     -->
-                    <label
-                      class="mp__medio"
-                      [class.mp__medio--activo]="p.codigo === sel"
-                      [style.--marca]="mp.color"
-                    >
-                      <input
-                        type="radio"
-                        class="mp__medio-radio"
-                        [name]="'pasarela-' + f.referencia"
-                        [value]="p.codigo"
-                        [checked]="p.codigo === sel"
-                        [disabled]="procesando() !== null"
-                        (change)="seleccionar(f.referencia, p.codigo)"
-                      />
-                      <span class="mp__medio-marca">
-                        @if (logo(p.codigo); as src) {
-                          <img
-                            class="mp__medio-logo"
-                            [src]="src"
-                            [alt]="mp.marca"
-                            (error)="logoFallo(p.codigo)"
-                          />
-                        } @else {
-                          <span class="mp__medio-nombre">{{ mp.marca }}</span>
+                      <label
+                        class="mp__medio"
+                        [class.mp__medio--activo]="p.codigo === sel"
+                        [style.--marca]="mp.color"
+                      >
+                        <input
+                          type="radio"
+                          class="mp__medio-radio"
+                          [name]="'pasarela-' + f.referencia"
+                          [value]="p.codigo"
+                          [checked]="p.codigo === sel"
+                          [disabled]="procesando() !== null"
+                          (change)="seleccionar(f.referencia, p.codigo)"
+                        />
+                        <span class="mp__medio-marca">
+                          @if (logo(p.codigo); as src) {
+                            <img
+                              class="mp__medio-logo"
+                              [src]="src"
+                              [alt]="mp.marca"
+                              (error)="logoFallo(p.codigo)"
+                            />
+                          } @else {
+                            <span class="mp__medio-nombre">{{ mp.marca }}</span>
+                          }
+                        </span>
+                        <span class="mp__medio-medios">{{ mp.medios }}</span>
+                        @if (p.recomendada) {
+                          <span class="mp__medio-badge">Recomendada</span>
                         }
-                      </span>
-                      <span class="mp__medio-medios">{{ mp.medios }}</span>
-                      @if (p.recomendada) {
-                        <span class="mp__medio-badge">Recomendada</span>
-                      }
-                    </label>
-                  }
+                      </label>
+                    }
+                  </div>
+                </fieldset>
+
+                <div class="mp__acciones">
+                  <button
+                    type="button"
+                    class="btn btn--primary mp__btn-pagar"
+                    [disabled]="procesando() !== null"
+                    (click)="pagar(f, c.pasarelas)"
+                  >
+                    @if (procesando() === f.referencia) {
+                      <lucide-icon
+                        name="loader-2"
+                        [size]="16"
+                        class="mp__spin"
+                        aria-hidden="true"
+                      />
+                    } @else {
+                      <lucide-icon name="credit-card" [size]="16" aria-hidden="true" />
+                    }
+                    Pagar {{ dinero(f.total, f.moneda) }} con {{ m.marca }}
+                  </button>
+                  <span class="mp__ref num">Ref. {{ f.referencia }}</span>
                 </div>
-              </fieldset>
 
-              <div class="mp__acciones">
-                <button type="button" class="btn btn--primary mp__btn-pagar"
-                        [disabled]="procesando() !== null"
-                        (click)="pagar(f, c.pasarelas)">
-                  @if (procesando() === f.referencia) {
-                    <lucide-icon name="loader-2" [size]="16" class="mp__spin" aria-hidden="true" />
-                  } @else {
-                    <lucide-icon name="credit-card" [size]="16" aria-hidden="true" />
-                  }
-                  Pagar {{ dinero(f.total, f.moneda) }} con {{ m.marca }}
-                </button>
-                <span class="mp__ref">Ref. {{ f.referencia }}</span>
-              </div>
-
-              <p class="mp__legal">
-                El pago se procesa en la página segura de {{ m.marca }}. EscalApp nunca ve ni guarda
-                los datos de tu tarjeta.
-              </p>
-            }
-      </ng-template>
-
-      </div>
-      }
-
-      <!-- ═══ Pestaña «Mis pagos»: lo ya pagado ═══ -->
-      @if (tabDe(c) === 'historial') {
-      <div class="mp__panel" role="region" [attr.aria-label]="'Historial de pagos de ' + c.negocio">
-        @if (estadoPagos() === 'loading' && !pagosDe(c).length) {
-          <p class="mp__vacio">
-            <lucide-icon name="loader-2" [size]="18" class="mp__spin" aria-hidden="true" />
-            Cargando tus pagos…
-          </p>
-        } @else if (!pagosDe(c).length) {
-          <div class="mp__sin-cobro" role="status">
-            <lucide-icon name="receipt" [size]="18" aria-hidden="true" />
-            <span>
-              Aún no hay pagos registrados de este negocio. Cuando pagues tu mensualidad, su
-              comprobante aparece aquí.
-            </span>
+                <p class="mp__legal">
+                  El pago se procesa en la página segura de {{ m.marca }}. EscalApp nunca ve ni
+                  guarda los datos de tu tarjeta.
+                </p>
+              }
+            </ng-template>
           </div>
-        } @else {
-          <div class="mp__tabla-wrap">
-            <table class="mp__tabla">
-              <thead>
-                <tr>
-                  <th scope="col">Fecha</th>
-                  <th scope="col">Concepto</th>
-                  <th scope="col" class="mp__col-ref">Referencia</th>
-                  <th scope="col" class="mp__col-medio">Medio</th>
-                  <th scope="col" class="mp__col-num">Total</th>
-                  <th scope="col" class="mp__col-acc">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (p of pagosDe(c); track p.id_factura) {
-                  <tr>
-                    <td class="mp__nowrap">{{ fechaCorta(p.fecha_pago) }}</td>
-                    <td>
-                      <span class="mp__pago-concepto">{{ conceptoDePago(p) }}</span>
-                      @if (numeroFactura(p); as numero) {
-                        <span class="mp__meta">Factura electrónica {{ numero }}</span>
-                      } @else if (facturaEnProceso(p)) {
-                        <span class="mp__meta">Factura electrónica en proceso</span>
-                      }
-                    </td>
-                    <td class="mp__col-ref mp__mono">{{ p.referencia }}</td>
-                    <td class="mp__col-medio">{{ medioDePago(p) }}</td>
-                    <td class="mp__col-num mp__mono">
-                      <strong>{{ dinero(p.total, p.moneda) }}</strong>
-                    </td>
-                    <td>
-                      <!--
+        }
+
+        <!-- ═══ Pestaña «Mis pagos»: lo ya pagado ═══ -->
+        @if (tabDe(c) === 'historial') {
+          <div
+            class="mp__panel"
+            role="region"
+            [attr.aria-label]="'Historial de pagos de ' + c.negocio"
+          >
+            @if (estadoPagos() === 'loading' && !pagosDe(c).length) {
+              <p class="mp__vacio">
+                <lucide-icon name="loader-2" [size]="18" class="mp__spin" aria-hidden="true" />
+                Cargando tus pagos…
+              </p>
+            } @else if (!pagosDe(c).length) {
+              <div class="mp__sin-cobro es-capa" role="status">
+                <lucide-icon name="receipt" [size]="18" aria-hidden="true" />
+                <span>
+                  Aún no hay pagos registrados de este negocio. Cuando pagues tu mensualidad, su
+                  comprobante aparece aquí.
+                </span>
+              </div>
+            } @else {
+              <div class="mp__tabla-wrap es-capa">
+                <table class="mp__tabla">
+                  <thead>
+                    <tr>
+                      <th scope="col">Fecha</th>
+                      <th scope="col">Concepto</th>
+                      <th scope="col" class="mp__col-ref">Referencia</th>
+                      <th scope="col" class="mp__col-medio">Medio</th>
+                      <th scope="col" class="mp__col-num">Total</th>
+                      <th scope="col" class="mp__col-acc">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (p of pagosDe(c); track p.id_factura) {
+                      <tr>
+                        <td class="mp__nowrap">{{ fechaCorta(p.fecha_pago) }}</td>
+                        <td>
+                          <span class="mp__pago-concepto">{{ conceptoDePago(p) }}</span>
+                          @if (numeroFactura(p); as numero) {
+                            <span class="mp__meta">Factura electrónica {{ numero }}</span>
+                          } @else if (facturaEnProceso(p)) {
+                            <span class="mp__meta">Factura electrónica en proceso</span>
+                          }
+                        </td>
+                        <td class="mp__col-ref mp__mono">{{ p.referencia }}</td>
+                        <td class="mp__col-medio">{{ medioDePago(p) }}</td>
+                        <td class="mp__col-num mp__mono">
+                          <strong>{{ dinero(p.total, p.moneda) }}</strong>
+                        </td>
+                        <td>
+                          <!--
                         Acciones con texto en `title` + `aria-label`: una fila de iconos sin nombre
                         obliga a adivinar, y aquí una de ellas manda un correo. El envío solo
                         aparece si el pago tiene factura electrónica: el comprobante ya no se
                         manda por correo.
                       -->
-                      <div class="mp__acc">
-                        <button
-                          type="button"
-                          class="mp__icono-btn"
-                          (click)="detalle.set(p)"
-                          aria-label="Ver el detalle del pago"
-                          title="Ver detalle"
-                        >
-                          <lucide-icon name="eye" [size]="17" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          class="mp__icono-btn"
-                          [disabled]="ocupado() !== null"
-                          (click)="verComprobante(p)"
-                          aria-label="Ver el comprobante en PDF"
-                          title="Ver en PDF"
-                        >
-                          @if (ocupado() === p.id_factura) {
-                            <lucide-icon name="loader-2" [size]="16" class="mp__spin" aria-hidden="true" />
-                          } @else {
-                            <lucide-icon name="file-text" [size]="16" aria-hidden="true" />
-                          }
-                        </button>
-                        @if (tieneFacturaElectronica(p)) {
-                          <button
-                            type="button"
-                            class="mp__icono-btn"
-                            (click)="abrirEnvio(p)"
-                            aria-label="Enviar la factura electrónica por correo"
-                            title="Enviar factura electrónica"
-                          >
-                            <lucide-icon name="mail" [size]="16" aria-hidden="true" />
-                          </button>
-                        }
-                      </div>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+                          <div class="mp__acc">
+                            <button
+                              type="button"
+                              class="es-accion-fila"
+                              (click)="detalle.set(p)"
+                              aria-label="Ver el detalle del pago"
+                              data-rotulo="Ver detalle"
+                            >
+                              <lucide-icon name="eye" [size]="17" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              class="es-accion-fila"
+                              [disabled]="ocupado() !== null"
+                              (click)="verComprobante(p)"
+                              aria-label="Ver el comprobante en PDF"
+                              data-rotulo="Ver en PDF"
+                            >
+                              @if (ocupado() === p.id_factura) {
+                                <lucide-icon
+                                  name="loader-2"
+                                  [size]="16"
+                                  class="mp__spin"
+                                  aria-hidden="true"
+                                />
+                              } @else {
+                                <lucide-icon name="file-text" [size]="16" aria-hidden="true" />
+                              }
+                            </button>
+                            @if (tieneFacturaElectronica(p)) {
+                              <button
+                                type="button"
+                                class="es-accion-fila"
+                                (click)="abrirEnvio(p)"
+                                aria-label="Enviar la factura electrónica por correo"
+                                data-rotulo="Enviar factura electrónica"
+                              >
+                                <lucide-icon name="mail" [size]="16" aria-hidden="true" />
+                              </button>
+                            }
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
 
-          <p class="mp__legal mp__historial-nota">
-            Los pagos con factura electrónica la pueden enviar al correo que quieras, con el PDF y
-            el XML. Los anteriores al inicio de la facturación electrónica solo tienen el
-            comprobante de pago, que puedes ver y descargar.
-          </p>
+              <p class="mp__legal mp__historial-nota">
+                Los pagos con factura electrónica la pueden enviar al correo que quieras, con el PDF
+                y el XML. Los anteriores al inicio de la facturación electrónica solo tienen el
+                comprobante de pago, que puedes ver y descargar.
+              </p>
+            }
+          </div>
         }
-      </div>
-      }
       }
     </section>
   }
@@ -660,9 +769,9 @@
     día», así que repite las líneas del cobro y deja las dos acciones del documento a mano.
   -->
   @if (detalle(); as p) {
-    <div class="mp__overlay" (click)="detalle.set(null)">
+    <div class="mp__overlay es-modal" (click)="detalle.set(null)">
       <aside
-        class="mp__ficha"
+        class="mp__ficha es-modal__tarjeta es-card"
         role="dialog"
         aria-modal="true"
         aria-labelledby="mp-detalle-titulo"
@@ -677,10 +786,13 @@
         />
 
         <div class="mp__ficha-scroll">
-          <div class="mp__ficha-monto">
+          <div class="mp__ficha-monto es-capa">
             <span class="mp__meta">Total pagado</span>
-            <strong>{{ dinero(p.total, p.moneda) }}</strong>
-            <span class="mp__chip mp__chip--success">Pagado</span>
+            <strong class="num">{{ dinero(p.total, p.moneda) }}</strong>
+            <span class="es-sello es-sello--success">
+              <lucide-icon name="check-circle-2" [size]="13" aria-hidden="true" />
+              Pagado
+            </span>
           </div>
 
           <dl class="mp__datos">
@@ -719,7 +831,9 @@
                 <li>
                   <span>
                     {{ l.descripcion }}
-                    @if (l.cantidad > 1) { <span class="mp__meta">× {{ l.cantidad }}</span> }
+                    @if (l.cantidad > 1) {
+                      <span class="mp__meta">× {{ l.cantidad }}</span>
+                    }
                   </span>
                   <span>{{ dinero(l.subtotal, p.moneda) }}</span>
                 </li>
@@ -740,8 +854,12 @@
         </div>
 
         <footer class="mp__ficha-pie">
-          <button type="button" class="btn btn--outline" [disabled]="ocupado() !== null"
-                  (click)="descargarComprobante(p)">
+          <button
+            type="button"
+            class="btn btn--outline"
+            [disabled]="ocupado() !== null"
+            (click)="descargarComprobante(p)"
+          >
             <lucide-icon name="download" [size]="16" aria-hidden="true" />
             Descargar comprobante
           </button>
@@ -761,9 +879,9 @@
     la vía que de verdad se usa: mandársela al contador. Solo se abre para pagos con factura.
   -->
   @if (envio(); as p) {
-    <div class="mp__overlay" (click)="cerrarEnvio()">
+    <div class="mp__overlay es-modal" (click)="cerrarEnvio()">
       <aside
-        class="mp__ficha mp__ficha--angosta"
+        class="mp__ficha es-modal__tarjeta mp__ficha--angosta es-card"
         role="dialog"
         aria-modal="true"
         aria-labelledby="mp-envio-titulo"
@@ -801,12 +919,20 @@
         </form>
 
         <footer class="mp__ficha-pie">
-          <button type="button" class="btn btn--ghost" [disabled]="enviando()"
-                  (click)="cerrarEnvio()">
+          <button
+            type="button"
+            class="btn btn--ghost"
+            [disabled]="enviando()"
+            (click)="cerrarEnvio()"
+          >
             Cancelar
           </button>
-          <button type="button" class="btn btn--primary" [disabled]="enviando()"
-                  (click)="enviarFactura()">
+          <button
+            type="button"
+            class="btn btn--primary"
+            [disabled]="enviando()"
+            (click)="enviarFactura()"
+          >
             @if (enviando()) {
               <lucide-icon name="loader-2" [size]="16" class="mp__spin" aria-hidden="true" />
             } @else {

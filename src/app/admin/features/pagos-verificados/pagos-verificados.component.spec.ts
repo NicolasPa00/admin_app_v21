@@ -112,7 +112,10 @@ describe('PagosVerificadosComponent', () => {
     // Backend sin `/pagos/salud` (anterior a Cobros 1.2): la franja no aparece y nada se rompe.
     http
       .expectOne(`${API}/pagos/salud`)
-      .flush({ success: false, message: 'No encontrado' }, { status: 404, statusText: 'Not Found' });
+      .flush(
+        { success: false, message: 'No encontrado' },
+        { status: 404, statusText: 'Not Found' },
+      );
     http.expectOne(`${API}/pagos/6/buzon`).flush({ success: true, data: b });
     http.expectOne((r) => r.url === `${API}/pagos/6/avisos`).flush({ success: true, data: AVISOS });
     http.expectOne(`${API}/pagos/6/totems`).flush({ success: true, data: [TOTEM] });
@@ -243,6 +246,12 @@ describe('PagosVerificadosComponent', () => {
     fixture.componentInstance.cambiarSeccion('totems');
     fixture.detectChanges();
     expect(el.textContent).toContain(TOTEM.url);
+    // Cambiar código y Activar/Desactivar viven en el menú «Más acciones» del tótem.
+    const abrirMenu = () => {
+      (el.querySelector('.pv-totem button[aria-haspopup="menu"]') as HTMLButtonElement).click();
+      fixture.detectChanges();
+    };
+    abrirMenu();
     boton('Cambiar código')!.click();
     fixture.detectChanges();
     expect(el.querySelector('[role="dialog"]')?.textContent).toContain('deja de servir');
@@ -251,11 +260,13 @@ describe('PagosVerificadosComponent', () => {
     expect(req.request.body).toEqual({ regenerar: true });
     req.flush({ success: true, data: { ...TOTEM, codigo: 'ZZZZZZZZZZ' } });
     fixture.detectChanges();
+    abrirMenu();
     boton('Desactivar')!.click();
     const off = http.expectOne(`${API}/pagos/6/totems/7`);
     expect(off.request.body).toEqual({ activo: false });
     off.flush({ success: true, data: { ...TOTEM, activo: false } });
     fixture.detectChanges();
+    abrirMenu();
     expect(boton('Activar')).toBeTruthy();
   });
 

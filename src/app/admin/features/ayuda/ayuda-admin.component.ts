@@ -7,7 +7,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
+import { DotsThree } from '../../../core/icons/phosphor';
+import { MenuAcciones } from '../../../shared/menu-acciones/menu-acciones';
 
 import { AyudaAdminService } from '../../data-access/ayuda-admin.service';
 import {
@@ -48,7 +50,15 @@ type Pestania = 'contenido' | 'pendientes';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, LucideAngularModule, VideoPlayerComponent, MarkdownPipe],
-  providers: [...PROVEEDOR_ICONOS_AYUDA],
+  providers: [
+    ...PROVEEDOR_ICONOS_AYUDA,
+    // «Más acciones» de la tabla de tutoriales (rediseño 2026-12).
+    { provide: LUCIDE_ICONS, multi: true, useValue: new LucideIconProvider({ DotsThree }) },
+  ],
+  host: {
+    '(document:pointerdown)': 'menu.clicFuera($event)',
+    '(window:resize)': 'menu.cerrar(false)',
+  },
   templateUrl: './ayuda-admin.component.html',
   styleUrl: './ayuda-admin.component.scss',
 })
@@ -84,6 +94,30 @@ export class AyudaAdminComponent {
   protected readonly editandoModulo = signal<Partial<AyudaModuloAdmin> | null>(null);
   /** Las rutas del módulo como texto, una por línea: es como se editan cómodo. */
   protected readonly rutasTexto = signal('');
+
+  // ── «Más acciones» de cada tutorial (rediseño 2026-12, tanda 3) ──
+  // El lápiz queda a la vista; «Ver como lo ve el cliente» y «Retirar / Publicar» van en «···».
+  protected readonly menu = new MenuAcciones('aa-menu');
+  protected readonly temaDelMenu = computed(() => {
+    const m = this.menu.abierto();
+    return m ? (this.temas().find((t) => t.id_tema === m.id) ?? null) : null;
+  });
+
+  /** Cómo se dice el sitio del video (el dato guardado es la clave en minúscula). */
+  protected nombreProveedor(p: string | null): string {
+    return p === 'youtube'
+      ? 'YouTube'
+      : p === 'bunny'
+        ? 'Bunny Stream'
+        : p === 'archivo'
+          ? 'Archivo'
+          : (p ?? '');
+  }
+
+  /** El nivel con su tilde (el valor guardado no cambia). */
+  protected nombreNivel(n: string): string {
+    return n === 'basico' ? 'Básico' : n === 'intermedio' ? 'Intermedio' : 'Avanzado';
+  }
 
   protected readonly modulosDelAplicativo = computed(() => {
     const id = this.idAplicativo();
@@ -125,12 +159,30 @@ export class AyudaAdminComponent {
           next: (mods) => {
             this.modulos.set(mods);
             this.cargando.set(false);
+            this.preseleccionar();
           },
           error: () => this.fallo('No se pudieron cargar los módulos.'),
         });
       },
       error: () => this.fallo('No se pudo cargar el catálogo de ayuda.'),
     });
+  }
+
+  /**
+   * Al entrar, en vez de un panel vacío que decía «elige a la izquierda» (y en el celular está
+   * debajo): el primer aplicativo con tutoriales y su primer módulo con tutoriales. Usa la misma
+   * lógica que el clic. Solo la primera vez: al volver a cargar se respeta lo elegido.
+   */
+  private preseleccionar(): void {
+    if (this.idAplicativo() !== null) return;
+    const mods = this.modulos();
+    const conTemas = (idApp: number) =>
+      mods.filter((m) => m.id_aplicativo === idApp && (m.total_temas ?? 0) > 0);
+    const app = this.aplicativos().find((a) => conTemas(a.id_aplicativo).length > 0);
+    if (!app) return;
+    this.elegirAplicativo(app.id_aplicativo);
+    const mod = conTemas(app.id_aplicativo)[0];
+    if (mod) this.elegirModulo(mod.id_modulo);
   }
 
   private fallo(texto: string): void {

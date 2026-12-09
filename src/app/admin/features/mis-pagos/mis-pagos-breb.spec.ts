@@ -137,6 +137,45 @@ describe('MisPagos · Bre-B', () => {
     expect(el.querySelector('[role="dialog"]')).toBeNull();
   });
 
+  it('la forma de pago (mensual / anual) va ARRIBA del panel Bre-B, con el ahorro en pesos', async () => {
+    await montar(negocio());
+    const ciclo = el.querySelector('app-ciclo-pago');
+    expect(ciclo).not.toBeNull();
+    expect(
+      ciclo!.compareDocumentPosition(panel()!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(ciclo!.textContent).toContain('¿Cómo quieres pagar?');
+    expect(ciclo!.textContent).toContain('2 meses gratis');
+    expect(ciclo!.textContent).toContain('679.990'); // 10 meses
+    expect(ciclo!.textContent).toContain('Ahorras');
+    expect(ciclo!.textContent).toContain('135.998'); // 2 meses
+  });
+
+  /** Plan al día, para que la factura diga «se renueva por…». */
+  const alDia = {
+    fecha_inicio: '2026-01-01',
+    fecha_fin: '2099-08-18',
+    dias_restantes: 200,
+    estado: 'ACTIVO' as const,
+  };
+
+  it('en mensual la factura dice «Mensualidad» y «por un mes»', async () => {
+    await montar(negocio({ vigencia: alDia }));
+    const f = el.querySelector('.mp__factura')!;
+    expect(f.textContent).toContain('Mensualidad · Plan Avanzado');
+    expect(f.textContent).toContain('se renueva por un mes');
+  });
+
+  it('en anual la factura dice «Pago anual» y «por un año», no «por un mes»', async () => {
+    await montar(
+      negocio({ ciclo: 'anual', vigencia: alDia, facturas: [{ ...factura(41), total: 679990 }] }),
+    );
+    const f = el.querySelector('.mp__factura')!;
+    expect(f.textContent).toContain('Pago anual · Plan Avanzado');
+    expect(f.textContent).toContain('se renueva por un año');
+    expect(f.textContent).not.toContain('por un mes');
+  });
+
   it('pide UN cobro al mostrarse, aunque la pantalla vuelva a pintar', async () => {
     await montar(negocio());
     fixture.detectChanges();

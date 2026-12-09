@@ -9,52 +9,19 @@
   margin: 0 1.125rem 1rem;
 }
 
+// Rediseño 2026-12: es lo secundario dentro de la tarjeta del negocio, así que va en la capa
+// hundida (`.es-capa`, sin borde ni ícono en recuadro). El estado lo dice el sello junto al título.
 .pa {
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
   padding: 1rem 1.125rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  background: var(--color-surface);
-
-  &--activo {
-    border-color: color-mix(in srgb, var(--color-success) 35%, var(--color-border));
-    background: color-mix(in srgb, var(--color-success) 5%, var(--color-surface));
-  }
-
-  /* Activo pero con un cobro fallido: ámbar, no verde. Verde con un error debajo se contradecía. */
-  &--atencion {
-    border-color: color-mix(in srgb, var(--color-warning) 40%, var(--color-border));
-    background: color-mix(in srgb, var(--color-warning) 5%, var(--color-surface));
-  }
 
   &__cab {
     display: flex;
     align-items: flex-start;
     gap: 0.875rem;
     flex-wrap: wrap;
-  }
-
-  &__icono {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 0.625rem;
-    color: var(--color-primary);
-    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-
-    .pa--activo & {
-      color: var(--color-success);
-      background: color-mix(in srgb, var(--color-success) 14%, transparent);
-    }
-
-    .pa--atencion & {
-      color: var(--color-warning);
-      background: color-mix(in srgb, var(--color-warning) 14%, transparent);
-    }
   }
 
   /* Base 0 y no 18rem: con una base ancha, en el celular el texto no cabía junto al icono y el
@@ -75,17 +42,7 @@
   }
 
   &__chip {
-    padding: 0.0625rem 0.5rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--color-success);
-    background: var(--color-success-bg);
-
-    &--atencion {
-      color: var(--color-warning);
-      background: var(--color-warning-bg);
-    }
+    font-weight: 600;
   }
 
   &__texto {
@@ -121,7 +78,7 @@
     gap: 0.5rem;
     margin: 0;
     padding: 0.625rem 0.75rem;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-pieza);
     font-size: 0.8125rem;
     line-height: 1.5;
     /* Ámbar, como la tarjeta: es un reintento y el negocio sigue funcionando, no un corte. */
@@ -139,7 +96,7 @@
     flex-direction: column;
     gap: 0.75rem;
     padding-top: 0.875rem;
-    border-top: 1px solid var(--color-border);
+    box-shadow: 0 -1px 0 var(--color-border-strong);
   }
 
   &__seguro,

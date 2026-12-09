@@ -24,7 +24,13 @@ function datos(parcial: Partial<ConsumoIa> = {}): ConsumoIa {
       dias_restantes: 41,
     },
     promedio_diario_7d: 0.2,
-    resumen: { hoy: 0.46, mes: 1.79, periodo_oficial: 1.85, periodo_interno: 1.2, proyeccion_mes: 6 },
+    resumen: {
+      hoy: 0.46,
+      mes: 1.79,
+      periodo_oficial: 1.85,
+      periodo_interno: 1.2,
+      proyeccion_mes: 6,
+    },
     serie: [
       { fecha: '2026-10-01', oficial: 0.01, interno: 0 },
       { fecha: '2026-10-02', oficial: 0.45, interno: 0.4 },
@@ -32,13 +38,26 @@ function datos(parcial: Partial<ConsumoIa> = {}): ConsumoIa {
     ],
     por_concepto: [{ concepto: 'gpt-5.6-terra, cache writes', usd: 0.81 }],
     por_negocio: [
-      { id_negocio: 6, negocio: 'Zona Burger', costo_usd: 1.2, llamadas: 90, conversaciones: 30, costo_por_conversacion: 0.04 },
+      {
+        id_negocio: 6,
+        negocio: 'Zona Burger',
+        costo_usd: 1.2,
+        llamadas: 90,
+        conversaciones: 30,
+        costo_por_conversacion: 0.04,
+      },
     ],
     por_modelo: [],
     conversaciones: { con_ia: 30, costo_promedio: 0.04 },
     turnos: { total: 200, con_ia: 50, sin_ia: 150, humano: 0 },
     movimientos: [
-      { id_recarga: 1, tipo: 'SALDO', monto_usd: 10, fecha: '2026-10-01T13:00:00Z', nota: 'inicio' },
+      {
+        id_recarga: 1,
+        tipo: 'SALDO',
+        monto_usd: 10,
+        fecha: '2026-10-01T13:00:00Z',
+        nota: 'inicio',
+      },
     ],
     whatsapp: {
       consultado_en: '2026-10-03T12:00:00Z',
@@ -65,7 +84,9 @@ function datos(parcial: Partial<ConsumoIa> = {}): ConsumoIa {
               gratis_limite: 1000,
             },
           ],
-          por_categoria: [{ categoria: 'SERVICE', tipo: 'FREE_CUSTOMER_SERVICE', mensajes: 919, costo: 0 }],
+          por_categoria: [
+            { categoria: 'SERVICE', tipo: 'FREE_CUSTOMER_SERVICE', mensajes: 919, costo: 0 },
+          ],
         },
       ],
       serie: [
@@ -82,7 +103,12 @@ function datos(parcial: Partial<ConsumoIa> = {}): ConsumoIa {
     },
     aviso_whatsapp: null,
     trm: { valor: 3273.49, vigente_desde: '2026-10-03' },
-    terceros: { openai_mes_usd: 2.92, openai_mes_cop: 9548, whatsapp_mes_cop: 0, total_mes_cop: 9548 },
+    terceros: {
+      openai_mes_usd: 2.92,
+      openai_mes_cop: 9548,
+      whatsapp_mes_cop: 0,
+      total_mes_cop: 9548,
+    },
     ...parcial,
   };
 }
@@ -99,11 +125,13 @@ describe('ConsumoIaComponent', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ConsumoIaComponent);
     fixture.detectChanges();
-    http.expectOne((r) => r.url === URL && r.params.get('dias') === '30').flush({
-      success: true,
-      message: 'ok',
-      data: respuesta,
-    });
+    http
+      .expectOne((r) => r.url === URL && r.params.get('dias') === '30')
+      .flush({
+        success: true,
+        message: 'ok',
+        data: respuesta,
+      });
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
@@ -127,7 +155,7 @@ describe('ConsumoIaComponent', () => {
   it('muestra saldo, días restantes, gasto y desglose en palabras', () => {
     const el = montar(datos());
     const texto = el.textContent ?? '';
-    expect(texto).toContain('US$8.21');
+    expect(texto).toContain('US$8,21');
     expect(texto).toContain('41');
     expect(texto).toContain('Zona Burger');
     expect(texto).toContain('Guardar en caché');
@@ -141,8 +169,8 @@ describe('ConsumoIaComponent', () => {
     const el = montar(datos());
     const texto = (el.textContent ?? '').replace(/\s+/g, ' ');
     expect(texto).toContain('$9.548 COP'); // total del mes
-    expect(texto).toContain('US$2.92'); // OpenAI del mes
-    expect(texto).not.toMatch(/(^|[^S])\$8\.21/); // ningún dólar sin «US»
+    expect(texto).toContain('US$2,92'); // OpenAI del mes
+    expect(texto).not.toMatch(/(^|[^S])\$8,21/); // ningún dólar sin «US»
   });
 
   it('suma terceros en pesos y, en la pestaña de Meta, avisa del número cerca de la cuota', () => {
@@ -163,10 +191,15 @@ describe('ConsumoIaComponent', () => {
       datos({
         whatsapp: null,
         aviso_whatsapp: { code: 'META_ERROR', mensaje: 'sin permiso' },
-        terceros: { openai_mes_usd: 2.92, openai_mes_cop: 9548, whatsapp_mes_cop: null, total_mes_cop: null },
+        terceros: {
+          openai_mes_usd: 2.92,
+          openai_mes_cop: 9548,
+          whatsapp_mes_cop: null,
+          total_mes_cop: null,
+        },
       }),
     );
-    expect(el.textContent).toContain('US$8.21');
+    expect(el.textContent).toContain('US$8,21');
     abrirPestana(el, 'tab-meta');
     expect(el.textContent).toContain('Meta no contestó');
   });
@@ -194,6 +227,6 @@ describe('ConsumoIaComponent', () => {
       }),
     );
     expect(el.textContent).toContain('OpenAI rechazó la clave');
-    expect(el.textContent).toContain('US$0.70');
+    expect(el.textContent).toContain('US$0,70');
   });
 });

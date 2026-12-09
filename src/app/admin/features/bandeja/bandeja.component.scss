@@ -43,12 +43,19 @@
 /* La curva de un cajón de iOS: arranca rápido y frena largo. Para abrir el chat. */
 $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 
+/* Los garabatos del papel del chat (ver `&__mensajes`). En variable porque el panel vacío usa
+   el mismo papel: dos copias de ~5 KB se desfasarían a la primera. */
+$bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cg fill='none' stroke='%230f7a63' stroke-opacity='.17' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(18 14) rotate(-12 15 15) scale(1.25)'%3E%3Cpath d='M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2'/%3E%3Cpath d='M7 2v20'/%3E%3Cpath d='M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7'/%3E%3C/g%3E%3Cg transform='translate(96 22) rotate(8 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Cpath d='M8 2v4'/%3E%3Cpath d='M16 2v4'/%3E%3Crect width='18' height='18' x='3' y='4' rx='2'/%3E%3Cpath d='M3 10h18'/%3E%3Cpath d='m9 16 2 2 4-4'/%3E%3C/g%3E%3Cg transform='translate(170 10) rotate(-6 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Cpath d='M8.12 8.12 12 12'/%3E%3Cpath d='M20 4 8.12 15.88'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M14.8 14.8 20 20'/%3E%3C/g%3E%3Cg transform='translate(240 28) rotate(10 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Ccircle cx='8' cy='21' r='1'/%3E%3Ccircle cx='19' cy='21' r='1'/%3E%3Cpath d='M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12'/%3E%3C/g%3E%3Cg transform='translate(10 84) rotate(6 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M10 2v2'/%3E%3Cpath d='M14 2v2'/%3E%3Cpath d='M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1'/%3E%3Cpath d='M6 2v2'/%3E%3C/g%3E%3Cg transform='translate(78 96) rotate(-8 15 15) scale(1.25)'%3E%3Cpath d='M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2'/%3E%3Ccircle cx='7' cy='17' r='2'/%3E%3Cpath d='M9 17h6'/%3E%3Ccircle cx='17' cy='17' r='2'/%3E%3C/g%3E%3Cg transform='translate(152 84) rotate(5 13.200000000000001 13.200000000000001) scale(1.1)'%3E%3Crect width='5' height='5' x='3' y='3' rx='1'/%3E%3Crect width='5' height='5' x='16' y='3' rx='1'/%3E%3Crect width='5' height='5' x='3' y='16' rx='1'/%3E%3Cpath d='M21 16h-3a2 2 0 0 0-2 2v3'/%3E%3Cpath d='M21 21v.01'/%3E%3Cpath d='M12 7v3a2 2 0 0 1-2 2H7'/%3E%3Cpath d='M3 12h.01'/%3E%3Cpath d='M12 3h.01'/%3E%3Cpath d='M12 16v.01'/%3E%3Cpath d='M16 12h1'/%3E%3Cpath d='M21 12v.01'/%3E%3Cpath d='M12 21v-1'/%3E%3C/g%3E%3Cg transform='translate(228 98) rotate(-10 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z'/%3E%3Cpath d='m2.5 21.5 1.4-1.4'/%3E%3Cpath d='m20.1 3.9 1.4-1.4'/%3E%3Cpath d='M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z'/%3E%3Cpath d='m9.6 14.4 4.8-4.8'/%3E%3C/g%3E%3Cg transform='translate(24 160) rotate(7 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Cpath d='M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z'/%3E%3Cpath d='M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8'/%3E%3Cpath d='M12 17.5v-11'/%3E%3C/g%3E%3Cg transform='translate(92 168) rotate(-5 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719'/%3E%3C/g%3E%3Cg transform='translate(166 158) rotate(9 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Cpath d='M11 2v2'/%3E%3Cpath d='M5 2v2'/%3E%3Cpath d='M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1'/%3E%3Cpath d='M8 15a6 6 0 0 0 12 0v-3'/%3E%3Ccircle cx='20' cy='10' r='2'/%3E%3C/g%3E%3Cg transform='translate(236 170) rotate(-7 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='2'/%3E%3Cpath d='M2 14h2'/%3E%3Cpath d='M20 14h2'/%3E%3Cpath d='M15 13v2'/%3E%3Cpath d='M9 13v2'/%3E%3C/g%3E%3Cg transform='translate(16 236) rotate(10 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='m12 14-1 1'/%3E%3Cpath d='m13.75 18.25-1.25 1.42'/%3E%3Cpath d='M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12'/%3E%3Cpath d='M18.8 9.3a1 1 0 0 0 2.1 7.7'/%3E%3Cpath d='M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z'/%3E%3C/g%3E%3Cg transform='translate(86 240) rotate(-6 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Crect width='20' height='12' x='2' y='6' rx='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Cpath d='M6 12h.01M18 12h.01'/%3E%3C/g%3E%3Cg transform='translate(160 238) rotate(6 13.200000000000001 13.200000000000001) scale(1.1)'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/g%3E%3Cg transform='translate(226 242) rotate(-9 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2'/%3E%3Cpath d='M15 18H9'/%3E%3Cpath d='M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14'/%3E%3Ccircle cx='17' cy='18' r='2'/%3E%3Ccircle cx='7' cy='18' r='2'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%230f7a63' fill-opacity='.13'%3E%3Ccircle cx='62' cy='62' r='2.4'/%3E%3Ccircle cx='140' cy='54' r='1.9'/%3E%3Ccircle cx='212' cy='70' r='2.4'/%3E%3Ccircle cx='56' cy='142' r='1.9'/%3E%3Ccircle cx='136' cy='134' r='2.4'/%3E%3Ccircle cx='206' cy='142' r='1.9'/%3E%3Ccircle cx='58' cy='216' r='2.4'/%3E%3Ccircle cx='150' cy='208' r='1.9'/%3E%3Ccircle cx='276' cy='212' r='2.4'/%3E%3Ccircle cx='20' cy='122' r='1.9'/%3E%3Ccircle cx='284' cy='138' r='1.9'/%3E%3Ccircle cx='118' cy='288' r='2.2'/%3E%3C/g%3E%3C/svg%3E");
+
 :host {
   /* Los verdes del chat. Valores copiados de la landing, no referencias. */
   --bdj-verde: #25d366;
   --bdj-verde-hondo: #128c7e;
   /* El texto dentro de la burbuja del negocio: verde muy oscuro, no negro. */
   --bdj-verde-tinta: #0b3d2c;
+  /* Fondo de un botón con texto blanco: el verde hondo da 4,14:1 (no llega a AA). Un 15 % hacia
+     la tinta lo lleva a 4,8:1 sin dejar de ser el mismo verde. */
+  --bdj-verde-boton: color-mix(in srgb, var(--bdj-verde-hondo) 85%, var(--bdj-verde-tinta));
   --bdj-papel: #f2f7f4;
 
   display: block;
@@ -70,6 +77,22 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     flex: 1 1 auto;
     height: auto;
     min-height: 22rem;
+
+    @media (max-width: 48rem) {
+      flex: none;
+      min-height: 0;
+    }
+  }
+}
+
+/* «Más acciones» del asistente: 272 px (el `MenuAcciones` lo sabe) y cada opción en un renglón.
+   Con 240 «Configuración del asistente» partía en dos y rompía el ritmo de 36 px. */
+.es-menu.es-menu--fijo.bdj-menu {
+  width: 272px;
+  max-width: calc(100vw - 16px);
+
+  .es-menu__item {
+    white-space: nowrap;
   }
 }
 
@@ -84,17 +107,18 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
      negocio de WhatsApp), para que la bandeja no se salga del área visible. Sin nada encima, 0. */
   height: calc(100dvh - 8rem - var(--bdj-extra, 0rem));
   min-height: 26rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.875rem;
+  /* La piel de tarjeta del panel (rediseño 2026-12): sin borde, con la sombra de `.es-card`. */
+  border-radius: var(--radius-tarjeta);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 
-  /* En móvil no caben dos paneles: manda la lista, y el hilo se superpone al abrirlo. */
+  /* En el teléfono la tarjeta mide lo que su lista (ronda 3): con el alto de la pantalla, dos
+     conversaciones dejaban ~280 px en blanco debajo. La página desplaza; el chat abierto va
+     encima a pantalla completa (`position: fixed`), así que no necesita ese alto. */
   @media (max-width: 48rem) {
-    /* Descuenta la barra de navegación inferior del móvil (62px + área segura). */
-    height: calc(
-      100dvh - 8rem - var(--bdj-extra, 0rem) - 62px - env(safe-area-inset-bottom, 0px)
-    );
+    height: auto;
+    min-height: 0;
   }
 
   /* Un solo panel: manda la lista, y el chat se abre encima a pantalla completa. */
@@ -120,68 +144,118 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     border-right: 1px solid var(--color-border);
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.5rem;
     flex-wrap: wrap;
     /* Fina (2026-11-11): cada píxel de esta barra es un píxel menos de chat. */
-    padding: 0.5rem 0.625rem;
+    padding: 0.75rem 0.875rem 0.625rem;
     border-bottom: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-text-primary) 3%, var(--color-surface));
+    /* Blanca (rediseño 2026-12, ronda 2): el gris queda solo en el buscador. Tres grises
+       seguidos (barra, buscador, filtro) no tenían jerarquía. */
+    background: var(--color-surface);
   }
 
+  /* Sin recuadro de color con el ícono (tic): el título y su nota. */
+  /* El título y sus acciones (pausa, actualizar, «···») en UNA fila (pedido del dueño,
+     2026-12-06: la cabecera de la lista se comía el espacio de las conversaciones). Si no caben
+     —sello de preparación + pausa en una columna estrecha— las acciones bajan solas. */
   &__marca {
-    display: flex;
-    align-items: center;
-    gap: 0.625rem;
-    min-width: 0;
-  }
-
-  &__marca-icono {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 0.75rem;
-    background: var(--bdj-verde-hondo);
-    color: #fff;
-  }
-
-  &__marca-texto {
+    flex: 1 1 auto;
     min-width: 0;
   }
 
   &__title {
     margin: 0;
-    font-size: 1.0625rem;
+    font-size: 1.25rem;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.25;
     color: var(--color-text-primary);
+
+    /* Dentro de /admin/whatsapp: la página ya tiene su h1. */
+    &--h2 {
+      font-size: 1rem;
+    }
   }
 
   &__subtitle {
-    margin: 0;
-    font-size: 0.75rem;
+    margin: 2px 0 0;
+    font-size: 0.875rem;
     color: var(--color-text-secondary);
   }
 
-  /* Los negocios. Se envuelven en varias filas en vez de scrollar en horizontal: con
-     `overflow-x` y la barra escondida, los que no cabían quedaban invisibles y sin forma de
-     llegar a ellos. */
-  &__negocios {
+  /* Los negocios, como filtro (el estándar `.ui-filtros`: bandeja blanca con borde). En una
+     fila: si no caben, se desplazan de lado y el último asoma a medias («hay más»). */
+  &__negocios.ui-filtros {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
     min-width: 0;
-    /* Separados de la marca por el hueco, no por un borde: son un filtro, no otra sección. */
-    padding-left: 0.25rem;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ui-filtro {
+      flex: none;
+      max-width: 14rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 
+  /* Una fila: sello del asistente, pausa, y a la derecha actualizar y «···». */
+  /* Siempre en UNA fila (sello corto, pausa, actualizar y «···»). Las acciones de ícono van
+     juntas, a 4 px. */
   &__top-acciones {
     display: flex;
     align-items: center;
-    gap: 0.375rem;
+    flex-wrap: nowrap;
+    flex: 0 1 auto;
     margin-left: auto;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  &__hueco {
+    flex: 1 1 auto;
+  }
+
+  /* «Pausar» con texto: separado 8 px de las acciones de ícono (actualizar, «···»), que van
+     juntas, para que no se pulse por error al buscar «Actualizar». */
+  &__pausar {
+    flex: none;
+    margin-right: 0.375rem;
+    padding-inline: 0.625rem;
+  }
+
+  /* El sello de la revisión es un botón: abre la ventana «Revisión del asistente». */
+  &__prep-sello {
+    position: relative;
+    flex: none;
+    margin-right: 0.5rem;
+    border: 0;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out);
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* Se ve como sello (24 px) pero se pulsa como botón: la zona táctil crece sin cambiar el
+       dibujo. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -6px -2px;
+    }
   }
 
   /* ── Panel de la lista ──────────────────────────────────────── */
@@ -196,29 +270,50 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
        llega a existir. Es el fallo por el que no scrolleaba ninguna de las dos columnas. */
     min-height: 0;
     border-right: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-text-primary) 3%, var(--color-surface));
+    background: var(--color-surface);
   }
 
-  &__lista-filtros {
+  /* «Todas | Esperan respuesta»: la bandeja es la del estándar `.ui-filtros`; aquí solo el sitio. */
+  /* A lo ancho de la columna y pegado al buscador: los dos son «qué conversaciones veo». */
+  &__lista-filtros.ui-filtros {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
+    align-self: stretch;
     margin: 0 0.875rem 0.5rem;
+
+    .ui-filtro {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
   }
 
   &__buscador {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin: 0.75rem 0.875rem 0.625rem;
-    padding: 0.4375rem 0.75rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--color-text-primary) 7%, transparent);
+    margin: 0.625rem 0.875rem 0.5rem;
+    height: var(--control-h);
+    box-sizing: border-box;
+    padding: 0 0.75rem;
+    /* La misma pieza que el buscador de Cobranza y Auditoría (el `.input` global): blanca, con
+       borde de 1 px y radio de pieza. Antes era un campo hundido sin borde y se veía distinto en
+       pantallas vecinas. */
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pieza);
+    background: var(--color-surface);
     color: var(--color-text-secondary);
+    transition:
+      box-shadow 160ms var(--ease-out),
+      border-color 160ms var(--ease-out);
+
+    &:focus-within {
+      border-color: var(--color-primary);
+      box-shadow: var(--focus-campo);
+    }
 
     input {
       flex: 1;
       min-width: 0;
+      height: 100%; // el alto lo pone la envoltura
       border: none;
       background: none;
       color: var(--color-text-primary);
@@ -227,6 +322,7 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 
       &:focus {
         outline: none;
+        box-shadow: none; // el foco lo marca la envoltura (`:focus-within`)
       }
 
       &::placeholder {
@@ -240,10 +336,13 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
-    padding: 0.3125rem 0.75rem;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--color-text-primary) 7%, transparent);
+    /* 36 px: se pulsa con el dedo. Con contorno y fondo blanco, como un `.ui-filtro`: el gris
+       se queda solo en el buscador. */
+    min-height: 2.25rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pieza);
+    background: var(--color-surface);
     color: var(--color-text-secondary);
     font-size: 0.8125rem;
     font-weight: 600;
@@ -253,8 +352,10 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     max-width: 100%;
     cursor: pointer;
 
-    &:hover {
-      color: var(--color-text-primary);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--color-text-primary);
+      }
     }
   }
 
@@ -331,7 +432,8 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     white-space: nowrap;
     transition: transform 160ms ease-out;
     border: none;
-    border-radius: 999px;
+    border-radius: var(--radius-pieza);
+    min-height: 28px;
     background: var(--color-error);
     color: var(--color-on-primary, #fff);
     font-size: 0.8125rem;
@@ -348,12 +450,11 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     }
   }
 
-  /* Alguien espera: que se vea desde el otro lado de la sala. Aviso (ámbar), pulso suave y el
-     número grande; con 0 el chip es un chip más. */
-  &__chip--alerta {
-    background: color-mix(in srgb, var(--color-warning) 16%, var(--color-surface));
-    border-color: var(--color-warning);
-    color: var(--color-warning);
+  /* Alguien espera: que se vea desde el otro lado de la sala. El filtro sigue el estándar; lo
+     que avisa es el número, en ámbar y con un pulso suave. Con 0 no hay número. */
+  &__chip--alerta .bdj__contador--alerta {
+    background: var(--color-warning);
+    color: var(--color-surface);
     animation: bdj-pulso 1.8s ease-in-out infinite;
   }
 
@@ -425,8 +526,10 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     text-align: left;
     cursor: pointer;
 
-    &:hover {
-      background: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
+      }
     }
   }
 
@@ -442,8 +545,10 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     background: color-mix(in srgb, var(--color-primary) 6%, transparent);
     margin-bottom: 0.25rem;
 
-    &:hover {
-      background: color-mix(in srgb, var(--color-primary) 11%, transparent);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: color-mix(in srgb, var(--color-primary) 11%, transparent);
+      }
     }
   }
 
@@ -464,7 +569,9 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* La que espera respuesta lleva un anillo, no un fondo distinto: el fondo compite con el
      texto justo cuando hay que leerlo con prisa. */
-  &__avatar lucide-icon { display: inline-flex; }
+  &__avatar lucide-icon {
+    display: inline-flex;
+  }
 
   &__avatar--espera {
     box-shadow: 0 0 0 2px var(--color-primary);
@@ -603,74 +710,166 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     background: none;
     color: #fff;
     cursor: pointer;
-    transition: background-color 160ms ease, transform 160ms ease-out;
+    transition:
+      background-color 160ms ease,
+      transform 160ms ease-out;
 
-    &:hover { background: rgba(255, 255, 255, 0.16); }
-    &:active { transform: scale(0.94); }
-    &:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: rgba(255, 255, 255, 0.16);
+      }
+    }
+    &:active {
+      transform: scale(0.94);
+    }
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: -2px;
+    }
 
     @include inmersivo {
       display: inline-flex;
     }
   }
 
+  /* El vacío del hilo: `.es-vacio` centrado en todo el panel, sin la marca de agua (decoración
+     que competía) ni ícono enmarcado. Sin garabatos: la malla de íconos es del chat abierto. */
   &__placeholder {
     flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.625rem;
-    padding: 2rem;
+    gap: 1.5rem;
+    padding: 2rem 1.5rem 1.25rem;
+    overflow-y: auto;
+    background-color: var(--bdj-papel);
+    background-image: $bdj-papel-garabatos;
     text-align: center;
-    color: var(--color-text-secondary);
-    /* Sobre la superficie, sin garabatos: la malla de íconos es del chat abierto. */
-    background-color: var(--color-surface);
-    position: relative;
-    overflow: hidden;
+  }
 
-    p {
-      margin: 0;
-      font-size: 0.9375rem;
-      color: var(--color-text-primary);
+  /* El centro lleva un claro difuminado del color del papel: los garabatos se apagan detrás del
+     texto sin una caja con borde. */
+  &__vacio-centro {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    max-width: 30rem;
+    padding: 1rem 2.5rem;
+    background: radial-gradient(closest-side, var(--bdj-papel) 62%, transparent);
+    animation: bdj-vacio-entra 320ms var(--ease-out, ease) both;
+  }
+
+  /* El isotipo blanco dentro de un círculo verde WhatsApp, con dos anillos de halo. */
+  &__vacio-sello {
+    display: grid;
+    place-items: center;
+    width: 5.5rem;
+    height: 5.5rem;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background: linear-gradient(150deg, var(--bdj-verde) 0%, var(--bdj-verde-hondo) 100%);
+    box-shadow:
+      0 0 0 0.625rem color-mix(in srgb, var(--bdj-verde) 16%, transparent),
+      0 0 0 1.375rem color-mix(in srgb, var(--bdj-verde) 8%, transparent),
+      0 0.75rem 1.75rem -0.5rem color-mix(in srgb, var(--bdj-verde-hondo) 55%, transparent);
+
+    img {
+      display: block;
+      width: 2.125rem;
+      height: auto;
+      /* El isotipo pesa a la derecha: un pelo a la izquierda para que se vea centrado. */
+      transform: translateX(-1px);
     }
   }
 
-  &__placeholder-icono {
+  &__vacio-titulo {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  &__vacio-cifras {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 0.5rem;
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+
+    strong {
+      color: var(--color-text-primary);
+      font-weight: 700;
+    }
+  }
+
+  &__vacio-punto {
+    color: color-mix(in srgb, var(--color-text-secondary) 60%, transparent);
+  }
+
+  &__vacio-accion {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: 50%;
-    background: var(--color-surface);
-    color: var(--bdj-verde-hondo);
-    box-shadow: var(--shadow-sm);
-    position: relative;
+    min-height: 2.5rem;
+    margin-top: 0.75rem;
+    padding: 0 1.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--bdj-verde-boton);
+    color: var(--color-on-primary);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 0.375rem 1rem -0.5rem color-mix(in srgb, var(--bdj-verde-hondo) 70%, transparent);
+    transition:
+      background-color 150ms ease,
+      transform 160ms var(--ease-out, ease);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: color-mix(in srgb, var(--bdj-verde-hondo) 70%, var(--bdj-verde-tinta));
+      }
+    }
+    &:active {
+      transform: scale(0.97);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--bdj-verde-hondo);
+      outline-offset: 3px;
+    }
   }
 
-  /* La marca, enorme y tenue, detrás del estado vacío. No se selecciona ni recibe clics. */
-  &__marca-agua {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    font-family: var(--font-marca, var(--font-family));
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    font-size: clamp(3.5rem, 12vw, 9rem);
-    line-height: 1;
-    white-space: nowrap;
-    color: color-mix(in srgb, var(--color-text-primary) 6%, transparent);
-    user-select: none;
-    pointer-events: none;
-  }
-  &__placeholder > :not(.bdj__marca-agua) { position: relative; }
-
-  &__placeholder-nota {
-    max-width: 22rem;
+  &__vacio-nota {
+    margin-top: 0.5rem;
     font-size: 0.8125rem;
-    opacity: 0.9;
+    color: var(--color-text-secondary);
+  }
+
+  /* El candado al pie, como el «cifrado de extremo a extremo» de WhatsApp Web. */
+  &__vacio-pie {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    max-width: min(40rem, 100%);
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bdj-papel) 85%, transparent);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--color-text-secondary);
+
+    lucide-icon {
+      flex: none;
+    }
   }
 
   /* La banda del chat: es lo que hace que esto se lea como una conversación y no como una
@@ -740,17 +939,31 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     white-space: nowrap;
     cursor: pointer;
 
-    &:hover {
-      background: rgba(255, 255, 255, 0.22);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
     }
 
     /* Angosto: solo el icono (el rótulo queda para el lector de pantalla), en un círculo del
-       tamaño de un dedo. Si no, en un teléfono el nombre del cliente se quedaba sin sitio. */
+       tamaño de un dedo. Si no, en un teléfono el nombre del cliente se quedaba sin sitio. Antes
+       el texto seguía visible y desbordaba el círculo («Reportar us…» contra el borde). */
     @media (max-width: 30rem) {
+      position: relative;
       justify-content: center;
       width: 2.25rem;
       height: 2.25rem;
       padding: 0;
+
+      .bdj__accion-rotulo {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
     }
   }
 
@@ -760,15 +973,19 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     border-color: transparent;
     color: var(--bdj-verde-tinta);
 
-    &:hover {
-      background: #fff;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: #fff;
+      }
     }
   }
 
   /* ── Avisos bajo la cabecera ────────────────────────────────── */
   /* «Reportar usuario»: el único botón de moderación del hilo. */
-  &__accion-hilo--peligro:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-error) 28%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    &__accion-hilo--peligro:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-error) 28%, transparent);
+    }
   }
 
   &__aviso {
@@ -817,13 +1034,20 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     &:focus {
       outline: none;
       border-color: var(--color-primary);
-      box-shadow: var(--focus-ring);
+      box-shadow: var(--focus-campo);
     }
-    &:disabled { opacity: 0.55; }
+    &:disabled {
+      opacity: 0.55;
+    }
 
     // Pesos («9000») necesitan más ancho que minutos; la nota del domicilio, más aún.
-    &--pesos { width: 5.25rem; }
-    &--nota { width: 15rem; max-width: 100%; }
+    &--pesos {
+      width: 5.25rem;
+    }
+    &--nota {
+      width: 15rem;
+      max-width: 100%;
+    }
   }
 
   &__auto-nunca {
@@ -845,7 +1069,10 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     font-weight: 600;
     cursor: pointer;
 
-    &:disabled { opacity: 0.5; cursor: not-allowed; }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
   }
 
   /* Qué le falta al asistente: panel bajo la barra superior, se abre solo si hay pendientes. */
@@ -899,22 +1126,24 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 
   &__prep-nombre {
     margin: 0;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--color-text-primary);
   }
 
   &__prep-nivel {
-    margin-left: 0.375rem;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    color: inherit;
+    margin-left: 0.5rem;
+    vertical-align: 1px;
+  }
+
+  &__prep-accion {
+    margin-top: 0.5rem;
   }
 
   &__prep-texto,
   &__prep-donde {
-    margin: 0.125rem 0 0;
-    font-size: 0.75rem;
+    margin: 0.25rem 0 0;
+    font-size: 0.8125rem;
     color: var(--color-text-secondary);
   }
 
@@ -962,10 +1191,10 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   /* Informe de la semana: cifras arriba, «qué puedes hacer» debajo. */
-  &__informe-periodo {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
+  /* 7 / 30 días: el estándar `.ui-filtros` (la bandeja), sin estilos propios. */
+  &__informe-periodo.ui-filtros {
+    align-self: flex-start;
+    width: auto;
   }
 
   &__informe-cifras {
@@ -1107,7 +1336,7 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     &:focus {
       outline: none;
       border-color: var(--color-primary);
-      box-shadow: var(--focus-ring);
+      box-shadow: var(--focus-campo);
     }
   }
 
@@ -1185,7 +1414,9 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     button {
       order: 3;
       margin-left: auto;
-      transition: background-color 160ms ease, transform 160ms ease-out;
+      transition:
+        background-color 160ms ease,
+        transform 160ms ease-out;
       flex: 0 0 auto;
       padding: 0.25rem 0.625rem;
       border: 1px solid color-mix(in srgb, var(--color-primary) 40%, transparent);
@@ -1196,8 +1427,10 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
       font-weight: 600;
       cursor: pointer;
 
-      &:hover {
-        background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+        }
       }
 
       &:active {
@@ -1273,8 +1506,15 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     font-size: 0.8125rem;
     cursor: pointer;
 
-    &:hover { background: color-mix(in srgb, var(--color-text-primary) 6%, var(--color-surface)); }
-    &:disabled { opacity: 0.6; cursor: default; }
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: color-mix(in srgb, var(--color-text-primary) 6%, var(--color-surface));
+      }
+    }
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
   }
 
   &__btn-peligro {
@@ -1288,8 +1528,15 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     font-weight: 600;
     cursor: pointer;
 
-    &:hover { background: color-mix(in srgb, var(--color-error) 85%, black); }
-    &:disabled { opacity: 0.6; cursor: default; }
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: color-mix(in srgb, var(--color-error) 85%, black);
+      }
+    }
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
   }
 
   /*
@@ -1314,7 +1561,7 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     flex-direction: column;
     gap: 0.375rem;
     background-color: var(--bdj-papel);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cg fill='none' stroke='%230f7a63' stroke-opacity='.17' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(18 14) rotate(-12 15 15) scale(1.25)'%3E%3Cpath d='M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2'/%3E%3Cpath d='M7 2v20'/%3E%3Cpath d='M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7'/%3E%3C/g%3E%3Cg transform='translate(96 22) rotate(8 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Cpath d='M8 2v4'/%3E%3Cpath d='M16 2v4'/%3E%3Crect width='18' height='18' x='3' y='4' rx='2'/%3E%3Cpath d='M3 10h18'/%3E%3Cpath d='m9 16 2 2 4-4'/%3E%3C/g%3E%3Cg transform='translate(170 10) rotate(-6 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Cpath d='M8.12 8.12 12 12'/%3E%3Cpath d='M20 4 8.12 15.88'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M14.8 14.8 20 20'/%3E%3C/g%3E%3Cg transform='translate(240 28) rotate(10 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Ccircle cx='8' cy='21' r='1'/%3E%3Ccircle cx='19' cy='21' r='1'/%3E%3Cpath d='M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12'/%3E%3C/g%3E%3Cg transform='translate(10 84) rotate(6 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M10 2v2'/%3E%3Cpath d='M14 2v2'/%3E%3Cpath d='M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1'/%3E%3Cpath d='M6 2v2'/%3E%3C/g%3E%3Cg transform='translate(78 96) rotate(-8 15 15) scale(1.25)'%3E%3Cpath d='M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2'/%3E%3Ccircle cx='7' cy='17' r='2'/%3E%3Cpath d='M9 17h6'/%3E%3Ccircle cx='17' cy='17' r='2'/%3E%3C/g%3E%3Cg transform='translate(152 84) rotate(5 13.200000000000001 13.200000000000001) scale(1.1)'%3E%3Crect width='5' height='5' x='3' y='3' rx='1'/%3E%3Crect width='5' height='5' x='16' y='3' rx='1'/%3E%3Crect width='5' height='5' x='3' y='16' rx='1'/%3E%3Cpath d='M21 16h-3a2 2 0 0 0-2 2v3'/%3E%3Cpath d='M21 21v.01'/%3E%3Cpath d='M12 7v3a2 2 0 0 1-2 2H7'/%3E%3Cpath d='M3 12h.01'/%3E%3Cpath d='M12 3h.01'/%3E%3Cpath d='M12 16v.01'/%3E%3Cpath d='M16 12h1'/%3E%3Cpath d='M21 12v.01'/%3E%3Cpath d='M12 21v-1'/%3E%3C/g%3E%3Cg transform='translate(228 98) rotate(-10 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z'/%3E%3Cpath d='m2.5 21.5 1.4-1.4'/%3E%3Cpath d='m20.1 3.9 1.4-1.4'/%3E%3Cpath d='M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z'/%3E%3Cpath d='m9.6 14.4 4.8-4.8'/%3E%3C/g%3E%3Cg transform='translate(24 160) rotate(7 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Cpath d='M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z'/%3E%3Cpath d='M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8'/%3E%3Cpath d='M12 17.5v-11'/%3E%3C/g%3E%3Cg transform='translate(92 168) rotate(-5 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719'/%3E%3C/g%3E%3Cg transform='translate(166 158) rotate(9 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Cpath d='M11 2v2'/%3E%3Cpath d='M5 2v2'/%3E%3Cpath d='M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1'/%3E%3Cpath d='M8 15a6 6 0 0 0 12 0v-3'/%3E%3Ccircle cx='20' cy='10' r='2'/%3E%3C/g%3E%3Cg transform='translate(236 170) rotate(-7 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='2'/%3E%3Cpath d='M2 14h2'/%3E%3Cpath d='M20 14h2'/%3E%3Cpath d='M15 13v2'/%3E%3Cpath d='M9 13v2'/%3E%3C/g%3E%3Cg transform='translate(16 236) rotate(10 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='m12 14-1 1'/%3E%3Cpath d='m13.75 18.25-1.25 1.42'/%3E%3Cpath d='M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12'/%3E%3Cpath d='M18.8 9.3a1 1 0 0 0 2.1 7.7'/%3E%3Cpath d='M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z'/%3E%3C/g%3E%3Cg transform='translate(86 240) rotate(-6 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Crect width='20' height='12' x='2' y='6' rx='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Cpath d='M6 12h.01M18 12h.01'/%3E%3C/g%3E%3Cg transform='translate(160 238) rotate(6 13.200000000000001 13.200000000000001) scale(1.1)'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/g%3E%3Cg transform='translate(226 242) rotate(-9 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2'/%3E%3Cpath d='M15 18H9'/%3E%3Cpath d='M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14'/%3E%3Ccircle cx='17' cy='18' r='2'/%3E%3Ccircle cx='7' cy='18' r='2'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%230f7a63' fill-opacity='.13'%3E%3Ccircle cx='62' cy='62' r='2.4'/%3E%3Ccircle cx='140' cy='54' r='1.9'/%3E%3Ccircle cx='212' cy='70' r='2.4'/%3E%3Ccircle cx='56' cy='142' r='1.9'/%3E%3Ccircle cx='136' cy='134' r='2.4'/%3E%3Ccircle cx='206' cy='142' r='1.9'/%3E%3Ccircle cx='58' cy='216' r='2.4'/%3E%3Ccircle cx='150' cy='208' r='1.9'/%3E%3Ccircle cx='276' cy='212' r='2.4'/%3E%3Ccircle cx='20' cy='122' r='1.9'/%3E%3Ccircle cx='284' cy='138' r='1.9'/%3E%3Ccircle cx='118' cy='288' r='2.2'/%3E%3C/g%3E%3C/svg%3E");
+    background-image: $bdj-papel-garabatos;
     background-size: 300px 300px;
   }
 
@@ -1489,7 +1736,11 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     color: var(--color-text-secondary);
     text-decoration: none;
 
-    &:hover { text-decoration: underline; }
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        text-decoration: underline;
+      }
+    }
   }
 
   /* Ubicación, contacto, reacción: lo que no trae texto, dicho en voz más baja que un mensaje. */
@@ -1556,8 +1807,18 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     /* Ancho FIJO con tope, no `min(100%, …)`: la burbuja toma el ancho de lo que lleva dentro, y
        un audio al 100% de una burbuja sin ancho quedaba en nada —solo el «▶» y el «⋮»— (el mismo
        arreglo que restaurante_app tiene desde 2026-10-16). */
-    audio { display: block; width: 16rem; max-width: 100%; height: 2.5rem; }
-    video { display: block; max-width: min(100%, 16rem); max-height: 20rem; border-radius: 0.5rem; }
+    audio {
+      display: block;
+      width: 16rem;
+      max-width: 100%;
+      height: 2.5rem;
+    }
+    video {
+      display: block;
+      max-width: min(100%, 16rem);
+      max-height: 20rem;
+      border-radius: 0.5rem;
+    }
   }
 
   img.bdj__archivo-sticker {
@@ -1587,7 +1848,10 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     font-size: 0.8125rem;
     cursor: pointer;
 
-    &:disabled { opacity: 0.6; cursor: progress; }
+    &:disabled {
+      opacity: 0.6;
+      cursor: progress;
+    }
   }
 
   &__msg-pie {
@@ -1662,20 +1926,23 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
   &__texto {
     flex: 1;
     resize: none;
+    /* Una línea mide lo mismo que el botón de enviar (40): 20 de línea + 9 + 9 + 2 de borde. */
     min-height: 2.5rem;
     max-height: 8rem;
-    padding: 0.625rem 0.875rem;
+    padding: 9px 0.875rem;
     border: 1px solid var(--color-border);
     border-radius: 1.25rem;
     background: var(--color-surface);
     color: var(--color-text-primary);
     font: inherit;
     font-size: 0.875rem;
+    line-height: 20px;
     field-sizing: content;
 
     &:focus {
       outline: none;
       border-color: var(--bdj-verde-hondo);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--bdj-verde-hondo) 18%, transparent);
     }
   }
 
@@ -1711,25 +1978,31 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     color: var(--color-text-secondary);
     cursor: pointer;
 
-    &:hover {
-      background: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
-      color: var(--color-text-primary);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+        color: var(--color-text-primary);
+      }
     }
   }
 
   &__icono--peligro {
-    &:hover {
-      background: color-mix(in srgb, var(--color-error) 12%, transparent);
-      color: var(--color-error);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: color-mix(in srgb, var(--color-error) 12%, transparent);
+        color: var(--color-error);
+      }
     }
   }
 
   &__icono--claro {
     color: rgba(255, 255, 255, 0.85);
 
-    &:hover {
-      background: rgba(255, 255, 255, 0.18);
-      color: #fff;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: rgba(255, 255, 255, 0.18);
+        color: #fff;
+      }
     }
   }
 
@@ -1764,14 +2037,38 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @keyframes bdj-pulso {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-warning) 55%, transparent); }
-  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--color-warning) 0%, transparent); }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-warning) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--color-warning) 0%, transparent);
+  }
+}
+
+/* El centro del panel vacío entra subiendo 6 px: una vez, al cerrar un chat o al llegar. */
+@keyframes bdj-vacio-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bdj__chip--alerta { animation: none; }
+  .bdj__chip--alerta .bdj__contador--alerta {
+    animation: none;
+  }
+  .bdj__vacio-centro {
+    animation-name: bdj-entra-chat-suave;
+  }
+  .bdj__vacio-accion {
+    transition: none;
+  }
   /* Sin desplazamiento: solo aparece, para que no se sienta como un corte. */
-  .bdj__hilo-panel:has(.bdj__hilo-head) { animation-name: bdj-entra-chat-suave; animation-duration: 160ms; }
+  .bdj__hilo-panel:has(.bdj__hilo-head) {
+    animation-name: bdj-entra-chat-suave;
+    animation-duration: 160ms;
+  }
 }
 
 /* ── Modal «Reportar usuario» ─────────────────────────────────── */
@@ -1783,7 +2080,6 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: color-mix(in srgb, var(--color-text-primary) 45%, transparent);
 }
 
 .bdj-modal__card {
@@ -1791,9 +2087,7 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
   flex-direction: column;
   width: min(30rem, 100%);
   max-height: calc(100dvh - 2rem);
-  border-radius: 0.875rem;
   background: var(--color-surface);
-  box-shadow: var(--shadow-lg, 0 20px 50px rgba(0, 0, 0, 0.25));
   overflow: hidden;
 }
 
@@ -1836,7 +2130,7 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
   &:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: var(--focus-ring);
+    box-shadow: var(--focus-campo);
   }
 }
 
@@ -1850,17 +2144,53 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 
 /* ── Ventana «Configuración del asistente» ───────────────────────── */
 .bdj-cfg {
-  width: min(36rem, 100%);
+  /* Más ancho (2026-12-06): en 36rem «Cómo se presenta» dejaba al formulario una columna de
+     ~170 px. Con 55rem caben formulario y vista previa lado a lado en escritorio; por debajo, la
+     consulta de contenedor de `personalidad-asistente` lo pasa a una columna. */
+  width: min(55rem, 100%);
 
   .bdj-modal__body {
     gap: 0.375rem;
+    padding: 1.5rem;
+
+    @media (max-width: 480px) {
+      padding: 1.25rem 1rem;
+    }
   }
 
-  /* En la cabecera eran grupos en línea; aquí, cada uno en su renglón y sin el margen lateral. */
+  /* En la cabecera eran grupos en línea; aquí, cada uno en su renglón y sin el margen lateral.
+     Dentro del modal los campos van al alto de los demás (`--control-h`) y con letra de formulario. */
   .bdj__auto {
     display: flex;
-    margin: 0 0 0.75rem;
-    font-size: 0.8125rem;
+    gap: 0.5rem;
+    margin: 0.25rem 0 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .bdj__auto-min {
+    height: var(--control-h);
+    padding: 0 0.625rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+
+    &--nota {
+      flex: 1 1 16rem;
+      width: auto;
+      min-width: 0;
+    }
+  }
+
+  .bdj__auto-nunca {
+    gap: 0.375rem;
+    margin-left: 0.25rem;
+  }
+
+  .bdj__auto-guardar {
+    height: var(--control-h);
+    padding: 0 1rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
   }
 
   .bdj__info {
@@ -1868,19 +2198,53 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     border: none;
     background: none;
   }
+
+  .bdj__info-etq {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  /* Con la etiqueta en dos renglones (teléfono), la casilla va con el primero, no en medio. */
+  .bdj__stock {
+    align-items: flex-start;
+    line-height: 1.4;
+
+    input {
+      flex: none;
+      margin: 0.125rem 0 0;
+    }
+  }
+
+  .bdj__info-texto {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .bdj__info-pie {
+    font-size: 0.75rem;
+  }
 }
 
+/* Cada apartado, separado del anterior por una línea fina: con el modal ancho los títulos sueltos
+   se perdían entre los campos y no se veía dónde acababa uno y empezaba el otro. */
 .bdj-cfg__titulo {
   margin: 0.5rem 0 0;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   color: var(--color-text-primary);
+
+  & ~ & {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-border);
+  }
 }
 
 .bdj__stock {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
 
@@ -1898,7 +2262,9 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 
 .bdj-cfg__ayuda {
   margin: 0 0 0.25rem;
-  font-size: 0.75rem;
+  max-width: 68ch;
+  font-size: 0.8125rem;
+  line-height: 1.45;
   color: var(--color-text-secondary);
 }
 
@@ -1924,10 +2290,10 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .bdj-rev__seccion {
-  padding: 0.875rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
+  padding: 1rem 1.125rem;
+  border-radius: var(--radius-tarjeta);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 
   /* Dentro de una sección ya hay tarjeta: sin la línea ni el margen que tenían en el panel. */
   &.bdj__diag,
@@ -1936,9 +2302,10 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     border-top: 1px solid var(--color-border);
   }
 
-  .bdj__prep-punto {
-    border: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-text-primary) 2%, var(--color-surface));
+  /* Cada punto, una capa hundida (sin caja con borde). */
+  .bdj__prep-punto.es-capa {
+    padding: 0.75rem 0.875rem;
+    background: var(--color-surface-sunken);
   }
 }
 
@@ -1983,17 +2350,6 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 
 .bdj-rev__estado {
   flex: 0 0 auto;
-  padding: 0.1875rem 0.625rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-warning, #d97706) 14%, transparent);
-  color: var(--color-warning, #d97706);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.bdj-rev__estado--ok {
-  background: color-mix(in srgb, var(--color-success, #16a34a) 14%, transparent);
-  color: var(--color-success, #16a34a);
 }
 
 .bdj-rev__cargando {
@@ -2086,8 +2442,15 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
   color: var(--color-primary);
   cursor: pointer;
 
-  &:hover { background: color-mix(in srgb, var(--color-primary) 10%, transparent); }
-  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }
 
 .bdj-hist {
@@ -2111,7 +2474,11 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
   cursor: pointer;
   text-align: left;
 
-  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 0.375rem; }
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+  }
 }
 
 .bdj-hist__flecha {
@@ -2119,7 +2486,9 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
   transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.bdj-hist__abrir[aria-expanded='true'] .bdj-hist__flecha { transform: rotate(180deg); }
+.bdj-hist__abrir[aria-expanded='true'] .bdj-hist__flecha {
+  transform: rotate(180deg);
+}
 
 .bdj-hist__lista {
   margin: 0.25rem 0 0;
@@ -2144,19 +2513,36 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
   color: var(--color-text-primary);
   text-align: left;
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
 
-  lucide-icon { flex-shrink: 0; color: var(--color-text-secondary); }
-
-  &--ia lucide-icon { color: var(--color-primary); }
-
-  &:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
-    background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
+  lucide-icon {
+    flex-shrink: 0;
+    color: var(--color-text-secondary);
   }
-  &:active:not(:disabled) { transform: scale(0.99); }
-  &:disabled { cursor: progress; opacity: 0.7; }
-  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+  &--ia lucide-icon {
+    color: var(--color-primary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
+      background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
+    }
+  }
+  &:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+  &:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }
 
 .bdj-hist__txt {
@@ -2188,7 +2574,10 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     font-size: 0.75rem;
     color: var(--color-text-secondary);
 
-    strong { color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+    strong {
+      color: var(--color-text-primary);
+      font-variant-numeric: tabular-nums;
+    }
   }
 
   &__barra {
@@ -2213,10 +2602,14 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
     color: var(--color-text-primary);
   }
 
-  &--agotado .bdj-cupo__barra span { background: var(--color-warning, #b45309); }
+  &--agotado .bdj-cupo__barra span {
+    background: var(--color-warning, #b45309);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bdj-hist__flecha,
-  .bdj-cupo__barra span { transition: none; }
+  .bdj-cupo__barra span {
+    transition: none;
+  }
 }

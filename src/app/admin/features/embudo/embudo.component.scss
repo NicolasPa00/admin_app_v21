@@ -1,5 +1,6 @@
 /*
   EmbudoComponent — Pruebas y conversión (Super Admin). Tokens del admin (`--color-*`).
+  Rediseño 2026-12 (tanda 3): el embudo es la destacada; tablas `.es-tabla` (tarjetas en el celular).
 */
 :host {
   display: block;
@@ -8,14 +9,15 @@
 .emb {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 20px;
 
   &__head {
     display: flex;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 16px;
     flex-wrap: wrap;
+    margin-bottom: 4px;
   }
 
   &__title {
@@ -26,7 +28,7 @@
   }
 
   &__subtitle {
-    margin: 0.25rem 0 0;
+    margin: 4px 0 0;
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
     max-width: 52ch;
@@ -35,24 +37,23 @@
   &__head-actions {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
+    gap: 8px;
     min-width: 0;
     max-width: 100%;
   }
 
-  &__refresh {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: var(--font-size-sm);
-    padding: 0.45rem 0.9rem;
+  /* Filtros en una fila: si no caben, se desplazan de lado. */
+  &__desliza {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
   &__sk {
     height: 320px;
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-hover);
+    border-radius: var(--radius-tarjeta);
+    background: var(--color-surface-sunken);
     animation: emb-pulso 1.4s ease-in-out infinite;
   }
 
@@ -60,68 +61,82 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.75rem;
-    padding: 3rem 1rem;
+    gap: 12px;
+    padding: 48px 16px;
     color: var(--color-text-secondary);
     text-align: center;
   }
 
   &__card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: 1.25rem;
-    box-shadow: var(--shadow-sm);
+    padding: 20px;
     min-width: 0;
+  }
+
+  /* Las tarjetas con tabla: la tabla va a sangre, el título con su margen. */
+  &__card--tabla {
+    padding: 0;
+    overflow: hidden;
+
+    .emb__card-head {
+      padding: 20px 20px 0;
+    }
   }
 
   &__card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 0.75rem;
+    margin-bottom: 14px;
 
-    .emb__h2 { margin: 0; }
+    .emb__h2 {
+      margin: 0;
+    }
   }
 
   &__h2 {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0 0 1rem;
-    font-size: var(--font-size-lg);
-    font-weight: 650;
+    margin: 0 0 14px;
+    font-size: 1rem;
+    font-weight: 700;
     color: var(--color-text-primary);
   }
 
-  &__contador {
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    min-width: 1.5rem;
-    padding: 0.1rem 0.45rem;
-    border-radius: var(--radius-full);
-    background: var(--color-warning-bg);
-    color: var(--color-warning);
-    text-align: center;
+  /* ── El embudo (destacada) ─────────────────────────── */
+  &__embudo-cuerpo {
+    padding: 18px 20px 20px;
   }
 
-  /* ── El embudo ─────────────────────────────────────── */
+  &__cifra {
+    margin: 0 0 18px;
+    font-size: 2rem;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    color: var(--color-text-primary);
+  }
+
+  &__cifra-pct {
+    color: var(--color-text-secondary);
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
   &__pasos {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.9rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 16px 24px;
   }
 
   &__paso-txt {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.35rem;
+    gap: 16px;
+    margin-bottom: 6px;
   }
 
   &__paso-label {
@@ -133,10 +148,12 @@
   &__paso-n {
     display: inline-flex;
     align-items: baseline;
-    gap: 0.5rem;
-    font-variant-numeric: tabular-nums;
+    gap: 8px;
 
-    strong { font-size: var(--font-size-lg); color: var(--color-text-primary); }
+    strong {
+      font-size: var(--font-size-lg);
+      color: var(--color-text-primary);
+    }
   }
 
   &__paso-pct {
@@ -147,9 +164,9 @@
   }
 
   &__barra {
-    height: 12px;
-    border-radius: var(--radius-full);
-    background: var(--color-surface-hover);
+    height: 8px;
+    border-radius: 4px;
+    background: var(--color-surface-sunken);
     overflow: hidden;
   }
 
@@ -157,20 +174,21 @@
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: var(--color-primary-hover);
-    transition: width 0.4s var(--ease-out);
+    background: var(--color-primary);
+    transform-origin: left center;
+    animation: emb-crece 240ms var(--ease-out) both;
   }
 
   &__caida {
     display: block;
-    margin-top: 0.25rem;
+    margin-top: 4px;
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
   }
 
   &__nota {
-    margin: 1rem 0 0;
-    font-size: var(--font-size-sm);
+    margin: 18px 0 0;
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
   }
 
@@ -191,12 +209,15 @@
   &__tarea {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    gap: 0.25rem 1rem;
+    gap: 4px 16px;
     align-items: center;
-    padding: 0.7rem 0;
+    min-height: 56px;
+    padding: 8px 0;
     border-top: 1px solid var(--color-border);
 
-    &:first-child { border-top: 0; padding-top: 0; }
+    &:first-child {
+      border-top: 0;
+    }
 
     @media (max-width: 640px) {
       grid-template-columns: minmax(0, 1fr);
@@ -209,6 +230,8 @@
     min-width: 0;
 
     strong {
+      font-size: var(--font-size-sm);
+      font-weight: 600;
       color: var(--color-text-primary);
       overflow: hidden;
       text-overflow: ellipsis;
@@ -223,45 +246,31 @@
     color: var(--color-text-muted);
   }
 
+  /* La acción sugerida: 14/500 en tinta. El sello «Riesgo de baja», cuando lo hay, delante. */
   &__tarea-que {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
     font-size: var(--font-size-sm);
+    font-weight: 500;
     color: var(--color-text-primary);
+
+    .es-sello {
+      flex: none;
+    }
   }
 
-  /* ── Tablas ────────────────────────────────────────── */
-  &__tabla-wrap {
-    overflow-x: auto;
-    margin: 0 -0.25rem;
-  }
-
-  &__tabla {
-    width: 100%;
-    border-collapse: collapse;
+  &__estado-txt {
     font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
 
-    th,
+  /* ── Tablas (`.es-tabla`) ──────────────────────────── */
+  &__tabla {
     td {
-      padding: 0.6rem 0.5rem;
-      text-align: left;
-      vertical-align: top;
-      border-bottom: 1px solid var(--color-border);
       white-space: nowrap;
     }
-
-    th {
-      font-size: var(--font-size-xs);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: var(--color-text-secondary);
-    }
-
-    .num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-
-    tbody tr:hover { background: var(--color-surface-hover); }
   }
 
   &__neg {
@@ -275,26 +284,87 @@
     display: block;
   }
 
-  &__pill {
-    display: inline-block;
-    padding: 0.15rem 0.55rem;
-    border-radius: var(--radius-full);
-    font-size: var(--font-size-xs);
+  &__mes {
     font-weight: 600;
-    background: var(--color-surface-hover);
-    color: var(--color-text-secondary);
-
-    &[data-tono='ok'] { background: var(--color-success-bg); color: var(--color-success); }
-    &[data-tono='aviso'] { background: var(--color-warning-bg); color: var(--color-warning); }
-    &[data-tono='mal'] { background: var(--color-error-bg); color: var(--color-error); }
   }
 }
 
+// Señales de salud: la palabra siempre va escrita; el color solo refuerza (rojo = mirar hoy).
+.emb__senales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.emb__senal {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.5;
+
+  &[data-nivel='rojo'] { background: var(--color-error-bg); color: var(--color-error); }
+  &[data-nivel='ambar'] { background: var(--color-warning-bg); color: var(--color-warning); }
+}
+
 @keyframes emb-pulso {
-  50% { opacity: 0.55; }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes emb-crece {
+  from {
+    transform: scaleX(0.2);
+    opacity: 0.4;
+  }
+}
+
+/* Celular: las tablas se vuelven tarjetas; los títulos de tarjeta quedan sobre el fondo. */
+@media (max-width: 720px) {
+  .emb__head-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .emb__cifra {
+    font-size: 1.625rem;
+  }
+
+  .emb__card--tabla {
+    overflow: visible;
+
+    .emb__card-head {
+      padding: 0;
+    }
+  }
+
+  .emb__tabla td {
+    white-space: normal;
+  }
+
+  /* Estado | Ventas, Registro | Último uso. */
+  .emb__c-ventas {
+    order: 1;
+  }
+  .emb__c-registro {
+    order: 2;
+  }
+  .emb__c-uso {
+    order: 3;
+  }
+
+  .emb__embudo-cuerpo {
+    padding: 16px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .emb__sk { animation: none; }
-  .emb__barra-fill { transition: none; }
+  .emb__sk,
+  .emb__barra-fill {
+    animation: none;
+  }
 }

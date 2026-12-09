@@ -1,0 +1,204 @@
+<dialog
+  #dialogo
+  class="em-dialogo es-modal__tarjeta"
+  aria-labelledby="dss-titulo"
+  (cancel)="$event.preventDefault(); cerrar()"
+>
+  <app-modal-cabecera
+    icono="receipt"
+    titulo="Documento soporte semanal"
+    subtitulo="Varias operaciones del mismo vendedor en una semana, en un solo documento"
+    tituloId="dss-titulo"
+    [bloqueado]="enviando()"
+    (cerrar)="cerrar()"
+  />
+
+  <form class="em-cuerpo" (submit)="$event.preventDefault(); emitir()">
+    <fieldset class="em-fieldset" [disabled]="revisando() || enviando()">
+      <section class="em-seccion es-modal__grupo">
+        <h3 class="es-modal__grupo-titulo">Vendedor y semana</h3>
+        <div class="es-capa em-capa">
+          <div class="em-rejilla">
+            <label class="em-campo">
+              <span>Vendedor no obligado a facturar</span>
+              <select
+                [disabled]="cargandoTerceros()"
+                (change)="elegirTercero($any($event.target).value)"
+              >
+                <option value="" [selected]="!idTercero()">
+                  {{ cargandoTerceros() ? 'Cargando…' : '— Elegir —' }}
+                </option>
+                @for (t of terceros(); track t.id_tercero) {
+                  <option [value]="t.id_tercero" [selected]="t.id_tercero === idTercero()">
+                    {{ t.nombre }} · {{ t.numero_documento }}{{ t.dv ? '-' + t.dv : '' }}
+                  </option>
+                }
+              </select>
+            </label>
+            <label class="em-campo">
+              <span>Un día de la semana</span>
+              <input
+                type="date"
+                [max]="hoy()"
+                [value]="semana()"
+                (change)="elegirSemana($any($event.target).value)"
+              />
+            </label>
+          </div>
+          @if (semana()) {
+            <p class="em-ayuda">
+              Semana del {{ diaCorto(lunesDe(semana())) }} al {{ diaCorto(domingoDe(semana())) }}
+              (de lunes a domingo).
+            </p>
+          }
+          @if (necesitaMotivo()) {
+            <label class="em-campo">
+              <span
+                >Su RUT dice que es responsable de IVA. ¿Por qué no está obligado a facturar?</span
+              >
+              <textarea
+                maxlength="300"
+                [value]="motivoObligado()"
+                (input)="motivoObligado.set($any($event.target).value)"
+              ></textarea>
+            </label>
+          }
+        </div>
+      </section>
+
+      <section class="em-seccion es-modal__grupo">
+        <h3 class="es-modal__grupo-titulo">Operaciones de la semana</h3>
+        <div class="es-capa em-capa">
+          @if (!idTercero() || !semana()) {
+            <p class="em-ayuda">
+              Elige el vendedor y un día para ver qué operaciones se pueden incluir.
+            </p>
+          } @else if (cargandoCandidatos()) {
+            <p class="em-ayuda" aria-busy="true">Buscando las operaciones…</p>
+          } @else if (buscado() && candidatos().length === 0) {
+            <div class="em-aviso" role="note">
+              <lucide-icon name="info" [size]="16" aria-hidden="true" />
+              <div>
+                No hay compras ni gastos de esa semana para incluir: o ya tienen su documento
+                soporte, o no se registraron.
+              </div>
+            </div>
+          } @else if (candidatos().length > 0) {
+            <label class="em-check dss__todas">
+              <input
+                type="checkbox"
+                [checked]="marcados().size === candidatos().length"
+                (change)="alternarTodas($any($event.target).checked)"
+              />
+              <span>Todas ({{ candidatos().length }})</span>
+            </label>
+            <ul class="dss__lista">
+              @for (c of candidatos(); track clave(c)) {
+                <li>
+                  <label class="em-check dss__fila">
+                    <input
+                      type="checkbox"
+                      [checked]="marcados().has(clave(c))"
+                      (change)="alternar(c, $any($event.target).checked)"
+                    />
+                    <span class="dss__texto">
+                      <b>{{ c.descripcion || 'Sin descripción' }}</b>
+                      <span class="em-ayuda">
+                        {{ ORIGEN_TEXTO[c.origen] }} · {{ diaCorto(c.fecha)
+                        }}{{ c.referencia ? ' · ' + c.referencia : '' }}
+                      </span>
+                    </span>
+                    <span class="dss__valor">{{ dinero(c.total) }}</span>
+                  </label>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </section>
+
+      <section class="em-seccion es-modal__grupo">
+        <h3 class="es-modal__grupo-titulo">Pago</h3>
+        <div class="es-capa em-capa">
+          <label class="em-campo dss__medio">
+            <span>Medio de pago</span>
+            <select (change)="medioPago.set($any($event.target).value)">
+              <option value="" [selected]="medioPago() === ''">
+                Automático (el de las operaciones, o efectivo)
+              </option>
+              @for (m of MEDIOS_PAGO; track m.codigo) {
+                <option [value]="m.codigo" [selected]="medioPago() === m.codigo">
+                  {{ m.texto }}
+                </option>
+              }
+            </select>
+          </label>
+          <p class="em-ayuda">Forma de pago de contado. Sin IVA: quien no factura no lo cobra.</p>
+        </div>
+      </section>
+
+      @if (error(); as texto) {
+        <div class="em-aviso em-aviso--error" role="alert">
+          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+          <div>{{ texto }}</div>
+        </div>
+      }
+    </fieldset>
+
+    @if (revisando()) {
+      <section class="em-confirmar" role="alert" aria-labelledby="dss-confirmar">
+        <h3 id="dss-confirmar">¿Emitir este documento soporte semanal?</h3>
+        <dl>
+          <dt>Vendedor</dt>
+          <dd>{{ tercero()?.nombre }} · {{ tercero()?.numero_documento }}</dd>
+          <dt>Semana</dt>
+          <dd>{{ diaCorto(lunesDe(semana())) }} al {{ diaCorto(domingoDe(semana())) }}</dd>
+          <dt>Operaciones</dt>
+          <dd>{{ seleccionados().length }}</dd>
+          <dt>Total</dt>
+          <dd>{{ dinero(total()) }}</dd>
+        </dl>
+        <p>
+          Se enviará a la DIAN y no se puede deshacer: para corregirlo habrá que hacer una nota de
+          ajuste.
+        </p>
+      </section>
+    }
+  </form>
+
+  <footer class="em-pie es-modal__pie">
+    <p class="em-total">
+      <span class="em-total__etq">Total del documento</span>
+      <b class="em-total__valor">{{ dinero(total()) }}</b>
+    </p>
+    @if (revisando()) {
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [disabled]="enviando()"
+        (click)="revisando.set(false)"
+      >
+        Volver
+      </button>
+      <button type="button" class="btn btn--primary" [disabled]="enviando()" (click)="emitir()">
+        @if (enviando()) {
+          <lucide-icon name="loader-2" [size]="16" class="em-girar" aria-hidden="true" /> Enviando…
+        } @else {
+          Sí, emitir
+        }
+      </button>
+    } @else {
+      <button type="button" class="btn btn--secondary" [disabled]="enviando()" (click)="cerrar()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn--primary"
+        [disabled]="!valido() || enviando()"
+        (click)="emitir()"
+      >
+        Emitir documento soporte
+      </button>
+    }
+  </footer>
+</dialog>

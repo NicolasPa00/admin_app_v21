@@ -150,6 +150,8 @@ export interface Negocio {
   /** El oficio del cliente («Tecnología y videojuegos»); el tipo es el módulo que lo atiende. */
   id_rubro?:      number | null;
   id_paleta:      number | null;
+  /** Logo del negocio: ruta relativa que sirve la API (`/uploads/...`) o null si no cargó uno. */
+  logo_url?:      string | null;
   /** 'A' = activo, 'I' = inactivo */
   estado:         'A' | 'I';
   fecha_registro: string;
@@ -189,6 +191,9 @@ export interface PlanInfo {
   /** Código estable del plan ('BASICO', 'AVANZADO'…): igual en todos los entornos. */
   codigo?: string | null;
   nombre: string;
+  /** En una prueba, `nombre` dice «Prueba gratuita» y este, el plan que se prueba. */
+  nombre_plan?: string | null;
+  es_prueba?: boolean;
   precio: number;
   moneda: string;
   fecha_inicio: string | null;

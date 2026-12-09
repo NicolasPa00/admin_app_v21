@@ -13,6 +13,7 @@ import {
   Ban,
   Check,
   CircleAlert,
+  DotsThree,
   History,
   Mail,
   Pause,
@@ -32,6 +33,8 @@ import {
   VinculosContadorService,
 } from '../../data-access/vinculos-contador.service';
 import { diaCorto, fechaHora, mensajeDeError } from '../contador/contador-utils';
+import { MenuAcciones } from '../../../shared/menu-acciones/menu-acciones';
+import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
 
 type Pestana = 'contadores' | 'solicitudes';
 type Dialogo =
@@ -66,7 +69,7 @@ export const TEXTO_ENCARGO =
   selector: 'app-mi-contador',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, ModalCabeceraComponent],
   providers: [
     {
       provide: LUCIDE_ICONS,
@@ -75,6 +78,7 @@ export const TEXTO_ENCARGO =
         Ban,
         Check,
         CircleAlert,
+        DotsThree,
         History,
         Mail,
         Pause,
@@ -86,6 +90,10 @@ export const TEXTO_ENCARGO =
       }),
     },
   ],
+  host: {
+    '(document:pointerdown)': 'menu.clicFuera($event)',
+    '(window:resize)': 'menu.cerrar(false)',
+  },
   templateUrl: './mi-contador.component.html',
   styleUrl: './mi-contador.component.scss',
 })
@@ -114,6 +122,10 @@ export class MiContadorComponent {
       .map((n) => ({ id: n.id_negocio, nombre: n.nombre }));
   });
   protected readonly idNegocio = signal<number | null>(null);
+  /** Nombre del negocio elegido (el vacío de «Contadores» lo muestra). */
+  protected readonly nombreNegocio = computed(
+    () => this.negocios().find((n) => n.id === this.idNegocio())?.nombre ?? '',
+  );
 
   protected readonly pestana = signal<Pestana>(
     this.route.snapshot.queryParamMap.get('pestana') === 'solicitudes'
@@ -125,11 +137,68 @@ export class MiContadorComponent {
   protected readonly error = signal<string | null>(null);
   protected readonly aviso = signal<string | null>(null);
 
+  // ── «Más acciones» de cada contador (rediseño 2026-12, tanda 3) ──
+  // A la vista: Actividad y, si aplica, Reactivar. En «···»: enviarle código, suspender y (tras
+  // la raya, en rojo) quitar el acceso. Las mismas condiciones y ventanas de confirmación de antes.
+  protected readonly menu = new MenuAcciones('mc-menu');
+  protected readonly vinculoDelMenu = computed(() => {
+    const m = this.menu.abierto();
+    return m ? (this.vinculos().find((v) => v.id_vinculo === m.id) ?? null) : null;
+  });
+
+  /** ¿Se le puede enviar código o suspender? (contador creado por el negocio y con acceso). */
+  protected ligadoActivo(v: ContadorDelNegocio): boolean {
+    return v.modo === 'LIGADO' && v.estado === 'ACTIVO';
+  }
+
+  /** ¿Se le puede quitar el acceso o cancelar la invitación? */
+  protected revocable(v: ContadorDelNegocio): boolean {
+    return v.estado === 'ACTIVO' || v.estado === 'SUSPENDIDO' || v.estado === 'INVITADO';
+  }
+
+  /** Cuántas opciones lleva su «···» (0 = no se pinta). */
+  protected opcionesMas(v: ContadorDelNegocio): number {
+    return (this.ligadoActivo(v) ? 2 : 0) + (this.revocable(v) ? 1 : 0);
+  }
+
+  /** Cierra el menú y abre lo que se eligió. */
+  protected desdeMenu(accion: 'clave' | 'suspender' | 'revocar'): void {
+    const v = this.vinculoDelMenu();
+    this.menu.cerrar(false);
+    if (!v) return;
+    if (accion === 'clave') this.accionDirecta(v, 'restablecer-clave');
+    else if (accion === 'suspender') this.abrir({ tipo: 'directa', v, accion: 'suspender' });
+    else this.abrir({ tipo: 'revocar', v });
+  }
+
+  /** Sello del estado: solo «Sin acceso» (error) va relleno, porque pide actuar. */
+  protected claseEstado(tono: 'ok' | 'aviso' | 'neutro' | 'error'): string {
+    return tono === 'ok'
+      ? 'es-sello--success'
+      : tono === 'aviso'
+        ? 'es-sello--warning'
+        : tono === 'error'
+          ? 'es-sello--error es-sello--accion'
+          : 'es-sello--neutral';
+  }
+
   protected readonly solicitudes = computed(() =>
     this.vinculos().filter((v) => v.estado === 'PENDIENTE'),
   );
   protected readonly contadores = computed(() =>
     this.vinculos().filter((v) => v.estado !== 'PENDIENTE'),
+  );
+  /**
+   * ¿Se ve el vacío de «Contadores» (que trae sus propias dos acciones)? Entonces la cabecera no
+   * las repite. Misma condición que la plantilla: con negocio, en esa pestaña, ya cargado y sin
+   * contadores.
+   */
+  protected readonly vacioALaVista = computed(
+    () =>
+      !!this.idNegocio() &&
+      this.pestana() === 'contadores' &&
+      this.contadores().length === 0 &&
+      !(this.cargando() && this.vinculos().length === 0),
   );
 
   // Diálogo
@@ -226,6 +295,42 @@ export class MiContadorComponent {
   protected cerrar(): void {
     this.dialogoEl()?.nativeElement.close();
     this.dialogo.set(null);
+  }
+
+  /** Título de la franja del diálogo (la cabecera común de los modales). */
+  protected tituloDialogo(d: NonNullable<Dialogo>): string {
+    switch (d.tipo) {
+      case 'crear':
+        return 'Crear contador';
+      case 'invitar':
+        return 'Invitar a tu contador';
+      case 'aceptar':
+        return `Aceptar a ${d.v.nombre}`;
+      case 'revocar':
+        return d.v.estado === 'INVITADO'
+          ? 'Cancelar la invitación'
+          : `Quitar el acceso a ${d.v.nombre || d.v.correo}`;
+      case 'directa':
+        return d.accion === 'rechazar'
+          ? `Rechazar la solicitud de ${d.v.nombre || d.v.correo}`
+          : `Suspender a ${d.v.nombre || d.v.correo}`;
+    }
+  }
+
+  /** Ícono de la acción, de la convención de `app-modal-cabecera`. */
+  protected iconoDialogo(d: NonNullable<Dialogo>): string {
+    switch (d.tipo) {
+      case 'crear':
+        return 'user-plus';
+      case 'invitar':
+        return 'mail';
+      case 'aceptar':
+        return 'check';
+      case 'revocar':
+        return 'user-minus';
+      case 'directa':
+        return 'power';
+    }
   }
 
   protected campo(s: { set: (v: string) => void }, ev: Event): void {

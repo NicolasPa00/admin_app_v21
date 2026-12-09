@@ -8,6 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { LogoNegocioComponent } from '../logo-negocio/logo-negocio.component';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ActivatedRoute,
@@ -38,7 +39,11 @@ import {
 } from '../../../../core/icons/phosphor';
 
 import { ContadorService, guardarArchivo } from '../../../data-access/contador.service';
-import { ArchivoDescargado } from '../../../models/contador.models';
+import {
+  ArchivoDescargado,
+  FiltroOrigenGasto,
+  TipoCompraGasto,
+} from '../../../models/contador.models';
 import { ToastService } from '../../../../shared/toast/toast.service';
 import {
   SEMAFORO,
@@ -52,7 +57,7 @@ import {
 } from '../contador-utils';
 import { FichaEstado } from './ficha-estado';
 
-type Descarga = 'ventas' | 'documentos' | 'compras';
+type Descarga = 'ventas' | 'documentos' | 'compras-gastos';
 
 /**
  * Ficha de una empresa (Portal del contador, F0). Plan §4.3.
@@ -66,7 +71,7 @@ type Descarga = 'ventas' | 'documentos' | 'compras';
   selector: 'app-ficha-empresa',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideAngularModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideAngularModule, LogoNegocioComponent],
   providers: [
     FichaEstado,
     {
@@ -156,7 +161,8 @@ export class FichaEmpresaComponent {
     if (this.estado.soportado()) lista.push({ id: 'ventas', texto: 'Ventas y caja (Excel)' });
     if (this.estado.feConfigurada())
       lista.push({ id: 'documentos', texto: 'Documentos electrónicos (Excel)' });
-    if (this.estado.soportado()) lista.push({ id: 'compras', texto: 'Libro de compras (Excel)' });
+    if (this.estado.comprasSoportado() || this.estado.gastosSoportado())
+      lista.push({ id: 'compras-gastos', texto: 'Compras y gastos (Excel)' });
     return lista;
   });
 
@@ -257,6 +263,29 @@ export class FichaEmpresaComponent {
       : null;
   }
 
+  /**
+   * Lo que tiene puesto «Compras y gastos» (Todo, Compras o Gastos, y el origen de los gastos): el Excel
+   * baja lo que se ve. Un filtro de adjunto o de medio sin `ver` abre en Compras, como la pantalla.
+   */
+  private vistaDeComprasGastos(): { tipo: TipoCompraGasto; origen?: FiltroOrigenGasto } {
+    const q = (this.route.firstChild ?? this.route).snapshot.queryParamMap;
+    const v = q.get('ver');
+    const o = q.get('origen');
+    const tipo: TipoCompraGasto =
+      v === 'compras' || v === 'gastos' || v === 'todo'
+        ? v
+        : q.get('filtro') && q.get('filtro') !== 'todas'
+          ? 'compras'
+          : 'todo';
+    const origen = o === 'caja' || o === 'escalapp' || o === 'portal' ? o : undefined;
+    return { tipo, origen: tipo === 'gastos' ? origen : undefined };
+  }
+
+  private descargaComprasGastos(id: number, periodo: string): Observable<ArchivoDescargado> {
+    const v = this.vistaDeComprasGastos();
+    return this.contador.descargarComprasGastos(id, periodo, v.tipo, v.origen);
+  }
+
   protected descargar(tipo: Descarga): void {
     const id = this.idNegocio();
     if (!id || this.descargando()) return;
@@ -268,7 +297,7 @@ export class FichaEmpresaComponent {
         ? this.contador.descargarVentas(id, periodo)
         : tipo === 'documentos'
           ? this.contador.descargarReporteFe(id, periodo, this.rangoDeDocumentos())
-          : this.contador.descargarCompras(id, periodo);
+          : this.descargaComprasGastos(id, periodo);
     peticion.subscribe({
       next: (archivo) => {
         guardarArchivo(archivo);

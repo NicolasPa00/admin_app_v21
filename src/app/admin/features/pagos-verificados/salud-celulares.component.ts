@@ -5,6 +5,7 @@ import {
   PLATFORM_ID,
   computed,
   inject,
+  input,
   output,
   signal,
 } from '@angular/core';
@@ -77,6 +78,12 @@ export class SaludCelularesComponent implements OnInit {
   /** Pide abrir los avisos de un negocio (desde un pago sin dueño). */
   readonly abrirNegocio = output<number>();
 
+  /**
+   * La página ya muestra un error de carga del buzón: si aquí también falla, no se repite el
+   * mismo aviso dos veces (la tarjeta no se pinta hasta que vuelva a cargar).
+   */
+  readonly ocultarError = input(false);
+
   protected readonly estadoCelular = estadoCelular;
   protected readonly equipo = equipo;
   protected readonly nombreBanco = nombreBanco;
@@ -132,6 +139,17 @@ export class SaludCelularesComponent implements OnInit {
         this.estado.set(this.datos() ? 'listo' : 'error');
       },
     });
+  }
+
+  /** Tono del celular → variante del sello (solo presentación). */
+  protected sello(tono: string): string {
+    return tono === 'ok'
+      ? 'success'
+      : tono === 'error'
+        ? 'error'
+        : tono === 'aviso'
+          ? 'warning'
+          : 'neutral';
   }
 
   /** «Ver diario» abre el de ese celular; pulsarlo otra vez lo cierra. */

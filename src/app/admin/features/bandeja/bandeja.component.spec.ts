@@ -3,7 +3,11 @@ import { of, throwError } from 'rxjs';
 import { describe, it, expect, vi } from 'vitest';
 
 import { BandejaService } from '../../data-access/bandeja.service';
-import { ConversacionBandeja, ConversacionBandejaDetalle, MensajeBandeja } from '../../models/bandeja.models';
+import {
+  ConversacionBandeja,
+  ConversacionBandejaDetalle,
+  MensajeBandeja,
+} from '../../models/bandeja.models';
 import { BandejaComponent } from './bandeja.component';
 
 const base = (over: Partial<ConversacionBandeja>): ConversacionBandeja => ({
@@ -23,8 +27,16 @@ const base = (over: Partial<ConversacionBandeja>): ConversacionBandeja => ({
   ...over,
 });
 
-const CON_NOMBRE = base({ id_conversacion: 'c1', persona: 'Ana Prueba', telefono_e164: '+573001112233' });
-const SIN_NOMBRE = base({ id_conversacion: 'c2', id_externo: '573104445566', telefono_e164: '+573104445566' });
+const CON_NOMBRE = base({
+  id_conversacion: 'c1',
+  persona: 'Ana Prueba',
+  telefono_e164: '+573001112233',
+});
+const SIN_NOMBRE = base({
+  id_conversacion: 'c2',
+  id_externo: '573104445566',
+  telefono_e164: '+573104445566',
+});
 const SIN_NADA = base({ id_conversacion: 'c3', id_externo: '', telefono_e164: null });
 
 interface OpcionesDetalle {
@@ -79,49 +91,116 @@ async function montar(
     of({ id_negocio: id, reactivar_asistente_min: minutos }),
   );
   const guardarTiempoEstimado = vi.fn((id: number, min: number | null, max: number | null) =>
-    of({ id_negocio: id, reactivar_asistente_min: 0, tiempo_estimado_min: min, tiempo_estimado_max: max }),
+    of({
+      id_negocio: id,
+      reactivar_asistente_min: 0,
+      tiempo_estimado_min: min,
+      tiempo_estimado_max: max,
+    }),
   );
   const pausarAsistente = vi.fn((_id: number, pausado: boolean) =>
-    of({ asistente_pausado: pausado, asistente_pausado_en: pausado ? '2026-10-04T20:45:00-05:00' : null }),
+    of({
+      asistente_pausado: pausado,
+      asistente_pausado_en: pausado ? '2026-10-04T20:45:00-05:00' : null,
+    }),
   );
   const getDiagnostico = vi.fn(() =>
     of({
-      tipo: 'RESTAURANTE', generado_en: '2026-10-05T00:00:00Z', aplica: true, criticos: 1, pendientes: 2,
+      tipo: 'RESTAURANTE',
+      generado_en: '2026-10-05T00:00:00Z',
+      aplica: true,
+      criticos: 1,
+      pendientes: 2,
       pruebas: { total: 75, fallidas: 1, hecha: true },
       hallazgos: [
-        { clave: 'carta_precios', titulo: 'Precios que parecen un error', estado: 'falta', por_que: 'x', donde: 'Menú', total: 1, detalles: ['«Cigarra 400ml» vale $1'] },
-        { clave: 'busqueda_clientes', titulo: 'Formas de pedir que el asistente no entiende', estado: 'recomendado', por_que: 'y', donde: 'Menú', total: 14, detalles: ['Si escriben «gaseosa grande», el asistente no encuentra nada'] },
+        {
+          clave: 'carta_precios',
+          titulo: 'Precios que parecen un error',
+          estado: 'falta',
+          por_que: 'x',
+          donde: 'Menú',
+          total: 1,
+          detalles: ['«Cigarra 400ml» vale $1'],
+        },
+        {
+          clave: 'busqueda_clientes',
+          titulo: 'Formas de pedir que el asistente no entiende',
+          estado: 'recomendado',
+          por_que: 'y',
+          donde: 'Menú',
+          total: 14,
+          detalles: ['Si escriben «gaseosa grande», el asistente no encuentra nada'],
+        },
       ],
     }),
   );
   const pedirRecomendaciones = vi.fn((_id: number, _forzar: boolean) =>
     of({
-      aplica: true, de_cache: false,
+      aplica: true,
+      de_cache: false,
       resumen: 'Hay nombres que no dicen qué son.',
       cambios: [
-        { accion: 'renombrar', producto: 'cuatro', propuesta: 'Gaseosa Cuatro personal', motivo: 'El cliente pide «una gaseosa».', prioridad: 'alta' },
+        {
+          accion: 'renombrar',
+          producto: 'cuatro',
+          propuesta: 'Gaseosa Cuatro personal',
+          motivo: 'El cliente pide «una gaseosa».',
+          prioridad: 'alta',
+        },
       ],
       preguntas: ['¿Cuál es el precio real de la Cigarra?'],
     }),
   );
   const cifras = (conversaciones: number, pedidos: number) => ({
-    conversaciones, mensajes_entrantes: 900, turnos: 700, turnos_con_modelo: 400, pct_con_modelo: 57,
-    pedidos: { total: pedidos, de_carta: 28, por_chat: pedidos - 28, pct_por_chat: 70, modelo_por_pedido_carta: 2.5, modelo_por_pedido_chat: 5.6 },
+    conversaciones,
+    mensajes_entrantes: 900,
+    turnos: 700,
+    turnos_con_modelo: 400,
+    pct_con_modelo: 57,
+    pedidos: {
+      total: pedidos,
+      de_carta: 28,
+      por_chat: pedidos - 28,
+      pct_por_chat: 70,
+      modelo_por_pedido_carta: 2.5,
+      modelo_por_pedido_chat: 5.6,
+    },
   });
   const getInforme = vi.fn((_id: number, dias: number) =>
     of({
-      dias, desde: '2026-09-28T00:00:00Z', hasta: '2026-10-05T00:00:00Z', con_actividad: true,
-      actual: cifras(199, 94), anterior: cifras(100, 47),
+      dias,
+      desde: '2026-09-28T00:00:00Z',
+      hasta: '2026-10-05T00:00:00Z',
+      con_actividad: true,
+      actual: cifras(199, 94),
+      anterior: cifras(100, 47),
       a_persona: { total: 25, esperan_respuesta_ahora: 14 },
       que_hacer: [
-        { clave: 'busquedas_sin_resultado', titulo: 'Tus clientes pidieron 24 veces algo que el asistente no encuentra en la carta', por_que: 'x', donde: 'Menú', detalles: ['«salchilimon» (8 veces)'] },
+        {
+          clave: 'busquedas_sin_resultado',
+          titulo: 'Tus clientes pidieron 24 veces algo que el asistente no encuentra en la carta',
+          por_que: 'x',
+          donde: 'Menú',
+          detalles: ['«salchilimon» (8 veces)'],
+        },
       ],
       ...(opts.informeConCosto
-        ? { costo: { usd: 1.78, usd_anterior: 0, llamadas: 945, usd_por_conversacion: 0.009, usd_por_pedido: 0.019, usd_proyeccion_mes: 7.64 } }
+        ? {
+            costo: {
+              usd: 1.78,
+              usd_anterior: 0,
+              llamadas: 945,
+              usd_por_conversacion: 0.009,
+              usd_por_pedido: 0.019,
+              usd_proyeccion_mes: 7.64,
+            },
+          }
         : {}),
     }),
   );
-  const responder = vi.fn(() => of({ id_mensaje: 'm1', estado_conversacion: 'handoff_humano', estado_entrega: 'pendiente' }));
+  const responder = vi.fn(() =>
+    of({ id_mensaje: 'm1', estado_conversacion: 'handoff_humano', estado_entrega: 'pendiente' }),
+  );
   const conversaciones = opts.conversaciones ?? [CON_NOMBRE, SIN_NOMBRE, SIN_NADA];
   TestBed.configureTestingModule({
     imports: [BandejaComponent],
@@ -137,14 +216,21 @@ async function montar(
             }),
           getConversacion: (id: string) =>
             of({
-              ...detalle(conversaciones.find((c) => c.id_conversacion === id)!, opts.ventanaAbierta ?? true, opts.detalle),
+              ...detalle(
+                conversaciones.find((c) => c.id_conversacion === id)!,
+                opts.ventanaAbierta ?? true,
+                opts.detalle,
+              ),
               mensajes: opts.mensajes ?? [],
             }),
           archivoDeMensaje: opts.archivo ?? (() => of(new Blob(['x'], { type: 'image/jpeg' }))),
           responder,
-          getPreparacion: () => of({ tipo: "RESTAURANTE", criticos: 0, pendientes: 0, puntos: [] }),
+          getPreparacion: () => of({ tipo: 'RESTAURANTE', criticos: 0, pendientes: 0, puntos: [] }),
           getConfiguracion: (idNegocio: number) =>
-            of({ id_negocio: idNegocio, ...(opts.config ?? { reactivar_asistente_min: 0, puede_editar: true }) }),
+            of({
+              id_negocio: idNegocio,
+              ...(opts.config ?? { reactivar_asistente_min: 0, puede_editar: true }),
+            }),
           guardarConfiguracion,
           guardarTiempoEstimado,
           pausarAsistente,
@@ -171,7 +257,18 @@ async function montar(
   await fixture.whenStable();
   fixture.detectChanges();
   const el = fixture.nativeElement as HTMLElement;
-  return { fixture, el, responder, guardarConfiguracion, guardarTiempoEstimado, pausarAsistente, getDiagnostico, pedirRecomendaciones, getInforme, tick: () => fixture.detectChanges() };
+  return {
+    fixture,
+    el,
+    responder,
+    guardarConfiguracion,
+    guardarTiempoEstimado,
+    pausarAsistente,
+    getDiagnostico,
+    pedirRecomendaciones,
+    getInforme,
+    tick: () => fixture.detectChanges(),
+  };
 }
 
 /** Desde 2026-10-02 los ajustes del asistente viven en la ventana «Configuración del asistente». */
@@ -229,16 +326,47 @@ describe('Bandeja — lista de chats', () => {
 });
 
 describe('Bandeja — estado vacío', () => {
-  it('sin chat abierto: marca de agua «EscalApp» y nada de la malla de íconos', async () => {
+  it('sin chat abierto: «Elige una conversación» con el isotipo, sin la marca de agua vieja', async () => {
     const v = await montar();
     expect(v.el.querySelector('.bdj__hilo-head')).toBeFalsy();
     expect(v.el.querySelector('.bdj__mensajes')).toBeFalsy();
-    const marca = v.el.querySelector('.bdj__marca-agua');
-    expect(marca?.textContent?.trim()).toBe('EscalApp');
-    expect(marca?.getAttribute('aria-hidden')).toBe('true');
-    // El estado vacío no lleva la malla de garabatos: esa es del chat abierto.
-    const placeholder = v.el.querySelector('.bdj__placeholder') as HTMLElement;
-    expect(getComputedStyle(placeholder).backgroundImage).not.toContain('url(');
+    // Rediseño 2026-12: la marca de agua «EscalApp» era decoración que competía; se quitó.
+    expect(v.el.querySelector('.bdj__marca-agua')).toBeFalsy();
+    expect(v.el.querySelector('.bdj__placeholder .bdj__vacio-titulo')?.textContent?.trim()).toBe(
+      'Elige una conversación',
+    );
+    // Comentario del dueño 4.5 (2026-12-06): el isotipo de la marca, el mismo archivo de la barra.
+    const img = v.el.querySelector('.bdj__vacio-sello img') as HTMLImageElement;
+    expect(img.getAttribute('src')).toContain('marca/isotipo-blanco.svg');
+    // La nota del candado nombra el negocio de la lista.
+    expect(v.el.querySelector('.bdj__vacio-pie')?.textContent).toContain('Prueba Barbería');
+  });
+
+  it('sin chat abierto: cifras del día y «Ver las que esperan» activa el filtro', async () => {
+    const hoy = new Date().toISOString();
+    const v = await montar({
+      conversaciones: [
+        { ...CON_NOMBRE, escalada: true, ultimo_mensaje_en: hoy },
+        { ...SIN_NOMBRE, ultimo_mensaje_en: hoy },
+        { ...SIN_NADA, ultimo_mensaje_en: '2020-01-01T10:00:00' },
+      ],
+    });
+    const cifras = v.el.querySelector('.bdj__vacio-cifras')?.textContent?.replace(/\s+/g, ' ');
+    expect(cifras).toContain('1 espera respuesta');
+    expect(cifras).toContain('1 atendida por el asistente hoy');
+    const boton = v.el.querySelector('.bdj__vacio-accion') as HTMLButtonElement;
+    expect(boton.textContent?.trim()).toBe('Ver las que esperan');
+    boton.click();
+    expect(v.fixture.componentInstance.soloEscaladas()).toBe(true);
+  });
+
+  it('sin nadie esperando ni conversaciones hoy: sin ceros, lo dice con palabras', async () => {
+    const v = await montar();
+    expect(v.el.querySelector('.bdj__vacio-cifras')?.textContent?.trim()).toBe('');
+    expect(v.el.querySelector('.bdj__vacio-accion')).toBeFalsy();
+    expect(v.el.querySelector('.bdj__vacio-nota')?.textContent?.trim()).toBe(
+      'Hoy no ha escrito nadie y nadie espera respuesta.',
+    );
   });
 
   it('con un chat abierto aparece el chat (la malla vive en .bdj__mensajes) y la marca de agua se va', async () => {
@@ -309,7 +437,9 @@ describe('Bandeja — Enter envía, Shift+Enter hace salto de línea', () => {
 
 describe('Bandeja — «Esperan respuesta»', () => {
   it('con conversaciones esperando el chip se marca (alerta) y muestra el contador; con 0 es normal', async () => {
-    const esperando = await montar({ conversaciones: [{ ...CON_NOMBRE, escalada: true }, SIN_NOMBRE] });
+    const esperando = await montar({
+      conversaciones: [{ ...CON_NOMBRE, escalada: true }, SIN_NOMBRE],
+    });
     const chip = esperando.el.querySelector('.bdj__chip--espera') as HTMLElement;
     expect(chip.classList.contains('bdj__chip--alerta')).toBe(true);
     expect(chip.querySelector('.bdj__contador--alerta')?.textContent?.trim()).toBe('1');
@@ -329,7 +459,9 @@ describe('Bandeja — «Reportar usuario» (reporta y bloquea)', () => {
     (v.el.querySelector('.bdj__item') as HTMLElement).click();
     v.tick();
 
-    const botones = Array.from(v.el.querySelectorAll('.bdj__hilo-head button')).map((b) => b.textContent?.trim());
+    const botones = Array.from(v.el.querySelectorAll('.bdj__hilo-head button')).map((b) =>
+      b.textContent?.trim(),
+    );
     expect(botones.filter((t) => t === 'Reportar usuario')).toHaveLength(1);
     expect(botones.some((t) => /Bloquear|Reportar mal uso|Reportada/.test(t ?? ''))).toBe(false);
 
@@ -340,11 +472,12 @@ describe('Bandeja — «Reportar usuario» (reporta y bloquea)', () => {
     v.tick();
     expect(v.el.querySelector('.bdj-modal')).toBeTruthy();
     expect(v.el.querySelector('#bdj-rep-title')?.textContent?.trim()).toBe('Reportar usuario');
-    const acciones = Array.from(v.el.querySelectorAll('.bdj-modal__pie button')).map((b) => b.textContent?.trim());
+    const acciones = Array.from(v.el.querySelectorAll('.bdj-modal__pie button')).map((b) =>
+      b.textContent?.trim(),
+    );
     expect(acciones).toEqual(['Cancelar', 'Reportar y bloquear']);
   });
 });
-
 
 describe('Bandeja — el asistente vuelve solo (ADR-023, Enmienda 2)', () => {
   const input = (el: HTMLElement, sel: string) => el.querySelector(sel) as HTMLInputElement;
@@ -376,7 +509,9 @@ describe('Bandeja — el asistente vuelve solo (ADR-023, Enmienda 2)', () => {
   });
 
   it('cambia los minutos y guarda ese valor', async () => {
-    const v = await montarConConfig({ config: { reactivar_asistente_min: 15, puede_editar: true } });
+    const v = await montarConConfig({
+      config: { reactivar_asistente_min: 15, puede_editar: true },
+    });
     expect(input(v.el, '.bdj__auto-min').value).toBe('15');
     escribir(input(v.el, '.bdj__auto-min'), '45');
     v.tick();
@@ -385,7 +520,9 @@ describe('Bandeja — el asistente vuelve solo (ADR-023, Enmienda 2)', () => {
   });
 
   it('volver a «Nunca» guarda 0', async () => {
-    const v = await montarConConfig({ config: { reactivar_asistente_min: 30, puede_editar: true } });
+    const v = await montarConConfig({
+      config: { reactivar_asistente_min: 30, puede_editar: true },
+    });
     input(v.el, '.bdj__auto-nunca input').click();
     v.tick();
     (v.el.querySelector('.bdj__auto-guardar') as HTMLElement).click();
@@ -393,13 +530,17 @@ describe('Bandeja — el asistente vuelve solo (ADR-023, Enmienda 2)', () => {
   });
 
   it('quien no es administrador de ese negocio la ve pero no la puede cambiar', async () => {
-    const v = await montarConConfig({ config: { reactivar_asistente_min: 30, puede_editar: false } });
+    const v = await montarConConfig({
+      config: { reactivar_asistente_min: 30, puede_editar: false },
+    });
     expect(input(v.el, '.bdj__auto-nunca input').disabled).toBe(true);
     expect(input(v.el, '.bdj__auto-min').disabled).toBe(true);
   });
 
   it('un valor fuera de rango no se puede guardar', async () => {
-    const v = await montarConConfig({ config: { reactivar_asistente_min: 30, puede_editar: true } });
+    const v = await montarConConfig({
+      config: { reactivar_asistente_min: 30, puede_editar: true },
+    });
     escribir(input(v.el, '.bdj__auto-min'), '0');
     v.tick();
     expect((v.el.querySelector('.bdj__auto-guardar') as HTMLButtonElement).disabled).toBe(true);
@@ -420,12 +561,16 @@ describe('Bandeja — el asistente vuelve solo (ADR-023, Enmienda 2)', () => {
 
     it('con plazo y una intervención reciente dice a qué hora vuelve', async () => {
       const v = await abrir({ reactivarMin: 30, humanoUltimoEn: new Date().toISOString() });
-      expect(v.el.querySelector('.bdj__retomar-aviso')?.textContent).toMatch(/vuelve a las .* si el cliente escribe/);
+      expect(v.el.querySelector('.bdj__retomar-aviso')?.textContent).toMatch(
+        /vuelve a las .* si el cliente escribe/,
+      );
     });
 
     it('si nadie ha intervenido explica desde cuándo cuenta', async () => {
       const v = await abrir({ reactivarMin: 30, humanoUltimoEn: null });
-      expect(v.el.querySelector('.bdj__retomar-aviso')?.textContent).toContain('después de que respondas');
+      expect(v.el.querySelector('.bdj__retomar-aviso')?.textContent).toContain(
+        'después de que respondas',
+      );
     });
 
     it('con el plazo ya cumplido lo dice', async () => {
@@ -443,7 +588,9 @@ describe('Bandeja — el asistente vuelve solo (ADR-023, Enmienda 2)', () => {
           { fecha: '2026-09-23T11:30:00', origen: 'manual', quien: 'Ana Admin' },
         ],
       });
-      const eventos = Array.from(v.el.querySelectorAll('.bdj__evento')).map((e) => e.textContent?.replace(/\s+/g, ' ').trim());
+      const eventos = Array.from(v.el.querySelectorAll('.bdj__evento')).map((e) =>
+        e.textContent?.replace(/\s+/g, ' ').trim(),
+      );
       expect(eventos).toHaveLength(2);
       expect(eventos[0]).toContain('El asistente retomó la conversación (automático');
       expect(eventos[1]).toContain('manual, por Ana Admin');
@@ -470,7 +617,12 @@ describe('Bandeja — tiempo estimado de entrega (lo que el asistente contesta a
 
   it('muestra lo guardado («de 40 a 60»)', async () => {
     const v = await montarConConfig({
-      config: { reactivar_asistente_min: 0, puede_editar: true, tiempo_estimado_min: 40, tiempo_estimado_max: 60 },
+      config: {
+        reactivar_asistente_min: 0,
+        puede_editar: true,
+        tiempo_estimado_min: 40,
+        tiempo_estimado_max: 60,
+      },
     });
     expect(input(v.el, MIN).value).toBe('40');
     expect(input(v.el, MAX).value).toBe('60');
@@ -498,7 +650,12 @@ describe('Bandeja — tiempo estimado de entrega (lo que el asistente contesta a
 
   it('un máximo menor que el mínimo no se puede guardar', async () => {
     const v = await montarConConfig({
-      config: { reactivar_asistente_min: 0, puede_editar: true, tiempo_estimado_min: 40, tiempo_estimado_max: 60 },
+      config: {
+        reactivar_asistente_min: 0,
+        puede_editar: true,
+        tiempo_estimado_min: 40,
+        tiempo_estimado_max: 60,
+      },
     });
     escribir(input(v.el, MAX), '20');
     v.tick();
@@ -507,7 +664,12 @@ describe('Bandeja — tiempo estimado de entrega (lo que el asistente contesta a
 
   it('vaciar el mínimo borra el tiempo (guarda null)', async () => {
     const v = await montarConConfig({
-      config: { reactivar_asistente_min: 0, puede_editar: true, tiempo_estimado_min: 40, tiempo_estimado_max: 60 },
+      config: {
+        reactivar_asistente_min: 0,
+        puede_editar: true,
+        tiempo_estimado_min: 40,
+        tiempo_estimado_max: 60,
+      },
     });
     escribir(input(v.el, MIN), '');
     v.tick();
@@ -522,7 +684,12 @@ describe('Bandeja — tiempo estimado de entrega (lo que el asistente contesta a
 
   it('quien no es administrador de ese negocio lo ve pero no lo puede cambiar', async () => {
     const v = await montarConConfig({
-      config: { reactivar_asistente_min: 0, puede_editar: false, tiempo_estimado_min: 40, tiempo_estimado_max: 60 },
+      config: {
+        reactivar_asistente_min: 0,
+        puede_editar: false,
+        tiempo_estimado_min: 40,
+        tiempo_estimado_max: 60,
+      },
     });
     expect(input(v.el, MIN).disabled).toBe(true);
     expect(input(v.el, MAX).disabled).toBe(true);
@@ -576,7 +743,16 @@ describe('Bandeja — archivos del cliente', () => {
   it('un documento NO se descarga solo: es un botón', async () => {
     const archivo = vi.fn(() => of(new Blob(['%PDF'])));
     const v = await montar({
-      mensajes: [msg({ media: { tipo: 'document', mime: 'application/pdf', caption: null, nombre: 'factura.pdf' } })],
+      mensajes: [
+        msg({
+          media: {
+            tipo: 'document',
+            mime: 'application/pdf',
+            caption: null,
+            nombre: 'factura.pdf',
+          },
+        }),
+      ],
       archivo,
     });
     await abrirPrimera(v);
@@ -609,8 +785,15 @@ describe('Bandeja — esperan respuesta arriba, y mensajes editados/eliminados',
 
   it('un mensaje editado dice «Editado»; uno eliminado no enseña su texto', async () => {
     const m = (over: Partial<MensajeBandeja>): MensajeBandeja => ({
-      id_mensaje: 'x', direccion: 'entrante', canal: 'whatsapp', contenido: '', estado_entrega: null,
-      enviado_en: null, entregado_en: null, creado_en: '2026-10-02T21:43:00', ...over,
+      id_mensaje: 'x',
+      direccion: 'entrante',
+      canal: 'whatsapp',
+      contenido: '',
+      estado_entrega: null,
+      enviado_en: null,
+      entregado_en: null,
+      creado_en: '2026-10-02T21:43:00',
+      ...over,
     });
     const v = await montar({
       mensajes: [
@@ -638,7 +821,12 @@ describe('Bandeja — el recuadro de «espera respuesta» se quita al abrir', ()
 
   it('abrirla quita el recuadro; un mensaje nuevo del cliente lo devuelve', async () => {
     localStorage.removeItem('bandeja_vistas_v1');
-    const espera = base({ id_conversacion: 'c9', persona: 'Zoe Espera', escalada: true, ultimo_mensaje_en: '2026-10-02T21:00:00' });
+    const espera = base({
+      id_conversacion: 'c9',
+      persona: 'Zoe Espera',
+      escalada: true,
+      ultimo_mensaje_en: '2026-10-02T21:00:00',
+    });
     const v = await montar({ conversaciones: [espera, CON_NOMBRE] });
     const primera = () => v.el.querySelector('.bdj__item') as HTMLElement;
 
@@ -657,7 +845,10 @@ describe('Bandeja — Configuración del asistente', () => {
   it('los ajustes ya no están en la cabecera: se abren en su ventana', async () => {
     const v = await montar();
     expect(v.el.querySelector('.bdj__top .bdj__auto')).toBeFalsy();
-    const boton = Array.from(v.el.querySelectorAll('.bdj__top .bdj__chip')).find((b) =>
+    // Rediseño 2026-12: vive en «Más acciones» (···) de la barra.
+    (v.el.querySelector('.bdj__top .bdj__mas') as HTMLElement).click();
+    v.tick();
+    const boton = Array.from(v.el.querySelectorAll('#bdj-menu .es-menu__item')).find((b) =>
       b.textContent?.includes('Configuración del asistente'),
     ) as HTMLElement;
     expect(boton).toBeTruthy();
@@ -674,7 +865,8 @@ describe('Bandeja — Configuración del asistente', () => {
 
 describe('Bandeja — pausa de emergencia del asistente', () => {
   const boton = (el: HTMLElement) =>
-    Array.from(el.querySelectorAll('button')).find((b) => /asistente$/.test(b.textContent!.trim()) && /Pausar|Reanudar/.test(b.textContent!)) as HTMLButtonElement;
+    // Rediseño 2026-12: «Pausar» es una acción de ícono; se encuentra por su nombre accesible.
+    el.querySelector('button[aria-label^="Pausar asistente"]') as HTMLButtonElement;
 
   it('un clic lo pausa y aparece la franja', async () => {
     const v = await montar();
@@ -683,11 +875,15 @@ describe('Bandeja — pausa de emergencia del asistente', () => {
     v.tick();
     expect(v.pausarAsistente).toHaveBeenCalledWith(1, true);
     expect(v.el.querySelector('.bdj__pausa')?.textContent).toContain('El asistente está en pausa');
-    expect(boton(v.el).textContent).toContain('Reanudar asistente');
+    // En pausa, el ícono se esconde y «Reanudar» vive en la franja.
+    expect(boton(v.el)).toBeNull();
+    expect(v.el.querySelector('.bdj__pausa-boton')?.textContent).toContain('Reanudar');
   });
 
   it('en pausa, «Reanudar» de la franja lo reactiva', async () => {
-    const v = await montar({ config: { reactivar_asistente_min: 0, puede_editar: true, asistente_pausado: true } });
+    const v = await montar({
+      config: { reactivar_asistente_min: 0, puede_editar: true, asistente_pausado: true },
+    });
     (v.el.querySelector('.bdj__pausa-boton') as HTMLButtonElement).click();
     v.tick();
     expect(v.pausarAsistente).toHaveBeenCalledWith(1, false);
@@ -708,7 +904,9 @@ describe('Bandeja — diagnóstico a fondo de la carta', () => {
     return v;
   };
   const boton = (el: HTMLElement) =>
-    Array.from(el.querySelectorAll('button')).find((b) => /Revisar la carta a fondo/.test(b.textContent ?? '')) as HTMLButtonElement;
+    Array.from(el.querySelectorAll('button')).find((b) =>
+      /Revisar la carta a fondo/.test(b.textContent ?? ''),
+    ) as HTMLButtonElement;
 
   it('el administrador lo pide con un botón y ve los hallazgos con sus productos', async () => {
     const v = await abrirPanel({ reactivar_asistente_min: 0, puede_editar: true });
@@ -731,7 +929,9 @@ describe('Bandeja — diagnóstico a fondo de la carta', () => {
 
 describe('Bandeja — recomendaciones con IA sobre la carta', () => {
   const botonCon = (el: HTMLElement, texto: RegExp) =>
-    Array.from(el.querySelectorAll('button')).find((b) => texto.test(b.textContent ?? '')) as HTMLButtonElement;
+    Array.from(el.querySelectorAll('button')).find((b) =>
+      texto.test(b.textContent ?? ''),
+    ) as HTMLButtonElement;
 
   it('solo se ofrece después del diagnóstico, y enseña «hoy → sugerido» con las preguntas', async () => {
     const v = await montar({ config: { reactivar_asistente_min: 0, puede_editar: true } });
@@ -760,11 +960,19 @@ describe('Bandeja — recomendaciones con IA sobre la carta', () => {
 
 describe('Bandeja — informe con las conversaciones reales', () => {
   const boton = (el: HTMLElement, texto: RegExp) =>
-    Array.from(el.querySelectorAll('button')).find((b) => texto.test(b.textContent?.trim() ?? '')) as HTMLButtonElement;
+    Array.from(el.querySelectorAll('button')).find((b) =>
+      texto.test(b.textContent?.trim() ?? ''),
+    ) as HTMLButtonElement;
+  // Rediseño 2026-12: «Informe» vive en «Más acciones» (···) de la barra.
+  const abrirMas = (v: { el: HTMLElement; tick: () => void }) => {
+    (v.el.querySelector('.bdj__top .bdj__mas') as HTMLButtonElement).click();
+    v.tick();
+  };
 
   it('se pide al abrirlo (no antes) y enseña cifras, comparación y qué hacer', async () => {
     const v = await montar({ config: { reactivar_asistente_min: 0, puede_editar: true } });
     expect(v.getInforme).not.toHaveBeenCalled();
+    abrirMas(v);
     boton(v.el, /^Informe$/).click();
     v.tick();
     expect(v.getInforme).toHaveBeenCalledWith(1, 7);
@@ -779,6 +987,7 @@ describe('Bandeja — informe con las conversaciones reales', () => {
 
   it('30 días vuelve a pedirlo con ese periodo', async () => {
     const v = await montar({ config: { reactivar_asistente_min: 0, puede_editar: true } });
+    abrirMas(v);
     boton(v.el, /^Informe$/).click();
     v.tick();
     boton(v.el, /^30 días$/).click();
@@ -787,17 +996,23 @@ describe('Bandeja — informe con las conversaciones reales', () => {
   });
 
   it('el super admin ve además el gasto en IA', async () => {
-    const v = await montar({ config: { reactivar_asistente_min: 0, puede_editar: true }, informeConCosto: true });
+    const v = await montar({
+      config: { reactivar_asistente_min: 0, puede_editar: true },
+      informeConCosto: true,
+    });
+    abrirMas(v);
     boton(v.el, /^Informe$/).click();
     v.tick();
     const texto = v.el.querySelector('.bdj__informe')?.textContent ?? '';
     expect(texto).toContain('gasto en IA');
-    expect(texto).toContain('1.78');
-    expect(texto).toContain('7.64');
+    // Dólares en es-CO, de una sola forma en el panel (rediseño 2026-12): US$1,78.
+    expect(texto).toContain('US$1,78');
+    expect(texto).toContain('US$7,64');
   });
 
   it('quien no puede editar el negocio no ve el botón', async () => {
     const v = await montar({ config: { reactivar_asistente_min: 0, puede_editar: false } });
+    abrirMas(v);
     expect(boton(v.el, /^Informe$/)).toBeUndefined();
   });
 });
@@ -807,11 +1022,15 @@ describe('Bandeja — la revisión y el informe son ventanas, no paneles en la c
   // pantalla y no se podía hacer scroll. El cuerpo del modal es el que hace scroll.
   it('«Asistente listo» abre un modal con cuerpo desplazable, fuera de la cabecera', async () => {
     const v = await montar({ config: { reactivar_asistente_min: 0, puede_editar: true } });
-    const chip = Array.from(v.el.querySelectorAll('button')).find((b) => /Asistente listo/.test(b.textContent ?? '')) as HTMLButtonElement;
+    const chip = Array.from(v.el.querySelectorAll('button')).find((b) =>
+      /Asistente listo/.test(b.textContent ?? ''),
+    ) as HTMLButtonElement;
     chip.click();
     v.tick();
 
-    const dialogo = v.el.querySelector('[role="dialog"][aria-labelledby="bdj-rev-title"]') as HTMLElement;
+    const dialogo = v.el.querySelector(
+      '[role="dialog"][aria-labelledby="bdj-rev-title"]',
+    ) as HTMLElement;
     expect(dialogo).toBeTruthy();
     expect(dialogo.closest('.bdj-modal')).toBeTruthy();
     expect(dialogo.closest('.bdj__top')).toBeNull(); // ya no vive en la cabecera
@@ -834,7 +1053,9 @@ describe('Bandeja — la revisión y el informe son ventanas, no paneles en la c
     const v = await montar({ config: { reactivar_asistente_min: 0, puede_editar: true } });
     v.fixture.componentInstance.alternarInforme();
     v.tick();
-    const dialogo = v.el.querySelector('[role="dialog"][aria-labelledby="bdj-inf-title"]') as HTMLElement;
+    const dialogo = v.el.querySelector(
+      '[role="dialog"][aria-labelledby="bdj-inf-title"]',
+    ) as HTMLElement;
     expect(dialogo).toBeTruthy();
     expect(dialogo.closest('.bdj__top')).toBeNull();
   });

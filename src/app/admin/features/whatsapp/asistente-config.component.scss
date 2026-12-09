@@ -1,18 +1,18 @@
+// Configuración del asistente comercial: tres bloques, cada uno en su tarjeta. Usa además las
+// piezas de `asistente-conocimiento.component.scss` (`.ac-campo`, `.ac-form__pie`).
+
 .ac-form--plano {
-  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
   padding: 0;
-  border: 0;
   background: transparent;
-  gap: 0;
+  box-shadow: none;
 }
 
 .acf-bloque {
-  padding: 18px 0;
-  border-bottom: 1px solid var(--color-border);
-
-  &:first-child {
-    padding-top: 0;
-  }
+  padding: 20px;
 
   h2 {
     margin: 0 0 4px;
@@ -21,7 +21,8 @@
   }
 
   p {
-    margin: 0 0 12px;
+    margin: 0 0 14px;
+    max-width: 80ch;
     color: var(--color-text-secondary);
     font-size: 0.875rem;
     line-height: 1.55;
@@ -29,44 +30,54 @@
 
   code {
     padding: 1px 5px;
-    border-radius: 4px;
-    background: var(--color-surface-alt, #f1f5f9);
+    border-radius: var(--radius-pieza);
+    background: var(--color-surface-sunken);
     font-size: 0.85em;
-    word-break: break-all;
+    // La ruta entera en un renglón: partida («/adqu» + «irir») no se lee como ruta.
+    white-space: nowrap;
   }
 }
 
+// Los correos que reciben el aviso: un sello por dirección, con su «quitar».
 .acf-correos {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   padding: 0;
   list-style: none;
 
-  li {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 6px 5px 10px;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    background: var(--color-surface, #fff);
+  li.es-sello {
+    min-height: 30px;
+    padding: 0 4px 0 10px;
     font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-text-primary);
   }
 
   button {
     display: inline-flex;
-    padding: 3px;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-pieza);
     background: transparent;
     color: var(--color-text-secondary);
     cursor: pointer;
 
-    &:hover {
-      background: #fee2e2;
-      color: #b91c1c;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--color-error-bg);
+        color: var(--color-error);
+      }
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
     }
   }
 }
@@ -78,16 +89,19 @@
 
   input {
     flex: 1 1 auto;
-    padding: 8px 11px;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
+    min-width: 0;
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pieza);
+    background: var(--color-surface);
     font: inherit;
     font-size: 0.875rem;
 
     &:focus {
-      outline: 2px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
-      outline-offset: 1px;
+      outline: none;
       border-color: var(--color-primary);
+      box-shadow: var(--focus-campo);
     }
   }
 }
@@ -97,17 +111,15 @@
 }
 
 .acf-alerta {
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: #fffbeb;
-  color: #92400e !important;
+  background: var(--color-warning-bg);
+  color: var(--color-text-primary) !important;
 }
 
 .acf-nota {
-  margin-bottom: 0 !important;
+  margin: 14px 0 0 !important;
   font-size: 0.8125rem !important;
 }
 
 .ac-form--plano .ac-form__pie {
-  padding-top: 16px;
+  padding-top: 4px;
 }

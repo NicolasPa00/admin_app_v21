@@ -38,10 +38,10 @@
 export const BORRADOR = false;
 
 /** Sube esto en cada cambio material. Es lo que hay que guardar junto a la aceptación. */
-export const VERSION = '1.1';
+export const VERSION = '1.2';
 
 /** Fecha de entrada en vigencia. Vacía mientras sea borrador. */
-export const VIGENTE_DESDE = '10 de septiembre de 2026';
+export const VIGENTE_DESDE = '7 de diciembre de 2026';
 
 export interface SeccionLegal {
   /** Ancla para el índice y el enlace directo. */
@@ -111,7 +111,12 @@ export const TERMINOS: DocumentoLegal = {
         credenciales y las de los usuarios que crees. <strong>Todo lo que ocurra desde una cuenta
         se entiende hecho por su titular.</strong></p>
         <p>Avísanos de inmediato si sospechas un uso no autorizado, y asegúrate de que tus usuarios
-        cumplan estos términos.</p>`,
+        cumplan estos términos.</p>
+        <p><strong>Comunicaciones de EscalApp.</strong> Además de los avisos operativos, podemos
+        escribirles a los administradores de cada negocio información comercial y promociones
+        propias (novedades, planes y ofertas), por WhatsApp o correo. Cada mensaje trae cómo darse de
+        baja, y la baja no afecta el servicio. <strong>Nunca</strong> les escribimos con fines
+        propios a los clientes de tu negocio.</p>`,
     },
     {
       id: 'precios',
@@ -377,6 +382,11 @@ export const PRIVACIDAD: DocumentoLegal = {
         <p><strong>Como Responsable:</strong> prestar y operar el servicio; gestionar la cuenta, el
         cobro y la facturación; dar soporte; enviar avisos operativos; cumplir obligaciones legales,
         contables y tributarias; y mejorar la plataforma con información agregada.</p>
+        <p><strong>Información comercial y promociones de EscalApp</strong> (desde la versión 1.2):
+        novedades, planes, ofertas y funciones nuevas, por WhatsApp o correo, solo a los usuarios
+        registrados que administran un negocio en EscalApp y que aceptaron esta versión. Cada mensaje
+        dice por qué lo recibes y trae la opción de baja («No quiero promociones» o responder
+        «no promos»); darte de baja no afecta los avisos operativos ni el servicio.</p>
         <p><strong>Como Encargado:</strong> únicamente las finalidades que instruya el negocio
         responsable, y ninguna otra. En particular, <strong>no usamos los datos de los clientes
         finales para fines comerciales propios ni los cedemos con fines de mercadeo</strong>.</p>`,

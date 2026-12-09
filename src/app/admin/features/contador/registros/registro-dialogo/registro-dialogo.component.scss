@@ -1,0 +1,73 @@
+// Formulario de «Registrar compra / gasto». Casi todo lo pone `emitir-comun.scss` (em-*).
+.ds-vendedor {
+  flex: 1 1 260px;
+}
+
+.rg-ayuda-caja {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 8px);
+}
+
+.rg-resumen-total {
+  font-weight: 700;
+}
+
+// Primera pregunta: dos opciones grandes; en móvil, una debajo de la otra.
+.rg-tipos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--space-3, 12px);
+}
+
+.rg-tipo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 8px);
+  min-width: 0;
+  padding: var(--space-4, 16px);
+  text-align: left;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 12px);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--color-primary);
+    background: color-mix(in oklab, var(--color-primary) 6%, var(--color-surface));
+  }
+
+  &__titulo {
+    font-size: var(--font-size-md, 16px);
+    font-weight: 700;
+  }
+
+  &__ejemplos {
+    font-size: var(--font-size-sm, 14px);
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+}
+
+.rg-tipo-actual {
+  margin: 0 0 var(--space-3, 12px);
+  font-size: var(--font-size-sm, 14px);
+  color: var(--color-text-secondary);
+}
+
+.rg-cambiar {
+  margin-left: 0.25rem;
+  padding: 0;
+  font: inherit;
+  color: var(--color-primary);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}

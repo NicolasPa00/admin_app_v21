@@ -39,6 +39,7 @@ import {
   Wallet,
   X,
 } from '../../core/icons/phosphor';
+import { ModalTecladoDirective } from '../modal-teclado/modal-teclado.directive';
 
 /**
  * ModalCabeceraComponent — la cabecera estándar de TODOS los modales del admin.
@@ -46,18 +47,30 @@ import {
  * ```html
  * <app-modal-cabecera icono="trash-2" titulo="Eliminar negocio" tituloId="neg-del-title"
  *                     (cerrar)="cancelar()" />
+ *
+ * <!-- Ficha de una persona: avatar con iniciales y sellos debajo del título -->
+ * <app-modal-cabecera avatar="PP" titulo="Perfil Prueba" subtitulo="CC 8900…" (cerrar)="…">
+ *   <span class="es-sello es-sello--success" sellos>Activo</span>
+ * </app-modal-cabecera>
  * ```
  *
- * A la izquierda un recuadro con el ícono de la acción; a la derecha la X de cerrar. El recuadro
- * tiene el mismo tamaño, borde y radio que la X, pero NO es un botón: no reacciona, no tiene
- * cursor de mano y se oculta a los lectores de pantalla. Así el ojo distingue de un vistazo qué es
- * decoración y qué se puede pulsar.
+ * ## Cabecera con presencia (comentario 3.1 del dueño, 2026-12-06)
+ *
+ * Franja AZUL NOCHE con el título en blanco: la misma piel que la cabecera de `.es-card--destacada`
+ * y la barra lateral, así el modal se lee como una pieza de la marca y no como un formulario
+ * blanco suelto. Se eligió frente a «cabecera blanca con avatar grande» porque funciona igual en
+ * los 40 modales (no todos tienen a quién poner avatar) y marca a la primera qué tapa la página.
+ * Los estilos viven en `_theme.scss` (`.es-modal__cab*`) para que un modal con cabecera propia
+ * (p. ej. Mi contador) use exactamente la misma.
+ *
+ * A la izquierda el ícono de la acción, suelto y de 20 px (o el avatar de 48 px con las iniciales,
+ * si se pasa `avatar`); a la derecha la X. El ícono NO es un botón: no reacciona y se oculta a los
+ * lectores de pantalla.
  *
  * ## El color del ícono es UNO
  *
- * `--color-primary` para todos. El rojo para «eliminar» o el ámbar para «inactivar» los pone el
- * botón de la acción en el pie del modal, no la cabecera: si cada modal pintara su ícono a su
- * gusto el conjunto dejaría de leerse como un sistema.
+ * Lavanda sobre el azul noche para todos. El rojo para «eliminar» o el ámbar para «inactivar» los
+ * pone el botón de la acción en el pie del modal, no la cabecera.
  *
  * ## Iconos por acción (convención)
  * eliminar → `trash-2` · ver → `eye` · editar → `pencil` · crear/registrar → `plus` ·
@@ -75,7 +88,7 @@ import {
   selector: 'app-modal-cabecera',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, ModalTecladoDirective],
   viewProviders: [
     {
       provide: LUCIDE_ICONS,
@@ -89,21 +102,34 @@ import {
     },
   ],
   template: `
-    <header class="mc">
-      <div class="mc__lado">
-        <span class="mc__icono" aria-hidden="true">
-          <lucide-icon [name]="icono()" [size]="18" />
-        </span>
-        <div class="mc__texto">
-          <h2 class="mc__titulo" [attr.id]="tituloId()">{{ titulo() }}</h2>
+    <!-- Esc, foco dentro y de vuelta al cerrar: \`ModalTecladoDirective\` (todos los modales). -->
+    <header
+      class="es-modal__cab"
+      appModalTeclado
+      [bloqueado]="bloqueado()"
+      (pedirCierre)="cerrar.emit()"
+    >
+      <div class="es-modal__cab-lado">
+        @if (avatar()) {
+          <span class="es-modal__cab-avatar" aria-hidden="true">{{ avatar() }}</span>
+        } @else {
+          <span class="es-modal__cab-icono" aria-hidden="true">
+            <lucide-icon [name]="icono() || 'info'" [size]="20" />
+          </span>
+        }
+        <div class="es-modal__cab-texto">
+          <h2 class="es-modal__cab-titulo" [attr.id]="tituloId()">{{ titulo() }}</h2>
           @if (subtitulo()) {
-            <p class="mc__sub">{{ subtitulo() }}</p>
+            <p class="es-modal__cab-sub">{{ subtitulo() }}</p>
           }
+          <div class="es-modal__cab-sellos">
+            <ng-content select="[sellos]" />
+          </div>
         </div>
       </div>
       <button
         type="button"
-        class="mc__x"
+        class="es-modal__cab-x"
         [disabled]="bloqueado()"
         (click)="cerrar.emit()"
         aria-label="Cerrar"
@@ -112,68 +138,19 @@ import {
       </button>
     </header>
   `,
+  // La piel vive en `_theme.scss` (`.es-modal__cab*`); aquí solo cómo se coloca el anfitrión.
   styles: `
-    :host { display: block; flex: none; }
-
-    .mc {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--spacing-md);
-      padding: var(--spacing-md) var(--spacing-xl);
-      border-bottom: 1px solid var(--color-border);
-    }
-    @media (max-width: 520px) { .mc { padding-inline: var(--spacing-md); } }
-
-    .mc__lado { display: flex; align-items: center; gap: var(--spacing-sm); min-width: 0; }
-    .mc__texto { min-width: 0; }
-
-    .mc__titulo {
-      margin: 0;
-      font-size: var(--font-size-lg);
-      font-weight: 700;
-      color: var(--color-text-primary);
-      overflow-wrap: anywhere;
-    }
-    .mc__sub {
-      margin: 2px 0 0;
-      font-size: var(--font-size-sm);
-      color: var(--color-text-secondary);
-    }
-
-    /* Mismo tamaño, borde y radio que la X; a propósito sin hover ni cursor: no es un botón. */
-    .mc__icono,
-    .mc__x {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    :host {
+      display: block;
       flex: none;
-      width: 34px;
-      height: 34px;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      background: var(--color-surface);
     }
-    .mc__icono { color: var(--color-primary); cursor: default; user-select: none; }
-
-    .mc__x {
-      color: var(--color-text-secondary);
-      cursor: pointer;
-      transition: background var(--transition-fast), color var(--transition-fast),
-        border-color var(--transition-fast);
-    }
-    .mc__x:hover:not(:disabled) {
-      border-color: var(--color-primary);
-      color: var(--color-primary);
-      background: var(--color-surface-hover);
-    }
-    .mc__x:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-    .mc__x:disabled { opacity: 0.45; cursor: not-allowed; }
   `,
 })
 export class ModalCabeceraComponent {
   /** Nombre del ícono de lucide (`trash-2`, `eye`, `pencil`…). Tiene que estar en el set de arriba. */
-  readonly icono = input.required<string>();
+  readonly icono = input<string>();
+  /** Iniciales de una persona: en lugar del ícono, un avatar de 48 px (fichas de usuario). */
+  readonly avatar = input<string>();
   readonly titulo = input.required<string>();
   readonly subtitulo = input<string>();
   /** `id` del título, para el `aria-labelledby` del diálogo. */

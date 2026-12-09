@@ -1,9 +1,10 @@
 /*
-  ConsumoIaComponent — gasto de OpenAI, saldo y recargas (Super Admin).
+  ConsumoIaComponent — gasto de OpenAI y de Meta, saldo y recargas (Super Admin).
 
-  Tokens del admin (`--color-*`, `_theme.scss`). Todas las barras son UNA sola serie de
-  magnitud, así que van en un solo tono (el primario). Los únicos colores de estado son los del
-  aviso de saldo, y van siempre con ícono y texto.
+  Piel B (rediseño 2026-12): el total del mes es la tarjeta destacada (cabecera azul noche), lo
+  demás son indicadores `.es-metric` y tarjetas `.es-card`; lo secundario dentro de ellas va en
+  `.es-capa`. Todas las barras son UNA sola serie de magnitud, así que van en un solo tono (el
+  primario). Los únicos colores de estado son los de los avisos, siempre con ícono y texto.
 */
 :host {
   display: block;
@@ -12,15 +13,16 @@
 .cia {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 20px;
 
   /* ── Cabecera ─────────────────────────────────────────── */
   &__head {
     display: flex;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 12px 16px;
     flex-wrap: wrap;
+    margin-bottom: 4px;
   }
 
   &__title {
@@ -31,155 +33,283 @@
   }
 
   &__subtitle {
-    margin: 0.25rem 0 0;
-    font-size: 0.875rem;
+    margin: 4px 0 0;
+    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
-    max-width: 52ch;
+    max-width: 60ch;
   }
 
   &__head-actions {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
   }
 
-  &__seg {
-    display: inline-flex;
-    padding: 2px;
-    gap: 2px;
-    background: color-mix(in srgb, var(--color-primary) 7%, transparent);
-    border-radius: var(--radius-full);
-
-    &--form { align-self: flex-start; }
+  &__spin {
+    animation: cia-spin 0.9s linear infinite;
   }
 
-  &__seg-btn {
-    border: none;
-    background: none;
-    cursor: pointer;
-    padding: 0.4rem 0.85rem;
-    font: inherit;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-    border-radius: var(--radius-full);
-    transition: background-color var(--transition-fast), color var(--transition-fast);
+  /* ── Total del mes (destacada) ────────────────────────── */
+  &__total-cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px 32px;
+    padding: 18px 20px 16px;
+  }
 
-    &:hover { color: var(--color-primary); }
+  &__total-value {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 750;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--color-text-primary);
 
-    &.is-active {
-      background: var(--color-surface);
-      color: var(--color-primary);
-      box-shadow: var(--shadow-sm);
+    &--vacio {
+      font-size: var(--font-size-sm);
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--color-text-secondary);
     }
   }
 
-  &__refresh { font-size: var(--font-size-sm); padding: 0.45rem 0.9rem; }
+  &__total-parts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 24px;
+    margin: 0;
 
-  &__spin { animation: cia-spin 0.9s linear infinite; }
+    dt {
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    dd {
+      margin: 2px 0 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+
+      small {
+        display: block;
+        font-size: var(--font-size-xs);
+        font-weight: 500;
+        color: var(--color-text-secondary);
+      }
+    }
+  }
+
+  &__trm {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: var(--font-size-xs);
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+
+  /* ── Pestañas ─────────────────────────────────────────── */
+  &__tab-moneda {
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  &__tab-alerta {
+    display: inline-flex;
+    color: var(--color-warning);
+  }
+
+  &__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  &__panel-intro {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+    max-width: 80ch;
+  }
 
   /* ── Avisos ───────────────────────────────────────────── */
   &__banner {
     display: flex;
-    gap: 0.65rem;
+    gap: 10px;
     align-items: flex-start;
-    padding: 0.8rem 1rem;
-    border-radius: var(--radius-md);
-    border: 1px solid transparent;
-    font-size: 0.875rem;
+    padding: 12px 16px;
+    font-size: var(--font-size-sm);
     line-height: 1.45;
     color: var(--color-text-primary);
 
-    lucide-icon { flex: 0 0 auto; margin-top: 1px; }
+    lucide-icon {
+      flex: none;
+      margin-top: 1px;
+    }
 
-    strong { margin-right: 0.25rem; }
+    strong {
+      margin-right: 4px;
+    }
 
     code {
       font-size: 0.8125rem;
-      padding: 0 0.25rem;
-      border-radius: var(--radius-sm);
-      background: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+      padding: 0 4px;
+      border-radius: var(--radius-pieza);
+      background: var(--color-surface);
     }
 
     &--aviso {
       background: var(--color-warning-bg);
-      border-color: color-mix(in srgb, var(--color-warning) 35%, transparent);
-      lucide-icon { color: var(--color-warning); }
+
+      lucide-icon {
+        color: var(--color-warning);
+      }
     }
 
     &--critico {
       background: var(--color-error-bg);
-      border-color: color-mix(in srgb, var(--color-error) 35%, transparent);
-      lucide-icon { color: var(--color-error); }
+
+      lucide-icon {
+        color: var(--color-error);
+      }
     }
   }
 
-  /* ── Titular ──────────────────────────────────────────── */
-  &__hero {
+  /* ── Indicadores ──────────────────────────────────────── */
+  &__metricas {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 1.25rem;
-    padding: 1.25rem 1.5rem 1.4rem;
-    border-radius: var(--radius-lg);
-    background: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-primary) 96%, transparent),
-      color-mix(in srgb, var(--color-primary-hover) 92%, transparent)
-    );
-    color: #fff;
-    box-shadow: var(--shadow-md);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+
+    @media (max-width: 1100px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 480px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
-  &__hero-item { min-width: 0; }
+  /* Sin saldo de partida: una capa en el lugar de «Saldo» y «Te alcanza», con su acción. */
+  /* El aviso ocupa el sitio de dos indicadores: mismo alto (lo estira la rejilla) y mismo
+     radio que ellos, para que la fila se lea como una sola. */
+  &__sin-saldo {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+    padding: 16px 20px;
+    border-radius: var(--radius-tarjeta);
 
-  &__hero-label {
-    margin: 0 0 0.3rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.85);
+    @media (max-width: 480px) {
+      grid-column: auto;
+    }
   }
 
-  &__hero-value {
+  &__sin-saldo-tit {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     margin: 0;
-    font-size: 2rem;
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--color-text-primary);
 
-    &--vacio { opacity: 0.6; }
+    lucide-icon {
+      display: flex;
+      color: var(--color-warning);
+    }
   }
 
-  &__hero-unit {
+  &__sin-saldo-btn {
+    margin-top: 4px;
+  }
+
+  &__metrica {
+    min-width: 0;
+
+    .es-metric__header {
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .es-metric__label {
+      margin: 0;
+    }
+
+    a.es-sello {
+      text-decoration: none;
+      transition: transform 160ms var(--ease-out);
+
+      &:active {
+        transform: scale(0.97);
+      }
+    }
+  }
+
+  &__metrica-valor {
+    margin: 2px 0 0;
+    font-size: 1.75rem;
+    font-weight: 750;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--color-text-primary);
+
+    &--vacio {
+      color: var(--color-text-muted);
+    }
+
+    &--aviso {
+      color: var(--color-warning);
+    }
+
+    &--critico {
+      color: var(--color-error);
+    }
+  }
+
+  &__metrica-unidad {
     font-size: 1rem;
     font-weight: 600;
     letter-spacing: 0;
+    color: var(--color-text-secondary);
   }
 
-  &__hero-note {
-    margin: 0.3rem 0 0;
-    font-size: 0.75rem;
-    line-height: 1.4;
-    color: rgba(255, 255, 255, 0.75);
+  &__metrica-nota {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    line-height: 1.45;
+    color: var(--color-text-secondary);
   }
 
   /* ── Tarjetas ─────────────────────────────────────────── */
   &__card {
-    padding: 1.1rem 1.25rem 1.25rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    padding: 20px;
     min-width: 0;
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+    }
   }
 
   &__card-head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 1rem;
+    margin-bottom: 16px;
   }
 
   &__card-title {
@@ -190,8 +320,9 @@
   }
 
   &__card-desc {
-    margin: 0.2rem 0 0;
+    margin: 4px 0 0;
     font-size: 0.8125rem;
+    line-height: 1.45;
     color: var(--color-text-secondary);
     max-width: 60ch;
   }
@@ -203,23 +334,33 @@
 
     span {
       font-size: 1.25rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--color-text-primary);
-      font-variant-numeric: tabular-nums;
     }
 
-    small { font-size: 0.75rem; color: var(--color-text-muted); }
+    small {
+      font-size: var(--font-size-xs);
+      color: var(--color-text-muted);
+    }
   }
 
   &__duo {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    align-items: start;
+    gap: 20px;
+  }
+
+  /* Columna izquierda del dúo: «Por negocio» y, debajo, «Saldo y recargas». */
+  &__col {
+    display: grid;
+    gap: 20px;
+    min-width: 0;
   }
 
   &__empty {
-    margin: 0.5rem 0 0;
-    font-size: 0.875rem;
+    margin: 8px 0 0;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -228,7 +369,7 @@
     display: grid;
     grid-template-columns: auto 1fr;
     grid-template-rows: 220px auto;
-    column-gap: 0.5rem;
+    column-gap: 8px;
   }
 
   &__axis {
@@ -261,7 +402,9 @@
       background: var(--color-border);
     }
 
-    span:last-child { background: var(--color-border-strong); }
+    span:last-child {
+      background: var(--color-border-strong);
+    }
   }
 
   &__bars {
@@ -283,7 +426,10 @@
     cursor: default;
     outline: none;
 
-    &:focus-visible .cia__bar { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+    &:focus-visible .cia__bar {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 1px;
+    }
   }
 
   &__bar {
@@ -292,9 +438,11 @@
     min-height: 0;
     background: var(--color-primary);
     border-radius: 4px 4px 0 0;
-    transition: background-color var(--transition-fast);
+    transition: background-color 150ms ease;
 
-    &.is-hover { background: var(--color-primary-hover); }
+    &.is-hover {
+      background: var(--color-primary-hover);
+    }
   }
 
   &__tooltip {
@@ -304,27 +452,35 @@
     z-index: 2;
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
-    padding: 0.5rem 0.65rem;
+    gap: 2px;
+    padding: 8px 10px;
     min-width: 190px;
-    background: var(--color-surface-elevated);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-md);
-    font-size: 0.75rem;
+    background: var(--color-surface);
+    border-radius: var(--radius-capa);
+    box-shadow: var(--shadow-flotante);
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
     pointer-events: none;
 
-    strong { color: var(--color-text-primary); font-size: 0.8125rem; }
-    b { color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+    strong {
+      color: var(--color-text-primary);
+      font-size: 0.8125rem;
+    }
 
-    &--izq { transform: translateX(calc(-100% - 8px)); }
+    b {
+      color: var(--color-text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    &--izq {
+      transform: translateX(calc(-100% - 8px));
+    }
   }
 
   &__xlabels {
     grid-column: 2;
     display: flex;
-    margin-top: 0.4rem;
+    margin-top: 6px;
 
     span {
       flex: 1 1 0;
@@ -338,31 +494,35 @@
 
   &__footnote {
     display: flex;
-    gap: 0.4rem;
+    gap: 8px;
     align-items: flex-start;
-    margin: 1rem 0 0;
+    margin: 16px 0 0;
     font-size: 0.8125rem;
     line-height: 1.45;
     color: var(--color-text-secondary);
 
-    lucide-icon { flex: 0 0 auto; margin-top: 2px; color: var(--color-text-muted); }
+    lucide-icon {
+      flex: none;
+      margin-top: 1px;
+      color: var(--color-text-muted);
+    }
   }
 
-  /* ── Rankings (negocio / concepto) ────────────────────── */
+  /* ── Rankings (negocio / concepto / número) ───────────── */
   &__rank {
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: 14px;
   }
 
   &__rank-top {
     display: flex;
     justify-content: space-between;
-    gap: 0.75rem;
-    font-size: 0.875rem;
+    gap: 12px;
+    font-size: var(--font-size-sm);
   }
 
   &__rank-name {
@@ -373,241 +533,96 @@
     color: var(--color-text-primary);
     font-weight: 600;
 
-    small { font-weight: 400; color: var(--color-text-muted); margin-left: 0.25rem; }
+    small {
+      font-weight: 400;
+      color: var(--color-text-muted);
+      margin-left: 4px;
+    }
   }
 
   &__rank-value {
-    flex: 0 0 auto;
+    flex: none;
     font-weight: 700;
     color: var(--color-text-primary);
-    font-variant-numeric: tabular-nums;
   }
 
+  /* Pistas de barra: el radio completo es de la pista, no una píldora. */
   &__rank-track {
-    margin-top: 0.35rem;
+    margin-top: 6px;
     height: 8px;
-    border-radius: var(--radius-full);
-    background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+    border-radius: 4px;
+    background: var(--color-surface-sunken);
     overflow: hidden;
   }
 
+  /* Se escala desde la izquierda (transform, sin recálculo de maquetación). */
   &__rank-fill {
+    width: 100%;
     height: 100%;
-    border-radius: var(--radius-full);
+    border-radius: 4px;
     background: var(--color-primary);
+    transform-origin: left center;
+    transition: transform 240ms var(--ease-out);
   }
 
   /* La cuota de WhatsApp sí es un estado: aviso al 80 %, crítico al pasarla. Siempre con texto. */
-  &__rank-fill--aviso { background: var(--color-warning); }
-  &__rank-fill--critico { background: var(--color-error); }
+  &__rank-fill--aviso {
+    background: var(--color-warning);
+  }
+  &__rank-fill--critico {
+    background: var(--color-error);
+  }
+
+  &__rank-meta {
+    margin: 4px 0 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
 
   &__cats {
-    list-style: none;
-    margin: 1rem 0 0;
-    padding: 0.75rem 0 0;
-    border-top: 1px solid var(--color-border);
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    font-size: 0.8125rem;
+    margin-top: 16px;
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.8125rem;
+    }
 
     li {
       display: flex;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 12px;
       color: var(--color-text-secondary);
     }
 
-    b { color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+    b {
+      color: var(--color-text-primary);
+    }
   }
 
-  /* ── Total del mes ────────────────────────────────────── */
-  &__total {
-    display: grid;
-    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-    gap: 0.5rem 2rem;
-    align-items: end;
-    padding: 1.1rem 1.4rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-
-    .cia__trm { grid-column: 1 / -1; margin: 0.35rem 0 0; }
-  }
-
-  &__total-label {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin: 0 0 0.25rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-  }
-
-  &__total-value {
-    margin: 0;
-    font-size: 1.875rem;
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    color: var(--color-text-primary);
-    font-variant-numeric: tabular-nums;
-
-    &--vacio { color: var(--color-text-muted); }
-  }
-
-  &__total-parts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 2rem;
-  }
-
-  &__total-part {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
+  /* ── Resumen del asistente ────────────────────────────── */
+  &__resumen-ia {
     min-width: 0;
-  }
 
-  &__total-part-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-  }
-
-  &__total-part-value {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--color-text-primary);
-    font-variant-numeric: tabular-nums;
-
-    small {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 400;
-      color: var(--color-text-secondary);
-    }
-  }
-
-  /* ── Etiqueta de moneda ───────────────────────────────── */
-  /* Va junto a cada título y cifra principal: en esta pantalla «$» solo no basta. */
-  &__cur {
-    display: inline-block;
-    padding: 0.05rem 0.4rem;
-    border-radius: var(--radius-sm);
-    font-size: 0.625rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    line-height: 1.5;
-    vertical-align: middle;
-    border: 1px solid currentColor;
-
-    &--usd { color: var(--color-accent-green); }
-    &--cop { color: var(--color-accent-blue); }
-
-    /* Sobre el degradado del titular: blanco, sin color de moneda. */
-    &--hero { color: rgba(255, 255, 255, 0.9); }
-  }
-
-  /* ── Pestañas ─────────────────────────────────────────── */
-  &__tab-alerta {
-    display: inline-flex;
-    color: var(--color-warning);
-  }
-
-  &__panel {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-
-  &__panel-intro {
-    margin: 0;
-    font-size: 0.875rem;
-    line-height: 1.5;
-    color: var(--color-text-secondary);
-    max-width: 80ch;
-  }
-
-  /* El campo de monto lleva la moneda pegada: imposible escribir pesos creyendo que son dólares. */
-  &__input-moneda {
-    display: flex;
-    align-items: center;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-md);
-    background: var(--color-bg);
-    overflow: hidden;
-
-    > span {
-      padding: 0 0.55rem;
+    .es-cifras__rot b {
       font-weight: 600;
-      color: var(--color-text-muted);
-      border-right: 1px solid var(--color-border);
-      align-self: stretch;
-      display: flex;
-      align-items: center;
     }
-
-    input {
-      border: none !important;
-      border-radius: 0 !important;
-      flex: 1;
-    }
-
-    input:focus { outline: none !important; }
-
-    &:focus-within { outline: 2px solid var(--color-focus); }
-  }
-
-  &__trm {
-    margin: -0.5rem 0 0;
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-  }
-
-  &__rank-meta {
-    margin: 0.3rem 0 0;
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-  }
-
-  /* ── Mensajes ─────────────────────────────────────────── */
-  &__tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 0.75rem;
-  }
-
-  &__tile {
-    padding: 0.9rem 1rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-  }
-
-  &__tile-value {
-    margin: 0;
-    font-size: 1.375rem;
-    font-weight: 800;
-    color: var(--color-text-primary);
-    font-variant-numeric: tabular-nums;
-  }
-
-  &__tile-label {
-    margin: 0.15rem 0 0;
-    font-size: 0.75rem;
-    line-height: 1.4;
-    color: var(--color-text-secondary);
   }
 
   /* ── Formulario ───────────────────────────────────────── */
   &__form {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 12px;
+    container: cia-form / inline-size;
+  }
+
+  &__seg {
+    align-self: flex-start;
   }
 
   &__form-help {
@@ -621,117 +636,242 @@
   &__form-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    align-items: flex-end;
+    gap: 12px;
+    /* Sin rejilla (tarjeta angosta): los campos de una misma línea se estiran al mismo alto y
+       empujan el campo abajo, así una etiqueta de dos renglones no los escalona. */
+    align-items: stretch;
+
+    /* Con ancho suficiente (lo mide la tarjeta, no la ventana) pasa a rejilla, y cada campo
+       comparte sus filas (etiqueta · campo · nota) con `subgrid`: si una etiqueta ocupa dos
+       renglones («Fecha y hora (vacío = ahora)»), los campos y el botón siguen en la misma línea
+       en vez de quedar escalonados. */
+    @container cia-form (min-width: 480px) {
+      display: grid;
+      column-gap: 12px;
+      row-gap: 6px;
+
+      .cia__field {
+        display: grid;
+        grid-template-rows: subgrid;
+        justify-content: stretch;
+        gap: 6px;
+
+        > span:first-child {
+          align-self: end;
+        }
+      }
+
+      .cia__form-enviar {
+        display: grid;
+        grid-template-rows: subgrid;
+        gap: 6px;
+        padding-top: 0;
+      }
+    }
+
+    /* Mediana: Monto | Fecha arriba, Nota | botón abajo. */
+    @container cia-form (min-width: 480px) and (max-width: 759.98px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: repeat(5, auto);
+
+      .cia__field:nth-child(1) {
+        grid-area: 1 / 1 / 3 / 2;
+      }
+      .cia__field:nth-child(2) {
+        grid-area: 1 / 2 / 3 / 3;
+      }
+      .cia__field:nth-child(3) {
+        grid-area: 3 / 1 / 5 / 2;
+
+        > span:first-child {
+          margin-top: 6px;
+        }
+      }
+      .cia__form-enviar {
+        grid-area: 4 / 2 / 6 / 3;
+      }
+      .cia__form-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* Ancha: todo en una línea. */
+    @container cia-form (min-width: 760px) {
+      grid-template-columns: minmax(130px, 1fr) minmax(190px, 1fr) minmax(200px, 2fr) auto;
+      grid-template-rows: auto auto auto;
+
+      .cia__field {
+        grid-row: 1 / span 2;
+      }
+
+      .cia__form-enviar {
+        grid-row: 2 / span 2;
+      }
+    }
   }
 
   &__field {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    justify-content: flex-end;
+    gap: 6px;
     flex: 1 1 150px;
     min-width: 0;
-    font-size: 0.8125rem;
+    font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-secondary);
 
-    small { font-weight: 400; color: var(--color-text-muted); }
+    /* «(vacío = ahora)», «(opcional)»: 12 px como la etiqueta (el `small` del navegador las
+       dejaba en 10). */
+    small {
+      font-size: var(--font-size-xs);
+      font-weight: 400;
+      color: var(--color-text-muted);
+    }
 
+    /* Alto estándar de control (`--control-h`, 40 px; 44 en táctil), igual que el campo con
+       moneda y que el botón. */
     input {
       font: inherit;
       font-weight: 400;
-      font-size: 0.875rem;
-      padding: 0.5rem 0.65rem;
+      font-size: var(--font-size-sm);
+      box-sizing: border-box;
+      height: var(--control-h);
+      padding: 8px 10px;
       color: var(--color-text-primary);
-      background: var(--color-bg);
+      background: var(--color-surface);
       border: 1px solid var(--color-border-strong);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-pieza);
       min-width: 0;
 
-      &:focus { outline: 2px solid var(--color-focus); outline-offset: 0; border-color: transparent; }
+      &:focus {
+        outline: none;
+        border-color: var(--color-primary);
+        box-shadow: var(--focus-campo);
+      }
     }
 
-    &--ancho { flex: 2 1 220px; }
+    &--ancho {
+      flex: 2 1 220px;
+    }
   }
 
-  &__form-btn { flex: 0 0 auto; white-space: nowrap; }
+  /* El campo de monto lleva la moneda pegada: imposible escribir pesos creyendo que son dólares. */
+  &__input-moneda {
+    box-sizing: border-box;
+    height: var(--control-h);
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pieza);
+    background: var(--color-surface);
+    overflow: hidden;
 
-  /* ── Tabla de movimientos ─────────────────────────────── */
-  &__table-wrap {
-    margin-top: 1.25rem;
-    overflow-x: auto;
-  }
-
-  &__table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.8125rem;
-
-    th {
-      text-align: left;
+    > span {
+      padding: 0 10px;
       font-weight: 600;
       color: var(--color-text-muted);
-      padding: 0.5rem 0.6rem;
-      border-bottom: 1px solid var(--color-border);
-      white-space: nowrap;
+      background: var(--color-surface-sunken);
+      align-self: stretch;
+      display: flex;
+      align-items: center;
     }
 
-    td {
-      padding: 0.55rem 0.6rem;
-      border-bottom: 1px solid var(--color-border);
-      color: var(--color-text-primary);
-      vertical-align: middle;
+    input {
+      height: 100%;
+      min-height: 0;
+      border: none !important;
+      border-radius: 0 !important;
+      flex: 1;
     }
 
-    tr:last-child td { border-bottom: none; }
+    input:focus {
+      outline: none !important;
+      box-shadow: none;
+    }
+
+    &:focus-within {
+      border-color: var(--color-primary);
+      box-shadow: var(--focus-campo);
+    }
   }
 
-  &__num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-  &__nota {
-    color: var(--color-text-secondary) !important;
-    small { color: var(--color-text-muted); }
-  }
-
-  &__acciones { text-align: right; white-space: nowrap; }
-
-  &__confirmar { color: var(--color-error) !important; }
-
-  &__pill {
-    display: inline-block;
-    padding: 0.1rem 0.55rem;
-    border-radius: var(--radius-full);
-    font-size: 0.75rem;
-    font-weight: 600;
-    background: color-mix(in srgb, var(--color-success) 14%, transparent);
-    color: var(--color-text-primary);
-
-    &--saldo { background: color-mix(in srgb, var(--color-primary) 12%, transparent); }
-  }
-
-  /* ── Estados ──────────────────────────────────────────── */
-  &__state {
+  /* El botón y, debajo, qué le falta (un botón apagado sin razón parece un error). */
+  &__form-enviar {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 3rem 1rem;
-    text-align: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    /* Alinea el botón con los campos (debajo de su etiqueta de 12 px + 6 de hueco). */
+    padding-top: 22px;
+  }
+
+  &__form-btn {
+    height: var(--control-h);
+    white-space: nowrap;
+  }
+
+  &__falta {
+    margin: 0;
+    font-size: 0.8125rem;
     color: var(--color-text-muted);
   }
 
-  &__state-title { margin: 0; font-weight: 700; color: var(--color-text-primary); }
-  &__state-desc { margin: 0 0 0.5rem; font-size: 0.875rem; }
+  /* ── Tabla de movimientos ─────────────────────────────── */
+  &__table-wrap {
+    margin-top: 20px;
+    border-radius: var(--radius-capa);
+  }
 
-  &__skeleton { display: flex; flex-direction: column; gap: 1.25rem; }
+  &__tipo {
+    font-weight: 500;
+    color: var(--color-text-secondary);
+  }
+
+  &__monto {
+    font-weight: 600;
+  }
+
+  &__nota {
+    color: var(--color-text-secondary);
+
+    small {
+      color: var(--color-text-muted);
+    }
+  }
+
+  &__acciones {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  &__confirmar {
+    color: var(--color-error) !important;
+  }
+
+  &__vacio-nota {
+    margin: 0 0 8px;
+  }
+
+  /* ── Cargando ─────────────────────────────────────────── */
+  &__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
 
   &__sk {
-    border-radius: var(--radius-lg);
-    background: color-mix(in srgb, var(--color-text-primary) 6%, transparent);
+    border-radius: var(--radius-tarjeta);
+    background: var(--color-surface-sunken);
     animation: cia-pulse 1.4s ease-in-out infinite;
 
-    &--hero { height: 130px; }
-    &--chart { height: 300px; }
+    &--hero {
+      height: 150px;
+    }
+    &--chart {
+      height: 300px;
+    }
   }
 }
 
@@ -744,17 +884,95 @@
   white-space: nowrap;
 }
 
-@keyframes cia-spin { to { transform: rotate(360deg); } }
-@keyframes cia-pulse { 50% { opacity: 0.55; } }
+@keyframes cia-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cia-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .cia__spin, .cia__sk { animation: none; }
+  .cia__spin,
+  .cia__sk {
+    animation: none;
+  }
+  .cia__rank-fill {
+    transition: none;
+  }
+}
+
+/* ≤720: las acciones de la cabecera bajan a su fila; el rango ocupa el ancho. */
+@media (max-width: 720px) {
+  .cia__head-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .cia__rangos {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .cia__total-cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Movimientos como tarjetas: fecha arriba, Tipo | Monto, nota y la acción. */
+  .cia__table-wrap .es-tabla--apilada {
+    .cia__acciones {
+      text-align: left;
+    }
+  }
 }
 
 @media (max-width: 560px) {
-  .cia__total { grid-template-columns: 1fr; }
-  .cia__hero { padding: 1rem 1.1rem 1.15rem; gap: 1rem; }
-  .cia__hero-value { font-size: 1.625rem; }
-  .cia__chart { grid-template-rows: 180px auto; }
-  .cia__form-btn { width: 100%; justify-content: center; }
+  .cia__chart {
+    grid-template-rows: 180px auto;
+  }
+
+  .cia__metricas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* El aviso ocupa la fila entera: a media columna partía cada palabra. */
+  .cia__sin-saldo {
+    grid-column: 1 / -1;
+  }
+
+  .cia__metrica {
+    padding: 16px;
+  }
+
+  .cia__metrica-valor {
+    font-size: 1.375rem;
+  }
+
+  .cia__tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* Monto y fecha en una columna: la fecha y hora no cabe a la mitad. */
+  .cia__field,
+  .cia__field--ancho {
+    flex-basis: 100%;
+  }
+
+  .cia__form-enviar {
+    flex-basis: 100%;
+    padding-top: 0;
+  }
+
+  .cia__form-btn {
+    width: 100%;
+    justify-content: center;
+  }
 }

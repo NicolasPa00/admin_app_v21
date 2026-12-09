@@ -11,7 +11,7 @@
     </div>
 
     <div class="emb__head-actions">
-      <div class="ui-filtros" role="group" aria-label="Registrados en">
+      <div class="ui-filtros emb__desliza" role="group" aria-label="Registrados en">
         @for (r of rangos; track r.valor) {
           <button
             type="button"
@@ -26,12 +26,12 @@
       </div>
       <button
         type="button"
-        class="btn btn--outline emb__refresh"
+        class="es-accion-fila"
         (click)="cargar()"
         [disabled]="estado() === 'loading'"
+        aria-label="Actualizar el embudo"
       >
-        <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" />
-        Actualizar
+        <lucide-icon name="refresh-cw" [size]="18" aria-hidden="true" />
       </button>
     </div>
   </header>
@@ -41,7 +41,7 @@
   }
 
   @if (estado() === 'error') {
-    <div class="emb__state" role="alert">
+    <div class="emb__state es-card" role="alert">
       <lucide-icon name="alert-circle" [size]="32" aria-hidden="true" />
       <p>No se pudo cargar el embudo.</p>
       <button type="button" class="btn btn--primary" (click)="cargar()">Reintentar</button>
@@ -50,49 +50,66 @@
 
   @if (estado() === 'success' && datos(); as d) {
     @if (d.kpis.registrados === 0) {
-      <div class="emb__state">
-        <lucide-icon name="users" [size]="32" aria-hidden="true" />
-        <p>Nadie se registró en este rango.</p>
+      <div class="es-card">
+        <div class="es-vacio">
+          <lucide-icon name="users" [size]="28" aria-hidden="true" />
+          <p class="es-vacio__titulo">Sin registros</p>
+          <p>Nadie se registró en este rango.</p>
+        </div>
       </div>
     } @else {
-      <!-- ── El embudo ── -->
-      <section class="emb__card" aria-labelledby="emb-embudo">
-        <h2 class="emb__h2" id="emb-embudo">El embudo</h2>
-        <ol class="emb__pasos">
-          @for (p of escalones(); track p.label) {
-            <li class="emb__paso">
-              <div class="emb__paso-txt">
-                <span class="emb__paso-label" [title]="p.ayuda">{{ p.label }}</span>
-                <span class="emb__paso-n">
-                  <strong>{{ p.n }}</strong>
-                  <span class="emb__paso-pct">{{ p.pct }} %</span>
-                </span>
-              </div>
-              <div class="emb__barra" aria-hidden="true">
-                <span class="emb__barra-fill" [style.width.%]="p.ancho"></span>
-              </div>
-              @if (p.caida !== null && p.caida > 0) {
-                <span class="emb__caida">se quedan el {{ p.caida }} % del paso anterior</span>
-              }
-            </li>
-          }
-        </ol>
-        <p class="emb__nota">
+      <!-- ── El embudo: el último paso (pagaron) es la cifra que manda ── -->
+      @let ultimo = escalones()[escalones().length - 1];
+      <section class="emb__embudo es-card es-card--destacada" aria-labelledby="emb-embudo">
+        <header class="es-card__cab">
+          <h2 id="emb-embudo">Embudo de {{ rangoTexto() }}</h2>
           @if (d.kpis.mediana_dias_a_primera_venta !== null) {
-            La primera venta llega a los <strong>{{ d.kpis.mediana_dias_a_primera_venta }}</strong>
-            días del registro (mediana) ·
+            <span class="es-card__cab-extra num">
+              Primera venta: mediana {{ d.kpis.mediana_dias_a_primera_venta }} días
+            </span>
           }
-          {{ d.kpis.venta_en_7_dias }} de {{ d.kpis.registrados }} vendieron en su primera semana.
-        </p>
+        </header>
+        <div class="es-card__cuerpo emb__embudo-cuerpo">
+          <p class="emb__cifra num">
+            Pagaron {{ ultimo.n }} de {{ d.kpis.registrados }}
+            <span class="emb__cifra-pct">· {{ ultimo.pct }} %</span>
+          </p>
+          <ol class="emb__pasos">
+            @for (p of escalones(); track p.label) {
+              <li class="emb__paso">
+                <div class="emb__paso-txt">
+                  <span class="emb__paso-label" [title]="p.ayuda">{{ p.label }}</span>
+                  <span class="emb__paso-n num">
+                    <strong>{{ p.n }}</strong>
+                    <span class="emb__paso-pct">{{ p.pct }} %</span>
+                  </span>
+                </div>
+                <div class="emb__barra" aria-hidden="true">
+                  <span class="emb__barra-fill" [style.width.%]="p.ancho"></span>
+                </div>
+                @if (p.caida !== null && p.caida > 0) {
+                  <span class="emb__caida">se pierde el {{ p.caida }} % del paso anterior</span>
+                }
+              </li>
+            }
+          </ol>
+          <p class="emb__nota num">
+            {{ d.kpis.venta_en_7_dias }} de {{ d.kpis.registrados }} vendieron en su primera semana.
+          </p>
+        </div>
       </section>
 
       <!-- ── Para hacer hoy ── -->
-      <section class="emb__card" aria-labelledby="emb-hoy">
-        <h2 class="emb__h2" id="emb-hoy">
-          <lucide-icon name="phone" [size]="18" aria-hidden="true" />
-          Para hacer hoy
-          <span class="emb__contador">{{ pendientes().length }}</span>
-        </h2>
+      <section class="emb__card es-card" aria-labelledby="emb-hoy">
+        <div class="emb__card-head">
+          <h2 class="emb__h2" id="emb-hoy">Para hacer hoy</h2>
+          @if (pendientes().length) {
+            <span class="es-sello es-sello--warning es-sello--accion num">
+              <lucide-icon name="phone" [size]="13" aria-hidden="true" />
+              {{ pendientes().length }} por llamar
+            </span>
+          }
+        </div>
         @if (pendientes().length === 0) {
           <p class="emb__vacio">Nada pendiente: todos los negocios van bien.</p>
         } @else {
@@ -102,11 +119,27 @@
                 <div class="emb__tarea-quien">
                   <strong>{{ n.nombre }}</strong>
                   <span class="emb__tarea-meta">
-                    #{{ n.id_negocio }} · {{ n.rubro ?? 'Sin oficio' }} · registrado el
+                    #{{ n.id_negocio }} · {{ oficio(n.rubro) ?? 'Sin oficio' }} · registrado el
                     {{ fecha(n.fecha_registro) }}
                   </span>
                 </div>
-                <span class="emb__tarea-que">{{ n.alerta }}</span>
+                <!-- Sin teléfono por fila (ya lo dice «N por llamar»). Solo el riesgo de baja
+                     lleva sello: es la tarea que no espera. Debajo, las señales de salud. -->
+                <div class="emb__tarea-que">
+                  <span>
+                    @if (riesgoDeBaja(n)) {
+                      <span class="es-sello es-sello--error">Riesgo de baja</span>
+                    }
+                    {{ textoAlerta(n) }}
+                  </span>
+                  @if (n.senales?.length) {
+                    <ul class="emb__senales" aria-label="Señales de salud">
+                      @for (s of n.senales; track s.codigo) {
+                        <li class="emb__senal" [attr.data-nivel]="s.nivel">{{ s.texto }}</li>
+                      }
+                    </ul>
+                  }
+                </div>
               </li>
             }
           </ul>
@@ -114,10 +147,10 @@
       </section>
 
       <!-- ── Todos los negocios ── -->
-      <section class="emb__card" aria-labelledby="emb-todos">
+      <section class="emb__card emb__card--tabla es-card" aria-labelledby="emb-todos">
         <div class="emb__card-head">
           <h2 class="emb__h2" id="emb-todos">Negocios</h2>
-          <div class="ui-filtros" role="group" aria-label="Filtrar por estado">
+          <div class="ui-filtros emb__desliza" role="group" aria-label="Filtrar por estado">
             <button
               type="button"
               class="ui-filtro"
@@ -141,8 +174,8 @@
           </div>
         </div>
 
-        <div class="emb__tabla-wrap">
-          <table class="emb__tabla">
+        <div class="es-tabla-envoltura emb__tabla-wrap">
+          <table class="es-tabla es-tabla--apilada emb__tabla">
             <thead>
               <tr>
                 <th scope="col">Negocio</th>
@@ -152,33 +185,63 @@
                 <th scope="col">Último uso</th>
                 <th scope="col" class="num">Pagado</th>
                 <th scope="col">Plan</th>
+                <th scope="col">Señales</th>
               </tr>
             </thead>
             <tbody>
-              @for (n of negociosFiltrados(); track n.id_negocio) {
+              @for (n of negociosPagina(); track n.id_negocio) {
+                @let se = selloEstado(n);
                 <tr>
-                  <td>
+                  <td class="es-ancho">
                     <span class="emb__neg">{{ n.nombre }}</span>
-                    <span class="emb__neg-meta">#{{ n.id_negocio }} · {{ n.rubro ?? '—' }}</span>
+                    <span class="emb__neg-meta"
+                      >#{{ n.id_negocio }} · {{ oficio(n.rubro) ?? 'Sin oficio' }}</span
+                    >
                   </td>
-                  <td>
-                    <span class="emb__pill" [attr.data-tono]="tonoEstado(n.estado)">
-                      {{ etiquetaEstado(n.estado) }}
-                    </span>
+                  <td data-label="Estado">
+                    <!-- Lo que ya pasó (prueba vencida, baja) es un hecho: texto gris, sin sello. -->
+                    @if (se.tono === 'neutral') {
+                      <span class="emb__estado-txt" [attr.data-tono]="tonoEstado(n.estado)">
+                        {{ etiquetaEstado(n.estado) }}
+                      </span>
+                    } @else {
+                      <span
+                        [class]="'es-sello es-sello--' + se.tono"
+                        [class.es-sello--accion]="se.accion"
+                        [attr.data-tono]="tonoEstado(n.estado)"
+                      >
+                        {{ etiquetaEstado(n.estado) }}
+                      </span>
+                    }
                   </td>
-                  <td>{{ fecha(n.fecha_registro) }}</td>
-                  <td class="num">
+                  <td class="emb__c-registro" data-label="Registro">
+                    {{ fecha(n.fecha_registro) }}
+                  </td>
+                  <td class="num emb__c-ventas" data-label="Ventas">
                     {{ n.n_tx }}
                     @if (n.tx_7d) {
                       <span class="emb__sub">{{ n.tx_7d }} en 7 días</span>
                     }
                   </td>
-                  <td>{{ uso(n) }}</td>
-                  <td class="num">{{ n.n_pagos ? dinero(n.total_pagado) : '—' }}</td>
-                  <td>
+                  <td class="emb__c-uso" data-label="Último uso">{{ uso(n) }}</td>
+                  <td class="num es-sec" data-label="Pagado">
+                    {{ n.n_pagos ? dinero(n.total_pagado) : '—' }}
+                  </td>
+                  <td class="es-sec" data-label="Plan">
                     {{ n.plan ?? 'Sin plan' }}
                     @if (n.dias_prueba !== null) {
                       <span class="emb__sub">vence en {{ n.dias_prueba }} d</span>
+                    }
+                  </td>
+                  <td>
+                    @if (n.senales.length) {
+                      <ul class="emb__senales" aria-label="Señales de salud">
+                        @for (s of n.senales; track s.codigo) {
+                          <li class="emb__senal" [attr.data-nivel]="s.nivel">{{ s.texto }}</li>
+                        }
+                      </ul>
+                    } @else {
+                      <span class="emb__sub">Sin señales</span>
                     }
                   </td>
                 </tr>
@@ -186,14 +249,24 @@
             </tbody>
           </table>
         </div>
+        <app-paginador
+          [pagina]="pagina()"
+          [total]="negociosFiltrados().length"
+          [tamano]="tamano()"
+          [tamanos]="[10, 25]"
+          (cambiarPagina)="irAPagina($event)"
+          (cambiarTamano)="cambiarTamano($event)"
+        />
       </section>
 
       <!-- ── Por mes de registro ── -->
       @if (d.cohortes.length > 1) {
-        <section class="emb__card" aria-labelledby="emb-cohortes">
-          <h2 class="emb__h2" id="emb-cohortes">Por mes de registro</h2>
-          <div class="emb__tabla-wrap">
-            <table class="emb__tabla">
+        <section class="emb__card emb__card--tabla es-card" aria-labelledby="emb-cohortes">
+          <div class="emb__card-head">
+            <h2 class="emb__h2" id="emb-cohortes">Por mes de registro</h2>
+          </div>
+          <div class="es-tabla-envoltura emb__tabla-wrap">
+            <table class="es-tabla es-tabla--apilada emb__tabla">
               <thead>
                 <tr>
                   <th scope="col">Mes</th>
@@ -206,11 +279,20 @@
               <tbody>
                 @for (c of d.cohortes; track c.mes) {
                   <tr>
-                    <td>{{ mes(c.mes) }}</td>
-                    <td class="num">{{ c.registrados }}</td>
-                    <td class="num">{{ c.configurados }} <span class="emb__sub">{{ pct(c.configurados, c.registrados) }}</span></td>
-                    <td class="num">{{ c.con_venta }} <span class="emb__sub">{{ pct(c.con_venta, c.registrados) }}</span></td>
-                    <td class="num">{{ c.pagaron }} <span class="emb__sub">{{ pct(c.pagaron, c.registrados) }}</span></td>
+                    <td class="es-ancho emb__mes">{{ mes(c.mes) }}</td>
+                    <td class="num" data-label="Registrados">{{ c.registrados }}</td>
+                    <td class="num" data-label="Configuraron">
+                      {{ c.configurados }}
+                      <span class="emb__sub">{{ pct(c.configurados, c.registrados) }}</span>
+                    </td>
+                    <td class="num" data-label="Vendieron">
+                      {{ c.con_venta }}
+                      <span class="emb__sub">{{ pct(c.con_venta, c.registrados) }}</span>
+                    </td>
+                    <td class="num" data-label="Pagaron">
+                      {{ c.pagaron }}
+                      <span class="emb__sub">{{ pct(c.pagaron, c.registrados) }}</span>
+                    </td>
                   </tr>
                 }
               </tbody>

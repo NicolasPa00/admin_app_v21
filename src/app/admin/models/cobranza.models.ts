@@ -235,6 +235,8 @@ export interface PlanDisponible {
   precio: number;
   moneda: string;
   ciclo: CicloCobro;
+  /** Marca del catálogo para destacar el plan al contratar el primero. Hoy el backend no la manda. */
+  recomendado?: boolean;
 }
 
 /**
@@ -372,6 +374,12 @@ export interface PagoBreb {
   id_facturas: number[];
   referencias: string[];
   aplicado: boolean;
+  /**
+   * Por qué se canceló (solo en CANCELADO): `TOTAL_CAMBIO` = el total de sus facturas cambió (pasó
+   * a anual, volvió a mensual, cambió de plan); la pantalla prepara otro sin asustar al usuario.
+   * `OTRAS_FACTURAS` = se pidió uno con otro juego de facturas.
+   */
+  motivo_cancelacion?: 'TOTAL_CAMBIO' | 'OTRAS_FACTURAS' | string | null;
   llave: string | null;
   titular: string | null;
   qr: string | null;
@@ -512,7 +520,10 @@ export interface PagoAutomatico {
   reintentos: number;
   plan_vence: string | null;
   /** Solo al activar: si debía, se intentó cobrar en el acto. */
-  cobro_inmediato?: { estado: 'aprobada' | 'rechazada' | 'pendiente' | 'error'; mensaje: string | null } | null;
+  cobro_inmediato?: {
+    estado: 'aprobada' | 'rechazada' | 'pendiente' | 'error';
+    mensaje: string | null;
+  } | null;
 }
 
 /** Lo que el navegador necesita para abrir el widget de Wompi y pedir las dos aceptaciones. */
