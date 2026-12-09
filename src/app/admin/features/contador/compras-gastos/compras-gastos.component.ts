@@ -55,6 +55,7 @@ import { SoporteContadorService } from '../soporte/soporte.service';
 import { SoporteDeCompras } from '../soporte/soporte.models';
 import { DsDialogoComponent } from '../soporte/ds-dialogo/ds-dialogo.component';
 import { RegistroDialogoComponent } from '../registros/registro-dialogo/registro-dialogo.component';
+import { EgresoDialogoComponent } from '../registros/egreso-dialogo/egreso-dialogo.component';
 import { RegistroAnularDialogoComponent } from '../registros/anular-dialogo/anular-dialogo.component';
 import { MEDIOS_REGISTRO, MedioRegistro, textoCategoria } from '../registros/registros.models';
 
@@ -90,6 +91,7 @@ const SIN_SOPORTE: SoporteDeCompras = { habilitado: false, documentos: {} };
     DsDialogoComponent,
     RegistroDialogoComponent,
     RegistroAnularDialogoComponent,
+    EgresoDialogoComponent,
     RouterLink,
   ],
   providers: [
@@ -178,6 +180,13 @@ export class ComprasGastosEmpresaComponent {
     () => !this.sinCaja() && (this.vista() === 'compras' || this.origenes().includes('caja')),
   );
   protected readonly hayPortal = computed(() => this.items().some((f) => f.origen === 'portal'));
+  protected readonly hayEgresosCaja = computed(() =>
+    this.items().some((f) => this.esGasto(f) && f.origen === 'caja'),
+  );
+  /** La columna «Registro»: corregir/anular lo del portal y «Completar» los egresos de caja. */
+  protected readonly hayColumnaRegistro = computed(
+    () => this.puedeRegistrar() && (this.hayPortal() || this.hayEgresosCaja()),
+  );
   protected readonly hayFiltrosCompras = computed(
     () => this.vista() === 'compras' && this.datos()?.con_caja !== false,
   );
@@ -269,11 +278,12 @@ export class ComprasGastosEmpresaComponent {
   /** Las líneas pequeñas bajo el nombre: concepto, referencia, categoría. */
   protected detalle(f: FilaCompraGasto): string[] {
     if (this.esCompra(f)) {
-      return [this.esPortal(f) ? f.concepto : null, f.referencia ? `Ref. ${f.referencia}` : null].filter(
-        (t): t is string => !!t,
-      );
+      return [
+        this.esPortal(f) ? f.concepto : null,
+        f.referencia ? `Ref. ${f.referencia}` : null,
+      ].filter((t): t is string => !!t);
     }
-    const cat = f.origen === 'portal' ? textoCategoria(f.categoria) : (f.categoria ?? '');
+    const cat = f.origen === 'escalapp' ? (f.categoria ?? '') : textoCategoria(f.categoria);
     return [f.tercero, f.referencia ? `Ref. ${f.referencia}` : null, cat].filter(
       (t): t is string => !!t,
     );
@@ -306,6 +316,7 @@ export class ComprasGastosEmpresaComponent {
   private readonly dialogoDs = viewChild(DsDialogoComponent);
   private readonly dialogoRegistro = viewChild(RegistroDialogoComponent);
   private readonly dialogoAnular = viewChild(RegistroAnularDialogoComponent);
+  private readonly dialogoEgreso = viewChild(EgresoDialogoComponent);
   protected readonly puedeRegistrar = this.estado.puedeRegistrar;
   /** Las llaves son `tipo:origen:id` (ver `claveFila`). */
   protected readonly soportes = signal<SoporteDeCompras>(SIN_SOPORTE);
@@ -317,9 +328,33 @@ export class ComprasGastosEmpresaComponent {
   /** Cuándo se ofrece hacer el documento soporte (el proveedor no facturó). */
   protected puedeSoportar(f: FilaCompraGasto): boolean {
     if (f.estado === 'ANULADA') return false;
-    if (this.esCompra(f)) return !this.esPortal(f) || (!f.con_factura_electronica && !f.impuesto_registrado);
+    // A un consumidor final no se le hace documento soporte (la DIAN exige el documento del vendedor).
+    if (f.tercero_generico) return false;
+    if (this.esCompra(f))
+      return !this.esPortal(f) || (!f.con_factura_electronica && !f.impuesto_registrado);
     if (f.sin_tasa || f.monto == null) return false;
     return f.origen !== 'portal' || (!f.con_factura_electronica && !f.impuesto);
+  }
+
+  /** Un egreso de caja vigente: la contadora le completa la categoría y el proveedor. */
+  protected puedeCompletar(f: FilaCompraGasto): boolean {
+    return (
+      this.puedeRegistrar() && this.esGasto(f) && f.origen === 'caja' && f.estado !== 'ANULADA'
+    );
+  }
+
+  protected completar(f: FilaCompraGasto): void {
+    if (!this.esGasto(f)) return;
+    this.dialogoEgreso()?.abrir({
+      id_movimiento: f.id,
+      fecha: f.fecha,
+      concepto: f.concepto ?? '',
+      monto: f.monto ?? 0,
+      categoria: (f.categoria as CategoriaGasto | null) ?? null,
+      id_tercero: f.id_tercero ?? null,
+      nota: f.nota ?? null,
+      conDocumentoSoporte: !!this.dsDe(f),
+    });
   }
 
   protected conFacturaElectronica(f: FilaCompraGasto): boolean {
@@ -346,9 +381,7 @@ export class ComprasGastosEmpresaComponent {
       if (ids.length)
         pedidos.push({
           prefijo,
-          peticion: this.soporte
-            .dsDeCompras(id, vertical, ids)
-            .pipe(catchError(() => sin())),
+          peticion: this.soporte.dsDeCompras(id, vertical, ids).pipe(catchError(() => sin())),
         });
     };
     compras('restaurante', comprasDe(false), 'COMPRA:caja');
@@ -367,7 +400,8 @@ export class ComprasGastosEmpresaComponent {
       let habilitado = false;
       respuestas.forEach((r, i) => {
         habilitado = habilitado || r.habilitado;
-        for (const [k, v] of Object.entries(r.documentos)) documentos[`${pedidos[i].prefijo}:${k}`] = v;
+        for (const [k, v] of Object.entries(r.documentos))
+          documentos[`${pedidos[i].prefijo}:${k}`] = v;
       });
       this.soportes.set({ habilitado, documentos });
     });
@@ -419,9 +453,7 @@ export class ComprasGastosEmpresaComponent {
     if (!f.id_registro) return;
     this.dialogoAnular()?.abrir({
       id_registro: f.id_registro,
-      concepto: this.esCompra(f)
-        ? f.concepto || f.proveedor || 'Compra'
-        : f.concepto || 'Gasto',
+      concepto: this.esCompra(f) ? f.concepto || f.proveedor || 'Compra' : f.concepto || 'Gasto',
       total: this.valor(f) ?? 0,
     });
   }
@@ -467,6 +499,8 @@ export class ComprasGastosEmpresaComponent {
       proveedor: f.tercero,
       identificacion: null,
       total: f.monto ?? 0,
+      // Un egreso de caja con el proveedor anotado: el documento sale a su nombre.
+      idTercero: f.origen === 'caja' ? (f.id_tercero ?? null) : null,
     });
   }
 

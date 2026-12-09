@@ -315,7 +315,7 @@
               @if (soportes().habilitado) {
                 <th scope="col">Documento soporte</th>
               }
-              @if (puedeRegistrar() && hayPortal()) {
+              @if (hayColumnaRegistro()) {
                 <th scope="col">Registro</th>
               }
             </tr>
@@ -346,6 +346,13 @@
                   }
                   @for (linea of detalle(f); track $index) {
                     <span class="ct-sub">{{ linea }}</span>
+                  }
+                  @if (esGasto(f) && f.origen === 'caja' && f.falta?.length && f.estado !== 'ANULADA') {
+                    <span class="ct-pill ct-pill--aviso" title="La caja no trae estos datos: complétalos">
+                      Falta {{ f.falta!.includes('categoria') ? 'categoría' : '' }}{{
+                        f.falta!.length === 2 ? ' y ' : ''
+                      }}{{ f.falta!.includes('proveedor') ? 'proveedor' : '' }}
+                    </span>
                   }
                   @if (esCompra(f)) {
                     @if (f.adjunto === 'CON_ADJUNTO') {
@@ -404,6 +411,13 @@
                       <span class="ct-sec" title="El proveedor ya le dio factura electrónica">
                         Con factura electrónica
                       </span>
+                    } @else if (f.tercero_generico && f.estado !== 'ANULADA') {
+                      <span
+                        class="ct-sec"
+                        title="La DIAN exige el documento del vendedor: a un consumidor final no se le hace documento soporte"
+                      >
+                        Consumidor final
+                      </span>
                     } @else if (puedeSoportar(f)) {
                       <button
                         type="button"
@@ -419,7 +433,7 @@
                     }
                   </td>
                 }
-                @if (puedeRegistrar() && hayPortal()) {
+                @if (hayColumnaRegistro()) {
                   <td data-label="Registro">
                     @if (puedeEditar(f)) {
                       <div class="cg__acciones">
@@ -440,6 +454,15 @@
                           <lucide-icon name="x-circle" [size]="14" aria-hidden="true" /> Anular
                         </button>
                       </div>
+                    } @else if (puedeCompletar(f)) {
+                      <button
+                        type="button"
+                        class="ct-icon-btn"
+                        (click)="completar(f)"
+                        [attr.aria-label]="'Completar el egreso ' + nombre(f)"
+                      >
+                        <lucide-icon name="pencil" [size]="14" aria-hidden="true" /> Completar
+                      </button>
                     } @else if (esPortal(f) && dsDe(f)) {
                       <span
                         class="ct-sub"
@@ -472,5 +495,6 @@
   @if (puedeRegistrar()) {
     <app-registro-dialogo [idNegocio]="id" (guardado)="registroCambiado()" />
     <app-registro-anular-dialogo [idNegocio]="id" (anulado)="registroCambiado()" />
+    <app-egreso-dialogo [idNegocio]="id" (guardado)="registroCambiado()" />
   }
 }

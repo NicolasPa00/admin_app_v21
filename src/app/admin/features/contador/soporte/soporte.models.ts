@@ -10,7 +10,8 @@ export type TipoSoporte = 'DS' | 'NAS';
 export type VerticalCompra = 'restaurante' | 'celulares' | 'portal';
 
 /** Tabla 16.2.1 del anexo DS v1.1: el residente siempre con NIT (31). */
-export type TipoDocumentoTercero = '21' | '22' | '31' | '41' | '42' | '47' | '50';
+/** `13` solo lo usa el tercero genérico «Consumidor final / Otros» (222222222222). */
+export type TipoDocumentoTercero = '13' | '21' | '22' | '31' | '41' | '42' | '47' | '50';
 
 export interface TerceroFiscal {
   id_tercero: number;
@@ -32,6 +33,8 @@ export interface TerceroFiscal {
   origen_tipo: 'LIBRE' | 'REST_PROVEEDOR' | 'CEL_PROVEEDOR';
   origen_id: string | null;
   actualizado_en: string;
+  /** «Consumidor final / Otros»: un tercero fijo para compras y gastos sin NIT; no se edita y no lleva documento soporte. */
+  es_generico?: boolean;
 }
 
 export interface TerceroPeticion {
