@@ -36,7 +36,8 @@ import { PruebaGratisStore } from '../shared/prueba-gratis.store';
 import { environment } from '../../../environments/environment';
 
 /**
- * La página del motor de restaurante — «El pase».
+ * La página del motor de restaurante — «Una noche de servicio» (v2, 2026-12-09, identidad «Vino y
+ * uchuva»; dirección en entregables/maquetas/landing-restaurante-vino/v2/DIRECCION.md).
  *
  * ## La idea
  *
@@ -71,21 +72,25 @@ import { environment } from '../../../environments/environment';
 /** Una parada del relevo: una captura del producto y la frase llana que la explica. */
 interface ParadaRelevo {
   id: string;
-  /** La etiqueta del salto manual. */
+  /** La etiqueta del salto manual y de la barra de la pantalla. */
   etiqueta: string;
+  /** Lo que hace el restaurante en esa pantalla, en una palabra. Se pinta grande, de adorno. */
+  verbo: string;
   titulo: string;
   frase: string;
-  /**
-   * Tres cosas concretas que se ven en esa misma captura.
-   *
-   * No son adorno: sin ellas la columna de texto quedaba con dos líneas frente a una captura de
-   * 450 px de alto, y a 1366×768 la sección se leía como una página a medio hacer.
-   */
+  /** Tres cosas concretas que se ven en esa misma captura. */
   detalles: string[];
-  /** El archivo dentro de `images/producto/`. */
+  /** El archivo dentro de `images/restaurante-vino/` (`app-<imagen>-1280.webp`, etc.). */
   imagen: string;
   /** Lo que lee quien no ve la imagen. Describe la pantalla, no la repite. */
   alt: string;
+}
+
+/** Caja y Reportes: se dicen debajo del relevo, sin captura (no hay una nueva de esas pantallas). */
+interface BloqueCierre {
+  titulo: string;
+  frase: string;
+  detalles: string[];
 }
 
 /**
@@ -140,72 +145,112 @@ interface Burbuja {
 }
 
 /**
- * Las fotos de la franja de platos (identidad «Vino y uchuva»). Son de Wikimedia Commons con
- * licencia Creative Commons y se muestran como ambiente, no como el producto ni como un cliente:
- * el crédito va en el pie, como exige la licencia.
+ * Créditos de las fotos (Wikimedia Commons, Creative Commons). Se muestran como ambiente —platos
+ * de Nariño y de Colombia—, nunca como el producto ni como un cliente de EscalApp. El CC BY-SA
+ * obliga a dar el crédito y a compartir igual las versiones recortadas.
  */
-const PLATOS: { archivo: string; alt: string; clase: string }[] = [
-  { archivo: 'hamburguesa', alt: 'Hamburguesa casera con papas fritas.', clase: 'platos__foto--a' },
-  { archivo: 'empanadas', alt: 'Empanadas colombianas con ají.', clase: 'platos__foto--b' },
-  { archivo: 'trucha', alt: 'Trucha frita servida entera.', clase: 'platos__foto--c' },
-  { archivo: 'tortillas', alt: 'Café con tortillas.', clase: 'platos__foto--d' },
-  { archivo: 'uchuva', alt: 'Uchuvas maduras con su capuchón.', clase: 'platos__foto--e' },
-];
-
 const CREDITOS_FOTOS: string[] = [
   '«Hamburguesa argentina casera con papas fritas», Horacio Cambeiro, CC BY-SA 4.0',
+  '«Cuy asado», Pedro M. Martínez Corada, CC BY-SA 4.0',
+  '«Pollo asado a la parrilla con leña», Horacio Cambeiro, CC BY-SA 3.0',
   '«Colombian empanadas with ají», Huhorihe2, CC BY-SA 4.0',
-  '«TruchaFrita», Akizia, CC BY-SA 4.0',
-  '«Café con tortillas», TupakAmaruIshkay, CC BY-SA 4.0',
   '«Physalis peruviana fruits close-up», Ivar Leidus, CC BY-SA 4.0',
+];
+
+/** Lo que pasa por la cinta: los módulos que trae el sistema, nada que no haga. */
+const MODULOS = [
+  'Pedidos',
+  'Mesas',
+  'Cocina',
+  'Despacho',
+  'Caja',
+  'Inventario',
+  'Carta con QR',
+  'Domicilios',
+  'Reportes',
+  'Factura electrónica',
 ];
 
 const PARADAS: ParadaRelevo[] = [
   {
+    id: 'pedidos',
+    etiqueta: 'Pedidos',
+    verbo: 'Toma',
+    titulo: 'Tomas y cobras en una pantalla',
+    frase:
+      'Eliges los platos, dejas la nota para cocina y cobras ahí mismo: efectivo o lo que sea, con descuento, propina o factura electrónica, sin abrir otra ventana.',
+    detalles: [
+      'En mesa, para llevar o a domicilio',
+      'Descuento y propina en el mismo cobro',
+      'Factura electrónica si el cliente la pide',
+    ],
+    imagen: 'pedidos',
+    alt: 'Pantalla de pedidos: la carta por categorías a un lado y, al otro, el pedido con el cobro, la propina, el descuento y los botones de enviar a caja y a cocina.',
+  },
+  {
     id: 'despacho',
     etiqueta: 'Despacho',
+    verbo: 'Despacha',
     titulo: 'El pedido entra solo',
     frase:
       'Nadie lo copia a mano del chat. Llega con los productos, las adiciones, la dirección y la forma de pago que acordó el asistente.',
     detalles: [
-      'Para llevar y domicilio, separados',
+      'Para llevar, domicilio y WhatsApp, separados',
       'Teléfono, dirección y notas del cliente',
       'Se cobra y se imprime sin salir de aquí',
     ],
-    imagen: 'pedidos',
-    alt: 'Pantalla de despacho: una tarjeta por pedido, con el cliente, los productos, el total y el botón de cobrar.',
+    imagen: 'despacho',
+    alt: 'Pantalla de despacho: una tarjeta por pedido, con el tipo, la dirección, el tiempo que lleva, el total y el botón de cobrar.',
   },
   {
     id: 'mesas',
     etiqueta: 'Mesas',
+    verbo: 'Sirve',
     titulo: 'Sabes qué mesa lleva qué',
     frase:
       'El mapa del salón con lo que cada mesa tiene consumido. Se añade un plato desde la mesa y la cuenta va sola.',
     detalles: [
-      'Por pisos y zonas, como está el local',
+      'Libre, ocupada o por cobrar, con su forma',
       'Cuánto lleva y cuánto tiempo ocupada',
       'Se cobra completa o por partes',
     ],
     imagen: 'mesas',
-    alt: 'Mapa del salón con las mesas ocupadas y libres y el consumo de cada una.',
+    alt: 'Mapa del salón: cada mesa con su número de puestos; la ocupada en tinta con su consumo y las libres con un aro verde.',
   },
   {
     id: 'cocina',
     etiqueta: 'Cocina',
+    verbo: 'Cocina',
     titulo: 'La comanda sale donde toca',
     frase:
       'Cada plato va a su cocina. Si el pedido toca dos, salen dos comandas, y la adición nunca se va a la cocina equivocada.',
     detalles: [
       'Pendiente, en preparación y listo',
-      'El tiempo de la comanda más antigua',
+      'El tiempo de cada comanda, en rojo si se atrasa',
       'Las notas del cliente, con su alergia',
     ],
     imagen: 'cocina',
-    alt: 'Pantalla de cocina con las comandas pendientes y el tiempo que lleva cada una.',
+    alt: 'Tablero oscuro de cocina en tres columnas, pendientes, en preparación y listos, con el tiempo de cada comanda.',
   },
   {
-    id: 'caja',
-    etiqueta: 'Caja',
+    id: 'tablero',
+    etiqueta: 'Inicio',
+    verbo: 'Mira',
+    titulo: 'El día, de un vistazo',
+    frase:
+      'Al entrar ves lo vendido hoy, lo que falta por cobrar y lo que pide tu atención: comandas atrasadas, insumos por reponer y pedidos de WhatsApp por confirmar.',
+    detalles: [
+      'Un acceso directo a cada pantalla',
+      'Lo vendido hoy y lo que falta por cobrar',
+      'Avisos de cocina, inventario y WhatsApp',
+    ],
+    imagen: 'tablero',
+    alt: 'Inicio del sistema: el saludo con lo vendido hoy, accesos directos en círculo a cada pantalla y la lista de lo que requiere atención.',
+  },
+];
+
+const AL_CERRAR: BloqueCierre[] = [
+  {
     titulo: 'El turno cuadra',
     frase:
       'Abres, cobras en efectivo, transferencia o lo que sea, y cierras. El arqueo sale con el desglose y con quién cobró cada cosa.',
@@ -214,12 +259,8 @@ const PARADAS: ParadaRelevo[] = [
       'Desglose por cada forma de pago',
       'Lo que debería haber en el cajón',
     ],
-    imagen: 'caja',
-    alt: 'Panel de finanzas con el acceso a caja y arqueo, las ventas de hoy contra ayer y la caja del turno.',
   },
   {
-    id: 'reportes',
-    etiqueta: 'Reportes',
     titulo: 'Al final del mes lo sabes',
     frase:
       'Qué se vendió, a qué hora, qué dejó cada plato y qué día de la semana trabaja de verdad.',
@@ -228,10 +269,40 @@ const PARADAS: ParadaRelevo[] = [
       'Costo y ganancia de cada plato',
       'Se exporta a Excel y a PDF',
     ],
-    imagen: 'reportes',
-    alt: 'Panel de indicadores con las mesas ocupadas, lo que hay en cocina, los pedidos abiertos y lo que requiere atención.',
   },
 ];
+
+/**
+ * Un código QR de adorno para el sticker de mesa: 21 × 21 con sus tres marcas de esquina y un
+ * relleno que se repite siempre igual (no se lee: es el dibujo de la pieza, no un enlace).
+ */
+function dibujarQr(): [number, number][] {
+  const celdas: [number, number][] = [];
+  const esMarca = (x: number, y: number, ox: number, oy: number) => {
+    const dx = x - ox;
+    const dy = y - oy;
+    if (dx < 0 || dy < 0 || dx > 6 || dy > 6) return null;
+    const borde = dx === 0 || dy === 0 || dx === 6 || dy === 6;
+    const centro = dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4;
+    return borde || centro;
+  };
+  let semilla = 7;
+  for (let y = 0; y < 21; y++) {
+    for (let x = 0; x < 21; x++) {
+      const marca = esMarca(x, y, 0, 0) ?? esMarca(x, y, 14, 0) ?? esMarca(x, y, 0, 14);
+      if (marca !== null) {
+        if (marca) celdas.push([x, y]);
+        continue;
+      }
+      if ((x === 7 || y === 7 || x === 13 || y === 13) && (x < 8 || y < 8) && (x < 8 || x > 12) && (y < 8 || y > 12)) continue;
+      semilla = (semilla * 1103515245 + 12345) % 2147483648;
+      if (semilla % 7 < 3) celdas.push([x, y]);
+    }
+  }
+  return celdas;
+}
+
+const QR = dibujarQr();
 
 /**
  * Las cifras publicables. Producción, un restaurante, ventana de 30 días.
@@ -395,6 +466,9 @@ export class RestaurantesComponent {
   protected readonly menuAbierto = signal(false);
 
   protected readonly paradas = PARADAS;
+  protected readonly alCerrar = AL_CERRAR;
+  protected readonly modulos = MODULOS;
+  protected readonly qr = QR;
   protected readonly cifras = CIFRAS;
   protected readonly conversacion = CONVERSACION;
   protected readonly planes = PLANES;
@@ -612,30 +686,26 @@ export class RestaurantesComponent {
     return this.assets.getAssetPath(`restaurante-vino/pulpo-${pose}-${ancho}.webp`);
   }
 
-  protected readonly platos = PLATOS;
   protected readonly creditosFotos = CREDITOS_FOTOS;
 
+  /** Un archivo suelto de la carpeta de la identidad (logos). */
   protected fotoRaw(archivo: string): string {
     return this.assets.getAssetPath(`restaurante-vino/${archivo}`);
   }
 
-  protected foto(archivo: string): string {
-    return this.assets.getAssetPath(`restaurante-vino/${archivo}.webp`);
+  /** Una foto de plato (WebP a 800 o 1600 px de ancho). */
+  protected foto(nombre: string, ancho: 800 | 1600): string {
+    return this.assets.getAssetPath(`restaurante-vino/foto-${nombre}-${ancho}.webp`);
   }
 
+  /** Una captura del panel rediseñado, a 1280×800 o 640×400. */
   protected rutaImagen(nombre: string, ancho: 640 | 1280): string {
-    return this.assets.getAssetPath(`restaurante-vino/${nombre}-${ancho}.webp`);
+    return this.assets.getAssetPath(`restaurante-vino/app-${nombre}-${ancho}.webp`);
   }
 
-  /**
-   * La misma vista capturada **en un móvil**, no la de escritorio encogida.
-   *
-   * `negocio_app` tiene su propia maqueta de móvil (barra de pestañas abajo, una tarjeta por
-   * fila), así que a 390 px se lee igual de bien que la de escritorio a 1440 — y además es como
-   * lo usa de verdad un dueño de restaurante entre pedido y pedido.
-   */
+  /** La misma pantalla capturada EN un celular (390×844), no la de escritorio encogida. */
   protected rutaMovil(nombre: string): string {
-    return this.assets.getAssetPath(`restaurante-vino/${nombre}-movil-430.webp`);
+    return this.assets.getAssetPath(`restaurante-vino/app-${nombre}-movil.webp`);
   }
 
   protected abrirPrueba(): void {
