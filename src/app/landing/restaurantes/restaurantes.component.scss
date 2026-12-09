@@ -1,97 +1,96 @@
-@use '../shared/oscuro';
 @use '../shared/comun';
 @use '../shared/planes';
 
 /* ============================================================================
-   Landing de restaurantes — v3 (2026-12-09): el sistema de protagonista, escala mesurada
+   Landing de restaurantes — v4 (2026-12-09): la «calidez editorial» de la propuesta B con el
+   hilo de un solo pedido de la propuesta A
 
-   Identidad «Vino y uchuva». Dirección y estructura en
-   entregables/maquetas/landing-restaurante-vino/v3/DIRECCION.md. Todo lo que hay aquí vive dentro
-   del componente: las demás landings conservan la identidad de EscalApp.
+   Una revista del propio sistema. Cada sección es una doble página: un texto que se lee y una
+   composición de pantallas reales superpuestas. El color trabaja en CAMPOS, no solo en botones:
+   lino de fondo, vino como campo detrás de las pantallas, orujo para la madrugada y el pie, y la
+   uchuva como luz pequeña sobre lo oscuro (nunca letra sobre claro).
 
-   La paleta medida vive AQUÍ, en el `:host`, y no en `tokens.css`: la app ya tiene dos sistemas
-   conviviendo (`--es-*` de la landing viva y `--color-*` del admin) y meter un tercero en `:root`
-   los pondría a pelearse. Es la misma receta que usa la carta virtual con sus `--carta-*`.
+   Todo color derivado sale de los cuatro con `color-mix` (en oklab, para que las mezclas no se
+   ensucien de gris): ninguno es nuevo.
 
-   Contrastes medidos sobre blanco:
-     tinta          #212142  15,4:1
-     violeta        #5d5497   6,60:1  ← texto, contorno y botones (texto blanco encima)
-     lavanda        #847bb4   3,84:1  ← SOLO relleno. Nunca texto.
-
-   Ocho cosas que esta hoja no hace, porque tumbaron el primer intento:
-   etiquetas sobre los títulos · 01/02/03 · filetes de 1 px como adorno · degradados · tarjetas con
-   icono arriba · sombras en reposo · versalitas rastreadas · una palabra del titular coloreada.
+   No importa `shared/oscuro` (pinta en azul noche de la identidad anterior): el modo oscuro de
+   esta página vive al final de esta hoja.
    ============================================================================ */
 
 :host {
-  /* «Vino y uchuva» (identidad elegida 2026-12-08). Los nombres `--r-violeta*` se conservan porque
-     la hoja compartida de planes y las otras landings los usan; aquí valen el vino. La uchuva es
-     relleno con tinta encima, o figura sobre orujo/vino: nunca letra sobre claro. */
-  --r-orujo: #30102a;
-  --r-tinta: #30102a;
-  --r-vino: #7a2840;
-  --r-violeta-hondo: #7a2840;
-  --r-violeta: #7a2840;
-  --r-vino-hover: #621f33;
-  --r-violeta-claro: #c46a84;
-  --r-uchuva: #e3962a;
-  /* La uchuva hecha letra (5,6:1 sobre el lino), para cuando tiene que ser texto sobre claro. */
-  --r-cascara: #8a5200;
-  --r-crema: #f6efe6;
-  --r-orujo-hondo: #230b1f;
-  --r-sombra: 48 16 42;
-  /* Curvas: salida fuerte para lo que entra y responde; las demás, `ease`. */
-  --r-sale: cubic-bezier(0.23, 1, 0.32, 1);
+  /* ── Los cuatro de «Vino y uchuva» ── */
+  --b-lino: #f6efe6;
+  --b-vino: #7a2840;
+  --b-orujo: #30102a;
+  --b-uchuva: #e3962a;
 
-  --r-papel: #f6efe6;
-  --r-superficie: #eee4d8;
-  --r-blanco: #fffcf7;
+  /* ── Derivados ── */
+  --b-mantel: #fffcf7;
+  --b-lienzo: #eee4d8;
+  --b-tinta: #2a1d20; /* 14,2:1 sobre el lino: el texto corrido */
+  --b-titulo: var(--b-orujo);
+  --b-mudo: #5c4a4c; /* 7,4:1 sobre el lino: solo lo secundario */
+  --b-vino-hondo: #621f33;
+  --b-vino-claro: #c46a84; /* figura sobre orujo, nunca texto sobre claro */
+  --b-orujo-hondo: #230b1f;
+  --b-crema: #fff8f1;
+  --b-crema-suave: #e9d6d6; /* texto sobre orujo, 11:1 */
+  --b-velo: color-mix(in oklab, var(--b-vino) 7%, var(--b-lino));
+  --b-rosado: color-mix(in oklab, var(--b-vino) 12%, var(--b-mantel));
+  --b-sombra: 48 16 42;
+  --b-presencia:
+    0 1px 2px rgb(var(--b-sombra) / 6%), 0 12px 24px -12px rgb(var(--b-sombra) / 18%),
+    0 32px 64px -32px rgb(var(--b-sombra) / 30%);
+  --b-flota:
+    0 2px 4px rgb(var(--b-sombra) / 8%), 0 24px 48px -20px rgb(var(--b-sombra) / 38%),
+    0 48px 96px -48px rgb(var(--b-sombra) / 40%);
+
+  /* Curvas: salida fuerte para lo que entra y responde; recorrido suave para lo que se mueve. */
+  --b-sale: cubic-bezier(0.23, 1, 0.32, 1);
+  --b-recorre: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* ── Los nombres `--r-*` que leen las piezas compartidas (planes, ciclo, condiciones) ── */
+  --r-orujo: var(--b-orujo);
+  --r-tinta: var(--b-orujo);
+  --r-vino: var(--b-vino);
+  --r-violeta: var(--b-vino);
+  --r-violeta-hondo: var(--b-vino);
+  --r-vino-hover: var(--b-vino-hondo);
+  --r-violeta-claro: var(--b-vino-claro);
+  --r-uchuva: var(--b-uchuva);
+  --r-cascara: #8a5200;
+  --r-crema: var(--b-lino);
+  --r-orujo-hondo: var(--b-orujo-hondo);
+  --r-sombra: var(--b-sombra);
+  --r-sale: var(--b-sale);
+  --r-paso: cubic-bezier(0.22, 1, 0.36, 1);
+  --r-papel: var(--b-lino);
+  --r-superficie: var(--b-lienzo);
+  --r-blanco: var(--b-mantel);
   --r-rosado: #f3e3e8;
-  /* 7,4:1 sobre el lino. El texto corrido va en tinta completa; esto es solo para lo secundario. */
-  --r-mudo: #5c4a4c;
+  --r-mudo: var(--b-mudo);
   --r-borde: #e2d5c7;
   --r-borde-marcado: #cdbba9;
-
+  --r-radio: 20px;
   --r-marco: 1280px;
   --r-gutter: 16px;
-  --r-radio: 18px;
-  /* Alto de la barra pegada. Lo usan los saltos a cada sección para
-     saber dónde empieza el espacio libre: si cambia aquí, se mueven las tres a la vez. */
   --r-cabecera: 64px;
 
-  /* Los colores de WhatsApp, tal cual.
-     Es la única excepción a la paleta de la página, y es deliberada: la maqueta del chat es una
-     interfaz AJENA que el visitante conoce de memoria. Pintarla de violeta la convertía en «una
-     app de mensajes cualquiera» y se perdía justo lo que había que decir — que esto pasa dentro
-     de su WhatsApp. Las capturas del panel hacen lo mismo con los colores del panel.
-     No se usan en ningún otro sitio de la página. */
+  /* WhatsApp, tal cual: la maqueta del chat es una interfaz AJENA que se reconoce de memoria. */
   --wa-barra: #075e54;
-  /* El verde de marca de WhatsApp, el del botón flotante y el glifo. Sin tocar. */
   --wa-verde: #25d366;
   --wa-verde-hondo: #1da851;
-  --wa-fondo: #ece5dd;
+  --wa-fondo: #efeae2;
   --wa-entrante: #ffffff;
-  --wa-saliente: #dcf8c6;
+  --wa-saliente: #d9fdd3;
   --wa-visto: #53bdeb;
-
-  --r-paso: cubic-bezier(0.22, 1, 0.36, 1);
 
   display: block;
   overflow-x: clip;
-  background: var(--r-papel);
-  color: var(--r-tinta);
+  background: var(--b-lino);
+  color: var(--b-tinta);
   font-family: var(--es-font-sans, 'Inter', system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
-}
-
-/* El marco con tope de ancho. Nada en esta hoja mide su ancho en `vw`: a 1920 el contenido se
-   queda donde está y lo que crece son los márgenes, que es justo lo que el intento anterior no
-   hacía. */
-.marco {
-  width: 100%;
-  max-width: var(--r-marco);
-  margin-inline: auto;
-  padding-inline: var(--r-gutter);
 }
 
 @media (min-width: 768px) {
@@ -100,117 +99,24 @@
   }
 }
 
-/* Con la cabecera pegada, un salto a una sección dejaba su titular debajo de la barra. Esto es
-   lo que le reserva el hueco; `irA()` solo hace `scrollIntoView({block:'start'})`. */
+.marco {
+  width: 100%;
+  max-width: var(--r-marco);
+  margin-inline: auto;
+  padding-inline: var(--r-gutter);
+}
+
 .recorrido,
 .precio,
 .mensajes,
 .cifras {
-  scroll-margin-top: calc(var(--r-cabecera) + 1.5rem);
+  scroll-margin-top: calc(var(--r-cabecera) + 1rem);
 }
-
-/**
- * El sello de la alianza con WhatsApp y Meta.
- *
- * Qué se puede poner y qué no, según las normas de marca de Meta (consultadas 2026-10-24):
- *  · El **glifo de WhatsApp** sí: se permite usarlo para decir que tu producto funciona con
- *    WhatsApp, siempre que sea el asset oficial, SIN modificar ni recolorear, SIN combinarlo con
- *    otros logotipos en un mismo bloque, y sin dar a entender un respaldo que no existe. Por eso
- *    va suelto, en su verde, al lado de un texto que solo describe un hecho.
- *  · El **logotipo corporativo de Meta y la insignia de socio, NO**: la insignia solo la pueden
- *    mostrar quienes están en el programa y además tiene que enlazar a la ficha del directorio de
- *    socios de Meta. Mientras no haya ficha que enlazar, «Meta» se queda en texto.
- * Si algún día entramos al directorio, aquí es donde entra la insignia oficial — enlazada.
- */
-/* Desde 2026-10-27 es una credencial y no una línea gris: el dueño quiere que sorprenda que somos
-   proveedores. Tarjeta blanca (también en oscuro: es un documento que se lee), el glifo en su verde
-   dentro de un círculo verde claro, el hecho en negrita y, debajo, por qué le importa al cliente.
-   Los colores del texto van fijos porque la tarjeta es clara en los dos temas. */
-.alianza {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  margin: 1.5rem 0 0;
-  padding: 0.9rem 1.1rem 0.9rem 0.9rem;
-  max-width: 30rem;
-  border-radius: var(--r-radio);
-  background: var(--r-blanco);
-  box-shadow:
-    inset 0 0 0 1px rgb(37 211 102 / 35%),
-    0 10px 28px -14px rgb(18 140 126 / 45%); /* taste-skill-ignore: la credencial se separa del papel */
-}
-
-.alianza__glifo {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  flex: none;
-  border-radius: 50%;
-  background: #e7f8ee;
-  color: var(--wa-verde);
-}
-
-.alianza__glifo svg {
-  width: 1.6rem;
-  height: 1.6rem;
-}
-
-/* El «verificado»: un anillo verde que sale del glifo dos veces al cargar la página y se apaga.
-   Se ve una vez por visita, así que puede ser un gesto; transform y opacity, nada más. */
-.alianza__glifo::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--wa-verde); /* taste-skill-ignore: es el anillo que se expande, no un borde */
-  opacity: 0;
-  animation: alianza-anillo 1400ms var(--r-paso) 700ms 2;
-}
-
-@keyframes alianza-anillo {
-  from {
-    opacity: 0.7;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.7);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .alianza__glifo::after {
-    animation: none;
-  }
-}
-
-.alianza__texto {
-  display: grid;
-  gap: 0.2rem;
-  min-width: 0;
-}
-
-.alianza__titulo {
-  font-size: 1.0625rem;
-  font-weight: 750;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  color: var(--r-tinta);
-}
-
-.alianza__detalle {
-  font-size: 0.9375rem;
-  line-height: 1.45;
-  color: var(--r-mudo);
-}
-
 
 .visualmente-oculto {
   position: absolute;
   width: 1px;
-  height: 1px; /* taste-skill-ignore: utilidad para lectores de pantalla, no es un filete */
+  height: 1px; /* taste-skill-ignore: utilidad para lectores de pantalla */
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
@@ -223,34 +129,58 @@
   overflow: hidden;
 }
 
-/* ── Escala tipográfica: cinco tamaños ─────────────────────────────────────────
-   Muy grande (titular, cifras), grande (títulos de sección), mediano (títulos de bloque),
-   texto (17–19 px) y pequeño (14–15 px). Todo Inter, en negra apretada para lo grande. */
-
-.titular {
-  margin: 0;
-  font-size: clamp(2.25rem, 1.5rem + 2.3vw, 3.5rem);
-  font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
+::selection {
+  background: var(--b-uchuva);
+  color: var(--b-orujo);
 }
+
+/* ── Escala tipográfica: cinco tamaños, Inter ─────────────────────────────────
+   Titular 36–48 · sección 28–38 · bloque 20–24 · texto 17–19 · pequeño 14–15. Nada gigante. */
 
 .titulo-seccion {
   margin: 0;
-  font-size: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem);
+  font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.375rem);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.03em;
-  max-width: 24ch;
+  color: var(--b-titulo);
+  max-width: 22ch;
   text-wrap: balance;
 }
 
-.entrada {
-  margin: clamp(1.25rem, 1rem + 0.8vw, 1.75rem) 0 0;
-  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+.bajada {
+  margin: 0.9rem 0 0;
+  max-width: 54ch;
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
   line-height: 1.55;
-  max-width: 44ch;
+  color: var(--b-mudo);
+}
+
+.detalles {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detalle {
+  position: relative;
+  padding-left: 1.3rem;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.detalle::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--b-vino);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--b-vino) 16%, transparent); /* taste-skill-ignore: aro de la viñeta */
 }
 
 /* ── Botones y enlaces ────────────────────────────────────────────────────── */
@@ -262,36 +192,41 @@
   min-height: 44px;
   border: 0;
   border-radius: 999px;
-  background: var(--r-vino);
-  color: var(--r-crema);
+  background: var(--b-vino);
+  color: var(--b-crema);
   font: inherit;
   font-weight: 700;
   padding: 0.75rem 1.35rem;
   cursor: pointer;
   text-decoration: none;
+  white-space: nowrap;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  box-shadow: 0 10px 20px -12px rgb(122 40 64 / 70%); /* taste-skill-ignore: el botón principal tiene peso */
   transition:
     background-color 160ms ease,
-    transform 160ms var(--r-sale);
+    box-shadow 200ms ease,
+    transform 160ms var(--b-sale);
 }
 
 .boton:active,
 .flotante:active,
 .pie__whatsapp:active,
-.heroe__otra:active {
+.escena__otra:active,
+.mando__boton:active:not([disabled]) {
   transform: scale(0.97);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .boton:hover {
-    background: var(--r-vino-hover);
+    background: var(--b-vino-hondo);
+    box-shadow: 0 14px 26px -12px rgb(122 40 64 / 80%); /* taste-skill-ignore: realce al pasar */
   }
 }
 
 .boton:focus-visible {
-  outline: 3px solid var(--r-tinta);
+  outline: 3px solid var(--b-orujo);
   outline-offset: 3px;
 }
 
@@ -301,42 +236,46 @@
 }
 
 .boton--lg {
-  min-height: 56px;
-  padding: 1rem 1.9rem;
+  min-height: 54px;
+  padding: 0.95rem 1.8rem;
   font-size: 1.0625rem;
 }
 
 .boton--sm {
+  min-height: 40px;
   padding: 0.5rem 1rem;
   font-size: 0.9375rem;
+  box-shadow: none;
 }
 
-/* La uchuva como relleno con tinta encima (6,7:1). Solo en el héroe y el cierre: la acción
-   sobre los campos oscuros. */
+/* La uchuva como relleno con tinta encima (6,7:1): la acción sobre los campos oscuros. */
 .boton--uchuva {
-  background: var(--r-uchuva);
-  color: var(--r-orujo);
+  background: var(--b-uchuva);
+  color: var(--b-orujo);
+  box-shadow: 0 12px 28px -12px rgb(227 150 42 / 60%); /* taste-skill-ignore: la luz sobre el orujo */
 }
 
 @media (hover: hover) and (pointer: fine) {
   .boton--uchuva:hover {
     background: #f0a63b;
+    box-shadow: 0 16px 32px -12px rgb(227 150 42 / 70%); /* taste-skill-ignore: realce */
   }
 }
 
 .boton--uchuva:focus-visible {
-  outline-color: var(--r-crema);
+  outline-color: var(--b-crema);
 }
 
 .boton--contorno {
   background: transparent;
-  color: var(--r-vino);
-  box-shadow: inset 0 0 0 2px var(--r-vino); /* taste-skill-ignore: es el contorno del botón, no una sombra */
+  color: var(--b-vino);
+  box-shadow: inset 0 0 0 2px var(--b-vino); /* taste-skill-ignore: contorno del botón */
 }
 
 @media (hover: hover) and (pointer: fine) {
   .boton--contorno:hover {
-    background: var(--r-superficie);
+    background: var(--b-rosado);
+    box-shadow: inset 0 0 0 2px var(--b-vino); /* taste-skill-ignore: contorno del botón */
   }
 }
 
@@ -345,27 +284,55 @@
   background: none;
   padding: 0;
   font: inherit;
-  color: var(--r-tinta);
+  color: var(--b-tinta);
   cursor: pointer;
   text-decoration: none;
   border-bottom: 2px solid transparent;
-  transition: border-color 160ms ease;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .enlace:hover {
-    border-bottom-color: var(--r-uchuva);
+    border-bottom-color: var(--b-uchuva);
   }
 }
 
 .enlace:focus-visible {
-  outline: 3px solid var(--r-vino);
+  outline: 3px solid var(--b-vino);
   outline-offset: 3px;
 }
 
 .enlace[disabled] {
-  color: var(--r-mudo);
+  color: var(--b-mudo);
   cursor: not-allowed;
+}
+
+.enlace--flecha {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  font-weight: 650;
+  color: var(--b-vino);
+}
+
+.enlace--flecha svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 200ms var(--b-sale);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .enlace--flecha:hover svg {
+    transform: translateY(2px);
+  }
 }
 
 /* ── Cabecera ─────────────────────────────────────────────────────────────── */
@@ -374,8 +341,10 @@
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--r-papel);
-  box-shadow: 0 1px 0 rgb(var(--r-sombra) / 8%), 0 8px 24px -12px rgb(var(--r-sombra) / 14%); /* taste-skill-ignore: barra pegada, flota de verdad */
+  background: color-mix(in oklab, var(--b-lino) 96%, var(--b-vino));
+  box-shadow:
+    0 1px 0 rgb(var(--b-sombra) / 7%),
+    0 10px 24px -16px rgb(var(--b-sombra) / 18%); /* taste-skill-ignore: barra pegada, flota de verdad */
 }
 
 .cabecera__fila {
@@ -384,19 +353,67 @@
   justify-content: space-between;
   gap: 1rem;
   min-height: var(--r-cabecera);
-  padding-block: 0.75rem;
+  padding-block: 0.7rem;
 }
 
 .cabecera__nav {
   display: flex;
   align-items: center;
-  gap: clamp(0.75rem, 0.4rem + 1.2vw, 1.75rem);
+  gap: clamp(0.75rem, 0.4rem + 1.1vw, 1.6rem);
+}
+
+.cabecera__nav .boton {
+  white-space: nowrap;
+}
+
+/* En el celular el WhatsApp va en la barra (no flota sobre el contenido) y «Entrar» al menú. */
+.cabecera__wa {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--wa-verde-hondo);
+  transition: background-color 160ms ease;
+}
+
+.cabecera__wa svg {
+  width: 24px;
+  height: 24px;
+}
+
+.cabecera__wa:focus-visible {
+  outline: 3px solid var(--b-vino);
+  outline-offset: 2px;
+}
+
+.enlace--entrar-menu {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .cabecera__wa {
+    display: inline-grid;
+  }
+
+  .cabecera__nav .enlace--entrar {
+    display: none;
+  }
+
+  .cabecera__secciones .enlace--entrar-menu {
+    display: flex;
+  }
+}
+
+.cabecera .enlace {
+  font-size: 0.9375rem;
+  font-weight: 550;
 }
 
 .marca {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
   text-decoration: none;
   color: inherit;
 }
@@ -408,81 +425,257 @@
   flex: none;
 }
 
-
-/* ═══════════════════════════ 1 · EL HÉROE ═══════════════════════════
-   v3: sobre el lino. Texto a la izquierda; a la derecha la pantalla real de Despacho y el chat
-   montado sobre su esquina inferior izquierda. En el celular solo queda el chat. */
-
-.heroe {
-  padding-block: clamp(2.5rem, 1.5rem + 3vw, 4.5rem) clamp(3.5rem, 2rem + 3vw, 5rem);
-  background: var(--r-papel);
+.marca .marca__logo--oscuro {
+  display: none;
 }
 
-.heroe__reja {
-  display: grid;
-  gap: 2.5rem;
-  align-items: center;
-}
+@media (max-width: 430px) {
+  .cabecera__fila {
+    gap: 0.5rem;
+  }
 
-@media (min-width: 900px) {
-  .heroe__reja {
-    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
-    column-gap: clamp(2.5rem, 1rem + 3vw, 4.5rem);
+  .cabecera .marca__logo {
+    height: 26px;
+    width: auto;
+  }
+
+  .cabecera__nav {
+    gap: 0.25rem;
+  }
+
+  .cabecera__nav .boton--sm {
+    padding-inline: 0.85rem;
   }
 }
 
-.heroe__dicho {
-  max-width: 34rem;
+@media (max-width: 719px) {
+  .cabecera__secciones {
+    background: var(--b-mantel);
+  }
 }
 
-.heroe__accion {
+/* ═══════════════════════════ 1 · PORTADA ═══════════════════════════
+   Arriba el titular y la acción, en dos columnas. Debajo, un escenario ancho sobre un campo de vino
+   que sangra hasta el borde derecho de la ventana: chat → pedido → Despacho, de izquierda a derecha,
+   que es el sentido en que viaja el pedido. */
+
+.portada {
+  position: relative;
+  overflow: clip;
+  padding-block: clamp(2rem, 1rem + 2.5vw, 3.25rem) clamp(2.5rem, 1.5rem + 2.5vw, 3.5rem);
+  background: var(--b-lino); /* lino puro: la portada respira antes del campo de vino */
+}
+
+.portada__cabeza {
+  display: grid;
+  gap: 1.1rem;
+}
+
+/* En pantalla ancha: el titular a lo ancho en dos líneas y, debajo, la entrada y la acción en la
+   MISMA fila, alineadas por abajo: el botón queda pegado a lo que se acaba de leer. */
+@media (min-width: 960px) {
+  .portada__cabeza {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    grid-template-areas:
+      'titulo titulo'
+      'entrada lado';
+    column-gap: clamp(2.5rem, 1rem + 4vw, 5rem);
+    row-gap: 1.1rem;
+    align-items: end;
+  }
+
+  .portada__titulo {
+    grid-area: titulo;
+  }
+
+  .portada__entrada {
+    grid-area: entrada;
+  }
+
+  .portada__lado {
+    grid-area: lado;
+    justify-self: end;
+  }
+}
+
+/* En el celular la primera pantalla no puede ser solo texto: se aprieta el titular y la entrada
+   para que el chat asome antes de los 844 px. */
+@media (max-width: 719px) {
+  .portada {
+    padding-block-start: 1.25rem;
+  }
+
+  .portada__cabeza {
+    gap: 0.8rem;
+  }
+
+  .portada__titulo {
+    font-size: 1.9375rem;
+  }
+
+  .portada__entrada {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .escena {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+  }
+}
+
+.portada__titulo {
+  margin: 0;
+  max-width: 32ch;
+  font-size: clamp(2.125rem, 1.5rem + 2vw, 3rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--b-titulo);
+  text-wrap: balance;
+}
+
+.portada__entrada {
+  margin: 0;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.21875rem);
+  line-height: 1.58;
+  max-width: 56ch;
+}
+
+.portada__accion {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.25rem;
-  margin-top: 2rem;
+  gap: 0.75rem 1.5rem;
 }
 
-.heroe__letra {
+.portada__cta {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.portada__letra {
   margin: 0;
   font-size: 0.9375rem;
-  color: var(--r-mudo);
+  color: var(--b-mudo);
 }
 
-.heroe__escenario {
+/* La credencial, al pie del campo de vino: el glifo en su verde y el texto en crema. */
+.alianza {
   position: relative;
-  display: grid;
-  justify-items: center;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 0;
+  max-width: 34rem;
+  color: var(--b-crema);
 }
 
-@media (min-width: 900px) {
-  .heroe__escenario {
-    display: block;
-    padding: 0 0 4.5rem 3.5rem;
+@media (min-width: 960px) {
+  .alianza {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    margin-top: 1.25rem;
   }
 }
 
-/* ── El marco de navegador: fino, sin campos oscuros detrás. Lo usan el héroe y el carrusel. ── */
+.alianza__glifo {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: 50%;
+  background: #e7f8ee;
+  color: var(--wa-verde);
+}
+
+.alianza__glifo svg {
+  width: 1.45rem;
+  height: 1.45rem;
+}
+
+.alianza__texto {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.alianza__titulo {
+  font-size: 0.9375rem;
+  font-weight: 750;
+  line-height: 1.25;
+  color: var(--b-crema);
+}
+
+.alianza__detalle {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--b-crema-suave);
+}
+
+/* ── La escena ── */
+
+.escena {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  margin-top: clamp(1.75rem, 1rem + 2vw, 2.25rem);
+  padding: 1.5rem 0 1.5rem;
+}
+
+/* El campo de vino: de vino a orujo, con una luz de uchuva apenas sugerida junto al chat. */
+.escena__campo {
+  position: absolute;
+  inset: 0 calc(-1 * var(--r-gutter));
+  border-radius: 28px;
+  background: linear-gradient(
+    160deg,
+    var(--b-vino) 0%,
+    color-mix(in oklab, var(--b-vino) 70%, var(--b-orujo)) 45%,
+    var(--b-orujo) 100%
+  );
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%); /* taste-skill-ignore: canto de luz del campo */
+}
+
+@media (min-width: 960px) {
+  .escena {
+    grid-template-columns: clamp(270px, 22vw, 290px) minmax(0, 720px);
+    grid-template-rows: auto auto;
+    column-gap: clamp(3.5rem, 2rem + 4vw, 6rem);
+    align-items: center;
+    justify-items: stretch;
+    padding: 1.75rem 0 1.5rem clamp(2rem, 1rem + 2vw, 3rem);
+  }
+
+  .escena__campo {
+    inset: 0 -50vw 0 0;
+    border-radius: 32px 0 0 32px;
+  }
+}
 
 .navegador {
+  position: relative;
   margin: 0;
   overflow: hidden;
   border-radius: 14px;
-  background: var(--r-blanco);
-  box-shadow:
-    0 0 0 1px rgb(var(--r-sombra) / 10%),
-    0 24px 48px -28px rgb(var(--r-sombra) / 40%); /* taste-skill-ignore: la pantalla es una pieza con presencia */
+  background: var(--b-mantel);
+  box-shadow: var(--b-flota); /* taste-skill-ignore: la pantalla flota sobre su campo */
 }
 
 .navegador__barra {
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  height: 34px;
+  height: 32px;
   padding-inline: 0.9rem;
-  background: var(--r-superficie);
+  background: color-mix(in oklab, var(--b-lienzo) 80%, var(--b-vino));
   font-size: 0.8125rem;
-  color: var(--r-mudo);
+  color: var(--b-mudo);
 }
 
 .navegador__puntos {
@@ -494,7 +687,11 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--r-borde-marcado);
+  background: #cdbba9;
+}
+
+.navegador__puntos i:first-child {
+  background: var(--b-vino-claro);
 }
 
 .navegador__url {
@@ -509,98 +706,217 @@
   height: auto;
 }
 
-.heroe__pantalla {
-  display: none;
+.escena__pantalla {
+  z-index: 1;
+  width: 100%;
+  max-width: 760px;
 }
 
-@media (min-width: 900px) {
-  .heroe__pantalla {
-    display: block;
+@media (min-width: 960px) {
+  .escena__pantalla {
+    grid-column: 2;
+    grid-row: 1;
+    max-width: none;
   }
 }
 
-/* El chat: en el celular, centrado; desde 900 px, montado en la esquina de la pantalla. */
-.telefono {
+.escena__captura {
+  position: relative;
+}
+
+/* La tarjeta #0030 se marca cuando el pedido termina de llegar. Coordenadas de la captura. */
+.escena__marca {
+  position: absolute;
+  left: 20.6%;
+  top: 30.6%;
+  width: 24.9%;
+  height: 50.3%;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 3px var(--b-vino),
+    0 0 0 9px color-mix(in oklab, var(--b-vino) 18%, transparent); /* taste-skill-ignore: el recuadro que señala */
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 320ms ease 260ms,
+    transform 520ms var(--b-sale) 260ms;
+}
+
+.escena--llego .escena__marca {
+  opacity: 1;
+  transform: none;
+}
+
+/* Lo que llega del servidor viene terminado (buscadores, vistas previas, sin JS). Con JS, hasta
+   hidratar se oculta lo que se va a animar, para no verlo aparecer y desaparecer. */
+@media (scripting: enabled) {
+  .escena:not(.escena--viva) .llegada,
+  .escena:not(.escena--viva) .escena__marca {
+    visibility: hidden;
+  }
+}
+
+/* El chat de la portada vive en `es-chat-portada`: aquí solo su sitio en la rejilla. */
+.escena es-chat-portada {
   position: relative;
   z-index: 2;
   width: min(100%, 320px);
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--wa-fondo);
-  box-shadow:
-    0 0 0 1px rgb(var(--r-sombra) / 8%),
-    0 24px 48px -24px rgb(var(--r-sombra) / 45%); /* taste-skill-ignore: el teléfono flota sobre la pantalla */
 }
 
-@media (min-width: 900px) {
-  .telefono {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: clamp(250px, 20vw, 290px);
+@media (min-width: 960px) {
+  .escena es-chat-portada {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
   }
 }
 
-.heroe__repetir {
+/* El pedido que cruza: tarjeta de orujo con la uchuva encendida (luz sobre oscuro). Sale del
+   chat y se posa en el borde de Despacho, sobre la columna de la tarjeta #0030. */
+.llegada {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: min(100%, 320px);
+  padding: 0.8rem 1.1rem 0.8rem 0.95rem;
+  border-radius: 16px;
+  background: var(--b-orujo);
+  color: var(--b-crema);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 8%),
+    0 0 0 1px color-mix(in oklab, var(--b-uchuva) 22%, transparent),
+    var(--b-flota); /* taste-skill-ignore: la tarjeta flota entre el chat y la pantalla */
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+  transition:
+    opacity 380ms var(--b-sale),
+    transform 620ms var(--b-sale);
+}
+
+.escena--llego .llegada {
+  opacity: 1;
+  transform: none;
+}
+
+@media (min-width: 960px) {
+  .llegada {
+    position: absolute;
+    left: calc(
+      clamp(2rem, 1rem + 2vw, 3rem) + clamp(270px, 22vw, 300px) + clamp(3.5rem, 2rem + 4vw, 6rem) -
+        1.25rem
+    );
+    bottom: 24%;
+    width: auto;
+    transform: translateX(-28px) scale(0.97);
+  }
+
+  .escena--llego .llegada {
+    transform: none;
+  }
+}
+
+.llegada__luz {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--b-uchuva);
+  box-shadow:
+    0 0 0 5px color-mix(in oklab, var(--b-uchuva) 22%, transparent),
+    0 0 14px 1px color-mix(in oklab, var(--b-uchuva) 45%, transparent); /* taste-skill-ignore: la luz de la uchuva */
+}
+
+.escena--llego .llegada__luz {
+  animation: luz-enciende 1400ms var(--b-sale) 300ms 1;
+}
+
+@keyframes luz-enciende {
+  50% {
+    transform: scale(1.35);
+  }
+}
+
+.llegada__texto {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.llegada__titulo {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.llegada__detalle {
+  font-size: 0.8125rem;
+  color: var(--b-crema-suave);
+}
+
+/* La etiqueta de la escena: debajo de las pantallas, nunca encima de ellas. */
+.escena__pie {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem 0.9rem;
-  margin: 1rem 0 0;
+  gap: 0.35rem 0.9rem;
+  margin: 0.25rem 0 0;
   font-size: 0.8125rem;
-  color: var(--r-mudo);
+  color: var(--b-crema-suave);
   text-align: center;
 }
 
-@media (min-width: 900px) {
-  .heroe__repetir {
-    position: absolute;
-    left: calc(clamp(250px, 20vw, 290px) + 1.25rem);
-    right: 0;
-    bottom: 0;
-    flex-wrap: nowrap;
-    min-height: 3.5rem;
+@media (min-width: 960px) {
+  .escena__pie {
+    grid-column: 1;
+    grid-row: 2;
     justify-content: flex-start;
-    margin: 0;
     text-align: left;
+    margin-top: 1.25rem;
   }
 }
 
-.heroe__otra {
-  flex: none;
-  white-space: nowrap;
+.escena__otra {
   min-height: 36px;
-  padding: 0.3rem 0.9rem;
+  padding: 0.35rem 0.85rem;
   border: 0;
   border-radius: 999px;
-  background: var(--r-superficie);
-  color: var(--r-tinta);
+  background: color-mix(in oklab, var(--b-crema) 14%, transparent);
+  color: var(--b-crema);
   font: inherit;
-  font-weight: 700;
+  font-weight: 650;
   cursor: pointer;
-  touch-action: manipulation;
   transition:
-    transform 160ms var(--r-sale),
-    background-color 160ms ease;
+    background-color 160ms ease,
+    transform 160ms var(--b-sale);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .heroe__otra:hover {
-    background: var(--r-borde);
+  .escena__otra:hover {
+    background: color-mix(in oklab, var(--b-crema) 24%, transparent);
   }
 }
 
-.heroe__otra:focus-visible {
-  outline: 3px solid var(--r-vino);
+.escena__otra:focus-visible {
+  outline: 2px solid var(--b-uchuva);
   outline-offset: 2px;
 }
 
-/* ═══════════════════════════ 2 · EL RECORRIDO (CARRUSEL) ═══════════════════════════ */
+/* ═══════════════════════════ 2 · EL RECORRIDO DEL PEDIDO ═══════════════════════════
+   Un campo rosado de vino con el escenario. Los pasos se apilan en la misma celda y se cruzan; a
+   mitad de cada paso la cámara se acerca UNA vez al detalle, con un recuadro vino y una nota. */
 
 .recorrido {
-  padding-block: clamp(4rem, 2.5rem + 4vw, 6.5rem) clamp(3rem, 2rem + 3vw, 4.5rem);
-  background: var(--r-blanco);
+  padding-block: clamp(3rem, 2rem + 3vw, 4.5rem) clamp(3rem, 2rem + 2.5vw, 4rem);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--b-lienzo) 50%, var(--b-lino)),
+    var(--b-lino) 75%
+  );
 }
 
 .recorrido__cabeza {
@@ -609,373 +925,922 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 1.5rem 2rem;
+  margin-bottom: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
 }
 
-.recorrido__bajada,
-.demas__bajada {
-  margin: 1rem 0 0;
-  max-width: 52ch;
-  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
-  line-height: 1.55;
-}
-
-.flechas {
+.mando {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
-.flechas__cuenta {
-  margin: 0;
-  min-width: 3.5rem;
+.mando__cuenta {
+  margin: 0 0.35rem;
+  min-width: 3.75rem;
   text-align: center;
   font-size: 0.9375rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--r-mudo);
+  color: var(--b-mudo);
 }
 
-.flecha {
+.mando__boton {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 50%;
-  background: var(--r-vino);
-  color: var(--r-crema);
+  background: var(--b-mantel);
+  color: var(--b-vino);
   cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+  box-shadow: var(--b-presencia); /* taste-skill-ignore: control con presencia */
   transition:
     background-color 160ms ease,
-    transform 160ms var(--r-sale),
-    opacity 160ms ease;
+    color 160ms ease,
+    transform 160ms var(--b-sale);
 }
 
-.flecha svg {
-  width: 22px;
-  height: 22px;
+.mando__boton:first-child {
+  background: var(--b-vino);
+  color: var(--b-crema);
+  margin-right: 0.5rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mando__boton:hover:not([disabled]) {
+    background: var(--b-rosado);
+  }
+
+  .mando__boton:first-child:hover:not([disabled]) {
+    background: var(--b-vino-hondo);
+  }
+}
+
+.mando__boton:focus-visible {
+  outline: 3px solid var(--b-orujo);
+  outline-offset: 3px;
+}
+
+.mando__boton[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mando__boton svg {
+  width: 20px;
+  height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.25;
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.flecha:active:not([disabled]) {
-  transform: scale(0.94);
+.mando__boton svg .relleno {
+  fill: currentColor;
+  stroke-width: 1.5;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .flecha:hover:not([disabled]) {
-    background: var(--r-vino-hover);
-  }
-}
-
-.flecha:focus-visible {
-  outline: 3px solid var(--r-tinta);
-  outline-offset: 3px;
-}
-
-.flecha[disabled] {
-  background: var(--r-superficie);
-  color: var(--r-mudo);
-  cursor: default;
-}
-
-/* Pestañas con raya debajo: el estándar de la app (cambia la sección que se ve). */
-.pestanas {
+.recorrido__marco {
   position: relative;
-  display: flex;
-  gap: 0.25rem;
-  margin-top: 2.25rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-  box-shadow: inset 0 -2px 0 var(--r-borde); /* taste-skill-ignore: la base de las pestañas */
+  padding: clamp(1rem, 0.25rem + 2.5vw, 2.75rem) clamp(1rem, 0.25rem + 2.5vw, 2.75rem)
+    clamp(1rem, 0.5rem + 1.5vw, 2rem);
+  border-radius: 32px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--b-vino) 15%, var(--b-lino)),
+    color-mix(in oklab, var(--b-vino) 7%, var(--b-lino)) 60%,
+    color-mix(in oklab, var(--b-vino) 11%, var(--b-lino))
+  );
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 60%); /* taste-skill-ignore: el borde de luz del campo */
 }
 
-.pestanas::-webkit-scrollbar {
-  display: none;
-}
-
-.pestana {
-  flex: none;
-  min-height: 48px;
-  padding: 0.75rem 1.1rem;
-  border: 0;
-  background: none;
-  color: var(--r-mudo);
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: inset 0 -2px 0 transparent; /* taste-skill-ignore: la raya de la pestaña activa */
-  transition:
-    color 160ms ease,
-    box-shadow 200ms var(--r-sale);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .pestana:hover {
-    color: var(--r-tinta);
-  }
-}
-
-.pestana--on {
-  color: var(--r-vino);
-  box-shadow: inset 0 -3px 0 var(--r-vino); /* taste-skill-ignore: la raya de la pestaña activa */
-}
-
-.pestana:focus-visible {
-  outline: 3px solid var(--r-vino);
-  outline-offset: -3px;
-  border-radius: 6px;
-}
-
-/* La pista: un scroll horizontal con imán. Las flechas, las pestañas y el dedo mueven lo mismo. */
-.pista {
-  display: flex;
-  margin-top: 2rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-}
-
-.pista::-webkit-scrollbar {
-  display: none;
-}
-
-.diapositiva {
-  flex: 0 0 100%;
-  min-width: 0;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-  /* Aire para la sombra del marco, que la pista recorta. */
-  padding: 4px 4px 1rem;
-  transition: opacity 320ms ease;
-}
-
-.diapositiva[aria-hidden='true'] {
-  opacity: 0.35;
-}
-
-.diapositiva__pantalla {
-  width: 100%;
-}
-
-.diapositiva__texto {
+.recorrido__escenario {
+  --dir: 1;
   display: grid;
-  gap: 1.25rem 3rem;
-  margin-top: 1.75rem;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.paso {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+  visibility: hidden;
+  transition: visibility 0s linear 560ms;
+}
+
+.paso--on {
+  visibility: visible;
+  transition: visibility 0s;
 }
 
 @media (min-width: 900px) {
-  .diapositiva__texto {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    align-items: start;
+  .paso {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 1rem + 3vw, 3.5rem);
   }
 }
 
-.diapositiva__titulo,
-.bloque__titulo {
-  margin: 0;
-  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
-.diapositiva__frase,
-.bloque__frase {
-  margin: 0.6rem 0 0;
-  font-size: 1.0625rem;
-  line-height: 1.55;
-  max-width: 54ch;
-}
-
-.detalles {
-  display: grid;
-  gap: 0.55rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.detalle {
+/* Cada capa a su ritmo. Las pantallas se cruzan; el texto que SALE se va antes y desenfocado
+   (120 ms) y el que entra espera a que se haya ido (220 ms): nunca se leen dos a la vez. */
+.paso__composicion {
   position: relative;
-  padding-left: 1.25rem;
-  font-size: 1rem;
-  line-height: 1.45;
+  opacity: 0;
+  transform: translateX(calc(var(--dir) * 24px)) scale(0.985);
+  transition:
+    opacity 360ms ease,
+    transform 700ms var(--b-sale);
 }
 
-.detalle::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.55em;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--r-vino);
+.paso--on .paso__composicion {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 420ms ease 60ms,
+    transform 700ms var(--b-sale);
 }
 
-/* En el celular la captura es la tomada EN un celular: alta y estrecha, centrada. */
-@media (max-width: 699px) {
-  .diapositiva__pantalla {
-    width: min(100%, 320px);
-    margin-inline: auto;
-    border-radius: 22px;
+.paso__texto {
+  min-width: 0;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(-6px);
+  transition:
+    opacity 120ms ease,
+    filter 120ms ease,
+    transform 200ms ease;
+}
+
+.paso--on .paso__texto {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition:
+    opacity 340ms ease 220ms,
+    filter 340ms ease 220ms,
+    transform 600ms var(--b-sale) 220ms;
+}
+
+.paso__escritorio {
+  display: none;
+  overflow: visible;
+  background: none;
+}
+
+@media (min-width: 900px) {
+  .paso__escritorio {
+    display: block;
   }
+}
 
-  .diapositiva__pantalla .navegador__barra {
+.paso__escritorio .navegador__barra {
+  border-radius: 14px 14px 0 0;
+}
+
+.paso__ventana {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 0 14px 14px;
+  background: var(--b-mantel);
+  aspect-ratio: 16 / 10;
+}
+
+/* La cámara: el origen arriba a la izquierda; `camara()` en el componente calcula el resto. */
+.paso__camara {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+}
+
+.paso__camara img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.paso__foco {
+  position: absolute;
+  left: var(--foco-l);
+  top: var(--foco-t);
+  width: var(--foco-w);
+  height: var(--foco-h);
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 calc(3px / var(--cam-s)) var(--b-vino),
+    0 0 0 calc(9px / var(--cam-s)) color-mix(in oklab, var(--b-vino) 16%, transparent); /* taste-skill-ignore: el recuadro que señala */
+  opacity: 0;
+}
+
+/* La nota cuelga del borde de abajo de la ventana: tapa lo mínimo de la captura. */
+.paso__nota {
+  position: absolute;
+  z-index: 2;
+  left: 1.25rem;
+  bottom: 0;
+  max-width: min(26rem, calc(100% - 2.5rem));
+  margin: 0;
+  padding: 0.65rem 0.95rem 0.65rem 2.1rem;
+  border-radius: 12px;
+  background: var(--b-mantel);
+  color: var(--b-titulo);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.35;
+  box-shadow: var(--b-presencia); /* taste-skill-ignore: la nota del detalle */
+  opacity: 0;
+  transform: translateY(calc(50% + 6px));
+}
+
+/* El acercamiento, atado al mismo reloj que la línea del paso: si el paso se pausa, se pausa. */
+.paso--on .paso__camara {
+  animation: camara var(--ms-paso, 6500ms) both;
+  animation-play-state: paused;
+}
+
+.paso--on .paso__foco,
+.paso--on .paso__nota {
+  animation: senala var(--ms-paso, 6500ms) both;
+  animation-play-state: paused;
+}
+
+.recorrido__marco--avanzando .paso--on .paso__camara,
+.recorrido__marco--avanzando .paso--on .paso__foco,
+.recorrido__marco--avanzando .paso--on .paso__nota {
+  animation-play-state: running;
+}
+
+/* El visitante eligió el paso: la pantalla entera primero y, medio segundo después, la cámara
+   se acerca una sola vez y se queda ahí. */
+.recorrido__marco--quieto .paso--on .paso__camara {
+  animation: none;
+  transform: translate(var(--cam-x), var(--cam-y)) scale(var(--cam-s));
+  transition: transform 1100ms var(--b-recorre) 550ms;
+}
+
+.recorrido__marco--quieto .paso--on .paso__foco,
+.recorrido__marco--quieto .paso--on .paso__nota {
+  animation: none;
+  opacity: 1;
+  transition: opacity 300ms ease 1450ms;
+}
+
+.recorrido__marco--quieto .paso--on .paso__nota {
+  transform: translateY(50%);
+}
+
+/* El primer paso abre ya sobre la tarjeta #0030: la portada acaba de enseñar Despacho entero. La
+   cámara y el recuadro están desde el primer momento; la nota entra enseguida. */
+.paso--abre-cerca .paso__camara {
+  transform: translate(var(--cam-x), var(--cam-y)) scale(var(--cam-s));
+}
+
+.paso--abre-cerca.paso--on .paso__foco,
+.paso--abre-cerca.paso--on .paso__nota {
+  animation-name: senala-pronto;
+}
+
+.recorrido__marco--quieto .paso--abre-cerca.paso--on .paso__camara {
+  transition: none;
+}
+
+.recorrido__marco--quieto .paso--abre-cerca.paso--on .paso__foco,
+.recorrido__marco--quieto .paso--abre-cerca.paso--on .paso__nota {
+  transition-delay: 350ms;
+}
+
+@keyframes senala-pronto {
+  0%,
+  6% {
+    opacity: 0;
+  }
+  14%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes camara {
+  0%,
+  38% {
+    transform: translate(var(--cam-x0, 0%), var(--cam-y0, 0%)) scale(var(--cam-s0, 1));
+    animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  56%,
+  100% {
+    transform: translate(var(--cam-x), var(--cam-y)) scale(var(--cam-s));
+  }
+}
+
+@keyframes senala {
+  0%,
+  55% {
+    opacity: 0;
+  }
+  62%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.paso--on .paso__nota {
+  transform: translateY(50%);
+}
+
+/* En el celular la pantalla es la capturada EN un celular: se ve la parte de arriba. */
+.celular {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--b-orujo);
+  padding: 7px;
+  box-shadow: var(--b-flota); /* taste-skill-ignore: el celular flota */
+}
+
+.celular img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+}
+
+.paso__celular {
+  width: min(74%, 250px);
+  margin-inline: auto;
+}
+
+.paso__celular img {
+  aspect-ratio: 390 / 600;
+  object-fit: cover;
+  object-position: top;
+}
+
+@media (min-width: 900px) {
+  .paso__celular {
     display: none;
   }
 }
 
-/* ═══════════════════════════ 3 · LO DEMÁS ═══════════════════════════ */
-
-.demas {
-  padding-block: clamp(4.5rem, 2.5rem + 5vw, 7.5rem);
-  background: var(--r-papel);
+/* Las notas llevan el nudo del hilo: dicen «este detalle es un paso del pedido». */
+.paso__nota::before,
+.paso__nota-movil::before {
+  content: '';
+  position: absolute;
+  left: 0.9rem;
+  top: calc(0.65rem + 0.3em);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--b-vino);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--b-vino) 16%, transparent); /* taste-skill-ignore: el nudo */
 }
 
-.demas__reja {
-  display: grid;
-  gap: 2.5rem;
+.paso__nota--derecha {
+  left: auto;
+  right: 1.25rem;
 }
 
-@media (min-width: 1000px) {
-  .demas__reja {
-    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
-    column-gap: clamp(3rem, 1rem + 4vw, 5rem);
-    align-items: start;
+.paso__titulo {
+  margin: 0;
+  font-size: clamp(1.3125rem, 1.1rem + 0.7vw, 1.625rem);
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--b-titulo);
+  text-wrap: balance;
+}
+
+.paso__frase {
+  margin: 0.75rem 0 1.15rem;
+  font-size: 1.0625rem;
+  line-height: 1.58;
+}
+
+.paso__nota-movil {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .paso {
+    gap: 1.25rem;
+  }
+
+  .paso__frase {
+    margin-bottom: 0.85rem;
+    font-size: 1rem;
+  }
+
+  .paso__detalles {
+    display: none;
+  }
+
+  .paso__nota-movil {
+    position: relative;
+    display: block;
+    margin: 0;
+    padding: 0.55rem 0.85rem 0.55rem 2.1rem;
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--b-mantel) 80%, transparent);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.4;
+    color: var(--b-titulo);
   }
 }
 
-.demas__lista {
+/* ── El hilo: la línea vino con un nudo por paso ── */
+
+.hilo {
   display: grid;
-  gap: 1rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
 }
 
-@media (min-width: 640px) {
-  .demas__lista {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.hilo__paso {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.35rem 0 0.45rem;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--b-mudo);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hilo__paso:hover {
+    color: var(--b-titulo);
   }
 }
 
-.bloque {
-  padding: 1.5rem 1.5rem 1.75rem;
-  border-radius: var(--r-radio);
-  background: var(--r-blanco);
+.hilo__paso--on {
+  color: var(--b-titulo);
 }
 
-.bloque .detalles {
-  margin-top: 1.1rem;
+.hilo__paso:focus-visible {
+  outline: 3px solid var(--b-vino);
+  outline-offset: 2px;
 }
 
-/* ═══════════════════════════ 4 · LAS CIFRAS ═══════════════════════════ */
+.hilo__imagen {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .hilo__paso {
+    padding-right: 0.9rem;
+  }
+
+  .hilo__imagen {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: left top;
+    border-radius: 10px;
+    opacity: 0.6;
+    filter: saturate(0.55);
+    box-shadow: 0 1px 2px rgb(var(--b-sombra) / 10%); /* taste-skill-ignore: miniatura */
+    transition:
+      opacity 240ms ease,
+      filter 240ms ease,
+      box-shadow 240ms ease;
+  }
+
+  .hilo__paso--on .hilo__imagen,
+  .hilo__paso:hover .hilo__imagen {
+    opacity: 1;
+    filter: none;
+  }
+
+  .hilo__paso--on .hilo__imagen {
+    box-shadow:
+      0 0 0 2px var(--b-vino),
+      var(--b-presencia); /* taste-skill-ignore: la miniatura del paso activo */
+  }
+}
+
+/* La línea va de nudo a nudo: la pista de cada paso sigue hasta el nudo del siguiente. */
+.hilo__linea {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 14px;
+}
+
+.hilo__nudo {
+  position: relative;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--b-lino);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--b-vino) 45%, transparent); /* taste-skill-ignore: el nudo */
+  transition:
+    background-color 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.hilo__paso--hecho .hilo__nudo,
+.hilo__paso--on .hilo__nudo {
+  background: var(--b-vino);
+  box-shadow: inset 0 0 0 2px var(--b-vino); /* taste-skill-ignore: el nudo */
+}
+
+.hilo__paso--on .hilo__nudo {
+  box-shadow:
+    inset 0 0 0 2px var(--b-vino),
+    0 0 0 5px color-mix(in oklab, var(--b-vino) 18%, transparent); /* taste-skill-ignore: el nudo activo */
+}
+
+.hilo__pista {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--b-vino) 16%, transparent);
+}
+
+@media (min-width: 900px) {
+  .hilo__pista {
+    margin-right: -0.9rem;
+  }
+}
+
+.hilo__paso:last-child .hilo__pista {
+  margin-right: 0;
+  border-radius: 0 3px 3px 0;
+}
+
+.hilo__progreso {
+  position: absolute;
+  inset: 0;
+  background: var(--b-vino);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.hilo__paso--hecho .hilo__progreso {
+  transform: scaleX(1);
+}
+
+/* La del paso activo se llena sola en `--ms-paso`; su final pasa al siguiente. */
+.hilo__paso--on .hilo__progreso {
+  animation: progreso var(--ms-paso, 6500ms) linear forwards;
+  animation-play-state: paused;
+}
+
+.recorrido__marco--avanzando .hilo__paso--on .hilo__progreso {
+  animation-play-state: running;
+}
+
+/* Detenido por una elección (o sin movimiento): la activa se marca llena y quieta. */
+.recorrido__marco--quieto .hilo__paso--on .hilo__progreso {
+  animation: none;
+  transform: scaleX(1);
+}
+
+@keyframes progreso {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.hilo__nombre {
+  font-size: 0.78125rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+@media (min-width: 600px) {
+  .hilo__nombre {
+    font-size: 0.9375rem;
+  }
+}
+
+/* En el celular no hay miniaturas: cada paso es una columna con el nudo y el nombre CENTRADOS, y la
+   pista sale del centro de un nudo al centro del siguiente. Antes el nombre empezaba en el nudo y
+   se salía de su columna: «Despacho» tocaba a «Cocina» y «Reportes» se cortaba en el borde. */
+@media (max-width: 899px) {
+  .hilo {
+    margin-inline: -0.25rem;
+  }
+
+  .hilo__paso {
+    justify-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0 0.5rem;
+    text-align: center;
+  }
+
+  .hilo__linea {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .hilo__pista {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    margin: -1.5px 0 0;
+  }
+
+  /* La del último paso llega al borde: también lleva su tiempo, y su final vuelve al primero. */
+  .hilo__paso:last-child .hilo__pista {
+    width: 50%;
+  }
+
+  .hilo__nombre {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.75rem;
+  }
+}
+
+/* ═══════════════════════════ 3 · LAS CIFRAS ═══════════════════════════
+   Una tarjeta de mantel con las cuatro cifras en fila y, debajo, aparte, la proporción. */
 
 .cifras {
-  padding-block: clamp(4.5rem, 2.5rem + 5vw, 7.5rem);
-  background: var(--r-orujo);
-  color: var(--r-crema);
+  padding-block: clamp(2.5rem, 1.75rem + 2vw, 3.5rem) clamp(3rem, 2rem + 2.5vw, 4rem);
+  background: var(--b-lino); /* lino puro, sin velo rosado, entre el recorrido y el salón */
 }
 
-.cifras .titulo-seccion {
-  color: var(--r-crema);
-}
-
-.cifras__reja {
+.cifras__cabeza {
   display: grid;
-  gap: 2.5rem;
+  gap: 0.25rem 3rem;
+  margin-bottom: clamp(1.75rem, 1rem + 2vw, 2.5rem);
 }
 
-@media (min-width: 1000px) {
-  .cifras__reja {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    column-gap: clamp(3rem, 1rem + 4vw, 5rem);
-    align-items: center;
+@media (min-width: 960px) {
+  .cifras__cabeza {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .cifras__cabeza .bajada {
+    margin: 0;
   }
 }
 
-.cifras__texto {
-  margin: 1rem 0 0;
-  max-width: 46ch;
-  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
-  line-height: 1.55;
-  color: #efe2e4;
+/* ═══════════════════════════ 4 · EL SALÓN ═══════════════════════════ */
+
+.salon {
+  position: relative;
+  overflow: clip;
+  padding-block: clamp(3rem, 2rem + 3vw, 4.5rem);
+  background: linear-gradient(180deg, var(--b-velo), var(--b-lino) 40%);
 }
 
-.cifras__salvedad {
-  margin: 1.25rem 0 0;
-  max-width: 46ch;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  color: #d8c2c8; /* 9:1 sobre el orujo */
-}
-
-.cifras__lista {
+.salon__reja {
   display: grid;
-  gap: 1rem;
-  margin: 0;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .salon__reja {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    column-gap: clamp(2.5rem, 1rem + 4vw, 5rem);
+  }
+}
+
+.puntos {
+  display: grid;
+  gap: 1.15rem;
+  margin: 1.75rem 0 0;
   padding: 0;
   list-style: none;
 }
 
-@media (min-width: 560px) {
-  .cifras__lista {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.punto-salon {
+  position: relative;
+  padding-left: 1.75rem;
 }
 
-.cifra {
-  padding: 1.5rem;
-  border-radius: var(--r-radio);
-  background: #3f1a38; /* un paso de tono sobre el orujo */
+/* El mismo nudo del recorrido. */
+.punto-salon::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.3rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--b-vino);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--b-vino) 15%, transparent); /* taste-skill-ignore: el nudo */
 }
 
-.cifra p {
+.punto-salon__titulo {
   margin: 0;
-}
-
-.cifra__valor {
-  font-size: clamp(2.5rem, 2rem + 1.4vw, 3.25rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-  color: var(--r-uchuva); /* 7:1 sobre el orujo */
-}
-
-.cifra__titulo {
-  margin-top: 0.6rem !important;
   font-size: 1.0625rem;
   font-weight: 700;
   line-height: 1.3;
+  color: var(--b-titulo);
 }
 
-.cifra__definicion {
-  margin-top: 0.4rem !important;
-  font-size: 0.9375rem;
+.punto-salon__frase {
+  margin: 0.3rem 0 0;
+  font-size: 1rem;
   line-height: 1.5;
-  color: #d8c2c8;
+  color: var(--b-mudo);
 }
 
-/* ═══════════════════════════ 5 · EL PRECIO ═══════════════════════════ */
+.salon__escena {
+  position: relative;
+  padding: 1.5rem 0 1.5rem 1.25rem;
+}
+
+/* Un campo más claro que el de la portada: lino con vino, que sangra a la derecha. */
+.salon__campo {
+  position: absolute;
+  inset: 0 calc(-1 * var(--r-gutter)) 0 0;
+  border-radius: 28px 0 0 28px;
+  background: linear-gradient(
+    200deg,
+    color-mix(in oklab, var(--b-vino) 20%, var(--b-lino)),
+    color-mix(in oklab, var(--b-vino) 9%, var(--b-lino))
+  );
+}
+
+@media (min-width: 900px) {
+  .salon__escena {
+    padding: 2.5rem 0 2.75rem 2.5rem;
+  }
+
+  .salon__campo {
+    inset: 0 -50vw 0 0;
+  }
+}
+
+.salon__pantalla {
+  position: relative;
+  z-index: 1;
+}
+
+.salon__celular {
+  display: none;
+}
+
+@media (min-width: 600px) {
+  .salon__pantalla {
+    margin-right: 4.5rem;
+  }
+
+  .salon__celular {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    bottom: 1rem;
+    display: block;
+    width: clamp(130px, 13vw, 168px);
+  }
+
+  .salon__celular img {
+    aspect-ratio: 390 / 720;
+    object-fit: cover;
+    object-position: top;
+  }
+}
+
+/* ═══════════════════════════ 5 · EL PRECIO ═══════════════════════════
+   Las dos tarjetas sobre un campo de vino, como las pantallas de la portada; la de asistente en
+   orujo con la uchuva encendida. En cada una, el mismo mensaje de Esteban y lo que le pasa. Debajo,
+   la letra pequeña compuesta como la última página de una carta. */
 
 .precio {
-  padding-block: clamp(4.5rem, 2.5rem + 5vw, 7.5rem);
-  background: var(--r-papel);
+  padding-block: clamp(3.5rem, 2.25rem + 3vw, 5rem);
+  background: var(--b-lino);
+}
+
+.mesa {
+  position: relative;
+  padding: clamp(1.75rem, 1rem + 2.5vw, 3rem) 0 clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+}
+
+.mesa__campo {
+  position: absolute;
+  inset: 0 calc(-1 * var(--r-gutter));
+  border-radius: 28px;
+  background: linear-gradient(
+    200deg,
+    var(--b-vino) 0%,
+    color-mix(in oklab, var(--b-vino) 72%, var(--b-orujo)) 55%,
+    var(--b-orujo) 100%
+  );
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%); /* taste-skill-ignore: canto de luz del campo */
+}
+
+@media (min-width: 960px) {
+  .mesa {
+    padding-inline: clamp(1.5rem, 0.5rem + 2vw, 2.75rem);
+  }
+
+  .mesa__campo {
+    inset: 0;
+    border-radius: 32px;
+  }
+}
+
+.mesa .planes {
+  position: relative;
+  align-items: stretch;
 }
 
 .precio .plan {
-  box-shadow: 0 24px 48px -32px rgb(var(--r-sombra) / 45%); /* taste-skill-ignore: tarjeta con presencia */
+  --plan-marco: transparent;
+  border-radius: 24px;
+  background: var(--b-mantel);
+  box-shadow: var(--b-flota); /* taste-skill-ignore: la tarjeta flota sobre el campo */
+}
+
+.precio .plan--destacado {
+  --plan-texto: var(--b-crema);
+  --plan-suave: var(--b-crema-suave);
+  --plan-acento: var(--b-uchuva);
+  --plan-marco: rgb(255 255 255 / 9%);
+  --plan-marco-ancho: 1px;
+  background: linear-gradient(
+    170deg,
+    color-mix(in oklab, var(--b-orujo) 82%, var(--b-vino)) 0%,
+    var(--b-orujo) 60%,
+    var(--b-orujo-hondo) 100%
+  );
+}
+
+/* «Recomendado»: no una pestaña sobre el borde sino una luz de uchuva junto al nombre. */
+.precio .plan__insignia {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  transform: none;
+  background: none;
+  box-shadow: none;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #f6c98a; /* uchuva clara: 9:1 sobre el orujo */
+}
+
+.precio .plan__insignia::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--b-uchuva);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--b-uchuva) 22%, transparent); /* taste-skill-ignore: la luz de la uchuva */
+}
+
+.precio .plan--destacado .plan__ciclo--anual {
+  color: #7fdcb0;
+}
+
+.precio .plan__sello {
+  border-radius: 0 0 24px 24px;
+  background: var(--b-lienzo);
+  color: var(--b-mudo);
+}
+
+.precio .plan--destacado .plan__sello {
+  background: rgb(0 0 0 / 22%);
+  color: #f6c98a;
+}
+
+.precio .plan__que {
+  margin-top: 1.1rem;
+}
+
+/* Los botones de las ventanas, sobre el campo: papel claro con presencia. */
+.mesa .precio__ventanas {
+  position: relative;
+  margin-top: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+}
+
+.mesa .abre-ventana {
+  border: 0;
+  background: color-mix(in oklab, var(--b-mantel) 94%, var(--b-vino));
+  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 45%); /* taste-skill-ignore: botón sobre el campo */
 }
 
 .precio__accion {
-  margin-top: clamp(2rem, 1rem + 2vw, 2.75rem);
+  margin-top: clamp(2.5rem, 1.5rem + 2vw, 3.25rem);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -987,238 +1852,119 @@
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.55;
-  color: var(--r-mudo);
+  color: var(--b-mudo);
   max-width: 46ch;
 }
 
-.plan__insignia {
-  background: var(--r-uchuva);
-  color: var(--r-orujo);
-}
-
-
-/* ═══════════════════════════ 7 · LOS MENSAJES ═══════════════════════════ */
+/* ═══════════════════════════ 6 · LOS MENSAJES ═══════════════════════════
+   Un campo de orujo —la madrugada, cuando el asistente sigue contestando— con la cuenta de Meta
+   encima: papel de cuenta con borde picado, renglones con puntos guía y el deslizador como hilo. */
 
 .mensajes {
-  padding-block: clamp(4.5rem, 2.5rem + 6vw, 8rem);
-  background: var(--r-blanco);
-}
-
-.mensajes .titulo-seccion {
-  margin-bottom: clamp(2rem, 1rem + 2vw, 3rem);
-}
-
-.mensajes__texto {
-  margin: 0 0 1.25rem;
-  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
-  line-height: 1.6;
-  max-width: 56ch;
-}
-
-.mensajes__texto strong {
-  font-weight: 800;
+  padding-block: clamp(1rem, 0.5rem + 1.5vw, 2rem) clamp(8rem, 5.5rem + 7vw, 12rem);
+  background: var(--b-lino);
 }
 
 .mensajes__reja {
+  position: relative;
   display: grid;
-  gap: 2rem;
+  gap: 2.25rem;
   align-items: center;
+  padding-block: clamp(2rem, 1.25rem + 2.5vw, 3.5rem);
+  color: var(--b-crema-suave);
+}
+
+.mensajes__reja::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: 28px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--b-orujo) 80%, var(--b-vino)) 0%,
+    var(--b-orujo) 55%,
+    var(--b-orujo-hondo) 100%
+  );
+  box-shadow: var(--b-presencia); /* taste-skill-ignore: campo con presencia */
+}
+
+.mensajes__reja > * {
+  position: relative;
+  z-index: 1;
 }
 
 @media (min-width: 900px) {
   .mensajes__reja {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    column-gap: clamp(2.5rem, 1rem + 3vw, 4.5rem);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    column-gap: clamp(2.5rem, 1rem + 4vw, 5rem);
+    padding-inline: clamp(2rem, 1rem + 2.5vw, 3.5rem);
   }
 }
 
+@media (max-width: 899px) {
+  .mensajes__reja {
+    padding-inline: clamp(1.25rem, 0.75rem + 2vw, 2rem);
+  }
 
-/* ── El chat de WhatsApp (colores de WhatsApp a propósito: interfaz ajena) ── */
-
-/* La cabecera verde de WhatsApp. Es el detalle que hace que la pantalla se reconozca antes de
-   leer una sola palabra, así que vale más que cualquier adaptación a la paleta de la marca. */
-.telefono__cabeza {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.65rem 0.8rem;
-  background: var(--wa-barra);
-  color: #ffffff;
-}
-
-.telefono__avatar {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  flex: none;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 22%);
-}
-
-.telefono__avatar svg {
-  width: 1.4rem;
-  height: 1.4rem;
-}
-
-.telefono__quien {
-  display: grid;
-  line-height: 1.2;
-}
-
-.telefono__nombre {
-  font-weight: 650;
-  font-size: 0.9375rem;
-}
-
-.telefono__estado {
-  font-size: 0.8125rem;
-  color: rgb(255 255 255 / 78%);
-}
-
-/* El fondo beige con el garabato de WhatsApp. El patrón va en un SVG embebido y muy tenue: a
-   tamaño de maqueta se nota como textura, no como dibujo. */
-.chat {
-  list-style: none;
-  margin: 0;
-  padding: 0.7rem 0.6rem 0.9rem;
-  display: grid;
-  gap: 0.35rem;
-  /* Reserva el alto de la conversación entera: si creciera a medida que llegan las burbujas, el
-     panel de detrás daría un salto en cada mensaje. */
-  min-height: 300px;
-  align-content: start;
-  background-color: var(--wa-fondo);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='none' stroke='%23c8bfae' stroke-width='1.1' stroke-linecap='round' opacity='.5'%3E%3Cpath d='M12 16c3-4 7-4 10 0M58 10l5 5M66 12l-5 5M20 46a5 5 0 1 0 0-10M44 62h8M48 58v8M70 44c2 3 2 6 0 9M30 70c3-3 7-3 10 0M74 70l4 4M78 70l-4 4M8 62h7M10 58l3 8'/%3E%3Ccircle cx='54' cy='34' r='4'/%3E%3Ccircle cx='16' cy='78' r='3'/%3E%3C/g%3E%3C/svg%3E");
-}
-
-/* Lo que llega: blanco, a la izquierda, con la puntita arriba. */
-.burbuja {
-  position: relative;
-  justify-self: start;
-  max-width: 85%;
-  padding: 0.35rem 0.55rem 0.3rem;
-  border-radius: 8px;
-  border-top-left-radius: 0;
-  background: var(--wa-entrante);
-  color: #111b21;
-  box-shadow: 0 1px 1px rgb(11 20 26 / 13%); /* taste-skill-ignore: es la sombra real de WhatsApp */
-  animation: burbuja-entra 320ms var(--r-paso) both;
-}
-
-/* Lo que manda el cliente desde su teléfono: verde, a la derecha. */
-.burbuja--propia {
-  justify-self: end;
-  border-radius: 8px;
-  border-top-right-radius: 0;
-  background: var(--wa-saliente);
-}
-
-.burbuja__texto {
-  margin: 0;
-  font-size: 0.8125rem;
-  line-height: 1.34;
-}
-
-/* La hora va al final de la última línea, como en WhatsApp, no en un renglón propio. */
-.burbuja__pie {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.2rem;
-  margin-top: -0.1rem;
-  line-height: 1;
-}
-
-.burbuja__hora {
-  font-size: 0.6875rem;
-  color: rgb(17 27 33 / 50%);
-}
-
-.burbuja__visto {
-  width: 15px;
-  height: 10px;
-  color: var(--wa-visto);
-}
-
-.burbuja--puntos {
-  display: flex;
-  gap: 4px;
-  padding: 0.6rem 0.7rem;
-}
-
-.punto {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgb(17 27 33 / 35%);
-  animation: punto 1.1s infinite;
-}
-
-.punto:nth-child(2) {
-  animation-delay: 0.18s;
-}
-
-.punto:nth-child(3) {
-  animation-delay: 0.36s;
-}
-
-@keyframes burbuja-entra {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
+  .mensajes__reja::before {
+    inset: 0 calc(-1 * var(--r-gutter));
+    border-radius: 24px;
   }
 }
 
-@keyframes punto {
-  0%,
-  60%,
-  100% {
-    opacity: 0.35;
-  }
-  30% {
-    opacity: 1;
-  }
+.mensajes .titulo-seccion {
+  color: var(--b-crema);
 }
 
-/* ── 2 · El relevo ────────────────────────────────────────────────────────── */
+.mensajes__texto {
+  margin: 1.1rem 0 0;
+  max-width: 52ch;
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  line-height: 1.6;
+  color: var(--b-crema-suave);
+}
 
-/* ── La calculadora de mensajes ──────────────────────────────────────────── */
+.mensajes__texto strong {
+  color: #f6c98a;
+}
 
+/* La calculadora de la ventana de facturación. */
 .calculadora {
   position: relative;
-  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-  border-radius: var(--r-radio);
-  background: var(--r-papel);
+  padding: clamp(1.25rem, 1rem + 1vw, 1.9rem);
+  border-radius: 22px;
+  background: var(--b-mantel);
+  box-shadow: var(--b-presencia); /* taste-skill-ignore: tarjeta con presencia */
 }
 
 .calculadora__pregunta {
   display: block;
   font-size: 0.9375rem;
   font-weight: 650;
-  color: var(--r-tinta);
+  color: var(--b-orujo);
 }
 
 .calculadora__cuantos {
   display: block;
   margin-top: 0.4rem;
-  font-size: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
+  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.625rem);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
-  color: var(--r-violeta-hondo);
+  color: var(--b-vino);
 }
 
 .calculadora__barra {
   width: 100%;
   margin: 1rem 0 0;
-  accent-color: var(--r-violeta);
+  accent-color: var(--b-vino);
   cursor: pointer;
 }
 
 .calculadora__barra:focus-visible {
-  outline: 3px solid var(--r-tinta);
+  outline: 3px solid var(--b-orujo);
   outline-offset: 4px;
 }
 
@@ -1236,7 +1982,7 @@
 }
 
 .calculadora__cuenta dt {
-  color: var(--r-mudo);
+  color: var(--b-mudo);
 }
 
 .calculadora__cuenta dd {
@@ -1244,251 +1990,281 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* El total se separa del desglose por tono y peso, no por un filete. */
 .calculadora__total {
   margin-top: 0.4rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--r-borde); /* taste-skill-ignore: cierra una cuenta, como en una factura */
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background: var(--b-rosado);
   font-weight: 750;
 }
 
 .calculadora__total dt {
-  color: var(--r-tinta);
+  color: var(--b-orujo);
 }
 
-/* Tres líneas reservadas: la nota cambia de texto al cruzar los 6.000 y sin esto el bloque
-   crecía y encogía mientras se arrastra la barra. */
 .calculadora__aviso {
   margin: 1rem 0 0;
   min-height: 3.9375rem;
   font-size: 0.875rem;
   line-height: 1.5;
-  color: var(--r-mudo);
+  color: var(--b-mudo);
 }
 
-
-/* ── El botón flotante de WhatsApp ────────────────────────────────────────── */
-
-.flotante {
-  position: fixed;
-  right: clamp(16px, 2vw, 24px);
-  bottom: clamp(16px, 2vw, 24px);
-  z-index: 40;
-  display: grid;
-  place-items: center;
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: 50%;
-  background: var(--wa-verde);
-  color: #ffffff;
-  box-shadow: 0 8px 24px rgb(48 16 42 / 28%); /* taste-skill-ignore: flota de verdad sobre la página */
-  transition: background 160ms var(--r-paso), transform 160ms var(--r-paso);
-}
-
-.flotante:hover {
-  background: var(--wa-verde-hondo);
-  transform: translateY(-2px);
-}
-
-.flotante:focus-visible {
-  outline: 3px solid var(--r-tinta);
-  outline-offset: 3px;
-}
-
-.flotante svg {
-  width: 1.6rem;
-  height: 1.6rem;
-}
-
-/* ── La capa de la prueba ─────────────────────────────────────────────────── */
-
-.capa {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: grid;
-  place-items: center;
-  padding: var(--r-gutter);
-  background: rgb(48 16 42 / 72%);
-  overflow-y: auto;
-  animation: capa-entra 180ms ease both;
-}
-
-.capa__caja {
-  position: relative;
-  width: 100%;
-  max-width: 440px;
-  max-height: 92vh;
-  overflow-y: auto;
-  padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
-  border-radius: var(--r-radio);
-  background: var(--r-blanco);
-}
-
-.capa__cerrar {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border: 0;
-  border-radius: 8px;
-  background: var(--r-superficie);
-  color: var(--r-tinta);
-  cursor: pointer;
-}
-
-.capa__cerrar svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.capa__titulo {
-  margin: 0;
-  padding-right: 2rem;
-  font-size: 1.5rem;
-  font-weight: 750;
-  letter-spacing: -0.02em;
-}
-
-.capa__bajada {
-  margin: 0.6rem 0 1.5rem;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  color: var(--r-mudo);
-}
-
-.formulario {
-  display: grid;
-  gap: 1rem;
-}
-
-.campo {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.campo label {
-  font-size: 0.9375rem;
-  font-weight: 650;
-}
-
-.campo input,
-.campo select {
-  width: 100%;
-  padding: 0.65rem 0.75rem;
-  border: 2px solid var(--r-borde);
-  border-radius: 10px;
-  background: var(--r-blanco);
-  color: var(--r-tinta);
-  font: inherit;
-  font-size: 1rem;
-}
-
-.campo input:focus,
-.campo select:focus {
-  outline: none;
-  border-color: var(--r-violeta);
-}
-
-.campo__codigo {
-  font-size: 1.5rem;
-  letter-spacing: 0.3em;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.campo__error {
-  font-size: 0.8125rem;
-  color: #b3261e;
-}
-
-.capa__error {
-  margin: 0;
-  padding: 0.7rem 0.85rem;
-  border-radius: 10px;
-  background: #fdecea;
-  color: #8c1d18;
-  font-size: 0.9375rem;
-}
-
-.capa__botones,
-.capa__secundario {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 1.25rem;
-}
-
-.capa__secundario .enlace {
-  font-size: 0.9375rem;
-  color: var(--r-mudo);
-}
-
-@keyframes capa-entra {
-  from {
-    opacity: 0;
-  }
-}
-
-
-
-/* ═══════════════════════════ 8 · EL CIERRE ═══════════════════════════
-   Una banda de vino de altura normal: titular, frase y botón. */
+/* ═══════════════════════════ 7 · EL CIERRE: EL ARCO ═══════════════════════════
+   La puerta del restaurante: un arco de vino a orujo que se levanta desde el pie y se monta
+   sobre el borde entre el lino y el orujo del pie. No es una franja de lado a lado. */
 
 .cierre {
-  background: var(--r-vino);
-  color: var(--r-crema);
+  position: relative;
+  margin-top: clamp(-7rem, -4rem - 4vw, -5rem);
+  /* El arco se para sobre el pie: el orujo solo asoma bajo su base, no le corta los pasos. */
+  background: linear-gradient(
+    180deg,
+    transparent 0 calc(100% - clamp(3rem, 2rem + 4vw, 7rem)),
+    var(--b-orujo-hondo) 0
+  );
 }
 
-.cierre__dentro {
+.arco {
+  position: relative;
   display: grid;
-  gap: 2rem;
-  align-items: center;
-  padding-block: clamp(3.5rem, 2.5rem + 3vw, 5rem);
+  gap: 2.5rem;
+  padding: clamp(4rem, 3rem + 5vw, 7rem) clamp(1.25rem, 0.5rem + 4vw, 4.5rem)
+    clamp(2.25rem, 1.5rem + 3vw, 4rem);
+  border-radius: 50% 50% 28px 28px / clamp(64px, 3rem + 7vw, 170px) clamp(64px, 3rem + 7vw, 170px)
+    28px 28px;
+  background:
+    radial-gradient(
+      26rem 12rem at 50% 0%,
+      color-mix(in oklab, var(--b-uchuva) 9%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      180deg,
+      var(--b-vino) 0%,
+      var(--b-vino) 30%,
+      color-mix(in oklab, var(--b-vino) 45%, var(--b-orujo)) 100%
+    );
+  color: var(--b-crema);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 14%),
+    0 40px 80px -40px rgb(var(--b-sombra) / 60%); /* taste-skill-ignore: el arco se levanta sobre el pie */
 }
 
-@media (min-width: 860px) {
-  .cierre__dentro {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 3rem;
+@media (min-width: 900px) {
+  .arco {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    column-gap: clamp(2.5rem, 1rem + 4vw, 5rem);
+    align-items: center;
   }
 }
 
-.cierre__titulo {
+/* El celular del dueño, con la pantalla de inicio real a las 11:40 p. m. de esa misma noche: el
+   cierre también muestra el sistema. En el celular va en la corona del arco, como el letrero sobre
+   la puerta; desde 1100 px, en su columna. */
+.arco__celular {
+  justify-self: center;
+  width: 150px;
+  background: var(--b-orujo-hondo);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 8%),
+    0 30px 60px -24px rgb(0 0 0 / 55%); /* taste-skill-ignore: el celular sobre el vino */
+}
+
+.arco__celular img {
+  aspect-ratio: 390 / 470;
+  object-fit: cover;
+  object-position: top;
+}
+
+@media (max-width: 1099px) {
+  .arco__celular {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+}
+
+/* En el celular el arco es un arco de verdad: la corona alta (no una caja redondeada), el texto
+   centrado bajo el celular y los cuatro momentos como un hilo, sin tarjetas oscuras apiladas. */
+@media (max-width: 899px) {
+  .arco {
+    gap: 2rem;
+    padding-top: 2.75rem;
+    border-radius: 50% 50% 24px 24px / 190px 190px 24px 24px;
+  }
+
+  .arco__invitacion {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .arco__titulo,
+  .arco__texto {
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 1100px) {
+  .arco {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) 200px;
+    column-gap: clamp(2rem, 1rem + 2.5vw, 3.5rem);
+  }
+
+  .arco__celular {
+    width: auto;
+    align-self: end;
+    margin-bottom: -0.5rem;
+  }
+
+  .arco__celular img {
+    aspect-ratio: 390 / 640;
+  }
+}
+
+.arco__titulo {
   margin: 0;
-  max-width: 24ch;
-  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+  max-width: 18ch;
+  font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.375rem);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.03em;
+  color: var(--b-crema);
   text-wrap: balance;
 }
 
-.cierre__texto {
-  margin: 0.9rem 0 0;
-  max-width: 52ch;
-  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+.arco__texto {
+  margin: 0.9rem 0 1.75rem;
+  max-width: 42ch;
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
   line-height: 1.55;
   color: #f3dfe3; /* 8,6:1 sobre el vino */
 }
 
-@media (max-width: 859px) {
-  .cierre .boton {
-    width: 100%;
+.arco__whatsapp {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--b-crema);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: border-color 160ms ease;
+}
+
+.arco__whatsapp svg {
+  width: 18px;
+  height: 18px;
+  color: var(--wa-verde);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .arco__whatsapp:hover {
+    border-bottom-color: var(--b-uchuva);
   }
 }
 
-/* ═══════════════════════════ EL PIE ═══════════════════════════
-   Sobrio: marca, enlaces a tamaño normal, WhatsApp y la barra legal. */
+.arco__whatsapp:focus-visible {
+  outline: 2px solid var(--b-uchuva);
+  outline-offset: 3px;
+}
+
+/* El mes de prueba: cuatro momentos, cada uno con su luz de uchuva. */
+.calendario {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendario__paso {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.95rem 1.1rem 0.95rem 3rem;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--b-orujo) 40%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%); /* taste-skill-ignore: canto de luz de la capa */
+}
+
+.calendario__paso::before {
+  content: '';
+  position: absolute;
+  left: 1.15rem;
+  top: 1.3rem;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--b-uchuva);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--b-uchuva) 18%, transparent); /* taste-skill-ignore: la luz de la uchuva */
+}
+
+.calendario__paso:last-child {
+  background: color-mix(
+    in oklab,
+    var(--b-uchuva) 8%,
+    color-mix(in oklab, var(--b-orujo) 40%, transparent)
+  );
+}
+
+.calendario__cuando {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #f6c98a; /* uchuva clara: 8:1 sobre el orujo velado */
+}
+
+.calendario__que {
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--b-crema);
+}
+
+@media (max-width: 899px) {
+  .calendario {
+    gap: 0;
+  }
+
+  .calendario__paso,
+  .calendario__paso:last-child {
+    padding: 0 0 1.35rem 2.1rem;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .calendario__paso:last-child {
+    padding-bottom: 0;
+  }
+
+  .calendario__paso::before {
+    left: 0.2rem;
+    top: 0.3rem;
+  }
+
+  /* El hilo entre un momento y el siguiente. */
+  .calendario__paso:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: calc(0.2rem + 4.5px);
+    top: 1.35rem;
+    bottom: 0.15rem;
+    width: 2px;
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--b-uchuva) 35%, transparent);
+  }
+}
+
+/* ═══════════════════════════ EL PIE ═══════════════════════════ */
 
 .pie {
-  padding-block: 3rem 2rem;
-  background: var(--r-orujo-hondo);
-  color: #e6d3d8;
+  padding-block: clamp(3rem, 2rem + 3vw, 4.5rem) 2rem;
+  background: var(--b-orujo-hondo);
+  color: var(--b-crema-suave);
 }
 
 .pie__fila {
@@ -1527,7 +2303,7 @@
   padding: 0.2rem 0;
   border: 0;
   background: none;
-  color: var(--r-crema);
+  color: var(--b-crema); /* fijo: el pie es orujo en los dos temas */
   font: inherit;
   font-size: 0.9375rem;
   font-weight: 600;
@@ -1539,13 +2315,13 @@
 @media (hover: hover) and (pointer: fine) {
   .pie__nav a:hover,
   .pie__nav button:hover {
-    color: var(--r-uchuva);
+    color: var(--b-uchuva);
   }
 }
 
 .pie__nav a:focus-visible,
 .pie__nav button:focus-visible {
-  outline: 2px solid var(--r-uchuva);
+  outline: 2px solid var(--b-uchuva);
   outline-offset: 3px;
 }
 
@@ -1564,7 +2340,7 @@
   white-space: nowrap;
   transition:
     background-color 160ms ease,
-    transform 160ms var(--r-sale);
+    transform 160ms var(--b-sale);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1574,7 +2350,7 @@
 }
 
 .pie__whatsapp:focus-visible {
-  outline: 3px solid var(--r-crema);
+  outline: 3px solid var(--b-crema);
   outline-offset: 3px;
 }
 
@@ -1606,66 +2382,319 @@
 }
 
 .pie__legal-enlaces a {
-  color: #e6d3d8;
+  color: var(--b-crema-suave);
   text-decoration: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pie__legal-enlaces a:hover {
-    color: var(--r-uchuva);
+    color: var(--b-uchuva);
   }
 }
 
 .pie__legal-enlaces a:focus-visible {
-  outline: 2px solid var(--r-uchuva);
+  outline: 2px solid var(--b-uchuva);
   outline-offset: 3px;
 }
 
-/* ── Quietud ──────────────────────────────────────────────────────────────────
-   Con movimiento reducido no corre nada: la escena aparece ya terminada (`montarObservadores`),
-   las cifras salen contadas y el carrusel salta sin deslizarse. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+/* ── El botón flotante de WhatsApp ────────────────────────────────────────── */
 
-  .pista {
-    scroll-behavior: auto;
+.flotante {
+  position: fixed;
+  right: clamp(16px, 2vw, 24px);
+  bottom: clamp(16px, 2vw, 24px);
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: var(--wa-verde);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgb(48 16 42 / 28%); /* taste-skill-ignore: flota sobre la página */
+  transition:
+    background-color 160ms ease,
+    opacity 160ms ease,
+    transform 160ms var(--b-sale);
+}
+
+/* Se aparta (sin desaparecer del todo) mientras pasa sobre una pantalla del sistema. */
+.flotante--lejos {
+  opacity: 0;
+  transform: scale(0.85);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .flotante:hover {
+    background: var(--wa-verde-hondo);
+    transform: translateY(-2px);
   }
 }
 
-/* ── Modo oscuro: los campos de color se quedan; el lino y el mantel bajan a orujo ───────── */
+.flotante:focus-visible {
+  outline: 3px solid var(--b-orujo);
+  outline-offset: 3px;
+}
+
+/* Solo donde hay margen a los lados. En el celular tapaba el chat, la pestaña «Reportes», el título
+   del cierre y las cifras: ahí el WhatsApp vive en la cabecera. */
+@media (max-width: 719px) {
+  .flotante {
+    display: none;
+  }
+}
+
+.flotante svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+/* ── La capa de la prueba ─────────────────────────────────────────────────── */
+
+.capa {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--r-gutter);
+  background: rgb(48 16 42 / 72%);
+  overflow-y: auto;
+  animation: capa-entra 180ms ease both;
+}
+
+.capa__caja {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+  border-radius: 22px;
+  background: var(--b-mantel);
+  box-shadow: var(--b-flota); /* taste-skill-ignore: diálogo */
+  animation: caja-entra 260ms var(--b-sale) both;
+}
+
+.capa__cerrar {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--b-lienzo);
+  color: var(--b-orujo);
+  cursor: pointer;
+}
+
+.capa__cerrar svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.capa__titulo {
+  margin: 0;
+  padding-right: 2rem;
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--b-orujo);
+}
+
+.capa__bajada {
+  margin: 0.6rem 0 1.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--b-mudo);
+}
+
+.formulario {
+  display: grid;
+  gap: 1rem;
+}
+
+.campo {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.campo label {
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 2px solid #e2d5c7;
+  border-radius: 10px;
+  background: var(--b-mantel);
+  color: var(--b-tinta);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.campo input:focus,
+.campo select:focus {
+  outline: none;
+  border-color: var(--b-vino);
+}
+
+.campo__codigo {
+  font-size: 1.5rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.campo__error {
+  font-size: 0.8125rem;
+  color: #b3261e;
+}
+
+.capa__error {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  background: #fdecea;
+  color: #8c1d18;
+  font-size: 0.9375rem;
+}
+
+.capa__botones,
+.capa__secundario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.capa__secundario .enlace {
+  font-size: 0.9375rem;
+  color: var(--b-mudo);
+}
+
+@keyframes capa-entra {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes caja-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+/* ── Quietud ──────────────────────────────────────────────────────────────────
+   Con movimiento reducido: la escena aparece terminada, las cifras contadas, el carrusel no
+   avanza solo y cambia de vista con un fundido, sin desplazamientos. */
+@media (prefers-reduced-motion: reduce) {
+  .escena--llego .llegada__luz,
+  .capa,
+  .capa__caja {
+    animation: none;
+  }
+
+  .llegada,
+  .escena__marca,
+  .paso__composicion,
+  .paso__texto,
+  .flotante {
+    transition: opacity 200ms ease;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .escena__marca {
+    transition-delay: 0s;
+  }
+
+  /* Sin cámara: el recuadro y la nota, sobre la pantalla entera. */
+  .paso__camara {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .paso--on .paso__foco,
+  .paso--on .paso__nota {
+    animation: none !important;
+    opacity: 1;
+    transition: none;
+  }
+
+  .paso__foco {
+    box-shadow:
+      0 0 0 3px var(--b-vino),
+      0 0 0 8px color-mix(in oklab, var(--b-vino) 16%, transparent); /* taste-skill-ignore: el recuadro que señala */
+  }
+
+  .paso--on .paso__nota {
+    transform: translateY(50%) !important;
+  }
+
+  .hilo__paso--on .hilo__progreso {
+    animation: none;
+  }
+
+  .enlace--flecha svg,
+  .boton,
+  .hilo__paso,
+  .hilo__nudo,
+  .mando__boton {
+    transition: none;
+  }
+}
+
+/* ═══════════════════════════ MODO OSCURO ═══════════════════════════
+   El lino baja a orujo hondo; los campos de vino y las pantallas se quedan; la tinta pasa a
+   crema. La uchuva sigue siendo luz, ahora con más sitio donde serlo. */
 
 :host-context(html[data-tema='oscuro']) {
-  --noche: #30102a;
-  --noche-honda: #230b1f;
-  --noche-texto: #e9d8d3;
-  --noche-suave: #d9b3be;
-  --r-papel: #1d0a19;
-  --r-superficie: #3a1834;
-  --r-blanco: #2a1126;
+  --b-lino: #1d0a19;
+  --b-mantel: #2a1126;
+  --b-lienzo: #24101f;
+  --b-tinta: #f1e4e0;
+  --b-titulo: #fff8f1;
+  --b-mudo: #d4bcc3;
+  --b-velo: color-mix(in oklab, var(--b-vino) 18%, #1d0a19);
+  --b-rosado: color-mix(in oklab, var(--b-vino) 30%, #2a1126);
+  --b-orujo-hondo: #140611;
   --r-tinta: #f6efe6;
   --r-mudo: #d4bcc3;
   --r-borde: #4a2a42;
   --r-borde-marcado: #6a4560;
-  /* La hoja compartida de oscuro pinta con `--r-violeta-hondo` lo que aquí iría en vino. */
   --r-violeta-hondo: #e89bb0;
+  --r-rosado: #3a1834;
 }
 
-:host-context(html[data-tema='oscuro']) .cabecera .boton,
-:host-context(html[data-tema='oscuro']) .heroe .boton,
-:host-context(html[data-tema='oscuro']) .mensajes .boton,
-:host-context(html[data-tema='oscuro']) .flecha:not([disabled]) {
-  background: var(--r-uchuva);
-  color: var(--r-orujo);
+:host-context(html[data-tema='oscuro']) .marca .marca__logo--claro {
+  display: none;
+}
+
+:host-context(html[data-tema='oscuro']) .marca .marca__logo--oscuro {
+  display: block;
+}
+
+:host-context(html[data-tema='oscuro']) .boton:not(.boton--contorno):not(.boton--uchuva) {
+  background: var(--b-uchuva);
+  color: var(--b-orujo);
+  box-shadow: none;
 }
 
 :host-context(html[data-tema='oscuro']) .boton--contorno,
-:host-context(html[data-tema='oscuro']) .pestana--on {
+:host-context(html[data-tema='oscuro']) .enlace--flecha,
+:host-context(html[data-tema='oscuro']) .calculadora__cuantos,
+:host-context(html[data-tema='oscuro']) .mando__boton:not(:first-child) {
   color: #e89bb0;
 }
 
@@ -1673,33 +2702,55 @@
   box-shadow: inset 0 0 0 2px #e89bb0; /* taste-skill-ignore: contorno del botón */
 }
 
-:host-context(html[data-tema='oscuro']) .pestana--on {
-  box-shadow: inset 0 -3px 0 #e89bb0; /* taste-skill-ignore: la raya de la pestaña activa */
-}
-
-:host-context(html[data-tema='oscuro']) .detalle::before {
+:host-context(html[data-tema='oscuro']) .detalle::before,
+:host-context(html[data-tema='oscuro']) .hilo__progreso,
+:host-context(html[data-tema='oscuro']) .hilo__paso--hecho .hilo__nudo,
+:host-context(html[data-tema='oscuro']) .hilo__paso--on .hilo__nudo,
+:host-context(html[data-tema='oscuro']) .punto-salon::before {
   background: #e89bb0;
 }
 
-:host-context(html[data-tema='oscuro']) .cifras {
-  background: #2a0e26;
+:host-context(html[data-tema='oscuro']) .hilo__paso--on .hilo__imagen {
+  box-shadow: 0 0 0 2px #e89bb0; /* taste-skill-ignore: miniatura activa */
 }
 
-:host-context(html[data-tema='oscuro']) .heroe .titular,
-:host-context(html[data-tema='oscuro']) .mensajes,
-:host-context(html[data-tema='oscuro']) .mensajes .titulo-seccion,
-:host-context(html[data-tema='oscuro']) .mensajes__texto strong,
-:host-context(html[data-tema='oscuro']) .cabecera .enlace:hover {
-  color: var(--r-crema);
+:host-context(html[data-tema='oscuro']) .hilo__paso--hecho .hilo__nudo,
+:host-context(html[data-tema='oscuro']) .hilo__paso--on .hilo__nudo {
+  box-shadow: inset 0 0 0 2px #e89bb0; /* taste-skill-ignore: el nudo */
+}
+
+:host-context(html[data-tema='oscuro']) .hilo__pista {
+  background: rgb(232 155 176 / 22%);
+}
+
+:host-context(html[data-tema='oscuro']) .calculadora__pregunta,
+:host-context(html[data-tema='oscuro']) .calculadora__total dt,
+:host-context(html[data-tema='oscuro']) .capa__titulo {
+  color: var(--b-titulo);
+}
+
+:host-context(html[data-tema='oscuro']) .paso__foco {
+  box-shadow:
+    0 0 0 calc(3px / var(--cam-s)) #e89bb0,
+    0 0 0 calc(9px / var(--cam-s)) rgb(232 155 176 / 22%); /* taste-skill-ignore: recuadro */
+}
+
+:host-context(html[data-tema='oscuro']) .paso__nota::before,
+:host-context(html[data-tema='oscuro']) .paso__nota-movil::before {
+  background: #e89bb0;
+}
+
+/* El regalo del ciclo anual: el verde de siempre no se lee sobre el fondo oscuro (3,1:1). */
+:host-context(html[data-tema='oscuro']) es-ciclo-selector {
+  --ciclo-regalo: #7fdcb0;
 }
 
 :host-context(html[data-tema='oscuro']) .boton:focus-visible,
-:host-context(html[data-tema='oscuro']) .flecha:focus-visible {
-  outline-color: var(--r-crema);
+:host-context(html[data-tema='oscuro']) .mando__boton:focus-visible,
+:host-context(html[data-tema='oscuro']) .miniatura:focus-visible {
+  outline-color: var(--b-crema);
 }
 
-/* La selección de texto también lleva la marca: uchuva de relleno con tinta encima. */
-::selection {
-  background: var(--r-uchuva);
-  color: var(--r-orujo);
+:host-context(html[data-tema='oscuro']) .precio .plan:not(.plan--destacado) {
+  --plan-acento: #e89bb0;
 }

@@ -1,0 +1,69 @@
+/* Renglones de carta (2026-12-09): lo que es a la izquierda, el precio a la derecha y puntos guía
+   entre los dos. Los usan la letra pequeña del precio y la cuenta de Meta de /restaurantes. Los
+   colores salen de los `--b-*` que pone la página en su `:host` y que se heredan. */
+
+.renglones {
+  display: grid;
+  gap: 0.55rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.renglon {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.renglon::after {
+  content: '';
+  order: 1;
+  flex: 1 1 1.5rem;
+  min-width: 1.5rem;
+  border-bottom: 2px dotted color-mix(in oklab, var(--b-vino) 40%, transparent);
+  transform: translateY(-0.25em);
+}
+
+.renglon__que {
+  min-width: 0;
+  color: var(--b-tinta);
+}
+
+.renglon__cifra {
+  order: 2;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--b-titulo);
+}
+
+.renglon--hoy .renglon__que,
+.renglon--hoy .renglon__cifra {
+  font-weight: 750;
+  color: var(--b-vino);
+}
+
+.renglon--total {
+  margin-top: 0.35rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in oklab, var(--b-vino) 30%, transparent);
+}
+
+.renglon--total .renglon__que {
+  font-weight: 750;
+  color: var(--b-titulo);
+}
+
+.renglon--total .renglon__cifra {
+  font-size: 1.25rem;
+  color: var(--b-vino);
+}
+
+:host-context(html[data-tema='oscuro']) .renglon--hoy .renglon__que,
+:host-context(html[data-tema='oscuro']) .renglon--hoy .renglon__cifra,
+:host-context(html[data-tema='oscuro']) .renglon--total .renglon__cifra {
+  color: #e89bb0;
+}
