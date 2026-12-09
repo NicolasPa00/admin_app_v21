@@ -6,19 +6,31 @@ import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-an
 import { CircleAlert, Info, Wallet, RefreshCw } from '../../../../core/icons/phosphor';
 
 import { ContadorService } from '../../../data-access/contador.service';
-import { VentasContador } from '../../../models/contador.models';
+import {
+  EstadoDocumentoFe,
+  VentasContador,
+  VentasSinDocumentoContador,
+} from '../../../models/contador.models';
+import { PaginadorComponent } from '../../../../shared/paginador/paginador.component';
 import { FichaEstado } from '../ficha-empresa/ficha-estado';
 import {
+  ESTADO_DOCUMENTO,
   diaCorto,
+  diaValido,
   dinero,
-  etiquetaPeriodo,
   fechaHora,
   mensajeDeError,
   numero,
 } from '../contador-utils';
 
-export type VistaVentas = 'dia' | 'cierres' | 'egresos';
-const VISTAS: VistaVentas[] = ['dia', 'cierres', 'egresos'];
+export type VistaVentas = 'dia' | 'cierres' | 'egresos' | 'sin_documento';
+const VISTAS: VistaVentas[] = ['dia', 'cierres', 'egresos', 'sin_documento'];
+const POR_PAGINA = 50;
+const TIPO_PEDIDO: Record<string, string> = {
+  MESA: 'Mesa',
+  LLEVAR: 'Para llevar',
+  DOMICILIO: 'Domicilio',
+};
 
 /** Nombre del impuesto por código DIAN. */
 const IMPUESTOS: Record<string, string> = { '01': 'IVA', '04': 'INC', ZZ: 'No causa' };
@@ -26,7 +38,8 @@ const IMPUESTOS: Record<string, string> = { '01': 'IVA', '04': 'INC', ZZ: 'No ca
 /**
  * Ventas y caja (F0, restaurante). Plan §4.4.
  *
- * Tres filtros sobre la misma información del mes (`.ui-filtros`: Por día · Cierres · Egresos),
+ * Cuatro filtros sobre la misma información del periodo (`.ui-filtros`: Por día · Cierres · Egresos ·
+ * Sin documento: las ventas que no tienen factura ni tiquete POS válido, venta por venta),
  * con los totales fijos arriba. El filtro va en la URL (`?vista=cierres`) para que el «Ver» del
  * Resumen llegue directo. El impuesto de aquí es ESTIMADO con la regla de la factura electrónica:
  * la cifra fiscal es la de Documentos, y así se dice en pantalla.
@@ -35,7 +48,7 @@ const IMPUESTOS: Record<string, string> = { '01': 'IVA', '04': 'INC', ZZ: 'No ca
   selector: 'app-ventas-empresa',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, PaginadorComponent],
   providers: [
     {
       provide: LUCIDE_ICONS,
@@ -56,6 +69,7 @@ export class VentasEmpresaComponent {
   protected readonly numero = numero;
   protected readonly diaCorto = diaCorto;
   protected readonly fechaHora = fechaHora;
+  protected readonly POR_PAGINA = POR_PAGINA;
 
   protected readonly vista = toSignal(
     this.route.queryParamMap.pipe(
@@ -67,7 +81,19 @@ export class VentasEmpresaComponent {
     { initialValue: 'dia' as VistaVentas },
   );
 
-  protected readonly mes = computed(() => etiquetaPeriodo(this.estado.periodo()));
+  private readonly query = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
+  /** Un solo día de «Sin documento» (viene del enlace de la tabla por día). */
+  protected readonly dia = computed(() => diaValido(this.query().get('dia')));
+  protected readonly pagina = computed(() => Math.max(1, Number(this.query().get('pagina')) || 1));
+  protected readonly TIPO_PEDIDO = TIPO_PEDIDO;
+
+  protected readonly mes = computed(() => this.estado.lapso());
+  /** «Sin documento»: se pide solo cuando se abre esa vista. */
+  protected readonly sinDoc = signal<VentasSinDocumentoContador | null>(null);
+  protected readonly cargandoSinDoc = signal(false);
+  protected readonly errorSinDoc = signal<string | null>(null);
   protected readonly datos = signal<VentasContador | null>(null);
   protected readonly cargando = signal(true);
   protected readonly error = signal<string | null>(null);
@@ -76,7 +102,15 @@ export class VentasEmpresaComponent {
   private readonly clave = computed(() => ({
     id: this.estado.idNegocio(),
     periodo: this.estado.periodo(),
+    rango: this.estado.rango(),
     intento: this.reintentos(),
+  }));
+
+  private readonly claveSinDoc = computed(() => ({
+    ...this.clave(),
+    activa: this.vista() === 'sin_documento',
+    dia: this.dia(),
+    pagina: this.pagina(),
   }));
 
   protected readonly dias = computed(() => this.datos()?.dias ?? []);
@@ -164,7 +198,7 @@ export class VentasEmpresaComponent {
           this.error.set(null);
         }),
         switchMap((k) =>
-          this.contador.ventas(k.id!, k.periodo).pipe(
+          this.contador.ventas(k.id!, k.periodo, k.rango).pipe(
             catchError((err) => {
               this.error.set(mensajeDeError(err, 'No se pudieron cargar las ventas.'));
               return of(null);
@@ -177,12 +211,79 @@ export class VentasEmpresaComponent {
         this.datos.set(datos);
         this.cargando.set(false);
       });
+
+    toObservable(this.claveSinDoc)
+      .pipe(
+        filter((k) => !!k.id && !!k.periodo && k.activa),
+        tap(() => {
+          this.cargandoSinDoc.set(true);
+          this.errorSinDoc.set(null);
+        }),
+        switchMap((k) =>
+          this.contador
+            .ventasSinDocumento(k.id!, {
+              periodo: k.periodo,
+              desde: k.rango?.desde,
+              hasta: k.rango?.hasta,
+              dia: k.dia ?? undefined,
+              pagina: k.pagina,
+              por_pagina: POR_PAGINA,
+            })
+            .pipe(
+              catchError((err) => {
+                this.errorSinDoc.set(
+                  mensajeDeError(err, 'No se pudieron cargar las ventas sin documento.'),
+                );
+                return of(null);
+              }),
+            ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((datos) => {
+        this.sinDoc.set(datos);
+        this.cargandoSinDoc.set(false);
+      });
   }
 
+  /** Un día de la tabla por día: abre «Sin documento» solo con las ventas de ese día. */
+  protected verSinDocumentoDelDia(dia: string): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { vista: 'sin_documento', dia, pagina: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  protected quitarDia(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { dia: null, pagina: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  protected irAPagina(pagina: number): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { pagina: pagina > 1 ? pagina : null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  /** Cómo se dice el estado del documento que existe pero no vale. */
+  protected estadoDocumento(v: { documento_estado: string | null; en_proceso: boolean }): string {
+    if (!v.documento_estado) return 'Sin documento';
+    if (v.documento_estado === 'PRUEBAS') return 'Solo de pruebas';
+    return ESTADO_DOCUMENTO[v.documento_estado as EstadoDocumentoFe]?.texto ?? v.documento_estado;
+  }
   protected elegirVista(vista: VistaVentas): void {
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { vista: vista === 'dia' ? null : vista },
+      queryParams: { vista: vista === 'dia' ? null : vista, dia: null, pagina: null },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });

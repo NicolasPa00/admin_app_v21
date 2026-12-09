@@ -27,14 +27,17 @@ import {
   Briefcase, // NOMINA: pestaña «Nómina»
   ChartColumn,
   ChevronDown,
+  CalendarRange,
   CircleAlert,
   Download,
   FileText,
+  Info,
   Loader2,
   ReceiptText,
   RefreshCw,
   ShoppingCart,
   Wallet,
+  X,
 } from '../../../../core/icons/phosphor';
 
 import { ContadorService, guardarArchivo } from '../../../data-access/contador.service';
@@ -46,6 +49,7 @@ import {
 import { ToastService } from '../../../../shared/toast/toast.service';
 import {
   SEMAFORO,
+  diaValido,
   etiquetaCorta,
   etiquetaFe,
   etiquetaRegimen,
@@ -80,15 +84,18 @@ type Descarga = 'ventas' | 'documentos' | 'compras-gastos';
         ArrowLeft,
         Briefcase, // NOMINA
         ChartColumn,
+        CalendarRange,
         ChevronDown,
         CircleAlert,
         Download,
         FileText,
+        Info,
         Loader2,
         ReceiptText,
         RefreshCw,
         ShoppingCart,
         Wallet,
+        X,
       }),
     },
   ],
@@ -125,6 +132,32 @@ export class FichaEmpresaComponent {
   protected readonly idNegocio = this.estado.idNegocio;
   protected readonly periodo = this.estado.periodo;
   protected readonly resumen = this.estado.resumen;
+  protected readonly desde = this.estado.desde;
+  protected readonly hasta = this.estado.hasta;
+  protected readonly rango = this.estado.rango;
+  protected readonly rangoIncompleto = this.estado.rangoIncompleto;
+  protected readonly lapso = this.estado.lapso;
+  /**
+   * Lo que viaja en el enlace de cada pestaña: el mes y, si hay, el rango de días. Un valor `null`
+   * no se escribe en la URL.
+   */
+  protected readonly parametros = computed(() => ({
+    periodo: this.periodo(),
+    desde: this.rango() ? this.rango()!.desde : null,
+    hasta: this.rango() ? this.rango()!.hasta : null,
+  }));
+  /** La pestaña abierta (la última parte de la ruta): decide si el rango se aplica o se aclara. */
+  private readonly rutaActual = signal('');
+  /** 771-5 va por año y Nómina por mes: con un rango puesto, se aclara que ahí no aplica. */
+  protected readonly rangoNoAplica = computed(() => {
+    const r = this.rutaActual();
+    return !!this.rango() && (r.endsWith('/compras/efectivo') || r.endsWith('/nomina'));
+  });
+  protected readonly textoNoAplica = computed(() =>
+    this.rutaActual().endsWith('/nomina')
+      ? 'La nómina se liquida por mes: aquí se usa el mes elegido, no el rango de fechas.'
+      : 'El informe de pagos en efectivo (art. 771-5) es de un año completo: aquí no se usa el rango de fechas.',
+  );
   protected readonly periodos = computed(() => periodosDisponibles(this.periodo()));
 
   protected readonly cargando = signal(true);
@@ -170,13 +203,17 @@ export class FichaEmpresaComponent {
     combineLatest([
       this.route.paramMap.pipe(map((p) => Number(p.get('id_negocio')))),
       this.route.queryParamMap.pipe(map((q) => periodoValido(q.get('periodo')))),
+      this.route.queryParamMap.pipe(map((q) => diaValido(q.get('desde')))),
+      this.route.queryParamMap.pipe(map((q) => diaValido(q.get('hasta')))),
     ])
       .pipe(
-        distinctUntilChanged((a, b) => a[0] === b[0] && a[1] === b[1]),
+        distinctUntilChanged(
+          (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3],
+        ),
         takeUntilDestroyed(),
       )
-      .subscribe(([id, periodo]) => {
-        this.estado.fijar(id, periodo);
+      .subscribe(([id, periodo, desde, hasta]) => {
+        this.estado.fijar(id, periodo, desde, hasta);
         this.cargar();
       });
     this.destroyRef.onDestroy(() => this.carga?.unsubscribe());
@@ -188,7 +225,11 @@ export class FichaEmpresaComponent {
         filter((e): e is NavigationEnd => e instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => setTimeout(() => this.mostrarPestanaActiva()));
+      .subscribe((e) => {
+        this.rutaActual.set(e.urlAfterRedirects.split('?')[0]);
+        setTimeout(() => this.mostrarPestanaActiva());
+      });
+    this.rutaActual.set(this.router.url.split('?')[0]);
   }
 
   /** Desplaza SOLO la barra de pestañas (nunca la página) hasta la pestaña activa. */
@@ -214,7 +255,7 @@ export class FichaEmpresaComponent {
     this.carga?.unsubscribe();
     this.cargando.set(true);
     this.error.set(null);
-    this.carga = this.contador.resumen(id, this.periodo()).subscribe({
+    this.carga = this.contador.resumen(id, this.periodo(), this.rango()).subscribe({
       next: (r) => {
         this.estado.ponerResumen(r);
         this.cargando.set(false);
@@ -229,11 +270,31 @@ export class FichaEmpresaComponent {
     });
   }
 
+  /** El mes es un atajo: elegirlo borra el rango de días (que de lo contrario mandaría sobre él). */
   protected elegirPeriodo(periodo: string): void {
     this.router.navigate([], {
       relativeTo: this.route.firstChild ?? this.route,
-      queryParams: { periodo },
+      queryParams: { periodo, desde: null, hasta: null, pagina: null },
       queryParamsHandling: 'merge',
+    });
+  }
+
+  /** Cambia un extremo del rango; el otro se queda. Vacío = quitarlo. */
+  protected elegirFecha(extremo: 'desde' | 'hasta', valor: string): void {
+    this.router.navigate([], {
+      relativeTo: this.route.firstChild ?? this.route,
+      queryParams: { [extremo]: diaValido(valor), pagina: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  protected quitarRango(): void {
+    this.router.navigate([], {
+      relativeTo: this.route.firstChild ?? this.route,
+      queryParams: { desde: null, hasta: null, pagina: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
     });
   }
 
@@ -245,20 +306,6 @@ export class FichaEmpresaComponent {
     if (!this.menuAbierto()) return;
     const menu = (this.host.nativeElement as HTMLElement).querySelector('.fe-descargar');
     if (menu && !menu.contains(evento.target as Node)) this.menuAbierto.set(false);
-  }
-
-  /**
-   * El rango de días que tiene puesto Documentos (2026-12-04): el Excel de documentos baja lo que
-   * se está viendo. Sin rango completo y en orden, el mes.
-   */
-  private rangoDeDocumentos(): { desde: string; hasta: string } | null {
-    const q = (this.route.firstChild ?? this.route).snapshot.queryParamMap;
-    const desde = q.get('desde');
-    const hasta = q.get('hasta');
-    const dia = /^\d{4}-\d{2}-\d{2}$/;
-    return desde && hasta && dia.test(desde) && dia.test(hasta) && desde <= hasta
-      ? { desde, hasta }
-      : null;
   }
 
   /**
@@ -281,7 +328,7 @@ export class FichaEmpresaComponent {
 
   private descargaComprasGastos(id: number, periodo: string): Observable<ArchivoDescargado> {
     const v = this.vistaDeComprasGastos();
-    return this.contador.descargarComprasGastos(id, periodo, v.tipo, v.origen);
+    return this.contador.descargarComprasGastos(id, periodo, v.tipo, v.origen, this.rango());
   }
 
   protected descargar(tipo: Descarga): void {
@@ -292,9 +339,9 @@ export class FichaEmpresaComponent {
     const periodo = this.periodo();
     const peticion: Observable<ArchivoDescargado> =
       tipo === 'ventas'
-        ? this.contador.descargarVentas(id, periodo)
+        ? this.contador.descargarVentas(id, periodo, this.rango())
         : tipo === 'documentos'
-          ? this.contador.descargarReporteFe(id, periodo, this.rangoDeDocumentos())
+          ? this.contador.descargarReporteFe(id, periodo, this.rango())
           : this.descargaComprasGastos(id, periodo);
     peticion.subscribe({
       next: (archivo) => {

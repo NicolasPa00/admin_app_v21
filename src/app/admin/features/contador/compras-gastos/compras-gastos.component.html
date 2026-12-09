@@ -290,7 +290,9 @@
           <p class="ct-estado-desc">
             @if (puedeRegistrar()) {
               Si el negocio pagó algo, anótalo aquí con «Registrar compra o gasto».
-              {{ avisoCaja() ? 'Lo que el negocio anota en su caja también sale en esta lista.' : '' }}
+              {{
+                avisoCaja() ? 'Lo que el negocio anota en su caja también sale en esta lista.' : ''
+              }}
             } @else {
               Si el negocio pagó algo, pídele las facturas o los recibos.
             }
@@ -356,14 +358,17 @@
                           target="_blank"
                           rel="noopener noreferrer"
                           [attr.aria-label]="
-                            'Ver el documento adjunto de la compra a ' + (f.proveedor || 'proveedor')
+                            'Ver el documento adjunto de la compra a ' +
+                            (f.proveedor || 'proveedor')
                           "
                         >
-                          <lucide-icon name="paperclip" [size]="14" aria-hidden="true" /> Ver adjunto
+                          <lucide-icon name="paperclip" [size]="14" aria-hidden="true" /> Ver
+                          adjunto
                         </a>
                       } @else {
                         <span class="ct-pill ct-pill--ok">
-                          <lucide-icon name="paperclip" [size]="12" aria-hidden="true" /> Con adjunto
+                          <lucide-icon name="paperclip" [size]="12" aria-hidden="true" /> Con
+                          adjunto
                         </span>
                       }
                     } @else if (f.adjunto === 'SIN_ADJUNTO') {

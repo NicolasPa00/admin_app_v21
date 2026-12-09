@@ -46,7 +46,6 @@ import {
   anioDe,
   diaCorto,
   dinero,
-  etiquetaPeriodo,
   mensajeDeError,
   numero,
   porcentaje,
@@ -156,7 +155,7 @@ export class ComprasGastosEmpresaComponent {
   protected readonly fQ = computed(() => (this.query().get('q') ?? '').slice(0, 80));
   protected readonly pagina = computed(() => Math.max(1, Number(this.query().get('pagina')) || 1));
 
-  protected readonly mes = computed(() => etiquetaPeriodo(this.estado.periodo()));
+  protected readonly mes = computed(() => this.estado.lapso());
   protected readonly datos = signal<ComprasGastosContador | null>(null);
   protected readonly cargando = signal(true);
   protected readonly error = signal<string | null>(null);
@@ -185,6 +184,7 @@ export class ComprasGastosEmpresaComponent {
   private readonly clave = computed(() => ({
     id: this.estado.idNegocio(),
     periodo: this.estado.periodo(),
+    rango: this.estado.rango(),
     vista: this.vista(),
     filtro: this.fFiltro(),
     origen: this.origenPedido(),
@@ -226,6 +226,8 @@ export class ComprasGastosEmpresaComponent {
           this.contador
             .comprasGastos(k.id!, {
               periodo: k.periodo,
+              desde: k.rango?.desde,
+              hasta: k.rango?.hasta,
               tipo: k.vista,
               filtro: k.vista === 'compras' && k.filtro !== 'todas' ? k.filtro : undefined,
               origen: k.vista === 'gastos' ? k.origen : undefined,
@@ -269,9 +271,10 @@ export class ComprasGastosEmpresaComponent {
   /** Las líneas pequeñas bajo el nombre: concepto, referencia, categoría. */
   protected detalle(f: FilaCompraGasto): string[] {
     if (this.esCompra(f)) {
-      return [this.esPortal(f) ? f.concepto : null, f.referencia ? `Ref. ${f.referencia}` : null].filter(
-        (t): t is string => !!t,
-      );
+      return [
+        this.esPortal(f) ? f.concepto : null,
+        f.referencia ? `Ref. ${f.referencia}` : null,
+      ].filter((t): t is string => !!t);
     }
     const cat = f.origen === 'portal' ? textoCategoria(f.categoria) : (f.categoria ?? '');
     return [f.tercero, f.referencia ? `Ref. ${f.referencia}` : null, cat].filter(
@@ -317,7 +320,8 @@ export class ComprasGastosEmpresaComponent {
   /** Cuándo se ofrece hacer el documento soporte (el proveedor no facturó). */
   protected puedeSoportar(f: FilaCompraGasto): boolean {
     if (f.estado === 'ANULADA') return false;
-    if (this.esCompra(f)) return !this.esPortal(f) || (!f.con_factura_electronica && !f.impuesto_registrado);
+    if (this.esCompra(f))
+      return !this.esPortal(f) || (!f.con_factura_electronica && !f.impuesto_registrado);
     if (f.sin_tasa || f.monto == null) return false;
     return f.origen !== 'portal' || (!f.con_factura_electronica && !f.impuesto);
   }
@@ -346,9 +350,7 @@ export class ComprasGastosEmpresaComponent {
       if (ids.length)
         pedidos.push({
           prefijo,
-          peticion: this.soporte
-            .dsDeCompras(id, vertical, ids)
-            .pipe(catchError(() => sin())),
+          peticion: this.soporte.dsDeCompras(id, vertical, ids).pipe(catchError(() => sin())),
         });
     };
     compras('restaurante', comprasDe(false), 'COMPRA:caja');
@@ -367,7 +369,8 @@ export class ComprasGastosEmpresaComponent {
       let habilitado = false;
       respuestas.forEach((r, i) => {
         habilitado = habilitado || r.habilitado;
-        for (const [k, v] of Object.entries(r.documentos)) documentos[`${pedidos[i].prefijo}:${k}`] = v;
+        for (const [k, v] of Object.entries(r.documentos))
+          documentos[`${pedidos[i].prefijo}:${k}`] = v;
       });
       this.soportes.set({ habilitado, documentos });
     });
@@ -419,9 +422,7 @@ export class ComprasGastosEmpresaComponent {
     if (!f.id_registro) return;
     this.dialogoAnular()?.abrir({
       id_registro: f.id_registro,
-      concepto: this.esCompra(f)
-        ? f.concepto || f.proveedor || 'Compra'
-        : f.concepto || 'Gasto',
+      concepto: this.esCompra(f) ? f.concepto || f.proveedor || 'Compra' : f.concepto || 'Gasto',
       total: this.valor(f) ?? 0,
     });
   }

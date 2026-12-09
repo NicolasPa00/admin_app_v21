@@ -19,7 +19,10 @@ import {
   GastosContador,
   InformeEfectivo,
   FiltrosDocumentos,
+  FiltrosVentasSinDocumento,
+  RangoDias,
   VentasContador,
+  VentasSinDocumentoContador,
 } from '../models/contador.models';
 
 /**
@@ -29,6 +32,10 @@ import {
  *   GET /admin/contador/empresas?periodo
  *   GET /admin/contador/empresas/:id_negocio/resumen?periodo
  *   GET /admin/contador/empresas/:id_negocio/ventas?periodo
+ *   GET /admin/contador/empresas/:id_negocio/ventas/sin-documento?periodo&dia&pagina&por_pagina
+ *
+ * Desde 2026-12-09 casi todos aceptan además `desde` y `hasta` ('AAAA-MM-DD'): si vienen, mandan sobre
+ * `periodo` (el mes). Informe 771-5 (por año) y Nómina (por mes) no los usan.
  *   GET /admin/contador/empresas/:id_negocio/ventas.xlsx?periodo
  *   GET /admin/contador/empresas/:id_negocio/documentos?periodo&tipo&estado&q&pagina&por_pagina
  *   GET /admin/contador/empresas/:id_negocio/documentos/:id_documento/xml
@@ -60,11 +67,14 @@ export class ContadorService {
   readonly periodo = this._periodo.asReadonly();
 
   /** Carga «Mis empresas» y deja la lista en `empresas()`. */
-  cargarEmpresas(periodo?: string | null): Observable<EmpresasRespuesta> {
+  cargarEmpresas(
+    periodo?: string | null,
+    rango: RangoDias | null = null,
+  ): Observable<EmpresasRespuesta> {
     this._cargando.set(true);
     return this.http
       .get<ApiResponse<EmpresasRespuesta>>(`${this.API}/empresas`, {
-        params: this.params({ periodo }),
+        params: this.params({ periodo, ...this.rangoParams(rango) }),
       })
       .pipe(
         map((res) => ({
@@ -81,20 +91,53 @@ export class ContadorService {
       );
   }
 
-  resumen(idNegocio: number, periodo: string): Observable<EmpresaResumen> {
+  resumen(
+    idNegocio: number,
+    periodo: string,
+    rango: RangoDias | null = null,
+  ): Observable<EmpresaResumen> {
     return this.http
       .get<ApiResponse<EmpresaResumen>>(`${this.base(idNegocio)}/resumen`, {
-        params: this.params({ periodo }),
+        params: this.params({ periodo, ...this.rangoParams(rango) }),
       })
       .pipe(map((res) => res.data as EmpresaResumen));
   }
 
-  ventas(idNegocio: number, periodo: string): Observable<VentasContador> {
+  ventas(
+    idNegocio: number,
+    periodo: string,
+    rango: RangoDias | null = null,
+  ): Observable<VentasContador> {
     return this.http
       .get<ApiResponse<VentasContador>>(`${this.base(idNegocio)}/ventas`, {
-        params: this.params({ periodo }),
+        params: this.params({ periodo, ...this.rangoParams(rango) }),
       })
       .pipe(map((res) => res.data ?? { soportado: false }));
+  }
+
+  /** Venta por venta, las que no tienen factura ni tiquete POS válido (restaurante). */
+  ventasSinDocumento(
+    idNegocio: number,
+    filtros: FiltrosVentasSinDocumento,
+  ): Observable<VentasSinDocumentoContador> {
+    return this.http
+      .get<ApiResponse<VentasSinDocumentoContador>>(
+        `${this.base(idNegocio)}/ventas/sin-documento`,
+        {
+          params: this.params({ ...filtros }),
+        },
+      )
+      .pipe(
+        map((res) => ({
+          soportado: false,
+          items: [],
+          pagina: 1,
+          por_pagina: 50,
+          total: 0,
+          totales: { n: 0, total: 0, propina: 0 },
+          ...(res.data ?? {}),
+        })),
+      );
   }
 
   documentos(idNegocio: number, filtros: FiltrosDocumentos): Observable<DocumentosContador> {
@@ -153,11 +196,15 @@ export class ContadorService {
 
   // ── Descargas (Blob con el Bearer: un <a href> no llevaría el token) ──
 
-  descargarVentas(idNegocio: number, periodo: string): Observable<ArchivoDescargado> {
+  descargarVentas(
+    idNegocio: number,
+    periodo: string,
+    rango: RangoDias | null = null,
+  ): Observable<ArchivoDescargado> {
     return this.archivo(
       `${this.base(idNegocio)}/ventas.xlsx`,
-      { periodo },
-      `ventas-${periodo}.xlsx`,
+      { periodo, ...this.rangoParams(rango) },
+      `ventas-${rango ? `${rango.desde}_${rango.hasta}` : periodo}.xlsx`,
     );
   }
 
@@ -176,11 +223,15 @@ export class ContadorService {
     );
   }
 
-  descargarCompras(idNegocio: number, periodo: string): Observable<ArchivoDescargado> {
+  descargarCompras(
+    idNegocio: number,
+    periodo: string,
+    rango: RangoDias | null = null,
+  ): Observable<ArchivoDescargado> {
     return this.archivo(
       `${this.base(idNegocio)}/compras.xlsx`,
-      { periodo },
-      `compras-${periodo}.xlsx`,
+      { periodo, ...this.rangoParams(rango) },
+      `compras-${rango ? `${rango.desde}_${rango.hasta}` : periodo}.xlsx`,
     );
   }
 
@@ -190,11 +241,12 @@ export class ContadorService {
     periodo: string,
     tipo?: FiltrosComprasGastos['tipo'],
     origen?: FiltrosComprasGastos['origen'],
+    rango: RangoDias | null = null,
   ): Observable<ArchivoDescargado> {
     return this.archivo(
       `${this.base(idNegocio)}/compras-gastos.xlsx`,
-      { periodo, tipo, origen },
-      `compras-y-gastos-${periodo}.xlsx`,
+      { periodo, tipo, origen, ...this.rangoParams(rango) },
+      `compras-y-gastos-${rango ? `${rango.desde}_${rango.hasta}` : periodo}.xlsx`,
     );
   }
 
@@ -210,11 +262,12 @@ export class ContadorService {
     idNegocio: number,
     periodo: string,
     origen?: FiltrosGastos['origen'],
+    rango: RangoDias | null = null,
   ): Observable<ArchivoDescargado> {
     return this.archivo(
       `${this.base(idNegocio)}/gastos.xlsx`,
-      { periodo, origen },
-      `gastos-${periodo}.xlsx`,
+      { periodo, origen, ...this.rangoParams(rango) },
+      `gastos-${rango ? `${rango.desde}_${rango.hasta}` : periodo}.xlsx`,
     );
   }
 
@@ -231,6 +284,11 @@ export class ContadorService {
   }
 
   // ── Privados ───────────────────────────────────────────────
+
+  /** `desde`/`hasta` para la query, o nada si no hay rango. */
+  private rangoParams(rango: RangoDias | null): Record<string, string> {
+    return rango ? { desde: rango.desde, hasta: rango.hasta } : {};
+  }
 
   private base(idNegocio: number): string {
     return `${this.API}/empresas/${idNegocio}`;

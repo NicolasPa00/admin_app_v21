@@ -103,6 +103,8 @@ export interface ConteoTotal {
 }
 
 export interface EmpresaResumen extends Empresa {
+  /** El rango de días pedido; null si se miró un mes entero. */
+  rango?: RangoDias | null;
   desglose_fe?: {
     por_tipo: Partial<Record<TipoDocumentoFe, ConteoTotal>>;
     impuestos: { iva: number; inc: number; otros: number };
@@ -125,6 +127,9 @@ export interface VentaDia {
   cancelados_total: number;
   cuentas_abono: number;
   cuentas_cargo: number;
+  /** Ventas del día sin factura ni POS válido, y cuánto suman. */
+  sin_documento_n?: number;
+  sin_documento_total?: number;
 }
 
 export interface ImpuestoEstimadoFila {
@@ -172,14 +177,68 @@ export interface EgresoCaja {
   ligado_a_pedido: boolean;
 }
 
+/** Un rango de días ('AAAA-MM-DD', ambos incluidos) pedido a mano; manda sobre el mes. */
+export interface RangoDias {
+  desde: string;
+  hasta: string;
+}
+
+/** Una venta cerrada que NO tiene factura ni tiquete POS válido (Ventas y caja → «Sin documento»). */
+export interface VentaSinDocumento {
+  id_orden: number;
+  numero_orden: string;
+  tipo_pedido: 'MESA' | 'LLEVAR' | 'DOMICILIO' | string;
+  fecha_cierre: string;
+  total: number;
+  propina: number;
+  medios: string | null;
+  cajero: string | null;
+  /** Estado del documento que existe pero no vale (`PRUEBAS` si es del ambiente de pruebas); null = ninguno. */
+  documento_estado: string | null;
+  /** En cola, enviándose o esperando los datos del comprador: puede resolverse solo. */
+  en_proceso: boolean;
+}
+
+export interface VentasSinDocumentoContador {
+  soportado: boolean;
+  fe_configurada?: boolean;
+  rango?: RangoDias | null;
+  items: VentaSinDocumento[];
+  pagina: number;
+  por_pagina: number;
+  total: number;
+  totales: { n: number; total: number; propina: number };
+  ventas_en_rango?: number;
+  documentadas_en_rango?: number;
+}
+
+export interface FiltrosVentasSinDocumento {
+  periodo: string;
+  desde?: string;
+  hasta?: string;
+  /** Un solo día ('AAAA-MM-DD'). */
+  dia?: string;
+  pagina?: number;
+  por_pagina?: number;
+}
+
 export interface VentasContador {
   soportado: boolean;
+  rango?: RangoDias | null;
+  fe_configurada?: boolean;
   dias?: VentaDia[];
   impuesto_estimado?: ImpuestoEstimadoFila[];
   medios?: MedioDia[];
   cierres?: CierreCaja[];
   egresos?: EgresoCaja[];
-  totales?: { pedidos: number; venta_neta: number; propina: number; egresos: number };
+  totales?: {
+    pedidos: number;
+    venta_neta: number;
+    propina: number;
+    egresos: number;
+    sin_documento_n?: number;
+    sin_documento_total?: number;
+  };
 }
 
 // ── Documentos electrónicos ────────────────────────────────
@@ -317,6 +376,8 @@ export interface ComprasContador {
 
 export interface FiltrosCompras {
   periodo: string;
+  desde?: string;
+  hasta?: string;
   filtro?: FiltroCompras;
   q?: string;
   pagina?: number;
@@ -462,6 +523,8 @@ export interface GastosContador {
 
 export interface FiltrosGastos {
   periodo: string;
+  desde?: string;
+  hasta?: string;
   origen?: FiltroOrigenGasto;
   q?: string;
   pagina?: number;
@@ -498,6 +561,8 @@ export interface ComprasGastosContador {
 
 export interface FiltrosComprasGastos {
   periodo: string;
+  desde?: string;
+  hasta?: string;
   tipo?: TipoCompraGasto;
   filtro?: FiltroCompras;
   origen?: FiltroOrigenGasto;

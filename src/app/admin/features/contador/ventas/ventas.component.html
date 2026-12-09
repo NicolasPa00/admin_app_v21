@@ -54,10 +54,20 @@
         >
           Egresos <span class="ui-filtro__n">{{ egresos().length }}</span>
         </button>
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="vista() === 'sin_documento'"
+          [attr.aria-pressed]="vista() === 'sin_documento'"
+          (click)="elegirVista('sin_documento')"
+        >
+          Sin documento electrónico
+          <span class="ui-filtro__n">{{ d.totales?.sin_documento_n ?? 0 }}</span>
+        </button>
       </div>
     </div>
 
-    <!-- Totales del mes, fijos arriba -->
+    <!-- Totales del periodo, fijos arriba -->
     <div class="ct-totales" [attr.aria-label]="'Totales de ' + mes()">
       <div>
         <p class="ct-total-label">Pedidos</p>
@@ -83,7 +93,9 @@
         <div class="ct-estado">
           <lucide-icon name="wallet" [size]="32" aria-hidden="true" />
           <p class="ct-estado-titulo">No hay ventas cerradas en {{ mes() }}</p>
-          <p class="ct-estado-desc">Este negocio no cerró ningún pedido en EscalApp ese mes.</p>
+          <p class="ct-estado-desc">
+            Este negocio no cerró ningún pedido en EscalApp en ese periodo.
+          </p>
         </div>
       } @else {
         <div class="ct-tabla-wrap">
@@ -99,6 +111,7 @@
                 <th scope="col" class="ct-num">Propina</th>
                 <th scope="col" class="ct-num">Cancelados</th>
                 <th scope="col" class="ct-num">Cuentas (abono / cargo)</th>
+                <th scope="col" class="ct-num">Sin documento</th>
               </tr>
             </thead>
             <tbody>
@@ -126,12 +139,27 @@
                   <td data-label="Cuentas (abono / cargo)" class="ct-num ct-sec">
                     {{ dinero(f.cuentas_abono) }} / {{ dinero(f.cuentas_cargo) }}
                   </td>
+                  <td data-label="Sin documento" class="ct-num">
+                    @if (f.sin_documento_n) {
+                      <button
+                        type="button"
+                        class="vt__enlace"
+                        title="Ver las ventas de este día sin factura ni tiquete POS"
+                        (click)="verSinDocumentoDelDia(f.dia)"
+                      >
+                        {{ numero(f.sin_documento_n) }}
+                        <span class="ct-sub">{{ dinero(f.sin_documento_total) }}</span>
+                      </button>
+                    } @else {
+                      <span class="ct-muted">—</span>
+                    }
+                  </td>
                 </tr>
               }
             </tbody>
             <tfoot>
               <tr>
-                <td class="ct-ancho">Total del mes</td>
+                <td class="ct-ancho">Total del periodo</td>
                 <td data-label="Pedidos" class="ct-num">{{ numero(sumaDias().pedidos) }}</td>
                 <td data-label="Venta bruta" class="ct-num ct-sec">
                   {{ dinero(sumaDias().venta_bruta) }}
@@ -150,6 +178,10 @@
                 <td data-label="Cuentas" class="ct-num ct-sec">
                   {{ dinero(sumaDias().cuentas_abono) }} / {{ dinero(sumaDias().cuentas_cargo) }}
                 </td>
+                <td data-label="Sin documento" class="ct-num">
+                  {{ numero(d.totales?.sin_documento_n ?? 0) }}
+                  <span class="ct-sub">{{ dinero(d.totales?.sin_documento_total ?? 0) }}</span>
+                </td>
               </tr>
             </tfoot>
           </table>
@@ -157,7 +189,7 @@
 
         <div class="vt__columnas">
           <article class="ct-card">
-            <h2 class="ct-card-title">Impuesto estimado del mes</h2>
+            <h2 class="ct-card-title">Impuesto estimado del periodo</h2>
             <p class="ct-card-desc">
               Estimado con la misma regla de la factura electrónica. La cifra fiscal es la de los
               documentos emitidos. La propina queda fuera de la base del INC (Ley 1935 de 2018).
@@ -196,7 +228,7 @@
           </article>
 
           <article class="ct-card">
-            <h2 class="ct-card-title">Medios de pago del mes</h2>
+            <h2 class="ct-card-title">Medios de pago del periodo</h2>
             <p class="ct-card-desc">
               Cuadra con los pedidos (venta más propina); el arqueo de cada caja está en Cierres.
             </p>
@@ -226,13 +258,141 @@
       }
     }
 
+    <!-- ── Ventas sin documento electrónico ── -->
+    @if (vista() === 'sin_documento') {
+      <div class="ct-banner ct-banner--nota" role="note">
+        <lucide-icon name="info" [size]="16" aria-hidden="true" />
+        <span>
+          Ventas cerradas en {{ mes() }} que no tienen una factura ni un tiquete POS válido
+          (aceptado por la DIAN, en producción). Los documentos de pruebas, rechazados, con error o
+          anulados no cuentan; los que están en cola o esperan datos del comprador salen con su
+          estado.
+        </span>
+      </div>
+      @if (!d.fe_configurada) {
+        <div class="ct-banner ct-banner--nota" role="note">
+          <lucide-icon name="info" [size]="16" aria-hidden="true" />
+          <span>Este negocio no emite con EscalApp: todas sus ventas aparecen sin documento.</span>
+        </div>
+      }
+      @if (dia(); as unDia) {
+        <div class="vt__dia">
+          Solo el día {{ diaCorto(unDia) }}
+          <button type="button" class="btn btn--secondary" (click)="quitarDia()">
+            Ver todos los días
+          </button>
+        </div>
+      }
+      @if (errorSinDoc(); as texto) {
+        <div class="ct-estado" role="alert">
+          <lucide-icon name="circle-alert" [size]="32" aria-hidden="true" />
+          <p class="ct-estado-titulo">No se pudieron cargar las ventas sin documento</p>
+          <p class="ct-estado-desc">{{ texto }}</p>
+          <button type="button" class="btn btn--primary" (click)="reintentar()">
+            <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
+          </button>
+        </div>
+      } @else if (cargandoSinDoc() && !sinDoc()) {
+        <div class="ct-skeleton" aria-busy="true" aria-label="Cargando las ventas sin documento">
+          <div class="ct-sk ct-sk--alto"></div>
+        </div>
+      } @else if (sinDoc(); as s) {
+        @if (s.items.length === 0) {
+          <div class="ct-estado">
+            <lucide-icon name="wallet" [size]="32" aria-hidden="true" />
+            <p class="ct-estado-titulo">Todas las ventas de {{ mes() }} tienen documento</p>
+            <p class="ct-estado-desc">No hay ventas cerradas sin factura ni tiquete POS válido.</p>
+          </div>
+        } @else {
+          <div class="ct-totales" aria-label="Totales de las ventas sin documento">
+            <div>
+              <p class="ct-total-label">Ventas sin documento</p>
+              <p class="ct-total-valor">{{ numero(s.totales.n) }}</p>
+            </div>
+            <div>
+              <p class="ct-total-label">Total sin documento</p>
+              <p class="ct-total-valor">{{ dinero(s.totales.total) }}</p>
+            </div>
+          </div>
+          <div class="ct-tabla-wrap" [attr.aria-busy]="cargandoSinDoc()">
+            <table class="ct-tabla">
+              <thead>
+                <tr>
+                  <th scope="col">Cierre</th>
+                  <th scope="col">Orden</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col" class="ct-num">Total</th>
+                  <th scope="col">Medio(s) de pago</th>
+                  <th scope="col">Cajero</th>
+                  <th scope="col">Documento</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (v of s.items; track v.id_orden) {
+                  <tr>
+                    <td data-label="Cierre" class="ct-nowrap">{{ fechaHora(v.fecha_cierre) }}</td>
+                    <td data-label="Orden" class="ct-nowrap">
+                      <b>{{ v.numero_orden }}</b>
+                    </td>
+                    <td data-label="Tipo">{{ TIPO_PEDIDO[v.tipo_pedido] || v.tipo_pedido }}</td>
+                    <td data-label="Total" class="ct-num">
+                      <b>{{ dinero(v.total) }}</b>
+                      @if (v.propina) {
+                        <span class="ct-sub">+ {{ dinero(v.propina) }} de propina</span>
+                      }
+                    </td>
+                    <td data-label="Medio(s) de pago">{{ v.medios || '—' }}</td>
+                    <td data-label="Cajero" class="ct-sec">{{ v.cajero || '—' }}</td>
+                    <td data-label="Documento">
+                      @if (v.documento_estado) {
+                        <span
+                          class="ct-pill"
+                          [class.ct-pill--aviso]="v.en_proceso"
+                          [class.ct-pill--error]="
+                            v.documento_estado === 'RECHAZADO' || v.documento_estado === 'ERROR'
+                          "
+                          >{{ estadoDocumento(v) }}</span
+                        >
+                      } @else {
+                        <span class="ct-muted">Sin documento</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td class="ct-ancho">Total ({{ numero(s.totales.n) }} ventas)</td>
+                  <td></td>
+                  <td></td>
+                  <td data-label="Total" class="ct-num">{{ dinero(s.totales.total) }}</td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+            <app-paginador
+              [pagina]="s.pagina"
+              [total]="s.total"
+              [tamano]="s.por_pagina"
+              [tamanos]="[]"
+              (cambiarPagina)="irAPagina($event)"
+            />
+          </div>
+        }
+      }
+    }
+
     <!-- ── Cierres de caja ── -->
     @if (vista() === 'cierres') {
       @if (cierres().length === 0) {
         <div class="ct-estado">
           <lucide-icon name="wallet" [size]="32" aria-hidden="true" />
           <p class="ct-estado-titulo">No hay cajas abiertas en {{ mes() }}</p>
-          <p class="ct-estado-desc">Este negocio no abrió ninguna caja en EscalApp ese mes.</p>
+          <p class="ct-estado-desc">
+            Este negocio no abrió ninguna caja en EscalApp en ese periodo.
+          </p>
         </div>
       } @else {
         @if (cierresConDiferencia() > 0) {
@@ -307,7 +467,9 @@
         <div class="ct-estado">
           <lucide-icon name="wallet" [size]="32" aria-hidden="true" />
           <p class="ct-estado-titulo">No hay egresos de caja en {{ mes() }}</p>
-          <p class="ct-estado-desc">Nadie sacó plata de las cajas de este negocio ese mes.</p>
+          <p class="ct-estado-desc">
+            Nadie sacó plata de las cajas de este negocio en ese periodo.
+          </p>
         </div>
       } @else {
         <div class="ct-tabla-wrap">

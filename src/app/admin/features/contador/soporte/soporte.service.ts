@@ -45,8 +45,14 @@ export class SoporteContadorService {
   private readonly http = inject(HttpClient);
   private readonly API = `${environment.apiUrl}/contador/empresas`;
 
-  listar(idNegocio: number, periodo: string): Observable<ListaSoporte> {
-    const params = new HttpParams().set('periodo', periodo);
+  listar(
+    idNegocio: number,
+    periodo: string,
+    rango: { desde: string; hasta: string } | null = null,
+  ): Observable<ListaSoporte> {
+    let params = new HttpParams().set('periodo', periodo);
+    // Un rango de días a mano manda sobre el mes (2026-12-09).
+    if (rango) params = params.set('desde', rango.desde).set('hasta', rango.hasta);
     return this.http
       .get<ApiResponse<ListaSoporte>>(`${this.API}/${idNegocio}/soporte`, { params })
       .pipe(map((r) => r.data as ListaSoporte));
