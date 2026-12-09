@@ -1,6 +1,6 @@
 <dialog
   #dialogo
-  class="em-dialogo em-dialogo--estrecho"
+  class="em-dialogo es-modal__tarjeta em-dialogo--estrecho"
   aria-labelledby="tcd-titulo"
   (cancel)="$event.preventDefault(); cerrar()"
 >
@@ -126,7 +126,7 @@
     }
   </form>
 
-  <footer class="em-pie">
+  <footer class="em-pie es-modal__pie">
     <button type="button" class="btn btn--outline" [disabled]="enviando()" (click)="cerrar()">
       Cancelar
     </button>

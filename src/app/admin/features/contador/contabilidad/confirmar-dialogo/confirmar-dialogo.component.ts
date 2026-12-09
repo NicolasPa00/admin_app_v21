@@ -35,7 +35,7 @@ import { ModalCabeceraComponent } from '../../../../../shared/modal-cabecera/mod
   template: `
     <dialog
       #dialogo
-      class="em-dialogo em-dialogo--estrecho"
+      class="em-dialogo es-modal__tarjeta em-dialogo--estrecho"
       [attr.aria-labelledby]="id + '-titulo'"
       (cancel)="$event.preventDefault(); cerrar()"
     >
@@ -71,7 +71,7 @@ import { ModalCabeceraComponent } from '../../../../../shared/modal-cabecera/mod
           </div>
         }
       </form>
-      <footer class="em-pie">
+      <footer class="em-pie es-modal__pie">
         <button type="button" class="btn btn--outline" [disabled]="enviando()" (click)="cerrar()">
           Cancelar
         </button>

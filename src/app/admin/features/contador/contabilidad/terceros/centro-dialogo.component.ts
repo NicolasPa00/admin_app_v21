@@ -36,7 +36,7 @@ const CODIGO = /^[A-Za-z0-9._-]{1,20}$/;
   template: `
     <dialog
       #dialogo
-      class="em-dialogo em-dialogo--estrecho"
+      class="em-dialogo es-modal__tarjeta em-dialogo--estrecho"
       aria-labelledby="ccd-titulo"
       (cancel)="$event.preventDefault(); cerrar()"
     >
@@ -92,7 +92,7 @@ const CODIGO = /^[A-Za-z0-9._-]{1,20}$/;
           </div>
         }
       </form>
-      <footer class="em-pie">
+      <footer class="em-pie es-modal__pie">
         <button type="button" class="btn btn--outline" [disabled]="enviando()" (click)="cerrar()">
           Cancelar
         </button>

@@ -7,7 +7,9 @@
 
   &__tarjetas {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+    /* Con Gastos, DS e «Ingresos − gastos» son hasta 7 tarjetas: a 210 px cabían 5 por fila y los
+       montos de 8 cifras se partían por la mitad. A 250 px van 4 por fila en escritorio. */
+    grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
     gap: 0.9rem;
     min-width: 0;
   }
@@ -55,7 +57,8 @@
     line-height: 1.2;
     color: var(--color-text-primary);
     font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
+    /* Un monto no se parte entre dígitos; solo si no cabe ni solo (cifras de miles de millones). */
+    overflow-wrap: break-word;
 
     &--texto {
       font-size: var(--font-size-base);

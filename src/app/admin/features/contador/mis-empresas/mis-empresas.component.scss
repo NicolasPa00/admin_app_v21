@@ -75,6 +75,8 @@
 
 // «(indicativo)» junto a «Cobrado − compras − gastos»: apagado, para que no parezca un estado de resultados.
 .es-negocio__indicativo {
+  /* La capa es flexible: el espacio del HTML entre el monto y esto se pierde. */
+  margin-left: 0.3em;
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
 }
