@@ -186,6 +186,35 @@ describe('ComprasGastosEmpresaComponent — una sola pestaña', () => {
     expect(filas[1].textContent).toContain('Consumidor final / Otros');
   });
 
+  it('lo que anotó el negocio sale marcado «Registrado por el negocio», sin documento soporte (fase 4)', async () => {
+    const delNegocio = gasto(9, {
+      origen: 'negocio',
+      concepto: 'Recibo de luz',
+      tercero: 'Cedenar',
+      categoria: 'SERVICIOS_PUBLICOS',
+      con_factura_electronica: true,
+      registrado_por_negocio: true,
+      estado: 'REGISTRADA',
+    });
+    const lista = datos({
+      origenes_disponibles: ['negocio', 'portal'],
+      items: [delNegocio, compra(1, { registrado_por_negocio: true })] as never,
+      total: 2,
+    });
+    const { f, el } = await montar({}, lista);
+    const filas = [...el.querySelectorAll('tbody tr')];
+    expect(filas[0].textContent).toContain('Registrado por el negocio');
+    expect(filas[0].textContent).toContain('Servicios públicos');
+    expect(filas[1].textContent).toContain('Registrado por el negocio');
+    expect(el.textContent).toContain('ya lo anotó el restaurante');
+    const c = f.componentInstance as unknown as {
+      puedeSoportar(x: unknown): boolean;
+      conFacturaElectronica(x: unknown): boolean;
+    };
+    expect(c.puedeSoportar(delNegocio)).toBe(false);
+    expect(c.conFacturaElectronica(delNegocio)).toBe(true);
+  });
+
   it('pinta el medio de cada fila con su palabra', async () => {
     const { el } = await montar({}, datos());
     const pills = [...el.querySelectorAll('tbody tr')].map((tr) =>

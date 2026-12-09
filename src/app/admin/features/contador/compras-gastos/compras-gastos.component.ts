@@ -15,6 +15,7 @@ import {
   CircleCheck,
   Coins,
   FileText,
+  Info,
   Paperclip,
   Pencil,
   Plus,
@@ -51,7 +52,7 @@ import {
   porcentaje,
 } from '../contador-utils';
 import { SoporteContadorService } from '../soporte/soporte.service';
-import { SoporteDeCompras } from '../soporte/soporte.models';
+import { OrigenGastoSoporte, SoporteDeCompras } from '../soporte/soporte.models';
 import { DsDialogoComponent } from '../soporte/ds-dialogo/ds-dialogo.component';
 import { RegistroDialogoComponent } from '../registros/registro-dialogo/registro-dialogo.component';
 import { EgresoDialogoComponent } from '../registros/egreso-dialogo/egreso-dialogo.component';
@@ -61,9 +62,15 @@ import { MEDIOS_REGISTRO, MedioRegistro, textoCategoria } from '../registros/reg
 const POR_PAGINA = 50;
 const VISTAS: TipoCompraGasto[] = ['todo', 'compras', 'gastos'];
 const FILTROS: FiltroCompras[] = ['todas', 'sin_adjunto', 'con_adjunto', 'efectivo', 'sin_medio'];
-const ORIGENES: OrigenGasto[] = ['caja', 'escalapp', 'portal'];
+const ORIGENES: OrigenGasto[] = ['caja', 'negocio', 'escalapp', 'portal'];
+/**
+ * Los orígenes a los que se les pregunta por su documento soporte. Los gastos que el restaurante
+ * anota (`negocio`) todavía no llevan DS: es la fase 4 de Compras y gastos.
+ */
+const ORIGENES_CON_DS: OrigenGastoSoporte[] = ['caja', 'escalapp', 'portal'];
 const TEXTO_ORIGEN: Record<OrigenGasto, string> = {
   caja: 'Caja',
+  negocio: 'Del negocio',
   escalapp: 'EscalApp',
   portal: 'Portal',
 };
@@ -102,6 +109,7 @@ const SIN_SOPORTE: SoporteDeCompras = { habilitado: false, documentos: {} };
         CircleCheck,
         Coins,
         FileText,
+        Info,
         Paperclip,
         Pencil,
         Plus,
@@ -335,6 +343,8 @@ export class ComprasGastosEmpresaComponent {
     if (this.esCompra(f))
       return !this.esPortal(f) || (!f.con_factura_electronica && !f.impuesto_registrado);
     if (f.sin_tasa || f.monto == null) return false;
+    // Un gasto que anotó el restaurante aún no lleva DS (fase 4); el backend también lo rechaza.
+    if (f.origen === 'negocio') return false;
     return f.origen !== 'portal' || (!f.con_factura_electronica && !f.impuesto);
   }
 
@@ -360,8 +370,17 @@ export class ComprasGastosEmpresaComponent {
   }
 
   protected conFacturaElectronica(f: FilaCompraGasto): boolean {
-    return this.esPortal(f) && !!f.con_factura_electronica && f.estado !== 'ANULADA';
+    const anotado = this.esPortal(f) || (this.esGasto(f) && f.origen === 'negocio');
+    return anotado && !!f.con_factura_electronica && f.estado !== 'ANULADA';
   }
+
+  /** Lo anotó el propio negocio en su pantalla de Compras y gastos (no la contadora ni la caja). */
+  protected delNegocio(f: FilaCompraGasto): boolean {
+    return !!f.registrado_por_negocio;
+  }
+
+  /** ¿Hay en la lista algo que el negocio ya anotó? Entonces se recuerda no volver a registrarlo. */
+  protected readonly hayDelNegocio = computed(() => this.items().some((f) => this.delNegocio(f)));
 
   /** Corregir y anular: solo registros del portal vigentes, sin documento soporte, y solo quien puede emitir. */
   protected puedeEditar(f: FilaCompraGasto): boolean {
@@ -388,7 +407,7 @@ export class ComprasGastosEmpresaComponent {
     };
     compras('restaurante', comprasDe(false), 'COMPRA:caja');
     compras('portal', comprasDe(true), 'COMPRA:portal');
-    for (const o of ORIGENES) {
+    for (const o of ORIGENES_CON_DS) {
       const ids = gastosDe(o);
       if (ids.length)
         pedidos.push({
@@ -492,9 +511,11 @@ export class ComprasGastosEmpresaComponent {
       });
       return;
     }
+    // Un gasto que anotó el negocio aún no lleva DS (fase 4): `puedeSoportar` no ofrece el botón.
+    if (f.origen === 'negocio') return;
     this.dialogoDs()?.abrirGasto({
       id: f.id,
-      gasto: f.origen as OrigenGasto,
+      gasto: f.origen,
       fecha: f.fecha,
       referencia: f.referencia,
       concepto: f.concepto,

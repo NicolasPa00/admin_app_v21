@@ -428,6 +428,8 @@ export interface CompraContador {
   motivo_anulacion?: string | null;
   /** El proveedor es «Consumidor final / Otros»: no lleva documento soporte. */
   tercero_generico?: boolean;
+  /** La registró el negocio en su pantalla de Compras (las de `caja`). */
+  registrado_por_negocio?: boolean;
 }
 
 export interface TotalesCompras {
@@ -510,6 +512,8 @@ export interface InformeEfectivo {
     efectivo_gastos?: number;
     /** Gastos que la contadora registró en el portal (aparte de los de caja). */
     gastos_portal?: number;
+    /** Gastos que el restaurante anotó en su pestaña «Gastos» (desde 2026-12-09). */
+    gastos_negocio?: number;
     bancarizado: number;
     sin_medio: number;
     n_sin_medio: number;
@@ -533,7 +537,12 @@ export interface InformeEfectivo {
 
 // ── Gastos (de caja del restaurante y de EscalApp) ─────────
 
-export type OrigenGasto = 'caja' | 'escalapp' | 'portal';
+/**
+ * De dónde sale un gasto: egreso de la `caja` del restaurante, lo que el restaurante anotó en su
+ * pestaña «Gastos» de Compras y gastos (`negocio`, desde 2026-12-09), la cartera de `escalapp`, o lo
+ * que la contadora registró en el `portal`.
+ */
+export type OrigenGasto = 'caja' | 'negocio' | 'escalapp' | 'portal';
 /** Lo que se pide a la lista de gastos: un origen o `todos` (el predeterminado). */
 export type FiltroOrigenGasto = OrigenGasto | 'todos';
 
@@ -588,6 +597,10 @@ export interface GastoContador {
   falta?: ('categoria' | 'proveedor')[];
   /** El proveedor es «Consumidor final / Otros»: no lleva documento soporte. */
   tercero_generico?: boolean;
+  /** Lo anotó el propio negocio en su pestaña «Gastos» (origen `negocio`). */
+  registrado_por_negocio?: boolean;
+  /** Origen `negocio`: ¿trae foto o PDF del recibo? */
+  adjunto?: 'CON_ADJUNTO' | 'SIN_ADJUNTO';
 }
 
 export interface GastosContador {

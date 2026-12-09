@@ -71,3 +71,16 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+// «¿Ya está anotado?»: lo que se parece, antes de «Sí, guardar». Avisa, no bloquea.
+.rg-parecidos {
+  margin-top: 0.75rem;
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    margin: 0.35rem 0;
+  }
+}

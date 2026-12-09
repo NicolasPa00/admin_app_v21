@@ -38,6 +38,28 @@
   }
 }
 
+.cg__negocio {
+  margin-left: 0.35rem;
+  background: var(--color-surface-sunken, var(--color-bg));
+  color: var(--color-text-secondary);
+}
+
+.cg__nota-negocio {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--color-text-secondary);
+
+  lucide-icon {
+    display: flex;
+    flex: none;
+    margin-top: 2px;
+    line-height: 0;
+  }
+}
+
 .cg__portal {
   margin-left: 0.35rem;
   background: color-mix(in oklab, var(--color-primary) 12%, var(--color-surface));
