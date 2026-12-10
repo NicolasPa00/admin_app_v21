@@ -186,6 +186,10 @@ export class ComprasGastosEmpresaComponent {
   protected readonly avisoCaja = computed(
     () => !this.sinCaja() && (this.vista() === 'compras' || this.origenes().includes('caja')),
   );
+  /** Aviso discreto de posible doble conteo de nómina (2026-12-10); no se pinta viendo solo compras. */
+  protected readonly avisoNomina = computed(() =>
+    this.vista() === 'compras' ? null : this.estado.avisoNomina(),
+  );
   protected readonly hayPortal = computed(() => this.items().some((f) => f.origen === 'portal'));
   protected readonly hayEgresosCaja = computed(() =>
     this.items().some((f) => this.esGasto(f) && f.origen === 'caja'),

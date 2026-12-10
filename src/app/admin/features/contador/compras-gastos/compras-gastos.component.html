@@ -275,6 +275,16 @@
       </p>
     }
 
+    @if (avisoNomina()) {
+      <p class="cg__nota-negocio cg__nota-nomina" role="note">
+        <lucide-icon name="info" [size]="14" aria-hidden="true" />
+        <span>
+          En {{ mes() }} hay gastos de «Nómina» y también nómina electrónica. El pago anotado como
+          gasto y la nómina electrónica pueden ser el mismo: si es así, cuéntalo una sola vez.
+        </span>
+      </p>
+    }
+
     @if (items().length === 0) {
       <div class="ct-estado">
         <lucide-icon name="shopping-cart" [size]="32" aria-hidden="true" />

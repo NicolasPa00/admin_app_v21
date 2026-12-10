@@ -113,7 +113,8 @@ describe('ComprasGastosEmpresaComponent — una sola pestaña', () => {
     {
       efectivo = informe(),
       rol = 'CONTADOR',
-    }: { efectivo?: InformeEfectivo | null; rol?: string } = {},
+      alertas = [],
+    }: { efectivo?: InformeEfectivo | null; rol?: string; alertas?: unknown[] } = {},
   ) {
     const params = convertToParamMap(query);
     TestBed.configureTestingModule({
@@ -132,7 +133,7 @@ describe('ComprasGastosEmpresaComponent — una sola pestaña', () => {
     http = TestBed.inject(HttpTestingController);
     const estado = TestBed.inject(FichaEstado);
     estado.fijar(41, '2026-11');
-    estado.ponerResumen({ rol } as never);
+    estado.ponerResumen({ rol, alertas } as never);
     const f = TestBed.createComponent(ComprasGastosEmpresaComponent);
     f.detectChanges();
     await f.whenStable();
@@ -353,6 +354,18 @@ describe('ComprasGastosEmpresaComponent — una sola pestaña', () => {
     expect(texto).toContain('¿Qué pagó el negocio?');
     expect(texto).toContain('Algo para vender o preparar');
     expect(texto).toContain('Algo para funcionar');
+  });
+
+  it('con gastos «Nómina» y nómina electrónica en el periodo, un aviso discreto (no viendo solo compras)', async () => {
+    const alertas = [{ codigo: 'NOMINA_DOBLE_CONTEO', nivel: 'INFO', cantidad: 1, texto: 'x' }];
+    let { el } = await montar({}, datos(), { alertas });
+    expect(el.querySelector('.cg__nota-nomina')?.textContent).toContain('cuéntalo una sola vez');
+    TestBed.resetTestingModule();
+    ({ el } = await montar({ ver: 'compras' }, datos(), { alertas }));
+    expect(el.querySelector('.cg__nota-nomina')).toBeNull();
+    TestBed.resetTestingModule();
+    ({ el } = await montar({}, datos()));
+    expect(el.querySelector('.cg__nota-nomina')).toBeNull();
   });
 
   it('quien no puede registrar (solo lectura) no ve el botón', async () => {

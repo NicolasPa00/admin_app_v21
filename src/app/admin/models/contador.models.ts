@@ -18,6 +18,8 @@ export type CodigoAlerta =
   | 'CAJA_ABIERTA_VIEJA'
   | 'FISCAL_INCOMPLETO'
   | 'COMPRAS_SIN_ADJUNTO'
+  /** Gastos «Nómina» y nómina electrónica en el mismo periodo (2026-12-10): solo informa. */
+  | 'NOMINA_DOBLE_CONTEO'
   | 'SIN_DATOS';
 
 export interface AlertaEmpresa {
