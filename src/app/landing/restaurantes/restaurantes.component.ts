@@ -14,13 +14,7 @@ import { AssetService } from '../../core/services/asset.service';
 import { SeoService } from '../../core/services/seo.service';
 import { montarEntradas } from '../shared/entradas';
 import { abrirPruebaSiLaPiden } from '../shared/abrir-prueba';
-import {
-  PlanFe,
-  TRAMOS_FE,
-  calcularFe,
-  eleccionFe,
-  indiceTramoFe,
-} from '../shared/facturacion';
+import { PlanFe, TRAMOS_FE, calcularFe, eleccionFe, indiceTramoFe } from '../shared/facturacion';
 import {
   Ciclo,
   ahorroAnual,
@@ -30,89 +24,97 @@ import {
   sufijoCiclo,
 } from '../shared/ciclo';
 import { CicloSelectorComponent } from '../shared/ciclo-selector.component';
-import { PreciosCondicionesComponent } from '../shared/precios-condiciones.component';
 import { TemaSelectorComponent } from '../shared/tema-selector.component';
 import { PruebaGratisStore } from '../shared/prueba-gratis.store';
+import { CuentaMetaComponent } from './cuenta-meta.component';
+import { LetraPequenaComponent } from './letra-pequena.component';
+import { Burbuja, ChatPortadaComponent } from './chat-portada.component';
+import { CifraReal, CifrasRealesComponent } from './cifras-reales.component';
 import { environment } from '../../../environments/environment';
 
 /**
- * La página del motor de restaurante — «El pase».
+ * La página del motor de restaurante — v4 (2026-12-09).
+ *
+ * Dirección y respuesta a cada comentario del dueño en
+ * `entregables/maquetas/landing-restaurante-vino/v4/final/LEEME.md`.
  *
  * ## La idea
  *
- * La página entera es un relevo: llega el mensaje, el asistente contesta, el pedido entra al panel,
- * la comanda sale en cocina, el dinero aparece en caja. Lo que se enseña es la interfaz de verdad;
- * lo único dibujado a mano es el chat, porque es lo que se anima.
+ * UN pedido cuenta la página: Esteban escribe por WhatsApp a las 7:17 p. m. pidiendo un domicilio
+ * a Las Cuadras, avisa que es alérgico al maní y el asistente le arma 1 doble y 1 clásica por
+ * $54.000. Ese pedido es la tarjeta #0030 que se ve en Despacho, la comanda que se ve en Cocina,
+ * el aviso de «listo» y una línea más en la caja y en los reportes. Las pantallas son REALES del
+ * sistema (capturadas con el reloj del navegador fijo a las 7:31 p. m.); la conversación es una
+ * demostración escrita y lo dice.
  *
- * ## Las tres reglas que la gobiernan
+ * El color trabaja en campos —lino, vino, orujo y sus mezclas con `color-mix`— y la uchuva es una
+ * luz pequeña sobre lo oscuro. Escala mesurada: nada de titulares ni cifras gigantes (v2 rechazada).
  *
- * 1. **La primera pantalla dice qué es, para quién y qué hace, en palabras llanas.** Sin acertijo:
- *    un extraño que la mire cinco segundos tiene que poder decir qué es esto y qué hacer. Por eso
- *    el titular no lleva ninguna palabra coloreada ni etiqueta encima, y el botón dice lo que pasa
- *    al pulsarlo.
- * 2. **Todo se demuestra solo al entrar en pantalla.** La escena del héroe se representa sola una
- *    vez; las cifras se cuentan solas; el relevo lo mueve el scroll. El visitante puede tomar el
- *    control («Ver otra vez», las etiquetas del relevo), nunca al revés. El intento anterior
- *    esperaba a que alguien moviera un control y se quedaba mudo si nadie lo tocaba.
- * 3. **Marco con tope de ancho.** Nada se mide en `vw`. El contenido vive dentro de `.marco`
- *    (1280 px) y solo los campos de color sangran. El intento anterior no se probó por encima de
- *    1440 y a 1920 se desarmaba.
+ * ## Lo que se mueve, y por qué
  *
- * ## Qué NO se hace aquí
+ * 1. **La escena de la portada** (una vez, al entrar): el chat se escribe solo y, al terminar, el
+ *    pedido cruza como tarjeta hacia Despacho y su tarjeta #0030 se marca.
+ * 2. **El recorrido del pedido**: cinco pasos que avanzan solos mientras están a la vista. A mitad
+ *    de cada paso la cámara se acerca UNA vez al detalle que importa, con un recuadro vino y una
+ *    nota. Se pausa con el botón, al pasar el ratón o al enfocarlo, y **se detiene del todo** en
+ *    cuanto el visitante elige un paso: desde ahí manda él. Con movimiento reducido no avanza ni
+ *    se acerca: el recuadro y la nota se ven sobre la pantalla entera.
+ * 3. **Las cifras** se cuentan una vez al entrar.
  *
- * Ni etiquetas sobre los títulos, ni 01/02/03, ni filetes de 1 px, ni degradados, ni tarjetas con
- * icono arriba, ni sombras en reposo, ni versalitas rastreadas, ni una palabra del titular
- * coloreada. Son las ocho convenciones que tumbaron el primer intento.
- *
- * Y nada inventado: ni clientes, ni logos, ni citas, ni estadísticas. Las cuatro cifras son de
- * producción (un restaurante, 30 días) y se dicen con esa salvedad delante.
+ * Nada usa `IntersectionObserver`: con SSR + hidratación se engancha a nodos huérfanos (ver
+ * `montarObservadores`).
  */
 
-/** Una parada del relevo: una captura del producto y la frase llana que la explica. */
-interface ParadaRelevo {
+/** Un paso del recorrido: una captura del producto, la frase llana y el detalle que se acerca. */
+interface Paso {
   id: string;
-  /** La etiqueta del salto manual. */
+  /** La etiqueta del botón del paso. */
   etiqueta: string;
   titulo: string;
   frase: string;
-  /**
-   * Tres cosas concretas que se ven en esa misma captura.
-   *
-   * No son adorno: sin ellas la columna de texto quedaba con dos líneas frente a una captura de
-   * 450 px de alto, y a 1366×768 la sección se leía como una página a medio hacer.
-   */
+  /** Tres cosas concretas que se ven en esa misma captura. */
   detalles: string[];
-  /** El archivo dentro de `images/producto/`. */
-  imagen: string;
   /** Lo que lee quien no ve la imagen. Describe la pantalla, no la repite. */
   alt: string;
+  /** El archivo de la captura (`<imagen>-1280.webp`, `-640.webp` y `-movil.webp`). */
+  imagen: string;
+  /** El detalle al que se acerca la cámara: su centro (en % de la captura) y cuánto. */
+  zoom: { x: number; y: number; s: number };
+  /** El recuadro vino sobre el detalle, en % de la captura. */
+  foco: { l: number; t: number; w: number; h: number };
+  /** La nota corta que acompaña al acercamiento. */
+  nota: string;
+  /** La nota va a la derecha cuando el detalle acercado ocupa la izquierda (no lo tapa). */
+  notaDerecha?: boolean;
+  /** La cámara ya abre sobre el detalle (sin partir de la pantalla entera): la portada acaba de mostrar esa pantalla. */
+  abreCerca?: boolean;
+}
+
+/** Lo que pasa en el salón y lo que el cliente lleva en la mano. */
+interface Punto {
+  titulo: string;
+  frase: string;
+}
+
+/** Un paso del cierre: lo que pasa el día que te registras y los que siguen. */
+interface PasoPrueba {
+  cuando: string;
+  que: string;
 }
 
 /**
  * Un plan, como se ve en su tarjeta. Lo completo vive en la tabla de `COMPARACION`.
- *
- * La tarjeta del asistente NO repite lo del Emprendedor: arranca con «Todo lo del Emprendedor,
- * más:» y enseña solo lo que la distingue. Antes repetía cuatro líneas de la otra y la diferencia
- * —que es el titular de la sección— había que buscarla.
  */
 interface Plan {
   id: 'base' | 'asistente';
   nombre: string;
-  /** Lo que cuesta al mes, en pesos. El año y lo que se ahorra salen de `shared/ciclo.ts`. */
   mensual: number;
   que: string;
-  /** La línea que abre la lista, cuando la lista es «lo de antes, más esto». */
   antesDeLista?: string;
-  /** Lo que se ve en la tarjeta. Seis, no más. */
   destacados: string[];
-  /** La diferencia entre los dos, dicha con las mismas palabras en ambos. */
   sello: string;
 }
 
-/**
- * Una fila de la tabla que compara los dos planes. `true` es un visto, `false` una raya («no
- * incluido») y un texto se escribe tal cual (las cantidades: «8», «10»).
- */
 interface FilaComparada {
   texto: string;
   base: boolean | string;
@@ -124,143 +126,186 @@ interface GrupoComparado {
   filas: FilaComparada[];
 }
 
-/** Una cifra real de producción, con lo que significa exactamente. */
-interface CifraReal {
-  valor: number;
-  titulo: string;
-  /** De dónde sale. Sin esto una cifra es una afirmación, no un dato. */
-  definicion: string;
-}
-
-/** Una burbuja del chat. El único trozo de interfaz dibujado a mano, porque es lo que se anima. */
-interface Burbuja {
-  de: 'cliente' | 'asistente';
-  texto: string;
-  hora: string;
-}
-
-const PARADAS: ParadaRelevo[] = [
+/**
+ * El recorrido del pedido de Esteban (#0030). Capturas del sistema rediseñado en
+ * `images/restaurante-vino/`, tomadas con el reloj fijo a las 7:31 p. m. del 8-dic para que los
+ * tiempos se lean normales. Las coordenadas de `zoom` y `foco` son de la captura de 1280×800.
+ */
+const PASOS: Paso[] = [
   {
     id: 'despacho',
     etiqueta: 'Despacho',
-    titulo: 'El pedido entra solo',
+    titulo: 'El pedido entra solo a Despacho',
     frase:
-      'Nadie lo copia a mano del chat. Llega con los productos, las adiciones, la dirección y la forma de pago que acordó el asistente.',
+      'Nadie lo copia del chat. La tarjeta #0030 llega con los platos, la dirección, el barrio y la alergia que dijo Esteban, marcada como de WhatsApp.',
     detalles: [
-      'Para llevar y domicilio, separados',
-      'Teléfono, dirección y notas del cliente',
+      'Para llevar, domicilio y WhatsApp, separados',
+      'El tiempo que lleva cada pedido',
       'Se cobra y se imprime sin salir de aquí',
     ],
-    imagen: 'pedidos',
-    alt: 'Pantalla de despacho: una tarjeta por pedido, con el cliente, los productos, el total y el botón de cobrar.',
-  },
-  {
-    id: 'mesas',
-    etiqueta: 'Mesas',
-    titulo: 'Sabes qué mesa lleva qué',
-    frase:
-      'El mapa del salón con lo que cada mesa tiene consumido. Se añade un plato desde la mesa y la cuenta va sola.',
-    detalles: [
-      'Por pisos y zonas, como está el local',
-      'Cuánto lleva y cuánto tiempo ocupada',
-      'Se cobra completa o por partes',
-    ],
-    imagen: 'mesas',
-    alt: 'Mapa del salón con las mesas ocupadas y libres y el consumo de cada una.',
+    alt: 'Pantalla de Despacho con siete pedidos. El primero, #0030, es un domicilio de WhatsApp a la Cra 27 # 18-45, barrio Las Cuadras, de Esteban Villota, con la nota «Tocar el timbre dos veces · Alergia al maní» y un total de $54.000.',
+    imagen: 'despacho',
+    zoom: { x: 45.8, y: 56.25, s: 1.6 },
+    foco: { l: 20.6, t: 30.6, w: 24.9, h: 50.3 },
+    nota: 'La alergia viaja con el pedido. Nadie la tiene que recordar.',
+    notaDerecha: true,
+    abreCerca: true,
   },
   {
     id: 'cocina',
     etiqueta: 'Cocina',
-    titulo: 'La comanda sale donde toca',
+    titulo: 'La comanda sale con su nota',
     frase:
-      'Cada plato va a su cocina. Si el pedido toca dos, salen dos comandas, y la adición nunca se va a la cocina equivocada.',
+      'Cada plato va a su cocina, en un tablero que se lee desde lejos. La nota del maní va en rojo, encima de los platos, y el tiempo corre a la vista.',
     detalles: [
       'Pendiente, en preparación y listo',
-      'El tiempo de la comanda más antigua',
-      'Las notas del cliente, con su alergia',
+      'Lo que hay por preparar, sumado arriba',
+      'Pantalla completa para la cocina',
     ],
+    alt: 'Tablero oscuro de cocina en tres columnas. En «En preparación», el pedido #0030 a domicilio lleva 12 minutos, con la nota «Alergia al maní: nada con salsa de maní» y sus dos hamburguesas.',
     imagen: 'cocina',
-    alt: 'Pantalla de cocina con las comandas pendientes y el tiempo que lleva cada una.',
+    zoom: { x: 46.7, y: 45.4, s: 1.95 },
+    foco: { l: 47.6, t: 30.1, w: 22.9, h: 41.4 },
+    nota: '12 minutos en preparación, con la alergia encima de los platos.',
+  },
+  {
+    id: 'aviso',
+    etiqueta: 'Aviso',
+    titulo: 'Esteban se entera sin que lo llames',
+    frase:
+      'Cuando el pedido está listo, un botón le avisa por WhatsApp, en el mismo chat donde pidió. Todas las conversaciones quedan en tu bandeja y contestas tú cuando quieras.',
+    detalles: [
+      'Aviso de pedido listo por WhatsApp',
+      'Si tomas una conversación, el asistente se aparta',
+      'Con el número oficial de tu negocio',
+    ],
+    alt: 'Bandeja de WhatsApp dentro del sistema, a las 7:41 p. m.: la conversación de Esteban Villota abierta, con su pedido y, al final, el aviso «tu pedido #0030 está listo y ya sale para la Cra 27 # 18-45».',
+    imagen: 'whatsapp',
+    zoom: { x: 76, y: 60, s: 1.45 },
+    foco: { l: 59.9, t: 63.6, w: 37.8, h: 10.6 },
+    nota: 'El aviso llega al mismo chat donde pidió, 22 minutos después.',
   },
   {
     id: 'caja',
     etiqueta: 'Caja',
     titulo: 'El turno cuadra',
     frase:
-      'Abres, cobras en efectivo, transferencia o lo que sea, y cierras. El arqueo sale con el desglose y con quién cobró cada cosa.',
+      'Los $54.000 entran a la caja con la forma de pago que acordó el asistente. Al cerrar, el sistema te dice cuánto debería haber en el cajón.',
     detalles: [
-      'Base de apertura, ingresos y egresos',
+      'Base, ingresos y egresos del turno',
       'Desglose por cada forma de pago',
-      'Lo que debería haber en el cajón',
+      'Cobro con la orden de pago en papel',
     ],
+    alt: 'Pantalla de Caja: base de apertura de $200.000, ingresos de $516.800, egresos en cero y $716.800 que debería haber en caja, con el desglose de efectivo y transferencia.',
     imagen: 'caja',
-    alt: 'Pantalla de caja con el turno abierto, los movimientos y el total por forma de pago.',
+    zoom: { x: 59.05, y: 56.9, s: 1.27 },
+    foco: { l: 78.2, t: 50.2, w: 19.5, h: 18 },
+    nota: 'Lo que debería haber en el cajón, sumando todas las formas de pago.',
   },
   {
     id: 'reportes',
     etiqueta: 'Reportes',
-    titulo: 'Al final del mes lo sabes',
+    titulo: 'Y a fin de mes, el pedido es un dato',
     frase:
-      'Qué se vendió, a qué hora, qué dejó cada plato y qué día de la semana trabaja de verdad.',
+      'Qué se vendió, cuándo, en mesa, para llevar o a domicilio, y cuánto dejó cada plato. Comparado con el mes anterior y listo para Excel o PDF.',
     detalles: [
       'Ventas por día, producto y persona',
       'Costo y ganancia de cada plato',
-      'Se exporta a Excel y a PDF',
+      'Comparado con el periodo anterior',
     ],
+    alt: 'Pantalla de reportes: ventas totales, órdenes cobradas y ticket promedio de 30 días, la curva de ventas por día y la distribución entre mesa, para llevar y domicilio.',
     imagen: 'reportes',
-    alt: 'Informes de ventas con las gráficas por día y el detalle por producto.',
+    zoom: { x: 59.05, y: 60.6, s: 1.27 },
+    foco: { l: 20.6, t: 64.6, w: 44.4, h: 35.4 },
+    nota: 'Las ventas cobradas de cada día del mes.',
+    notaDerecha: true,
+  },
+];
+
+/** Cuánto se queda cada paso antes de pasar solo al siguiente. */
+const MS_POR_PASO = 6500;
+
+/** El salón y lo que el cliente lleva en la mano: se dicen, no se dibujan. */
+const PUNTOS: Punto[] = [
+  {
+    titulo: 'La carta, en el celular del cliente',
+    frase:
+      'Un QR en cada mesa abre tu carta en tu propia dirección. La cargas a mano o con IA, desde un PDF o fotos.',
+  },
+  {
+    titulo: 'Factura electrónica cuando te la pidan',
+    frase:
+      'En cada cobro eliges si va con factura ante la DIAN. Le llega por correo al cliente, con tu marca.',
+  },
+  {
+    titulo: 'El inventario se descuenta solo',
+    frase:
+      'Cada plato resta sus ingredientes al venderse, y ves el costo y lo que deja. Si no lo usas, se apaga.',
   },
 ];
 
 /**
- * Las cifras publicables. Producción, un restaurante, ventana de 30 días.
- *
- * Las definiciones son las de `admin_ws/app_core/asistente/resumenNegocio.js`. Van las cuatro al
- * mismo tamaño **a propósito**, incluida la que dice que el asistente no pudo: un producto temprano
- * que publica lo que no hace se cree más que uno que solo publica lo que sí.
+ * Las cifras publicables. Producción, un restaurante (Zona Burger), 9-nov → 8-dic-2026, 30 días.
+ * Definiciones de `admin_ws/app_core/asistente/resumenNegocio.js`, con la de personas corregida
+ * (teléfonos distintos del mes, no solo conversaciones nuevas). Van las cuatro al mismo tamaño,
+ * incluida la que dice que el asistente no pudo. El dinero NO se publica sin permiso del dueño.
  */
 const CIFRAS: CifraReal[] = [
   {
-    valor: 580,
-    titulo: 'personas atendidas',
-    definicion: 'Conversaciones distintas que el asistente contestó.',
+    valor: 615,
+    titulo: 'personas le escribieron',
+    definicion: 'Teléfonos distintos que escribieron al asistente en el mes.',
   },
   {
-    valor: 480,
+    valor: 768,
     titulo: 'pedidos tomados por el asistente',
-    definicion: 'Pedidos que quedaron armados de principio a fin sin que interviniera nadie.',
+    definicion: 'Armados de principio a fin y dejados en Despacho, como el de Esteban.',
   },
   {
-    valor: 216,
-    titulo: 'de ellas con el local cerrado',
-    definicion: 'Mensajes que llegaron fuera del horario de atención del restaurante.',
+    valor: 340,
+    titulo: 'mensajes con el local cerrado',
+    definicion: 'De 96 personas que escribieron fuera del horario. Todas recibieron respuesta.',
   },
   {
-    valor: 149,
-    titulo: 'conversaciones que necesitaron a una persona',
+    valor: 146,
+    titulo: 'conversaciones pasaron a una persona',
     definicion: 'El asistente se apartó y avisó al equipo en vez de inventarse una respuesta.',
   },
 ];
 
+/** De todas las conversaciones del mes, las que el asistente resolvió sin nadie. */
+const RESUELTO_SOLO = 76;
+
 /**
- * La conversación de la madrugada.
+ * La conversación del pedido #0030.
  *
  * **No es de un cliente real.** Es una demostración escrita con el flujo que el asistente hace de
- * verdad; sacar mensajes reales a una pieza pública sería un problema de privacidad.
+ * verdad; sacar mensajes reales a una pieza pública sería un problema de privacidad. Esteban
+ * Villota y su dirección son datos de la base de demostración.
  */
 const CONVERSACION: Burbuja[] = [
-  { de: 'cliente', texto: 'Buenas, ¿todavía están abiertos?', hora: '1:47 a. m.' },
+  { de: 'cliente', texto: 'Buenas noches, ¿hacen domicilio a Las Cuadras?', hora: '7:17 p. m.' },
   {
     de: 'asistente',
-    texto: /* taste-skill-ignore: va dentro de un chat, es contenido */ 'Hola 👋 Ya cerramos. Te dejo el pedido para mañana desde las 11:00. ¿Qué te provoca?',
-    hora: '1:47 a. m.',
+    texto: '¡Hola, Esteban! Sí, llegamos a Las Cuadras. ¿Qué te provoca?',
+    hora: '7:17 p. m.',
   },
-  { de: 'cliente', texto: 'Dos hamburguesas dobles, una sin tomate', hora: '1:48 a. m.' },
+  { de: 'cliente', texto: 'Una doble y una clásica. Soy alérgico al maní', hora: '7:18 p. m.' },
   {
     de: 'asistente',
-    texto: '2 Doble Queso · $56.000. Sin tomate, anotado. ¿A domicilio o la recoges?',
-    hora: '1:48 a. m.',
+    texto:
+      '1 Hamburguesa doble y 1 clásica, sin nada con maní: $54.000. ¿Te toco el timbre al llegar?',
+    hora: '7:18 p. m.',
   },
+  { de: 'cliente', texto: 'Sí, dos veces porfa', hora: '7:19 p. m.' },
+];
+
+/** Lo que pasa cuando alguien pulsa «Probar 30 días gratis». */
+const PASOS_PRUEBA: PasoPrueba[] = [
+  { cuando: 'Hoy', que: 'Te registras con tu cédula y tu correo. Sin tarjeta.' },
+  { cuando: 'En dos minutos', que: 'Tu restaurante queda creado, con todo abierto.' },
+  { cuando: 'Durante el mes', que: 'Cargas tu carta y lo usas con tu equipo de verdad.' },
+  { cuando: 'El día 30', que: 'Eliges plan o lo dejas. No hay contrato.' },
 ];
 
 const PLANES: Plan[] = [
@@ -304,12 +349,36 @@ const COMPARACION: GrupoComparado[] = [
   {
     titulo: 'El asistente de IA en WhatsApp',
     filas: [
-      { texto: 'Contesta al instante, a cualquier hora, también con el local cerrado', base: false, asistente: true },
-      { texto: 'Toma el pedido de principio a fin y lo deja en el sistema', base: false, asistente: true },
-      { texto: 'Avisa al cliente por WhatsApp cuando su pedido está listo', base: false, asistente: true },
-      { texto: 'Si hace falta una persona, te pasa el turno en vez de inventarse una respuesta', base: false, asistente: true },
-      { texto: 'Ves y contestas todas las conversaciones desde el sistema', base: false, asistente: true },
-      { texto: 'Conectas el WhatsApp de tu negocio. Si no puedes, lo hacemos contigo', base: false, asistente: true },
+      {
+        texto: 'Contesta al instante, a cualquier hora, también con el local cerrado',
+        base: false,
+        asistente: true,
+      },
+      {
+        texto: 'Toma el pedido de principio a fin y lo deja en el sistema',
+        base: false,
+        asistente: true,
+      },
+      {
+        texto: 'Avisa al cliente por WhatsApp cuando su pedido está listo',
+        base: false,
+        asistente: true,
+      },
+      {
+        texto: 'Si hace falta una persona, te pasa el turno en vez de inventarse una respuesta',
+        base: false,
+        asistente: true,
+      },
+      {
+        texto: 'Ves y contestas todas las conversaciones desde el sistema',
+        base: false,
+        asistente: true,
+      },
+      {
+        texto: 'Conectas el WhatsApp de tu negocio. Si no puedes, lo hacemos contigo',
+        base: false,
+        asistente: true,
+      },
     ],
   },
   {
@@ -342,13 +411,24 @@ const COMPARACION: GrupoComparado[] = [
   },
 ];
 
-/** Los pasos de la escena del héroe. El último deja la tarjeta del pedido dentro del panel. */
+/** Los pasos de la escena del héroe. El último deja la tarjeta del pedido sobre Despacho. */
 const PASOS_ESCENA = CONVERSACION.length + 1;
+
+/** Las burbujas que ya están al hidratar: la pregunta de Esteban y el saludo del asistente. */
+const BURBUJAS_DE_ENTRADA = 2;
 
 @Component({
   selector: 'app-restaurantes',
   standalone: true,
-  imports: [RouterLink, TemaSelectorComponent, CicloSelectorComponent, PreciosCondicionesComponent],
+  imports: [
+    RouterLink,
+    TemaSelectorComponent,
+    CicloSelectorComponent,
+    CuentaMetaComponent,
+    LetraPequenaComponent,
+    ChatPortadaComponent,
+    CifrasRealesComponent,
+  ],
   providers: [PruebaGratisStore],
   templateUrl: './restaurantes.component.html',
   styleUrl: './restaurantes.component.scss',
@@ -361,126 +441,107 @@ export class RestaurantesComponent {
   private readonly route = inject(ActivatedRoute);
 
   /**
-   * El propio elemento del componente, para buscar dentro los hitos del relevo.
-   *
-   * La app corre **sin zone.js** (`NoopNgZone`), así que una señal escrita desde el callback de un
-   * `IntersectionObserver` programa la detección de cambios ella sola: no hace falta `zone.run`.
+   * El propio elemento del componente, para buscar dentro. La app corre sin zone.js, así que una
+   * señal escrita desde un oyente programa la detección de cambios ella sola.
    */
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
 
   protected readonly prueba = inject(PruebaGratisStore);
 
-  /** El menú de la cabecera en un celular: ahí solo quedan a la vista «Entrar» y la prueba. */
+  /** El menú de la cabecera en un celular. */
   protected readonly menuAbierto = signal(false);
 
-  protected readonly paradas = PARADAS;
+  protected readonly pasos = PASOS;
+  protected readonly puntos = PUNTOS;
   protected readonly cifras = CIFRAS;
+  protected readonly resueltoSolo = RESUELTO_SOLO;
   protected readonly conversacion = CONVERSACION;
+  protected readonly pasosPrueba = PASOS_PRUEBA;
   protected readonly planes = PLANES;
   protected readonly comparacion = COMPARACION;
+  protected readonly msPorPaso = MS_POR_PASO;
 
   /** El oficio con el que entra el registro: la página entera habla de restaurantes. */
   private readonly OFICIO = 'RESTAURANTE';
 
-  /** Para la barra legal del pie. */
   protected readonly anio = new Date().getFullYear();
 
-  /**
-   * El WhatsApp comercial, que es el propio asistente contestando: la demo y el contacto son la
-   * misma cosa. El número vive en `environment`, en un solo sitio, nunca escrito aquí a mano.
-   *
-   * Llega sin el texto de «quiero adquirir» a propósito: quien baja hasta el pie sin haber pulsado
-   * nada todavía no está comprando, y ponerle esa frase en la boca es la forma más rápida de que
-   * cierre la ventana.
-   */
-  protected readonly whatsappContacto =
-    `${environment.whatsappUrl}?text=${encodeURIComponent('Hola, quiero saber más de EscalApp para mi restaurante')}`;
+  /** El WhatsApp comercial; el número vive en `environment`. */
+  protected readonly whatsappContacto = `${environment.whatsappUrl}?text=${encodeURIComponent('Hola, quiero saber más de EscalApp para mi restaurante')}`;
+
+  /** ¿El visitante pidió menos movimiento? Se lee en el navegador; en el servidor, «no sé» = quieto. */
+  protected readonly quieto = signal(false);
 
   // ── La escena del héroe ──
 
-  /** Cuántos pasos de la escena se han representado ya. `PASOS_ESCENA` = escena completa. */
-  protected readonly pasoEscena = signal(0);
+  /**
+   * En el SERVIDOR la escena y las cifras salen TERMINADAS: la ruta se prerenderiza, y un buscador,
+   * una vista previa de enlace o alguien sin JS deben leer la conversación entera y «615 personas»,
+   * no un chat vacío y «0». La animación es solo del navegador: `viva` se enciende al hidratar y,
+   * mientras no lo esté, una regla `@media (scripting: enabled)` esconde lo que se va a animar para
+   * que no se vea el final un instante y luego desaparezca.
+   */
+  protected readonly pasoEscena = signal(PASOS_ESCENA);
+  protected readonly viva = signal(false);
+
+  /** El botón de WhatsApp pasa sobre una pantalla del sistema: se aparta para no taparla. */
+  protected readonly flotanteLejos = signal(false);
   protected readonly escenaTerminada = computed(() => this.pasoEscena() >= PASOS_ESCENA);
-  /** La tarjeta del pedido entra en el panel con la última respuesta. */
-  protected readonly pedidoEnPanel = computed(() => this.pasoEscena() >= PASOS_ESCENA);
-  /** Los puntos de «escribiendo» salen justo antes de cada respuesta del asistente. */
   protected readonly escribiendo = signal(false);
 
   private temporizadores: ReturnType<typeof setTimeout>[] = [];
-  /** Las dos cosas que solo pasan una vez; el repaso del scroll las consulta en cada paso. */
   private escenaLanzada = false;
   private cifrasLanzadas = false;
 
-  // ── El relevo ──
+  // ── El recorrido del pedido ──
 
-  protected readonly paradaActiva = signal(0);
+  protected readonly pasoActivo = signal(0);
+  /** Hacia dónde se movió la última vez: 1 adelante, -1 atrás. Decide de qué lado entra la vista. */
+  protected readonly direccion = signal<1 | -1>(1);
+  /** El visitante pulsó «Pausar». */
+  protected readonly pausado = signal(false);
+  /** El visitante eligió un paso él mismo: desde ahí el recorrido no avanza solo. */
+  protected readonly detenido = signal(false);
+  /** El ratón está encima o el foco está dentro: se espera sin perder el avance. */
+  protected readonly enEspera = signal(false);
+  /** El recorrido está en pantalla (fuera de ella no tiene sentido que avance). */
+  protected readonly recorridoEnVista = signal(false);
 
-  protected readonly paradaVisible = computed(() => this.paradas[this.paradaActiva()]);
+  /** Si la barra de la miniatura activa corre. Es CSS quien cuenta el tiempo. */
+  protected readonly avanzando = computed(
+    () =>
+      !this.quieto() &&
+      !this.pausado() &&
+      !this.detenido() &&
+      !this.enEspera() &&
+      this.recorridoEnVista(),
+  );
+
+  /** El texto del botón: lo que pasará al pulsarlo. */
+  protected readonly etiquetaReproducir = computed(() =>
+    this.pausado() || this.detenido() ? 'Reproducir el recorrido' : 'Pausar el recorrido',
+  );
 
   // ── Las cifras ──
 
-  /** Lo que se pinta en cada cifra mientras cuenta. */
-  protected readonly cifrasContadas = signal<number[]>(CIFRAS.map(() => 0));
-
-  // ── Lo que cuesta un mes de mensajes ──
-
-  /**
-   * Una calculadora de tres líneas, no un simulador.
-   *
-   * La de la landing viva pregunta por pedidos, estima mensajes, pinta dos barras superpuestas y
-   * cruza dos topes distintos — el de Meta y el del plan. Es exacta y nadie la entiende de un
-   * vistazo. Aquí se pregunta lo único que el dueño puede responder sin pensar (cuántos mensajes
-   * manda al mes) y se contesta lo único que quiere saber: cuánto le cobra Meta.
-   */
-  protected readonly mensajesMes = signal(3000);
-
-  /** Lo que WhatsApp regala por número y mes. */
-  private readonly MENSAJES_GRATIS = 1000;
-  /** Lo que cobra Meta por cada mensaje de más, en pesos. */
-  private readonly COP_POR_MENSAJE = 2.54;
-
-  protected readonly mensajesDePago = computed(() =>
-    Math.max(0, this.mensajesMes() - this.MENSAJES_GRATIS),
-  );
-
-  protected readonly costoMeta = computed(() =>
-    Math.round(this.mensajesDePago() * this.COP_POR_MENSAJE),
-  );
+  protected readonly cifrasContadas = signal<number[]>(CIFRAS.map((c) => c.valor));
 
   // ── Precio ──
 
-  /**
-   * La facturación electrónica se cuenta aparte, en su ventana: la pide una minoría y son ocho
-   * precios. Precios y cuentas en `shared/facturacion.ts`, los mismos en las tres landings.
-   */
   protected readonly tramosFe = TRAMOS_FE;
-
-  /**
-   * Mensual o anual (2026-11-22). Una sola señal para toda la sección: el interruptor de las
-   * tarjetas y el de la ventana de facturación la comparten, y los enlaces de «Adquirir» la llevan
-   * en `?ciclo=`. Las cuentas, en `shared/ciclo.ts`.
-   */
   protected readonly ciclo = signal<Ciclo>('mensual');
-
-  /** «al mes» / «al año», detrás de cada cifra. */
   protected readonly sufijo = computed(() => sufijoCiclo(this.ciclo()));
 
-  /** Un precio mensual escrito en el ciclo elegido: «$27.999» o «$279.990». */
   protected precio(mensual: number): string {
     return this.pesos(precioDelCiclo(mensual, this.ciclo()));
   }
 
-  /** La línea de debajo del precio: en mensual invita al año; en anual, lo que equivale y ahorra. */
   protected lineaCiclo(mensual: number): string {
     return this.ciclo() === 'anual'
       ? `Equivale a ${this.pesos(equivalenteMensual(mensual))} al mes. Ahorras ${this.pesos(ahorroAnual(mensual))}.`
       : `O ${this.pesos(precioAnual(mensual))} al año, con 2 meses gratis.`;
   }
 
-  /**
-   * La elección en la ventana de facturación: un tramo y un plan. Arranca en el recomendado (con
-   * asistente) y el tramo más pequeño; tocar un precio la cambia y la barra de abajo la resume.
-   */
   protected readonly feTramo = signal(0);
   protected readonly fePlan = signal<PlanFe>('asistente');
   protected readonly feEleccion = computed(() => {
@@ -493,26 +554,16 @@ export class RestaurantesComponent {
     this.fePlan.set(plan);
   }
 
-  /** Mover la calculadora también elige: el paquete que le alcanza a esos documentos. */
   protected moverDocsFe(docs: number): void {
     this.feDocsMes.set(docs);
     this.feTramo.set(indiceTramoFe(docs));
   }
 
-  /** Lo que el dueño responde en la calculadora. */
   protected readonly feDocsMes = signal(3000);
-
-  /** El paquete que le alcanza y el total, con el plan elegido en la tabla (con o sin asistente). */
   protected readonly feCalculo = computed(() => calcularFe(this.feDocsMes(), this.fePlan()));
 
-  /** Para «¿Tienes dudas?» de la ventana de facturación: aquí sí llega con la pregunta escrita. */
-  protected readonly whatsappFe =
-    `${environment.whatsappUrl}?text=${encodeURIComponent('Hola, tengo dudas sobre la facturación electrónica de EscalApp para mi restaurante')}`;
+  protected readonly whatsappFe = `${environment.whatsappUrl}?text=${encodeURIComponent('Hola, tengo dudas sobre la facturación electrónica de EscalApp para mi restaurante')}`;
 
-  /**
-   * El pie de la ventana: mientras los paquetes no estén en `gener_plan` se contratan por WhatsApp,
-   * y el mensaje lleva escrito el paquete elegido.
-   */
   protected readonly whatsappFeElegido = computed(() => {
     const e = this.feEleccion();
     const texto = `Hola, quiero contratar ${e.resumen} (${e.precio} ${sufijoCiclo(this.ciclo())}) para mi restaurante`;
@@ -520,21 +571,13 @@ export class RestaurantesComponent {
   });
 
   constructor() {
-    // En el constructor y no en `afterNextRender`: la ruta es `Prerender`, así que esto corre
-    // durante el build y las etiquetas quedan horneadas en el HTML. Los rastreadores de WhatsApp
-    // y Facebook no ejecutan JavaScript — una etiqueta puesta solo en el navegador no la lee nadie.
+    // En el constructor: la ruta se prerenderiza y las etiquetas quedan horneadas en el HTML.
     this.seo.aplicar({
       titulo: 'EscalApp para restaurantes — el asistente que contesta tu WhatsApp',
       descripcion:
         'El asistente contesta tu WhatsApp, arma el pedido con tu carta y lo deja en tu caja. Pedidos, mesas, cocina, caja e inventario. Prueba 30 días gratis, sin tarjeta.',
       ruta: '/restaurantes',
     });
-    // `url`, `image`, `inLanguage` y `publisher` se añadieron el 2026-10-28: sin `url` Google no
-    // sabe a qué página atribuir el producto, y sin `publisher` el bloque queda huérfano de la
-    // `Organization` que declara la portada — que es de donde sale el logotipo de la marca.
-    // El precio se deriva de la tarjeta de plan que la página ENSEÑA (`PLANES[].mensual`) en vez
-    // de repetirse como literal: así no puede quedarse una cifra vieja en los datos
-    // estructurados mientras la pantalla dice otra, que es lo que se escribe mal solo.
     this.seo.datosEstructurados('restaurantes', {
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
@@ -546,7 +589,6 @@ export class RestaurantesComponent {
       image: this.seo.urlAbsoluta('/images/og-escalapp-marca.png'),
       description:
         'Sistema de restaurante con asistente de IA en WhatsApp: pedidos, mesas, cocina, caja, inventario y reportes.',
-      // Una oferta por plan y ciclo: el mensual y el anual (10 mensualidades), con su duración.
       offers: PLANES.flatMap((p) =>
         (['mensual', 'anual'] as const).map((c) => ({
           '@type': 'Offer',
@@ -567,6 +609,7 @@ export class RestaurantesComponent {
     });
 
     afterNextRender(() => {
+      this.quieto.set(this.sinMovimiento);
       montarEntradas(this.destroyRef);
       this.prueba.cargarOficios();
       this.montarObservadores();
@@ -576,44 +619,51 @@ export class RestaurantesComponent {
     this.destroyRef.onDestroy(() => this.limpiarTemporizadores());
   }
 
-  /** Los recursos de la marca (logo, pulpo, logotipo), por el servicio como el resto de imágenes. */
   protected marca(archivo: string): string {
     return this.assets.getAssetPath(`marca/${archivo}`);
   }
 
-  /**
-   * Las capturas se hicieron a 1280×800 y no a 1600×1000 a propósito: en el marco de la landing
-   * una captura de 1600 se encoge tanto que el panel deja de leerse, y una captura de software
-   * que no se lee no enseña nada.
-   */
-  /** Una pose de la mascota oficial (WebP con fondo transparente, a 480 o 960 px de ancho). */
-  protected mascota(pose: 'laptop' | 'guino' | 'sentado' | 'descanso', ancho: 480 | 960): string {
-    return this.assets.getAssetPath(`marca/pulpo-${pose}-${ancho}.webp`);
+  protected fotoRaw(archivo: string): string {
+    return this.assets.getAssetPath(`restaurante-vino/${archivo}`);
   }
 
-  protected rutaImagen(nombre: string, ancho: 640 | 1280): string {
-    return this.assets.getAssetPath(`producto/${nombre}-${ancho}.webp`);
+  /** Una captura del sistema a 1280 o 640 de ancho (proporción 16:10). */
+  protected rutaImagen(id: string, ancho: 640 | 1280): string {
+    return this.assets.getAssetPath(`restaurante-vino/${id}-${ancho}.webp`);
+  }
+
+  /** La misma pantalla capturada EN un celular (390×844), no la de escritorio encogida. */
+  protected rutaMovil(id: string): string {
+    return this.assets.getAssetPath(`restaurante-vino/${id}-movil.webp`);
   }
 
   /**
-   * La misma vista capturada **en un móvil**, no la de escritorio encogida.
-   *
-   * `negocio_app` tiene su propia maqueta de móvil (barra de pestañas abajo, una tarjeta por
-   * fila), así que a 390 px se lee igual de bien que la de escritorio a 1440 — y además es como
-   * lo usa de verdad un dueño de restaurante entre pedido y pedido.
+   * Las variables de la cámara de un paso: hacia dónde se mueve y cuánto se acerca. El origen de la
+   * transformación es la esquina de arriba a la izquierda, así que el punto `c` de la captura queda
+   * en `c·s + t`; se pide que caiga en el centro (50 %) sin dejar ver nunca lo que hay fuera.
    */
-  protected rutaMovil(nombre: string): string {
-    return this.assets.getAssetPath(`producto/${nombre}-movil-430.webp`);
+  protected camara(p: Paso): Record<string, string> {
+    const { x, y, s } = p.zoom;
+    const mover = (c: number) => Math.min(0, Math.max((1 - s) * 100, 50 - c * s));
+    return {
+      '--cam-x': `${mover(x).toFixed(2)}%`,
+      '--cam-y': `${mover(y).toFixed(2)}%`,
+      '--cam-s': String(s),
+      // Punto de partida de la cámara: la pantalla entera, o ya sobre el detalle.
+      '--cam-x0': p.abreCerca ? `${mover(x).toFixed(2)}%` : '0%',
+      '--cam-y0': p.abreCerca ? `${mover(y).toFixed(2)}%` : '0%',
+      '--cam-s0': p.abreCerca ? String(s) : '1',
+      '--foco-l': `${p.foco.l}%`,
+      '--foco-t': `${p.foco.t}%`,
+      '--foco-w': `${p.foco.w}%`,
+      '--foco-h': `${p.foco.h}%`,
+    };
   }
 
   protected abrirPrueba(): void {
     this.prueba.abrir(this.OFICIO);
   }
 
-  /**
-   * Abre una ventana de la sección de precios. Mientras está abierta la página de atrás no se
-   * desplaza; el hueco de la barra de scroll se rellena para que nada salte de sitio.
-   */
   protected abrirVentana(ventana: HTMLDialogElement): void {
     const raiz = document.documentElement;
     const barra = window.innerWidth - raiz.clientWidth;
@@ -630,54 +680,122 @@ export class RestaurantesComponent {
     ventana.showModal();
   }
 
-  /** Un clic en el fondo oscuro (el propio `<dialog>`, fuera de su contenido) la cierra. */
   protected cerrarSiFondo(evento: MouseEvent, ventana: HTMLDialogElement): void {
     if (evento.target === ventana) ventana.close();
   }
 
-  /**
-   * Lleva al principio de la sección, no a su centro.
-   *
-   * Con `block: 'center'` los enlaces del pie dejaban «Precio» y «Qué hace» a media sección, con
-   * el titular ya fuera de pantalla. El hueco que deja la cabecera pegada lo pone el
-   * `scroll-margin-top` de cada destino, no este método.
-   */
   protected irA(id: string): void {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── El recorrido ──
+
+  /**
+   * Lleva el recorrido a un paso. `porElVisitante` = lo eligió una persona (clic, teclado, dedo):
+   * entonces deja de avanzar solo. El avance automático llama con `false`.
+   */
+  protected irAPaso(i: number, porElVisitante = true): void {
+    const total = this.pasos.length;
+    const destino = ((i % total) + total) % total;
+    const actual = this.pasoActivo();
+    if (destino === actual) {
+      if (porElVisitante) this.detenido.set(true);
+      return;
+    }
+    // Hacia delante salvo que se retroceda de verdad (y no al dar la vuelta del final al principio).
+    const adelante = porElVisitante ? destino > actual : true;
+    this.direccion.set(adelante ? 1 : -1);
+    this.pasoActivo.set(destino);
+    if (porElVisitante) this.detenido.set(true);
+  }
+
+  /** La línea del paso activo llegó al final: siguiente paso. */
+  protected alTerminarProgreso(evento: AnimationEvent): void {
+    if (evento.animationName.indexOf('progreso') === -1 || !this.avanzando()) return;
+    this.irAPaso(this.pasoActivo() + 1, false);
+  }
+
+  /** El botón de pausa. Si estaba detenido por una elección, «Reproducir» lo reanuda. */
+  protected alternarReproduccion(): void {
+    if (this.pausado() || this.detenido()) {
+      this.pausado.set(false);
+      this.detenido.set(false);
+    } else {
+      this.pausado.set(true);
+    }
+  }
+
+  /** Teclado en los botones de los pasos (patrón WAI-ARIA de pestañas). */
+  protected teclaPasos(evento: KeyboardEvent): void {
+    const total = this.pasos.length;
+    const actual = this.pasoActivo();
+    let siguiente: number | null = null;
+    if (evento.key === 'ArrowRight') siguiente = (actual + 1) % total;
+    else if (evento.key === 'ArrowLeft') siguiente = (actual - 1 + total) % total;
+    else if (evento.key === 'Home') siguiente = 0;
+    else if (evento.key === 'End') siguiente = total - 1;
+    if (siguiente === null) return;
+    evento.preventDefault();
+    this.irAPaso(siguiente);
+    this.buscar(`#boton-paso-${this.pasos[siguiente].id}`)?.focus();
+  }
+
+  // Deslizar con el dedo (o arrastrar con el ratón) sobre el escenario.
+  private inicioDeslizar: { x: number; y: number } | null = null;
+
+  protected alPresionar(evento: PointerEvent): void {
+    if (evento.pointerType === 'mouse' && evento.button !== 0) return;
+    this.inicioDeslizar = { x: evento.clientX, y: evento.clientY };
+  }
+
+  protected alSoltar(evento: PointerEvent): void {
+    const inicio = this.inicioDeslizar;
+    this.inicioDeslizar = null;
+    if (!inicio) return;
+    const dx = evento.clientX - inicio.x;
+    const dy = evento.clientY - inicio.y;
+    // Un gesto horizontal claro; si fue más vertical, el visitante estaba bajando la página.
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    this.irAPaso(this.pasoActivo() + (dx < 0 ? 1 : -1));
+  }
+
+  protected alCancelar(): void {
+    this.inicioDeslizar = null;
   }
 
   // ── Movimiento ──
 
   /**
-   * Un solo vigía del scroll para las tres cosas que se mueven.
+   * Un solo vigía del scroll para lo que depende de estar en pantalla.
    *
-   * **Por qué no `IntersectionObserver`.** Era lo natural y costó dos sesiones descubrir que aquí
-   * no sirve: esta ruta se sirve con SSR + hidratación, y un observador montado en
-   * `afterNextRender` se engancha a los nodos que pintó el servidor justo antes de que la
-   * hidratación los sustituya por los suyos. A partir de ahí vigila nodos huérfanos. El síntoma es
-   * desconcertante —dispara **una sola vez** al engancharse y nunca más, con los elementos en su
-   * sitio, sin un solo error en consola— y aguanta cualquier intento de arreglarlo esperando
-   * (`setTimeout`, `whenStable()`), porque el problema no es cuándo se monta sino a qué se agarra.
-   *
-   * Un oyente de `scroll` que vuelve a consultar el DOM en cada repaso no puede caer en eso. Son
-   * cinco `getBoundingClientRect()` por fotograma, acotados por `requestAnimationFrame`: para una
-   * página de marketing, gratis.
+   * **Por qué no `IntersectionObserver`**: con SSR + hidratación, un observador montado en
+   * `afterNextRender` se engancha a los nodos del servidor justo antes de que la hidratación los
+   * sustituya, y dispara una sola vez. Un oyente de `scroll` que vuelve a consultar el DOM en cada
+   * repaso no cae en eso.
    */
   private montarObservadores(): void {
-    if (this.sinMovimiento) {
-      // Nada se mueve: todo aparece ya en su estado final, sin perder una sola palabra.
-      this.pasoEscena.set(PASOS_ESCENA);
-      this.cifrasContadas.set(CIFRAS.map((c) => c.valor));
-      return;
+    // Lo que llega del servidor ya está terminado. Sin movimiento se queda así; con él, la escena
+    // arranca con las dos primeras burbujas (un teléfono casi vacío parecía roto) y las cifras se
+    // ponen en cero SOLO si aún no están a la vista: si ya se ven, no se borran para contarlas.
+    if (!this.quieto()) {
+      this.pasoEscena.set(BURBUJAS_DE_ENTRADA);
+      const cifras = this.buscar('.cifras')?.getBoundingClientRect();
+      if (cifras && cifras.top > window.innerHeight * 0.75) {
+        this.cifrasContadas.set(CIFRAS.map(() => 0));
+      } else {
+        this.cifrasLanzadas = true;
+      }
     }
+    this.viva.set(true);
 
     let pendiente = false;
     const revisar = () => {
       pendiente = false;
       try {
         this.repasarEscena();
-        this.repasarRelevo();
         this.repasarCifras();
+        this.repasarRecorrido();
+        this.repasarFlotante();
       } catch (err) {
         console.error('[restaurantes] fallo al repasar el scroll', err);
       }
@@ -687,20 +805,26 @@ export class RestaurantesComponent {
       pendiente = true;
       requestAnimationFrame(revisar);
     };
+    // Si la pestaña queda en segundo plano, el carrusel tampoco avanza.
+    const alCambiarVisibilidad = () => {
+      if (document.hidden) this.recorridoEnVista.set(false);
+      else planificar();
+    };
 
     revisar();
     window.addEventListener('scroll', planificar, { passive: true });
     window.addEventListener('resize', planificar, { passive: true });
+    document.addEventListener('visibilitychange', alCambiarVisibilidad);
     this.destroyRef.onDestroy(() => {
       window.removeEventListener('scroll', planificar);
       window.removeEventListener('resize', planificar);
+      document.removeEventListener('visibilitychange', alCambiarVisibilidad);
     });
   }
 
-  /** La escena se representa sola la primera vez que el escenario entra en pantalla. */
   private repasarEscena(): void {
-    if (this.escenaLanzada) return;
-    const caja = this.buscar('.heroe__escenario')?.getBoundingClientRect();
+    if (this.escenaLanzada || this.quieto()) return;
+    const caja = this.buscar('.escena')?.getBoundingClientRect();
     if (!caja) return;
     const alto = window.innerHeight;
     const visible = Math.min(caja.bottom, alto) - Math.max(caja.top, 0);
@@ -710,28 +834,34 @@ export class RestaurantesComponent {
     }
   }
 
-  /**
-   * El relevo: manda la última parada cuya cabecera ya pasó por la mitad de la ventana.
-   *
-   * Se vuelven a consultar los nodos **en cada repaso**, y ahí está la gracia: guardarlos una vez
-   * es lo que tenía el relevo clavado en la primera captura sesión tras sesión.
-   */
-  private repasarRelevo(): void {
-    const nodos = this.host.nativeElement.querySelectorAll<HTMLElement>('[data-parada]');
-    if (!nodos.length) return;
-
-    const mitad = window.innerHeight / 2;
-    let activa = 0;
-    nodos.forEach((n) => {
-      const i = Number(n.dataset['parada']);
-      if (!Number.isNaN(i) && n.getBoundingClientRect().top <= mitad) activa = i;
+  private repasarFlotante(): void {
+    const boton = this.buscar('.flotante')?.getBoundingClientRect();
+    if (!boton || !boton.width) return;
+    const margen = 12;
+    const tapa = Array.from(document.querySelectorAll('[data-ui], .hilo__paso, .plan')).some((el) => {
+      const r = el.getBoundingClientRect();
+      return (
+        r.width > 0 &&
+        r.right > boton.left - margen &&
+        r.left < boton.right + margen &&
+        r.bottom > boton.top - margen &&
+        r.top < boton.bottom + margen
+      );
     });
-    if (activa !== this.paradaActiva()) this.paradaActiva.set(activa);
+    if (tapa !== this.flotanteLejos()) this.flotanteLejos.set(tapa);
   }
 
-  /** Las cifras se cuentan solas al entrar, una vez, y se quedan quietas. */
+  private repasarRecorrido(): void {
+    const caja = this.buscar('.recorrido__escenario')?.getBoundingClientRect();
+    if (!caja) return;
+    const alto = window.innerHeight;
+    const visible = Math.min(caja.bottom, alto) - Math.max(caja.top, 0);
+    const enVista = !document.hidden && visible > Math.min(caja.height, alto) * 0.5;
+    if (enVista !== this.recorridoEnVista()) this.recorridoEnVista.set(enVista);
+  }
+
   private repasarCifras(): void {
-    if (this.cifrasLanzadas) return;
+    if (this.cifrasLanzadas || this.quieto()) return;
     const caja = this.buscar('.cifras')?.getBoundingClientRect();
     if (!caja) return;
     if (caja.top < window.innerHeight * 0.75 && caja.bottom > 0) {
@@ -740,45 +870,30 @@ export class RestaurantesComponent {
     }
   }
 
-  /**
-   * Un elemento del propio componente.
-   *
-   * Los tres observadores buscan por aquí y no con `viewChild`/`viewChildren`: las consultas de
-   * señales llegaban sin resolver a `afterNextRender` y los observadores se quedaban sin enganchar
-   * —el relevo clavado en la primera parada y las cifras en cero—, sin dar ningún error. Una
-   * consulta al DOM del propio `ElementRef` no depende de cuándo se resuelve la consulta.
-   */
   private buscar(selector: string): HTMLElement | null {
     return this.host.nativeElement.querySelector<HTMLElement>(selector);
   }
 
-  /**
-   * ¿Hay que quedarse quieto? Se consulta en cada arranque y no una vez: alguien puede cambiar la
-   * preferencia del sistema con la página abierta.
-   */
   private get sinMovimiento(): boolean {
     return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   }
 
-  /** Vuelve a representarla desde el principio. Es la única forma de verla dos veces. */
   protected volverAVer(): void {
     this.limpiarTemporizadores();
-    this.pasoEscena.set(0);
     this.escribiendo.set(false);
-    if (this.sinMovimiento) {
+    if (this.quieto()) {
       this.pasoEscena.set(PASOS_ESCENA);
       return;
     }
-    this.reproducirEscena();
+    this.pasoEscena.set(0);
+    this.reproducirEscena(0);
   }
 
-  /**
-   * El guion: cada burbuja del cliente aparece sola; cada respuesta del asistente va precedida de
-   * los puntos de «escribiendo», porque sin esa pausa parece que el sistema ya sabía la respuesta.
-   */
-  private reproducirEscena(): void {
+  /** Escribe la conversación desde la burbuja `desde` (las anteriores ya están en pantalla). */
+  private reproducirEscena(desde = BURBUJAS_DE_ENTRADA): void {
     let t = 450;
     CONVERSACION.forEach((burbuja, i) => {
+      if (i < desde) return;
       if (burbuja.de === 'asistente') {
         this.enEl(t, () => this.escribiendo.set(true));
         t += 900;
@@ -791,7 +906,6 @@ export class RestaurantesComponent {
       }
       t += 1100;
     });
-    // La tarjeta entra en el panel al final: es la consecuencia de la conversación, no un paso más.
     this.enEl(t, () => this.pasoEscena.set(PASOS_ESCENA));
   }
 
@@ -804,19 +918,11 @@ export class RestaurantesComponent {
     this.temporizadores = [];
   }
 
-  /**
-   * Cuenta las cuatro a la vez en 1,1 s con una curva que frena al final.
-   *
-   * `requestAnimationFrame` y no un `setInterval` por cifra: cuatro intervalos sueltos se
-   * desincronizan y se ve cómo una termina antes que otra sin motivo.
-   */
   private contarCifras(): void {
     const DURACION = 1100;
     const inicio = performance.now();
-
     const paso = (ahora: number) => {
       const avance = Math.min((ahora - inicio) / DURACION, 1);
-      // easeOutCubic: arranca rápido y aterriza suave, que es como se lee un marcador.
       const curva = 1 - Math.pow(1 - avance, 3);
       this.cifrasContadas.set(CIFRAS.map((c) => Math.round(c.valor * curva)));
       if (avance < 1) requestAnimationFrame(paso);
@@ -824,12 +930,10 @@ export class RestaurantesComponent {
     requestAnimationFrame(paso);
   }
 
-  /** «6000» → «6.000». */
   protected numero(valor: number): string {
     return new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 }).format(valor);
   }
 
-  /** «12700» → «$12.700». */
   protected pesos(valor: number): string {
     return `$${this.numero(valor)}`;
   }

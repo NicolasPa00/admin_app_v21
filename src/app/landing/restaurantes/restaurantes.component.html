@@ -1,26 +1,14 @@
-<!-- ═══════════════════════════ CABECERA ═══════════════════════════
-     Tiene su propio campo (blanco sobre el papel) y se queda arriba al bajar. La separación es un
-     escalón de tono, no un filete: la página no lleva ni una línea de adorno.
--->
+<!-- ═══════════════════════════ CABECERA ═══════════════════════════ -->
 <header class="cabecera" (keydown.escape)="menuAbierto.set(false)">
   <div class="marco cabecera__fila">
-    <!-- El logo lleva a la página que elige entre los dos negocios (`/inicio` hasta que pase a ser
-         `/`). El «‹ Todos los negocios» que iba a su lado se quitó (2026-10-27): suelto junto al logo
-         parecía una miga de pan; ahora «Inicio» va escrito en el menú, junto a la luna. -->
     <a class="marca" routerLink="/" aria-label="EscalApp, todos los negocios">
-      <img class="marca__logo marca__logo--claro" [src]="marca('logo-horizontal-color.svg')" alt="" width="116" height="32" />
-      <img class="marca__logo marca__logo--oscuro" [src]="marca('logo-horizontal-blanco.svg')" alt="" width="116" height="32" />
+      <img class="marca__logo marca__logo--claro" [src]="fotoRaw('logo-lino.svg')" alt="" width="116" height="32" />
+      <img class="marca__logo marca__logo--oscuro" [src]="fotoRaw('logo-oscuro.svg')" alt="" width="116" height="32" />
     </a>
 
     <nav class="cabecera__nav" aria-label="Secciones">
-      <div
-        class="cabecera__secciones"
-        id="menu-secciones"
-        [class.cabecera__secciones--abierto]="menuAbierto()"
-      >
+      <div class="cabecera__secciones" id="menu-secciones" [class.cabecera__secciones--abierto]="menuAbierto()">
         <app-tema-selector />
-        <!-- «Inicio» escrito, junto a la luna y en todos los anchos (2026-10-27): que el logo lleve al
-             inicio lo sabe quien hace páginas, no el dueño de una barbería. -->
         <a class="enlace enlace--inicio" routerLink="/">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
@@ -30,14 +18,15 @@
         </a>
         <a class="enlace" routerLink="/reservas">Citas</a>
         <a class="enlace" routerLink="/celulares">Celulares</a>
+        <button type="button" class="enlace" (click)="irA('recorrido'); menuAbierto.set(false)">El recorrido</button>
         <button type="button" class="enlace" (click)="irA('precio'); menuAbierto.set(false)">Precio</button>
+        <a class="enlace enlace--entrar-menu" routerLink="/login">Entrar</a>
       </div>
       <a class="enlace enlace--entrar" routerLink="/login">Entrar</a>
-      <button type="button" class="boton boton--sm" (click)="abrirPrueba()">
-        Probar gratis
-      </button>
-      <!-- En un celular solo quedan a la vista «Entrar» y «Probar gratis» (2026-10-28): ocultar
-           «Entrar» dejaba a los clientes sin forma de iniciar sesión. Lo demás va en este menú. -->
+      <a class="cabecera__wa" [href]="whatsappContacto" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+        <svg aria-hidden="true" focusable="false"><use href="#wa" /></svg>
+      </a>
+      <button type="button" class="boton boton--sm" (click)="abrirPrueba()">Probar gratis</button>
       <button
         type="button"
         class="menu-boton"
@@ -56,341 +45,353 @@
   </div>
 </header>
 
+<!-- El glifo de WhatsApp, dibujado una vez. -->
+<svg class="simbolos" aria-hidden="true" focusable="false">
+  <symbol id="wa" viewBox="0 0 24 24">
+    <path
+      fill="currentColor"
+      d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 0 1 8.413 3.488 11.824 11.824 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"
+    />
+  </symbol>
+</svg>
+
 <main id="contenido">
-  <!-- ═══════════════════════════ 1 · EL ESCENARIO ═══════════════════════════
-       La primera pantalla dice qué es, para quién y qué hace. Sin etiqueta encima del titular y
-       sin ninguna palabra coloreada: lo que tiene que destacar es la frase entera.
-  -->
-  <section class="heroe">
-    <div class="marco heroe__reja">
-      <div class="heroe__dicho">
-        <h1 class="titular">
-          El asistente que contesta tu WhatsApp, arma el pedido con tu carta y lo deja en tu caja.
-        </h1>
-
-        <p class="entrada">
-          EscalApp es el sistema para restaurantes en Colombia: pedidos, mesas, cocina, caja e
-          inventario. El asistente atiende por tu propio número de WhatsApp.
+  <!-- ═══════════════════════════ 1 · PORTADA ═══════════════════════════
+       El titular a lo ancho y, en la fila de abajo, la entrada y la acción juntas: lo primero que se
+       lee lleva directo al botón. Debajo, el escenario sobre un campo de vino que sangra hasta el
+       borde: el chat de Esteban, el pedido que cruza y la pantalla real de Despacho con su tarjeta
+       #0030 marcada; al pie del campo, la credencial de Meta. -->
+  <section class="portada">
+    <div class="marco">
+      <div class="portada__cabeza">
+        <h1 class="portada__titulo">El pedido llega por WhatsApp y entra solo a tu restaurante.</h1>
+        <p class="portada__entrada">
+          EscalApp es el sistema de tu restaurante —pedidos, mesas, cocina, caja e inventario— con
+          un asistente que contesta tu WhatsApp, arma el pedido con tu carta y lo deja en Despacho.
         </p>
-
-        <!-- El sello de la alianza: el glifo oficial de WhatsApp sin tocar ni recolorear, y Meta
-             solo en texto. Ver el comentario de `.alianza` en la hoja de estilos: el logotipo
-             corporativo de Meta y la insignia de socio tienen condiciones que hoy no se cumplen. -->
-        <p class="alianza">
-          <span class="alianza__glifo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
-              <path
-                d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 0 1 8.413 3.488 11.824 11.824 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"
-              />
-            </svg>
-          </span>
-          <span class="alianza__texto">
-            <strong class="alianza__titulo">Somos Proveedor de Tecnología de Meta</strong>
-            <span class="alianza__detalle">
-              Tu número se conecta por la API oficial de WhatsApp Business, no con apps no oficiales que
-              ponen en riesgo tu línea.
-            </span>
-          </span>
-        </p>
-
-        <div class="heroe__accion">
-          <button type="button" class="boton boton--lg" (click)="abrirPrueba()">
-            Probar 30 días gratis
-          </button>
-          <p class="heroe__letra">Sin tarjeta de crédito. Sin contrato.</p>
+        <div class="portada__lado">
+          <div class="portada__accion">
+            <div class="portada__cta">
+              <button type="button" class="boton boton--lg" (click)="abrirPrueba()">Probar 30 días gratis</button>
+              <p class="portada__letra">Sin tarjeta de crédito y sin contrato.</p>
+            </div>
+            <button type="button" class="enlace enlace--flecha" (click)="irA('recorrido')">
+              Seguir el pedido
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg>
+            </button>
+          </div>
         </div>
       </div>
+    </div>
 
-      <!-- El escenario: la captura real del panel detrás, el chat dibujado delante.
-           Se representa solo al entrar en pantalla; «Ver otra vez» es la única forma de repetirlo. -->
-      <div class="heroe__escenario">
-        <!-- La mascota trabaja sobre el panel: se sienta en el borde del marco. -->
-        <img
-          class="mascota mascota--laptop"
-          [src]="mascota('laptop', 480)"
-          [srcset]="mascota('laptop', 480) + ' 480w, ' + mascota('laptop', 960) + ' 960w'"
-          sizes="(max-width: 1023px) 38vw, 18vw"
-          width="480"
-          height="417"
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          decoding="async"
-        />
-        <figure class="pantalla">
-          <div class="pantalla__barra" aria-hidden="true">
-            <span class="pantalla__url">escalapp.cloud · Despacho</span>
+    <div class="marco">
+      <div class="escena" [class.escena--llego]="escenaTerminada()" [class.escena--viva]="viva()">
+        <div class="escena__campo" aria-hidden="true"></div>
+
+        <!-- El chat: la pantalla DEL CLIENTE, con los colores de WhatsApp. -->
+        <es-chat-portada [mensajes]="conversacion" [visibles]="pasoEscena()" [escribiendo]="escribiendo()" [viva]="viva()" />
+
+        <!-- La consecuencia de la conversación: el pedido cruza hacia Despacho. -->
+        <div class="llegada" [attr.aria-hidden]="!escenaTerminada()">
+          <span class="llegada__luz" aria-hidden="true"></span>
+          <span class="llegada__texto">
+            <span class="llegada__titulo">Pedido #0030 entró a Despacho</span>
+            <span class="llegada__detalle">Esteban · Las Cuadras · $54.000</span>
+          </span>
+        </div>
+
+        <figure class="navegador escena__pantalla" data-ui>
+          <div class="navegador__barra" aria-hidden="true">
+            <span class="navegador__puntos"><i></i><i></i><i></i></span>
+            <span class="navegador__url">escalapp.cloud · Despacho</span>
           </div>
-          <div class="pantalla__lienzo">
-            <!-- En un móvil una captura de escritorio no enseña nada: se encoge hasta no leerse.
-                 Por debajo de 768 se sirve la captura del panel EN un móvil, que es además como
-                 lo usa de verdad un dueño de restaurante entre pedido y pedido. -->
-            <picture>
-              <source media="(max-width: 767px)" [srcset]="rutaMovil('pedidos')" width="430" height="860" />
-              <img
-                class="pantalla__img"
-                [src]="rutaImagen('pedidos', 1280)"
-                [srcset]="rutaImagen('pedidos', 640) + ' 640w, ' + rutaImagen('pedidos', 1280) + ' 1280w'"
-                sizes="(max-width: 1023px) 100vw, 56vw"
-                width="1280"
-                height="800"
-                alt="Pantalla de despacho de EscalApp: una tarjeta por pedido, con el cliente, los productos, el total y el botón de cobrar."
-                fetchpriority="high"
-                decoding="async"
-              />
-            </picture>
-
-            <!-- La consecuencia de la conversación: el pedido ya está dentro del panel. -->
-            <div class="entrante" [class.entrante--dentro]="pedidoEnPanel()" aria-hidden="true">
-              <span class="entrante__id">#1043</span>
-              <span class="entrante__detalle">2 Doble Queso · $56.000</span>
-              <span class="entrante__estado">Programado 11:00</span>
-            </div>
+          <div class="escena__captura">
+            <img
+              [src]="rutaImagen('despacho', 1280)"
+              [srcset]="rutaImagen('despacho', 640) + ' 640w, ' + rutaImagen('despacho', 1280) + ' 1280w'"
+              sizes="(max-width: 959px) 92vw, 760px"
+              width="1280"
+              height="800"
+              alt="La pantalla de Despacho de EscalApp. El primer pedido, #0030, es el de Esteban: domicilio por WhatsApp a Las Cuadras, con la nota de la alergia al maní y $54.000 por cobrar."
+              fetchpriority="high"
+              decoding="async"
+            />
+            <span class="escena__marca" aria-hidden="true"></span>
           </div>
         </figure>
 
-        <!-- El chat. Es lo único dibujado a mano de toda la página, porque es lo que se anima.
-             Va con los colores de WhatsApp y no con los de la marca a propósito: lo que se enseña
-             aquí es una interfaz ajena que el visitante ya conoce de memoria, igual que las
-             capturas del panel llevan los colores del panel. Es la pantalla DEL CLIENTE: arriba
-             sale el restaurante como contacto, así que lo verde de la derecha es lo que escribe
-             él y lo blanco de la izquierda es lo que contesta el asistente. -->
-        <div class="telefono">
-          <div class="telefono__cabeza">
-            <span class="telefono__avatar" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
-                <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z" opacity=".25" />
-                <path d="M12 6a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 9.5c3 0 5.5 1.6 5.5 3.3V20h-11v-1.2c0-1.7 2.5-3.3 5.5-3.3Z" />
-              </svg>
-            </span>
-            <span class="telefono__quien">
-              <span class="telefono__nombre">Tu restaurante</span>
-              <span class="telefono__estado">en línea</span>
-            </span>
-          </div>
+        <p class="escena__pie">
+          <button type="button" class="escena__otra" (click)="volverAVer()">Ver otra vez</button>
+          <span>Conversación de ejemplo, con el flujo real del asistente. La pantalla es la de verdad.</span>
+        </p>
 
-          <ol class="chat" aria-live="polite">
-            @for (b of conversacion; track $index) {
-              @if (pasoEscena() > $index) {
-                <li class="burbuja" [class.burbuja--propia]="b.de === 'cliente'">
-                  <p class="burbuja__texto">{{ b.texto }}</p>
-                  <span class="burbuja__pie">
-                    <span class="burbuja__hora">{{ b.hora }}</span>
-                    @if (b.de === 'cliente') {
-                      <!-- El doble visto azul de WhatsApp: sin él, las burbujas verdes no se leen
-                           como mensajes enviados. -->
-                      <svg class="burbuja__visto" viewBox="0 0 18 12" aria-hidden="true" focusable="false">
-                        <path
-                          d="M1 6.6 4 9.6 10.2 2.4 M6.8 6.6 9.8 9.6 16 2.4"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="1.6"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
-                    }
-                  </span>
-                </li>
-              }
-            }
-            @if (escribiendo()) {
-              <li class="burbuja burbuja--puntos">
-                <span class="punto"></span><span class="punto"></span><span class="punto"></span>
-                <span class="visualmente-oculto">El asistente está escribiendo</span>
-              </li>
-            }
-          </ol>
-        </div>
+        <!-- La credencial: glifo oficial de WhatsApp sin recolorear; Meta solo en texto. -->
+        <p class="alianza">
+          <span class="alianza__glifo" aria-hidden="true"><svg focusable="false"><use href="#wa" /></svg></span>
+          <span class="alianza__texto">
+            <strong class="alianza__titulo">Somos Proveedor de Tecnología de Meta</strong>
+            <span class="alianza__detalle">
+              Tu número se conecta por la API oficial de WhatsApp Business, no con apps no oficiales
+              que ponen en riesgo tu línea.
+            </span>
+          </span>
+        </p>
       </div>
-
-      <p class="heroe__repetir">
-        <button type="button" class="enlace enlace--sutil" (click)="volverAVer()">
-          Ver otra vez
-        </button>
-        <!-- La conversación no es de un cliente: sacar mensajes reales a una pieza pública sería
-             un problema de privacidad. Se dice aquí, pegado al chat, y no en una nota al pie. -->
-        <span class="heroe__aviso">
-          Conversación de ejemplo, con el flujo que el asistente hace de verdad.
-        </span>
-      </p>
     </div>
   </section>
 
-  <!-- ═══════════════════════════ 2 · EL RELEVO ═══════════════════════════
-       El escenario se queda quieto y lo que cambia al bajar es la captura de detrás. Lo gobierna
-       el scroll; las etiquetas solo sirven para saltar si alguien quiere.
-  -->
-  <section class="relevo" id="relevo" aria-label="Qué hace el sistema">
+  <!-- ═══════════════════════════ 2 · EL RECORRIDO DEL PEDIDO ═══════════════════════════
+       El mismo pedido #0030, paso a paso. Avanza solo mientras está a la vista; a mitad de cada paso
+       la cámara se acerca UNA vez al detalle con un recuadro y una nota. Se pausa con el botón, al
+       pasar el ratón o enfocarlo, y se detiene en cuanto el visitante elige un paso. -->
+  <section class="recorrido" id="recorrido" aria-labelledby="recorrido-titulo">
     <div class="marco">
-      <h2 class="titulo-seccion">Y a partir de ahí, el pedido ya está en el sistema.</h2>
+      <div class="recorrido__cabeza">
+        <div>
+          <h2 class="titulo-seccion" id="recorrido-titulo">Lo que pasa con el pedido de Esteban después.</h2>
+          <p class="bajada">
+            Cinco pantallas del sistema real, en el orden en que el pedido las recorre: de Despacho a
+            la cocina, del aviso de «listo» a la caja y, a fin de mes, a los reportes.
+          </p>
+        </div>
 
-      <div class="relevo__reja">
-        <div class="relevo__texto">
-          @for (p of paradas; track p.id) {
-            <article class="parada" [id]="'hito-' + p.id" [attr.data-parada]="$index">
-              <h3 class="parada__titulo">{{ p.titulo }}</h3>
-              <p class="parada__frase">{{ p.frase }}</p>
+        <div class="mando">
+          <button
+            type="button"
+            class="mando__boton"
+            [attr.aria-label]="etiquetaReproducir()"
+            [disabled]="quieto()"
+            (click)="alternarReproduccion()"
+          >
+            @if (pausado() || detenido()) {
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" class="relleno" /></svg>
+            } @else {
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5v14M15 5v14" /></svg>
+            }
+          </button>
+          <button type="button" class="mando__boton" aria-label="Paso anterior" aria-controls="recorrido-escenario" (click)="irAPaso(pasoActivo() - 1)">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6" /></svg>
+          </button>
+          <p class="mando__cuenta" aria-live="polite">
+            <span class="visualmente-oculto">Paso </span>{{ pasoActivo() + 1 }} de {{ pasos.length }}
+          </p>
+          <button type="button" class="mando__boton" aria-label="Paso siguiente" aria-controls="recorrido-escenario" (click)="irAPaso(pasoActivo() + 1)">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6" /></svg>
+          </button>
+        </div>
+      </div>
 
-              <ul class="detalles">
-                @for (d of p.detalles; track d) {
-                  <li class="detalle">{{ d }}</li>
-                }
-              </ul>
+      <div
+        class="recorrido__marco"
+        [class.recorrido__marco--avanzando]="avanzando()"
+        [class.recorrido__marco--quieto]="detenido() || quieto()"
+        [style.--ms-paso]="msPorPaso + 'ms'"
+        (mouseenter)="enEspera.set(true)"
+        (mouseleave)="enEspera.set(false)"
+        (focusin)="enEspera.set(true)"
+        (focusout)="enEspera.set(false)"
+      >
+        <div
+          class="recorrido__escenario"
+          id="recorrido-escenario"
+          [style.--dir]="direccion()"
+          (pointerdown)="alPresionar($event)"
+          (pointerup)="alSoltar($event)"
+          (pointercancel)="alCancelar()"
+        >
+          @for (p of pasos; track p.id) {
+            <article
+              class="paso"
+              role="tabpanel"
+              [class.paso--on]="pasoActivo() === $index"
+              [class.paso--abre-cerca]="p.abreCerca"
+              [id]="'paso-' + p.id"
+              [attr.aria-labelledby]="'boton-paso-' + p.id"
+              [attr.aria-hidden]="pasoActivo() !== $index"
+              [attr.inert]="pasoActivo() !== $index ? '' : null"
+              [style]="camara(p)"
+            >
+              <div class="paso__composicion">
+                <figure class="navegador paso__escritorio" data-ui>
+                  <div class="navegador__barra" aria-hidden="true">
+                    <span class="navegador__puntos"><i></i><i></i><i></i></span>
+                    <span class="navegador__url">escalapp.cloud · {{ p.etiqueta }}</span>
+                  </div>
+                  <div class="paso__ventana">
+                    <div class="paso__camara">
+                      <img
+                        [src]="rutaImagen(p.imagen, 1280)"
+                        [srcset]="rutaImagen(p.imagen, 640) + ' 640w, ' + rutaImagen(p.imagen, 1280) + ' 1280w'"
+                        sizes="(max-width: 899px) 1px, 1280px"
+                        width="1280"
+                        height="800"
+                        [alt]="p.alt"
+                        [attr.loading]="$first ? null : 'lazy'"
+                        decoding="async"
+                        draggable="false"
+                      />
+                      <span class="paso__foco" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <figcaption class="paso__nota" [class.paso__nota--derecha]="p.notaDerecha">{{ p.nota }}</figcaption>
+                </figure>
 
-              <!-- En móvil cada parada lleva su propia captura: sin columna pegada no hay relevo
-                   que valga, y una imagen por bloque se lee mejor que una que cambia sola. -->
-              <figure class="parada__captura">
-                <picture>
-                  <source media="(max-width: 767px)" [srcset]="rutaMovil(p.imagen)" width="430" height="860" />
+                <figure class="celular paso__celular" data-ui>
                   <img
-                    [src]="rutaImagen(p.imagen, 640)"
-                    width="1280"
-                    height="800"
-                    [alt]="p.alt"
+                    [src]="rutaMovil(p.imagen)"
+                    width="390"
+                    height="844"
+                    [alt]="'La misma pantalla de ' + p.etiqueta + ' en un celular.'"
                     loading="lazy"
                     decoding="async"
+                    draggable="false"
                   />
-                </picture>
-              </figure>
+                </figure>
+              </div>
+
+              <div class="paso__texto">
+                <h3 class="paso__titulo">{{ p.titulo }}</h3>
+                <p class="paso__frase">{{ p.frase }}</p>
+                <ul class="detalles paso__detalles">
+                  @for (d of p.detalles; track d) {
+                    <li class="detalle">{{ d }}</li>
+                  }
+                </ul>
+                <p class="paso__nota-movil">{{ p.nota }}</p>
+              </div>
             </article>
           }
         </div>
 
-        <!-- Las píldoras viven DENTRO de la columna pegada, encima de la captura.
-             Estaban en la columna de texto con su propio `top` y, al bajar, quedaban pegadas a la
-             cabecera mientras la captura se centraba: dos elementos sujetos a alturas distintas,
-             y la asimetría se veía. Compartiendo contenedor la alineación es automática.
-             Debajo de 1024 esta columna solo enseña las píldoras; la captura la pone cada parada. -->
-        <div class="relevo__pegado">
-          <ul class="saltos">
-            @for (p of paradas; track p.id) {
-              <li>
-                <button
-                  type="button"
-                  class="salto"
-                  [class.salto--activo]="paradaActiva() === $index"
-                  [attr.aria-current]="paradaActiva() === $index ? 'true' : null"
-                  (click)="irA('hito-' + p.id)"
-                >
-                  {{ p.etiqueta }}
-                </button>
-              </li>
-            }
-          </ul>
-
-          <figure class="pantalla pantalla--quieta" aria-hidden="true">
-            <div class="pantalla__barra">
-              <span class="pantalla__url">escalapp.cloud · {{ paradaVisible().etiqueta }}</span>
-            </div>
-            <div class="pantalla__lienzo">
-              @for (p of paradas; track p.id) {
-                <img
-                  class="pantalla__img pantalla__img--capa"
-                  [class.pantalla__img--visible]="paradaActiva() === $index"
-                  [src]="rutaImagen(p.imagen, 1280)"
-                  width="1280"
-                  height="800"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-              }
-            </div>
-          </figure>
+        <!-- El hilo: una línea vino con un nudo por paso. Encima, en escritorio, la miniatura de la
+             pantalla; en el celular, solo el nombre del paso para que quepan los cinco. -->
+        <div class="hilo" role="tablist" aria-label="Pasos del pedido" (keydown)="teclaPasos($event)">
+          @for (p of pasos; track p.id) {
+            <button
+              type="button"
+              role="tab"
+              class="hilo__paso"
+              [class.hilo__paso--on]="pasoActivo() === $index"
+              [class.hilo__paso--hecho]="$index < pasoActivo()"
+              [id]="'boton-paso-' + p.id"
+              [attr.aria-selected]="pasoActivo() === $index"
+              [attr.aria-controls]="'paso-' + p.id"
+              [attr.tabindex]="pasoActivo() === $index ? 0 : -1"
+              (click)="irAPaso($index)"
+            >
+              <img class="hilo__imagen" [src]="rutaImagen(p.imagen, 640)" alt="" width="640" height="400" loading="lazy" decoding="async" />
+              <span class="hilo__linea" aria-hidden="true">
+                <span class="hilo__nudo"></span>
+                <span class="hilo__pista"><span class="hilo__progreso" (animationend)="alTerminarProgreso($event)"></span></span>
+              </span>
+              <span class="hilo__nombre">{{ p.etiqueta }}</span>
+            </button>
+          }
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ═══════════════════════════ 3 · LA MADRUGADA ═══════════════════════════
-       La única sección sobre campo de tinta, y plana: sin degradado. Es donde el pulpo aparece
-       grande y una sola vez, sosteniendo la conversación que de verdad ocurre con el local cerrado.
-  -->
-  <section class="madrugada" aria-label="Con el local cerrado">
-    <div class="marco madrugada__reja">
-      <div class="madrugada__dicho">
-        <p class="madrugada__cifra">216</p>
-        <h2 class="madrugada__titulo">
-          personas escribieron con el local cerrado, en un solo mes.
-        </h2>
-        <p class="madrugada__texto">
-          A la 1:47 de la mañana no hay nadie en el restaurante. El asistente sigue contestando,
-          deja el pedido programado para la hora de apertura y el equipo se lo encuentra hecho.
-          Esas son las que, sin él, se habrían ido a pedir a otro lado.
+  <!-- ═══════════════════════════ 3 · LAS CIFRAS ═══════════════════════════
+       Justo después del pedido de ejemplo, los de verdad. Una tarjeta de mantel con las cuatro
+       cifras en fila, al mismo tamaño (también la que dice que el asistente no pudo), y debajo,
+       aparte, la proporción que se resolvió sin nadie. -->
+  <section class="cifras" aria-labelledby="cifras-titulo">
+    <div class="marco">
+      <div class="cifras__cabeza">
+        <h2 class="titulo-seccion" id="cifras-titulo">Treinta días de un restaurante real.</h2>
+        <p class="bajada">
+          El pedido de Esteban es de ejemplo. Estos no: son los números del asistente en un
+          restaurante en producción, del 9 de noviembre al 8 de diciembre de 2026. Es nuestro cliente
+          que más lo usa, no un promedio.
         </p>
       </div>
 
-      <figure class="madrugada__pulpo">
-        <img
-          class="mascota-descanso"
-          [src]="mascota('descanso', 960)"
-          [srcset]="mascota('descanso', 480) + ' 480w, ' + mascota('descanso', 960) + ' 960w'"
-          sizes="(max-width: 899px) 80vw, 40vw"
-          width="960"
-          height="569"
-          alt="La mascota de EscalApp durmiendo mientras el asistente atiende."
-          loading="lazy"
-          decoding="async"
-        />
-      </figure>
+      <es-cifras-reales [cifras]="cifras" [valores]="cifrasContadas()" [resueltoSolo]="resueltoSolo" />
     </div>
   </section>
 
-  <!-- ═══════════════════════════ 4 · LAS CIFRAS ═══════════════════════════
-       Las cuatro al mismo tamaño, incluida la que dice que el asistente no pudo.
-  -->
-  <section class="cifras" aria-label="Lo que hizo en un mes">
-    <div class="marco">
-      <h2 class="titulo-seccion">Lo que hizo en un mes.</h2>
-      <p class="cifras__salvedad">
-        Un restaurante, 30 días, en producción. Es nuestro cliente que más lo usa, no es un
-        promedio, y no tenemos muchos todavía.
-      </p>
+  <!-- ═══════════════════════════ 4 · EL SALÓN ═══════════════════════════
+       Lo que no llega por WhatsApp: Mesas en el computador con Pedidos en el celular encima, sobre
+       un campo de vino; al lado, tres cosas que el cliente lleva en la mano. -->
+  <section class="salon" aria-labelledby="salon-titulo">
+    <div class="marco salon__reja">
+      <div class="salon__texto">
+        <h2 class="titulo-seccion" id="salon-titulo">Y cuando el cliente está en la mesa.</h2>
+        <p class="bajada">
+          El mapa del salón dice qué lleva cada mesa y cuánto tiempo, y la cuenta se suma sola. El
+          mesero toma el pedido desde su celular y la comanda sale a la misma cocina.
+        </p>
+        <ul class="puntos">
+          @for (p of puntos; track p.titulo) {
+            <li class="punto-salon" data-entra>
+              <h3 class="punto-salon__titulo">{{ p.titulo }}</h3>
+              <p class="punto-salon__frase">{{ p.frase }}</p>
+            </li>
+          }
+        </ul>
+      </div>
 
-      <ul class="cifras__lista">
-        @for (c of cifras; track c.titulo) {
-          <li class="cifra">
-            <p class="cifra__valor">{{ numero(cifrasContadas()[$index]) }}</p>
-            <p class="cifra__titulo">{{ c.titulo }}</p>
-            <p class="cifra__definicion">{{ c.definicion }}</p>
-          </li>
-        }
-      </ul>
+      <div class="salon__escena" data-entra>
+        <span class="salon__campo" aria-hidden="true"></span>
+        <figure class="navegador salon__pantalla" data-ui>
+          <div class="navegador__barra" aria-hidden="true">
+            <span class="navegador__puntos"><i></i><i></i><i></i></span>
+            <span class="navegador__url">escalapp.cloud · Mesas</span>
+          </div>
+          <img
+            [src]="rutaImagen('mesas', 1280)"
+            [srcset]="rutaImagen('mesas', 640) + ' 640w, ' + rutaImagen('mesas', 1280) + ' 1280w'"
+            sizes="(max-width: 899px) 92vw, 700px"
+            width="1280"
+            height="800"
+            alt="Mapa de mesas: ocho mesas con su consumo, el tiempo que llevan y su estado, libre, ocupada o por cobrar."
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+        <figure class="celular salon__celular" data-ui>
+          <img
+            [src]="rutaMovil('pedidos')"
+            width="390"
+            height="844"
+            alt="La pantalla de Pedidos en el celular del mesero: la carta por categorías con sus precios."
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+      </div>
     </div>
   </section>
-
 
   <!-- ═══════════════════════════ 5 · EL PRECIO ═══════════════════════════
-       Va ANTES de lo que cobra Meta: primero lo que te cuesta a ti, y solo después el coste que
-       no nos pagas a nosotros. Al revés se abría con una factura ajena antes de haber dicho el
-       precio propio.
-  -->
-  <section class="precio" id="precio" aria-label="Precio">
+       Las dos tarjetas van sobre un campo de vino (la de asistente en orujo, con la uchuva) y la letra
+       pequeña se lee como la última página de una carta, con puntos guía hasta el precio. -->
+  <section class="precio" id="precio" aria-labelledby="precio-titulo">
     <div class="marco">
-      <!-- La cabecera de la sección: el titular a la izquierda y, a su lado, cómo pagar
-           (2026-11-22). El interruptor cambia todas las cifras de la sección a la vez: las
-           tarjetas, la comparación y la ventana de facturación comparten la señal `ciclo`. -->
       <div class="precio__cabeza">
         <div class="precio__titulos">
-          <h2 class="titulo-seccion">Dos planes. El asistente es la diferencia.</h2>
-          <p class="precio__bajada">
-            Paga mes a mes o el año completo. Si pagas el año, te regalamos 2 meses.
+          <h2 class="titulo-seccion" id="precio-titulo">Elige si el asistente contesta por ti.</h2>
+          <p class="bajada">
+            El sistema es el mismo en los dos planes; cambia quién contesta el WhatsApp. Pagas mes a
+            mes o el año completo, y si pagas el año te regalamos 2 meses.
           </p>
         </div>
         <es-ciclo-selector class="precio__ciclo" [(ciclo)]="ciclo" />
       </div>
 
+      <div class="mesa">
+      <div class="mesa__campo" aria-hidden="true"></div>
       <div class="planes">
         @for (plan of planes; track plan.id) {
           <article class="plan" [class.plan--destacado]="plan.id === 'asistente'">
             @if (plan.id === 'asistente') {
-              <!-- El plan que recomendamos, dicho en la tarjeta: es el que lleva la diferencia. -->
               <p class="plan__insignia">Recomendado</p>
             }
             <h3 class="plan__nombre">{{ plan.nombre }}</h3>
             <p class="plan__precio"><span class="plan__cifra">{{ precio(plan.mensual) }}</span> {{ sufijo() }}</p>
             <p class="plan__ciclo" [class.plan__ciclo--anual]="ciclo() === 'anual'">{{ lineaCiclo(plan.mensual) }}</p>
+
             <p class="plan__que">{{ plan.que }}</p>
 
             @if (plan.antesDeLista) {
@@ -402,13 +403,10 @@
               }
             </ul>
 
-
-            <!-- Comprar este plan, desde su tarjeta (2026-10-27). Relleno en el recomendado y de
-                 contorno en el otro: el mismo par que «Adquirir» en la ventana de comparación. La
-                 prueba gratis sigue siendo UNA, debajo de las dos tarjetas. -->
             <a
               class="boton plan__adquirir"
               [class.boton--contorno]="plan.id !== 'asistente'"
+              [class.boton--uchuva]="plan.id === 'asistente'"
               routerLink="/adquirir"
               [queryParams]="{ plan: plan.id === 'asistente' ? 'AVANZADO' : 'BASICO', modulo: 'RESTAURANTE', ciclo: ciclo() }"
               [attr.aria-label]="'Adquirir el plan ' + plan.nombre"
@@ -416,20 +414,11 @@
               Adquirir plan
             </a>
 
-            <!-- La diferencia, dicha en los dos lados y con las mismas palabras: es el titular de
-                 la sección y tiene que leerse sin comparar listas. -->
-            <p class="plan__sello">
-              {{ plan.sello }}
-            </p>
+            <p class="plan__sello">{{ plan.sello }}</p>
           </article>
         }
       </div>
 
-      <!-- El detalle de los planes en VENTANAS (2026-10-27, pedido del dueño): dos botones en una
-           fila debajo de las tarjetas, y cada uno abre un `<dialog>` nativo —foco atrapado, Esc,
-           y el contenido sigue en el HTML prerenderizado, así que el buscador lo lee—. Se cierra
-           con la X, con Esc o tocando fuera. Estilos en `shared/_planes.scss` (`.abre-ventana`,
-           `.ventana`). -->
       <div class="precio__ventanas">
         <button type="button" class="abre-ventana" (click)="abrirVentana(ventanaComparar)">
           <span class="abre-ventana__icono" aria-hidden="true">
@@ -462,6 +451,7 @@
               <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
           </svg>
         </button>
+      </div>
       </div>
 
       <dialog #ventanaComparar class="ventana" [attr.aria-labelledby]="'ventana-comparar-titulo'" (click)="cerrarSiFondo($event, ventanaComparar)">
@@ -732,177 +722,111 @@
         </footer>
       </dialog>
 
-      <!-- Lo que hay que saber antes de pagar (2026-11-22): cambiar de plan con un ejemplo de
-           números, usuarios y cajas de más, y lo que va aparte del plan (certificado, Meta). -->
-      <es-precios-condiciones [base]="planes[0].mensual" [asistente]="planes[1].mensual" />
+      <!-- Lo que hay que saber antes de pagar (2026-11-22), como la última página de una carta
+           (componente aparte: ver su archivo). -->
+      <es-letra-pequena [base]="planes[0].mensual" [asistente]="planes[1].mensual" />
 
-      <!-- Un solo botón, y no uno por tarjeta.
-           La prueba es UNA: se entra con los 30 días y el plan se elige al final. Repetir
-           «Probar 30 días gratis» en las dos tarjetas daba a entender que son dos pruebas
-           distintas y obligaba a decidir antes de haber visto nada. -->
       <div class="precio__accion">
-        <button type="button" class="boton boton--lg" (click)="abrirPrueba()">
-          Probar 30 días gratis
-        </button>
+        <button type="button" class="boton boton--lg" (click)="abrirPrueba()">Probar 30 días gratis</button>
         <p class="precio__nota">
           La prueba es la misma para los dos: entras con todo abierto y eliges plan al terminar.
           Sin tarjeta de crédito.
         </p>
       </div>
-
     </div>
   </section>
 
   <!-- ═══════════════════════════ 6 · LOS MENSAJES ═══════════════════════════
-       A tamaño legible, no en letra chica: quien contrata esto tiene que saber antes de pagar que
-       hay un coste que no nos paga a nosotros.
-  -->
-  <section class="mensajes" aria-label="Lo que cuesta un mensaje">
-    <div class="marco">
-      <h2 class="titulo-seccion">Los mensajes los cobra Meta, no nosotros.</h2>
+       Lo que cobra Meta, sobre un campo de orujo (la madrugada, cuando el asistente sigue
+       contestando) y con la cuenta de papel encima. -->
+  <section class="mensajes" aria-labelledby="mensajes-titulo">
+    <div class="marco mensajes__reja">
+      <div>
+        <h2 class="titulo-seccion" id="mensajes-titulo">¿Cuánto te cobraría Meta por los mensajes?</h2>
+        <p class="mensajes__texto">
+          WhatsApp regala <strong>1.000 mensajes al mes</strong> por número. Desde el 1.001, Meta
+          cobra <strong>unos $2,54 por mensaje</strong> y lo carga a tu tarjeta, directamente.
+          Ese cobro no pasa por nosotros: no revendemos mensajes de Meta.
+        </p>
+        <p class="mensajes__texto">
+          Tu plan incluye además una bolsa del asistente para que no tengas que pensar en esto cada
+          mes. Si se te queda corta, se amplía y se vuelve a quitar cuando quieras.
+        </p>
+      </div>
 
-      <!-- Dos columnas: lo que hay que entender a la izquierda, lo que cuesta a la derecha. En
-           una sola columna la sección dejaba media página en blanco. -->
-      <div class="mensajes__reja">
-        <div>
-          <p class="mensajes__texto">
-            WhatsApp regala <strong>1.000 mensajes al mes</strong> por número. Desde el 1.001, Meta
-            cobra <strong>unos $2,54 por mensaje</strong> y lo carga a tu tarjeta, directamente.
-            Nosotros no revendemos mensajes de Meta.
+      <!-- La cuenta de Meta, como la cuenta de una mesa (componente aparte: ver su archivo). -->
+      <es-cuenta-meta />
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ 7 · EL CIERRE ═══════════════════════════
+       No es una franja: es un arco —la puerta del restaurante— que se levanta sobre el pie. A un
+       lado la invitación; en el medio, lo que pasa del día uno al treinta; al otro, el celular del
+       dueño con la pantalla de inicio real al cierre de esa misma noche. -->
+  <section class="cierre" aria-labelledby="cierre-titulo">
+    <div class="marco">
+      <div class="arco">
+        <div class="arco__invitacion">
+          <h2 class="arco__titulo" id="cierre-titulo">Abre tu restaurante en EscalApp esta noche.</h2>
+          <p class="arco__texto">
+            Carga tu carta, invita a tu equipo y mañana atiende con el sistema. Son 30 días con todo
+            abierto; si no te sirve, no pagas nada.
           </p>
-          <p class="mensajes__texto">
-            Tu plan incluye además una bolsa del asistente para que no tengas que pensar en esto
-            cada mes. Si se te queda corta, se amplía y se vuelve a quitar cuando quieras.
-          </p>
+          <button type="button" class="boton boton--lg boton--uchuva" (click)="abrirPrueba()">
+            Probar 30 días gratis
+          </button>
+          <a class="arco__whatsapp" [href]="whatsappContacto" target="_blank" rel="noopener">
+            <svg aria-hidden="true" focusable="false"><use href="#wa" /></svg>
+            O pregúntanos primero por WhatsApp
+          </a>
         </div>
 
-        <!-- La cuenta, hecha. Se pregunta lo único que un dueño puede contestar sin pensarlo
-             —cuántos mensajes manda al mes— y se responde lo único que quiere saber: cuánto le
-             cobra Meta. Sin estimar pedidos ni cruzar dos topes a la vez. -->
-        <div class="calculadora">
+        <ol class="calendario" aria-label="Cómo es la prueba">
+          @for (p of pasosPrueba; track p.cuando) {
+            <li class="calendario__paso" data-entra>
+              <span class="calendario__cuando">{{ p.cuando }}</span>
+              <span class="calendario__que">{{ p.que }}</span>
+            </li>
+          }
+        </ol>
+
+        <figure class="celular arco__celular" data-ui>
           <img
-            class="mascota mascota--sentado"
-            [src]="mascota('sentado', 480)"
-            width="480"
-            height="341"
-            alt=""
-            aria-hidden="true"
+            [src]="rutaMovil('tablero')"
+            width="390"
+            height="640"
+            alt="La pantalla de inicio del sistema en el celular del dueño, el martes 8 de diciembre por la noche: «Buenas noches», $1.284.000 vendidos hoy, ningún pedido sin cobrar y los accesos a Mesas, Despacho, Cocina, Caja y WhatsApp."
             loading="lazy"
             decoding="async"
           />
-          <label class="calculadora__pregunta" for="cal-mensajes">
-            ¿Cuántos mensajes mandas al mes?
-          </label>
-
-          <output class="calculadora__cuantos" for="cal-mensajes">
-            {{ numero(mensajesMes()) }}
-          </output>
-
-          <input
-            id="cal-mensajes"
-            class="calculadora__barra"
-            type="range"
-            min="1000"
-            max="12000"
-            step="500"
-            [value]="mensajesMes()"
-            (input)="mensajesMes.set(+$any($event.target).value)"
-          />
-
-          <dl class="calculadora__cuenta">
-            <div>
-              <dt>Te regala WhatsApp</dt>
-              <dd>1.000</dd>
-            </div>
-            <div>
-              <dt>Te cobra Meta</dt>
-              <dd>{{ numero(mensajesDePago()) }}</dd>
-            </div>
-            <div class="calculadora__total">
-              <dt>Al mes, a tu tarjeta</dt>
-              <dd>{{ pesos(costoMeta()) }}</dd>
-            </div>
-          </dl>
-
-          <!-- La nota está SIEMPRE, y lo que cambia es el texto.
-               Apareciendo solo al pasar de 6.000, el bloque crecía de golpe y empujaba media
-               página hacia abajo mientras se arrastraba la barra. El `min-height` le reserva sus
-               tres líneas para que tampoco salte entre un texto y el otro. -->
-          <p class="calculadora__aviso">
-            @if (mensajesMes() > 6000) {
-              Pasando de 6.000, el asistente necesita un paquete nuestro: 2.000 por $4.999, 5.000
-              por $9.999 o 10.000 por $19.999. Eso va aparte de lo que cobra Meta.
-            } @else {
-              Tu plan ya trae 6.000 mensajes del asistente al mes, así que hasta ahí no nos pagas
-              nada extra. Lo de arriba es solo lo que cobra Meta.
-            }
-          </p>
-        </div>
+        </figure>
       </div>
     </div>
   </section>
 
-  <!-- ═══════════════════════════ 7 · EL CIERRE Y EL PIE ═══════════════════════════
-       Un solo bloque, como en la landing viva: el corte diagonal, el pulpo asomando por él, la
-       marca de agua y la barra legal. Lo que cambia es la paleta — campo de tinta plano con los
-       tokens `--r-*`, sin el degradado ni el resplandor azul de allá.
-  -->
-  <footer class="pie" aria-label="Empezar y pie de página">
-    <div class="pie__corte" aria-hidden="true"></div>
-    <img class="pie__filigrana" [src]="marca('logotipo-blanco.svg')" width="768" height="159" alt="" aria-hidden="true" />
+  <!-- ═══════════════════════════ EL PIE ═══════════════════════════ -->
+  <footer class="pie" aria-label="Pie de página">
+    <div class="marco">
+      <div class="pie__fila">
+        <div class="pie__marca">
+          <img class="marca__logo" [src]="fotoRaw('logo-oscuro.svg')" alt="EscalApp" width="116" height="32" />
+          <p class="pie__lema">El sistema para restaurantes, con su asistente de WhatsApp.</p>
+        </div>
 
-    <div class="pie__pulpo" aria-hidden="true">
-      <img [src]="mascota('guino', 480)" width="480" height="577" alt="" loading="lazy" decoding="async" />
-    </div>
-
-    <div class="marco pie__dentro">
-      <div class="pie__cta">
-        <h2 class="pie__titulo">Pruébalo con tu propia carta durante 30 días.</h2>
-        <p class="pie__texto">
-          Te registras con tu cédula y tu correo, y el negocio queda creado en un par de minutos.
-          No pedimos tarjeta y no hay contrato.
-        </p>
-        <button type="button" class="boton boton--lg boton--claro" (click)="abrirPrueba()">
-          Probar 30 días gratis
-        </button>
-      </div>
-
-      <div class="pie__marca">
-        <span class="marca marca--pie">
-          <img class="marca__logo" [src]="marca('logo-horizontal-blanco.svg')" alt="EscalApp" width="116" height="32" />
-        </span>
-        <p class="pie__lema">El sistema para restaurantes, con su asistente de WhatsApp.</p>
-
-        <nav class="pie__nav" aria-label="Secciones y legal">
-          <button type="button" (click)="irA('relevo')">Qué hace</button>
+        <nav class="pie__nav" aria-label="Secciones">
+          <button type="button" (click)="irA('recorrido')">El recorrido</button>
           <button type="button" (click)="irA('precio')">Precio</button>
           <a routerLink="/">Todos los negocios</a>
           <a routerLink="/login">Iniciar sesión</a>
-          <a routerLink="/privacidad">Privacidad</a>
         </nav>
 
-        <!-- El único canal real es el WhatsApp comercial, que además es el propio asistente
-             contestando: la demo y el contacto son la misma cosa. Nada de iconos de redes que no
-             llevan a ninguna cuenta. -->
-        <a
-          class="pie__whatsapp"
-          [href]="whatsappContacto"
-          target="_blank"
-          rel="noopener"
-          aria-label="Escríbenos por WhatsApp"
-        >
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-            <path
-              d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 0 1 8.413 3.488 11.824 11.824 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"
-            />
-          </svg>
+        <a class="pie__whatsapp" [href]="whatsappContacto" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+          <svg aria-hidden="true" focusable="false"><use href="#wa" /></svg>
           Escríbenos por WhatsApp
         </a>
       </div>
-    </div>
 
-    <div class="pie__legal">
-      <div class="marco pie__legal-fila">
+      <div class="pie__legal">
         <p>&copy; {{ anio }} EscalApp. Todos los derechos reservados.</p>
         <div class="pie__legal-enlaces">
           <a routerLink="/terminos">Términos y condiciones</a>
@@ -914,26 +838,12 @@
   </footer>
 </main>
 
-<!-- El botón flotante de WhatsApp, como en la landing viva: el canal de contacto real está
-     siempre a un toque, en toda la página y no solo al final. Verde de WhatsApp, glifo oficial. -->
-<a
-  class="flotante"
-  [href]="whatsappContacto"
-  target="_blank"
-  rel="noopener"
-  aria-label="Escríbenos por WhatsApp"
->
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-    <path
-      d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 0 1 8.413 3.488 11.824 11.824 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"
-    />
-  </svg>
+<!-- El botón flotante de WhatsApp: el contacto real, siempre a un toque. -->
+<a class="flotante" [class.flotante--lejos]="flotanteLejos()" [href]="whatsappContacto" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+  <svg aria-hidden="true" focusable="false"><use href="#wa" /></svg>
 </a>
 
-<!-- ═══════════════════════════ LA PRUEBA ═══════════════════════════
-     Misma lógica que la landing viva (`PruebaGratisStore`), aspecto propio: aquí no hay degradados
-     ni sombras en reposo, así que la capa de allá quedaría de otra página.
--->
+<!-- ═══════════════════════════ LA PRUEBA ═══════════════════════════ -->
 @if (prueba.abierto()) {
   <div class="capa" role="dialog" aria-labelledby="prueba-titulo">
     <div class="capa__caja">
