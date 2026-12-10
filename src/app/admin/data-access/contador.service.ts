@@ -25,6 +25,7 @@ import {
   VentasContador,
   VentasSinDocumentoContador,
   PedidoBorrado,
+  PedidosBorrados,
 } from '../models/contador.models';
 
 /**
@@ -36,6 +37,7 @@ import {
  *   GET /admin/contador/empresas/:id_negocio/ventas?periodo
  *   GET /admin/contador/empresas/:id_negocio/ventas/sin-documento?periodo&dia&pagina&por_pagina
  *   POST /admin/contador/empresas/:id_negocio/ventas/:id_orden/borrar   (Idempotency-Key)
+ *   POST /admin/contador/empresas/:id_negocio/ventas/borrar             (Idempotency-Key; { ids }, hasta 100)
  *
  * Desde 2026-12-09 casi todos aceptan además `desde` y `hasta` ('AAAA-MM-DD'): si vienen, mandan sobre
  * `periodo` (el mes). Informe 771-5 (por año) y Nómina (por mes) no los usan.
@@ -154,6 +156,19 @@ export class ContadorService {
         ApiResponse<PedidoBorrado>
       >(`${this.base(idNegocio)}/ventas/${idOrden}/borrar`, {}, { headers })
       .pipe(map((res) => res.data as PedidoBorrado));
+  }
+
+  /**
+   * «Borrar seleccionados»: hasta 100. Cada uno con las mismas reglas que uno solo; los que no se
+   * pueden vuelven en `fallidos` con su motivo y no frenan a los demás. Un solo aviso al negocio.
+   */
+  borrarPedidos(idNegocio: number, ids: number[], llave: string): Observable<PedidosBorrados> {
+    const headers = new HttpHeaders({ 'Idempotency-Key': llave });
+    return this.http
+      .post<
+        ApiResponse<PedidosBorrados>
+      >(`${this.base(idNegocio)}/ventas/borrar`, { ids }, { headers })
+      .pipe(map((res) => res.data as PedidosBorrados));
   }
 
   documentos(idNegocio: number, filtros: FiltrosDocumentos): Observable<DocumentosContador> {

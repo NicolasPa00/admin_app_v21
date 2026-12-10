@@ -299,8 +299,12 @@
       } @else if (sinDoc(); as s) {
         <!-- Fuera del @if de la lista: si se borró la última venta, el aviso se ve igual. -->
         @if (borrado(); as texto) {
-          <div class="ct-banner vt__ok" role="status">
-            <lucide-icon name="circle-check" [size]="16" aria-hidden="true" />
+          <div class="ct-banner vt__ok" [class.vt__ok--aviso]="borradoConFallas()" role="status">
+            <lucide-icon
+              [name]="borradoConFallas() ? 'circle-alert' : 'circle-check'"
+              [size]="16"
+              aria-hidden="true"
+            />
             <span>{{ texto }}</span>
           </div>
         }
@@ -321,10 +325,45 @@
               <p class="ct-total-valor">{{ dinero(s.totales.total) }}</p>
             </div>
           </div>
+          @if (s.puede_borrar && seleccionadas().length) {
+            <div class="vt__seleccion" role="region" aria-label="Pedidos seleccionados">
+              <span>
+                <b>{{ numero(seleccionadas().length) }}</b>
+                {{ seleccionadas().length === 1 ? 'pedido seleccionado' : 'pedidos seleccionados' }}
+                · {{ dinero(totalSeleccion()) }}
+              </span>
+              <span class="vt__seleccion-acciones">
+                <button type="button" class="btn btn--outline btn--sm" (click)="limpiarSeleccion()">
+                  Quitar selección
+                </button>
+                <button
+                  type="button"
+                  class="btn btn--peligro btn--sm vt__borrar-varios"
+                  (click)="pedirBorrarVarios()"
+                >
+                  <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+                  Borrar seleccionados
+                </button>
+              </span>
+            </div>
+          }
           <div class="ct-tabla-wrap" [attr.aria-busy]="cargandoSinDoc()">
             <table class="ct-tabla">
               <thead>
                 <tr>
+                  @if (s.puede_borrar) {
+                    <th scope="col" class="vt__marca">
+                      <input
+                        type="checkbox"
+                        [checked]="todasMarcadas()"
+                        [indeterminate]="seleccionadas().length > 0 && !todasMarcadas()"
+                        [disabled]="marcables().length === 0"
+                        (change)="alternarTodas()"
+                        title="Seleccionar todos los de esta página que se pueden borrar"
+                        aria-label="Seleccionar todos los pedidos de esta página que se pueden borrar"
+                      />
+                    </th>
+                  }
                   <th scope="col">Cierre</th>
                   <th scope="col">Orden</th>
                   <th scope="col">Tipo</th>
@@ -339,7 +378,19 @@
               </thead>
               <tbody>
                 @for (v of s.items; track v.id_orden) {
-                  <tr>
+                  <tr [class.vt__fila--marcada]="seleccion().has(v.id_orden) && v.borrable">
+                    @if (s.puede_borrar) {
+                      <td class="vt__marca" data-label="Seleccionar">
+                        <input
+                          type="checkbox"
+                          [checked]="seleccion().has(v.id_orden) && v.borrable"
+                          [disabled]="!v.borrable"
+                          (change)="alternar(v)"
+                          [attr.title]="v.borrable ? null : motivoNoBorrable(v)"
+                          [attr.aria-label]="'Seleccionar el pedido ' + v.numero_orden"
+                        />
+                      </td>
+                    }
                     <td data-label="Cierre" class="ct-nowrap">{{ fechaHora(v.fecha_cierre) }}</td>
                     <td data-label="Orden" class="ct-nowrap">
                       <b>{{ v.numero_orden }}</b>
@@ -394,6 +445,9 @@
               </tbody>
               <tfoot>
                 <tr>
+                  @if (s.puede_borrar) {
+                    <td></td>
+                  }
                   <td class="ct-ancho">Total ({{ numero(s.totales.n) }} ventas)</td>
                   <td></td>
                   <td></td>
@@ -562,4 +616,23 @@
   entró, así que ese turno (ya cerrado) queda descuadrado por lo que se cobró. Si tenía propina,
   calificación o un pago por QR, también desaparecen. El inventario no cambia.
   <b>No se puede deshacer.</b>
+</app-confirmar-dialogo>
+
+<app-confirmar-dialogo
+  #dlgBorrarVarios
+  titulo="Borrar pedidos definitivamente"
+  [subtitulo]="
+    numero(seleccionadas().length) +
+    (seleccionadas().length === 1 ? ' pedido · ' : ' pedidos · ') +
+    dinero(totalSeleccion())
+  "
+  icono="triangle-alert"
+  [accion]="'Borrar ' + numero(seleccionadas().length) + ' definitivamente'"
+  (confirmado)="borrarVarios()"
+>
+  Los pedidos se eliminan del sistema: dejan de ser venta y sus cobros desaparecen de las cajas en
+  las que entraron, así que esos turnos (ya cerrados) quedan descuadrados. Si tenían propina,
+  calificación o un pago por QR, también desaparecen. El inventario no cambia. Si alguno no se puede
+  borrar (turno abierto, último número del consecutivo…), se borran los demás y te decimos cuál
+  quedó. A los administradores les llega un solo aviso. <b>No se puede deshacer.</b>
 </app-confirmar-dialogo>

@@ -285,6 +285,15 @@ export interface PedidoBorrado {
   monto_caja: number;
 }
 
+/** Respuesta de POST …/ventas/borrar («Borrar seleccionados»). */
+export interface PedidosBorrados {
+  borrados: PedidoBorrado[];
+  /** Los que no se pudieron (turno abierto, último número, ya borrado…), con el motivo del servidor. */
+  fallidos: { id_orden: number; code: string; mensaje: string }[];
+  total: number;
+  monto_caja: number;
+}
+
 export interface VentasSinDocumentoContador {
   soportado: boolean;
   fe_configurada?: boolean;

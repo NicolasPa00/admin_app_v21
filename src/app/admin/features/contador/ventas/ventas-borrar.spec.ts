@@ -228,4 +228,90 @@ describe('VentasEmpresaComponent — borrar una venta sin documento', () => {
     expect(el.querySelector('dialog[open]')).not.toBeNull();
     expect(dialogo.textContent).toContain('fiado o tiquetera');
   });
+
+  const casillas = (el: HTMLElement) => [
+    ...el.querySelectorAll<HTMLInputElement>('tbody .vt__marca input[type="checkbox"]'),
+  ];
+  const todas = (el: HTMLElement) =>
+    el.querySelector<HTMLInputElement>('thead .vt__marca input[type="checkbox"]')!;
+
+  it('«seleccionar todos» marca solo los que se pueden borrar, y la barra suma el total', async () => {
+    const { f, el } = await montar(true, [
+      venta(21),
+      venta(22, { borrable: false, no_borrable: 'CUENTA' }),
+      venta(23),
+    ]);
+    expect(el.querySelector('.vt__seleccion')).toBeNull();
+    todas(el).click();
+    f.detectChanges();
+    const [c1, c2, c3] = casillas(el);
+    expect(c1.checked).toBe(true);
+    expect(c2.checked).toBe(false);
+    expect(c2.disabled).toBe(true);
+    expect(c3.checked).toBe(true);
+    expect(todas(el).checked).toBe(true);
+    const barra = el.querySelector('.vt__seleccion')!;
+    expect(barra.textContent).toContain('2');
+    expect(barra.textContent).toContain('30.000');
+    // Desmarcar uno deja la casilla de todos a medias; volver a pulsarla marca todos de nuevo.
+    c1.click();
+    f.detectChanges();
+    expect(todas(el).indeterminate).toBe(true);
+    todas(el).click();
+    f.detectChanges();
+    todas(el).click();
+    f.detectChanges();
+    expect(el.querySelector('.vt__seleccion')).toBeNull();
+  });
+
+  it('«Borrar seleccionados» manda los ids en UNA petición y dice cuáles no se pudieron', async () => {
+    const { f, el } = await montar(true, [venta(31), venta(32), venta(33)]);
+    todas(el).click();
+    f.detectChanges();
+    el.querySelector<HTMLButtonElement>('.vt__borrar-varios')!.click();
+    f.detectChanges();
+    const dialogo = el.querySelector('dialog[open]') as HTMLDialogElement;
+    expect(dialogo.textContent).toContain('3 pedidos');
+    [...dialogo.querySelectorAll('button')]
+      .find((b) => b.textContent?.includes('Borrar 3 definitivamente'))!
+      .click();
+    const req = http.expectOne((x) => x.url.endsWith('/empresas/41/ventas/borrar'));
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ ids: [31, 32, 33] });
+    expect(req.request.headers.get('Idempotency-Key')).toMatch(/^portal-/);
+    req.flush({
+      data: {
+        borrados: [
+          {
+            id_orden: 31,
+            numero_orden: 'ORD-31',
+            total: 15000,
+            movimientos_borrados: 1,
+            monto_caja: 15000,
+          },
+          {
+            id_orden: 32,
+            numero_orden: 'ORD-32',
+            total: 15000,
+            movimientos_borrados: 1,
+            monto_caja: 15000,
+          },
+        ],
+        fallidos: [{ id_orden: 33, code: 'PEDIDO_ULTIMO_NUMERO', mensaje: 'Es el último número.' }],
+        total: 30000,
+        monto_caja: 30000,
+      },
+    });
+    f.detectChanges();
+    await f.whenStable();
+    responder(true, [venta(33)]);
+    f.detectChanges();
+    expect(el.querySelector('dialog[open]')).toBeNull();
+    const aviso = el.querySelector('.vt__ok')!;
+    expect(aviso.classList).toContain('vt__ok--aviso');
+    expect(aviso.textContent).toContain('Se borraron definitivamente 2 pedidos');
+    expect(aviso.textContent).toContain('ORD-33: Es el último número.');
+    // La recarga limpia la selección.
+    expect(el.querySelector('.vt__seleccion')).toBeNull();
+  });
 });

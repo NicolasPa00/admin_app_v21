@@ -136,7 +136,27 @@ export class VentasEmpresaComponent {
   protected readonly aBorrar = signal<VentaSinDocumento | null>(null);
   /** Texto del último borrado, para el aviso verde sobre la tabla. */
   protected readonly borrado = signal<string | null>(null);
+  /** El último «Borrar seleccionados» dejó pedidos sin borrar: el aviso sale en ámbar, no en verde. */
+  protected readonly borradoConFallas = signal(false);
   private llaveBorrar = nuevaLlave();
+
+  /** «Borrar seleccionados»: los pedidos marcados de la página que se ve. */
+  private readonly dlgBorrarVarios = viewChild<ConfirmarDialogoComponent>('dlgBorrarVarios');
+  protected readonly seleccion = signal<ReadonlySet<number>>(new Set());
+  private llaveVarios = nuevaLlave();
+  /** Lo que se puede marcar en esta página (los que tienen factura o cuenta no). */
+  protected readonly marcables = computed(() =>
+    (this.sinDoc()?.items ?? []).filter((v) => v.borrable),
+  );
+  protected readonly seleccionadas = computed(() =>
+    this.marcables().filter((v) => this.seleccion().has(v.id_orden)),
+  );
+  protected readonly totalSeleccion = computed(() =>
+    this.seleccionadas().reduce((s, v) => s + v.total, 0),
+  );
+  protected readonly todasMarcadas = computed(
+    () => this.marcables().length > 0 && this.seleccionadas().length === this.marcables().length,
+  );
 
   private readonly clave = computed(() => ({
     id: this.estado.idNegocio(),
@@ -280,6 +300,8 @@ export class VentasEmpresaComponent {
         takeUntilDestroyed(),
       )
       .subscribe((datos) => {
+        // Otra página, otro rango o una recarga: lo marcado antes ya no es lo que se ve.
+        this.seleccion.set(new Set());
         this.sinDoc.set(datos);
         this.cargandoSinDoc.set(false);
       });
@@ -342,6 +364,7 @@ export class VentasEmpresaComponent {
     if (!v.borrable) return;
     this.aBorrar.set(v);
     this.borrado.set(null);
+    this.borradoConFallas.set(false);
     this.llaveBorrar = nuevaLlave();
     this.dlgBorrar()?.abrir();
   }
@@ -381,6 +404,84 @@ export class VentasEmpresaComponent {
         this.dlgBorrar()?.fallo(mensajeDeError(err, 'No se pudo borrar el pedido.'));
       },
     });
+  }
+
+  protected alternar(v: VentaSinDocumento): void {
+    if (!v.borrable) return;
+    const s = new Set(this.seleccion());
+    if (s.has(v.id_orden)) s.delete(v.id_orden);
+    else s.add(v.id_orden);
+    this.seleccion.set(s);
+  }
+
+  /** «Seleccionar todos»: todos los que se pueden borrar de esta página; si ya están, ninguno. */
+  protected alternarTodas(): void {
+    this.seleccion.set(
+      this.todasMarcadas() ? new Set() : new Set(this.marcables().map((v) => v.id_orden)),
+    );
+  }
+
+  protected limpiarSeleccion(): void {
+    this.seleccion.set(new Set());
+  }
+
+  protected pedirBorrarVarios(): void {
+    if (!this.seleccionadas().length) return;
+    this.borrado.set(null);
+    this.llaveVarios = nuevaLlave();
+    this.dlgBorrarVarios()?.abrir();
+  }
+
+  protected borrarVarios(): void {
+    const elegidas = this.seleccionadas();
+    const id = this.estado.idNegocio();
+    if (!elegidas.length || !id) return;
+    // Si se marcó toda una página que no es la primera, después de borrar esa página puede quedar vacía.
+    const volverAtras = elegidas.length >= (this.sinDoc()?.items.length ?? 0) && this.pagina() > 1;
+    const numeroDe = new Map(elegidas.map((v) => [v.id_orden, v.numero_orden]));
+    this.contador
+      .borrarPedidos(
+        id,
+        elegidas.map((v) => v.id_orden),
+        this.llaveVarios,
+      )
+      .subscribe({
+        next: (r) => {
+          this.dlgBorrarVarios()?.listo();
+          const n = r.borrados.length;
+          const partes: string[] = [];
+          if (n) {
+            partes.push(
+              n === 1
+                ? `Se borró definitivamente 1 pedido por ${dinero(r.total)}.`
+                : `Se borraron definitivamente ${n} pedidos por ${dinero(r.total)}.`,
+            );
+            partes.push(
+              r.monto_caja
+                ? `${dinero(r.monto_caja)} salió de las cajas.`
+                : 'No tenían movimientos en caja.',
+            );
+          }
+          if (r.fallidos.length) {
+            const motivos = r.fallidos
+              .map((f) => `${numeroDe.get(f.id_orden) ?? '#' + f.id_orden}: ${f.mensaje}`)
+              .join(' · ');
+            partes.push(
+              r.fallidos.length === 1
+                ? `1 no se pudo borrar (${motivos})`
+                : `${r.fallidos.length} no se pudieron borrar (${motivos})`,
+            );
+          }
+          this.borradoConFallas.set(r.fallidos.length > 0);
+          this.borrado.set(partes.join(' '));
+          if (volverAtras && n >= (this.sinDoc()?.items.length ?? 0)) {
+            this.irAPagina(this.pagina() - 1);
+          }
+          this.reintentar();
+        },
+        error: (err) =>
+          this.dlgBorrarVarios()?.fallo(mensajeDeError(err, 'No se pudieron borrar los pedidos.')),
+      });
   }
 
   protected reintentar(): void {

@@ -115,13 +115,65 @@
   white-space: nowrap;
 }
 
+.vt__ok--aviso {
+  background: var(--color-warning-bg);
+  border-color: color-mix(in srgb, var(--color-warning) 35%, transparent);
+
+  lucide-icon {
+    color: var(--color-warning);
+  }
+}
+
 .vt__borrar {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+}
 
-  &:not(:disabled):hover {
-    color: var(--color-error);
-    border-color: color-mix(in srgb, var(--color-error) 45%, transparent);
+/* El hover del botón con borde lo rellena de violeta: con el texto rojo encima no se leía. Aquí
+   el hover es rojo claro con texto rojo (y la especificidad le gana al global). */
+.btn.btn--outline.vt__borrar:not(:disabled):hover {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  border-color: color-mix(in srgb, var(--color-error) 45%, transparent);
+}
+
+.vt__marca {
+  width: 2.5rem;
+  text-align: center;
+
+  input {
+    width: 1rem;
+    height: 1rem;
+    cursor: pointer;
+    accent-color: var(--color-error);
+
+    &:disabled {
+      cursor: not-allowed;
+    }
   }
+}
+
+.vt__fila--marcada td {
+  background: color-mix(in srgb, var(--color-error) 6%, transparent);
+}
+
+.vt__seleccion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-error) 30%, transparent);
+  border-radius: var(--radius-capa);
+  background: var(--color-error-bg);
+  font-size: var(--font-size-sm);
+}
+
+.vt__seleccion-acciones {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
