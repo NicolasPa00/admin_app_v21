@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable, finalize, map, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
@@ -24,6 +24,7 @@ import {
   RangoDias,
   VentasContador,
   VentasSinDocumentoContador,
+  PedidoBorrado,
 } from '../models/contador.models';
 
 /**
@@ -34,6 +35,7 @@ import {
  *   GET /admin/contador/empresas/:id_negocio/resumen?periodo
  *   GET /admin/contador/empresas/:id_negocio/ventas?periodo
  *   GET /admin/contador/empresas/:id_negocio/ventas/sin-documento?periodo&dia&pagina&por_pagina
+ *   POST /admin/contador/empresas/:id_negocio/ventas/:id_orden/borrar   (Idempotency-Key)
  *
  * Desde 2026-12-09 casi todos aceptan además `desde` y `hasta` ('AAAA-MM-DD'): si vienen, mandan sobre
  * `periodo` (el mes). Informe 771-5 (por año) y Nómina (por mes) no los usan.
@@ -139,6 +141,19 @@ export class ContadorService {
           ...(res.data ?? {}),
         })),
       );
+  }
+  /**
+   * Borra DEFINITIVAMENTE una venta SIN factura electrónica: el pedido y sus movimientos de caja se
+   * eliminan; el inventario no cambia. `llave` = Idempotency-Key (la crea quien llama con
+   * `nuevaLlave()` y la reutiliza en el reintento).
+   */
+  borrarPedido(idNegocio: number, idOrden: number, llave: string): Observable<PedidoBorrado> {
+    const headers = new HttpHeaders({ 'Idempotency-Key': llave });
+    return this.http
+      .post<
+        ApiResponse<PedidoBorrado>
+      >(`${this.base(idNegocio)}/ventas/${idOrden}/borrar`, {}, { headers })
+      .pipe(map((res) => res.data as PedidoBorrado));
   }
 
   documentos(idNegocio: number, filtros: FiltrosDocumentos): Observable<DocumentosContador> {

@@ -1,16 +1,35 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, filter, map, of, switchMap, tap } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
-import { CircleAlert, Info, Wallet, RefreshCw } from '../../../../core/icons/phosphor';
+import {
+  CircleAlert,
+  CircleCheck,
+  Info,
+  Wallet,
+  RefreshCw,
+  Trash2,
+  TriangleAlert,
+} from '../../../../core/icons/phosphor';
 
 import { ContadorService } from '../../../data-access/contador.service';
 import {
   EstadoDocumentoFe,
+  VentaSinDocumento,
   VentasContador,
   VentasSinDocumentoContador,
 } from '../../../models/contador.models';
+import { ConfirmarDialogoComponent } from '../contabilidad/confirmar-dialogo/confirmar-dialogo.component';
+import { nuevaLlave } from '../emitir/emision.service';
 import { PaginadorComponent } from '../../../../shared/paginador/paginador.component';
 import { FichaEstado } from '../ficha-empresa/ficha-estado';
 import {
@@ -43,17 +62,30 @@ const IMPUESTOS: Record<string, string> = { '01': 'IVA', '04': 'INC', ZZ: 'No ca
  * con los totales fijos arriba. El filtro va en la URL (`?vista=cierres`) para que el «Ver» del
  * Resumen llegue directo. El impuesto de aquí es ESTIMADO con la regla de la factura electrónica:
  * la cifra fiscal es la de Documentos, y así se dice en pantalla.
+ *
+ * «Borrar» (2026-12-09): en «Sin documento», quien puede escribir en el portal (`puede_borrar`, y solo
+ * en los negocios que EscalApp habilitó por base) BORRA DEFINITIVAMENTE una venta sin factura: el
+ * servidor elimina el pedido y sus movimientos de caja; el inventario no cambia. Las filas que tienen
+ * o tuvieron factura, o que tocaron fiado/tiquetera, traen el botón deshabilitado con el porqué.
  */
 @Component({
   selector: 'app-ventas-empresa',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule, PaginadorComponent],
+  imports: [LucideAngularModule, PaginadorComponent, ConfirmarDialogoComponent],
   providers: [
     {
       provide: LUCIDE_ICONS,
       multi: true,
-      useValue: new LucideIconProvider({ CircleAlert, Info, Wallet, RefreshCw }),
+      useValue: new LucideIconProvider({
+        CircleAlert,
+        CircleCheck,
+        Info,
+        Wallet,
+        RefreshCw,
+        Trash2,
+        TriangleAlert,
+      }),
     },
   ],
   templateUrl: './ventas.component.html',
@@ -98,6 +130,13 @@ export class VentasEmpresaComponent {
   protected readonly cargando = signal(true);
   protected readonly error = signal<string | null>(null);
   private readonly reintentos = signal(0);
+
+  /** «Borrar»: la venta elegida, su diálogo y la llave de idempotencia de ese intento. */
+  private readonly dlgBorrar = viewChild<ConfirmarDialogoComponent>('dlgBorrar');
+  protected readonly aBorrar = signal<VentaSinDocumento | null>(null);
+  /** Texto del último borrado, para el aviso verde sobre la tabla. */
+  protected readonly borrado = signal<string | null>(null);
+  private llaveBorrar = nuevaLlave();
 
   private readonly clave = computed(() => ({
     id: this.estado.idNegocio(),
@@ -290,6 +329,59 @@ export class VentasEmpresaComponent {
   }
 
   protected readonly tieneDiferencia = tieneDiferencia;
+
+  /** Por qué una venta no se puede borrar (el botón sale deshabilitado con este texto). */
+  protected motivoNoBorrable(v: VentaSinDocumento): string {
+    if (v.no_borrable === 'CUENTA') {
+      return 'Se pagó con fiado o tiquetera: borrarlo le cambiaría el saldo al cliente, así que no se borra.';
+    }
+    return 'Tiene o tuvo factura electrónica (aunque esté anulada, rechazada o con error): no se borra.';
+  }
+
+  protected pedirBorrar(v: VentaSinDocumento): void {
+    if (!v.borrable) return;
+    this.aBorrar.set(v);
+    this.borrado.set(null);
+    this.llaveBorrar = nuevaLlave();
+    this.dlgBorrar()?.abrir();
+  }
+
+  protected borrar(): void {
+    const v = this.aBorrar();
+    const id = this.estado.idNegocio();
+    if (!v || !id) return;
+    // Si era la única fila de una página que no es la primera, después de borrar esa página queda vacía.
+    const volverAtras = (this.sinDoc()?.items.length ?? 0) <= 1 && this.pagina() > 1;
+    const recargar = () => {
+      this.aBorrar.set(null);
+      // Recarga los totales del periodo y la lista (la venta ya no está en ninguno).
+      if (volverAtras) this.irAPagina(this.pagina() - 1);
+      this.reintentar();
+    };
+    this.contador.borrarPedido(id, v.id_orden, this.llaveBorrar).subscribe({
+      next: (r) => {
+        this.dlgBorrar()?.listo();
+        const caja =
+          r.movimientos_borrados > 0
+            ? ` Su cobro (${dinero(r.monto_caja)}) salió de la caja.`
+            : ' No tenía movimientos en caja.';
+        this.borrado.set(
+          `Se borró definitivamente el pedido ${r.numero_orden} por ${dinero(r.total)}.${caja}`,
+        );
+        recargar();
+      },
+      error: (err) => {
+        // Ya no existe (otra persona, o una pestaña vieja): no hay nada que reintentar.
+        if (err instanceof HttpErrorResponse && err.status === 404) {
+          this.dlgBorrar()?.listo();
+          this.borrado.set(`El pedido ${v.numero_orden} ya no existía: alguien lo borró antes.`);
+          recargar();
+          return;
+        }
+        this.dlgBorrar()?.fallo(mensajeDeError(err, 'No se pudo borrar el pedido.'));
+      },
+    });
+  }
 
   protected reintentar(): void {
     this.reintentos.update((n) => n + 1);

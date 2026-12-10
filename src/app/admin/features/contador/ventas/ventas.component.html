@@ -297,6 +297,13 @@
           <div class="ct-sk ct-sk--alto"></div>
         </div>
       } @else if (sinDoc(); as s) {
+        <!-- Fuera del @if de la lista: si se borró la última venta, el aviso se ve igual. -->
+        @if (borrado(); as texto) {
+          <div class="ct-banner vt__ok" role="status">
+            <lucide-icon name="circle-check" [size]="16" aria-hidden="true" />
+            <span>{{ texto }}</span>
+          </div>
+        }
         @if (s.items.length === 0) {
           <div class="ct-estado">
             <lucide-icon name="wallet" [size]="32" aria-hidden="true" />
@@ -325,6 +332,9 @@
                   <th scope="col">Medio(s) de pago</th>
                   <th scope="col">Cajero</th>
                   <th scope="col">Documento</th>
+                  @if (s.puede_borrar) {
+                    <th scope="col"><span class="visualmente-oculto">Acciones</span></th>
+                  }
                 </tr>
               </thead>
               <tbody>
@@ -357,6 +367,28 @@
                         <span class="ct-muted">Sin documento</span>
                       }
                     </td>
+                    @if (s.puede_borrar) {
+                      <td data-label="" class="vt__acciones">
+                        <button
+                          type="button"
+                          class="btn btn--outline btn--sm vt__borrar"
+                          [disabled]="!v.borrable"
+                          [attr.title]="v.borrable ? 'Borrar este pedido' : motivoNoBorrable(v)"
+                          [attr.aria-label]="
+                            v.borrable
+                              ? 'Borrar el pedido ' + v.numero_orden
+                              : 'No se puede borrar el pedido ' +
+                                v.numero_orden +
+                                ': ' +
+                                motivoNoBorrable(v)
+                          "
+                          (click)="pedirBorrar(v)"
+                        >
+                          <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+                          Borrar
+                        </button>
+                      </td>
+                    }
                   </tr>
                 }
               </tbody>
@@ -369,6 +401,9 @@
                   <td></td>
                   <td></td>
                   <td></td>
+                  @if (s.puede_borrar) {
+                    <td></td>
+                  }
                 </tr>
               </tfoot>
             </table>
@@ -514,3 +549,17 @@
     }
   }
 </div>
+
+<app-confirmar-dialogo
+  #dlgBorrar
+  titulo="Borrar pedido definitivamente"
+  [subtitulo]="aBorrar() ? aBorrar()!.numero_orden + ' · ' + dinero(aBorrar()!.total) : ''"
+  icono="triangle-alert"
+  accion="Borrar definitivamente"
+  (confirmado)="borrar()"
+>
+  El pedido se elimina del sistema: deja de ser venta y su cobro desaparece de la caja en la que
+  entró, así que ese turno (ya cerrado) queda descuadrado por lo que se cobró. Si tenía propina,
+  calificación o un pago por QR, también desaparecen. El inventario no cambia.
+  <b>No se puede deshacer.</b>
+</app-confirmar-dialogo>

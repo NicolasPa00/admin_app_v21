@@ -99,3 +99,29 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
 }
+
+/* «Borrar» en «Sin documento» (2026-12-09). */
+.vt__ok {
+  background: var(--color-success-bg, color-mix(in srgb, var(--color-success) 10%, transparent));
+  border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
+
+  lucide-icon {
+    color: var(--color-success);
+  }
+}
+
+.vt__acciones {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.vt__borrar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  &:not(:disabled):hover {
+    color: var(--color-error);
+    border-color: color-mix(in srgb, var(--color-error) 45%, transparent);
+  }
+}

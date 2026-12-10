@@ -269,6 +269,20 @@ export interface VentaSinDocumento {
   documento_estado: string | null;
   /** En cola, enviándose o esperando los datos del comprador: puede resolverse solo. */
   en_proceso: boolean;
+  /** Se puede borrar DEFINITIVAMENTE desde el portal (el servidor lo vuelve a comprobar). */
+  borrable?: boolean;
+  /** Por qué no: tiene o tuvo factura electrónica de producción, o tocó fiado o tiquetera. */
+  no_borrable?: 'DOCUMENTO' | 'CUENTA' | null;
+}
+
+/** Respuesta de POST …/ventas/:id_orden/borrar. */
+export interface PedidoBorrado {
+  id_orden: number;
+  numero_orden: string;
+  total: number;
+  movimientos_borrados: number;
+  /** Lo que el pedido dejaba neto en la caja y desapareció de ella. */
+  monto_caja: number;
 }
 
 export interface VentasSinDocumentoContador {
@@ -284,6 +298,8 @@ export interface VentasSinDocumentoContador {
   documentadas_en_rango?: number;
   /** Ventas de $0 sin documento: no se facturan a propósito y no están en `items` (2026-12-09). */
   en_cero?: { n: number };
+  /** Esta persona ve el botón «Borrar» (CONTADOR o ADMINISTRADOR, en un negocio que EscalApp habilitó). */
+  puede_borrar?: boolean;
 }
 
 export interface FiltrosVentasSinDocumento {
