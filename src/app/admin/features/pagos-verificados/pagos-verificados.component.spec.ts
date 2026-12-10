@@ -327,4 +327,20 @@ describe('PagosVerificadosComponent', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.voz()).toBe(true);
   });
+
+  it('«Verificar transferencias del POS» nace apagado y viaja al guardar', async () => {
+    await montar(buzon({ activo: true, llave_cobro: '@x' }));
+    const textoSwitch = () =>
+      [...el.querySelectorAll('.pv-switch span')].map((s) => s.textContent?.trim());
+    expect(textoSwitch()).toContain('Verificar transferencias del POS');
+    expect(fixture.componentInstance.transferenciasPos()).toBe(false);
+    fixture.componentInstance.transferenciasPos.set(true);
+    fixture.detectChanges();
+    boton('Guardar')!.click();
+    const req = http.expectOne(`${API}/pagos/6/buzon`);
+    expect(req.request.body).toMatchObject({ verificar_transferencias_pos: true });
+    req.flush({ success: true, data: buzon({ activo: true, verificar_transferencias_pos: true }) });
+    fixture.detectChanges();
+    expect(fixture.componentInstance.transferenciasPos()).toBe(true);
+  });
 });
