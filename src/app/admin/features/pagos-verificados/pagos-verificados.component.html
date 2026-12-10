@@ -543,6 +543,23 @@
                   </div>
                 }
 
+                <div class="pv-activo">
+                  <label class="pv-switch">
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      [checked]="voz()"
+                      (change)="voz.set($any($event.target).checked)"
+                    />
+                    <span>Anunciar pagos en voz alta</span>
+                  </label>
+                  <p class="pv-campo__ayuda">
+                    El POS del restaurante dice «Recibiste 38.000 pesos de Juan Pérez» cuando el banco
+                    confirma un pago del tótem. Solo lo enciende EscalApp; cada equipo del negocio
+                    puede silenciarlo en Configuración → Cobros.
+                  </p>
+                </div>
+
                 @if (errorGuardar(); as e) {
                   <div class="pv__alerta pv__alerta--error es-capa" role="alert">
                     <lucide-icon name="circle-alert" [size]="18" aria-hidden="true" />

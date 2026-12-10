@@ -195,6 +195,8 @@ export class PagosVerificadosComponent implements OnInit {
   readonly titularCobro = signal('');
   readonly activo = signal(false);
   readonly simular = signal(false);
+  /** «Anunciar pagos en voz alta» en el POS del negocio (2026-12-10). Nace apagada. */
+  readonly voz = signal(false);
   /** El QR Bre-B del banco (lo que pinta el tótem) y la llave que dice. */
   readonly qrCobro = signal<string | null>(null);
   readonly qrLlave = signal<string | null>(null);
@@ -221,6 +223,7 @@ export class PagosVerificadosComponent implements OnInit {
       this.titularCobro().trim() !== (b.titular_cobro ?? '') ||
       this.activo() !== b.activo ||
       this.simular() !== b.simular_pagos ||
+      this.voz() !== (b.anunciar_pagos_voz === true) ||
       this.qrCobro() !== (b.qr_cobro ?? null)
     );
   });
@@ -371,6 +374,7 @@ export class PagosVerificadosComponent implements OnInit {
     this.titularCobro.set(b.titular_cobro ?? '');
     this.activo.set(b.activo);
     this.simular.set(b.simular_pagos === true);
+    this.voz.set(b.anunciar_pagos_voz === true);
     this.qrCobro.set(b.qr_cobro ?? null);
     this.qrLlave.set(b.qr_llave ?? null);
     this.errorQr.set(null);
@@ -439,6 +443,7 @@ export class PagosVerificadosComponent implements OnInit {
       activo: this.activo(),
       qr_cobro: this.qrCobro(),
       ...(this.buzon()?.es_demo ? { simular_pagos: this.simular() } : {}),
+      anunciar_pagos_voz: this.voz(),
     };
     this.guardando.set(true);
     this.errorGuardar.set(null);
