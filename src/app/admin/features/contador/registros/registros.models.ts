@@ -96,6 +96,7 @@ export const MEDIOS_REGISTRO: { codigo: MedioRegistro; texto: string }[] = [
 
 export const CATEGORIAS_GASTO: { codigo: CategoriaGasto; texto: string }[] = [
   { codigo: 'ARRIENDO', texto: 'Arriendo' },
+  { codigo: 'NOMINA', texto: 'Nómina' },
   { codigo: 'SERVICIOS_PUBLICOS', texto: 'Servicios públicos' },
   { codigo: 'MANTENIMIENTO', texto: 'Mantenimiento' },
   { codigo: 'TRANSPORTE', texto: 'Transporte' },

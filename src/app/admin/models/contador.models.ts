@@ -552,6 +552,7 @@ export type FormaPagoRegistro = 'CONTADO' | 'CREDITO';
 /** Categorías de un gasto registrado en el portal (las fija el servidor). */
 export type CategoriaGasto =
   | 'ARRIENDO'
+  | 'NOMINA'
   | 'SERVICIOS_PUBLICOS'
   | 'MANTENIMIENTO'
   | 'TRANSPORTE'
