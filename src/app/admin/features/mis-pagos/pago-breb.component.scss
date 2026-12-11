@@ -21,7 +21,7 @@
   width: min(600px, calc(100vw - 2rem));
   max-height: 92vh;
   overflow: hidden;
-  background: var(--color-surface, #fff);
+  background: var(--color-surface);
 
   &__scroll {
     flex: 1;
@@ -74,8 +74,9 @@
     gap: 0.5rem;
     padding: 1rem 1.125rem;
     border-radius: var(--radius-capa);
-    border: 1px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
-    background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
+    // Magma: el monto exacto es EL dato de esta ventana — capa magma tenue con borde magma.
+    border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+    background: var(--color-accent-bg);
   }
 
   &__monto-tit {
@@ -97,9 +98,10 @@
 
   &__monto-valor {
     font-size: 2rem;
+    font-family: var(--font-titulo);
     font-weight: 800;
     line-height: 1.1;
-    color: var(--color-primary);
+    color: var(--color-text-primary);
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
   }
@@ -194,7 +196,7 @@
     padding: 0.5rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-capa);
-    background: #fff;
+    background: var(--color-surface);
 
     img {
       display: block;

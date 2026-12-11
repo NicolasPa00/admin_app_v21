@@ -537,11 +537,11 @@
 
 .neg-btn--danger {
   background-color: var(--color-error);
-  color: #ffffff;
+  color: var(--color-on-primary);
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
-      background-color: color-mix(in srgb, var(--color-error) 85%, #000000);
+      background-color: color-mix(in srgb, var(--color-error) 85%, black);
     }
   }
 }
@@ -603,7 +603,7 @@
 .neg-form__hint {
   font-size: var(--font-size-xs);
   font-weight: 400;
-  color: var(--color-primary);
+  color: var(--color-text-muted);
   margin-left: var(--spacing-xs);
 }
 
@@ -784,13 +784,13 @@
   font-family: var(--font-family);
   font-size: var(--font-size-sm);
   font-weight: 600;
-  color: var(--color-primary);
+  color: var(--color-link);
   text-decoration: underline;
   cursor: pointer;
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      color: var(--color-primary-hover);
+      color: var(--color-link-hover);
     }
   }
   &:focus-visible {
@@ -828,9 +828,9 @@
   }
 
   &--ok {
-    color: var(--color-success, #16a34a);
+    color: var(--color-success);
     lucide-icon {
-      color: var(--color-success, #16a34a);
+      color: var(--color-success);
     }
   }
 }
