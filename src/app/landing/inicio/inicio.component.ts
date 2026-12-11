@@ -209,21 +209,10 @@ const PLANES_INICIO: PlanInicio[] = [
 ];
 
 /**
- * La vista del panel de la portada: un día de ejemplo de un restaurante. Las cifras cuadran entre
- * sí (las ventas por hora suman las ventas del día) para que no parezca un tablero de relleno.
+ * La variante del pulpo de la portada (`images/marca/magma/pulpo-laptop-<480|960>-<variante>.webp`).
+ * Cambiar de pose o de color es cambiar esta línea: la plantilla arma el `src` y el `srcset` de aquí.
  */
-const VENTAS_POR_HORA = [
-  { hora: '11', valor: 82 },
-  { hora: '12', valor: 214 },
-  { hora: '13', valor: 268 },
-  { hora: '14', valor: 131 },
-  { hora: '15', valor: 46 },
-  { hora: '16', valor: 38 },
-  { hora: '17', valor: 72 },
-  { hora: '18', valor: 158 },
-  { hora: '19', valor: 236 },
-  { hora: '20', valor: 189 },
-];
+const PULPO_PORTADA = 'magma-noche';
 
 /**
  * Un logo de la franja de aliados o de clientes. Sin `imagen`, el nombre se escribe como logotipo;
@@ -348,21 +337,8 @@ export class InicioComponent {
   protected readonly oficios = OFICIOS;
   protected readonly recorrido = RECORRIDO;
   protected readonly planes = PLANES_INICIO;
-
-  /**
-   * Las barras de la vista del panel: alto en % de la hora más fuerte. Solo esa va en magma (`pico`):
-   * el gráfico dice una cosa —«la hora fuerte es la una»— en vez de ser un bloque de color.
-   */
-  protected readonly ventasHora = (() => {
-    const max = Math.max(...VENTAS_POR_HORA.map((v) => v.valor));
-    return VENTAS_POR_HORA.map((v) => ({
-      ...v,
-      alto: Math.round((v.valor / max) * 100),
-      pico: v.valor === max,
-    }));
-  })();
-  /** Las ventas del día, en miles: la suma de las barras. */
-  protected readonly ventasDia = VENTAS_POR_HORA.reduce((t, v) => t + v.valor, 0);
+  /** El precio del plan base, escrito en la portada («Desde $27.999 al mes»). */
+  protected readonly precioBase = pesos(PLANES_INICIO[0].mensual);
 
   /** Mensual o anual; las tarjetas de planes cambian todas a la vez. */
   protected readonly ciclo = signal<Ciclo>('mensual');
@@ -388,9 +364,10 @@ export class InicioComponent {
     // En el constructor y no en `afterNextRender`: la ruta es `Prerender` y los rastreadores de
     // WhatsApp y Facebook no ejecutan JavaScript.
     this.seo.aplicar({
-      titulo: 'EscalApp — el sistema para tu negocio, con un asistente en WhatsApp',
-      descripcion:
-        'Restaurantes, barberías, salones, spas y otros negocios de citas: el sistema para operarlos y un asistente que contesta tu WhatsApp. Prueba 30 días gratis, sin tarjeta.',
+      // Ronda 4 (2026-12-10): título y descripción con lo que la gente busca —sistema POS,
+      // factura electrónica, WhatsApp, Colombia— y la cifra que la página enseña (el plan base).
+      titulo: 'Sistema POS con factura electrónica y WhatsApp | EscalApp',
+      descripcion: `Software para restaurantes y negocios en Colombia: caja POS, inventario, factura electrónica DIAN y un asistente que atiende tu WhatsApp. Desde ${pesos(PLANES_INICIO[0].mensual)} al mes. Prueba 30 días gratis.`,
       ruta: '/',
     });
     this.aplicarDatosEstructurados();
@@ -417,13 +394,13 @@ export class InicioComponent {
    * porque no se ve. En producción la portada quedó sin una sola línea de datos estructurados
    * mientras `/restaurantes` y `/reservas` sí los tenían.
    *
-   * ## Por qué aquí va `Organization` y no `SoftwareApplication`
+   * ## `Organization` + `SoftwareApplication`
    *
-   * Esta página no enseña precios: reparte al visitante entre los dos motores, y el precio vive
-   * en la página de cada uno. Declarar aquí una `Offer` sería una cifra que la página no muestra
-   * —y una cifra más que se queda atrás cuando cambie la tarifa—. Lo que sí es de la portada, y
-   * de ninguna otra, es **quién es EscalApp**: es el bloque del que Google saca el nombre y el
-   * logotipo de la marca.
+   * La portada es la única que dice **quién es EscalApp** (`Organization`: de ahí saca Google el
+   * nombre y el logotipo). Desde la identidad Magma también ENSEÑA precios (la sección de
+   * planes), así que declara el producto con sus ofertas. Las cifras salen de `PLANES_INICIO`
+   * —las mismas tarjetas que se ven—, nunca de un literal que se quede atrás con la tarifa. El
+   * plan de facturación va como `lowPrice` porque la página dice «Desde».
    *
    * El `logo` apunta a `logo-escalapp-512.png` —el logotipo COMPLETO, con la palabra escrita,
    * que genera `scripts/generar-iconos.mjs` desde el archivo del diseñador— y no al
@@ -448,10 +425,39 @@ export class InicioComponent {
           logo: this.seo.urlAbsoluta('/logo-escalapp-512.png'),
           image: this.seo.urlAbsoluta('/images/og-escalapp-marca.png'),
           description:
-            'Software de gestión para restaurantes y negocios de citas, con un asistente de IA ' +
-            'que atiende el WhatsApp del negocio.',
+            'Software de gestión hecho en Pasto para restaurantes, negocios de citas y tiendas de ' +
+            'tecnología en Colombia, con un asistente de IA que atiende el WhatsApp del negocio.',
           areaServed: 'CO',
           sameAs: [environment.whatsappUrl],
+        },
+        {
+          '@type': 'SoftwareApplication',
+          '@id': `${sitio}#producto`,
+          name: 'EscalApp',
+          applicationCategory: 'BusinessApplication',
+          applicationSubCategory: 'Sistema POS',
+          operatingSystem: 'Web, Android',
+          url: sitio,
+          inLanguage: 'es-CO',
+          image: this.seo.urlAbsoluta('/images/og-escalapp-marca.png'),
+          description:
+            'Sistema POS para restaurantes, negocios de citas y tiendas de tecnología en ' +
+            'Colombia: caja, inventario, factura electrónica ante la DIAN y un asistente que ' +
+            'atiende el WhatsApp del negocio. Prueba de 30 días.',
+          publisher: { '@id': `${sitio}#organizacion` },
+          offers: PLANES_INICIO.flatMap((p) =>
+            (['mensual', 'anual'] as const).map((c) => {
+              const precio = String(precioDelCiclo(p.mensual, c));
+              return {
+                '@type': p.desde ? 'AggregateOffer' : 'Offer',
+                name: `${p.nombre}, pago ${c}`,
+                ...(p.desde ? { lowPrice: precio } : { price: precio }),
+                priceCurrency: 'COP',
+                availability: 'https://schema.org/InStock',
+                url: this.seo.urlAbsoluta('/adquirir'),
+              };
+            }),
+          ),
         },
         {
           '@type': 'WebSite',
@@ -474,6 +480,11 @@ export class InicioComponent {
     return this.assets.getAssetPath(`aliados/${archivo}`);
   }
 
+  /** El pulpo de la portada al ancho pedido (480 o 960), en la variante de `PULPO_PORTADA`. */
+  protected pulpoPortada(ancho: 480 | 960): string {
+    return this.magma(`pulpo-laptop-${ancho}-${PULPO_PORTADA}.webp`);
+  }
+
   /** Un precio mensual escrito en el ciclo elegido: «$27.999» o «$279.990». */
   protected precio(mensual: number): string {
     return pesos(precioDelCiclo(mensual, this.ciclo()));
@@ -484,11 +495,6 @@ export class InicioComponent {
     return this.ciclo() === 'anual'
       ? `Equivale a ${pesos(Math.round(precioAnual(mensual) / 12))} al mes. Ahorras ${pesos(mensual * 2)}.`
       : `O ${pesos(precioAnual(mensual))} al año, con 2 meses gratis.`;
-  }
-
-  /** «$1.434.000» para la cifra de ventas del día de la vista del panel (en miles). */
-  protected miles(valor: number): string {
-    return pesos(valor * 1000);
   }
 
   /** Un clic en el fondo oscuro (el propio `<dialog>`, fuera de su caja) la cierra. */
