@@ -4,7 +4,7 @@
 .bdj {
   --bdj-ventana-holgada: var(--color-success);
   --bdj-ventana-media: var(--color-warning);
-  --bdj-ventana-urgente: var(--color-error, #c62828);
+  --bdj-ventana-urgente: var(--color-error);
 
   &__item-ventana {
     display: inline-flex;
@@ -341,7 +341,7 @@
     padding: 0;
     border: none;
     background: none;
-    color: var(--color-primary);
+    color: var(--color-link);
     font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
@@ -918,7 +918,7 @@
 
 /* Enlaces dentro de los mensajes: se ven y se pueden tocar. */
 .bdj__msg-texto a {
-  color: #0b6bcb;
+  color: var(--color-info);
   text-decoration: underline;
   text-underline-offset: 2px;
   overflow-wrap: anywhere;

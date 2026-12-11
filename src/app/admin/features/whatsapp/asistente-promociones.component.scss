@@ -345,7 +345,7 @@
   padding: 12px;
   border: 1.5px dashed var(--color-border);
   border-radius: var(--radius-md, 10px);
-  background: var(--color-surface-alt, #f7f6fb);
+  background: var(--color-surface-sunken);
   transition: border-color 150ms ease, background-color 150ms ease;
 
   &:has(.btn:hover) {
