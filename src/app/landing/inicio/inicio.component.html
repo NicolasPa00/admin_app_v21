@@ -55,106 +55,108 @@
 
 <main id="contenido">
   <!-- ═══════════════════════════ 1 · PORTADA ═══════════════════════════
-       En noche. Arriba la promesa y la prueba; debajo, el SISTEMA: una vista del panel hecha en
-       HTML (`data-ui`, con sus propios bordes de producto), en el registro claro de la consola.
-       El magma se reserva para el botón y la hora fuerte del gráfico.
+       En noche. Un h1 que dice qué es (lo que la gente busca: sistema POS, factura electrónica,
+       WhatsApp) y, debajo, los tres diferenciales encadenados sobre UN pedido: el asistente lo toma
+       por WhatsApp, el pago por Bre-B se confirma solo y sale la factura aceptada por la DIAN. Son
+       tarjetas hechas en HTML (`data-ui`), en el registro claro del producto; el magma marca el
+       dato vivo de cada una.
   -->
   <section class="portada" aria-labelledby="portada-titulo">
-    <div class="marco portada__texto">
-      <h1 class="portada__titulo" id="portada-titulo">
-        Toda tu operación, con energía de sobra.
-      </h1>
-      <p class="portada__entrada">
-        Caja, inventario, factura electrónica y un asistente que contesta tu WhatsApp, en un solo
-        sistema para tu negocio.
-      </p>
-      <div class="portada__acciones">
-        <button type="button" class="boton boton--lg" (click)="abrirPrueba()">
-          Probar 30 días gratis
-        </button>
-        <a class="boton boton--lg boton--contorno" href="#planes">Ver planes y precios</a>
+    <div class="marco portada__intro">
+      <div class="portada__texto">
+        <h1 class="portada__titulo" id="portada-titulo">
+          Sistema POS para tu negocio, con factura electrónica y WhatsApp.
+        </h1>
+        <p class="portada__entrada">
+          EscalApp es el software para restaurantes, negocios de citas y tiendas de tecnología en
+          Colombia: caja, inventario, facturación electrónica ante la DIAN y un asistente que
+          atiende tu WhatsApp. Desde {{ precioBase }} al mes.
+        </p>
+        <div class="portada__acciones">
+          <button type="button" class="boton boton--lg" (click)="abrirPrueba()">
+            Probar 30 días gratis
+          </button>
+          <a class="boton boton--lg boton--contorno" href="#planes">Ver planes y precios</a>
+        </div>
+        <p class="portada__nota">Sin tarjeta de crédito. Sin contrato. Hecho en Pasto.</p>
       </div>
-      <p class="portada__nota">Sin tarjeta de crédito. Sin contrato.</p>
+
+      <!-- La mascota: el pulpo con la portátil (variante noche), apoyado sobre una base a la altura
+           del final del texto. Decorativa (alt vacío); con prioridad alta porque está arriba. -->
+      <div class="portada__mascota">
+        <img
+          class="portada__pulpo"
+          [src]="pulpoPortada(960)"
+          [attr.srcset]="pulpoPortada(480) + ' 480w, ' + pulpoPortada(960) + ' 960w'"
+          sizes="(min-width: 900px) 36vw, 240px"
+          alt=""
+          width="960"
+          height="835"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
     </div>
 
     <div class="marco portada__escena">
-      <figure class="panel" data-ui aria-labelledby="panel-pie">
-        <div class="panel__marco" aria-hidden="true">
-          <aside class="panel__lado">
-            <img class="panel__logo" [src]="magma('logo-horizontal-magma-oscuro.svg')" alt="" width="80" height="22" />
-            <span class="panel__nav panel__nav--on">Resumen</span>
-            <span class="panel__nav">Pedidos</span>
-            <span class="panel__nav">Caja</span>
-            <span class="panel__nav">Inventario</span>
-            <span class="panel__nav">Bandeja <b class="panel__cuenta">4</b></span>
-            <span class="panel__nav">Facturación</span>
-          </aside>
-
-          <div class="panel__cuerpo">
-            <div class="panel__cabeza">
-              <div>
-                <p class="panel__negocio">Café Galeras</p>
-                <p class="panel__fecha">Hoy, hasta las 8:40 p. m.</p>
-              </div>
-              <span class="panel__boton">Nuevo pedido</span>
-            </div>
-
-            <div class="panel__datos">
-              <div class="dato">
-                <p class="dato__que">Ventas de hoy</p>
-                <p class="dato__cifra">{{ miles(ventasDia) }}</p>
-                <p class="dato__nota">86 pedidos</p>
-              </div>
-              <div class="dato">
-                <p class="dato__que">Pedidos por WhatsApp</p>
-                <p class="dato__cifra">23</p>
-                <p class="dato__nota">Los tomó el asistente</p>
-              </div>
-              <div class="dato">
-                <p class="dato__que">Facturas DIAN</p>
-                <p class="dato__cifra">41</p>
-                <p class="dato__nota">Todas aceptadas</p>
-              </div>
-            </div>
-
-            <div class="panel__abajo">
-              <div class="grafica">
-                <p class="grafica__titulo">Ventas por hora <span>miles de pesos</span></p>
-                <div class="grafica__barras">
-                  @for (v of ventasHora; track v.hora) {
-                    <div class="grafica__col">
-                      <span class="grafica__barra" [class.grafica__barra--pico]="v.pico" [style.height.%]="v.alto"></span>
-                      <span class="grafica__hora">{{ v.hora }}</span>
-                    </div>
-                  }
-                </div>
-              </div>
-
-              <div class="whatsapp">
-                <p class="whatsapp__titulo">Entraron por WhatsApp</p>
-                <ul class="whatsapp__lista">
-                  <li>
-                    <span><b>#0112</b> Domicilio · Las Cuadras</span>
-                    <span class="estado estado--info">En cocina</span>
-                  </li>
-                  <li>
-                    <span><b>#0111</b> Para recoger</span>
-                    <span class="estado estado--ok">Listo</span>
-                  </li>
-                  <li>
-                    <span><b>#0109</b> Mesa 4</span>
-                    <span class="estado estado--ok">Pagado</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
+      <ol class="cadena" aria-label="Un pedido de principio a fin, de ejemplo">
+        <!-- 1 · El pedido entra por WhatsApp -->
+        <li class="eslabon" data-ui>
+          <p class="eslabon__canal"><span class="eslabon__n">1</span> Pedido por WhatsApp</p>
+          <div class="eslabon__cuerpo">
+            <p class="burbuja burbuja--cliente">
+              Dos hamburguesas dobles y una limonada, para recoger
+            </p>
+            <p class="burbuja burbuja--asistente">Listo: son $48.000. ¿Te lo confirmo?</p>
+            <p class="burbuja burbuja--cliente">Sí, dale</p>
           </div>
-        </div>
-        <figcaption class="panel__pie" id="panel-pie">
-          Vista de ejemplo del panel de un restaurante: ventas del día, pedidos que tomó el
-          asistente por WhatsApp y facturas electrónicas.
-        </figcaption>
-      </figure>
+          <p class="eslabon__vivo">
+            <i class="eslabon__pulso" aria-hidden="true"></i>
+            <span>Llegó a tu caja</span>
+            <b>Pedido #0113</b>
+          </p>
+        </li>
+
+        <!-- 2 · El pago se confirma solo -->
+        <li class="eslabon" data-ui>
+          <p class="eslabon__canal"><span class="eslabon__n">2</span> Pago confirmado solo</p>
+          <div class="eslabon__cuerpo">
+            <p class="eslabon__cifra">$48.000</p>
+            <ul class="eslabon__filas">
+              <li><span>Medio</span><span>Bre-B · Nequi</span></li>
+              <li><span>Pedido</span><span>#0113</span></li>
+              <li><span>Revisó el celular</span><span>Nadie</span></li>
+            </ul>
+          </div>
+          <p class="eslabon__vivo">
+            <i class="eslabon__pulso" aria-hidden="true"></i>
+            <span>Recibido por Bre-B</span>
+            <b>Confirmado</b>
+          </p>
+        </li>
+
+        <!-- 3 · Sale la factura electrónica -->
+        <li class="eslabon" data-ui>
+          <p class="eslabon__canal"><span class="eslabon__n">3</span> Factura electrónica</p>
+          <div class="eslabon__cuerpo">
+            <p class="eslabon__cifra eslabon__cifra--doc">FE 1043</p>
+            <ul class="eslabon__filas">
+              <li><span>Total</span><span>$48.000</span></li>
+              <li><span>CUFE</span><span>9f3a…c21e</span></li>
+              <li><span>Enviada a</span><span>el correo del cliente</span></li>
+            </ul>
+          </div>
+          <p class="eslabon__vivo">
+            <i class="eslabon__pulso" aria-hidden="true"></i>
+            <span>Factura validada</span>
+            <b>Aceptada por la DIAN</b>
+          </p>
+        </li>
+      </ol>
+      <p class="portada__pie">
+        Ejemplo de un pedido: lo toma el asistente, el pago por Bre-B lo confirma la app EscalApp
+        Cobros leyendo el aviso del banco, y la factura sale del mismo cobro.
+      </p>
     </div>
   </section>
 
@@ -264,7 +266,6 @@
                           <span class="vista__hora">11:15</span><span>Corte y barba · Diego</span>
                           <span class="vista__estado vista__estado--nueva">Nueva</span>
                         </li>
-
                       </ul>
                     }
                     @case ('tecnologia') {
@@ -282,7 +283,6 @@
                           <span>Galaxy A15 · 128 GB <small>IMEI ••• 871</small></span>
                           <span class="vista__estado">Nuevo</span>
                         </li>
-
                       </ul>
                     }
                   }
@@ -301,7 +301,14 @@
                 <span class="oficio__ir">
                   {{ o.boton }}
                   <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-                    <path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path
+                      d="M4 10h11M11 5.5 15.5 10 11 14.5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
                   </svg>
                 </span>
               </div>
@@ -322,8 +329,8 @@
         <div>
           <h2 class="titulo-seccion" id="planes-titulo">Cambia el oficio, no el precio.</h2>
           <p class="bajada">
-            Tengas un restaurante, una barbería o una tienda, los planes son los mismos. Los
-            pruebas 30 días sin pagar.
+            Tengas un restaurante, una barbería o una tienda, los planes son los mismos. Los pruebas
+            30 días sin pagar.
           </p>
         </div>
         <es-ciclo-selector class="planes__ciclo" [(ciclo)]="ciclo" leyenda="Cómo quieres pagar" />
@@ -376,8 +383,9 @@
   <!-- ═══════════════════════════ 6 · COPA ESCALAPP ═══════════════════════════
        La comunidad, contada con sus flyers: el afiche de la próxima Copa, la publicación para
        inscribirse y las llaves de la última final (las piezas de `entregables/.../piezas/
-       componentes/`, con sus tokens pasados a `--es-*`). Fechas y equipos son de EJEMPLO y cada
-       pieza lo dice al pie. No se vende el sistema de eventos: un solo botón, a la página de eventos.
+       componentes/`, con sus tokens pasados a `--es-*`). Solo información general: ni fechas, ni
+       cupos, ni premios, ni equipos (ronda 4, pedido del dueño); las llaves llevan marcadores
+       neutros. No se vende el sistema de eventos: un solo botón, a la página de eventos.
   -->
   <section class="copa" id="copa" aria-labelledby="copa-titulo">
     <div class="marco">
@@ -387,20 +395,27 @@
         </h2>
         <div class="copa__lado">
           <p class="copa__entrada">
-            Torneos de videojuegos para la comunidad de Pasto y Nariño, durante todo el año. Arma tu
-            equipo, inscríbete y juega la próxima.
+            Torneos de videojuegos para la comunidad de Pasto y Nariño. Arma tu equipo y entérate de
+            los próximos en la página de eventos.
           </p>
           <a class="boton boton--lg copa__boton" [href]="eventosUrl">
             Ver los eventos
             <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-              <path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <path
+                d="M4 10h11M11 5.5 15.5 10 11 14.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
             </svg>
           </a>
         </div>
       </div>
 
       <!-- En escritorio, afiche y publicación lado a lado y las llaves debajo; en el celular, apilados. -->
-      <ul class="flyers" aria-label="Piezas de la Copa EscalApp (ejemplos)">
+      <ul class="flyers" aria-label="Piezas de la Copa EscalApp">
         <li class="flyers__item flyers__item--afiche">
           <figure class="flyer">
             <article class="copa-afiche" aria-labelledby="copa-afiche-t">
@@ -410,7 +425,7 @@
                 <span>escalapp.cloud/eventos</span>
               </div>
               <h3 class="copa-afiche__titulo" id="copa-afiche-t">Copa <span>EscalApp</span></h3>
-              <p class="copa-afiche__juego">League of Legends · 5 contra 5</p>
+              <p class="copa-afiche__juego">Torneos de videojuegos</p>
               <img
                 class="copa-afiche__pulpo"
                 [src]="magma('pulpo-magma.svg')"
@@ -422,16 +437,16 @@
               />
               <div class="copa-afiche__datos">
                 <div class="copa-afiche__dato">
-                  <p class="copa-afiche__valor">23 y 24 de enero de 2027</p>
-                  <p class="copa-afiche__nota">Pasto, Nariño · presencial y transmitido</p>
+                  <p class="copa-afiche__valor">Pasto y Nariño</p>
+                  <p class="copa-afiche__nota">Para la comunidad gamer de la región</p>
                 </div>
                 <div class="copa-afiche__dato">
-                  <p class="copa-afiche__valor">16 equipos · $3.000.000</p>
-                  <p class="copa-afiche__nota">Inscripciones hasta el 15 de enero</p>
+                  <p class="copa-afiche__valor">Próximamente</p>
+                  <p class="copa-afiche__nota">Fechas e inscripciones en la página de eventos</p>
                 </div>
               </div>
             </article>
-            <figcaption class="flyer__pie">Afiche de la próxima Copa · <b>Ejemplo</b></figcaption>
+            <figcaption class="flyer__pie">Afiche de la Copa</figcaption>
           </figure>
         </li>
 
@@ -442,8 +457,10 @@
                 <span>EscalApp Eventos</span>
                 <img [src]="magma('isotipo-magma-noche.svg')" alt="" width="22" height="29" />
               </div>
-              <h3 class="copa-post__titulo" id="copa-post-t">Inscribe a tu equipo</h3>
-              <p class="copa-post__sub">16 cupos para la Copa EscalApp. Primero en llegar, primero en jugar.</p>
+              <h3 class="copa-post__titulo" id="copa-post-t">Inscripciones próximamente</h3>
+              <p class="copa-post__sub">
+                Arma tu equipo para la Copa EscalApp. Las fechas, en la página de eventos.
+              </p>
               <p class="copa-post__url">escalapp.cloud/eventos</p>
               <img
                 class="copa-post__pulpo"
@@ -455,7 +472,7 @@
                 decoding="async"
               />
             </article>
-            <figcaption class="flyer__pie">Publicación para redes · <b>Ejemplo</b></figcaption>
+            <figcaption class="flyer__pie">Publicación para redes</figcaption>
           </figure>
         </li>
 
@@ -466,7 +483,7 @@
                 <div>
                   <h3 class="copa-llaves__titulo" id="copa-llaves-t">Copa EscalApp · fase final</h3>
                   <p class="copa-llaves__bajada">
-                    League of Legends · semifinal al mejor de 3, final al mejor de 5
+                    Semifinal, final y campeón: así se siguen en la página de eventos
                   </p>
                 </div>
                 <div class="copa-llaves__marca">
@@ -480,27 +497,35 @@
                   <h4 class="copa-llaves__ronda-t">Semifinal</h4>
                   <div class="copa-llaves__duelos">
                     <ol class="copa-llaves__duelo" aria-label="Semifinal 1">
-                      <li class="copa-llaves__eq copa-llaves__eq--gana">
-                        <span class="copa-llaves__esc" aria-hidden="true">PK</span>
-                        <span class="copa-llaves__nombre">Pasto Kraken</span>
-                        <span class="copa-llaves__pts">2<span class="sr-only"> mapas, ganador</span></span>
+                      <li class="copa-llaves__eq">
+                        <span class="copa-llaves__esc" aria-hidden="true">1</span>
+                        <span class="copa-llaves__nombre">Equipo 1</span>
+                        <span class="copa-llaves__pts"
+                          >–<span class="sr-only"> sin resultado</span></span
+                        >
                       </li>
                       <li class="copa-llaves__eq">
-                        <span class="copa-llaves__esc" aria-hidden="true">LC</span>
-                        <span class="copa-llaves__nombre">La Cocha</span>
-                        <span class="copa-llaves__pts">1<span class="sr-only"> mapa</span></span>
+                        <span class="copa-llaves__esc" aria-hidden="true">2</span>
+                        <span class="copa-llaves__nombre">Equipo 2</span>
+                        <span class="copa-llaves__pts"
+                          >–<span class="sr-only"> sin resultado</span></span
+                        >
                       </li>
                     </ol>
                     <ol class="copa-llaves__duelo" aria-label="Semifinal 2">
                       <li class="copa-llaves__eq">
-                        <span class="copa-llaves__esc" aria-hidden="true">CG</span>
-                        <span class="copa-llaves__nombre">Cuy Gaming</span>
-                        <span class="copa-llaves__pts">0<span class="sr-only"> mapas</span></span>
+                        <span class="copa-llaves__esc" aria-hidden="true">3</span>
+                        <span class="copa-llaves__nombre">Equipo 3</span>
+                        <span class="copa-llaves__pts"
+                          >–<span class="sr-only"> sin resultado</span></span
+                        >
                       </li>
-                      <li class="copa-llaves__eq copa-llaves__eq--gana">
-                        <span class="copa-llaves__esc" aria-hidden="true">GG</span>
-                        <span class="copa-llaves__nombre">Galeras GG</span>
-                        <span class="copa-llaves__pts">2<span class="sr-only"> mapas, ganador</span></span>
+                      <li class="copa-llaves__eq">
+                        <span class="copa-llaves__esc" aria-hidden="true">4</span>
+                        <span class="copa-llaves__nombre">Equipo 4</span>
+                        <span class="copa-llaves__pts"
+                          >–<span class="sr-only"> sin resultado</span></span
+                        >
                       </li>
                     </ol>
                   </div>
@@ -509,18 +534,22 @@
                 <div class="copa-llaves__con copa-llaves__con--doble" aria-hidden="true"></div>
 
                 <div class="copa-llaves__ronda">
-                  <h4 class="copa-llaves__ronda-t">Final · <b>al mejor de 5</b></h4>
+                  <h4 class="copa-llaves__ronda-t">Final</h4>
                   <div class="copa-llaves__duelos">
                     <ol class="copa-llaves__duelo" aria-label="Final">
-                      <li class="copa-llaves__eq copa-llaves__eq--gana">
-                        <span class="copa-llaves__esc" aria-hidden="true">PK</span>
-                        <span class="copa-llaves__nombre">Pasto Kraken</span>
-                        <span class="copa-llaves__pts">3<span class="sr-only"> mapas, campeón</span></span>
+                      <li class="copa-llaves__eq">
+                        <span class="copa-llaves__esc" aria-hidden="true">A</span>
+                        <span class="copa-llaves__nombre">Clasificado A</span>
+                        <span class="copa-llaves__pts"
+                          >–<span class="sr-only"> sin resultado</span></span
+                        >
                       </li>
                       <li class="copa-llaves__eq">
-                        <span class="copa-llaves__esc" aria-hidden="true">GG</span>
-                        <span class="copa-llaves__nombre">Galeras GG</span>
-                        <span class="copa-llaves__pts">2<span class="sr-only"> mapas</span></span>
+                        <span class="copa-llaves__esc" aria-hidden="true">B</span>
+                        <span class="copa-llaves__nombre">Clasificado B</span>
+                        <span class="copa-llaves__pts"
+                          >–<span class="sr-only"> sin resultado</span></span
+                        >
                       </li>
                     </ol>
                   </div>
@@ -532,14 +561,14 @@
                   <h4 class="copa-llaves__ronda-t">Campeón</h4>
                   <div class="copa-llaves__duelos copa-llaves__duelos--campeon">
                     <div class="copa-llaves__campeon">
-                      <p class="copa-llaves__campeon-n">Pasto Kraken</p>
-                      <p class="copa-llaves__campeon-d">Ganó la final 3 a 2</p>
+                      <p class="copa-llaves__campeon-n">¿Tu equipo?</p>
+                      <p class="copa-llaves__campeon-d">Campeón por definir</p>
                     </div>
                   </div>
                 </div>
               </div>
             </section>
-            <figcaption class="flyer__pie">Llaves de la última final · <b>Ejemplo</b></figcaption>
+            <figcaption class="flyer__pie">Llaves de la fase final</figcaption>
           </figure>
         </li>
       </ul>
@@ -563,7 +592,9 @@
             Probar 30 días gratis
           </button>
           <a class="cierre__whatsapp" [href]="whatsappContacto" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#wa-glifo" /></svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+              <use href="#wa-glifo" />
+            </svg>
             O pregúntanos primero por WhatsApp
           </a>
         </div>
@@ -648,7 +679,6 @@
         <!-- Los clientes que pagan a mano llegan por aquí y no deben perder el camino. -->
         <a routerLink="/pagar">Paga tu mensualidad</a>
       </nav>
-
     </div>
 
     <div class="pie__legal">
@@ -705,7 +735,11 @@
           <h2 class="capa__titulo" id="prueba-titulo">Prueba EscalApp 30 días</h2>
           <p class="capa__bajada">Sin tarjeta de crédito. Te mandamos un código al correo.</p>
 
-          <form class="formulario" (submit)="$event.preventDefault(); prueba.enviarCodigo()" novalidate>
+          <form
+            class="formulario"
+            (submit)="$event.preventDefault(); prueba.enviarCodigo()"
+            novalidate
+          >
             <div class="campo">
               <label for="p-nombre">Nombre completo</label>
               <input
@@ -799,7 +833,9 @@
         @case ('otp') {
           @if (prueba.editandoCorreo()) {
             <h2 class="capa__titulo" id="prueba-titulo">Corrige tu correo</h2>
-            <p class="capa__bajada">Te mandamos un código nuevo. El resto de tus datos se conserva.</p>
+            <p class="capa__bajada">
+              Te mandamos un código nuevo. El resto de tus datos se conserva.
+            </p>
             <div class="campo">
               <label for="p-email-2">Correo electrónico</label>
               <input
@@ -816,7 +852,12 @@
               <p class="capa__error" role="alert">{{ prueba.error() }}</p>
             }
             <div class="capa__botones">
-              <button type="button" class="boton" [disabled]="prueba.cargando()" (click)="prueba.confirmarCambioCorreo()">
+              <button
+                type="button"
+                class="boton"
+                [disabled]="prueba.cargando()"
+                (click)="prueba.confirmarCambioCorreo()"
+              >
                 Mandar el código
               </button>
               <button type="button" class="enlace" (click)="prueba.cancelarCambioCorreo()">
@@ -829,7 +870,11 @@
               Mandamos un código de 6 dígitos a <strong>{{ prueba.email() }}</strong>
             </p>
 
-            <form class="formulario" (submit)="$event.preventDefault(); prueba.verificarCodigo()" novalidate>
+            <form
+              class="formulario"
+              (submit)="$event.preventDefault(); prueba.verificarCodigo()"
+              novalidate
+            >
               <div class="campo">
                 <label for="p-codigo">Código</label>
                 <input
@@ -876,11 +921,11 @@
         @case ('success') {
           <h2 class="capa__titulo" id="prueba-titulo">Tu cuenta está lista</h2>
           <p class="capa__bajada">
-            Hola, <strong>{{ prueba.nombreCreado() }}</strong>. Tu prueba de 30 días ya está activa.
-            Entra con tu número de cédula
+            Hola, <strong>{{ prueba.nombreCreado() }}</strong
+            >. Tu prueba de 30 días ya está activa. Entra con tu número de cédula
             @if (prueba.passwordCreada()) {
-              y esta contraseña temporal: <strong>{{ prueba.passwordCreada() }}</strong>. También
-              te la enviamos al correo, y te pediremos cambiarla al entrar.
+              y esta contraseña temporal: <strong>{{ prueba.passwordCreada() }}</strong
+              >. También te la enviamos al correo, y te pediremos cambiarla al entrar.
             } @else {
               y la contraseña temporal que te enviamos al correo.
             }
