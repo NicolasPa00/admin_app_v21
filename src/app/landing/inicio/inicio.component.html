@@ -231,10 +231,13 @@
                 <div class="vista" data-ui>
                   @switch (o.id) {
                     @case ('restaurantes') {
+                      <p class="vista__aviso">
+                        <i class="vista__pulso"></i>Nuevo pedido por WhatsApp
+                        <b>#0113 · $32.000</b>
+                      </p>
                       <p class="vista__cabeza"><b>Mesa 4</b><span>3 personas</span></p>
                       <ul class="vista__lineas">
                         <li><span>2 × Bandeja paisa</span><span>$38.000</span></li>
-                        <li class="vista__sub"><span>+ Adición de queso</span><span>$3.000</span></li>
                         <li><span>1 × Jugo de mora</span><span>$7.000</span></li>
                       </ul>
                       <p class="vista__pie">
@@ -243,7 +246,11 @@
                       </p>
                     }
                     @case ('reservas') {
-                      <p class="vista__cabeza"><b>Martes · Camila</b><span>3 citas</span></p>
+                      <p class="vista__aviso">
+                        <i class="vista__pulso"></i>Agendada por WhatsApp
+                        <b>11:15 · Corte y barba</b>
+                      </p>
+                      <p class="vista__cabeza"><b>Martes · Camila</b><span>4 citas</span></p>
                       <ul class="vista__lineas vista__lineas--agenda">
                         <li>
                           <span class="vista__hora">9:00</span><span>Corte · Andrés</span>
@@ -253,12 +260,18 @@
                           <span class="vista__hora">10:30</span><span>Corte y barba · Julián</span>
                           <span class="vista__estado vista__estado--info">WhatsApp</span>
                         </li>
-                        <li class="vista__libre">
-                          <span class="vista__hora">12:00</span><span>Disponible</span>
+                        <li class="vista__nueva">
+                          <span class="vista__hora">11:15</span><span>Corte y barba · Diego</span>
+                          <span class="vista__estado vista__estado--nueva">Nueva</span>
                         </li>
+
                       </ul>
                     }
                     @case ('tecnologia') {
+                      <p class="vista__aviso">
+                        <i class="vista__pulso"></i>Vendido con factura
+                        <b>Garantía hasta dic. 2027</b>
+                      </p>
                       <p class="vista__cabeza"><b>Inventario</b><span>por IMEI</span></p>
                       <ul class="vista__lineas">
                         <li>
@@ -269,10 +282,7 @@
                           <span>Galaxy A15 · 128 GB <small>IMEI ••• 871</small></span>
                           <span class="vista__estado">Nuevo</span>
                         </li>
-                        <li>
-                          <span>Redmi Note 12 · 256 GB <small>IMEI ••• 450</small></span>
-                          <span class="vista__estado vista__estado--usado">Usado</span>
-                        </li>
+
                       </ul>
                     }
                   }
@@ -280,7 +290,8 @@
               </div>
 
               <div class="oficio__cuerpo">
-                <h3 class="oficio__titulo">{{ o.titulo }}</h3>
+                <p class="oficio__antetitulo">{{ o.titulo }}</p>
+                <h3 class="oficio__titulo">{{ o.gancho }}</h3>
                 <p class="oficio__quienes">{{ o.quienes }}</p>
                 <ul class="oficio__hace">
                   @for (h of o.hace; track h) {
@@ -363,39 +374,176 @@
   </section>
 
   <!-- ═══════════════════════════ 6 · COPA ESCALAPP ═══════════════════════════
-       La comunidad, como el afiche: «Copa» en ceniza y «EscalApp» en magma, Bricolage a ancho
-       normal, y el pulpo grande saliendo por el borde. Un solo botón: la página de los torneos.
+       La comunidad, contada con sus flyers: el afiche de la próxima Copa, la publicación para
+       inscribirse y las llaves de la última final (las piezas de `entregables/.../piezas/
+       componentes/`, con sus tokens pasados a `--es-*`). Fechas y equipos son de EJEMPLO y cada
+       pieza lo dice al pie. No se vende el sistema de eventos: un solo botón, a la página de eventos.
   -->
   <section class="copa" id="copa" aria-labelledby="copa-titulo">
-    <div class="marco copa__dentro">
-      <div class="copa__texto">
+    <div class="marco">
+      <div class="copa__cabeza">
         <h2 class="copa__titulo" id="copa-titulo">
           <span>Copa</span> <span class="copa__marca">EscalApp</span>
         </h2>
-        <p class="copa__entrada">
-          Torneos de videojuegos para la comunidad de Pasto y Nariño, organizados por EscalApp con
-          el mismo sistema de inscripciones, llaves y resultados que usamos para los negocios.
-        </p>
-        <a class="boton boton--lg copa__boton" [href]="eventosUrl">
-          Ver los torneos e inscribirse
-          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-            <path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </a>
-        <p class="copa__nota">Fechas, juegos y equipos de cada edición, en la página de eventos.</p>
+        <div class="copa__lado">
+          <p class="copa__entrada">
+            Torneos de videojuegos para la comunidad de Pasto y Nariño, durante todo el año. Arma tu
+            equipo, inscríbete y juega la próxima.
+          </p>
+          <a class="boton boton--lg copa__boton" [href]="eventosUrl">
+            Ver los eventos
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+              <path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
       </div>
+
+      <!-- En escritorio, afiche y publicación lado a lado y las llaves debajo; en el celular, apilados. -->
+      <ul class="flyers" aria-label="Piezas de la Copa EscalApp (ejemplos)">
+        <li class="flyers__item flyers__item--afiche">
+          <figure class="flyer">
+            <article class="copa-afiche" aria-labelledby="copa-afiche-t">
+              <div class="copa-afiche__top">
+                <img [src]="magma('isotipo-magma-oscuro.svg')" alt="" width="20" height="26" />
+                <span>EscalApp Eventos</span>
+                <span>escalapp.cloud/eventos</span>
+              </div>
+              <h3 class="copa-afiche__titulo" id="copa-afiche-t">Copa <span>EscalApp</span></h3>
+              <p class="copa-afiche__juego">League of Legends · 5 contra 5</p>
+              <img
+                class="copa-afiche__pulpo"
+                [src]="magma('pulpo-magma.svg')"
+                alt=""
+                width="1216"
+                height="1261"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="copa-afiche__datos">
+                <div class="copa-afiche__dato">
+                  <p class="copa-afiche__valor">23 y 24 de enero de 2027</p>
+                  <p class="copa-afiche__nota">Pasto, Nariño · presencial y transmitido</p>
+                </div>
+                <div class="copa-afiche__dato">
+                  <p class="copa-afiche__valor">16 equipos · $3.000.000</p>
+                  <p class="copa-afiche__nota">Inscripciones hasta el 15 de enero</p>
+                </div>
+              </div>
+            </article>
+            <figcaption class="flyer__pie">Afiche de la próxima Copa · <b>Ejemplo</b></figcaption>
+          </figure>
+        </li>
+
+        <li class="flyers__item flyers__item--post">
+          <figure class="flyer">
+            <article class="copa-post" aria-labelledby="copa-post-t">
+              <div class="copa-post__top">
+                <span>EscalApp Eventos</span>
+                <img [src]="magma('isotipo-magma-noche.svg')" alt="" width="22" height="29" />
+              </div>
+              <h3 class="copa-post__titulo" id="copa-post-t">Inscribe a tu equipo</h3>
+              <p class="copa-post__sub">16 cupos para la Copa EscalApp. Primero en llegar, primero en jugar.</p>
+              <p class="copa-post__url">escalapp.cloud/eventos</p>
+              <img
+                class="copa-post__pulpo"
+                [src]="magma('pulpo-magma-noche.svg')"
+                alt=""
+                width="1156"
+                height="1213"
+                loading="lazy"
+                decoding="async"
+              />
+            </article>
+            <figcaption class="flyer__pie">Publicación para redes · <b>Ejemplo</b></figcaption>
+          </figure>
+        </li>
+
+        <li class="flyers__item flyers__item--llaves">
+          <figure class="flyer">
+            <section class="copa-llaves" aria-labelledby="copa-llaves-t">
+              <header class="copa-llaves__cab">
+                <div>
+                  <h3 class="copa-llaves__titulo" id="copa-llaves-t">Copa EscalApp · fase final</h3>
+                  <p class="copa-llaves__bajada">
+                    League of Legends · semifinal al mejor de 3, final al mejor de 5
+                  </p>
+                </div>
+                <div class="copa-llaves__marca">
+                  <img [src]="magma('isotipo-magma-oscuro.svg')" alt="" width="20" height="26" />
+                  EscalApp Eventos
+                </div>
+              </header>
+
+              <div class="copa-llaves__rejilla">
+                <div class="copa-llaves__ronda">
+                  <h4 class="copa-llaves__ronda-t">Semifinal</h4>
+                  <div class="copa-llaves__duelos">
+                    <ol class="copa-llaves__duelo" aria-label="Semifinal 1">
+                      <li class="copa-llaves__eq copa-llaves__eq--gana">
+                        <span class="copa-llaves__esc" aria-hidden="true">PK</span>
+                        <span class="copa-llaves__nombre">Pasto Kraken</span>
+                        <span class="copa-llaves__pts">2<span class="sr-only"> mapas, ganador</span></span>
+                      </li>
+                      <li class="copa-llaves__eq">
+                        <span class="copa-llaves__esc" aria-hidden="true">LC</span>
+                        <span class="copa-llaves__nombre">La Cocha</span>
+                        <span class="copa-llaves__pts">1<span class="sr-only"> mapa</span></span>
+                      </li>
+                    </ol>
+                    <ol class="copa-llaves__duelo" aria-label="Semifinal 2">
+                      <li class="copa-llaves__eq">
+                        <span class="copa-llaves__esc" aria-hidden="true">CG</span>
+                        <span class="copa-llaves__nombre">Cuy Gaming</span>
+                        <span class="copa-llaves__pts">0<span class="sr-only"> mapas</span></span>
+                      </li>
+                      <li class="copa-llaves__eq copa-llaves__eq--gana">
+                        <span class="copa-llaves__esc" aria-hidden="true">GG</span>
+                        <span class="copa-llaves__nombre">Galeras GG</span>
+                        <span class="copa-llaves__pts">2<span class="sr-only"> mapas, ganador</span></span>
+                      </li>
+                    </ol>
+                  </div>
+                </div>
+
+                <div class="copa-llaves__con copa-llaves__con--doble" aria-hidden="true"></div>
+
+                <div class="copa-llaves__ronda">
+                  <h4 class="copa-llaves__ronda-t">Final · <b>al mejor de 5</b></h4>
+                  <div class="copa-llaves__duelos">
+                    <ol class="copa-llaves__duelo" aria-label="Final">
+                      <li class="copa-llaves__eq copa-llaves__eq--gana">
+                        <span class="copa-llaves__esc" aria-hidden="true">PK</span>
+                        <span class="copa-llaves__nombre">Pasto Kraken</span>
+                        <span class="copa-llaves__pts">3<span class="sr-only"> mapas, campeón</span></span>
+                      </li>
+                      <li class="copa-llaves__eq">
+                        <span class="copa-llaves__esc" aria-hidden="true">GG</span>
+                        <span class="copa-llaves__nombre">Galeras GG</span>
+                        <span class="copa-llaves__pts">2<span class="sr-only"> mapas</span></span>
+                      </li>
+                    </ol>
+                  </div>
+                </div>
+
+                <div class="copa-llaves__con copa-llaves__con--simple" aria-hidden="true"></div>
+
+                <div class="copa-llaves__ronda">
+                  <h4 class="copa-llaves__ronda-t">Campeón</h4>
+                  <div class="copa-llaves__duelos copa-llaves__duelos--campeon">
+                    <div class="copa-llaves__campeon">
+                      <p class="copa-llaves__campeon-n">Pasto Kraken</p>
+                      <p class="copa-llaves__campeon-d">Ganó la final 3 a 2</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <figcaption class="flyer__pie">Llaves de la última final · <b>Ejemplo</b></figcaption>
+          </figure>
+        </li>
+      </ul>
     </div>
-    <!-- El pulpo plano de Magma, grande y cortado por el borde derecho y por el pie, como en el
-         afiche. Decorativo. -->
-    <img
-      class="copa__pulpo"
-      [src]="magma('pulpo-magma.svg')"
-      alt=""
-      width="1216"
-      height="1261"
-      loading="lazy"
-      decoding="async"
-    />
   </section>
 
   <!-- ═══════════════════════════ 7 · EL CIERRE ═══════════════════════════
@@ -465,8 +613,8 @@
 </main>
 
 <!-- ═══════════════════════════ EL PIE ═══════════════════════════
-     La misma forma que el pie de `/restaurantes`: marca y lema, enlaces en dos columnas, el
-     WhatsApp en su verde, y la barra legal. En noche en los dos temas.
+     La misma forma que el pie de `/restaurantes`: marca y lema, enlaces en dos columnas y la barra
+     legal. Sin botón de WhatsApp: ya están el del cierre y el flotante. En noche en los dos temas.
 -->
 <footer class="pie" aria-label="Pie de página">
   <!-- El glifo oficial de WhatsApp, una vez: lo reusan el cierre, el pie y el botón flotante. -->
@@ -501,16 +649,6 @@
         <a routerLink="/pagar">Paga tu mensualidad</a>
       </nav>
 
-      <a
-        class="pie__whatsapp"
-        [href]="whatsappContacto"
-        target="_blank"
-        rel="noopener"
-        aria-label="Escríbenos por WhatsApp"
-      >
-        <svg aria-hidden="true" focusable="false"><use href="#wa-glifo" /></svg>
-        Escríbenos por WhatsApp
-      </a>
     </div>
 
     <div class="pie__legal">
