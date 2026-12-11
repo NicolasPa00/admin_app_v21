@@ -11,10 +11,18 @@
 <section class="fac">
   <header class="fac__head">
     <div>
-      <h1 class="fac__title">Facturación electrónica</h1>
-      <p class="fac__sub">
-        Los datos que la DIAN exige para emitir documentos a nombre de tu negocio.
-      </p>
+      @if (viendoEmpresa()) {
+        <h1 class="fac__title">Facturación de EscalApp</h1>
+        <p class="fac__sub">
+          EscalApp como emisor: con estos datos salen las facturas de las mensualidades. Para la
+          emisión de un cliente, elige su negocio en «Negocio».
+        </p>
+      } @else {
+        <h1 class="fac__title">Facturación electrónica</h1>
+        <p class="fac__sub">
+          Los datos que la DIAN exige para emitir documentos a nombre de tu negocio.
+        </p>
+      }
     </div>
     <!-- Los tutoriales de habilitación ante la DIAN (centro de ayuda, consola → facturacion).
          Visible aquí y no solo detrás del «?» del encabezado: es lo primero que busca quien

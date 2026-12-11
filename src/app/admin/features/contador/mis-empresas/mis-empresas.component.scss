@@ -80,3 +80,123 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
 }
+
+// ── Super admin: la contabilidad de EscalApp primero (2026-12-11) ──
+// Una tarjeta enlace: los estratos de la portada a la izquierda, el nombre en Bricolage y «Abrir».
+.me-escalapp {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 16px 20px 16px 0;
+  border-radius: var(--radius-tarjeta);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  overflow: hidden;
+  transition:
+    box-shadow 200ms var(--ease-out),
+    transform 160ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      box-shadow: var(--shadow-card-hover);
+    }
+    &:hover .me-escalapp__ir lucide-icon {
+      transform: translateX(3px);
+    }
+  }
+
+  &:active {
+    transform: scale(0.99);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+// Tres franjas verticales escalonadas, de arriba abajo, como el corte del isotipo.
+.me-escalapp__estratos {
+  display: grid;
+  grid-template-columns: repeat(3, 6px);
+  align-self: stretch;
+  margin: -16px 0;
+
+  > i {
+    display: block;
+  }
+  > i:nth-child(1) {
+    background: var(--color-rescoldo);
+  }
+  > i:nth-child(2) {
+    background: var(--color-accent);
+    margin-top: 10px;
+  }
+  > i:nth-child(3) {
+    background: var(--color-ladrillo);
+    margin-top: 20px;
+  }
+}
+
+.me-escalapp__texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.me-escalapp__rot {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-link);
+}
+
+.me-escalapp__nombre {
+  font-family: var(--font-titulo);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.me-escalapp__desc {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.me-escalapp__ir {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--control-h);
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-boton);
+  color: var(--color-on-boton);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+
+  lucide-icon {
+    display: inline-flex;
+    transition: transform 180ms var(--ease-out);
+  }
+}
+
+.me-escalapp__clientes {
+  margin: 4px 0 12px;
+  font-size: var(--font-size-sm);
+  font-weight: 650;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 520px) {
+  .me-escalapp {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding-right: 14px;
+  }
+  .me-escalapp__ir {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
