@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  PLATFORM_ID,
   afterNextRender,
   computed,
   effect,
@@ -10,7 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AssetService } from '../../core/services/asset.service';
@@ -209,18 +210,51 @@ const PLANES_INICIO: PlanInicio[] = [
 ];
 
 /**
- * Al recargar «/» (F5) la página quedaba a media altura: el navegador conserva el desplazamiento
- * del documento al recargar y el `scrollPositionRestoration: 'enabled'` del router no lo devuelve
- * arriba en la navegación inicial de una página hidratada. La portada siempre abre en el hero, salvo
- * que la URL traiga un `#fragmento` o que se llegue con «atrás/adelante» del navegador (ahí manda la
- * posición guardada). Solo en el navegador (`afterNextRender`) y solo en la carga del documento: las
- * navegaciones internas las sigue llevando el router, como en el resto de rutas.
+ * Al recargar «/» (F5) la página quedaba a media altura. La portada siempre abre en el hero, salvo
+ * que la URL traiga un `#fragmento` o que se llegue con «atrás/adelante» (ahí manda la posición
+ * guardada). Solo en el navegador y solo en la carga del documento: las navegaciones internas las
+ * sigue llevando el router, como en el resto de rutas.
+ *
+ * Por qué no basta un `scrollTo(0, 0)` al hidratar: Chrome restaura SU desplazamiento más tarde,
+ * cuando el documento ya tiene su altura (imágenes y fuentes, cerca de `load`), y pisa el nuestro.
+ * Por eso: `scrollRestoration = 'manual'` desde el constructor, y arriba otra vez en `load` y en
+ * `pageshow` (salvo si la página sale de la caché de atrás/adelante). Si la persona ya se movió
+ * antes de `load` (rueda, toque, tecla), se respeta. Al salir de la portada se devuelve el valor
+ * anterior de `scrollRestoration`, el que puso el router.
  */
-function arribaAlCargar(): void {
-  if (window.location.hash) return;
+function fijarArribaAlCargar(destroyRef: DestroyRef): void {
+  if (typeof window === 'undefined') return;
+  const anterior = history.scrollRestoration;
+  history.scrollRestoration = 'manual';
+
   const [nav] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
-  if (nav?.type === 'back_forward') return;
-  window.scrollTo(0, 0);
+  const conPosicionPropia = nav?.type === 'back_forward' || !!window.location.hash;
+  let seMovio = false;
+  const marcar = () => (seMovio = true);
+  const arriba = () => {
+    if (!conPosicionPropia && !seMovio) window.scrollTo(0, 0);
+  };
+  const alCargar = () => {
+    arriba();
+    // Un fotograma después: Chrome puede restaurar justo tras `load`.
+    requestAnimationFrame(arriba);
+  };
+  const alMostrar = (e: PageTransitionEvent) => {
+    if (!e.persisted) arriba();
+  };
+  const gestos = ['wheel', 'touchstart', 'keydown', 'mousedown'] as const;
+
+  arriba();
+  gestos.forEach((g) => window.addEventListener(g, marcar, { once: true, passive: true }));
+  if (document.readyState !== 'complete') window.addEventListener('load', alCargar, { once: true });
+  window.addEventListener('pageshow', alMostrar);
+
+  destroyRef.onDestroy(() => {
+    history.scrollRestoration = anterior;
+    window.removeEventListener('load', alCargar);
+    window.removeEventListener('pageshow', alMostrar);
+    gestos.forEach((g) => window.removeEventListener(g, marcar));
+  });
 }
 
 /**
@@ -341,6 +375,7 @@ export class InicioComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly plataforma = inject(PLATFORM_ID);
 
   protected readonly prueba = inject(PruebaGratisStore);
 
@@ -397,8 +432,10 @@ export class InicioComponent {
     this.prueba.oficios.set(OFICIOS_INICIO);
     // ¿Es la primera navegación del documento (entrar, F5)? Se mira aquí, antes del NavigationEnd.
     const cargaDelDocumento = !this.router.navigated;
+    if (cargaDelDocumento && isPlatformBrowser(this.plataforma)) {
+      fijarArribaAlCargar(this.destroyRef);
+    }
     afterNextRender(() => {
-      if (cargaDelDocumento) arribaAlCargar();
       this.prueba.cargarOficios(OFICIOS_INICIO.map((o) => o.nombre));
       montarEntradas(this.destroyRef);
       abrirPruebaSiLaPiden(this.route, () => this.abrirPrueba());
