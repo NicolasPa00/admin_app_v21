@@ -63,7 +63,10 @@ import { environment } from '../../../environments/environment';
  */
 interface Oficio {
   id: 'restaurantes' | 'reservas' | 'tecnologia';
+  /** El oficio, como antetítulo. */
   titulo: string;
+  /** La frase que le habla a ese dueño: lo primero que se lee de la tarjeta. */
+  gancho: string;
   quienes: string;
   hace: string[];
   ruta: string;
@@ -74,6 +77,7 @@ const OFICIOS: Oficio[] = [
   {
     id: 'restaurantes',
     titulo: 'Restaurantes',
+    gancho: 'El pedido llega solo a tu caja.',
     quienes: 'Restaurantes, comidas rápidas, cafeterías y bares',
     hace: [
       'Mesas, para llevar y domicilios en una sola pantalla',
@@ -86,6 +90,7 @@ const OFICIOS: Oficio[] = [
   {
     id: 'reservas',
     titulo: 'Negocios de citas',
+    gancho: 'Tu agenda se llena mientras atiendes.',
     quienes: 'Barberías, salones de belleza, spas y estética',
     hace: [
       'Agenda por profesional, con el recordatorio un día antes',
@@ -98,6 +103,7 @@ const OFICIOS: Oficio[] = [
   {
     id: 'tecnologia',
     titulo: 'Negocios de tecnología',
+    gancho: 'Cada equipo, con su IMEI y su garantía.',
     quienes: 'Tiendas de celulares, tecnología y repuestos',
     hace: [
       'Inventario por IMEI o serial, nuevos y usados',
