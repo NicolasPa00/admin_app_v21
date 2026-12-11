@@ -24,14 +24,29 @@ import {
   Receipt,
   RefreshCw,
   Send,
+  Tag,
   TriangleAlert,
   XCircle,
 } from '../../../../core/icons/phosphor';
 
 import { FichaEstado } from '../ficha-empresa/ficha-estado';
-import { ESTADO_DOCUMENTO, dinero, fechaHora, mensajeDeError } from '../contador-utils';
+import {
+  ESTADO_DOCUMENTO,
+  dinero,
+  fechaHora,
+  mensajeDeError,
+  mensajeDeErrorDescarga,
+} from '../contador-utils';
+import { guardarArchivo } from '../../../data-access/contador.service';
+import { CATEGORIAS_GASTO, textoCategoria } from '../registros/registros.models';
 import { SoporteContadorService } from './soporte.service';
-import { CONCEPTOS_AJUSTE, DocumentoSoporte, ListaSoporte, TipoSoporte } from './soporte.models';
+import {
+  CONCEPTOS_AJUSTE,
+  ClaseSoporte,
+  DocumentoSoporte,
+  ListaSoporte,
+  TipoSoporte,
+} from './soporte.models';
 import { DsDialogoComponent } from './ds-dialogo/ds-dialogo.component';
 import { DsSemanalDialogoComponent } from './ds-semanal-dialogo/ds-semanal-dialogo.component';
 import { NotaAjusteDialogoComponent } from './nota-ajuste-dialogo/nota-ajuste-dialogo.component';
@@ -89,6 +104,7 @@ const MODO: Record<string, string> = {
         Receipt,
         RefreshCw,
         Send,
+        Tag,
         TriangleAlert,
         XCircle,
       }),
@@ -102,6 +118,24 @@ export class SoporteEmpresaComponent {
   private readonly toast = inject(ToastService);
   protected readonly estado = inject(FichaEstado);
   private readonly dialogoVendedor = viewChild<ElementRef<HTMLDialogElement>>('dialogoVendedor');
+  private readonly dialogoClase = viewChild<ElementRef<HTMLDialogElement>>('dialogoClase');
+
+  /** «Clasificar»: compra o gasto (y categoría) de un DS suelto. */
+  protected readonly clasificando = signal<DocumentoSoporte | null>(null);
+  protected readonly claseElegida = signal<ClaseSoporte | null>(null);
+  protected readonly categoriaElegida = signal('');
+  protected readonly errorClase = signal<string | null>(null);
+  protected readonly CATEGORIAS_GASTO = CATEGORIAS_GASTO;
+  protected readonly textoCategoria = textoCategoria;
+  protected readonly claseValida = computed(
+    () =>
+      this.claseElegida() === 'COMPRA' ||
+      (this.claseElegida() === 'GASTO' && !!this.categoriaElegida()),
+  );
+  /** Cuántos DS sueltos del periodo aún no dicen si son compra o gasto. */
+  protected readonly sinClasificar = computed(
+    () => (this.datos()?.documentos ?? []).filter((d) => this.esSuelto(d) && !d.clase).length,
+  );
 
   /** El documento con una petición en vuelo (un clic a la vez por fila). */
   protected readonly ocupado = signal<string | null>(null);
@@ -283,6 +317,91 @@ export class SoporteEmpresaComponent {
           this.errorVendedor.set(errorDeEmision(err, 'No se pudo corregir el vendedor.').message);
         },
       });
+  }
+
+  /** DS suelto: el que se hizo sin compra ni gasto detrás (pestaña Soporte → «Nuevo»). */
+  protected esSuelto(d: DocumentoSoporte): boolean {
+    return d.tipo === 'DS' && d.origen === 'CONTADOR:SOPORTE';
+  }
+
+  /** «Compra», «Gasto · Arriendo» o null si no está clasificado. */
+  protected textoClase(d: DocumentoSoporte): string | null {
+    if (d.clase === 'COMPRA') return 'Compra';
+    if (d.clase === 'GASTO') return d.categoria ? `Gasto · ${textoCategoria(d.categoria)}` : 'Gasto';
+    return null;
+  }
+
+  protected abrirClasificar(d: DocumentoSoporte): void {
+    this.clasificando.set(d);
+    this.claseElegida.set(d.clase ?? null);
+    this.categoriaElegida.set(d.categoria ?? '');
+    this.errorClase.set(null);
+    this.dialogoClase()?.nativeElement.showModal();
+  }
+
+  protected cerrarClasificar(): void {
+    if (this.ocupado()) return;
+    this.dialogoClase()?.nativeElement.close();
+  }
+
+  protected guardarClasificar(): void {
+    const id = this.estado.idNegocio();
+    const d = this.clasificando();
+    const clase = this.claseElegida();
+    if (!id || !d || !clase || !this.claseValida() || this.ocupado()) return;
+    this.ocupado.set(d.id_documento);
+    this.errorClase.set(null);
+    this.soporte
+      .clasificar(id, d.id_documento, {
+        clase,
+        categoria: clase === 'GASTO' ? this.categoriaElegida() : null,
+      })
+      .subscribe({
+        next: () => {
+          this.ocupado.set(null);
+          this.dialogoClase()?.nativeElement.close();
+          this.toast.exito('Documento soporte clasificado.');
+          this.recargar();
+        },
+        error: (err) => {
+          this.ocupado.set(null);
+          this.errorClase.set(mensajeDeError(err, 'No se pudo clasificar el documento.'));
+        },
+      });
+  }
+
+  /** El PDF solo existe cuando la DIAN ya lo recibió (aceptado o en contingencia) y tiene número. */
+  protected conPdf(d: DocumentoSoporte): boolean {
+    return !!d.numero && ['ACEPTADO', 'CONTINGENCIA'].includes(d.estado);
+  }
+
+  /**
+   * Abre el PDF en una pestaña nueva para imprimirlo; si el navegador bloquea la ventana, lo
+   * descarga. La pestaña se abre ANTES de pedirlo (en el mismo clic) para que no la bloquee.
+   */
+  protected verPdf(d: DocumentoSoporte): void {
+    const id = this.estado.idNegocio();
+    if (!id || this.ocupado()) return;
+    const ventana = typeof window !== 'undefined' ? window.open('', '_blank') : null;
+    this.ocupado.set(d.id_documento);
+    this.soporte.pdf(id, d.id_documento).subscribe({
+      next: (blob) => {
+        this.ocupado.set(null);
+        const archivo = new Blob([blob], { type: 'application/pdf' });
+        if (ventana) {
+          const url = URL.createObjectURL(archivo);
+          ventana.location.href = url;
+          setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        } else {
+          guardarArchivo({ blob: archivo, nombre: `${d.numero || 'documento-soporte'}.pdf` });
+        }
+      },
+      error: async (err) => {
+        this.ocupado.set(null);
+        ventana?.close();
+        this.toast.error(await mensajeDeErrorDescarga(err, 'No se pudo abrir el PDF.'));
+      },
+    });
   }
 
   protected nuevoSuelto(): void {

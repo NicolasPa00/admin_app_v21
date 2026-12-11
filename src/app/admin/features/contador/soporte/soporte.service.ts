@@ -9,6 +9,7 @@ import {
   LineasSoporte,
   OrigenGastoSoporte,
   SoporteSemanalPeticion,
+  ClaseSoporte,
   ListaSoporte,
   NotaAjustePeticion,
   ResumenSoporte,
@@ -39,6 +40,8 @@ import {
  *   GET  /contador/empresas/:id/gastos/:origen/soporte?ids=
  *   GET  /contador/empresas/:id/soporte/semanal/candidatos?id_tercero=&semana=
  *   POST /contador/empresas/:id/soporte/semanal
+ *   PUT  /contador/empresas/:id/soporte/:doc/clasificacion   (compra o gasto de un DS suelto)
+ *   GET  /contador/empresas/:id/soporte/:doc/pdf
  */
 @Injectable({ providedIn: 'root' })
 export class SoporteContadorService {
@@ -238,6 +241,27 @@ export class SoporteContadorService {
       `${this.API}/${idNegocio}/soporte/${encodeURIComponent(idDocumento)}/vendedor`,
       datos,
       llave,
+    );
+  }
+
+  /** Compra o gasto (y categoría) de un DS suelto ya emitido. No toca el documento electrónico. */
+  clasificar(
+    idNegocio: number,
+    idDocumento: string,
+    datos: { clase: ClaseSoporte; categoria: string | null },
+  ): Observable<{ id_documento: string; clase: ClaseSoporte; categoria: string | null }> {
+    return this.http
+      .put<
+        ApiResponse<{ id_documento: string; clase: ClaseSoporte; categoria: string | null }>
+      >(`${this.API}/${idNegocio}/soporte/${encodeURIComponent(idDocumento)}/clasificacion`, datos)
+      .pipe(map((r) => r.data!));
+  }
+
+  /** El PDF (representación gráfica) de un DS o una NAS. */
+  pdf(idNegocio: number, idDocumento: string): Observable<Blob> {
+    return this.http.get(
+      `${this.API}/${idNegocio}/soporte/${encodeURIComponent(idDocumento)}/pdf`,
+      { responseType: 'blob' },
     );
   }
 
