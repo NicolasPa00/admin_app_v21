@@ -303,8 +303,8 @@ const ALIADOS: Logo[] = [
 /**
  * Negocios reales que trabajan hoy con EscalApp (lista de producción confirmada por el dueño el
  * 2026-12-10). Diez, todos con su logo como sello redondo y el nombre al lado. Cada restaurante
- * enlaza a su carta y D'Alex a su página para agendar; Azgamer, Sweetcase y AYM no enlazan (sus
- * vitrinas no tienen una dirección pública fija en este código).
+ * enlaza a su carta, D'Alex a su página para agendar, y Azgamer, AYM y Sweetcase a su vitrina
+ * pública de celulares (`/celulares/t/<slug>`).
  *
  * Fuera de la franja a propósito: ICONIC, Mi Dulce Nariño, Dulce encanto y Hot Dog Burguer (sin
  * logo: un nombre escrito entre sellos la desequilibra), los negocios de prueba (10, 12, 33, 36) y
@@ -312,6 +312,7 @@ const ALIADOS: Logo[] = [
  * coordinador, con permiso del dueño, a `entregables/maquetas/identidad-magma/logos-clientes/`.
  */
 const CARTA = 'https://escalapp.cloud/restaurante/carta/';
+const VITRINA = 'https://escalapp.cloud/celulares/t/';
 const CLIENTES: Logo[] = [
   { nombre: 'Zona Burger', imagen: 'zona-burger.webp', url: `${CARTA}6`, insignia: true },
   {
@@ -320,7 +321,12 @@ const CLIENTES: Logo[] = [
     url: `${CARTA}41`,
     insignia: true,
   },
-  { nombre: 'Azgamer', imagen: 'azgamer.webp', insignia: true },
+  {
+    nombre: 'Azgamer',
+    imagen: 'azgamer.webp',
+    url: `${VITRINA}azgamer-tienda-oficial`,
+    insignia: true,
+  },
   { nombre: 'El Callejero', imagen: 'el-callejero.webp', url: `${CARTA}13`, insignia: true },
   {
     nombre: "D'Alex Barber Studio",
@@ -329,9 +335,19 @@ const CLIENTES: Logo[] = [
     insignia: true,
   },
   { nombre: 'Rincón Dulce', imagen: 'rincon-dulce.webp', url: `${CARTA}37`, insignia: true },
-  { nombre: 'AYM Soluciones Móviles', imagen: 'aym-soluciones-moviles.webp', insignia: true },
+  {
+    nombre: 'AYM Soluciones Móviles',
+    imagen: 'aym-soluciones-moviles.webp',
+    url: `${VITRINA}aym-soluciones-moviles`,
+    insignia: true,
+  },
   { nombre: 'Rooftop El Faro', imagen: 'rooftop-el-faro.webp', url: `${CARTA}43`, insignia: true },
-  { nombre: 'Sweetcase', imagen: 'sweetcase.webp', insignia: true },
+  {
+    nombre: 'Sweetcase',
+    imagen: 'sweetcase.webp',
+    url: `${VITRINA}sweetcase`,
+    insignia: true,
+  },
   { nombre: 'Zona Burger VIP', imagen: 'zona-burger-vip.webp', url: `${CARTA}27`, insignia: true },
 ];
 
