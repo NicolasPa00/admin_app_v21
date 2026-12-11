@@ -1,3 +1,9 @@
+// CONGELADA (ADR-037, 2026-12-11): «Mis pagos» vive en la librería @escalapp/cuenta. Aquí solo
+// entran arreglos que bloqueen un cobro, y cada uno se lleva a la librería el mismo día con versión
+// nueva. Todo lo nuevo va solo a la librería. Se borra en F6 (o dos tandas después de que reserva
+// monte la librería). Sigue viva porque la usan reserva, la app Android, el super admin, los
+// retornos de Wompi sin `volver_a` y los correos, y es la red de seguridad si la librería falla.
+
 import {
   ChangeDetectionStrategy,
   Component,
