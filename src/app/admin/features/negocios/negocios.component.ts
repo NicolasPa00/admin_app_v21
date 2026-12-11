@@ -27,12 +27,15 @@ import {
   TriangleAlert,
   Trash2,
   History,
+  BookOpen,
   MapPin,
   CornerDownRight,
   DotsThree,
 } from '../../../core/icons/phosphor';
 /** Las acciones que viven en el menú «Más acciones». */
-type AccionMenu = 'sedes' | 'historial' | 'estado' | 'eliminar';
+type AccionMenu = 'sedes' | 'historial' | 'contabilidad' | 'estado' | 'eliminar';
+
+import { Router } from '@angular/router';
 
 import { AuthService } from '../../../auth/data-access/auth.service';
 import { SUPER_ADMIN_ROL } from '../../guards/admin.guard';
@@ -244,6 +247,7 @@ const PASOS_CREAR: readonly Paso[] = [
         TriangleAlert,
         Trash2,
         History,
+        BookOpen,
         MapPin,
         CornerDownRight,
         DotsThree,
@@ -260,6 +264,7 @@ const PASOS_CREAR: readonly Paso[] = [
 export class NegociosComponent implements OnInit, OnDestroy {
   private readonly service = inject(NegociosAdminService);
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly paisesSrv = inject(PaisesService);
   private readonly toast = inject(ToastService);
 
@@ -1598,6 +1603,11 @@ export class NegociosComponent implements OnInit, OnDestroy {
         break;
       case 'historial':
         this.abrirHistorial(n);
+        break;
+      // Los libros de un cliente se abren desde aquí: «Contabilidad» del menú lateral es la de
+      // EscalApp (decisión del dueño, 2026-12-11).
+      case 'contabilidad':
+        void this.router.navigate(['/admin/contador/empresa', n.id_negocio]);
         break;
       case 'estado':
         this.pedirCambioEstado(n);

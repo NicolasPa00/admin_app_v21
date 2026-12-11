@@ -362,6 +362,16 @@
         role="menuitem"
         tabindex="-1"
         class="es-menu__item"
+        (click)="desdeMenu('contabilidad')"
+      >
+        <lucide-icon name="book-open" [size]="16" aria-hidden="true" />
+        Contabilidad
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        class="es-menu__item"
         [disabled]="actionId() === n.id_negocio"
         (click)="desdeMenu('estado')"
       >
