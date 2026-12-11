@@ -67,7 +67,7 @@
     <div class="marco portada__intro">
       <div class="portada__texto">
         <h1 class="portada__titulo" id="portada-titulo">
-          Sistema POS para tu negocio, con factura electrónica y WhatsApp.
+          Sistema POS para tu negocio, con factura electrónica y asistente de WhatsApp.
         </h1>
         <p class="portada__entrada">
           EscalApp es el software para restaurantes, negocios de citas y tiendas de tecnología en
@@ -337,22 +337,66 @@
             30 días sin pagar.
           </p>
         </div>
-        <es-ciclo-selector class="planes__ciclo" [(ciclo)]="ciclo" leyenda="Cómo quieres pagar" />
+        <es-ciclo-selector
+          class="planes__ciclo"
+          [class.planes__ciclo--anual]="ciclo() === 'anual'"
+          [ciclo]="ciclo()"
+          (cicloChange)="cambiarCiclo($event)"
+          leyenda="Cómo quieres pagar"
+        />
       </div>
+
+      <!-- Al cambiar de ciclo, una frase para los lectores de pantalla (las cifras ocultas no se leen). -->
+      <p class="sr-only" aria-live="polite">{{ anuncioCiclo() }}</p>
 
       <ul class="tarifas">
         @for (plan of planes; track plan.id) {
           <li class="tarifa" [class.tarifa--destacada]="plan.id === 'asistente'" data-entra>
             <h3 class="tarifa__nombre">{{ plan.nombre }}</h3>
             <p class="tarifa__que">{{ plan.que }}</p>
-            <p class="tarifa__precio">
-              @if (plan.desde) {
-                <span class="tarifa__desde">Desde</span>
+            <!-- El precio: las dos cifras viven en la misma celda (la más ancha reserva el sitio) y
+                 se cruzan al cambiar de ciclo. En anual, encima, las doce mensualidades tachadas. -->
+            <div class="tarifa__bloque" [class.tarifa__bloque--anual]="ciclo() === 'anual'">
+              <p class="tarifa__antes" [attr.aria-hidden]="ciclo() === 'mensual'">
+                <s
+                  ><span class="sr-only">Antes </span>{{ doceMeses(plan.mensual)
+                  }}<span class="sr-only">, ahora</span></s
+                >
+                <span class="tarifa__regalo">{{ mesesGratis }} meses gratis</span>
+              </p>
+              <p class="tarifa__precio">
+                @if (plan.desde) {
+                  <span class="tarifa__desde">Desde</span>
+                }
+                <span class="tarifa__cifras">
+                  <span
+                    class="tarifa__cifra tarifa__cifra--mensual"
+                    [attr.aria-hidden]="ciclo() === 'anual'"
+                    >{{ mensual(plan.mensual) }}
+                    <small class="tarifa__sufijo">{{ sufijoMensual }}</small></span
+                  >
+                  <span
+                    class="tarifa__cifra tarifa__cifra--anual"
+                    [attr.aria-hidden]="ciclo() === 'mensual'"
+                    >{{ anual(plan.mensual) }}
+                    <small class="tarifa__sufijo">{{ sufijoAnual }}</small></span
+                  >
+                </span>
+              </p>
+              @if (ciclo() === 'anual') {
+                <p class="tarifa__ciclo">
+                  <span>Equivale a {{ equivale(plan.mensual) }} al mes.</span>
+                  <b class="tarifa__ahorro">Ahorras {{ ahorro(plan.mensual) }}</b>
+                </p>
+              } @else {
+                <p class="tarifa__ciclo">
+                  <button type="button" class="tarifa__al-anio" (click)="cambiarCiclo('anual')">
+                    Paga el año y ahorra {{ ahorro(plan.mensual) }}
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </p>
               }
-              <span class="tarifa__cifra">{{ precio(plan.mensual) }}</span>
-              <span class="tarifa__sufijo">{{ sufijo() }}</span>
-            </p>
-            <p class="tarifa__ciclo">{{ notaCiclo(plan.mensual) }}</p>
+            </div>
             <ul class="tarifa__lista">
               @for (f of plan.incluye; track f) {
                 <li>{{ f }}</li>
