@@ -1,19 +1,23 @@
-<header class="ay-cabecera" [class.ay-cabecera--oscura]="inmersivo()">
+<!-- Identidad Magma (2026-12-11): la misma barra en noche de la portada (`/`), con el logo de
+     franjas encendidas. A la derecha del logo, «Centro de ayuda» dice dónde se está. -->
+<header class="ay-cabecera" [class.ay-cabecera--escena]="inmersivo()">
   <div class="ay-cabecera__interior">
     <a routerLink="/ayuda" class="ay-marca" aria-label="Centro de ayuda de EscalApp">
-      <!-- El isotipo de la marca, no un ícono de «ayuda»: esto es EscalApp. Sobre la cabecera
-           oscura del tutorial va el blanco, porque la pieza azul noche del de color desaparece. -->
       <img
-        class="ay-marca__isotipo"
-        [src]="inmersivo() ? isotipo.blanco : isotipo.color"
-        width="26"
-        height="34"
+        class="ay-marca__logo ay-marca__logo--completo"
+        [src]="magma('logo-horizontal-magma-oscuro.svg')"
+        width="98"
+        height="27"
         alt=""
       />
-      <span class="ay-marca__texto">
-        <strong>Centro de ayuda</strong>
-        <small>EscalApp</small>
-      </span>
+      <img
+        class="ay-marca__logo ay-marca__logo--iso"
+        [src]="magma('isotipo-magma-oscuro.svg')"
+        width="21"
+        height="27"
+        alt=""
+      />
+      <span class="ay-marca__texto">Centro de ayuda</span>
     </a>
 
     <!-- El buscador y su panel de coincidencias van en el MISMO contenedor, y el `focusout` se
@@ -160,25 +164,52 @@
   <router-outlet />
 </main>
 
-<footer class="ay-pie">
-  <div class="ay-pie__interior">
-    <p class="ay-pie__texto">
+<!-- Antes del pie, la salida a una persona: el momento en que alguien se rinde con la ayuda es
+     el momento en que hay que ofrecerle a alguien, no obligarle a buscar cómo. -->
+<section class="ay-soporte" aria-label="Soporte">
+  <div class="ay-soporte__interior">
+    <p class="ay-soporte__texto">
       <strong>¿No encontraste lo que buscabas?</strong>
       Escríbenos y te ayudamos — y de paso nos dices qué tutorial nos falta.
     </p>
-    <!-- La salida a soporte humano va en el PIE de cada página y no escondida en un contacto:
-         el momento en que alguien se rinde con la ayuda es el momento en que hay que ofrecerle
-         una persona, no obligarle a buscar cómo. -->
-    <a class="ay-pie__accion" [href]="whatsappSoporte" target="_blank" rel="noopener noreferrer">
+    <a class="ay-soporte__accion" [href]="whatsappSoporte" target="_blank" rel="noopener noreferrer">
       <lucide-icon name="message-circle" [size]="16" />
       <span>Escribir a soporte</span>
     </a>
   </div>
-  <div class="ay-pie__legal">
-    <a routerLink="/terminos">Términos</a>
-    <span aria-hidden="true">·</span>
-    <a routerLink="/privacidad">Privacidad</a>
-    <span aria-hidden="true">·</span>
-    <a routerLink="/">EscalApp</a>
+</section>
+
+<!-- El pie de la portada (`/`), en noche: marca y lema, enlaces y la barra legal. -->
+<footer class="ay-pie" aria-label="Pie de página">
+  <div class="ay-pie__interior">
+    <div class="ay-pie__fila">
+      <div>
+        <img
+          class="ay-pie__logo"
+          [src]="magma('logo-horizontal-magma-oscuro.svg')"
+          alt="EscalApp"
+          width="123"
+          height="34"
+        />
+        <p class="ay-pie__lema">Software para operar tu negocio, hecho en Pasto.</p>
+      </div>
+
+      <nav class="ay-pie__nav" aria-label="Secciones">
+        <a routerLink="/restaurantes">Restaurantes</a>
+        <a routerLink="/reservas">Negocios de citas</a>
+        <a routerLink="/celulares">Negocios de tecnología</a>
+        <a routerLink="/">EscalApp</a>
+        <a routerLink="/login">Iniciar sesión</a>
+        <a routerLink="/pagar">Paga tu mensualidad</a>
+      </nav>
+    </div>
+
+    <div class="ay-pie__legal">
+      <p>&copy; {{ anio }} EscalApp. Todos los derechos reservados.</p>
+      <div class="ay-pie__legal-enlaces">
+        <a routerLink="/terminos">Términos y condiciones</a>
+        <a routerLink="/privacidad">Política de privacidad</a>
+      </div>
+    </div>
   </div>
 </footer>

@@ -75,14 +75,16 @@ export class AyudaShellComponent implements OnDestroy {
   protected readonly icono = iconoSeguro;
   protected readonly marca = marcaTiempo;
 
-  /** El isotipo de la marca para la cabecera: a color sobre claro, blanco sobre el escenario. */
-  protected readonly isotipo = (() => {
-    const assets = inject(AssetService);
-    return {
-      color: assets.getAssetPath('marca/isotipo-color.svg'),
-      blanco: assets.getAssetPath('marca/isotipo-blanco.svg'),
-    };
-  })();
+  /**
+   * Los recursos de la identidad Magma (`images/marca/magma/`): logo e isotipo. La cabecera y el
+   * pie van siempre en noche, como en la portada, así que siempre es la versión oscura.
+   */
+  protected magma(archivo: string): string {
+    return this.assets.getAssetPath(`marca/magma/${archivo}`);
+  }
+  private readonly assets = inject(AssetService);
+
+  protected readonly anio = new Date().getFullYear();
 
   /** El WhatsApp de soporte, para la salida del pie. */
   protected readonly whatsappSoporte = environment.whatsappUrl;
