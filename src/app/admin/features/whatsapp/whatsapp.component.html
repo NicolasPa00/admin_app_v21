@@ -49,7 +49,7 @@
             «Conocimiento». Los precios los lee del catálogo de cobro.
           </li>
           <li>
-            La pausa de emergencia («Pausar») está en la barra de las conversaciones: así se alcanza
+            La pausa de emergencia está en la barra de las conversaciones (y aquí, arriba): así se alcanza
             con un clic cuando hace falta.
           </li>
         </ul>
@@ -159,6 +159,9 @@
         </button>
       </div>
     } @else if (idNegocio(); as id) {
+      @if (!enChat()) {
+        <app-pausa-asistente [idNegocio]="id" />
+      }
       @switch (pestana()) {
         @case ('conversaciones') {
           <app-bandeja

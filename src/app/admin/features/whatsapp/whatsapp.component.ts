@@ -29,6 +29,7 @@ import { BandejaComponent } from '../bandeja/bandeja.component';
 import { WhatsappInquilinosComponent } from '../whatsapp-inquilinos/whatsapp-inquilinos.component';
 import { AsistenteConocimientoComponent } from './asistente-conocimiento.component';
 import { AsistenteConfigComponent } from './asistente-config.component';
+import { PausaAsistenteComponent } from './pausa-asistente.component';
 
 type Pestana = 'conversaciones' | 'conocimiento' | 'configuracion' | 'inquilinos';
 const PESTANAS: readonly Pestana[] = [
@@ -78,6 +79,7 @@ const PESTANAS: readonly Pestana[] = [
     WhatsappInquilinosComponent,
     AsistenteConocimientoComponent,
     AsistenteConfigComponent,
+    PausaAsistenteComponent,
   ],
   providers: [
     {
