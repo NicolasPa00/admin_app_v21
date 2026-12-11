@@ -906,7 +906,7 @@ a.logo:active {
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--es-border-strong);
+  background: var(--es-magma); /* 4,05:1 sobre blanco: alcanza como elemento gráfico */
 }
 
 /* El nudo de cada tramo. */
@@ -918,18 +918,15 @@ a.logo:active {
   width: var(--nudo);
   height: var(--nudo);
   border-radius: 50%;
-  background: var(--es-bg-card);
-  box-shadow: inset 0 0 0 2px var(--es-text-primary); /* taste-skill-ignore: anillo del nudo */
+  background: var(--es-magma);
+  box-shadow: 0 0 0 4px var(--es-bg-card); /* taste-skill-ignore: separa el nudo del riel */
 }
 
 .recorrido__paso:first-child::before {
   left: clamp(1.25rem, 0.75rem + 1vw, 1.75rem);
 }
 
-.recorrido__paso:last-child::before {
-  right: auto;
-  width: clamp(1.25rem, 0.75rem + 1vw, 1.75rem);
-}
+/* El riel no se detiene en el último nudo: corre hasta el final de la última tarjeta. */
 
 /* Entre tramo y tramo, un corte de tono (no una línea): siguen siendo un solo panel. */
 .recorrido__paso + .recorrido__paso {
@@ -991,11 +988,6 @@ a.logo:active {
     top: 1.85rem;
   }
 
-  .recorrido__paso:last-child::before {
-    bottom: auto;
-    height: 1.85rem;
-  }
-
   .recorrido__paso::after {
     top: 1.85rem;
     left: 1.25rem;
@@ -1040,6 +1032,7 @@ a.logo:active {
 /* La tarjeta entera es un enlace: arriba el recorte de la pantalla sobre la noche, abajo el
    cuerpo en basalto-2. */
 .oficio {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -1049,7 +1042,23 @@ a.logo:active {
   background: var(--es-basalto-2);
   color: var(--es-text-primary);
   text-decoration: none;
-  transition: transform 220ms var(--es-paso);
+  transition:
+    transform 220ms var(--es-paso),
+    box-shadow 220ms ease;
+}
+
+/* La raya magma de la tarjeta: asoma a un tercio y, al pasar el cursor, cruza la tarjeta entera. */
+.oficio::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--es-magma);
+  transform: scaleX(0.34);
+  transform-origin: left;
+  transition: transform 420ms var(--es-paso);
 }
 
 .oficio:focus-visible {
@@ -1057,14 +1066,25 @@ a.logo:active {
   outline-offset: 4px;
 }
 
+.oficio:focus-visible::after {
+  transform: scaleX(1);
+}
+
 .oficio:active {
   transform: scale(0.99);
 }
 
 /* El campo noche y, encima, la vista: se asoma desde abajo como una pantalla cortada. */
+/* El campo noche lleva una trama de puntos muy tenue (la retícula de una mesa de trabajo): da
+   textura sin ser un adorno. */
 .oficio__vista {
-  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem) clamp(1.25rem, 1rem + 1vw, 1.75rem) 0;
-  background: var(--es-noche);
+  padding: clamp(1.5rem, 1.25rem + 1vw, 2rem) clamp(1.25rem, 1rem + 1vw, 1.75rem) 0;
+  background-color: var(--es-noche);
+  background-image: radial-gradient(
+    rgb(255 255 255 / 0.07) 1px,
+    transparent 1.2px
+  ); /* taste-skill-ignore: trama de puntos, no un degradado visible */
+  background-size: 14px 14px;
 }
 
 /* El recorte de la pantalla, en el registro claro del producto. */
@@ -1073,7 +1093,7 @@ a.logo:active {
   display: grid;
   align-content: start;
   gap: 0.75rem;
-  height: 12.25rem;
+  height: 14.75rem;
   overflow: hidden;
   padding: 1rem 1rem 1.1rem;
   border-radius: 10px 10px 0 0;
@@ -1081,6 +1101,62 @@ a.logo:active {
   color: var(--es-basalto);
   font-size: 0.8125rem;
   transition: transform 420ms var(--es-paso);
+}
+
+/* Lo vivo de cada recorte: lo que acaba de pasar, en magma, con un pulso que late. Texto noche
+   sobre magma: 4,67:1. */
+.vista__aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.5rem;
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  background: var(--es-magma);
+  color: var(--es-noche);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+.vista__aviso b {
+  flex-basis: 100%;
+  padding-left: 1rem;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.vista__pulso {
+  position: relative;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--es-noche);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vista__pulso::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--es-noche);
+    animation: pulso 1.8s var(--es-paso) infinite;
+  }
+}
+
+@keyframes pulso {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
 }
 
 .vista__cabeza {
@@ -1129,13 +1205,6 @@ a.logo:active {
   font-size: 0.75rem;
 }
 
-.vista__sub {
-  margin-top: -0.25rem;
-  padding-left: 1.25rem !important;
-  background: transparent !important;
-  color: var(--es-roca);
-}
-
 .vista__lineas--agenda li {
   justify-content: flex-start;
 }
@@ -1148,12 +1217,6 @@ a.logo:active {
   flex: none;
   width: 2.6rem;
   font-weight: 700;
-}
-
-.vista__libre {
-  background: transparent !important;
-  color: var(--es-roca);
-  box-shadow: inset 0 0 0 1px var(--es-ceniza-2); /* taste-skill-ignore: hueco libre de la agenda */
 }
 
 .vista__pie {
@@ -1186,6 +1249,16 @@ a.logo:active {
   box-shadow: inset 0 0 0 1px #bfd3e6; /* taste-skill-ignore: borde de la insignia */
 }
 
+/* La cita que acaba de entrar: la misma del aviso, marcada con la raya magma. */
+.vista__nueva {
+  box-shadow: inset 3px 0 0 var(--es-magma); /* taste-skill-ignore: marcador de lo nuevo */
+}
+
+.vista__estado--nueva {
+  color: var(--es-magma-600); /* 6,5:1 sobre blanco */
+  box-shadow: inset 0 0 0 1px #f3c2b5; /* taste-skill-ignore: borde de la insignia */
+}
+
 .vista__estado--usado {
   color: #a3166e;
   box-shadow: inset 0 0 0 1px #e8c3da; /* taste-skill-ignore: borde de la insignia */
@@ -1200,13 +1273,22 @@ a.logo:active {
   padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
 }
 
+.oficio__antetitulo {
+  margin: 0;
+  color: var(--es-rescoldo);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* La frase del dueño: lo que primero se lee. */
 .oficio__titulo {
   margin: 0;
   font-family: var(--es-font-display);
-  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
-  font-weight: 750;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.625rem, 1.3rem + 1vw, 2rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .oficio__quienes {
@@ -1235,10 +1317,11 @@ a.logo:active {
   content: '';
   position: absolute;
   left: 0;
-  top: 0.6em;
-  width: 0.5rem;
-  height: 2px;
-  background: var(--es-text-secondary);
+  top: 0.45em;
+  width: 0.55rem;
+  height: 0.55rem;
+  background: var(--es-magma);
+  clip-path: polygon(0 30%, 100% 0, 100% 70%, 0 100%); /* el corte inclinado del isotipo */
 }
 
 /* Parece un enlace con flecha pero es parte del enlace de la tarjeta. */
@@ -1261,7 +1344,14 @@ a.logo:active {
 
 @media (hover: hover) and (pointer: fine) {
   .oficio:hover {
-    transform: translateY(-3px);
+    transform: translateY(-6px);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--es-magma) 55%, transparent),
+      0 24px 48px -24px rgb(0 0 0 / 0.6); /* taste-skill-ignore: la tarjeta se levanta */
+  }
+
+  .oficio:hover::after {
+    transform: scaleX(1);
   }
 
   .oficio:hover .vista {
@@ -1448,20 +1538,22 @@ a.logo:active {
 .copa {
   @include magma.noche;
 
-  position: relative;
-  overflow: hidden;
+  padding-block: clamp(4.5rem, 3rem + 5vw, 8rem);
   background: var(--es-noche);
   color: var(--es-text-primary);
 }
 
-.copa__dentro {
-  position: relative;
-  z-index: 1;
-  padding-block: clamp(4.5rem, 3rem + 5vw, 8rem);
+.copa__cabeza {
+  display: grid;
+  gap: 1.5rem 3rem;
+  align-items: end;
+  margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.25rem);
 }
 
-.copa__texto {
-  max-width: 34rem;
+@media (min-width: 900px) {
+  .copa__cabeza {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
 }
 
 /* Como el afiche: Bricolage a ancho normal, «Copa» en ceniza y «EscalApp» en magma (a este
@@ -1471,7 +1563,7 @@ a.logo:active {
   font-family: var(--es-font-display);
   font-size: clamp(3rem, 2rem + 4.5vw, 5.75rem);
   font-weight: 800;
-  line-height: 0.95;
+  line-height: 0.92;
   letter-spacing: -0.04em;
 }
 
@@ -1484,7 +1576,7 @@ a.logo:active {
 }
 
 .copa__entrada {
-  margin: 1.5rem 0 2rem;
+  margin: 0 0 1.5rem;
   max-width: 44ch;
   font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
   line-height: 1.55;
@@ -1507,32 +1599,514 @@ a.logo:active {
   }
 }
 
-.copa__nota {
-  margin: 0.9rem 0 0;
+/* ── La galería de flyers ──
+   Escritorio: afiche (4:5) y publicación (1:1) lado a lado, del mismo alto (anchos 1 : 1,25);
+   las llaves a lo ancho debajo. Celular: uno debajo del otro. */
+.flyers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
+  align-items: end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flyers__item {
+  min-width: 0;
+}
+
+.flyers__item--llaves {
+  grid-column: 1 / -1;
+}
+
+.flyer {
+  margin: 0;
+}
+
+.flyer > article,
+.flyer > section {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--es-border); /* taste-skill-ignore: borde de la pieza sobre la noche */
+}
+
+.flyer__pie {
+  margin-top: 0.75rem;
   color: var(--es-text-secondary);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
 }
 
-/* El pulpo grande, cortado por el borde derecho y por el pie de la sección. */
-.copa__pulpo {
+.flyer__pie b {
+  margin-left: 0.15rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--es-border-strong); /* taste-skill-ignore: marca de «ejemplo» */
+}
+
+/* Hasta 900 px, apilados: un carrusel dejaba un hueco del alto de las llaves junto a las piezas
+   cortas. Las piezas escalan solas con su ancho (`cqw`). */
+@media (max-width: 899px) {
+  .flyers {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+}
+
+/* ── El afiche 4:5 (componente `afiche-tarjeta`, tokens en `--es-*`) ──
+   Todo escala con el ancho de la tarjeta (`cqw`). */
+.copa-afiche {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: var(--es-noche);
+  color: var(--es-ceniza-noche);
+}
+
+/* Reinicio sin especificidad: no pisa los márgenes de las clases de abajo. */
+:where(.copa-afiche, .copa-post, .copa-llaves) :where(p, h3, h4, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.copa-afiche__top {
   position: absolute;
-  right: clamp(-9rem, -4rem - 4vw, -3rem);
-  bottom: clamp(-10rem, -5rem - 5vw, -4rem);
-  width: clamp(420px, 22rem + 18vw, 640px);
-  height: auto;
-  pointer-events: none;
+  left: 7.4cqw;
+  right: 7.4cqw;
+  top: 6.6cqw;
+  display: flex;
+  align-items: center;
+  gap: 2.2cqw;
+  font-size: max(12px, 2.6cqw);
+  font-weight: 600;
+  color: var(--es-roca-noche);
 }
 
-/* Hasta 960 px el texto ocupa el ancho: el pulpo pasa debajo, asomando desde el pie. */
-@media (max-width: 959px) {
-  .copa__dentro {
-    padding-bottom: 15rem;
+.copa-afiche__top img {
+  display: block;
+  width: 3.7cqw;
+  height: auto;
+}
+
+.copa-afiche__top span:last-child {
+  margin-left: auto;
+}
+
+.copa-afiche__titulo {
+  position: absolute;
+  left: 7.4cqw;
+  top: 17cqw;
+  z-index: 2;
+  font-family: var(--es-font-display);
+  font-weight: 800;
+  font-size: 17cqw;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+
+.copa-afiche__titulo span {
+  display: block;
+  color: var(--es-magma);
+}
+
+.copa-afiche__juego {
+  position: absolute;
+  left: 7.4cqw;
+  top: 50cqw;
+  z-index: 2;
+  font-size: max(14px, 3.7cqw);
+  font-weight: 600;
+  color: var(--es-rescoldo);
+}
+
+.copa-afiche__pulpo {
+  position: absolute;
+  right: -18cqw;
+  bottom: -35cqw;
+  z-index: 1;
+  display: block;
+  width: 92cqw;
+  height: auto;
+}
+
+.copa-afiche__datos {
+  position: absolute;
+  left: 7.4cqw;
+  bottom: 7.4cqw;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5cqw;
+  width: 56cqw;
+}
+
+.copa-afiche__dato {
+  padding: 3cqw 3.4cqw 3.2cqw;
+  border-radius: 1cqw;
+  background: var(--es-basalto);
+}
+
+.copa-afiche__valor {
+  font-family: var(--es-font-display);
+  font-weight: 700;
+  font-size: max(15px, 3.7cqw);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+
+.copa-afiche__nota {
+  margin-top: 0.8cqw;
+  font-size: max(12px, 2.6cqw);
+  line-height: 1.35;
+  color: var(--es-roca-noche);
+}
+
+@container (max-width: 440px) {
+  /* Angosto: la dirección no cabe junto a la marca sin partirla; va solo la marca. */
+  .copa-afiche__top span:last-child {
+    display: none;
   }
 
-  .copa__pulpo {
-    right: -4rem;
-    bottom: -7rem;
-    width: 330px;
+  .copa-afiche__datos {
+    width: 76cqw;
+  }
+
+  .copa-afiche__pulpo {
+    right: -34cqw;
+    bottom: -38cqw;
+  }
+}
+
+/* ── La publicación 1:1 «Inscribe a tu equipo» ──
+   Campo magma con todo el texto en noche (4,67:1, nada por debajo de 14 px/600). */
+.copa-post {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: var(--es-magma);
+  color: var(--es-noche);
+}
+
+.copa-post__top {
+  position: absolute;
+  left: 7.4cqw;
+  right: 7.4cqw;
+  top: 7.4cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: max(14px, 2.8cqw);
+  font-weight: 600;
+}
+
+.copa-post__top img {
+  display: block;
+  width: 4cqw;
+  height: auto;
+}
+
+.copa-post__titulo {
+  position: absolute;
+  left: 7.4cqw;
+  top: 20cqw;
+  max-width: 7.5ch;
+  font-family: var(--es-font-display);
+  font-weight: 800;
+  font-size: 12.6cqw;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+}
+
+.copa-post__sub {
+  position: absolute;
+  left: 7.4cqw;
+  top: 50cqw;
+  max-width: 50cqw;
+  font-size: max(14px, 3.5cqw);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.copa-post__url {
+  position: absolute;
+  left: 7.4cqw;
+  bottom: 7.4cqw;
+  font-size: max(14px, 3.3cqw);
+  font-weight: 600;
+}
+
+.copa-post__pulpo {
+  position: absolute;
+  right: -12cqw;
+  bottom: -12cqw;
+  display: block;
+  width: 56cqw;
+  height: auto;
+}
+
+/* ── Las llaves (componente `llaves`, tokens en `--es-*`, sin la franja de estratos) ── */
+.copa-llaves {
+  --ll-t: 34px;
+
+  container-type: inline-size;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 40px) clamp(24px, 3vw, 40px);
+  background: var(--es-noche);
+  color: var(--es-ceniza-noche);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.copa-llaves__cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.copa-llaves__titulo {
+  font-family: var(--es-font-display);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.copa-llaves__bajada {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--es-roca-noche);
+}
+
+.copa-llaves__marca {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--es-roca-noche);
+}
+
+.copa-llaves__marca img {
+  display: block;
+  width: 20px;
+  height: 26px;
+}
+
+.copa-llaves__rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr) 32px minmax(0, 0.9fr);
+  align-items: stretch;
+}
+
+.copa-llaves__ronda {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.copa-llaves__ronda-t {
+  height: calc(var(--ll-t) - 12px);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--es-roca-noche);
+}
+
+.copa-llaves__ronda-t b {
+  color: var(--es-ceniza-noche);
+  font-weight: 600;
+}
+
+.copa-llaves__duelos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.copa-llaves__duelo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 0;
+}
+
+.copa-llaves__eq {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px 0 12px;
+  background: var(--es-basalto);
+  color: var(--es-roca-noche);
+  font-weight: 500;
+}
+
+.copa-llaves__eq:first-child {
+  border-radius: 6px 6px 0 0;
+}
+
+.copa-llaves__eq:last-child {
+  border-radius: 0 0 6px 6px;
+}
+
+.copa-llaves__nombre {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.copa-llaves__esc {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  background: var(--es-basalto-2);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.copa-llaves__pts {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+/* Ganador: texto en ceniza, marcador en rescoldo y una raya magma de 4 px a la izquierda. */
+.copa-llaves__eq--gana {
+  background: var(--es-basalto-2);
+  color: var(--es-ceniza-noche);
+  font-weight: 600;
+}
+
+.copa-llaves__eq--gana::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--es-magma);
+}
+
+.copa-llaves__eq--gana .copa-llaves__pts {
+  color: var(--es-rescoldo);
+}
+
+.copa-llaves__eq--gana .copa-llaves__esc {
+  background: var(--es-ceniza-noche);
+  color: var(--es-noche);
+}
+
+.copa-llaves__con {
+  position: relative;
+  margin-top: var(--ll-t);
+}
+
+.copa-llaves__con::before,
+.copa-llaves__con::after {
+  content: '';
+  position: absolute;
+  background: #41464b;
+}
+
+.copa-llaves__con--doble::before {
+  left: 0;
+  right: 50%;
+  top: 25%;
+  bottom: 25%;
+  border: 2px solid #41464b;
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  background: transparent;
+}
+
+.copa-llaves__con--doble::after,
+.copa-llaves__con--simple::after {
+  left: 50%;
+  right: 0;
+  top: calc(50% - 1px);
+  height: 2px;
+}
+
+.copa-llaves__con--simple::after {
+  left: 0;
+}
+
+/* El campeón: el único bloque magma, con su placa ladrillo desplazada 6 px. */
+.copa-llaves__duelos--campeon {
+  justify-content: center;
+}
+
+.copa-llaves__campeon {
+  position: relative;
+  align-self: center;
+  width: calc(100% - 6px);
+  padding: 18px 20px 20px;
+  border-radius: 6px;
+  background: var(--es-magma);
+  color: var(--es-noche);
+}
+
+.copa-llaves__campeon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 6px;
+  background: var(--es-ladrillo);
+  transform: translate(6px, 6px);
+}
+
+.copa-llaves__campeon-n {
+  font-family: var(--es-font-display);
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.copa-llaves__campeon-d {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@container (max-width: 720px) {
+  .copa-llaves__cab {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .copa-llaves__titulo {
+    font-size: 24px;
+  }
+
+  .copa-llaves__rejilla {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .copa-llaves__con {
+    display: none;
+  }
+
+  .copa-llaves__duelo {
+    padding: 4px 0;
   }
 }
 
@@ -1696,7 +2270,7 @@ a.logo:active {
 
 @media (min-width: 900px) {
   .pie__fila {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     column-gap: 3rem;
   }
 }
@@ -1751,46 +2325,6 @@ a.logo:active {
   outline: 3px solid var(--es-focus);
   outline-offset: 3px;
   border-radius: 4px;
-}
-
-/* El WhatsApp en su verde, como en `/restaurantes`. */
-.pie__whatsapp {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 44px;
-  padding: 0.6rem 1.1rem;
-  border-radius: 999px;
-  background: var(--wa-verde);
-  color: #0b2b19;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background-color 160ms ease,
-    transform 160ms var(--es-paso);
-}
-
-.pie__whatsapp:active {
-  transform: scale(0.97);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .pie__whatsapp:hover {
-    background: #4ee07f;
-  }
-}
-
-.pie__whatsapp:focus-visible {
-  outline: 3px solid var(--es-ceniza-noche);
-  outline-offset: 3px;
-}
-
-.pie__whatsapp svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
 }
 
 .pie__legal {
