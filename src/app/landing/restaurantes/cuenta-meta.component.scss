@@ -1,0 +1,171 @@
+@use 'renglones';
+
+/* La cuenta de Meta de /restaurantes (2026-12-09): papel de cuenta con borde picado, renglones con
+   puntos guía y el deslizador como el hilo del pedido, con marcas donde cambia algo. */
+
+:host {
+  display: block;
+}
+
+.cuenta-meta {
+  position: relative;
+  padding: clamp(1.35rem, 1rem + 1vw, 1.9rem) clamp(1.25rem, 1rem + 1vw, 1.9rem)
+    clamp(1.25rem, 1rem + 0.8vw, 1.6rem);
+  border-radius: 0 0 18px 18px;
+  background: var(--b-mantel);
+  color: var(--b-tinta);
+  box-shadow: 0 30px 60px -28px rgb(0 0 0 / 60%); /* taste-skill-ignore: la cuenta sobre el orujo */
+}
+
+/* El borde picado de arriba, como el papel de una cuenta. */
+.cuenta-meta::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -7px;
+  height: 8px;
+  background: radial-gradient(circle at 7px 8px, var(--b-mantel) 6.5px, transparent 7px) 0 0 / 14px
+    8px repeat-x;
+}
+
+.cuenta-meta__pregunta {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  color: var(--b-orujo);
+}
+
+.cuenta-meta__cuantos {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.625rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: var(--b-vino);
+}
+
+/* El deslizador es el hilo: la pista vino hasta el nudo y dos marcas donde cambia algo. */
+.hilo-rango {
+  --p: 18%;
+  position: relative;
+  margin: 1.1rem 0 0;
+  padding-bottom: 1.6rem;
+}
+
+.hilo-rango__control {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hilo-rango__control::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    var(--b-vino) 0 var(--p),
+    color-mix(in oklab, var(--b-vino) 18%, transparent) var(--p)
+  );
+}
+
+.hilo-rango__control::-moz-range-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    var(--b-vino) 0 var(--p),
+    color-mix(in oklab, var(--b-vino) 18%, transparent) var(--p)
+  );
+}
+
+.hilo-rango__control::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: var(--b-vino);
+  box-shadow:
+    0 0 0 4px var(--b-mantel),
+    0 0 0 6px color-mix(in oklab, var(--b-vino) 30%, transparent); /* taste-skill-ignore: el nudo del hilo */
+  transition: transform 160ms var(--b-sale);
+}
+
+.hilo-rango__control::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--b-vino);
+  box-shadow:
+    0 0 0 4px var(--b-mantel),
+    0 0 0 6px color-mix(in oklab, var(--b-vino) 30%, transparent); /* taste-skill-ignore: el nudo del hilo */
+}
+
+.hilo-rango__control:active::-webkit-slider-thumb {
+  transform: scale(1.1);
+}
+
+.hilo-rango__control:focus-visible {
+  outline: 3px solid var(--b-orujo);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.hilo-rango__marca {
+  position: absolute;
+  bottom: 0;
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--b-mudo);
+  white-space: nowrap;
+}
+
+.hilo-rango__marca::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -0.8rem;
+  width: 2px;
+  height: 0.55rem;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--b-vino) 45%, transparent);
+}
+
+.hilo-rango__marca--gratis {
+  left: 0;
+}
+
+/* 6.000 cae al 45,45 % de 1.000–12.000. */
+.hilo-rango__marca--bolsa {
+  left: 45.45%;
+  transform: translateX(-1px);
+}
+
+.cuenta-meta__renglones {
+  margin-top: 1rem;
+}
+
+.cuenta-meta__aviso {
+  margin: 1rem 0 0;
+  min-height: 3.9375rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--b-mudo);
+}
+
+:host-context(html[data-tema='oscuro']) .cuenta-meta__pregunta {
+  color: var(--b-titulo);
+}
+
+:host-context(html[data-tema='oscuro']) .cuenta-meta__cuantos {
+  color: #e89bb0;
+}

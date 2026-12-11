@@ -1,0 +1,229 @@
+/* El chat de Esteban en la portada de /restaurantes (2026-12-09): la pantalla DEL CLIENTE, con los
+   colores de WhatsApp tal cual (una interfaz ajena que se reconoce de memoria). Los `--b-*` y
+   `--wa-*` los pone la página en su `:host` y se heredan. */
+
+:host {
+  display: block;
+}
+
+.telefono {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--wa-fondo);
+  box-shadow:
+    0 0 0 6px var(--b-orujo),
+    var(--b-flota); /* taste-skill-ignore: el teléfono flota sobre el campo */
+}
+
+.telefono__cabeza {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--wa-barra);
+  color: #ffffff;
+}
+
+.telefono__avatar {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 22%);
+}
+
+.telefono__avatar svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.telefono__quien {
+  display: grid;
+  line-height: 1.2;
+}
+
+.telefono__nombre {
+  font-weight: 650;
+  font-size: 0.9375rem;
+}
+
+.telefono__estado {
+  font-size: 0.8125rem;
+  color: rgb(255 255 255 / 82%);
+}
+
+.chat {
+  list-style: none;
+  margin: 0;
+  padding: 0.7rem 0.6rem 0.6rem;
+  display: grid;
+  gap: 0.35rem;
+  background-color: var(--wa-fondo);
+}
+
+/* En la portada el chat tiene alto fijo y los mensajes se apilan desde abajo, como en WhatsApp:
+   con dos burbujas no queda un bloque vacío arriba, y al escribir no se mueve nada alrededor. */
+.chat--fijo {
+  height: 352px;
+  overflow: hidden;
+  align-content: end;
+}
+
+.chat__dia {
+  justify-self: center;
+  margin-bottom: 0.2rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 88%);
+  font-size: 0.75rem;
+  color: #54656f;
+  box-shadow: 0 1px 1px rgb(11 20 26 / 8%); /* taste-skill-ignore: la etiqueta del día de WhatsApp */
+}
+
+.telefono__escribir {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.5rem 0.55rem;
+  background: var(--wa-fondo);
+}
+
+.telefono__campo {
+  flex: 1;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 0.8125rem;
+  color: #8696a0;
+}
+
+.telefono__enviar {
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--wa-barra);
+  color: #ffffff;
+}
+
+.telefono__enviar svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Lo que llega del servidor viene terminado (buscadores, vistas previas, sin JS). Con JS, hasta
+   hidratar se ocultan las burbujas que se van a escribir, para no verlas aparecer y desaparecer. */
+@media (scripting: enabled) {
+  :host(:not(.viva)) .burbuja:nth-child(n + 4) {
+    visibility: hidden;
+  }
+}
+
+.burbuja {
+  position: relative;
+  justify-self: start;
+  max-width: 86%;
+  padding: 0.35rem 0.55rem 0.3rem;
+  border-radius: 8px;
+  border-top-left-radius: 0;
+  background: var(--wa-entrante);
+  color: #111b21;
+  box-shadow: 0 1px 1px rgb(11 20 26 / 13%); /* taste-skill-ignore: la sombra real de WhatsApp */
+  animation: burbuja-entra 340ms var(--b-sale) both;
+  transform-origin: left top;
+}
+
+.burbuja--propia {
+  justify-self: end;
+  border-radius: 8px;
+  border-top-right-radius: 0;
+  background: var(--wa-saliente);
+  transform-origin: right top;
+}
+
+.burbuja__texto {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.34;
+}
+
+.burbuja__pie {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  margin-top: -0.1rem;
+  line-height: 1;
+}
+
+.burbuja__hora {
+  font-size: 0.6875rem;
+  color: rgb(17 27 33 / 62%);
+}
+
+.burbuja__visto {
+  width: 15px;
+  height: 10px;
+  color: var(--wa-visto);
+}
+
+.burbuja--puntos {
+  display: flex;
+  gap: 4px;
+  padding: 0.6rem 0.7rem;
+}
+
+.punto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(17 27 33 / 35%);
+  animation: punto 1.1s infinite;
+}
+
+.punto:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.punto:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+@keyframes burbuja-entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+
+@keyframes punto {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burbuja,
+  .punto {
+    animation: none;
+  }
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px; /* taste-skill-ignore: utilidad para lectores de pantalla */
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

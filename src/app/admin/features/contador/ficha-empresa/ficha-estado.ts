@@ -55,6 +55,13 @@ export class FichaEstado {
     const rol = this._resumen()?.rol;
     return rol === 'CONTADOR' || rol === 'ADMINISTRADOR';
   });
+  /**
+   * Gastos «Nómina» y nómina electrónica en el periodo (2026-12-10): el gasto de caja y la nómina
+   * electrónica pueden ser el mismo pago. Lo calcula el servidor en el resumen; aquí solo se lee.
+   */
+  readonly avisoNomina = computed(
+    () => this._resumen()?.alertas?.find((a) => a.codigo === 'NOMINA_DOBLE_CONTEO') ?? null,
+  );
   /** La pestaña Documentos solo existe si el negocio emite con EscalApp. */
   readonly feConfigurada = computed(() => !!this._resumen()?.fe?.configurada);
 

@@ -277,6 +277,20 @@
           Queda anotado en el portal y el administrador del negocio recibe un aviso. No cambia la
           caja ni el inventario.
         </p>
+        @if (parecidos().length) {
+          <div class="em-aviso rg-parecidos" role="status">
+            <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true" />
+            <div>
+              <p><b>¿Ya está anotado?</b> Esto se parece a:</p>
+              <ul>
+                @for (p of parecidos(); track p.origen + p.id) {
+                  <li>{{ textoParecido(p) }}</li>
+                }
+              </ul>
+              <p>Si es otro pago, guárdalo igual. Si es el mismo, vuelve y no lo registres dos veces.</p>
+            </div>
+          </div>
+        }
       </section>
     }
   </form>

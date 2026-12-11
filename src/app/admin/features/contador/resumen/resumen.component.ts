@@ -149,6 +149,8 @@ export class ResumenEmpresaComponent {
         return this.estado.soportado()
           ? { ruta: ['..', 'compras'], query: { ...base, filtro: 'sin_adjunto' } }
           : null;
+      case 'NOMINA_DOBLE_CONTEO':
+        return { ruta: ['..', 'compras'], query: { ...base, ver: 'gastos', q: 'nomina' } };
       case 'FISCAL_INCOMPLETO':
         return {
           ruta: ['/admin/facturacion'],

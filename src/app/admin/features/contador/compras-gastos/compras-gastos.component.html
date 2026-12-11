@@ -265,6 +265,26 @@
       </div>
     }
 
+    @if (hayDelNegocio() && puedeRegistrar()) {
+      <p class="cg__nota-negocio">
+        <lucide-icon name="info" [size]="14" aria-hidden="true" />
+        <span>
+          Lo marcado «Registrado por el negocio» ya lo anotó el restaurante: no hace falta volver a
+          registrarlo aquí. Usa «Registrar compra o gasto» para lo que el negocio no anotó.
+        </span>
+      </p>
+    }
+
+    @if (avisoNomina()) {
+      <p class="cg__nota-negocio cg__nota-nomina" role="note">
+        <lucide-icon name="info" [size]="14" aria-hidden="true" />
+        <span>
+          En {{ mes() }} hay gastos de «Nómina» y también nómina electrónica. El pago anotado como
+          gasto y la nómina electrónica pueden ser el mismo: si es así, cuéntalo una sola vez.
+        </span>
+      </p>
+    }
+
     @if (items().length === 0) {
       <div class="ct-estado">
         <lucide-icon name="shopping-cart" [size]="32" aria-hidden="true" />
@@ -342,6 +362,12 @@
                     >
                   } @else if (esGasto(f) && f.origen === 'escalapp') {
                     <span class="ct-pill">EscalApp</span>
+                  } @else if (delNegocio(f)) {
+                    <span
+                      class="ct-pill cg__negocio"
+                      title="Lo anotó el negocio en su pantalla de Compras y gastos"
+                      >Registrado por el negocio</span
+                    >
                   }
                   @if (f.estado === 'ANULADA') {
                     <span class="ct-pill ct-pill--anulado">Anulada · no suma</span>
