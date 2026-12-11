@@ -6,14 +6,14 @@
   tema. Aquí solo lo propio de la pantalla: la gráfica, los rankings y el formulario.
 
   Las dos series (lo que entra y lo que sale) son un par categórico verificado (ΔE CVD ≥ 30):
-  el violeta de la marca y el naranja de acento. Son identidad de serie, no estado: siempre van con
+  basalto (lo que entra, la serie base) y magma (lo que sale, la destacada). Son identidad de serie, no estado: siempre van con
   leyenda o rótulo. El panel es solo claro, así que no hay variante oscura.
 */
 :host {
   display: block;
 
-  --car-in: var(--color-primary);
-  --car-out: var(--color-accent-orange);
+  --car-in: var(--color-serie-base);
+  --car-out: var(--color-serie-destacada);
 }
 
 .car {
@@ -201,6 +201,7 @@
 
   &__resultado-valor {
     margin: 0;
+    font-family: var(--font-titulo);
     font-size: 2.5rem;
     font-weight: 750;
     line-height: 1.05;
@@ -1215,7 +1216,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: var(--color-primary);
+  color: var(--color-link);
   font: inherit;
   font-size: var(--font-size-sm);
   font-weight: 600;

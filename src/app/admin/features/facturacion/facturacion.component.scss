@@ -45,7 +45,7 @@
     padding: 20px;
 
     // La tarjeta del negocio informal se pinta en calma, no en alarma: no ha pasado nada malo.
-    // Es la misma tarjeta; solo el ícono del título va en violeta.
+    // Es la misma tarjeta; solo el ícono del título va en basalto.
     &--calma .fac__card-title lucide-icon {
       color: var(--color-primary);
     }
@@ -98,7 +98,7 @@
   }
 
   // Una elección: tarjeta blanca con borde y un círculo de radio a la izquierda, para que se lea
-  // como «se puede tocar». Elegida: borde violeta de 2 px y un velo violeta muy suave.
+  // como «se puede tocar». Elegida: borde basalto de 2 px y un velo basalto muy suave.
   &__opcion {
     display: grid;
     grid-template-columns: 18px minmax(0, 1fr);
@@ -158,13 +158,13 @@
     }
   }
 
-  // El círculo del radio: vacío en reposo, con el punto violeta cuando está elegido.
+  // El círculo del radio: vacío en reposo, con el punto basalto cuando está elegido.
   &__radio {
     grid-row: 1 / span 2;
     width: 18px;
     height: 18px;
     margin-top: 2px;
-    border: 1.5px solid var(--color-border-strong);
+    border: 1.5px solid var(--color-border-campo);
     border-radius: var(--radius-full);
     background: var(--color-surface);
     transition:

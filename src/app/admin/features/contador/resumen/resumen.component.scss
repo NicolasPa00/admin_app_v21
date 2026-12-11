@@ -52,6 +52,7 @@
 
   &__valor {
     margin: 0.15rem 0 0;
+    font-family: var(--font-titulo);
     font-size: 1.375rem;
     font-weight: 800;
     line-height: 1.2;
@@ -182,7 +183,7 @@
 }
 
 .rs__valor--negativo {
-  color: var(--color-error, #b42318);
+  color: var(--color-error);
 }
 
 .rs__nota--aviso {

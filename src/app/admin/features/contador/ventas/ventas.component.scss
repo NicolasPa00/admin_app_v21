@@ -130,7 +130,7 @@
   gap: 0.35rem;
 }
 
-/* El hover del botón con borde lo rellena de violeta: con el texto rojo encima no se leía. Aquí
+/* El hover del botón con borde lo rellena de basalto: con el texto rojo encima no se leía. Aquí
    el hover es rojo claro con texto rojo (y la especificidad le gana al global). */
 .btn.btn--outline.vt__borrar:not(:disabled):hover {
   background: var(--color-error-bg);
