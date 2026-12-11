@@ -872,7 +872,7 @@
       rgba(255, 255, 255, 0.7) 50%,
       rgba(255, 255, 255, 0) 70%
     )
-    color-mix(in srgb, var(--bdj-verde) 22%, #ffffff);
+    var(--bdj-burbuja-propia);
   background-size: 200% 100%;
   animation: bdj-hueso 1.3s linear infinite;
   align-self: flex-end;

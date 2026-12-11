@@ -274,6 +274,24 @@
   // --- Transiciones ---
   --transition-fast: 150ms ease;
   --transition-normal: 250ms ease;
+
+  // --- WhatsApp (ronda 4, 2026-12-11) ---
+  // El verde PROPIO de WhatsApp, fuera de la jerarquía basalto / frailejón / magma: solo dentro de
+  // lo que es o simula WhatsApp (la Bandeja y la vista previa «Así le llega» de Promociones).
+  // Mismos valores que `restaurante_app` (GUIA-whatsapp-por-vertical.md §2): el chat es el canal,
+  // no la marca, y debe reconocerse igual en todas las verticales.
+  --wa-marca: #25d366; // disco de sin responder, puntos
+  --wa-banda: #075e54; // banda superior del chat
+  --wa-banda-texto: #ffffff;
+  --wa-papel: #efeae2; // fondo del hilo
+  --wa-burbuja-propia: #d9fdd3; // lo que manda el negocio
+  --wa-burbuja-propia-texto: #111b21;
+  --wa-burbuja-cliente: #ffffff;
+  --wa-burbuja-cliente-texto: #111b21;
+  --wa-texto: #075e54; // «WhatsApp» como texto o ícono sobre claro (8,9:1 sobre blanco)
+  --wa-enlace: #027eb5; // botones de respuesta y enlaces dentro del chat (4,6:1 sobre blanco)
+  --wa-seleccion: #e7f3ef; // la conversación abierta en la lista
+  --wa-gris: #667781; // hora, pie y separador de día dentro del chat (4,8:1 sobre blanco)
 }
 
 @media (pointer: coarse) {

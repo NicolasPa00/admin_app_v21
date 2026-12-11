@@ -499,6 +499,13 @@ export class BandejaComponent implements OnInit, OnDestroy {
    * el negocio); `null` = se sabe que no hay número conectado.
    */
   readonly numeroEnvio = input<string | null | undefined>(undefined);
+  /**
+   * La ruedita de configuración en la barra (ronda 4, 2026-12-11): la pantalla de WhatsApp de
+   * EscalApp guarda ahí Conocimiento, Configuración e Inquilinos para que el chat ocupe todo el
+   * alto. Al pulsarla avisa con `abrirAjustes`; qué se abre lo decide la anfitriona.
+   */
+  readonly mostrarRuedita = input(false);
+  readonly abrirAjustes = output<void>();
   private conversacionInicialAbierta = false;
   readonly gestionarNumero = output<void>();
 

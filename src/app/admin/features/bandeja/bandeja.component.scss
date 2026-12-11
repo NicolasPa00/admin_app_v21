@@ -49,14 +49,16 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 
 :host {
   /* Los verdes del chat. Valores copiados de la landing, no referencias. */
-  --bdj-verde: #25d366;
-  --bdj-verde-hondo: #128c7e;
-  /* El texto dentro de la burbuja del negocio: verde muy oscuro, no negro. */
-  --bdj-verde-tinta: #0b3d2c;
-  /* Fondo de un botón con texto blanco: el verde hondo da 4,14:1 (no llega a AA). Un 15 % hacia
-     la tinta lo lleva a 4,8:1 sin dejar de ser el mismo verde. */
-  --bdj-verde-boton: color-mix(in srgb, var(--bdj-verde-hondo) 85%, var(--bdj-verde-tinta));
-  --bdj-papel: #f2f7f4;
+  /* Ronda 4 (2026-12-11): de los tokens `--wa-*` de `_theme.scss`, los mismos del restaurante
+     (banda #075e54, burbuja propia #d9fdd3, papel #efeae2). */
+  --bdj-verde: var(--wa-marca, #25d366);
+  --bdj-verde-hondo: var(--wa-banda, #075e54);
+  /* El texto dentro de la burbuja del negocio. */
+  --bdj-verde-tinta: var(--wa-burbuja-propia-texto, #111b21);
+  /* Fondo de un botón con texto blanco: la banda de WhatsApp ya da 7,6:1. */
+  --bdj-verde-boton: var(--bdj-verde-hondo);
+  --bdj-papel: var(--wa-papel, #efeae2);
+  --bdj-burbuja-propia: var(--wa-burbuja-propia, #d9fdd3);
 
   display: block;
 }
@@ -279,9 +281,15 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     display: flex;
     align-self: stretch;
     margin: 0 0.875rem 0.5rem;
+    /* Ancho explícito (ronda 4): con `max-width: 100%` del estándar y sus márgenes se salía 28 px
+       de la tarjeta en el teléfono. */
+    width: calc(100% - 1.75rem);
+    max-width: none;
+    box-sizing: border-box;
 
     .ui-filtro {
       flex: 1 1 auto;
+      min-width: 0;
       justify-content: center;
     }
   }
@@ -451,17 +459,18 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   }
 
   /* Alguien espera: que se vea desde el otro lado de la sala. El filtro sigue el estándar; lo
-     que avisa es el número, en ámbar y con un pulso suave. Con 0 no hay número. */
+     que avisa es el número, en el disco verde de WhatsApp («sin leer») con tinta oscura y un
+     pulso suave. Ronda 4: antes ámbar, que en la Bandeja se leía naranja. Con 0 no hay número. */
   &__chip--alerta .bdj__contador--alerta {
-    background: var(--color-warning);
-    color: var(--color-surface);
+    background: var(--wa-marca);
+    color: var(--wa-burbuja-propia-texto);
     animation: bdj-pulso 1.8s ease-in-out infinite;
   }
 
   &__contador--alerta {
     min-width: 1.5rem;
-    background: var(--color-warning);
-    color: var(--color-on-primary, #fff);
+    background: var(--wa-marca);
+    color: var(--wa-burbuja-propia-texto);
     font-size: 0.8125rem;
     font-weight: 800;
     line-height: 1.5rem;
@@ -533,23 +542,31 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     }
   }
 
+  /* La conversación abierta: verde muy claro con su raya en el verde de la banda, como la fila
+     elegida de WhatsApp (ronda 4: la raya era magma y el dueño la leía como «sección naranja»).
+     La Bandeja es territorio WhatsApp: aquí no entra el magma. */
   &__item--activa {
-    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
-    /* Magma: la raya dice dónde estás (mismo gesto que el menú lateral). */
-    box-shadow: inset 3px 0 0 var(--color-accent);
+    background: var(--wa-seleccion);
+    box-shadow: inset 3px 0 0 var(--wa-banda);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--wa-seleccion);
+      }
+    }
   }
 
   /* En «Todos», las que esperan respuesta y AÚN NO SE ABRIERON van recuadradas (se quita al
-     abrirlas). Con el color del sistema —el mismo del punto y del aro del avatar— y no con el
-     ámbar de advertencia: el ámbar sobre el fondo crema del panel no contrastaba (2026-10-02). */
+     abrirlas). En el verde de WhatsApp —el mismo del punto y del aro del avatar— (ronda 4: antes
+     magma). */
   &__item--espera {
-    box-shadow: inset 0 0 0 1.5px var(--color-accent);
-    background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+    box-shadow: inset 0 0 0 1.5px var(--wa-banda);
+    background: color-mix(in srgb, var(--wa-marca) 7%, transparent);
     margin-bottom: 0.25rem;
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
-        background: color-mix(in srgb, var(--color-primary) 11%, transparent);
+        background: color-mix(in srgb, var(--wa-marca) 12%, transparent);
       }
     }
   }
@@ -576,7 +593,7 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   }
 
   &__avatar--espera {
-    box-shadow: 0 0 0 2px var(--color-primary);
+    box-shadow: 0 0 0 2px var(--wa-marca);
   }
 
   /* El de la cabecera del hilo vive sobre la banda verde: ahí el índigo no se lee. */
@@ -632,7 +649,7 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 50%;
-    background: var(--color-primary);
+    background: var(--wa-marca);
   }
 
   &__item-pie {
@@ -1575,7 +1592,7 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     align-self: flex-end;
     padding: 0.4375rem 0.625rem 0.3125rem;
     border-radius: 0.75rem 0.75rem 0.125rem 0.75rem;
-    background: color-mix(in srgb, var(--bdj-verde) 30%, #ffffff);
+    background: var(--bdj-burbuja-propia);
     color: var(--bdj-verde-tinta);
     box-shadow: 0 1px 1px rgba(11, 61, 44, 0.08);
   }
@@ -2041,10 +2058,10 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 @keyframes bdj-pulso {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-warning) 55%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wa-marca) 55%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 7px color-mix(in srgb, var(--color-warning) 0%, transparent);
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--wa-marca) 0%, transparent);
   }
 }
 

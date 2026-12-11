@@ -29,6 +29,7 @@ import {
   Megaphone,
   Pause,
   Play,
+  Reply,
   Send,
   Smartphone,
   TriangleAlert,
@@ -145,6 +146,7 @@ const OMISIONES: Record<string, string> = {
         Megaphone,
         Pause,
         Play,
+        Reply,
         Send,
         Smartphone,
         TriangleAlert,
@@ -157,7 +159,9 @@ const OMISIONES: Record<string, string> = {
   styleUrl: './asistente-promociones.component.scss',
 })
 export class AsistentePromocionesComponent implements OnInit {
-  protected readonly pulpo = inject(AssetService).getAssetPath('marca/magma/pulpo-descanso-480-magma.webp');
+  protected readonly pulpo = inject(AssetService).getAssetPath(
+    'marca/magma/pulpo-descanso-480-magma.webp',
+  );
   private readonly api = inject(PromocionesService);
   private readonly toast = inject(ToastService);
   private readonly platformId = inject(PLATFORM_ID);
