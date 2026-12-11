@@ -52,6 +52,12 @@
   --es-rescoldo: var(--es-magma-300);
   --es-ladrillo: var(--es-magma-700);
 
+  /* Frailejón: el verde frío de la paleta, para lo que NO es magma (requisitos, «gracias», un
+     oficio). Relleno #4D8072 (4,52:1 sobre blanco, solo para piezas grandes o iconos); texto
+     #2F5248 (8,7:1 sobre blanco · 7,4:1 sobre ceniza). */
+  --es-frailejon: #4d8072;
+  --es-frailejon-700: #2f5248;
+
   /* Series de datos sobre basalto o noche (siempre con etiqueta). */
   --es-serie-1: #e8401f;
   --es-serie-2: #4fa3d9;
