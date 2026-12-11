@@ -325,6 +325,97 @@
   padding-top: clamp(3.5rem, 2rem + 5vw, 7rem);
 }
 
+/* Texto a la izquierda y la mascota a la derecha, apoyada al pie del bloque de texto. */
+.portada__intro {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .portada__intro {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+  }
+}
+
+.portada__mascota {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 0.9rem;
+}
+
+/* La base: una sombra en el suelo y una raya magma que la ancla. */
+.portada__mascota::before {
+  content: '';
+  position: absolute;
+  bottom: 0.5rem;
+  left: 50%;
+  width: 78%;
+  height: 22px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+}
+
+.portada__mascota::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 8%;
+  right: 8%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--es-magma) 20%,
+    var(--es-magma) 80%,
+    transparent
+  );
+}
+
+.portada__pulpo {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  transform-origin: 50% 100%;
+}
+
+@media (max-width: 899px) {
+  .portada__mascota {
+    justify-content: flex-start;
+  }
+
+  .portada__mascota::before,
+  .portada__mascota::after {
+    left: 0;
+    right: auto;
+    width: 15rem;
+    translate: none;
+  }
+
+  .portada__pulpo {
+    max-width: 15rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portada__pulpo {
+    animation: pulpo-respira 5.5s ease-in-out infinite;
+  }
+}
+
+@keyframes pulpo-respira {
+  50% {
+    transform: translateY(-4px) scale(1.012);
+  }
+}
+
 .portada__titulo {
   margin: 0;
   max-width: 17ch;
@@ -361,321 +452,237 @@
   margin-top: clamp(2.5rem, 1.5rem + 3vw, 4rem);
 }
 
-/* ── La vista del panel ───────────────────────────────────────────────────────
-   Es un fragmento del producto (`data-ui`): lleva sus bordes y su registro claro, el mismo de la
-   consola. Entra subiendo desde abajo; el magma solo marca la sección activa y la hora fuerte. */
-.panel {
-  margin: 0;
-}
+/* ── La cadena de los tres diferenciales ──────────────────────────────────────
+   Tres tarjetas del producto (`data-ui`, registro claro) sobre UN pedido: WhatsApp → pago
+   confirmado solo → factura aceptada. Un conector magma las une; el magma también es la franja del
+   dato vivo de cada una. Entran en orden, una tras otra; con movimiento reducido, quietas. */
+.cadena {
+  --enlace: clamp(1.25rem, 0.5rem + 2vw, 2.5rem);
 
-.panel__marco {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  min-height: 380px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: var(--es-ceniza);
-  color: var(--es-basalto);
-  font-size: 0.875rem;
-}
-
-.panel__lado {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 1.1rem 0.75rem;
-  background: var(--es-basalto);
-  color: var(--es-roca-noche);
-}
-
-.panel__logo {
-  display: block;
-  align-self: flex-start;
-  width: auto;
-  height: 22px;
-  margin: 0 0.5rem 1.25rem;
-}
-
-.panel__nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.55rem 0.75rem;
-  border-radius: 6px;
-  font-weight: 500;
-}
-
-/* La sección activa: el único magma del producto, un marcador de 4 px. */
-.panel__nav--on {
-  background: var(--es-basalto-2);
-  color: var(--es-blanco);
-  box-shadow: inset 4px 0 0 var(--es-magma); /* taste-skill-ignore: marcador de la sección activa, sin desenfoque */
-}
-
-.panel__cuenta {
-  min-width: 1.4rem;
-  padding: 0.05rem 0.4rem;
-  border-radius: 999px;
-  background: var(--es-basalto-2);
-  color: var(--es-ceniza-noche);
-  font-size: 0.75rem;
-  text-align: center;
-}
-
-.panel__cuerpo {
-  display: grid;
-  align-content: start;
-  gap: 1rem;
-  padding: 1.25rem 1.5rem 1.5rem;
-}
-
-.panel__cabeza {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.panel__negocio {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
-.panel__fecha {
-  margin: 0.15rem 0 0;
-  color: var(--es-roca);
-  font-size: 0.8125rem;
-}
-
-.panel__boton {
-  padding: 0.5rem 0.9rem;
-  border-radius: 6px;
-  background: var(--es-basalto);
-  color: var(--es-blanco);
-  font-weight: 600;
-  font-size: 0.8125rem;
-  white-space: nowrap;
-}
-
-.panel__datos {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.dato {
-  padding: 0.9rem 1rem;
-  border-radius: 10px;
-  background: var(--es-blanco);
-}
-
-.dato__que,
-.dato__nota {
-  margin: 0;
-  color: var(--es-roca);
-  font-size: 0.8125rem;
-}
-
-.dato__cifra {
-  margin: 0.3rem 0 0.2rem;
-  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.panel__abajo {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 0.75rem;
-}
-
-.grafica,
-.whatsapp {
-  padding: 0.9rem 1rem;
-  border-radius: 10px;
-  background: var(--es-blanco);
-}
-
-.grafica__titulo,
-.whatsapp__titulo {
-  margin: 0 0 0.75rem;
-  font-weight: 600;
-}
-
-.grafica__titulo span {
-  margin-left: 0.35rem;
-  color: var(--es-roca);
-  font-size: 0.75rem;
-  font-weight: 400;
-}
-
-.grafica__barras {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  align-items: end;
-  gap: 6px;
-  height: 128px;
-}
-
-.grafica__col {
-  display: grid;
-  grid-template-rows: 1fr auto;
-  height: 100%;
-  gap: 4px;
-}
-
-/* Barras en gris; solo la hora fuerte en magma. */
-.grafica__barra {
-  align-self: end;
-  display: block;
-  border-radius: 3px 3px 0 0;
-  background: var(--es-roca-clara);
-  transform-origin: bottom;
-}
-
-.grafica__barra--pico {
-  background: var(--es-magma);
-}
-
-.grafica__hora {
-  color: var(--es-roca);
-  font-size: 0.6875rem;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.whatsapp__lista {
-  display: grid;
-  gap: 0.5rem;
+  gap: var(--enlace);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.whatsapp__lista li {
+.eslabon {
+  position: relative;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.5rem 0.6rem;
-  border-radius: 8px;
-  background: #f6f7f7;
-  font-size: 0.8125rem;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 12px;
+  background: var(--es-ceniza);
+  color: var(--es-basalto);
+  font-size: 0.9375rem;
 }
 
-.whatsapp__lista b {
+/* El conector: una raya magma con su nudo, del borde de una tarjeta al de la siguiente. */
+.eslabon + .eslabon::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: var(--enlace);
+  height: 2px;
+  background: var(--es-magma);
+}
+
+.eslabon + .eslabon::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 4px);
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--es-magma);
+}
+
+.eslabon__canal {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 1rem 1.25rem 0;
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.eslabon__n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--es-basalto);
+  color: var(--es-ceniza);
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
 
-/* Insignias de estado: texto sobre blanco con borde teñido, nunca relleno, nunca magma. */
-.estado {
-  flex: none;
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  background: var(--es-blanco);
-  font-size: 0.75rem;
-  font-weight: 600;
+.eslabon__cuerpo {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  flex: 1;
+  padding: 1rem 1.25rem 1.25rem;
 }
 
-.estado--ok {
-  color: #3f6b5f;
-  box-shadow: inset 0 0 0 1px #c6dcd4; /* taste-skill-ignore: borde de la insignia */
+.burbuja {
+  max-width: 88%;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  line-height: 1.4;
 }
 
-.estado--info {
-  color: #1f5f8e;
-  box-shadow: inset 0 0 0 1px #bfd3e6; /* taste-skill-ignore: borde de la insignia */
+.burbuja--cliente {
+  justify-self: end;
+  border-bottom-right-radius: 3px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--es-ceniza-2); /* taste-skill-ignore: borde de la burbuja */
 }
 
-.panel__pie {
-  padding: 0.9rem 0 clamp(2.75rem, 2rem + 3vw, 4.5rem);
-  color: var(--es-text-secondary);
+.burbuja--asistente {
+  justify-self: start;
+  border-bottom-left-radius: 3px;
+  background: var(--es-basalto);
+  color: var(--es-ceniza);
+}
+
+.eslabon__cifra {
+  margin: 0;
+  font-family: var(--es-font-display);
+  font-size: clamp(2rem, 1.6rem + 1.2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.eslabon__filas {
+  display: grid;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eslabon__filas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--es-ceniza-2);
   font-size: 0.875rem;
 }
 
-@media (max-width: 899px) {
-  .panel__marco {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .panel__lado {
-    display: none;
-  }
-
-  .panel__abajo {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.eslabon__filas li span:first-child {
+  color: var(--es-roca);
 }
 
-@media (max-width: 559px) {
-  .panel__cuerpo {
-    padding: 1rem;
+.eslabon__filas li span:last-child {
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.eslabon__vivo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  margin: 0;
+  padding: 0.8rem 1.25rem;
+  border-radius: 0 0 12px 12px;
+  background: var(--es-magma);
+  color: var(--es-noche); /* 4,67:1 sobre magma */
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.eslabon__vivo b {
+  margin-left: auto;
+  font-weight: 800;
+}
+
+.eslabon__pulso {
+  position: relative;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--es-noche);
+}
+
+.portada__pie {
+  margin: 0;
+  padding: 1rem 0 clamp(2.75rem, 2rem + 3vw, 4.5rem);
+  max-width: 72ch;
+  color: var(--es-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 899px) {
+  .cadena {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
   }
 
-  .panel__datos {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  .eslabon + .eslabon::before {
+    top: auto;
+    bottom: 100%;
+    right: auto;
+    left: 2rem;
+    width: 2px;
+    height: 1.75rem;
   }
 
-  .panel__datos .dato:last-child {
-    grid-column: 1 / -1;
-  }
-
-  .panel__boton {
-    display: none;
+  .eslabon + .eslabon::after {
+    top: -5px;
+    left: calc(2rem - 4px);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .grafica__barra {
-    animation: barra-sube 700ms var(--es-paso) both;
+  .eslabon {
+    animation: eslabon-entra 640ms var(--es-paso) both;
   }
 
-  .grafica__col:nth-child(2) .grafica__barra {
-    animation-delay: 40ms;
-  }
-  .grafica__col:nth-child(3) .grafica__barra {
-    animation-delay: 80ms;
-  }
-  .grafica__col:nth-child(4) .grafica__barra {
-    animation-delay: 120ms;
-  }
-  .grafica__col:nth-child(5) .grafica__barra {
-    animation-delay: 160ms;
-  }
-  .grafica__col:nth-child(6) .grafica__barra {
-    animation-delay: 200ms;
-  }
-  .grafica__col:nth-child(7) .grafica__barra {
-    animation-delay: 240ms;
-  }
-  .grafica__col:nth-child(8) .grafica__barra {
-    animation-delay: 280ms;
-  }
-  .grafica__col:nth-child(9) .grafica__barra {
+  .eslabon:nth-child(2) {
     animation-delay: 320ms;
   }
-  .grafica__col:nth-child(10) .grafica__barra {
-    animation-delay: 360ms;
+
+  .eslabon:nth-child(3) {
+    animation-delay: 640ms;
   }
 
-  .panel__marco {
-    animation: panel-asoma 720ms var(--es-paso) both;
+  .eslabon__pulso::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--es-noche);
+    animation: pulso 1.8s var(--es-paso) infinite;
+  }
+
+  .eslabon:nth-child(2) .eslabon__pulso::after {
+    animation-delay: 600ms;
+  }
+
+  .eslabon:nth-child(3) .eslabon__pulso::after {
+    animation-delay: 1200ms;
   }
 }
 
-@keyframes barra-sube {
-  from {
-    transform: scaleY(0.15);
-  }
-}
-
-@keyframes panel-asoma {
+@keyframes eslabon-entra {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(20px);
   }
 }
 
@@ -926,7 +933,26 @@ a.logo:active {
   left: clamp(1.25rem, 0.75rem + 1vw, 1.75rem);
 }
 
-/* El riel no se detiene en el último nudo: corre hasta el final de la última tarjeta. */
+/* El riel termina como empieza: en un nudo al final de la última tarjeta, con el mismo margen
+   interior que el primero (punto–línea–punto). El nudo final lo pone la lista misma. */
+.recorrido {
+  position: relative;
+}
+
+.recorrido__paso:last-child::before {
+  right: calc(clamp(1.25rem, 0.75rem + 1vw, 1.75rem) + var(--nudo) / 2);
+}
+
+.recorrido::after {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  right: clamp(1.25rem, 0.75rem + 1vw, 1.75rem);
+  width: var(--nudo);
+  height: var(--nudo);
+  border-radius: 50%;
+  background: var(--es-magma);
+}
 
 /* Entre tramo y tramo, un corte de tono (no una línea): siguen siendo un solo panel. */
 .recorrido__paso + .recorrido__paso {
@@ -988,8 +1014,20 @@ a.logo:active {
     top: 1.85rem;
   }
 
+  .recorrido__paso:last-child::before {
+    bottom: calc(1.85rem + var(--nudo) / 2);
+  }
+
   .recorrido__paso::after {
     top: 1.85rem;
+    left: 1.25rem;
+  }
+
+  /* El nudo final, abajo: a 1,85 rem del borde inferior, como el primero del superior. */
+  .recorrido::after {
+    top: auto;
+    bottom: 1.85rem;
+    right: auto;
     left: 1.25rem;
   }
 }
@@ -1636,14 +1674,6 @@ a.logo:active {
   font-size: 0.875rem;
 }
 
-.flyer__pie b {
-  margin-left: 0.15rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  font-weight: 600;
-  box-shadow: inset 0 0 0 1px var(--es-border-strong); /* taste-skill-ignore: marca de «ejemplo» */
-}
-
 /* Hasta 900 px, apilados: un carrusel dejaba un hueco del alto de las llaves junto a las piezas
    cortas. Las piezas escalan solas con su ancho (`cqw`). */
 @media (max-width: 899px) {
@@ -1986,30 +2016,9 @@ a.logo:active {
   font-size: 18px;
 }
 
-/* Ganador: texto en ceniza, marcador en rescoldo y una raya magma de 4 px a la izquierda. */
-.copa-llaves__eq--gana {
-  background: var(--es-basalto-2);
-  color: var(--es-ceniza-noche);
-  font-weight: 600;
-}
-
-.copa-llaves__eq--gana::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: var(--es-magma);
-}
-
-.copa-llaves__eq--gana .copa-llaves__pts {
-  color: var(--es-rescoldo);
-}
-
-.copa-llaves__eq--gana .copa-llaves__esc {
-  background: var(--es-ceniza-noche);
-  color: var(--es-noche);
+/* Sin resultados todavía: ningún equipo va marcado como ganador; el marcador es un guion. */
+.copa-llaves__pts {
+  color: var(--es-text-secondary);
 }
 
 .copa-llaves__con {
@@ -2584,8 +2593,8 @@ a.logo:active {
 
 /* ── Quietud ── */
 @media (prefers-reduced-motion: reduce) {
-  .grafica__barra,
-  .panel__marco,
+  .eslabon,
+  .portada__pulpo,
   .capa,
   .capa__caja {
     animation: none;
