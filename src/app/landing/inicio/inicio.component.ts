@@ -5,7 +5,6 @@ import {
   ElementRef,
   PLATFORM_ID,
   afterNextRender,
-  computed,
   effect,
   inject,
   signal,
@@ -18,7 +17,15 @@ import { AssetService } from '../../core/services/asset.service';
 import { SeoService } from '../../core/services/seo.service';
 import { montarEntradas } from '../shared/entradas';
 import { abrirPruebaSiLaPiden } from '../shared/abrir-prueba';
-import { Ciclo, precioAnual, precioDelCiclo, sufijoCiclo } from '../shared/ciclo';
+import {
+  Ciclo,
+  MESES_GRATIS,
+  ahorroAnual,
+  equivalenteMensual,
+  precioAnual,
+  precioDelCiclo,
+  sufijoCiclo,
+} from '../shared/ciclo';
 import { CicloSelectorComponent } from '../shared/ciclo-selector.component';
 import { TRAMOS_FE } from '../shared/facturacion';
 import { TemaSelectorComponent } from '../shared/tema-selector.component';
@@ -393,7 +400,23 @@ export class InicioComponent {
 
   /** Mensual o anual; las tarjetas de planes cambian todas a la vez. */
   protected readonly ciclo = signal<Ciclo>('mensual');
-  protected readonly sufijo = computed(() => sufijoCiclo(this.ciclo()));
+  protected readonly sufijoMensual = sufijoCiclo('mensual');
+  protected readonly sufijoAnual = sufijoCiclo('anual');
+  protected readonly mesesGratis = MESES_GRATIS;
+  /**
+   * Lo que oye un lector de pantalla al cambiar de ciclo (región `aria-live`). Vacío al cargar: no
+   * debe hablar sin que nadie haya tocado nada.
+   */
+  protected readonly anuncioCiclo = signal('');
+
+  protected cambiarCiclo(ciclo: Ciclo): void {
+    this.ciclo.set(ciclo);
+    this.anuncioCiclo.set(
+      ciclo === 'anual'
+        ? `Precios del pago anual, con ${MESES_GRATIS} meses gratis.`
+        : 'Precios del pago mensual.',
+    );
+  }
 
   /** El portal de eventos (torneos). En producción, `eventos.escalapp.cloud`. */
   protected readonly eventosUrl = environment.eventosAppUrl;
@@ -417,7 +440,7 @@ export class InicioComponent {
     this.seo.aplicar({
       // Ronda 4 (2026-12-10): título y descripción con lo que la gente busca —sistema POS,
       // factura electrónica, WhatsApp, Colombia— y la cifra que la página enseña (el plan base).
-      titulo: 'Sistema POS con factura electrónica y WhatsApp | EscalApp',
+      titulo: 'Sistema POS con factura electrónica y asistente de WhatsApp | EscalApp',
       descripcion: `Software para restaurantes y negocios en Colombia: caja POS, inventario, factura electrónica DIAN y un asistente que atiende tu WhatsApp. Desde ${pesos(PLANES_INICIO[0].mensual)} al mes. Prueba 30 días gratis.`,
       ruta: '/',
     });
@@ -541,16 +564,26 @@ export class InicioComponent {
     return this.magma(`pulpo-laptop-${ancho}-${PULPO_PORTADA}.webp`);
   }
 
-  /** Un precio mensual escrito en el ciclo elegido: «$27.999» o «$279.990». */
-  protected precio(mensual: number): string {
-    return pesos(precioDelCiclo(mensual, this.ciclo()));
+  /** Las cifras de las tarjetas de planes. Todo sale de `shared/ciclo.ts`, nada a mano. */
+  protected mensual(valor: number): string {
+    return pesos(valor);
   }
 
-  /** La línea de debajo del precio: en mensual invita al año; en anual, lo que equivale. */
-  protected notaCiclo(mensual: number): string {
-    return this.ciclo() === 'anual'
-      ? `Equivale a ${pesos(Math.round(precioAnual(mensual) / 12))} al mes. Ahorras ${pesos(mensual * 2)}.`
-      : `O ${pesos(precioAnual(mensual))} al año, con 2 meses gratis.`;
+  protected anual(valor: number): string {
+    return pesos(precioAnual(valor));
+  }
+
+  /** Doce mensualidades: el precio «de lista» del año, el que va tachado. */
+  protected doceMeses(valor: number): string {
+    return pesos(valor * 12);
+  }
+
+  protected equivale(valor: number): string {
+    return pesos(equivalenteMensual(valor));
+  }
+
+  protected ahorro(valor: number): string {
+    return pesos(ahorroAnual(valor));
   }
 
   /**
