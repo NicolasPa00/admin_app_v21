@@ -42,16 +42,17 @@ export class AyudaExplorarComponent {
   /**
    * La mascota en la identidad Magma (`images/marca/magma/`): el guiño en la portada de la ayuda,
    * sentado en los estados vacíos y descansando cuando el enlace ya no existe. Nunca la portátil
-   * ni la oficina: aquí el pulpo acompaña, no trabaja.
+   * ni la oficina: aquí el pulpo acompaña, no trabaja. Va en la variante `-acento` (luz de borde
+   * magma, como el de la portada, pero hecha para fondo claro: `acento_claro.py`).
    */
   protected readonly pulpo = {
-    src: this.magma('pulpo-guino-480-magma.webp'),
+    src: this.magma('pulpo-guino-480-magma-acento.webp'),
     srcset:
-      this.magma('pulpo-guino-480-magma.webp') + ' 480w, ' +
-      this.magma('pulpo-guino-960-magma.webp') + ' 960w',
+      this.magma('pulpo-guino-480-magma-acento.webp') + ' 480w, ' +
+      this.magma('pulpo-guino-960-magma-acento.webp') + ' 960w',
   };
-  protected readonly pulpoSentado = this.magma('pulpo-sentado-480-magma.webp');
-  protected readonly pulpoDescanso = this.magma('pulpo-descanso-480-magma.webp');
+  protected readonly pulpoSentado = this.magma('pulpo-sentado-480-magma-acento.webp');
+  protected readonly pulpoDescanso = this.magma('pulpo-descanso-480-magma-acento.webp');
   protected readonly duracion = duracionLegible;
 
   /** Los parámetros vienen de la URL, no de un estado: así «atrás» y recargar funcionan. */

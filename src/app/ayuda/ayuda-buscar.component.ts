@@ -40,7 +40,7 @@ export class AyudaBuscarComponent {
   protected readonly whatsappSoporte = environment.whatsappUrl;
   /** El pulpo sentado (Magma) de «sin resultados». */
   protected readonly pulpoSentado = inject(AssetService).getAssetPath(
-    'marca/magma/pulpo-sentado-480-magma.webp',
+    'marca/magma/pulpo-sentado-480-magma-acento.webp',
   );
 
   protected readonly resultado = signal<RespuestaBusqueda | null>(null);
