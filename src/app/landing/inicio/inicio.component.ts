@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   afterNextRender,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -13,13 +14,24 @@ import { AssetService } from '../../core/services/asset.service';
 import { SeoService } from '../../core/services/seo.service';
 import { montarEntradas } from '../shared/entradas';
 import { abrirPruebaSiLaPiden } from '../shared/abrir-prueba';
-import { precioAnual } from '../shared/ciclo';
+import { Ciclo, precioAnual, precioDelCiclo, sufijoCiclo } from '../shared/ciclo';
+import { CicloSelectorComponent } from '../shared/ciclo-selector.component';
+import { TRAMOS_FE } from '../shared/facturacion';
 import { TemaSelectorComponent } from '../shared/tema-selector.component';
 import { PruebaGratisStore } from '../shared/prueba-gratis.store';
 import { environment } from '../../../environments/environment';
 
 /**
- * La página madre — `/inicio`.
+ * La página madre — `/` (antes `/inicio`).
+ *
+ * ## Identidad Magma (2026-12-10)
+ *
+ * Desde la rama `feature/identidad-magma` esta página es la nueva cara de EscalApp: noche, basalto,
+ * ceniza y el magma como marca (`shared/_magma.scss`, activado solo en esta página). El SISTEMA es
+ * el protagonista: la portada enseña una vista del panel construida en HTML, no un adorno. Orden:
+ * portada en noche con el panel · negocios que ya lo usan · «Un sistema, todo conectado» · oficios
+ * en basalto (las dos capturas con su chat, celulares y gimnasios) · planes con su ciclo · la Copa
+ * EscalApp (comunidad y torneos, en noche) · cierre y pie. `/restaurantes` NO usa esta identidad.
  *
  * Su único trabajo es repartir al visitante: una pregunta («¿cómo trabaja tu negocio?»), dos
  * respuestas con su captura real y su botón, y lo que es igual en las dos. El detalle de cada plan,
@@ -76,11 +88,6 @@ const VENTANA_CHAT = 2;
 /** Cada cuánto llega el siguiente mensaje. */
 const RITMO_CHAT_MS = 1900;
 
-interface Comun {
-  titulo: string;
-  texto: string;
-}
-
 // Las dos tarjetas dicen lo mismo con la misma forma (título corto con «y más», una frase, cuatro
 // oficios): así quedan del mismo alto y se comparan de un vistazo.
 const OPCIONES: Opcion[] = [
@@ -129,21 +136,147 @@ const OPCIONES: Opcion[] = [
 /** «27999» → «$27.999», para los precios escritos en los textos de abajo. */
 const pesos = (v: number) => `$${new Intl.NumberFormat('es-CO').format(v)}`;
 
-const COMUNES: Comun[] = [
+/** Una pieza de «Un sistema, todo conectado». El icono es un dibujo propio de trazo 2. */
+interface Pieza {
+  titulo: string;
+  texto: string;
+  icono: 'caja' | 'inventario' | 'whatsapp' | 'factura';
+}
+
+const PIEZAS: Pieza[] = [
   {
-    titulo: 'Tu WhatsApp contesta solo',
+    titulo: 'Caja y punto de venta',
     texto:
-      'El asistente responde a cualquier hora y deja el pedido o la cita en tu sistema, sin que nadie la copie a mano. Viene en el plan con asistente.',
+      'Cobras en efectivo, tarjeta o transferencia, divides cuentas y cierras la caja con el arqueo hecho.',
+    icono: 'caja',
   },
   {
-    titulo: 'Lo pruebas 30 días sin pagar',
-    texto: 'No pedimos tarjeta ni firmas contrato. Usas el sistema completo y al final eliges el plan.',
-  },
-  {
-    titulo: 'Los mismos planes y precios',
+    titulo: 'Inventario que se descuenta solo',
     texto:
-      `Emprendedor a ${pesos(27999)} al mes y con asistente a ${pesos(67999)}. Si pagas el año, te regalamos 2 meses: ${pesos(precioAnual(27999))} y ${pesos(precioAnual(67999))} al año. El asistente trae 1.000 mensajes de WhatsApp al mes; si tu negocio escribe más, cada mensaje extra (unos $2,54) lo cobra WhatsApp a tu tarjeta, no nosotros.`,
+      'Cada venta resta lo que gastó. Ves qué se acaba, cuánto te cuesta cada producto y cuánto ganas.',
+    icono: 'inventario',
   },
+  {
+    titulo: 'Asistente en tu WhatsApp',
+    texto:
+      'Contesta a cualquier hora, toma el pedido o la cita y lo deja en el sistema. Si hace falta una persona, te pasa el turno.',
+    icono: 'whatsapp',
+  },
+  {
+    titulo: 'Factura electrónica DIAN',
+    texto:
+      'Facturas desde el mismo cobro, con el CUFE y el QR. El comprador la recibe en su correo con tu marca.',
+    icono: 'factura',
+  },
+];
+
+/** Los oficios que no tienen captura propia en la portada: una fila cada uno. */
+interface OficioFila {
+  titulo: string;
+  texto: string;
+  /** Ruta interna; sin ella, el enlace va al WhatsApp comercial. */
+  ruta?: string;
+  enlace: string;
+}
+
+const OTROS_OFICIOS: OficioFila[] = [
+  {
+    titulo: 'Tecnología y celulares',
+    texto:
+      'Inventario por IMEI o serial, garantías, separados, servicio técnico y factura electrónica.',
+    ruta: '/celulares',
+    enlace: 'Ver EscalApp para tiendas de celulares',
+  },
+  {
+    titulo: 'Gimnasios',
+    texto: 'Miembros, membresías, pagos y asistencia. Te lo mostramos con tu propio gimnasio.',
+    enlace: 'Pregúntanos por WhatsApp',
+  },
+];
+
+/** Un plan de la portada. El precio mensual es el de la tarifa vigente (`precios-y-planes.md` §0). */
+interface PlanInicio {
+  id: 'base' | 'asistente' | 'facturacion';
+  nombre: string;
+  /** Al mes, en pesos. El año sale de `shared/ciclo.ts`. */
+  mensual: number;
+  /** «Desde»: el plan tiene paquetes más grandes. */
+  desde?: boolean;
+  que: string;
+  incluye: string[];
+  /** El código que entiende `/adquirir?plan=`. */
+  codigo: string;
+}
+
+const PLANES_INICIO: PlanInicio[] = [
+  {
+    id: 'base',
+    nombre: 'Emprendedor',
+    mensual: 27999,
+    que: 'El sistema completo para operar tu negocio desde el primer día.',
+    incluye: [
+      '15 usuarios y 1 caja',
+      'Caja, inventario y reportes',
+      'Carta digital o página para agendar',
+      'El WhatsApp lo sigues contestando tú',
+    ],
+    codigo: 'BASICO',
+  },
+  {
+    id: 'asistente',
+    nombre: 'Emprendedor con asistente',
+    mensual: 67999,
+    que: 'Todo lo del Emprendedor y un asistente de IA que atiende tu WhatsApp.',
+    incluye: [
+      'Usuarios ilimitados y 2 cajas',
+      'Contesta a cualquier hora, también con el local cerrado',
+      'Toma el pedido o agenda la cita',
+      '1.000 mensajes de WhatsApp al mes',
+    ],
+    codigo: 'AVANZADO',
+  },
+  {
+    id: 'facturacion',
+    nombre: 'Emprendedor + Facturación',
+    mensual: TRAMOS_FE[0].base,
+    desde: true,
+    que: 'El sistema y la factura electrónica ante la DIAN, sin pagar por documento.',
+    incluye: [
+      `${TRAMOS_FE[0].nombre} al mes`,
+      'Factura, tiquete POS y notas',
+      'Paquetes de 5.500 y sin tope',
+      'Con el asistente, $40.000 más al mes',
+    ],
+    codigo: TRAMOS_FE[0].codigoBase ?? 'EMPRENDEDOR_FE_2500',
+  },
+];
+
+/**
+ * La tabla de la Copa EscalApp. DE EJEMPLO: la página lo dice encima de la tabla. Cuando haya una
+ * edición real, la tabla sale del portal de eventos y no de aquí.
+ */
+const CLASIFICACION_EJEMPLO = [
+  { pos: 1, equipo: 'Cuy Gaming', ciudad: 'Pasto', ganadas: 14, puntos: 2140 },
+  { pos: 2, equipo: 'Los del Anillo', ciudad: 'Ipiales', ganadas: 12, puntos: 1985 },
+  { pos: 3, equipo: 'Laguna Clan', ciudad: 'Pasto', ganadas: 11, puntos: 1760 },
+  { pos: 4, equipo: 'Morasurco', ciudad: 'Pasto', ganadas: 9, puntos: 1520 },
+];
+
+/**
+ * La vista del panel de la portada: un día de ejemplo de un restaurante. Las cifras cuadran entre
+ * sí (las ventas por hora suman las ventas del día) para que no parezca un tablero de relleno.
+ */
+const VENTAS_POR_HORA = [
+  { hora: '11', valor: 82 },
+  { hora: '12', valor: 214 },
+  { hora: '13', valor: 268 },
+  { hora: '14', valor: 131 },
+  { hora: '15', valor: 46 },
+  { hora: '16', valor: 38 },
+  { hora: '17', valor: 72 },
+  { hora: '18', valor: 158 },
+  { hora: '19', valor: 236 },
+  { hora: '20', valor: 189 },
 ];
 
 /**
@@ -227,7 +360,7 @@ const OFICIOS_INICIO: { nombre: string; label: string }[] = [
 @Component({
   selector: 'app-inicio',
   standalone: true,
-  imports: [NgTemplateOutlet, RouterLink, TemaSelectorComponent],
+  imports: [NgTemplateOutlet, RouterLink, TemaSelectorComponent, CicloSelectorComponent],
   providers: [PruebaGratisStore],
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.scss',
@@ -245,7 +378,25 @@ export class InicioComponent {
   protected readonly menuAbierto = signal(false);
 
   protected readonly opciones = OPCIONES;
-  protected readonly comunes = COMUNES;
+  protected readonly piezas = PIEZAS;
+  protected readonly otrosOficios = OTROS_OFICIOS;
+  protected readonly planes = PLANES_INICIO;
+  protected readonly clasificacion = CLASIFICACION_EJEMPLO;
+
+  /** Las barras de la vista del panel: alto en % del día más alto. */
+  protected readonly ventasHora = (() => {
+    const max = Math.max(...VENTAS_POR_HORA.map((v) => v.valor));
+    return VENTAS_POR_HORA.map((v) => ({ ...v, alto: Math.round((v.valor / max) * 100) }));
+  })();
+  /** Las ventas del día, en miles: la suma de las barras. */
+  protected readonly ventasDia = VENTAS_POR_HORA.reduce((t, v) => t + v.valor, 0);
+
+  /** Mensual o anual; las tarjetas de planes cambian todas a la vez. */
+  protected readonly ciclo = signal<Ciclo>('mensual');
+  protected readonly sufijo = computed(() => sufijoCiclo(this.ciclo()));
+
+  /** El portal de eventos (torneos). En producción, `eventos.escalapp.cloud`. */
+  protected readonly eventosUrl = environment.eventosAppUrl;
   /** Apagados por ahora: el dueño está decidiendo si la franja de aliados va o no. */
   protected readonly aliados = ALIADOS;
   /**
@@ -264,8 +415,7 @@ export class InicioComponent {
   protected readonly anio = new Date().getFullYear();
 
   /** El WhatsApp comercial, el único canal real. El número vive en `environment`. */
-  protected readonly whatsappContacto =
-    `${environment.whatsappUrl}?text=${encodeURIComponent('Hola, quiero saber más de EscalApp para mi negocio')}`;
+  protected readonly whatsappContacto = `${environment.whatsappUrl}?text=${encodeURIComponent('Hola, quiero saber más de EscalApp para mi negocio')}`;
 
   constructor() {
     // En el constructor y no en `afterNextRender`: la ruta es `Prerender` y los rastreadores de
@@ -326,8 +476,8 @@ export class InicioComponent {
           logo: this.seo.urlAbsoluta('/logo-escalapp-512.png'),
           image: this.seo.urlAbsoluta('/images/og-escalapp-marca.png'),
           description:
-            'Software de gestión para restaurantes y negocios de citas, con un asistente de IA '
-            + 'que atiende el WhatsApp del negocio.',
+            'Software de gestión para restaurantes y negocios de citas, con un asistente de IA ' +
+            'que atiende el WhatsApp del negocio.',
           areaServed: 'CO',
           sameAs: [environment.whatsappUrl],
         },
@@ -380,14 +530,9 @@ export class InicioComponent {
     this.destroyRef.onDestroy(() => window.clearInterval(reloj));
   }
 
-  /** Los recursos de la marca (logo, pulpo, logotipo), por el servicio como el resto de imágenes. */
-  protected marca(archivo: string): string {
-    return this.assets.getAssetPath(`marca/${archivo}`);
-  }
-
-  /** Una pose de la mascota oficial (WebP con fondo transparente, a 480 o 960 px de ancho). */
-  protected mascota(pose: 'laptop' | 'guino' | 'sentado' | 'descanso', ancho: 480 | 960): string {
-    return this.assets.getAssetPath(`marca/pulpo-${pose}-${ancho}.webp`);
+  /** Los recursos de la identidad Magma (`images/marca/magma/`): logo, isotipo y pulpo. */
+  protected magma(archivo: string): string {
+    return this.assets.getAssetPath(`marca/magma/${archivo}`);
   }
 
   protected logo(archivo: string): string {
@@ -402,6 +547,27 @@ export class InicioComponent {
     return this.assets.getAssetPath(`producto/${nombre}-movil-430.webp`);
   }
 
+  /** Un precio mensual escrito en el ciclo elegido: «$27.999» o «$279.990». */
+  protected precio(mensual: number): string {
+    return pesos(precioDelCiclo(mensual, this.ciclo()));
+  }
+
+  /** La línea de debajo del precio: en mensual invita al año; en anual, lo que equivale. */
+  protected notaCiclo(mensual: number): string {
+    return this.ciclo() === 'anual'
+      ? `Equivale a ${pesos(Math.round(precioAnual(mensual) / 12))} al mes. Ahorras ${pesos(mensual * 2)}.`
+      : `O ${pesos(precioAnual(mensual))} al año, con 2 meses gratis.`;
+  }
+
+  /** «$1.434.000» para la cifra de ventas del día de la vista del panel (en miles). */
+  protected miles(valor: number): string {
+    return pesos(valor * 1000);
+  }
+
+  /** El WhatsApp comercial con el mensaje de un oficio sin página propia. */
+  protected whatsappOficio(oficio: string): string {
+    return `${environment.whatsappUrl}?text=${encodeURIComponent(`Hola, quiero ver EscalApp para mi negocio (${oficio.toLowerCase()})`)}`;
+  }
 
   /** Sin oficio por defecto: la página habla de dos mundos, así que el visitante elige el suyo. */
   protected abrirPrueba(): void {

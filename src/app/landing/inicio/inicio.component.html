@@ -1,12 +1,24 @@
 <!-- ═══════════════════════════ CABECERA ═══════════════════════════
-     La misma de las páginas de cada motor. Aquí los enlaces del centro llevan a esas páginas: el
-     trabajo de esta es repartir al visitante, no explicarle el producto.
+     Identidad Magma (2026-12-10): barra plana en noche, el logo con las franjas encendidas, tres
+     enlaces a los oficios, «Entrar» y la prueba. En el celular quedan «Entrar», la prueba y el menú.
 -->
 <header class="cabecera" (keydown.escape)="menuAbierto.set(false)">
   <div class="marco cabecera__fila">
     <a class="marca" routerLink="/" aria-label="EscalApp, inicio">
-      <img class="marca__logo marca__logo--claro" [src]="marca('logo-horizontal-color.svg')" alt="" width="116" height="32" />
-        <img class="marca__logo marca__logo--oscuro" [src]="marca('logo-horizontal-blanco.svg')" alt="" width="116" height="32" />
+      <img
+        class="marca__logo marca__logo--completo"
+        [src]="magma('logo-horizontal-magma-oscuro.svg')"
+        alt=""
+        width="108"
+        height="30"
+      />
+      <img
+        class="marca__logo marca__logo--iso"
+        [src]="magma('isotipo-magma-oscuro.svg')"
+        alt=""
+        width="23"
+        height="30"
+      />
     </a>
 
     <nav class="cabecera__nav" aria-label="Secciones">
@@ -15,17 +27,14 @@
         id="menu-secciones"
         [class.cabecera__secciones--abierto]="menuAbierto()"
       >
-        <app-tema-selector />
         <a class="enlace" routerLink="/restaurantes">Restaurantes</a>
         <a class="enlace" routerLink="/reservas">Citas</a>
         <a class="enlace" routerLink="/celulares">Celulares</a>
+        <a class="enlace" href="#copa" (click)="menuAbierto.set(false)">Copa EscalApp</a>
+        <app-tema-selector />
       </div>
       <a class="enlace enlace--entrar" routerLink="/login">Entrar</a>
-      <button type="button" class="boton boton--sm" (click)="abrirPrueba()">
-        Probar gratis
-      </button>
-      <!-- En un celular solo quedan a la vista «Entrar» y «Probar gratis» (2026-10-28): ocultar
-           «Entrar» dejaba a los clientes sin forma de iniciar sesión. Lo demás va en este menú. -->
+      <button type="button" class="boton boton--sm" (click)="abrirPrueba()">Probar gratis</button>
       <button
         type="button"
         class="menu-boton"
@@ -45,36 +54,206 @@
 </header>
 
 <main id="contenido">
-  <!-- ═══════════════════════════ 1 · ELIGE CÓMO TRABAJAS ═══════════════════════════
-       Una sola pregunta, y las dos respuestas ya en la primera pantalla: el visitante no tiene que
-       bajar ni leer para saber a dónde ir. Cada respuesta lleva su captura real y su botón.
+  <!-- ═══════════════════════════ 1 · PORTADA ═══════════════════════════
+       En noche. Arriba la promesa y la prueba; debajo, el SISTEMA: una vista del panel hecha en
+       HTML (`data-ui`, con sus propios bordes de producto), en el registro claro de la consola.
+       Cierra con las tres franjas de los estratos.
   -->
-  <section class="inicio">
-    <div class="marco">
-      <h1 class="titular inicio__titular">
-        El sistema para tu negocio, con un asistente que contesta tu WhatsApp.
+  <section class="portada" aria-labelledby="portada-titulo">
+    <div class="marco portada__texto">
+      <h1 class="portada__titulo" id="portada-titulo">
+        Toda tu operación, con <span class="portada__clave">energía</span> de sobra.
       </h1>
-      <p class="entrada inicio__entrada">
-        Elige cómo trabaja el tuyo y te mostramos cómo se ve por dentro.
+      <p class="portada__entrada">
+        Caja, inventario, factura electrónica y un asistente que contesta tu WhatsApp, en un solo
+        sistema para tu negocio.
       </p>
+      <div class="portada__acciones">
+        <button type="button" class="boton boton--lg" (click)="abrirPrueba()">
+          Probar 30 días gratis
+        </button>
+        <a class="boton boton--lg boton--contorno" href="#planes">Ver planes y precios</a>
+      </div>
+      <p class="portada__nota">Sin tarjeta de crédito. Sin contrato.</p>
+    </div>
 
-      <div class="eleccion">
-        <!-- La mascota se asoma sobre las dos opciones, como quien invita a elegir. -->
+    <div class="marco portada__escena">
+      <figure class="panel" data-ui aria-labelledby="panel-pie">
+        <div class="panel__marco" aria-hidden="true">
+          <aside class="panel__lado">
+            <img class="panel__logo" [src]="magma('logo-horizontal-magma-oscuro.svg')" alt="" width="80" height="22" />
+            <span class="panel__nav panel__nav--on">Resumen</span>
+            <span class="panel__nav">Pedidos</span>
+            <span class="panel__nav">Caja</span>
+            <span class="panel__nav">Inventario</span>
+            <span class="panel__nav">Bandeja <b class="panel__cuenta">4</b></span>
+            <span class="panel__nav">Facturación</span>
+          </aside>
+
+          <div class="panel__cuerpo">
+            <div class="panel__cabeza">
+              <div>
+                <p class="panel__negocio">Café Galeras</p>
+                <p class="panel__fecha">Hoy, hasta las 8:40 p. m.</p>
+              </div>
+              <span class="panel__boton">Nuevo pedido</span>
+            </div>
+
+            <div class="panel__datos">
+              <div class="dato">
+                <p class="dato__que">Ventas de hoy</p>
+                <p class="dato__cifra">{{ miles(ventasDia) }}</p>
+                <p class="dato__nota">86 pedidos</p>
+              </div>
+              <div class="dato">
+                <p class="dato__que">Pedidos por WhatsApp</p>
+                <p class="dato__cifra">23</p>
+                <p class="dato__nota">Los tomó el asistente</p>
+              </div>
+              <div class="dato">
+                <p class="dato__que">Facturas DIAN</p>
+                <p class="dato__cifra">41</p>
+                <p class="dato__nota">Todas aceptadas</p>
+              </div>
+            </div>
+
+            <div class="panel__abajo">
+              <div class="grafica">
+                <p class="grafica__titulo">Ventas por hora <span>miles de pesos</span></p>
+                <div class="grafica__barras">
+                  @for (v of ventasHora; track v.hora) {
+                    <div class="grafica__col">
+                      <span class="grafica__barra" [style.height.%]="v.alto"></span>
+                      <span class="grafica__hora">{{ v.hora }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div class="whatsapp">
+                <p class="whatsapp__titulo">Entraron por WhatsApp</p>
+                <ul class="whatsapp__lista">
+                  <li>
+                    <span><b>#0112</b> Domicilio · Las Cuadras</span>
+                    <span class="estado estado--info">En cocina</span>
+                  </li>
+                  <li>
+                    <span><b>#0111</b> Para recoger</span>
+                    <span class="estado estado--ok">Listo</span>
+                  </li>
+                  <li>
+                    <span><b>#0109</b> Mesa 4</span>
+                    <span class="estado estado--ok">Pagado</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption class="panel__pie" id="panel-pie">
+          Vista de ejemplo del panel de un restaurante: ventas del día, pedidos que tomó el
+          asistente por WhatsApp y facturas electrónicas.
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="estratos" aria-hidden="true"><i></i><i></i><i></i></div>
+  </section>
+
+  <!-- ═══════════════════════════ 2 · QUIÉN YA LO USA ═══════════════════════════
+       Negocios reales, cada uno a su carta o a su página para agendar. Nada inventado.
+  -->
+  <section class="clientes" aria-labelledby="clientes-titulo">
+    <div class="marco">
+      <h2 class="clientes__titulo" id="clientes-titulo">Negocios que ya trabajan con EscalApp</h2>
+      <!-- En escritorio, una fila. En el celular, un carrusel que corre solo: la lista va dos
+           veces y se desliza la mitad. La copia es `inert` y `aria-hidden`. -->
+      <div class="carrusel">
+        <ul class="logos" aria-label="Negocios que usan EscalApp">
+          @for (c of clientes; track c.nombre) {
+            <li data-entra>
+              <ng-container *ngTemplateOutlet="logoTpl; context: { $implicit: c }" />
+            </li>
+          }
+          @for (c of clientes; track c.nombre) {
+            <li class="logos__copia" aria-hidden="true" inert>
+              <ng-container *ngTemplateOutlet="logoTpl; context: { $implicit: c }" />
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ 3 · UN SISTEMA ═══════════════════════════
+       Lo que hace el producto, en cuatro piezas que se hablan entre sí.
+  -->
+  <section class="sistema" aria-labelledby="sistema-titulo">
+    <div class="marco">
+      <div class="sistema__cabeza">
+        <h2 class="titulo-seccion" id="sistema-titulo">Un sistema, todo conectado.</h2>
+        <p class="bajada">
+          Lo que se vende en la caja descuenta el inventario, sale en la factura y aparece en los
+          reportes. Lo que pide un cliente por WhatsApp entra al mismo sitio.
+        </p>
+      </div>
+      <div class="piezas__marco">
+        <!-- La mascota en 3D, sentada sobre el borde de la última tarjeta con su portátil. Solo en
+             escritorio y en el modo claro: es oscura y sobre la noche no se ve. -->
         <img
-          class="mascota mascota--guino"
-          [src]="mascota('guino', 480)"
-          [srcset]="mascota('guino', 480) + ' 480w, ' + mascota('guino', 960) + ' 960w'"
-          sizes="(max-width: 767px) 22vw, 13vw"
+          class="mascota mascota--laptop sistema__mascota"
+          [src]="magma('pulpo-laptop-480-magma.webp')"
+          [srcset]="magma('pulpo-laptop-480-magma.webp') + ' 480w, ' + magma('pulpo-laptop-960-magma.webp') + ' 960w'"
+          sizes="(max-width: 767px) 0px, 15vw"
           width="480"
-          height="577"
+          height="417"
           alt=""
           aria-hidden="true"
           loading="lazy"
           decoding="async"
         />
-        <!-- Cada respuesta es UN enlace: toda la tarjeta lleva a la página de su motor. Arriba, la
-             captura como una ventana sobre el campo de color de ese motor, con la conversación que la
-             produjo corriendo en bucle encima; abajo, para quién es y qué hace. -->
+      <ul class="piezas">
+        @for (p of piezas; track p.titulo) {
+          <li class="pieza" data-entra>
+            <span class="pieza__icono" aria-hidden="true">
+              @switch (p.icono) {
+                @case ('caja') {
+                  <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h4" /></svg>
+                }
+                @case ('inventario') {
+                  <svg viewBox="0 0 24 24"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z" /><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9" /></svg>
+                }
+                @case ('whatsapp') {
+                  <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4.1A8 8 0 1 1 20 12z" /><path d="M9 10.5h6M9 13.5h4" /></svg>
+                }
+                @case ('factura') {
+                  <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5M9 12h7M9 16h5" /></svg>
+                }
+              }
+            </span>
+            <h3 class="pieza__titulo">{{ p.titulo }}</h3>
+            <p class="pieza__texto">{{ p.texto }}</p>
+          </li>
+        }
+      </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ 4 · LOS OFICIOS ═══════════════════════════
+       En basalto. La misma plataforma con dos caras: cada tarjeta es UN enlace a la página de su
+       motor, con su captura real y la conversación que la produjo corriendo encima.
+  -->
+  <section class="oficios" aria-labelledby="oficios-titulo">
+    <div class="marco">
+      <div class="oficios__cabeza">
+        <h2 class="titulo-seccion" id="oficios-titulo">
+          La misma plataforma, configurada para tu negocio.
+        </h2>
+        <p class="bajada">Elige cómo trabaja el tuyo y te mostramos cómo se ve por dentro.</p>
+      </div>
+
+      <div class="eleccion">
         @for (o of opciones; track o.id; let n = $index) {
           <a class="opcion" [class]="'opcion opcion--' + o.id" [routerLink]="o.ruta">
             <div class="opcion__escena">
@@ -88,15 +267,14 @@
                     width="1280"
                     height="800"
                     [alt]="o.alt"
-                    loading="eager"
+                    loading="lazy"
                     decoding="async"
                   />
                 </picture>
               </figure>
 
-              <!-- El chat en bucle: el cliente a la izquierda y el asistente a la derecha, como en
-                   WhatsApp visto desde el negocio. Llegan de uno en uno y los viejos se desvanecen.
-                   `data-ui`: es un fragmento de la interfaz de WhatsApp; sus burbujas flotan de verdad. -->
+              <!-- El chat en bucle, como WhatsApp visto desde el negocio. `data-ui`: es un
+                   fragmento de la interfaz de WhatsApp y conserva sus colores. -->
               <div class="opcion__chat" aria-hidden="true" data-ui>
                 @for (m of chatVisible(o, n); track m.i) {
                   <p
@@ -115,7 +293,7 @@
             </div>
 
             <div class="opcion__cuerpo">
-              <h2 class="opcion__titulo">{{ o.titulo }}</h2>
+              <h3 class="opcion__titulo">{{ o.titulo }}</h3>
               <p class="opcion__frase">{{ o.frase }}</p>
               <p class="opcion__oficios">
                 <span class="sr-only">Oficios: </span>{{ o.oficios.join(' · ') }}
@@ -131,92 +309,158 @@
         }
       </div>
 
-      <!-- La tercera respuesta, sin captura todavía: una tira, no una tarjeta de escena. -->
-      <a class="tira-celulares" routerLink="/celulares">
-        <span class="tira-celulares__texto">
-          <strong>¿Vendes celulares o reparas equipos?</strong>
-          Inventario por IMEI, garantías, apartados, servicio técnico y factura electrónica.
-        </span>
-        <span class="tira-celulares__ir">Ver EscalApp para tiendas de celulares</span>
-      </a>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════ 2 · QUIÉN YA LO USA ═══════════════════════════
-       Dos franjas de logos en gris, como una fila de marcas: los aliados (cada uno a su sitio) y los
-       negocios que ya usan EscalApp (cada uno a su carta virtual o a su página para agendar). Al pasar
-       el cursor el logo recupera su color. Nada inventado: aliados confirmados y negocios reales.
-       Va justo después de las tarjetas (2026-10-27) y ANTES de los precios: quien llega ve primero
-       que negocios como el suyo ya lo usan, y solo después cuánto cuesta. Por la misma razón aquí
-       no hay «más de X negocios»: con los clientes de hoy sería una cifra inventada.
-  -->
-  <section class="aliados" aria-labelledby="clientes-titulo">
-    <div class="marco">
-      <!-- APAGADA (2026-10-26): el dueño está decidiendo si la franja de aliados va o no. Para
-           volver a ponerla, quitar este comentario (los datos siguen en `ALIADOS`).
-      <h2 class="titulo-seccion" id="aliados-titulo">Nuestros aliados</h2>
-      <ul class="logos" aria-label="Aliados">
-        @for (a of aliados; track a.nombre) {
-          <li data-entra>
-            <ng-container *ngTemplateOutlet="logoTpl; context: { $implicit: a }" />
+      <ul class="otros">
+        @for (f of otrosOficios; track f.titulo) {
+          <li class="otro" data-entra>
+            <div class="otro__texto">
+              <h3 class="otro__titulo">{{ f.titulo }}</h3>
+              <p class="otro__frase">{{ f.texto }}</p>
+            </div>
+            @if (f.ruta) {
+              <a class="otro__ir" [routerLink]="f.ruta">{{ f.enlace }}</a>
+            } @else {
+              <a class="otro__ir" [href]="whatsappOficio(f.titulo)" target="_blank" rel="noopener">
+                {{ f.enlace }}
+              </a>
+            }
           </li>
         }
       </ul>
-      -->
+    </div>
+  </section>
 
-      <h2 class="titulo-seccion clientes__titulo" id="clientes-titulo">
-        Negocios que ya trabajan con EscalApp
-      </h2>
-      <!-- En escritorio, una fila centrada. En el celular, un carrusel que corre solo: la lista va
-           dos veces seguidas y se desliza la mitad, así el final empalma con el principio sin salto.
-           La copia es `inert` y `aria-hidden`: ni se enfoca ni se lee dos veces. -->
-      <div class="carrusel">
-        <ul class="logos logos--clientes" aria-label="Negocios que usan EscalApp">
-          @for (c of clientes; track c.nombre) {
-            <li data-entra>
-              <ng-container *ngTemplateOutlet="logoTpl; context: { $implicit: c }" />
-            </li>
-          }
-          @for (c of clientes; track c.nombre) {
-            <li class="logos__copia" aria-hidden="true" inert>
-              <ng-container *ngTemplateOutlet="logoTpl; context: { $implicit: c }" />
-            </li>
-          }
-        </ul>
+  <!-- ═══════════════════════════ 5 · PLANES ═══════════════════════════
+       Los mismos precios para todos los oficios. El del medio, el recomendado, va en noche con el
+       botón en magma. El ciclo (mensual / anual con 2 meses gratis) cambia las tres tarjetas.
+  -->
+  <section class="planes" id="planes" aria-labelledby="planes-titulo">
+    <div class="marco">
+      <div class="planes__cabeza">
+        <div>
+          <h2 class="titulo-seccion" id="planes-titulo">Cambia el oficio, no el precio.</h2>
+          <p class="bajada">
+            Tengas un restaurante, una barbería o una tienda, los planes son los mismos. Los
+            pruebas 30 días sin pagar.
+          </p>
+        </div>
+        <es-ciclo-selector class="planes__ciclo" [(ciclo)]="ciclo" leyenda="Cómo quieres pagar" />
+      </div>
+
+      <ul class="tarifas">
+        @for (plan of planes; track plan.id) {
+          <li class="tarifa" [class.tarifa--destacada]="plan.id === 'asistente'" data-entra>
+            <h3 class="tarifa__nombre">{{ plan.nombre }}</h3>
+            <p class="tarifa__que">{{ plan.que }}</p>
+            <p class="tarifa__precio">
+              @if (plan.desde) {
+                <span class="tarifa__desde">Desde</span>
+              }
+              <span class="tarifa__cifra">{{ precio(plan.mensual) }}</span>
+              <span class="tarifa__sufijo">{{ sufijo() }}</span>
+            </p>
+            <p class="tarifa__ciclo">{{ notaCiclo(plan.mensual) }}</p>
+            <ul class="tarifa__lista">
+              @for (f of plan.incluye; track f) {
+                <li>{{ f }}</li>
+              }
+            </ul>
+            <a
+              class="boton tarifa__adquirir"
+              [class.boton--contorno]="plan.id !== 'asistente'"
+              routerLink="/adquirir"
+              [queryParams]="{ plan: plan.codigo, ciclo: ciclo() }"
+              [attr.aria-label]="'Adquirir el plan ' + plan.nombre"
+            >
+              Adquirir plan
+            </a>
+          </li>
+        }
+      </ul>
+
+      <div class="planes__pie">
+        <button type="button" class="boton boton--lg" (click)="abrirPrueba()">
+          Probar 30 días gratis
+        </button>
+        <p class="planes__nota">
+          Sin tarjeta y sin contrato. El asistente trae 1.000 mensajes de WhatsApp al mes; si tu
+          negocio escribe más, cada mensaje extra (unos $2,54) lo cobra WhatsApp a tu tarjeta, no
+          nosotros. El certificado digital de la DIAN va aparte.
+        </p>
       </div>
     </div>
   </section>
 
-  <!-- ═══════════════════════════ 3 · LO QUE NO CAMBIA ═══════════════════════════
-       Lo que no depende del oficio, dicho una vez: a la izquierda la idea y la acción, a la derecha lo
-       que se recibe. El detalle de cada plan y la calculadora de mensajes viven en la página de cada
-       motor.
+  <!-- ═══════════════════════════ 6 · COPA ESCALAPP ═══════════════════════════
+       La comunidad: la marca con el volumen arriba. Noche, letra condensada y los estratos al pie.
+       La tabla es DE EJEMPLO y lo dice; la inscripción lleva al portal de eventos.
   -->
-  <section class="comun" aria-labelledby="comun-titulo">
-    <div class="marco comun__fila">
-      <div class="comun__cabeza">
-        <h2 class="titulo-seccion" id="comun-titulo">Cambia el oficio, no lo que recibes.</h2>
-        <p class="comun__bajada">
-          Tengas un restaurante o un negocio de citas, el asistente, la prueba y el precio son los
-          mismos.
+  <section class="copa" id="copa" aria-labelledby="copa-titulo">
+    <div class="marco copa__reja">
+      <div class="copa__texto">
+        <h2 class="copa__titulo" id="copa-titulo">Copa EscalApp</h2>
+        <p class="copa__entrada">
+          Torneos de videojuegos para la comunidad de Pasto y Nariño, organizados por EscalApp con
+          el mismo sistema de inscripciones, llaves y resultados que usamos para los negocios.
         </p>
-        <div class="comun__accion">
-          <button type="button" class="boton boton--lg" (click)="abrirPrueba()">
-            Probar 30 días gratis
-          </button>
-          <p class="comun__nota">Sin tarjeta de crédito. Sin contrato.</p>
+        <ul class="copa__datos">
+          <li>Inscripción por equipos, en línea</li>
+          <li>Llaves y tabla de posiciones en vivo</li>
+          <li>Fechas y juegos de cada edición en el portal de eventos</li>
+        </ul>
+        <div class="copa__acciones">
+          <a class="boton boton--lg" [href]="eventosUrl">Inscribe a tu equipo</a>
+        </div>
+        <!-- El pulpo plano de Magma: ceniza delante y los estratos desplazados detrás. -->
+        <img
+          class="copa__pulpo"
+          [src]="magma('pulpo-magma.svg')"
+          alt=""
+          width="1216"
+          height="1261"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+
+      <div class="tabla" data-entra>
+        <div class="tabla__cabeza">
+          <h3 class="tabla__titulo">Tabla de posiciones</h3>
+          <span class="tabla__ejemplo">Ejemplo</span>
+        </div>
+        <table class="tabla__t">
+          <caption class="sr-only">Tabla de posiciones de ejemplo</caption>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Equipo</th>
+              <th scope="col" class="num">Victorias</th>
+              <th scope="col" class="num">Puntos</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of clasificacion; track e.pos) {
+              <tr [class.tabla__lider]="e.pos === 1">
+                <td class="tabla__pos">{{ e.pos }}</td>
+                <td>
+                  <span class="tabla__equipo">{{ e.equipo }}</span>
+                  <span class="tabla__ciudad">{{ e.ciudad }}</span>
+                </td>
+                <td class="num">{{ e.ganadas }}</td>
+                <td class="num tabla__puntos">{{ e.puntos.toLocaleString('es-CO') }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="final">
+          <p class="final__titulo">Final · al mejor de 3</p>
+          <div class="final__duelo">
+            <span class="final__eq final__eq--gana">Cuy Gaming <b>2</b></span>
+            <span class="final__eq">Los del Anillo <b>1</b></span>
+          </div>
         </div>
       </div>
-
-      <ul class="comun__lista">
-        @for (c of comunes; track c.titulo) {
-          <li class="comun__item" data-entra>
-            <h3 class="comun__titulo">{{ c.titulo }}</h3>
-            <p class="comun__texto">{{ c.texto }}</p>
-          </li>
-        }
-      </ul>
     </div>
+    <div class="estratos" aria-hidden="true"><i></i><i></i><i></i></div>
   </section>
 
   <!-- Un logo: imagen o, si no la hay, el nombre escrito; con enlace solo si hay a dónde ir. -->
@@ -247,84 +491,75 @@
       <span class="logo__texto">{{ l.nombre }}</span>
     }
   </ng-template>
+</main>
 
-  <!-- ═══════════════════════════ EL CIERRE Y EL PIE ═══════════════════════════
-       Un solo bloque, como en la landing viva: el corte diagonal, el pulpo asomando por él, la
-       marca de agua y la barra legal. Lo que cambia es la paleta — campo de tinta plano con los
-       tokens `--r-*`, sin el degradado ni el resplandor azul de allá.
-  -->
-  <footer class="pie" aria-label="Empezar y pie de página">
-    <div class="pie__corte" aria-hidden="true"></div>
-    <img class="pie__filigrana" [src]="marca('logotipo-blanco.svg')" width="768" height="159" alt="" aria-hidden="true" />
-
-    <div class="pie__pulpo" aria-hidden="true">
-      <img [src]="mascota('guino', 480)" width="480" height="577" alt="" loading="lazy" decoding="async" />
+<!-- ═══════════════════════════ CIERRE Y PIE ═══════════════════════════
+     En noche: la última invitación a probar, el logo, los enlaces y la barra legal.
+-->
+<footer class="pie" aria-label="Empezar y pie de página">
+  <div class="marco pie__dentro">
+    <div class="pie__cta">
+      <h2 class="pie__titulo">Pruébalo con tu propio negocio durante 30 días.</h2>
+      <p class="pie__texto">
+        Te registras con tu cédula y tu correo, y el negocio queda creado en un par de minutos. No
+        pedimos tarjeta y no hay contrato.
+      </p>
+      <button type="button" class="boton boton--lg" (click)="abrirPrueba()">
+        Probar 30 días gratis
+      </button>
     </div>
 
-    <div class="marco pie__dentro">
-      <div class="pie__cta">
-        <h2 class="pie__titulo">Pruébalo con tu propio negocio durante 30 días.</h2>
-        <p class="pie__texto">
-          Te registras con tu cédula y tu correo, y el negocio queda creado en un par de minutos.
-          No pedimos tarjeta y no hay contrato.
-        </p>
-        <button type="button" class="boton boton--lg boton--claro" (click)="abrirPrueba()">
-          Probar 30 días gratis
-        </button>
-      </div>
+    <div class="pie__marca">
+      <img
+        class="pie__logo"
+        [src]="magma('logo-horizontal-magma-oscuro.svg')"
+        alt="EscalApp"
+        width="123"
+        height="34"
+      />
+      <p class="pie__lema">Software para operar tu negocio, hecho en Pasto.</p>
 
-      <div class="pie__marca">
-        <span class="marca marca--pie">
-          <img class="marca__logo" [src]="marca('logo-horizontal-blanco.svg')" alt="EscalApp" width="116" height="32" />
-        </span>
-        <p class="pie__lema">El sistema para tu negocio, con su asistente de WhatsApp.</p>
+      <nav class="pie__nav" aria-label="Secciones y legal">
+        <a routerLink="/restaurantes">Restaurantes</a>
+        <a routerLink="/reservas">Negocios de citas</a>
+        <a routerLink="/celulares">Tiendas de celulares</a>
+        <a [href]="eventosUrl">Eventos y torneos</a>
+        <a routerLink="/login">Iniciar sesión</a>
+        <!-- Los clientes que pagan a mano llegan por aquí y no deben perder el camino. -->
+        <a routerLink="/pagar">Paga tu mensualidad</a>
+      </nav>
 
-        <nav class="pie__nav" aria-label="Secciones y legal">
-          <a routerLink="/restaurantes">Restaurantes</a>
-          <a routerLink="/reservas">Negocios de citas</a>
-          <a routerLink="/celulares">Tiendas de celulares</a>
-          <a routerLink="/login">Iniciar sesión</a>
-          <!-- La portada vieja tenía «Paga tu plan» en la cabecera: los clientes que pagan a mano
-               llegan por aquí y no deben perder el camino. -->
-          <a routerLink="/pagar">Paga tu mensualidad</a>
-          <a routerLink="/privacidad">Privacidad</a>
-        </nav>
+      <a
+        class="pie__whatsapp"
+        [href]="whatsappContacto"
+        target="_blank"
+        rel="noopener"
+        aria-label="Escríbenos por WhatsApp"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+          <path
+            d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 0 1 8.413 3.488 11.824 11.824 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"
+          />
+        </svg>
+        Escríbenos por WhatsApp
+      </a>
+    </div>
+  </div>
 
-        <!-- El único canal real es el WhatsApp comercial, que además es el propio asistente
-             contestando: la demo y el contacto son la misma cosa. Nada de iconos de redes que no
-             llevan a ninguna cuenta. -->
-        <a
-          class="pie__whatsapp"
-          [href]="whatsappContacto"
-          target="_blank"
-          rel="noopener"
-          aria-label="Escríbenos por WhatsApp"
-        >
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-            <path
-              d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 0 1 8.413 3.488 11.824 11.824 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"
-            />
-          </svg>
-          Escríbenos por WhatsApp
-        </a>
+  <div class="pie__legal">
+    <div class="marco pie__legal-fila">
+      <p>&copy; {{ anio }} EscalApp. Todos los derechos reservados.</p>
+      <div class="pie__legal-enlaces">
+        <a routerLink="/terminos">Términos y condiciones</a>
+        <a routerLink="/privacidad">Política de privacidad</a>
+        <a routerLink="/eliminacion-datos">Eliminar mis datos</a>
       </div>
     </div>
+  </div>
+</footer>
 
-    <div class="pie__legal">
-      <div class="marco pie__legal-fila">
-        <p>&copy; {{ anio }} EscalApp. Todos los derechos reservados.</p>
-        <div class="pie__legal-enlaces">
-          <a routerLink="/terminos">Términos y condiciones</a>
-          <a routerLink="/privacidad">Política de privacidad</a>
-          <a routerLink="/eliminacion-datos">Eliminar mis datos</a>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-
-<!-- El botón flotante de WhatsApp, como en la landing viva: el canal de contacto real está
-     siempre a un toque, en toda la página y no solo al final. Verde de WhatsApp, glifo oficial. -->
+<!-- El botón flotante de WhatsApp: el canal de contacto real, siempre a un toque. Verde de
+     WhatsApp y glifo oficial (las normas de Meta no dejan recolorearlo). -->
 <a
   class="flotante"
   [href]="whatsappContacto"
@@ -338,7 +573,6 @@
     />
   </svg>
 </a>
-
 
 <!-- ═══════════════════════════ LA PRUEBA ═══════════════════════════
      Misma lógica que la landing viva (`PruebaGratisStore`), aspecto propio: aquí no hay degradados
