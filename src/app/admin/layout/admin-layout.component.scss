@@ -1,13 +1,14 @@
 // ============================================================
 // AdminLayoutComponent — Estilos del shell
-// Marca 2026-10-27: barra lateral en azul noche (--color-sidebar-*), el resto claro (--color-*).
+// Identidad Magma (2026-12-10): barra lateral en noche (--color-sidebar-*), el resto claro (--color-*).
+// El activo es basalto-2 con una raya magma de 3 px: el magma marca dónde estás.
 // ============================================================
 
 :host {
   --sb-w: 232px;
   --sb-w-collapsed: 72px;
   --hdr-h: 60px;
-  // Títulos de grupo: el texto de la barra rebajado hacia el azul noche (≈ #9e9bbc, 5,6:1).
+  // Títulos de grupo: el texto de la barra rebajado hacia la noche (≈ #959a9e, 6,5:1).
   // Sale de los dos tokens de la barra para no meter otro hexadecimal.
   --sb-grupo: color-mix(in oklab, var(--color-sidebar-text) 72%, var(--color-sidebar-bg));
   --sb-item-h: 36px;
@@ -15,18 +16,19 @@
   --sb-grupo-arriba: 16px;
   --sb-grupo-abajo: 4px;
   --sb-grupo-lh: 16px;
-  // Activo, reposo y hover deben leerse como tres cosas distintas, SIN raya lateral: el activo
-  // dobla el fondo del hover (10 % frente a 5 %), suma un filo interior de 1 px que lo vuelve
-  // pieza, y sube el peso. El ícono en reposo baja al 72 % para que el activo (blanco) se note.
+  // Activo, reposo y hover deben leerse como tres cosas distintas. Magma (2026-12-10): el activo
+  // es una pieza en basalto-2 con una raya magma de 3 px a la izquierda (la marca de «estás
+  // aquí»), filo interior de 1 px y peso 600. El ícono en reposo baja al 72 % para que el activo
+  // (blanco) se note.
   --sb-hover: color-mix(in srgb, var(--color-sidebar-text-strong) 5%, transparent);
-  --sb-activo: color-mix(in srgb, var(--color-primary) 38%, var(--color-sidebar-bg));
-  // Ícono del activo: lavanda clara sacada del violeta de marca (≈ #c9c4f0), sin hexadecimal.
-  --sb-activo-icono: color-mix(in oklab, var(--color-primary) 30%, white);
+  --sb-activo: var(--color-sidebar-active);
+  --sb-activo-icono: var(--color-sidebar-text-strong);
+  --sb-activo-raya: var(--color-sidebar-active-bar);
   --sb-activo-filo: color-mix(in srgb, var(--color-sidebar-text-strong) 7%, transparent);
   --sb-icono: color-mix(in srgb, var(--color-sidebar-text-strong) 72%, transparent);
   // Cuánto se desvanece el borde inferior del menú cuando hay más por bajar.
   --sb-fin: 32px;
-  // Sombra del pie cuando la lista sigue por debajo: el azul noche oscurecido, sin hexadecimal.
+  // Sombra del pie cuando la lista sigue por debajo: la noche oscurecida, sin hexadecimal.
   --sb-sombra: color-mix(in oklab, var(--color-sidebar-bg) 45%, black);
   display: block;
 }
@@ -108,7 +110,7 @@
   &:focus-visible {
     transform: none;
     box-shadow: var(--shadow-flotante);
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 }
@@ -322,21 +324,24 @@
     background: var(--sb-activo);
   }
 
-  // Sobre el azul noche el anillo violeta no se ve: el foco va en lavanda clara.
+  // Sobre la noche el foco es el contorno magma (4,6:1 contra la barra).
   &:focus-visible {
     outline: 2px solid var(--color-sidebar-focus);
     outline-offset: -2px;
     box-shadow: none;
   }
 
-  // Activo: una pieza, no una franja con raya. Fondo blanco al 10 %, filo interior de 1 px,
-  // rótulo e ícono en blanco y peso 600. Contraído se lee igual: un recuadro de 40 px encendido.
+  // Activo: una pieza en basalto-2 con la raya magma de 3 px pegada a la izquierda, filo interior
+  // de 1 px, rótulo e ícono en blanco y peso 600. Contraído se lee igual: un recuadro de 40 px con
+  // su raya.
   &.is-active,
   &.is-active:focus-visible {
     background: var(--sb-activo);
     color: var(--color-sidebar-text-strong);
     font-weight: 600;
-    box-shadow: inset 0 0 0 1px var(--sb-activo-filo);
+    box-shadow:
+      inset 3px 0 0 var(--sb-activo-raya),
+      inset 0 0 0 1px var(--sb-activo-filo);
 
     lucide-icon {
       color: var(--sb-activo-icono);
@@ -345,8 +350,8 @@
 
   @media (hover: hover) and (pointer: fine) {
     &--logout:hover {
-      background: rgba(244, 154, 146, 0.14);
-      color: #f6b0a9;
+      background: rgba(var(--color-accent-rgb), 0.16);
+      color: #ffb4a3; // rescoldo: 10,9:1 sobre la noche
 
       lucide-icon {
         color: inherit;
@@ -561,14 +566,14 @@
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      color: var(--color-primary);
+      color: var(--color-link);
       text-decoration: underline;
       text-underline-offset: 3px;
     }
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 }
@@ -657,7 +662,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-focus);
     outline-offset: -2px;
   }
 }
@@ -882,11 +887,11 @@
   width: max-content;
   max-width: calc(100% - 2rem);
   padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-sm) var(--spacing-lg);
-  border: 1px solid color-mix(in srgb, var(--color-warning, #d97706) 55%, var(--color-border));
+  border: 1px solid color-mix(in srgb, var(--color-warning) 55%, var(--color-border));
   border-radius: var(--radius-tarjeta);
-  background: color-mix(in srgb, var(--color-warning, #d97706) 10%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-warning) 10%, var(--color-surface));
   color: var(--color-text);
-  box-shadow: 0 8px 24px rgba(15, 10, 42, 0.18);
+  box-shadow: 0 8px 24px rgba(var(--shadow-rgb), 0.18);
   font-size: 0.9rem;
 }
 
@@ -921,11 +926,11 @@
   gap: var(--spacing-xs);
   max-width: calc(100% - 2rem);
   padding: var(--spacing-xs) var(--spacing-md);
-  border: 1px solid color-mix(in srgb, var(--color-warning, #d97706) 55%, var(--color-border));
+  border: 1px solid color-mix(in srgb, var(--color-warning) 55%, var(--color-border));
   border-radius: var(--radius-full, 999px);
-  background: color-mix(in srgb, var(--color-warning, #d97706) 10%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-warning) 10%, var(--color-surface));
   color: var(--color-text);
-  box-shadow: 0 4px 14px rgba(15, 10, 42, 0.16);
+  box-shadow: 0 4px 14px rgba(var(--shadow-rgb), 0.16);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -960,14 +965,14 @@
   align-items: center;
   gap: var(--spacing-sm);
   padding: var(--spacing-sm) var(--spacing-lg);
-  background: color-mix(in srgb, var(--color-warning, #d97706) 14%, transparent);
+  background: color-mix(in srgb, var(--color-warning) 14%, transparent);
   color: var(--color-text);
-  border-bottom: 1px solid color-mix(in srgb, var(--color-warning, #d97706) 40%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-warning) 40%, transparent);
   font-size: 0.88rem;
 
   lucide-icon {
     flex: 0 0 auto;
-    color: var(--color-warning, #d97706);
+    color: var(--color-warning);
   }
 
   span {
@@ -980,7 +985,7 @@
   flex: 0 0 auto;
   padding: var(--spacing-xs) var(--spacing-md);
   border-radius: var(--radius-pieza);
-  background: var(--color-warning, #d97706);
+  background: var(--color-warning);
   color: #fff;
   font-weight: 600;
   text-decoration: none;
@@ -1007,7 +1012,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      background: color-mix(in srgb, var(--color-warning, #d97706) 20%, transparent);
+      background: color-mix(in srgb, var(--color-warning) 20%, transparent);
     }
   }
 }
@@ -1029,7 +1034,7 @@
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(15, 15, 34, 0.5);
+  background: rgba(var(--shadow-rgb), 0.5);
   z-index: 45;
 }
 
@@ -1043,7 +1048,7 @@
     width: var(--sb-w);
     transform: translateX(-100%);
     transition: transform 280ms var(--ease-out);
-    box-shadow: 8px 0 32px rgba(15, 15, 34, 0.28);
+    box-shadow: 8px 0 32px rgba(var(--shadow-rgb), 0.28);
   }
 
   // En modo cajón nunca se contrae a riel (las reglas de contraído son solo ≥1025 px).
@@ -1144,9 +1149,10 @@
       box-shadow: inset var(--focus-ring);
     }
 
-    // Sin relleno: el color del icono y del rótulo basta para marcar dónde se está.
+    // Sin relleno: el rótulo en noche y una raya magma de 2 px arriba marcan dónde se está.
     &.is-active {
-      color: var(--color-primary);
+      color: var(--color-text-primary);
+      box-shadow: inset 0 2px 0 var(--color-accent);
     }
   }
 
@@ -1155,7 +1161,7 @@
     position: fixed;
     inset: 0;
     z-index: 250;
-    background: rgba(15, 10, 42, 0.45);
+    background: rgba(var(--shadow-rgb), 0.45);
   }
 
   .adm__mas {
@@ -1272,20 +1278,22 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary);
+      outline: 2px solid var(--color-focus);
       outline-offset: -2px;
     }
 
-    // Activo como en el lateral, sobre fondo claro: una pieza hundida con el rótulo en violeta y
-    // peso 600, sin raya lateral.
+    // Activo como en el lateral, sobre fondo claro: una pieza hundida con la raya magma de 3 px,
+    // el rótulo en noche y peso 600.
     &.is-active {
       background: var(--color-surface-sunken);
-      color: var(--color-primary);
+      color: var(--color-text-primary);
       font-weight: 600;
-      box-shadow: inset 0 0 0 1px var(--color-border);
+      box-shadow:
+        inset 3px 0 0 var(--color-accent),
+        inset 0 0 0 1px var(--color-border);
 
       lucide-icon {
-        color: var(--color-primary);
+        color: var(--color-text-primary);
       }
     }
 
@@ -1391,13 +1399,14 @@
 }
 
 // Pastilla «Nuevo» de un ítem del menú (se apaga sola tras la primera visita; ver `esNuevo`).
-// Ámbar con texto oscuro: se lee sobre la barra azul noche y sobre la hoja clara del móvil.
+// Magma con texto noche (4,67:1): la insignia de «nuevo» es una de las manchas magma permitidas.
+// Se lee sobre la barra noche y sobre la hoja clara del móvil.
 .adm__nuevo {
   margin-left: auto;
   padding: 1px 7px;
   border-radius: 999px;
-  background: #f5b942;
-  color: #2a1a00;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   font-size: 11px;
   font-weight: 700;
   line-height: 1.5;

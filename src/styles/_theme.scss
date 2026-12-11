@@ -389,13 +389,13 @@ a.btn:not(.btn--link) {
     }
   }
 
-  // Con piel de enlace: texto violeta subrayado, sin caja. Para una oferta que acompaña sin
+  // Con piel de enlace: texto magma-600 subrayado, sin caja. Para una oferta que acompaña sin
   // competir con la acción de la zona («Pasar a pago anual»). Conserva la altura táctil del botón.
   &--link {
     min-height: 0;
     padding: 4px 0;
     background-color: transparent;
-    color: var(--color-primary);
+    color: var(--color-link);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
@@ -403,7 +403,7 @@ a.btn:not(.btn--link) {
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
         background-color: transparent;
-        color: var(--color-primary-hover);
+        color: var(--color-link-hover);
         text-decoration-thickness: 2px;
       }
     }
@@ -448,8 +448,8 @@ a.btn:not(.btn--link) {
   font-family: var(--font-family);
   color: var(--color-text-primary);
   background-color: var(--color-surface);
-  // El borde del campo un escalón más fuerte que el de las tarjetas: así se ve dónde se escribe.
-  border: 1px solid var(--color-border-strong);
+  // El borde del campo es el de 3:1 (`--color-border-campo`): así se ve dónde se escribe.
+  border: 1px solid var(--color-border-campo);
   border-radius: var(--radius-md);
   transition:
     border-color var(--transition-fast),
@@ -459,13 +459,13 @@ a.btn:not(.btn--link) {
     color: var(--color-text-muted);
   }
 
-  // UNA línea: el borde pasa a violeta y lleva un halo suave (ver `--focus-campo`). Con `:focus`
+  // UNA línea: el borde pasa a magma y lleva un halo suave (ver `--focus-campo`). Con `:focus`
   // y no solo `:focus-visible`: un campo enfocado con el ratón también tiene que decir dónde se
   // escribe.
   &:focus,
   &:focus-visible {
     outline: none;
-    border-color: var(--color-primary);
+    border-color: var(--color-focus);
     box-shadow: var(--focus-campo);
   }
 
@@ -491,7 +491,7 @@ a.btn:not(.btn--link) {
     textarea
   ):focus-visible {
   outline: none;
-  border-color: var(--color-primary);
+  border-color: var(--color-focus);
   box-shadow: var(--focus-campo);
 }
 
@@ -665,6 +665,14 @@ a.btn:not(.btn--link) {
   &--primary {
     --estado: var(--color-primary);
   }
+  // «Nuevo» (Magma): la insignia del dato nuevo es de las pocas manchas magma permitidas. Relleno
+  // magma con texto NOCHE (4,67:1); nunca texto blanco sobre magma.
+  &--nuevo {
+    --estado: var(--color-accent);
+    color: var(--color-on-accent);
+    background-color: var(--color-accent);
+    box-shadow: none;
+  }
 
   &--accion {
     color: var(--color-on-primary);
@@ -752,6 +760,7 @@ a.btn:not(.btn--link) {
   }
 
   &__value {
+    font-family: var(--font-titulo);
     font-size: 2rem;
     font-weight: 750;
     letter-spacing: -0.025em;
@@ -836,10 +845,10 @@ a.btn:not(.btn--link) {
       color: var(--color-text-secondary);
     }
 
-    // El foco del teclado se ve distinto del ratón: contorno violeta (3:1 sobre el blanco). El
+    // El foco del teclado se ve distinto del ratón: contorno magma (4:1 sobre el blanco). El
     // fondo hundido queda para el ratón y para la opción activa.
     &:focus-visible {
-      outline: 2px solid var(--color-primary);
+      outline: 2px solid var(--color-focus);
       outline-offset: -2px;
     }
 
@@ -1492,7 +1501,7 @@ app-admin-layout select:not([multiple]):not([size]) {
   // Los mismos valores que la lista de Negocios (tanda 1): caret de 16 px a 12 px del borde. El
   // radio lo pone cada campo (`.input` va con el del buscador de al lado).
   padding-right: 36px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%236c6987' d='m213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%235b6167' d='m213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
   background-size: 16px 16px;
@@ -1692,6 +1701,7 @@ app-admin-layout select:not([multiple]):not([size]) {
   }
 
   &__valor {
+    font-family: var(--font-titulo);
     font-size: 1.5rem;
     font-weight: 750;
     line-height: 1.1;
@@ -2321,5 +2331,75 @@ app-admin-layout select:not([multiple]):not([size]) {
   }
   .es-negocio__principal:hover .es-negocio__flecha {
     transform: none;
+  }
+}
+
+// ============================================================
+// ── Identidad Magma ── (2026-12-10)
+// ============================================================
+
+// --- Título de página ---
+// El h1 de cada pantalla del panel (24/700, lo pone cada pantalla) lleva la letra de títulos de
+// Magma. Solo la familia: tamaño y peso siguen siendo los del estándar. Sin peso propio más allá de
+// `app-admin-layout h1`, así que una pantalla que quiera otra letra la puede poner.
+app-admin-layout h1 {
+  font-family: var(--font-titulo);
+  letter-spacing: -0.015em;
+}
+
+// --- Bordes de campo por defecto ---
+// Los campos del panel que no traen borde propio toman el de 3:1. `:where()` no pesa: la hoja de
+// cada pantalla manda. Para un campo nuevo, escribir `border: 1px solid var(--color-border-campo)`.
+:where(
+    app-admin-layout
+      :is(
+        input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
+        select,
+        textarea
+      )
+  ) {
+  border-color: var(--color-border-campo);
+}
+
+// --- Enlace de texto ---
+// Un enlace dentro de un párrafo del panel: magma-600 (6,5:1). `.es-enlace` para los que no son
+// `<a>` (un botón con piel de enlace dentro de una línea).
+.es-enlace {
+  color: var(--color-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--color-link-hover);
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-radius: 2px;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+// --- Pulpo de los estados vacíos ---
+// `<img class="es-vacio__pulpo" src="images/marca/magma/pulpo-descanso-480-magma.webp" alt="">`
+// dentro de `.es-vacio`. Decorativo (alt vacío): el título del vacío ya dice qué pasa. Poses
+// permitidas: descanso, sentado, guiño. NUNCA la del portátil/oficina.
+.es-vacio__pulpo {
+  display: block;
+  width: 120px;
+  height: auto;
+  margin: 0 auto 4px;
+  user-select: none;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .es-vacio__pulpo {
+    width: 96px;
   }
 }
