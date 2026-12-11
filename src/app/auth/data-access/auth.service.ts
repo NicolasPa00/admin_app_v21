@@ -5,7 +5,11 @@ import { Router } from '@angular/router';
 import { Observable, of, tap, map, catchError, throwError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { esSoloContador } from '../models/roles';
+import { esSoloContador, esSuperAdmin } from '../models/roles';
+import { RUTA_SELECTOR, esRutaInterna } from './entrada';
+
+/** Destino pedido por un enlace `/cuenta/...` antes del login (ver `destinoTrasEntrar`). */
+const CLAVE_DESTINO_PENDIENTE = 'escalapp_cuenta_destino';
 import {
   ApiResponse,
   RubroPublico,
@@ -500,10 +504,41 @@ export class AuthService {
 
   /**
    * Adónde va quien acaba de entrar (login, cambio de contraseña, Términos aceptados): el paso
-   * obligatorio si queda alguno y, si no, su portada.
+   * obligatorio si queda alguno; si no, la pantalla que pidió un enlace `/cuenta/...` antes del
+   * login; si no, su portada.
+   *
+   * ADR-037 (fase 1): el super admin va SIEMPRE al panel, aunque también sea dueño (usa los
+   * usuarios de ejemplo); el contador puro, a su portal. Los demás, si tienen negocios, pasan por
+   * `/entrar`, que salta directo a su app o les pregunta a cuál entrar. Solo aquí: los guards
+   * siguen usando `inicioDelPanel`, así que volver al panel desde una app no rebota a la app.
    */
   destinoTrasEntrar(): string {
-    return this.pasoObligatorio() ?? this.inicioDelPanel();
+    const paso = this.pasoObligatorio();
+    if (paso) return paso;
+    const pedido = this.tomarDestinoPendiente();
+    if (pedido) return pedido;
+    const user = this.currentUser();
+    if (esSuperAdmin(user) || esSoloContador(user)) return this.inicioDelPanel();
+    if ((user?.negocios ?? []).length > 0) return RUTA_SELECTOR;
+    return this.inicioDelPanel();
+  }
+
+  /**
+   * Un enlace `/cuenta/...` abierto sin sesión guarda aquí su destino; el login lo cumple después.
+   * Vive en `sessionStorage`: se olvida al cerrar la pestaña y no viaja a otra.
+   */
+  guardarDestinoPendiente(ruta: string): void {
+    if (isPlatformBrowser(this.platformId) && esRutaInterna(ruta)) {
+      sessionStorage.setItem(CLAVE_DESTINO_PENDIENTE, ruta);
+    }
+  }
+
+  /** Lee y borra el destino pendiente (se usa una sola vez). */
+  private tomarDestinoPendiente(): string | null {
+    if (!isPlatformBrowser(this.platformId)) return null;
+    const ruta = sessionStorage.getItem(CLAVE_DESTINO_PENDIENTE);
+    sessionStorage.removeItem(CLAVE_DESTINO_PENDIENTE);
+    return esRutaInterna(ruta) ? ruta : null;
   }
 
   /**

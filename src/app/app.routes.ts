@@ -104,6 +104,31 @@ export const routes: Routes = [
   // Está escrito en `admin_ws/docs/centro-de-ayuda.md`, sección «Cómo se abre al público».
   { path: 'ayuda', children: ayudaRoutes },
 
+  // «¿A qué negocio entras?» (ADR-037, fase 1): la parada tras el login de quien tiene negocios.
+  // Salta directo a su app si todos son del mismo módulo; si no, pregunta.
+  {
+    path: 'entrar',
+    loadComponent: () =>
+      import('./auth/features/entrar/entrar.component').then((m) => m.EntrarComponent),
+    title: '¿A qué negocio entras?',
+  },
+
+  // Ruta neutral para los enlaces que salen de EscalApp (ADR-037, decisión 3). Hoy resuelve a
+  // `/admin/...`; ver `destinoCuenta` en `auth/data-access/entrada.ts`.
+  {
+    path: 'cuenta',
+    loadComponent: () =>
+      import('./auth/features/cuenta/cuenta.component').then((m) => m.CuentaComponent),
+    pathMatch: 'full',
+    title: 'Tu cuenta',
+  },
+  {
+    path: 'cuenta/:seccion',
+    loadComponent: () =>
+      import('./auth/features/cuenta/cuenta.component').then((m) => m.CuentaComponent),
+    title: 'Tu cuenta',
+  },
+
   // Módulo de autenticación — /auth/register, /auth/callback, etc. (el login está en /login).
   { path: 'auth', children: authRoutes },
 

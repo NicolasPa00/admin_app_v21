@@ -42,6 +42,7 @@ import { inicialesNegocio } from '../../../core/utils/iniciales-negocio';
 import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
 import { AuthService } from '../../../auth/data-access/auth.service';
 import { AdminService } from '../../data-access/admin.service';
+import { EntradaNegocioService } from '../../../auth/data-access/entrada-negocio.service';
 import { Negocio, TipoNegocio, LoadingState, MetricasResumen } from '../../models/admin.models';
 import { SUPER_ADMIN_ROL, esSoloContador } from '../../guards/admin.guard';
 import { environment } from '../../../../environments/environment';
@@ -158,6 +159,7 @@ export class AdminDashboardComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly adminService = inject(AdminService);
   private readonly router = inject(Router);
+  private readonly entrada = inject(EntradaNegocioService);
 
   protected readonly formatearDia = formatearDia;
   protected readonly diasGracia = DIAS_GRACIA_PLAN;
@@ -271,20 +273,6 @@ export class AdminDashboardComponent implements OnInit {
     ];
   });
 
-  /**
-   * Mapa nombre-de-tipo → URL de la app dedicada. La key se obtiene
-   * normalizando el nombre del tipo (mayúsculas + underscores).
-   */
-  private readonly MODULO_APPS: Record<string, string> = {
-    PARQUEADERO: environment.parqueaderoAppUrl,
-    RESTAURANTE: environment.negocioAppUrl,
-    GIMNASIO: environment.gymAppUrl,
-    TIENDA: environment.tiendaAppUrl,
-    RESERVA: environment.reservaAppUrl,
-    CELULARES: environment.celularesAppUrl,
-    EVENTOS: environment.eventosAppUrl,
-  };
-
   /** El ícono de la tarjeta según el módulo: se reconoce de un vistazo qué clase de negocio es. */
   private readonly ICONO_MODULO: Record<string, string> = {
     RESTAURANTE: 'utensils-crossed',
@@ -298,11 +286,6 @@ export class AdminDashboardComponent implements OnInit {
 
   protected iconoModulo(tipoNombre: string | undefined): string {
     return this.ICONO_MODULO[(tipoNombre ?? '').toUpperCase().replace(/\s+/g, '_')] ?? 'building-2';
-  }
-
-  private resolveAppUrl(tipoNombre: string | undefined): string | undefined {
-    if (!tipoNombre) return undefined;
-    return this.MODULO_APPS[tipoNombre.toUpperCase().replace(/\s+/g, '_')];
   }
 
   // ===================== Lifecycle =====================
@@ -519,68 +502,12 @@ export class AdminDashboardComponent implements OnInit {
    * el código por la sesión completa (token + permisos).
    */
   private entrarAlNegocio(negocio: NegocioVista): void {
-    const appUrl = this.resolveAppUrl(negocio.tipoNombre);
+    // La lógica del salto vive en `EntradaNegocioService` (ADR-037): la comparten este Inicio, la
+    // pantalla «¿A qué negocio entras?» y el salto directo tras el login.
+    if (this.entrada.entrar({ id_negocio: negocio.id_negocio, modulo: negocio.tipoNombre })) return;
 
     // Tipo sin app dedicada aún: ruta interna de placeholder.
-    if (!appUrl) {
-      this.router.navigate(['/dashboard/negocio', negocio.id_tipo_negocio]);
-      return;
-    }
-
-    const token = this.authService.getAccessToken();
-    if (!token) {
-      this.authService.logout();
-      return;
-    }
-
-    const moduloPath:
-      | 'restaurante'
-      | 'parqueadero'
-      | 'gym'
-      | 'tienda'
-      | 'reserva'
-      | 'celulares'
-      | 'eventos'
-      | null =
-      appUrl === environment.negocioAppUrl
-        ? 'restaurante'
-        : appUrl === environment.parqueaderoAppUrl
-          ? 'parqueadero'
-          : appUrl === environment.gymAppUrl
-            ? 'gym'
-            : appUrl === environment.tiendaAppUrl
-              ? 'tienda'
-              : appUrl === environment.reservaAppUrl
-                ? 'reserva'
-                : appUrl === environment.celularesAppUrl
-                  ? 'celulares'
-                  : appUrl === environment.eventosAppUrl
-                    ? 'eventos'
-                    : null;
-
-    if (!moduloPath) {
-      window.location.href = `${appUrl}/`;
-      return;
-    }
-
-    this.adminService
-      .generarCodigoAcceso(moduloPath, {
-        token,
-        id_negocio: negocio.id_negocio,
-      })
-      .subscribe({
-        next: (code) => {
-          if (!code) {
-            this.authService.logout();
-            return;
-          }
-          window.location.href = `${appUrl}/auth/callback?code=${encodeURIComponent(code)}`;
-        },
-        error: () => {
-          // Sin código no podemos transferir sesión: forzar relogin.
-          this.authService.logout();
-        },
-      });
+    this.router.navigate(['/dashboard/negocio', negocio.id_tipo_negocio]);
   }
 
   protected retry(): void {
