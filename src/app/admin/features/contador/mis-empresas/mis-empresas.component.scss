@@ -82,14 +82,14 @@
 }
 
 // ── Super admin: la contabilidad de EscalApp primero (2026-12-11) ──
-// Una tarjeta enlace: los estratos de la portada a la izquierda, el nombre en Bricolage y «Abrir».
+// Una tarjeta enlace: el nombre en Bricolage y «Abrir». Ronda 3: sin las franjas de los estratos.
 .me-escalapp {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
   margin-bottom: 20px;
-  padding: 16px 20px 16px 0;
+  padding: 16px 20px;
   border-radius: var(--radius-tarjeta);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -116,29 +116,6 @@
   &:focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);
-  }
-}
-
-// Tres franjas verticales escalonadas, de arriba abajo, como el corte del isotipo.
-.me-escalapp__estratos {
-  display: grid;
-  grid-template-columns: repeat(3, 6px);
-  align-self: stretch;
-  margin: -16px 0;
-
-  > i {
-    display: block;
-  }
-  > i:nth-child(1) {
-    background: var(--color-rescoldo);
-  }
-  > i:nth-child(2) {
-    background: var(--color-accent);
-    margin-top: 10px;
-  }
-  > i:nth-child(3) {
-    background: var(--color-ladrillo);
-    margin-top: 20px;
   }
 }
 
@@ -192,11 +169,10 @@
 
 @media (max-width: 520px) {
   .me-escalapp {
-    grid-template-columns: auto minmax(0, 1fr);
-    padding-right: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 14px;
   }
   .me-escalapp__ir {
-    grid-column: 2;
     justify-self: start;
   }
 }

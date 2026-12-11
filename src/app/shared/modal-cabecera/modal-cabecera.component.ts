@@ -54,12 +54,13 @@ import { ModalTecladoDirective } from '../modal-teclado/modal-teclado.directive'
  * </app-modal-cabecera>
  * ```
  *
- * ## Cabecera clara con el filo de los estratos (ronda 2 Magma, 2026-12-11)
+ * ## Cabecera clara (ronda 2 Magma, 2026-12-11; sin filo desde la ronda 3)
  *
  * Hasta el 2026-12-11 era una franja oscura con el título en blanco (comentario 3.1 del dueño,
  * 2026-12-06). En la ronda 2 de Magma el dueño pidió lo contrario: «los encabezados de los modales
  * no deben ser oscuros». Ahora es la superficie blanca, el título en Bricolage (`--font-titulo`),
- * el ícono de la acción en magma y, arriba, el filo de los estratos de la portada. Los estilos viven
+ * y el ícono de la acción. En la ronda 3 se quitó el filo de los estratos de arriba («estas líneas
+ * no son de mi agrado») y el ícono pasó de magma a frailejón-600. Los estilos viven
  * en `_theme.scss` (`.es-modal__cab*`) para que un modal con cabecera propia use la misma.
  *
  * A la izquierda el ícono de la acción, suelto y de 20 px (o el avatar de 48 px con las iniciales,
@@ -68,7 +69,7 @@ import { ModalTecladoDirective } from '../modal-teclado/modal-teclado.directive'
  *
  * ## El color del ícono es UNO
  *
- * Magma para todos. El rojo para «eliminar» o el ámbar para «inactivar» los pone el botón de la
+ * Frailejón-600 para todos. El rojo para «eliminar» o el ámbar para «inactivar» los pone el botón de la
  * acción en el pie del modal, no la cabecera.
  *
  * ## Iconos por acción (convención)

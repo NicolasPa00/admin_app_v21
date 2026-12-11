@@ -10,9 +10,9 @@
   --hdr-h: 60px;
   // Títulos de grupo: el texto de la barra rebajado hacia la noche (≈ #959a9e, 6,5:1).
   // Sale de los dos tokens de la barra para no meter otro hexadecimal.
-  // Ronda 2 (2026-12-11): los títulos de grupo pasan al RESCOLDO rebajado hacia la noche
-  // (≈ 7,5:1): el calor de la portada dentro de la barra, sin gritar.
-  --sb-grupo: color-mix(in oklab, var(--color-rescoldo) 72%, var(--color-sidebar-bg));
+  // Ronda 3 (2026-12-11): vuelven al gris de la barra (la ronda 2 los puso en rescoldo; el dueño
+  // pidió menos naranja en el sistema). El magma de la barra queda solo en la raya del activo.
+  --sb-grupo: color-mix(in oklab, var(--color-sidebar-text) 72%, var(--color-sidebar-bg));
   --sb-item-h: 36px;
   --sb-gap: 2px;
   --sb-grupo-arriba: 16px;
@@ -24,8 +24,9 @@
   // (blanco) se note.
   --sb-hover: color-mix(in srgb, var(--color-sidebar-text-strong) 5%, transparent);
   --sb-activo: var(--color-sidebar-active);
-  // El ícono del activo en rescoldo (11,1:1 sobre la noche): se ve dónde estás también contraído.
-  --sb-activo-icono: var(--color-rescoldo);
+  // El ícono del activo en blanco (ronda 3; antes rescoldo): con la raya magma ya se ve dónde
+  // estás, también contraído.
+  --sb-activo-icono: var(--color-sidebar-text-strong);
   --sb-activo-raya: var(--color-sidebar-active-bar);
   --sb-activo-filo: color-mix(in srgb, var(--color-sidebar-text-strong) 7%, transparent);
   --sb-icono: color-mix(in srgb, var(--color-sidebar-text-strong) 72%, transparent);
@@ -132,19 +133,7 @@
   color: var(--color-sidebar-text);
   transition: width 200ms var(--ease-out);
   z-index: 50;
-
-  // Ronda 2: los ESTRATOS de la portada como filo superior de la barra (rescoldo, magma,
-  // ladrillo; 2 px cada una, escalonadas). La barra sigue siendo noche —es marca—, pero con calor.
-  &::before {
-    content: '';
-    display: block;
-    flex: none;
-    height: 6px;
-    background:
-      linear-gradient(var(--color-rescoldo), var(--color-rescoldo)) 0 0 / 100% 2px no-repeat,
-      linear-gradient(var(--color-accent), var(--color-accent)) 14px 2px / 100% 2px no-repeat,
-      linear-gradient(var(--color-ladrillo), var(--color-ladrillo)) 28px 4px / 100% 2px no-repeat;
-  }
+  // Ronda 3: sin el filo de los ESTRATOS arriba (lo pidió el dueño, como en los modales).
 }
 
 // Contraído solo existe en escritorio: en tableta el menú es un cajón siempre ancho.
@@ -159,8 +148,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  // Menos los 6 px del filo de estratos: la línea de abajo sigue alineada con la de la cabecera.
-  height: calc(var(--hdr-h) - 6px);
+  // Ronda 3: sin el filo de estratos, mide lo mismo que la cabecera (la línea de abajo alinea).
+  height: var(--hdr-h);
   padding: 0 12px 0 16px;
   border-bottom: 1px solid var(--color-sidebar-border);
   flex-shrink: 0;
@@ -366,9 +355,10 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
+    // Ronda 3: neutro, como el hover de los demás ítems (antes magma al 16 % y texto rescoldo).
     &--logout:hover {
-      background: rgba(var(--color-accent-rgb), 0.16);
-      color: #ffb4a3; // rescoldo: 11,1:1 sobre la noche
+      background: var(--sb-hover);
+      color: var(--color-sidebar-text-strong);
 
       lucide-icon {
         color: inherit;

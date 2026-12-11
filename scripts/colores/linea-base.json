@@ -2,7 +2,7 @@
   "src/app/admin/features/bandeja/bandeja-chat.scss": 33,
   "src/app/admin/features/bandeja/bandeja.component.scss": 38,
   "src/app/admin/features/bandeja/personalidad-asistente/personalidad-asistente.scss": 16,
-  "src/app/admin/layout/admin-layout.component.scss": 6,
+  "src/app/admin/layout/admin-layout.component.scss": 5,
   "src/app/adquirir/adquirir-page.component.scss": 18,
   "src/app/auth/features/register/register.component.scss": 13,
   "src/app/auth/features/reset-password/reset-password.component.scss": 4,

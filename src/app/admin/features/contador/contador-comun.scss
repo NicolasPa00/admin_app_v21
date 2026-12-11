@@ -489,12 +489,13 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
+    // Ronda 3: el paso del ratón es frailejón, como en `.es-tabla`.
     tbody tr:hover td {
-      background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+      background: var(--color-frailejon-tinte);
     }
 
     tbody tr:hover td:first-child {
-      color: var(--color-primary);
+      color: var(--color-frailejon-texto);
     }
   }
 

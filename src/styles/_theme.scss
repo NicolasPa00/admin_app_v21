@@ -6,16 +6,35 @@
 
 // ---------- MODO CLARO (el único) — identidad MAGMA, desde 2026-12-10 ----------
 //
-// Versión sobria de la identidad Magma (la de la portada): grafito para lo que se pulsa, noche
-// para el texto y la barra lateral, ceniza cálida de fondo, y el MAGMA como acento «con intención»
-// —la raya del ítem activo, el foco, el dato urgente o nuevo, un enlace—: dos o tres manchas por
-// pantalla como mucho. Plan: entregables/maquetas/identidad-magma/PLAN-panel.md §3.
+// Versión sobria de la identidad Magma (la de la portada). Plan:
+// entregables/maquetas/identidad-magma/PLAN-panel.md §3 y §9.
+//
+// JERARQUÍA DE COLOR (ronda 3, 2026-12-11 — el dueño: «no queda muy bien ese color naranja en el
+// sistema… contrasta mucho; si este verde es a propósito, podemos darle más uso»):
+//
+//   BASALTO / NOCHE  (#0f1113 · #1e2124)  la ESTRUCTURA. Texto, barra lateral, botón con borde,
+//                    el activo del filtro segmentado, la cabecera oscura de la tarjeta de negocio.
+//                    Es lo que más pesa en la pantalla y no pide atención.
+//   FRAILEJÓN        (#4d8072 · relleno #3f6f62 · texto #2f5248 · fondo #e8f1ee)  la ACCIÓN y la
+//                    INTERACCIÓN. Botón principal, enlaces, foco, pestaña elegida, el paso del ratón
+//                    y la selección de filas, avatares de iniciales, insignias de conteo, la serie
+//                    base de las gráficas. Verde frío y apagado: acompaña a la noche sin chocar.
+//   MAGMA            (#e8401f)  la MARCA, escasa: el logo, la raya del ítem activo del menú, la
+//                    insignia «Nuevo», el dato que la pantalla quiere señalar (una serie de una
+//                    gráfica, la tarjeta destacada) y el filo de la tarjeta de EscalApp. Nunca un
+//                    botón, nunca un paso del ratón, nunca un fondo de fila. Dos manchas por
+//                    pantalla como mucho.
+//
+// Lo que NO es frailejón aunque sea verde: el ÉXITO (#17734f, siempre con su palabra) y el verde
+// propio de WhatsApp, que vive solo en la Bandeja.
 // Sigue siendo un sistema PROPIO del admin (--color-*): no se mezcla con los --es-* de la portada,
 // solo comparte los valores.
 //
 // Contrastes medidos sobre blanco: noche #0f1113 18,9:1 · basalto #1e2124 16,2:1 · #3f4449
-// 8,9:1 · roca #5b6167 6,3:1 (5,8:1 sobre el fondo #f4f4f2) · magma-600 #b02d12 6,5:1 (enlaces y
-// texto naranja) · borde de campo #868c92 3,4:1. El MAGMA #e8401f da 4,05:1: sirve para contornos,
+// 8,9:1 · roca #5b6167 6,3:1 (5,8:1 sobre el fondo #f4f4f2) · magma-600 #b02d12 6,5:1 (texto
+// naranja, solo el dato urgente) · borde de campo #868c92 3,4:1 · blanco sobre frailejón-600
+// #3f6f62 5,7:1 (botón; el #4d8072 da 4,52 y con el hover no llegaba) · frailejón-600 como texto
+// 5,7:1 (enlace) · frailejón-texto #2f5248 sobre su fondo #e8f1ee 7,5:1 (avatares, conteos). El MAGMA #e8401f da 4,05:1: sirve para contornos,
 // rayas y rellenos con texto NOCHE encima (4,67:1), NUNCA como texto blanco sobre magma ni como
 // texto naranja normal.
 :root {
@@ -28,19 +47,22 @@
   --color-primary-rgb: 30, 33, 36;
 
   // --- Acento MAGMA (nuevo con la identidad) ---
-  // `--color-accent`: relleno o raya (activo, barra de progreso, insignia «nuevo», foco). Si lleva
+  // `--color-accent`: relleno o raya de MARCA (raya del activo del menú, insignia «nuevo», el dato
+  //   señalado). Nunca botón, foco ni paso del ratón (ronda 3: eso es frailejón). Si lleva
   //   texto encima, el texto es `--color-on-accent` (noche), nunca blanco.
-  // `--color-link`: el naranja que SÍ puede ser texto (enlaces, cifra urgente en texto). 6,5:1.
+  // `--color-link`: el enlace. Desde la ronda 3 es FRAILEJÓN-600 (5,7:1), no naranja: el naranja
+  //   como texto queda para la cifra urgente (`--color-accent-texto`, 6,5:1).
   // `--color-accent-bg`: fondo tenue para una fila o capa «nueva» (no para errores: esos son carmesí).
   --color-accent: #e8401f;
   --color-accent-rgb: 232, 64, 31;
   --color-on-accent: #0f1113;
   --color-accent-bg: #fff0ec;
-  --color-link: #b02d12;
-  --color-link-hover: #8f2410;
-  // Pestaña elegida (contrato de @escalapp/cuenta, 2026-12-11): raya en magma, texto en noche
-  // (el magma no llega a 4,5:1 como letra). Es lo que ya pinta `_pestanas.scss` del panel.
-  --color-pestana-activa: var(--color-accent);
+  --color-accent-texto: #b02d12;
+  --color-link: #3f6f62;
+  --color-link-hover: #2f5248;
+  // Pestaña elegida (contrato de @escalapp/cuenta, 2026-12-11): raya de color, texto en noche.
+  // Ronda 3: la raya pasa de magma a frailejón-600 (5,7:1): elegir una pestaña es interacción.
+  --color-pestana-activa: var(--color-frailejon-600);
   --color-pestana-activa-texto: var(--color-text-primary);
   // Grosor de la raya de la pestaña elegida (2026-12-11, pedido del dueño: «un poco más gruesa»).
   // Lo lee `_pestanas.scss` con respaldo; la librería `@escalapp/cuenta` adopta el mismo nombre.
@@ -52,28 +74,28 @@
   //   rescoldo  #ffb4a3  relleno claro o texto SOBRE noche (11,1:1); nunca texto sobre blanco.
   //   ladrillo  #8f2410  texto cálido sobre fondos rescoldo (7,7:1 sobre `--color-rescoldo-bg`).
   //   frailejón #4d8072  el verde frío: relleno o ícono (4,52:1); su texto es `-texto` (8,7:1).
+  //   frailejón-600 #3f6f62  relleno del botón principal con texto blanco (5,7:1), enlace y foco.
+  //   frailejón-700 #345c51  el botón al pasar el ratón (7,5:1): se OSCURECE, el texto es blanco.
+  //   frailejón-tinte        el paso del ratón y la fila elegida: 8 % de frailejón sobre blanco.
   --color-rescoldo: #ffb4a3;
   --color-rescoldo-bg: #ffeee8;
   --color-ladrillo: #8f2410;
   --color-frailejon: #4d8072;
   --color-frailejon-texto: #2f5248;
   --color-frailejon-bg: #e8f1ee;
-  // Los ESTRATOS de la portada: tres franjas planas rescoldo / magma / ladrillo. Detalle de marca
-  // en cabeceras (filo de modales, tarjeta de EscalApp). Una vez por pieza.
-  --color-estratos: linear-gradient(
-    180deg,
-    var(--color-rescoldo) 0 33.4%,
-    var(--color-accent) 33.4% 66.7%,
-    var(--color-ladrillo) 66.7% 100%
-  );
+  --color-frailejon-600: #3f6f62;
+  --color-frailejon-700: #345c51;
+  --color-frailejon-tinte: color-mix(in srgb, var(--color-frailejon) 8%, var(--color-surface));
+  // Ronda 3: el filo de los ESTRATOS (tres rayas rescoldo/magma/ladrillo) salió del panel —modales
+  // y barra lateral—: al dueño no le gustaron. Sigue en la portada, que tiene sus propios `--es-*`.
 
-  // --- Botón principal en MAGMA (ronda 2) ---
-  // Antes basalto con texto blanco. Ahora magma con texto NOCHE (4,67:1); al pasar el ratón se
-  // ACLARA (5,6:1), nunca se oscurece, para no perder contraste con la letra oscura. `--color-primary`
-  // NO cambia: se usa como texto y borde en ~150 sitios, y el magma no llega a 4,5:1 como letra.
-  --color-boton: var(--color-accent);
-  --color-boton-hover: #ef5a3b;
-  --color-on-boton: var(--color-on-accent);
+  // --- Botón principal en FRAILEJÓN (ronda 3) ---
+  // Ronda 2 lo puso en magma con letra noche; al dueño no le gustó («contrasta mucho»). Ahora
+  // frailejón-600 con texto blanco (5,7:1) y al pasar el ratón se oscurece (7,5:1).
+  // `--color-primary` NO cambia: es basalto y se usa como texto y borde en ~150 sitios.
+  --color-boton: var(--color-frailejon-600);
+  --color-boton-hover: var(--color-frailejon-700);
+  --color-on-boton: #ffffff;
 
   // --- Fondo y superficies ---
   --color-bg: #f4f4f2;
@@ -131,11 +153,14 @@
   --color-sidebar-text: #c4c8cc;
   --color-sidebar-text-strong: #ffffff;
   --color-sidebar-hover: rgba(255, 255, 255, 0.06);
-  // Ronda 2: el activo ya no es gris basalto-2; es la noche teñida de magma (18 %), con la raya.
-  --color-sidebar-active: color-mix(in srgb, #e8401f 18%, #0f1113);
+  // Ronda 3: el fondo del activo deja de estar teñido de magma (al dueño no le gustó) y vuelve a
+  // una pieza neutra (blanco al 8 % sobre la noche). La RAYA magma de 3 px se queda: es la marca
+  // de «estás aquí», una de las pocas manchas magma del panel.
+  --color-sidebar-active: color-mix(in srgb, #ffffff 8%, #0f1113);
   --color-sidebar-active-bar: #e8401f;
   --color-sidebar-border: rgba(255, 255, 255, 0.08);
-  --color-sidebar-focus: #e8401f;
+  // Foco sobre la noche: frailejón claro (8,0:1). El frailejón normal da 4,2 y el magma es marca.
+  --color-sidebar-focus: #7fb3a4;
 
   // --- Estados (semánticos) ---
   // Medidos 2026-12-10 sobre blanco y sobre su fondo. El error y el magma son vecinos: el error se
@@ -177,13 +202,13 @@
   --color-accent-purple-rgb: 91, 97, 103;
 
   // --- Focus ---
-  // El foco es MAGMA (4,05:1 sobre blanco: cumple el 3:1 de un contorno). Anillo sólido con
-  // separación: la franja del color de la superficie lo despega del control.
-  --color-focus: #e8401f;
+  // El foco es FRAILEJÓN-600 (ronda 3; 5,7:1 sobre blanco, 5,2:1 sobre el fondo: cumple de sobra
+  // el 3:1 de un contorno). Anillo sólido con separación: la franja de la superficie lo despega.
+  --color-focus: #3f6f62;
   --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
   --focus-ring-error: 0 0 0 3px rgba(var(--color-error-rgb), 0.15);
   // Foco de un CAMPO (texto, número, lista, área) — comentario 2.1 del dueño, 2026-12-06. El campo
-  // ya tiene borde: en un campo el indicador es el propio borde, que pasa a magma; el halo del 18 %
+  // ya tiene borde: en un campo el indicador es el propio borde, que pasa a frailejón; el halo del 18 %
   // solo lo acompaña. El anillo queda para botones, pestañas y enlaces, que no tienen borde propio.
   --focus-campo: 0 0 0 3px color-mix(in srgb, var(--color-focus) 18%, transparent);
   --focus-campo-error: 0 0 0 3px color-mix(in srgb, var(--color-error) 18%, transparent);
@@ -284,13 +309,13 @@ body {
 // Lo que el navegador pinta por su cuenta también lleva la marca: la selección de texto, el
 // cursor de escritura, las casillas y las barras de desplazamiento.
 html {
-  accent-color: var(--color-primary);
+  accent-color: var(--color-frailejon-600);
   caret-color: var(--color-primary);
   scrollbar-color: var(--color-border-strong) transparent;
 }
 
 ::selection {
-  background-color: rgba(var(--color-accent-rgb), 0.22);
+  background-color: color-mix(in srgb, var(--color-frailejon) 24%, transparent);
   color: var(--color-text-primary);
 }
 
@@ -363,8 +388,8 @@ a.btn:not(.btn--link) {
 
   // Se conserva aunque ya sea el comportamiento de la base: decirlo en el marcado es lo que
   // hace que un botón principal se lea como tal sin abrir la hoja de estilos.
-  // Magma con letra noche (ronda 2). El foco va en NOCHE: un anillo magma alrededor de un botón
-  // magma no se vería.
+  // Frailejón con letra blanca (ronda 3). El foco va en NOCHE: un anillo frailejón alrededor de
+  // un botón frailejón no se vería.
   &--primary {
     background-color: var(--color-boton);
     color: var(--color-on-boton);
@@ -437,7 +462,7 @@ a.btn:not(.btn--link) {
     }
   }
 
-  // Con piel de enlace: texto magma-600 subrayado, sin caja. Para una oferta que acompaña sin
+  // Con piel de enlace: texto frailejón-600 subrayado, sin caja. Para una oferta que acompaña sin
   // competir con la acción de la zona («Pasar a pago anual»). Conserva la altura táctil del botón.
   &--link {
     min-height: 0;
@@ -507,7 +532,7 @@ a.btn:not(.btn--link) {
     color: var(--color-text-muted);
   }
 
-  // UNA línea: el borde pasa a magma y lleva un halo suave (ver `--focus-campo`). Con `:focus`
+  // UNA línea: el borde pasa a frailejón y lleva un halo suave (ver `--focus-campo`). Con `:focus`
   // y no solo `:focus-visible`: un campo enfocado con el ratón también tiene que decir dónde se
   // escribe.
   &:focus,
@@ -907,7 +932,7 @@ a.btn:not(.btn--link) {
       color: var(--color-text-secondary);
     }
 
-    // El foco del teclado se ve distinto del ratón: contorno magma (4:1 sobre el blanco). El
+    // El foco del teclado se ve distinto del ratón: contorno frailejón (5,7:1 sobre el blanco). El
     // fondo hundido queda para el ratón y para la opción activa.
     &:focus-visible {
       outline: 2px solid var(--color-focus);
@@ -1289,7 +1314,8 @@ html:has([aria-modal='true']) {
 }
 
 .es-tabla {
-  --es-tabla-hover: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+  // Ronda 3: el paso del ratón es frailejón (8 %), como toda interacción del panel.
+  --es-tabla-hover: var(--color-frailejon-tinte);
   width: 100%;
   border-collapse: collapse;
   font-size: var(--font-size-sm);
@@ -1331,7 +1357,7 @@ html:has([aria-modal='true']) {
 
     > tbody > tr:hover > td.es-celda-nombre,
     &:not(:has(> tbody > tr > td.es-celda-nombre)) > tbody > tr:hover > td:first-child {
-      color: var(--color-primary);
+      color: var(--color-frailejon-texto);
     }
   }
 
@@ -1891,38 +1917,24 @@ app-admin-layout select:not([multiple]):not([size]) {
   }
 }
 
-// --- Cabecera del modal: CLARA, con el filo de los estratos (ronda 2, 2026-12-11) ---
-// El dueño: «los encabezados de los modales no deben ser oscuros». Antes era una franja noche con
-// el título en blanco. Ahora: fondo de la superficie, título en Bricolage (`--font-titulo`) noche,
-// el ícono de la acción en magma y, arriba, el filo de los ESTRATOS de la portada (rescoldo,
-// magma, ladrillo; 6 px, uno por franja de 2 px). Abajo, una línea fina la separa del cuerpo.
-// Contrastes: título noche 18,9:1 · subtítulo #3f4449 8,9:1 · ícono magma 4,05:1 (gráfico ≥ 3:1).
+// --- Cabecera del modal: CLARA (ronda 2, 2026-12-11; sin filo desde la ronda 3) ---
+// El dueño: «los encabezados de los modales no deben ser oscuros». Fondo de la superficie, título
+// en Bricolage (`--font-titulo`) noche y el ícono de la acción en frailejón. Abajo, una línea fina
+// la separa del cuerpo. Ronda 3: se quitó el filo de los ESTRATOS de arriba («estas líneas no son
+// de mi agrado») y el ícono pasó de magma a frailejón-600.
+// Contrastes: título noche 18,9:1 · subtítulo #3f4449 8,9:1 · ícono frailejón-600 5,7:1.
 .es-modal__cab {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-md);
-  padding: 22px 24px 16px;
+  padding: 20px 24px 16px;
   background-color: var(--color-surface);
   color: var(--color-text-primary);
   border-bottom: 1px solid var(--color-border);
-  // La tarjeta casi siempre recorta con `overflow: hidden`; si no, la franja trae su propio radio.
+  // La tarjeta casi siempre recorta con `overflow: hidden`; si no, la cabecera trae su radio.
   border-radius: var(--radius-tarjeta) var(--radius-tarjeta) 0 0;
-
-  // El filo: tres franjas planas, escalonadas como en la portada (cada una entra un poco más).
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 6px;
-    background:
-      linear-gradient(var(--color-rescoldo), var(--color-rescoldo)) 0 0 / 100% 2px no-repeat,
-      linear-gradient(var(--color-accent), var(--color-accent)) 16px 2px / 100% 2px no-repeat,
-      linear-gradient(var(--color-ladrillo), var(--color-ladrillo)) 32px 4px / 100% 2px no-repeat;
-    border-radius: inherit;
-    pointer-events: none;
-  }
 
   @media (max-width: 520px) {
     padding-inline: var(--spacing-md);
@@ -1968,19 +1980,19 @@ app-admin-layout select:not([multiple]):not([size]) {
   }
 }
 
-// El ícono de la acción, SUELTO: 20 px en magma. No es un botón: sin hover ni cursor.
+// El ícono de la acción, SUELTO: 20 px en frailejón-600. No es un botón: sin hover ni cursor.
 .es-modal__cab-icono {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  color: var(--color-accent);
+  color: var(--color-frailejon-600);
   line-height: 0;
   cursor: default;
   user-select: none;
 }
 
-// Avatar de una persona: 48 px, iniciales en ladrillo sobre rescoldo claro (7,7:1).
+// Avatar de una persona: 48 px, iniciales en frailejón-texto sobre su fondo (7,5:1). Ronda 3.
 .es-modal__cab-avatar {
   display: inline-flex;
   align-items: center;
@@ -1989,9 +2001,9 @@ app-admin-layout select:not([multiple]):not([size]) {
   width: 48px;
   height: 48px;
   border-radius: var(--radius-full);
-  background-color: var(--color-rescoldo-bg);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-rescoldo) 70%, transparent);
-  color: var(--color-ladrillo);
+  background-color: var(--color-frailejon-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-frailejon) 30%, transparent);
+  color: var(--color-frailejon-texto);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -2157,9 +2169,9 @@ app-admin-layout select:not([multiple]):not([size]) {
   width: 52px;
   height: 52px;
   border-radius: var(--radius-capa);
-  // Iniciales en ladrillo sobre rescoldo (5,1:1): el cuadro del negocio con el calor de la marca.
-  background: var(--color-rescoldo);
-  color: var(--color-ladrillo);
+  // Iniciales en frailejón-texto sobre su fondo (7,5:1). Ronda 3: antes ladrillo sobre rescoldo.
+  background: var(--color-frailejon-bg);
+  color: var(--color-frailejon-texto);
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -2436,7 +2448,7 @@ app-admin-layout h1 {
 }
 
 // --- Enlace de texto ---
-// Un enlace dentro de un párrafo del panel: magma-600 (6,5:1). `.es-enlace` para los que no son
+// Un enlace dentro de un párrafo del panel: frailejón-600 (5,7:1; ronda 3). `.es-enlace` para los que no son
 // `<a>` (un botón con piel de enlace dentro de una línea).
 .es-enlace {
   color: var(--color-link);

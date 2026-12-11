@@ -251,12 +251,12 @@
   color: var(--color-text-primary);
 }
 
-// El conteo en un sello magma (relleno con texto noche, 4,67:1).
+// El conteo en un sello frailejón (texto frailejón sobre su fondo, 7,5:1). Ronda 3: antes magma.
 .dash-lista__n.num {
   padding: 1px 8px;
   border-radius: var(--radius-full);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-frailejon-bg);
+  color: var(--color-frailejon-texto);
   font-size: var(--font-size-xs);
   font-weight: 700;
 }
@@ -282,7 +282,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      background: var(--color-rescoldo-bg);
+      background: var(--color-frailejon-tinte);
     }
   }
 
@@ -292,15 +292,15 @@
   }
 }
 
-// Iniciales en ladrillo sobre rescoldo (5,1:1), como el cuadro de la tarjeta del dueño.
+// Iniciales en frailejón-texto sobre su fondo (7,5:1), como el cuadro de la tarjeta del dueño.
 .dash-lista__logo {
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
   border-radius: var(--radius-capa);
-  background: var(--color-rescoldo);
-  color: var(--color-ladrillo);
+  background: var(--color-frailejon-bg);
+  color: var(--color-frailejon-texto);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.02em;
