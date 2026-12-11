@@ -2607,3 +2607,9 @@ a.logo:active {
     transform: none;
   }
 }
+
+/* Las secciones a las que lleva `irA()` reciben el foco solo para que el teclado siga desde ahí:
+   no son controles, no llevan anillo. */
+section[tabindex='-1']:focus {
+  outline: none;
+}
