@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import {
   AlertaEmpresa,
+  CategoriaFactura,
   EstadoDocumentoFe,
   MedioTipo,
   NivelAlerta,
@@ -346,4 +347,37 @@ export async function mensajeDeErrorDescarga(err: unknown, porDefecto: string): 
 export function ordenarAlertas(alertas: AlertaEmpresa[] | null | undefined): AlertaEmpresa[] {
   const peso = (a: AlertaEmpresa) => (a.nivel === 'ROJO' ? 0 : a.nivel === 'AMBAR' ? 1 : 2);
   return [...(alertas ?? [])].sort((a, b) => peso(a) - peso(b));
+}
+
+/**
+ * «Ventas sin documento» por lo que se decidió de la factura al cobrar (seguro de las facturas
+ * pedidas, 2026-12-09). El orden es el de los botoncitos.
+ */
+export const CATEGORIAS_FACTURA: CategoriaFactura[] = ['PEDIDA', 'SIN_FACTURA', 'SIN_DATO'];
+export const CATEGORIA_FACTURA: Record<CategoriaFactura, { texto: string; corto: string }> = {
+  PEDIDA: { texto: 'Se pidió y no se creó', corto: 'Se pidió' },
+  SIN_FACTURA: { texto: 'Se cobró sin factura', corto: 'Sin factura' },
+  SIN_DATO: { texto: 'Sin dato', corto: 'Sin dato' },
+};
+
+/** La categoría de la URL (`?factura=PEDIDA`), o null si no es una válida. */
+export function categoriaValida(v: string | null | undefined): CategoriaFactura | null {
+  return v && (CATEGORIAS_FACTURA as string[]).includes(v) ? (v as CategoriaFactura) : null;
+}
+
+/** Cómo se pinta la factura de una venta sin documento: texto y piel del sello. */
+export function selloFactura(v: { categoria?: CategoriaFactura; pedida_sin_documento?: boolean }): {
+  texto: string;
+  tono: 'error' | 'aviso' | 'neutro' | 'mudo';
+} {
+  switch (v.categoria) {
+    case 'PEDIDA':
+      return v.pedida_sin_documento
+        ? { texto: CATEGORIA_FACTURA.PEDIDA.texto, tono: 'error' }
+        : { texto: 'Se pidió', tono: 'aviso' };
+    case 'SIN_FACTURA':
+      return { texto: CATEGORIA_FACTURA.SIN_FACTURA.texto, tono: 'neutro' };
+    default:
+      return { texto: CATEGORIA_FACTURA.SIN_DATO.texto, tono: 'mudo' };
+  }
 }

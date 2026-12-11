@@ -308,7 +308,77 @@
             <span>{{ texto }}</span>
           </div>
         }
-        @if (s.items.length === 0) {
+        <!-- Seguro de las facturas pedidas (2026-12-09): ¿la pidió el cajero? -->
+        @if (s.por_categoria; as pc) {
+          @if (pedidasSinDocumento() > 0) {
+            <div class="ct-banner ct-banner--error" role="alert">
+              <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+              <span>
+                <b
+                  >{{ numero(pedidasSinDocumento()) }}
+                  {{
+                    pedidasSinDocumento() === 1
+                      ? 'factura pedida en caja no se creó.'
+                      : 'facturas pedidas en caja no se crearon.'
+                  }}</b
+                >
+                El cajero la pidió y no existe ningún documento. EscalApp la reintenta sola durante
+                las primeras 24 horas después del cobro; si pasado ese tiempo sigue aquí, hay que
+                emitirla a mano.
+              </span>
+            </div>
+          }
+          <div class="es-filtros">
+            <span class="es-filtros-rotulo">Factura</span>
+            <div
+              class="ui-filtros"
+              role="group"
+              aria-label="Qué se decidió de la factura al cobrar"
+            >
+              <button
+                type="button"
+                class="ui-filtro"
+                [class.ui-filtro--on]="!categoria()"
+                [attr.aria-pressed]="!categoria()"
+                (click)="elegirCategoria(null)"
+              >
+                Todas
+                <span class="ui-filtro__n">{{
+                  numero(pc.PEDIDA.n + pc.SIN_FACTURA.n + pc.SIN_DATO.n)
+                }}</span>
+              </button>
+              @for (c of CATEGORIAS_FACTURA; track c) {
+                <button
+                  type="button"
+                  class="ui-filtro"
+                  [class.ui-filtro--on]="categoria() === c"
+                  [attr.aria-pressed]="categoria() === c"
+                  (click)="elegirCategoria(c)"
+                >
+                  {{ CATEGORIA_FACTURA[c].texto }}
+                  <span class="ui-filtro__n">{{ numero(pc[c].n) }}</span>
+                </button>
+              }
+            </div>
+          </div>
+          @if (categoria() === 'SIN_DATO' || (!categoria() && pc.SIN_DATO.n > 0)) {
+            <p class="vt__cero">
+              «Sin dato»: ventas cobradas antes de que EscalApp guardara si se pidió factura{{
+                s.seguro_desde ? ' (empezó el ' + diaCorto(s.seguro_desde) + ')' : ''
+              }}, o desde un equipo con la app sin actualizar. No se puede saber si alguien la
+              pidió.
+            </p>
+          }
+        }
+        @if (s.items.length === 0 && categoria()) {
+          <div class="ct-estado">
+            <lucide-icon name="wallet" [size]="32" aria-hidden="true" />
+            <p class="ct-estado-titulo">
+              No hay ventas «{{ CATEGORIA_FACTURA[categoria()!].texto }}» en {{ mes() }}
+            </p>
+            <p class="ct-estado-desc">Elige «Todas» para ver el resto de ventas sin documento.</p>
+          </div>
+        } @else if (s.items.length === 0) {
           <div class="ct-estado">
             <lucide-icon name="wallet" [size]="32" aria-hidden="true" />
             <p class="ct-estado-titulo">Todas las ventas de {{ mes() }} tienen documento</p>
@@ -371,6 +441,9 @@
                   <th scope="col">Medio(s) de pago</th>
                   <th scope="col">Cajero</th>
                   <th scope="col">Documento</th>
+                  @if (conCategorias()) {
+                    <th scope="col">Factura</th>
+                  }
                   @if (s.puede_borrar) {
                     <th scope="col"><span class="visualmente-oculto">Acciones</span></th>
                   }
@@ -418,6 +491,24 @@
                         <span class="ct-muted">Sin documento</span>
                       }
                     </td>
+                    @if (conCategorias()) {
+                      <td data-label="Factura">
+                        @let sello = selloFactura(v);
+                        @if (sello.tono === 'mudo') {
+                          <span class="ct-muted">{{ sello.texto }}</span>
+                        } @else {
+                          <span
+                            class="ct-pill"
+                            [class.ct-pill--error]="sello.tono === 'error'"
+                            [class.ct-pill--aviso]="sello.tono === 'aviso'"
+                            >{{ sello.texto }}</span
+                          >
+                        }
+                        @if (v.motivo_texto) {
+                          <span class="ct-sub">{{ v.motivo_texto }}</span>
+                        }
+                      </td>
+                    }
                     @if (s.puede_borrar) {
                       <td data-label="" class="vt__acciones">
                         <button
@@ -455,6 +546,9 @@
                   <td></td>
                   <td></td>
                   <td></td>
+                  @if (conCategorias()) {
+                    <td></td>
+                  }
                   @if (s.puede_borrar) {
                     <td></td>
                   }

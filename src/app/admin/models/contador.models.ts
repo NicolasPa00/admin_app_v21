@@ -20,6 +20,7 @@ export type CodigoAlerta =
   | 'COMPRAS_SIN_ADJUNTO'
   /** Gastos «Nómina» y nómina electrónica en el mismo periodo (2026-12-10): solo informa. */
   | 'NOMINA_DOBLE_CONTEO'
+  | 'FACTURA_PEDIDA_SIN_DOCUMENTO'
   | 'SIN_DATOS';
 
 export interface AlertaEmpresa {
@@ -275,6 +276,26 @@ export interface VentaSinDocumento {
   borrable?: boolean;
   /** Por qué no: tiene o tuvo factura electrónica de producción, o tocó fiado o tiquetera. */
   no_borrable?: 'DOCUMENTO' | 'CUENTA' | null;
+  /**
+   * ¿Pidió factura el cajero? (seguro de las facturas pedidas, 2026-12-09). `SIN_DATO` = cobrada
+   * antes del seguro o desde una app que no mandó la casilla. Opcional: backends anteriores no la traen.
+   */
+  categoria?: CategoriaFactura;
+  /** Se pidió y no existe NINGÚN documento: la alerta roja. */
+  pedida_sin_documento?: boolean;
+  motivo?: string | null;
+  /** Por qué no se creó, ya redactado por el servidor. */
+  motivo_texto?: string | null;
+  intentos?: number;
+}
+
+/** Lo que se decidió de la factura al cobrar. */
+export type CategoriaFactura = 'PEDIDA' | 'SIN_FACTURA' | 'SIN_DATO';
+
+export interface ConteoCategoriaFactura {
+  n: number;
+  total: number;
+  sin_ningun_documento: number;
 }
 
 /** Respuesta de POST …/ventas/:id_orden/borrar. */
@@ -311,6 +332,12 @@ export interface VentasSinDocumentoContador {
   en_cero?: { n: number };
   /** Esta persona ve el botón «Borrar» (CONTADOR o ADMINISTRADOR, en un negocio que EscalApp habilitó). */
   puede_borrar?: boolean;
+  /** El filtro de categoría aplicado (null = todas). */
+  categoria?: CategoriaFactura | null;
+  /** Cuántas de cada categoría (sin el filtro de categoría). */
+  por_categoria?: Record<CategoriaFactura, ConteoCategoriaFactura> | null;
+  /** Primer cobro con la decisión guardada: lo anterior es «sin dato». */
+  seguro_desde?: string | null;
 }
 
 export interface FiltrosVentasSinDocumento {
@@ -319,6 +346,8 @@ export interface FiltrosVentasSinDocumento {
   hasta?: string;
   /** Un solo día ('AAAA-MM-DD'). */
   dia?: string;
+  /** Solo una categoría de factura (seguro de las facturas pedidas). */
+  categoria?: CategoriaFactura;
   pagina?: number;
   por_pagina?: number;
 }
