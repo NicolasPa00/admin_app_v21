@@ -6,14 +6,31 @@
 
    Tokens en `shared/_magma.scss` (los `--es-*` de la landing con valores Magma, solo en este
    `:host`). Dos registros: CLARO (ceniza, blanco, basalto; el magma solo marca) y NOCHE (noche,
-   basalto, ceniza-noche; el magma sube al botón y los estratos cierran la pieza).
+   basalto, ceniza-noche; el magma sube al botón).
 
    Ritmo: portada NOCHE · clientes blanco · sistema ceniza · oficios BASALTO · planes ceniza ·
-   copa NOCHE · pie basalto. En modo oscuro los bloques claros pasan a la noche.
+   copa NOCHE · cierre ceniza que se para sobre el pie NOCHE. En modo oscuro los bloques claros
+   pasan a noche-2 / basalto, alternando, para que se siga leyendo el cambio de sección.
+
+   Ronda 2 (dueño): sin franjas de estratos en la página. La única capa de estratos es la del
+   pulpo de la Copa.
 
    Lo que esta hoja no hace: degradados, resplandores, sombras en reposo, etiquetas sobre los
    títulos, numeración 01/02/03, monoespaciada. El magma nunca es un estado ni un número malo.
    ============================================================================ */
+
+/* Mientras llega Bricolage, Arial negrita ajustada a sus medidas (medidas en el navegador: el
+   mismo texto ocupa 92,7 % de ancho y sube 93/27 sobre 100): el titular no cambia de alto ni de
+   ancho al cambiar de letra, y la portada no salta. */
+@font-face {
+  font-family: 'Bricolage respaldo';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Arial');
+  font-weight: 600 800;
+  size-adjust: 92.7%;
+  ascent-override: 100%;
+  descent-override: 29%;
+  line-gap-override: 0%;
+}
 
 :host {
   @include magma.tokens;
@@ -48,6 +65,14 @@
   :host {
     --r-gutter: 40px;
   }
+}
+
+/* En oscuro los bloques que en claro son ceniza pasan a noche-2 (y no a la noche de la portada):
+   así se sigue leyendo dónde empieza cada sección. */
+:host-context(html[data-tema='oscuro']) .sistema,
+:host-context(html[data-tema='oscuro']) .planes,
+:host-context(html[data-tema='oscuro']) .cierre {
+  --es-bg: var(--es-noche-2);
 }
 
 ::selection {
@@ -156,7 +181,7 @@
 }
 
 .boton--sm {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.5rem 1rem;
 }
 
@@ -167,6 +192,9 @@
 }
 
 .enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 0.5rem 0.25rem;
   border: 0;
   background: none;
@@ -198,11 +226,6 @@
   cursor: not-allowed;
 }
 
-/* ── Las tres franjas de los estratos ─────────────────────────────────────── */
-.estratos {
-  @include magma.estratos(24px);
-}
-
 /* ═════════════════════════ CABECERA ═════════════════════════ */
 
 .cabecera {
@@ -226,6 +249,7 @@
 .marca {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   border-radius: 4px;
 }
 
@@ -312,11 +336,6 @@
   text-wrap: balance;
 }
 
-/* La palabra clave en magma: a este tamaño (≥ 40 px) el 4,67:1 sobre noche alcanza de sobra. */
-.portada__clave {
-  color: var(--es-magma);
-}
-
 .portada__entrada {
   margin: 1.5rem 0 0;
   max-width: 48ch;
@@ -344,7 +363,7 @@
 
 /* ── La vista del panel ───────────────────────────────────────────────────────
    Es un fragmento del producto (`data-ui`): lleva sus bordes y su registro claro, el mismo de la
-   consola. Se asoma desde abajo y lo cortan los estratos, como una pantalla sobre la mesa. */
+   consola. Entra subiendo desde abajo; el magma solo marca la sección activa y la hora fuerte. */
 .panel {
   margin: 0;
 }
@@ -354,7 +373,7 @@
   grid-template-columns: 200px minmax(0, 1fr);
   min-height: 380px;
   overflow: hidden;
-  border-radius: 12px 12px 0 0;
+  border-radius: 12px;
   background: var(--es-ceniza);
   color: var(--es-basalto);
   font-size: 0.875rem;
@@ -371,6 +390,7 @@
 
 .panel__logo {
   display: block;
+  align-self: flex-start;
   width: auto;
   height: 22px;
   margin: 0 0.5rem 1.25rem;
@@ -507,12 +527,17 @@
   gap: 4px;
 }
 
+/* Barras en gris; solo la hora fuerte en magma. */
 .grafica__barra {
   align-self: end;
   display: block;
   border-radius: 3px 3px 0 0;
-  background: var(--es-magma);
+  background: var(--es-roca-clara);
   transform-origin: bottom;
+}
+
+.grafica__barra--pico {
+  background: var(--es-magma);
 }
 
 .grafica__hora {
@@ -566,7 +591,7 @@
 }
 
 .panel__pie {
-  padding: 0.9rem 0 1.25rem;
+  padding: 0.9rem 0 clamp(2.75rem, 2rem + 3vw, 4.5rem);
   color: var(--es-text-secondary);
   font-size: 0.875rem;
 }
@@ -669,15 +694,69 @@
   text-align: center;
 }
 
+/* ── La marquesina ──
+   Una sola pista con la lista dos veces (la copia, `aria-hidden` e `inert`) que se corre la mitad
+   de su ancho en bucle: al terminar, la copia ocupa justo el sitio del original y no hay salto.
+   CSS puro: nada que calcular al hidratar, así que el servidor y el navegador pintan lo mismo.
+   La duración crece con el número de logos (`--n`, desde la plantilla): la velocidad es la misma
+   con diez que con treinta. Se detiene con el cursor encima o con el foco del teclado dentro. */
+.carrusel {
+  margin-inline: calc(var(--r-gutter) * -1);
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  ); /* taste-skill-ignore: máscara de recorte del carrusel, no un degradado visible */
+}
+
 .logos {
+  --n: 10;
+  --por-logo: 3.6s;
+
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: clamp(1.25rem, 1rem + 1.5vw, 2.25rem) clamp(1.75rem, 1rem + 3vw, 3.5rem);
+  width: max-content;
   margin: 0;
-  padding: 0;
+  padding: 0.5rem 0;
   list-style: none;
+  animation: carrusel-corre calc(var(--n) * var(--por-logo)) linear infinite;
+}
+
+.logos > li {
+  flex: none;
+  padding-inline-end: clamp(2.25rem, 1.5rem + 2vw, 3.5rem);
+}
+
+.carrusel:hover .logos,
+.carrusel:focus-within .logos {
+  animation-play-state: paused;
+}
+
+/* Quieta: sin copia, y se recorre a mano (dedo, rueda o teclado). */
+@media (prefers-reduced-motion: reduce) {
+  .carrusel {
+    overflow-x: auto;
+    mask-image: none;
+    scrollbar-width: thin;
+  }
+
+  .logos {
+    padding-inline: var(--r-gutter);
+    animation: none;
+  }
+
+  .logos__copia {
+    display: none;
+  }
+}
+
+@keyframes carrusel-corre {
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 .logo {
@@ -715,12 +794,19 @@ a.logo:active {
 }
 
 .logo__img--insignia {
-  width: clamp(3rem, 2.5rem + 1.5vw, 3.75rem);
-  height: clamp(3rem, 2.5rem + 1.5vw, 3.75rem);
+  width: clamp(2.75rem, 2.4rem + 1vw, 3.25rem);
+  height: clamp(2.75rem, 2.4rem + 1vw, 3.25rem);
   border-radius: 50%;
   object-fit: cover;
   background: #000;
-  transition: transform 320ms var(--es-paso);
+  /* Un anillo que la separa del fondo: en noche, una insignia negra se perdía. */
+  box-shadow: 0 0 0 1px var(--es-border-strong); /* taste-skill-ignore: borde de la insignia */
+  /* El mismo trato para todos: sellos en blanco y negro, que recuperan su color al pasar el cursor.
+     Los logos llegan en sus colores y en una fila de diez se pelearían entre sí. */
+  filter: grayscale(1);
+  transition:
+    transform 320ms var(--es-paso),
+    filter 220ms ease;
 }
 
 .logo__nombre {
@@ -735,10 +821,13 @@ a.logo:active {
   font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem);
 }
 
+/* Sin logo, el nombre escrito: un paso más grande que el de al lado de un sello, para que pese
+   parecido, en la letra de los títulos. */
 .logo__texto {
-  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-family: var(--es-font-display);
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+  font-weight: 750;
+  letter-spacing: -0.025em;
   white-space: nowrap;
 }
 
@@ -751,72 +840,12 @@ a.logo:active {
     transform: scale(1.06) rotate(-4deg);
   }
 
+  .logo:hover .logo__img--insignia {
+    filter: none;
+  }
+
   a.logo:hover .logo__nombre {
     color: var(--es-accent-text);
-  }
-}
-
-.logos__copia {
-  display: none;
-}
-
-@media (max-width: 767px) {
-  .carrusel {
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 12%,
-      #000 88%,
-      transparent
-    ); /* taste-skill-ignore: máscara de recorte del carrusel, no un degradado visible */
-    margin-inline: calc(var(--r-gutter) * -1);
-    overflow: hidden;
-  }
-
-  .carrusel .logos {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    gap: 0;
-    width: max-content;
-    animation: carrusel-corre 22s linear infinite;
-  }
-
-  .carrusel .logos > li {
-    flex: none;
-    padding-inline-end: 2.25rem;
-  }
-
-  .logos__copia {
-    display: block;
-  }
-
-  .carrusel:active .logos,
-  .carrusel:focus-within .logos {
-    animation-play-state: paused;
-  }
-}
-
-@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
-  .carrusel {
-    mask-image: none;
-    margin-inline: 0;
-  }
-
-  .carrusel .logos {
-    flex-wrap: wrap;
-    justify-content: center;
-    width: auto;
-    animation: none;
-  }
-
-  .logos__copia {
-    display: none;
-  }
-}
-
-@keyframes carrusel-corre {
-  to {
-    transform: translateX(-50%);
   }
 }
 
@@ -844,81 +873,133 @@ a.logo:active {
   }
 }
 
-.piezas__marco {
-  position: relative;
-}
+/* El recorrido de un cobro: UN panel con cuatro tramos. Un riel corre por encima de los cuatro y
+   cada tramo cuelga de su nudo; el dato que pasa de uno a otro va en una ficha con cifras
+   tabulares. En el celular el riel baja por la izquierda. */
+.recorrido {
+  --nudo: 12px;
 
-/* Sentada sobre la segunda tarjeta, en el hueco entre el título y la bajada: así no tapa texto.
-   Debajo de 900 px la cabecera se apila y ese hueco no existe. */
-.sistema__mascota {
-  right: auto;
-  left: max(calc(50% - 12.5rem), 21.5rem);
-  width: clamp(112px, 10vw, 156px);
-  margin-bottom: -8px;
-}
-
-@media (max-width: 899px) {
-  .sistema__mascota {
-    display: none;
-  }
-}
-
-:host-context(html[data-tema='oscuro']) .sistema__mascota {
-  display: none;
-}
-
-.piezas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.pieza {
-  display: grid;
-  align-content: start;
-  gap: 0.6rem;
-  padding: 1.5rem;
   border-radius: var(--radio);
   background: var(--es-bg-card);
+  overflow: hidden;
 }
 
-.pieza__icono {
+.recorrido__paso {
+  position: relative;
   display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: 0.6rem;
-  border-radius: 8px;
-  background: var(--es-solido);
-  color: var(--es-on-solido);
+  align-content: start;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 2.75rem clamp(1.25rem, 0.75rem + 1vw, 1.75rem) 1.75rem;
 }
 
-.pieza__icono svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* El riel: una raya de punta a punta del tramo, a la altura del nudo. */
+.recorrido__paso::before {
+  content: '';
+  position: absolute;
+  top: calc(1.25rem + var(--nudo) / 2 - 1px);
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--es-border-strong);
 }
 
-.pieza__titulo {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+/* El nudo de cada tramo. */
+.recorrido__paso::after {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  left: clamp(1.25rem, 0.75rem + 1vw, 1.75rem);
+  width: var(--nudo);
+  height: var(--nudo);
+  border-radius: 50%;
+  background: var(--es-bg-card);
+  box-shadow: inset 0 0 0 2px var(--es-text-primary); /* taste-skill-ignore: anillo del nudo */
 }
 
-.pieza__texto {
+.recorrido__paso:first-child::before {
+  left: clamp(1.25rem, 0.75rem + 1vw, 1.75rem);
+}
+
+.recorrido__paso:last-child::before {
+  right: auto;
+  width: clamp(1.25rem, 0.75rem + 1vw, 1.75rem);
+}
+
+/* Entre tramo y tramo, un corte de tono (no una línea): siguen siendo un solo panel. */
+.recorrido__paso + .recorrido__paso {
+  box-shadow: inset 1px 0 0 var(--es-border); /* taste-skill-ignore: división entre tramos */
+}
+
+.recorrido__modulo {
+  font-family: var(--es-font-display);
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.recorrido__dato {
+  justify-self: start;
+  max-width: 100%;
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  background: var(--es-bg);
+  color: var(--es-text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.recorrido__texto {
   margin: 0;
   font-size: 1rem;
   line-height: 1.55;
   color: var(--es-text-secondary);
+}
+
+@media (max-width: 899px) {
+  .recorrido {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .recorrido__paso {
+    padding: 1.5rem 1.25rem 1.5rem 3.25rem;
+  }
+
+  .recorrido__paso + .recorrido__paso {
+    box-shadow: none;
+  }
+
+  .recorrido__paso::before,
+  .recorrido__paso:first-child::before,
+  .recorrido__paso:last-child::before {
+    top: 0;
+    bottom: 0;
+    left: calc(1.25rem + var(--nudo) / 2 - 1px);
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+
+  .recorrido__paso:first-child::before {
+    top: 1.85rem;
+  }
+
+  .recorrido__paso:last-child::before {
+    bottom: auto;
+    height: 1.85rem;
+  }
+
+  .recorrido__paso::after {
+    top: 1.85rem;
+    left: 1.25rem;
+  }
 }
 
 /* ═════════════════════════ 4 · OFICIOS ═════════════════════════ */
@@ -935,23 +1016,32 @@ a.logo:active {
   margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem);
 }
 
-.eleccion {
+/* Tres tarjetas del mismo rango. */
+.tres {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(1rem, 0.75rem + 1vw, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-@media (min-width: 900px) {
-  .eleccion {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+@media (min-width: 960px) {
+  .tres {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-/* La tarjeta entera es un enlace. Arriba la escena (la captura asoma desde el campo noche con su
-   chat encima); abajo el cuerpo en basalto-2. */
-.opcion {
-  position: relative;
+.tres__item {
   display: flex;
+  min-width: 0;
+}
+
+/* La tarjeta entera es un enlace: arriba el recorte de la pantalla sobre la noche, abajo el
+   cuerpo en basalto-2. */
+.oficio {
+  display: flex;
+  flex: 1;
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
@@ -962,143 +1052,207 @@ a.logo:active {
   transition: transform 220ms var(--es-paso);
 }
 
-.opcion:focus-visible {
+.oficio:focus-visible {
   outline: 3px solid var(--es-focus);
   outline-offset: 4px;
 }
 
-.opcion:active {
+.oficio:active {
   transform: scale(0.99);
 }
 
-.opcion__escena {
-  position: relative;
-  aspect-ratio: 2 / 1;
-  overflow: hidden;
-  padding: clamp(1.25rem, 0.75rem + 2vw, 2.25rem) clamp(1.25rem, 0.75rem + 2vw, 2.25rem) 0;
+/* El campo noche y, encima, la vista: se asoma desde abajo como una pantalla cortada. */
+.oficio__vista {
+  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem) clamp(1.25rem, 1rem + 1vw, 1.75rem) 0;
   background: var(--es-noche);
 }
 
-.opcion__ventana {
-  position: relative;
-  height: 100%;
-  margin: 0;
+/* El recorte de la pantalla, en el registro claro del producto. */
+/* Mismo alto en las tres: es un recorte, lo que no cabe se corta por abajo. */
+.vista {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  height: 12.25rem;
   overflow: hidden;
+  padding: 1rem 1rem 1.1rem;
   border-radius: 10px 10px 0 0;
-  background: var(--es-blanco);
+  background: var(--es-ceniza);
+  color: var(--es-basalto);
+  font-size: 0.8125rem;
+  transition: transform 420ms var(--es-paso);
 }
 
-.opcion__ventana img {
-  display: block;
-  width: 100%;
-  height: auto;
-  transition: transform 900ms var(--es-paso);
-}
-
-.opcion__chat {
-  position: absolute;
-  right: clamp(0.75rem, 0.25rem + 1.5vw, 1.5rem);
-  bottom: clamp(0.75rem, 0.25rem + 1.5vw, 1.5rem);
+.vista__cabeza {
   display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  width: min(20rem, 80%);
-  pointer-events: none;
-}
-
-.opcion__burbuja {
-  flex: none;
-  max-width: 92%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
   margin: 0;
-  padding: 0.5rem 0.75rem;
-  border-radius: 12px;
-  font-size: 0.875rem;
-  line-height: 1.35;
-  color: #1f2a24;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 0.3); /* taste-skill-ignore: la burbuja flota sobre la captura */
-  animation: burbuja-llega 420ms var(--es-paso) both;
-  transition:
-    opacity 600ms var(--es-paso),
-    transform 600ms var(--es-paso);
 }
 
-.opcion__burbuja--cliente {
-  align-self: flex-start;
+.vista__cabeza b {
+  font-size: 0.9375rem;
+}
+
+.vista__cabeza span {
+  color: var(--es-roca);
+}
+
+.vista__lineas {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vista__lineas li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
   background: var(--es-blanco);
-  border-bottom-left-radius: 4px;
+  font-variant-numeric: tabular-nums;
 }
 
-.opcion__burbuja--asistente {
-  align-self: flex-end;
-  background: var(--wa-saliente);
-  border-bottom-right-radius: 4px;
+.vista__lineas li > span:first-child {
+  min-width: 0;
 }
 
-.opcion__burbuja--edad1 {
-  color: #3d4a43;
+.vista__lineas small {
+  display: block;
+  color: var(--es-roca);
+  font-size: 0.75rem;
 }
 
-.opcion__burbuja--sale {
-  opacity: 0;
-  transform: translateY(-10px);
+.vista__sub {
+  margin-top: -0.25rem;
+  padding-left: 1.25rem !important;
+  background: transparent !important;
+  color: var(--es-roca);
 }
 
-@keyframes burbuja-llega {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.96);
-  }
+.vista__lineas--agenda li {
+  justify-content: flex-start;
 }
 
-.opcion__cuerpo {
+.vista__lineas--agenda .vista__estado {
+  margin-left: auto;
+}
+
+.vista__hora {
+  flex: none;
+  width: 2.6rem;
+  font-weight: 700;
+}
+
+.vista__libre {
+  background: transparent !important;
+  color: var(--es-roca);
+  box-shadow: inset 0 0 0 1px var(--es-ceniza-2); /* taste-skill-ignore: hueco libre de la agenda */
+}
+
+.vista__pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.vista__estado {
+  flex: none;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--es-blanco);
+  color: var(--es-roca);
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--es-ceniza-2); /* taste-skill-ignore: borde de la insignia */
+}
+
+.vista__estado--ok {
+  color: #3f6b5f;
+  box-shadow: inset 0 0 0 1px #c6dcd4; /* taste-skill-ignore: borde de la insignia */
+}
+
+.vista__estado--info {
+  color: #1f5f8e;
+  box-shadow: inset 0 0 0 1px #bfd3e6; /* taste-skill-ignore: borde de la insignia */
+}
+
+.vista__estado--usado {
+  color: #a3166e;
+  box-shadow: inset 0 0 0 1px #e8c3da; /* taste-skill-ignore: borde de la insignia */
+}
+
+.oficio__cuerpo {
   display: flex;
   flex: 1;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.7rem;
-  padding: clamp(1.25rem, 1rem + 1.2vw, 2rem);
+  gap: 0.5rem;
+  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
 }
 
-.opcion__titulo {
+.oficio__titulo {
   margin: 0;
   font-family: var(--es-font-display);
-  font-size: clamp(1.4rem, 1.15rem + 0.9vw, 1.875rem);
+  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
   font-weight: 750;
   line-height: 1.1;
   letter-spacing: -0.025em;
-  text-wrap: balance;
 }
 
-.opcion__frase {
+.oficio__quienes {
   margin: 0;
-  max-width: 46ch;
-  font-size: 1.0625rem;
-  line-height: 1.5;
-}
-
-.opcion__oficios {
-  margin: 0 0 0.5rem;
   color: var(--es-text-secondary);
   font-size: 0.9375rem;
   line-height: 1.5;
 }
 
-/* Parece botón pero es parte del enlace (un botón dentro de un enlace es HTML inválido). */
-.opcion__ir {
+.oficio__hace {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.75rem 0 1.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.oficio__hace li {
+  position: relative;
+  padding-left: 1.2rem;
+}
+
+.oficio__hace li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 0.5rem;
+  height: 2px;
+  background: var(--es-text-secondary);
+}
+
+/* Parece un enlace con flecha pero es parte del enlace de la tarjeta. */
+.oficio__ir {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   margin-top: auto;
-  padding: 0.8rem 1.25rem;
-  border-radius: var(--es-radius-sm);
-  background: var(--es-magma);
-  color: var(--es-noche);
+  color: var(--es-rescoldo);
   font-weight: 700;
   font-size: 1rem;
-  transition: background-color 160ms ease;
 }
 
-.opcion__ir svg {
+.oficio__ir svg {
   width: 1.125rem;
   height: 1.125rem;
   flex: none;
@@ -1106,87 +1260,17 @@ a.logo:active {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .opcion:hover {
+  .oficio:hover {
     transform: translateY(-3px);
   }
 
-  .opcion:hover .opcion__ventana img {
-    transform: translateY(-18%);
+  .oficio:hover .vista {
+    transform: translateY(-4px);
   }
 
-  .opcion:hover .opcion__ir {
-    background: var(--es-primary-hover);
-  }
-
-  .opcion:hover .opcion__ir svg {
+  .oficio:hover .oficio__ir svg {
     transform: translateX(3px);
   }
-}
-
-/* Los oficios sin captura: una fila cada uno, mismo ancho que las tarjetas. */
-.otros {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(1rem, 0.75rem + 1vw, 1.5rem);
-  margin: clamp(1rem, 0.75rem + 1vw, 1.5rem) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-@media (min-width: 900px) {
-  .otros {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-.otro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  padding: 1.25rem 1.5rem;
-  border-radius: var(--radio);
-  background: var(--es-noche);
-}
-
-.otro__texto {
-  min-width: 0;
-  flex: 1 1 18rem;
-}
-
-.otro__titulo {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
-.otro__frase {
-  margin: 0.3rem 0 0;
-  color: var(--es-text-secondary);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-
-.otro__ir {
-  color: var(--es-rescoldo);
-  font-weight: 700;
-  font-size: 0.9375rem;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-  text-decoration-color: color-mix(in srgb, var(--es-rescoldo) 45%, transparent);
-  transition: text-decoration-color 160ms ease;
-}
-
-.otro__ir:hover {
-  text-decoration-color: var(--es-rescoldo);
-}
-
-.otro__ir:focus-visible {
-  outline: 3px solid var(--es-focus);
-  outline-offset: 3px;
-  border-radius: 4px;
 }
 
 /* ═════════════════════════ 5 · PLANES ═════════════════════════ */
@@ -1364,276 +1448,257 @@ a.logo:active {
 .copa {
   @include magma.noche;
 
+  position: relative;
+  overflow: hidden;
   background: var(--es-noche);
   color: var(--es-text-primary);
-  padding-top: clamp(4.5rem, 3rem + 5vw, 8rem);
 }
 
-.copa__reja {
-  display: grid;
-  gap: clamp(2.5rem, 1.5rem + 3vw, 4rem);
-  padding-bottom: clamp(4rem, 3rem + 4vw, 7rem);
-}
-
-@media (min-width: 960px) {
-  .copa__reja {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    align-items: start;
-  }
+.copa__dentro {
+  position: relative;
+  z-index: 1;
+  padding-block: clamp(4.5rem, 3rem + 5vw, 8rem);
 }
 
 .copa__texto {
-  position: relative;
+  max-width: 34rem;
 }
 
-/* La letra de la noche: Bricolage condensada al 75 %, peso 800, solo en tamaños grandes. */
+/* Como el afiche: Bricolage a ancho normal, «Copa» en ceniza y «EscalApp» en magma (a este
+   tamaño el 4,67:1 sobre noche alcanza de sobra). */
 .copa__titulo {
   margin: 0;
   font-family: var(--es-font-display);
   font-size: clamp(3rem, 2rem + 4.5vw, 5.75rem);
   font-weight: 800;
-  font-stretch: 75%;
-  font-variation-settings: 'wdth' 75;
-  line-height: 0.92;
-  letter-spacing: -0.02em;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.copa__titulo span {
+  display: block;
+}
+
+.copa__marca {
+  color: var(--es-magma);
 }
 
 .copa__entrada {
-  margin: 1.5rem 0 0;
-  max-width: 46ch;
+  margin: 1.5rem 0 2rem;
+  max-width: 44ch;
   font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
   line-height: 1.55;
   color: var(--es-text-secondary);
 }
 
-.copa__datos {
-  display: grid;
-  gap: 0.5rem;
-  margin: 1.5rem 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 1rem;
+.copa__boton {
+  gap: 0.6rem;
 }
 
-.copa__datos li {
-  position: relative;
-  padding-left: 1.25rem;
+.copa__boton svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  transition: transform 220ms var(--es-paso);
 }
 
-.copa__datos li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.5em;
-  width: 0.55rem;
-  height: 0.55rem;
-  background: var(--es-magma);
-  clip-path: polygon(0 30%, 100% 0, 100% 70%, 0 100%); /* el corte inclinado del isotipo */
+@media (hover: hover) and (pointer: fine) {
+  .copa__boton:hover svg {
+    transform: translateX(3px);
+  }
 }
 
-.copa__acciones {
-  margin-top: 2rem;
-}
-
-/* ── La tabla (de ejemplo) ── */
-.tabla {
-  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-  border-radius: var(--radio);
-  background: var(--es-basalto);
-}
-
-.tabla__cabeza {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.tabla__titulo {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
-.tabla__ejemplo {
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
+.copa__nota {
+  margin: 0.9rem 0 0;
   color: var(--es-text-secondary);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  box-shadow: inset 0 0 0 1px var(--es-border-strong); /* taste-skill-ignore: marca de «dato de ejemplo» */
-}
-
-.tabla__t {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0 4px;
   font-size: 0.9375rem;
 }
 
-.tabla__t th {
-  padding: 0 0.75rem 0.4rem;
-  color: var(--es-text-secondary);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  text-align: left;
-}
-
-.tabla__t td {
-  padding: 0.7rem 0.75rem;
-  background: var(--es-basalto-2);
-}
-
-.tabla__t td:first-child {
-  border-radius: 8px 0 0 8px;
-}
-
-.tabla__t td:last-child {
-  border-radius: 0 8px 8px 0;
-}
-
-.tabla__t .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.tabla__pos {
-  width: 2.5rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--es-text-secondary);
-}
-
-.tabla__lider .tabla__pos {
-  color: var(--es-rescoldo);
-  box-shadow: inset 4px 0 0 var(--es-magma); /* taste-skill-ignore: marcador del primero, sin desenfoque */
-}
-
-.tabla__equipo {
-  display: block;
-  font-weight: 700;
-}
-
-.tabla__ciudad {
-  display: block;
-  color: var(--es-text-secondary);
-  font-size: 0.8125rem;
-}
-
-.tabla__puntos {
-  font-weight: 700;
-}
-
-.final {
-  margin-top: 1.25rem;
-  padding: 1rem;
-  border-radius: 10px;
-  background: var(--es-noche);
-}
-
-.final__titulo {
-  margin: 0 0 0.6rem;
-  color: var(--es-text-secondary);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.final__duelo {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.final__eq {
-  display: flex;
-  justify-content: space-between;
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
-  background: var(--es-basalto);
-  font-weight: 600;
-}
-
-.final__eq b {
-  font-variant-numeric: tabular-nums;
-}
-
-.final__eq--gana b {
-  color: var(--es-rescoldo);
-}
-
-/* El pulpo plano de Magma (`pulpo-magma.svg`): ceniza delante y tres capas de estratos detrás.
-   Respira despacio, como la mascota de siempre; quieto con movimiento reducido. */
+/* El pulpo grande, cortado por el borde derecho y por el pie de la sección. */
 .copa__pulpo {
-  display: block;
-  width: clamp(120px, 10vw + 60px, 190px);
+  position: absolute;
+  right: clamp(-9rem, -4rem - 4vw, -3rem);
+  bottom: clamp(-10rem, -5rem - 5vw, -4rem);
+  width: clamp(420px, 22rem + 18vw, 640px);
   height: auto;
-  margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  pointer-events: none;
 }
 
+/* Hasta 960 px el texto ocupa el ancho: el pulpo pasa debajo, asomando desde el pie. */
 @media (max-width: 959px) {
+  .copa__dentro {
+    padding-bottom: 15rem;
+  }
+
   .copa__pulpo {
-    width: 112px;
-    margin-top: 2.25rem;
+    right: -4rem;
+    bottom: -7rem;
+    width: 330px;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .copa__pulpo {
-    animation: pulpo-respira 5.5s ease-in-out infinite;
-  }
+/* ═════════════════════════ 7 · EL CIERRE ═════════════════════════ */
+
+/* El bloque se para sobre el pie: la noche del pie asoma bajo su base. */
+.cierre {
+  padding-top: clamp(4rem, 3rem + 4vw, 6.5rem);
+  background: linear-gradient(
+    180deg,
+    var(--es-bg) 0 calc(100% - clamp(3rem, 2rem + 4vw, 6rem)),
+    var(--es-noche) 0
+  ); /* taste-skill-ignore: dos campos planos con corte duro, no un degradado */
 }
 
-@keyframes pulpo-respira {
-  50% {
-    transform: translateY(-5px);
-  }
-}
-
-/* ═════════════════════════ CIERRE Y PIE ═════════════════════════ */
-
-.pie {
+.cierre__bloque {
   @include magma.noche;
 
+  display: grid;
+  gap: 2.5rem;
+  padding: clamp(2.25rem, 1.5rem + 3vw, 4rem) clamp(1.25rem, 0.5rem + 4vw, 4rem);
+  border-radius: var(--radio);
   background: var(--es-basalto);
   color: var(--es-text-primary);
-}
-
-.pie__dentro {
-  display: grid;
-  gap: 3rem;
-  padding-block: clamp(4rem, 3rem + 4vw, 6.5rem);
+  box-shadow: inset 0 4px 0 var(--es-magma); /* taste-skill-ignore: la raya magma del bloque destacado */
 }
 
 @media (min-width: 900px) {
-  .pie__dentro {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    align-items: start;
+  .cierre__bloque {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 1rem + 4vw, 5rem);
+    align-items: center;
   }
 }
 
-.pie__titulo {
+.cierre__titulo {
   margin: 0;
-  max-width: 18ch;
+  max-width: 16ch;
   font-family: var(--es-font-display);
-  font-size: clamp(2rem, 1.45rem + 2.2vw, 3.25rem);
-  font-weight: 750;
+  font-size: clamp(2rem, 1.45rem + 2.2vw, 3rem);
+  font-weight: 800;
   line-height: 1.04;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
-.pie__texto {
-  margin: 1.25rem 0 1.75rem;
-  max-width: 48ch;
+.cierre__texto {
+  margin: 1rem 0 1.75rem;
+  max-width: 44ch;
   color: var(--es-text-secondary);
-  font-size: 1.0625rem;
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
   line-height: 1.55;
 }
 
-.pie__marca {
+.cierre__whatsapp {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 0.75rem;
+  color: var(--es-text-primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: border-color 160ms ease;
+}
+
+.cierre__whatsapp svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  color: var(--wa-verde);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cierre__whatsapp:hover {
+    border-bottom-color: var(--es-magma);
+  }
+}
+
+.cierre__whatsapp:focus-visible {
+  outline: 3px solid var(--es-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* El mes de prueba: cuatro momentos sobre un hilo, cada uno con su nudo. */
+.calendario {
   display: grid;
-  align-content: start;
-  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendario__paso {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0 0 1.35rem 2.1rem;
+}
+
+.calendario__paso:last-child {
+  padding-bottom: 0;
+}
+
+.calendario__paso::before {
+  content: '';
+  position: absolute;
+  left: 0.2rem;
+  top: 0.3rem;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--es-roca-noche); /* taste-skill-ignore: anillo del nudo */
+}
+
+.calendario__paso:last-child::before {
+  background: var(--es-magma);
+  box-shadow: none;
+}
+
+.calendario__paso:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(0.2rem + 4.5px);
+  top: 1.2rem;
+  bottom: 0.15rem;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--es-border-strong);
+}
+
+.calendario__cuando {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--es-rescoldo);
+}
+
+.calendario__que {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+/* ═════════════════════════ EL PIE ═════════════════════════ */
+
+.pie {
+  @include magma.noche;
+
+  padding-block: clamp(3rem, 2rem + 3vw, 4.5rem) 2rem;
+  background: var(--es-noche);
+  color: var(--es-text-secondary);
+}
+
+.pie__fila {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .pie__fila {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    column-gap: 3rem;
+  }
 }
 
 .pie__logo {
@@ -1643,79 +1708,101 @@ a.logo:active {
 }
 
 .pie__lema {
-  margin: 0;
-  color: var(--es-text-secondary);
+  margin: 0.9rem 0 0;
+  max-width: 34ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
 .pie__nav {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.25rem 1.5rem;
-  margin-top: 0.5rem;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0 2rem;
 }
 
 .pie__nav a,
 .pie__legal-enlaces a {
-  padding: 0.4rem 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.pie__nav a {
+  justify-self: start;
+  padding: 0;
   color: var(--es-text-primary);
   font-size: 0.9375rem;
+  font-weight: 600;
   text-decoration: none;
   text-underline-offset: 5px;
 }
 
-.pie__nav a:hover,
-.pie__legal-enlaces a:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--es-magma);
-  text-decoration-thickness: 2px;
+@media (hover: hover) and (pointer: fine) {
+  .pie__nav a:hover,
+  .pie__legal-enlaces a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--es-magma);
+    text-decoration-thickness: 2px;
+  }
 }
 
 .pie__nav a:focus-visible,
-.pie__legal-enlaces a:focus-visible,
-.pie__whatsapp:focus-visible {
+.pie__legal-enlaces a:focus-visible {
   outline: 3px solid var(--es-focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
   border-radius: 4px;
 }
 
+/* El WhatsApp en su verde, como en `/restaurantes`. */
 .pie__whatsapp {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  justify-self: start;
-  margin-top: 0.5rem;
-  padding: 0.6rem 1rem;
-  border-radius: var(--es-radius-sm);
-  background: var(--es-basalto-2);
-  color: var(--es-text-primary);
-  font-weight: 600;
+  min-height: 44px;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  background: var(--wa-verde);
+  color: #0b2b19;
+  font-size: 0.9375rem;
+  font-weight: 700;
   text-decoration: none;
-  transition: transform 160ms var(--es-paso);
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    transform 160ms var(--es-paso);
 }
 
 .pie__whatsapp:active {
   transform: scale(0.97);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .pie__whatsapp:hover {
+    background: #4ee07f;
+  }
+}
+
+.pie__whatsapp:focus-visible {
+  outline: 3px solid var(--es-ceniza-noche);
+  outline-offset: 3px;
+}
+
 .pie__whatsapp svg {
-  width: 1.25rem;
-  height: 1.25rem;
-  color: var(--wa-verde);
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
 }
 
 .pie__legal {
-  background: var(--es-noche);
-  color: var(--es-text-secondary);
-  font-size: 0.875rem;
-}
-
-.pie__legal-fila {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  padding-block: 1.25rem;
+  gap: 0.25rem 2rem;
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  box-shadow: inset 0 1px 0 var(--es-border); /* taste-skill-ignore: separa la barra legal */
+  font-size: 0.875rem;
 }
 
 .pie__legal p {
@@ -1725,12 +1812,13 @@ a.logo:active {
 .pie__legal-enlaces {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
+  gap: 0 1.25rem;
 }
 
 .pie__legal-enlaces a {
   color: var(--es-text-secondary);
-  font-size: 0.875rem;
+  text-decoration: none;
+  text-underline-offset: 5px;
 }
 
 /* ── El botón flotante de WhatsApp ── */
@@ -1762,28 +1850,44 @@ a.logo:active {
   }
 }
 
+/* Anillo doble: el botón flota sobre fondos claros y oscuros, así que una raya clara pegada y una
+   oscura por fuera dan ≥ 3:1 sobre cualquiera de los dos. */
 .flotante:focus-visible {
-  outline: 3px solid var(--es-magma-600);
-  outline-offset: 3px;
+  outline: 3px solid var(--es-noche);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--es-blanco); /* taste-skill-ignore: anillo de foco, sin desenfoque */
 }
 
 .flotante svg {
   width: 1.6rem;
   height: 1.6rem;
+  fill: currentColor;
 }
 
 /* ═════════════════════════ LA PRUEBA (ventana) ═════════════════════════ */
 
+/* Un `<dialog>` modal que ocupa toda la ventana: su fondo oscuro es el propio dialog (así un clic
+   ahí lo cierra) y el `::backdrop` del navegador queda transparente. */
 .capa {
   position: fixed;
   inset: 0;
   z-index: 50;
   display: grid;
   place-items: center;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
   padding: var(--r-gutter);
+  border: 0;
   background: rgb(15 17 19 / 78%);
+  color: inherit;
   overflow-y: auto;
-  animation: capa-entra 180ms ease both;
+}
+
+.capa::backdrop {
+  background: transparent;
 }
 
 .capa__caja {
@@ -1797,7 +1901,16 @@ a.logo:active {
   background: var(--es-bg-card);
   color: var(--es-text-primary);
   box-shadow: 0 24px 60px rgb(0 0 0 / 0.35); /* taste-skill-ignore: la ventana flota */
-  animation: caja-entra 220ms var(--es-paso) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .capa {
+    animation: capa-entra 180ms ease both;
+  }
+
+  .capa__caja {
+    animation: caja-entra 220ms var(--es-paso) both;
+  }
 }
 
 .capa__cerrar {
@@ -1806,8 +1919,8 @@ a.logo:active {
   right: 0.75rem;
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border: 0;
   border-radius: 8px;
   background: var(--es-bg);
@@ -1865,7 +1978,7 @@ a.logo:active {
   width: 100%;
   min-height: 44px;
   padding: 0.6rem 0.75rem;
-  border: 2px solid var(--es-border);
+  border: 2px solid var(--es-border-strong); /* 3,4:1 sobre blanco */
   border-radius: 8px;
   background: var(--es-bg-card);
   color: var(--es-text-primary);
@@ -1874,10 +1987,17 @@ a.logo:active {
   caret-color: var(--es-magma);
 }
 
-.campo input:focus,
-.campo select:focus {
-  outline: none;
-  border-color: var(--es-accent);
+/* En noche el borde fuerte de siempre (24 %) se queda corto para un campo: 40 % da ~4:1. */
+:host-context(html[data-tema='oscuro']) .campo input,
+:host-context(html[data-tema='oscuro']) .campo select {
+  border-color: rgb(255 255 255 / 0.4);
+}
+
+.campo input:focus-visible,
+.campo select:focus-visible {
+  outline: 3px solid var(--es-focus);
+  outline-offset: 2px;
+  border-color: var(--es-text-primary);
 }
 
 .campo__codigo {
@@ -1930,7 +2050,6 @@ a.logo:active {
 
 /* ── Quietud ── */
 @media (prefers-reduced-motion: reduce) {
-  .opcion__burbuja,
   .grafica__barra,
   .panel__marco,
   .capa,
@@ -1938,8 +2057,8 @@ a.logo:active {
     animation: none;
   }
 
-  .opcion:hover,
-  .opcion:hover .opcion__ventana img,
+  .oficio:hover,
+  .oficio:hover .vista,
   a.logo:hover,
   a.logo:hover .logo__img--insignia {
     transform: none;
