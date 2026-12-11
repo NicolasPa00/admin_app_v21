@@ -21,7 +21,7 @@
 //                    base de las gráficas. Verde frío y apagado: acompaña a la noche sin chocar.
 //   MAGMA            (#e8401f)  la MARCA, escasa: el logo, la raya del ítem activo del menú, la
 //                    insignia «Nuevo», el dato que la pantalla quiere señalar (una serie de una
-//                    gráfica, la tarjeta destacada) y el filo de la tarjeta de EscalApp. Nunca un
+//                    gráfica; la cabecera de la tarjeta destacada ya NO) y el filo de la tarjeta de EscalApp. Nunca un
 //                    botón, nunca un paso del ratón, nunca un fondo de fila. Dos manchas por
 //                    pantalla como mucho.
 //
@@ -787,7 +787,7 @@ a.btn:not(.btn--link) {
 //
 // Tres alturas, cada una para una jerarquía (nunca la misma tarjeta para todo):
 //   .es-card                 normal: blanca, flota, sin borde.
-//   .es-card--destacada      el dato principal de la pantalla: cabecera rescoldo + cuerpo blanco
+//   .es-card--destacada      el dato principal de la pantalla: cabecera neutra (basalto tenue) + cuerpo blanco
 //                            (`__cab` y `__cuerpo`). Una, como mucho dos, por pantalla.
 //   .es-capa                 lo secundario DENTRO de una tarjeta: hundida, sin sombra.
 // Sin ícono en recuadro tintado arriba de cada tarjeta: si algo identifica la tarjeta es el logo
@@ -811,24 +811,27 @@ a.btn:not(.btn--link) {
     gap: 2px var(--spacing-md);
     flex-wrap: wrap;
     padding: 12px 20px;
-    // Ronda 2 (2026-12-11): ya no noche. Rescoldo claro con un filo magma abajo: la tarjeta que
-    // destaca lo hace con el calor de la marca, no con negro. Texto noche (16,8:1).
-    background-color: var(--color-rescoldo-bg);
+    // Ronda 5 (2026-12-11): NEUTRA. Antes salmón con raya magma y dato en ladrillo («no se mira
+    // bien»). Ahora basalto tenue (superficie hundida) con un filo fino gris; el magma no entra.
+    // La jerarquía la dan el peso del título y el cuerpo blanco con la cifra grande.
+    background-color: var(--color-surface-sunken);
     color: var(--color-text-primary);
-    box-shadow: inset 0 -2px 0 var(--color-accent);
+    border-bottom: 1px solid var(--color-border);
 
     h2,
     h3 {
       margin: 0;
       font-size: 0.9375rem;
-      font-weight: 650;
+      font-weight: 700;
       color: inherit;
     }
   }
 
+  // Dato de la derecha: gris secundario (#3f4449 sobre #f5f5f3 ≈ 8,4:1). Si hay que llamar la
+  // atención, frailejón-texto en una clase aparte; nunca magma.
   &__cab-extra {
     font-size: var(--font-size-sm);
-    color: var(--color-ladrillo);
+    color: var(--color-text-secondary);
   }
 
   &__cuerpo {
