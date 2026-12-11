@@ -1,0 +1,162 @@
+/* ============================================================================
+   Identidad «Magma» de la landing de EscalApp (2026-12-10)
+
+   Fuente: entregables/maquetas/identidad-plataforma/ronda-2/3-galeras/tokens.css (paleta medida) y
+   entregables/maquetas/identidad-magma/PLAN.md (encargo).
+
+   Se activa POR PÁGINA: la hoja de una página hace `@use '../shared/magma'` y llama a
+   `@include magma.tokens` en su `:host`. Nada va a `:root`, así que `/restaurantes` (Vino y
+   uchuva, en otra rama), `/reservas` y `/celulares` no se enteran hasta que se pasen a propósito.
+
+   Los NOMBRES son los `--es-*` de `src/styles/tokens.css` (`--es-bg`, `--es-text-primary`,
+   `--es-primary`…): dentro de una página Magma valen Magma, fuera siguen valiendo lo de siempre.
+   Los componentes compartidos que leen `--es-*` como respaldo (el selector de ciclo) se pintan
+   solos. El sistema `--color-*` del panel NO se toca ni se lee aquí.
+
+   Dos registros, como en la lámina:
+     · claro  — ceniza de fondo, blanco en tarjetas, basalto en letra y botón. El magma marca.
+     · noche  — noche de fondo, basalto en tarjetas, ceniza-noche en letra. El magma sube (botón
+                principal en magma con texto NOCHE, 4,67:1) y los estratos cierran la pieza.
+   `@include magma.noche` en una sección la pasa a la noche; el modo oscuro de la página lo aplica
+   a todo el `:host`.
+
+   Contrastes (WCAG 2.x, medidos en la lámina):
+     basalto #1E2124 sobre ceniza 13,79:1 · sobre blanco 16,18:1
+     roca #5B6167 sobre ceniza 5,34:1 · sobre blanco 6,27:1
+     magma-600 #B02D12 sobre blanco 6,50:1 · sobre ceniza 5,54:1   ← texto naranja en claro
+     ceniza-noche #E9ECEE sobre noche 15,95:1
+     roca-noche #A2A8AD sobre noche 7,88:1 · sobre basalto 6,73:1
+     rescoldo #FFB4A3 sobre noche 11,09:1                            ← texto naranja en noche
+     magma #E8401F sobre noche 4,67:1 → como TEXTO solo ≥ 24 px
+   ============================================================================ */
+
+@mixin paleta {
+  --es-noche: #0f1113;
+  --es-noche-2: #16191c;
+  --es-basalto: #1e2124;
+  --es-basalto-2: #2a2e32;
+  --es-roca: #5b6167;
+  --es-roca-clara: #868c92;
+  --es-roca-noche: #a2a8ad;
+  --es-ceniza: #eceded;
+  --es-ceniza-2: #dfe1e2;
+  --es-ceniza-noche: #e9ecee;
+  --es-blanco: #ffffff;
+
+  --es-magma-50: #fff0ec;
+  --es-magma-300: #ffb4a3; /* rescoldo */
+  --es-magma-500: #e8401f; /* magma */
+  --es-magma-600: #b02d12;
+  --es-magma-700: #8f2410; /* ladrillo */
+  --es-magma: var(--es-magma-500);
+  --es-rescoldo: var(--es-magma-300);
+  --es-ladrillo: var(--es-magma-700);
+
+  /* Frailejón: el verde frío de la paleta, para lo que NO es magma (requisitos, «gracias», un
+     oficio). Relleno #4D8072 (4,52:1 sobre blanco, solo para piezas grandes o iconos); texto
+     #2F5248 (8,7:1 sobre blanco · 7,4:1 sobre ceniza). */
+  --es-frailejon: #4d8072;
+  --es-frailejon-700: #2f5248;
+
+  /* Series de datos sobre basalto o noche (siempre con etiqueta). */
+  --es-serie-1: #e8401f;
+  --es-serie-2: #4fa3d9;
+  --es-serie-3: #e9c400;
+
+  /* El verde de WhatsApp: solo el glifo y el botón flotante. No es «éxito». */
+  --es-whatsapp: #25d366;
+  --es-whatsapp-texto: #0b6b3a;
+
+  --es-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --es-font-display: 'Bricolage Grotesque', 'Bricolage respaldo', 'Inter', sans-serif;
+
+  --es-radius-sm: 6px;
+  --es-radius-md: 10px;
+  --es-radius-lg: 14px;
+  --es-radius-full: 9999px;
+  --es-paso: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Tres capas planas 300/500/700. Una vez por pieza y al pie. */
+  --es-estratos: linear-gradient(
+    180deg,
+    #ffb4a3 0 33.4%,
+    #e8401f 33.4% 66.7%,
+    #8f2410 66.7% 100%
+  ); /* taste-skill-ignore: son tres franjas planas, no un degradado */
+}
+
+/* Registro claro (producto de día). */
+@mixin claro {
+  --es-bg: var(--es-ceniza);
+  --es-bg-card: var(--es-blanco);
+  --es-bg-elevated: var(--es-blanco);
+  --es-surface-alt: #f6f7f7;
+  --es-text-primary: var(--es-basalto);
+  --es-text-secondary: var(--es-roca);
+  --es-border: var(--es-ceniza-2);
+  --es-border-strong: #868c92;
+  --es-primary: var(--es-basalto);
+  --es-primary-hover: var(--es-basalto-2);
+  --es-on-primary: var(--es-blanco);
+  --es-accent: var(--es-magma);
+  --es-accent-text: var(--es-magma-600);
+  --es-focus: var(--es-magma-600);
+  /* Las tarjetas del oficio y el icono: cuadro basalto. */
+  --es-solido: var(--es-basalto);
+  --es-on-solido: var(--es-ceniza-noche);
+  color-scheme: light;
+}
+
+/* Registro noche (marca y comunidad). */
+@mixin noche {
+  --es-bg: var(--es-noche);
+  --es-bg-card: var(--es-basalto);
+  --es-bg-elevated: var(--es-basalto-2);
+  --es-surface-alt: var(--es-noche-2);
+  --es-text-primary: var(--es-ceniza-noche);
+  --es-text-secondary: var(--es-roca-noche);
+  --es-border: rgb(255 255 255 / 0.1);
+  --es-border-strong: rgb(255 255 255 / 0.24);
+  --es-primary: var(--es-magma);
+  --es-primary-hover: #f05a3a;
+  --es-on-primary: var(--es-noche);
+  --es-accent: var(--es-magma);
+  --es-accent-text: var(--es-rescoldo);
+  --es-focus: var(--es-rescoldo);
+  --es-solido: var(--es-basalto-2);
+  --es-on-solido: var(--es-ceniza-noche);
+  color-scheme: dark;
+}
+
+/* Todo junto, para el `:host` de una página Magma. */
+@mixin tokens {
+  @include paleta;
+  @include claro;
+}
+
+/* Las tres franjas planas al pie de una pieza en noche. Escalonadas con el corte inclinado del
+   isotipo: cada capa entra un poco más a la derecha que la de arriba. */
+@mixin estratos($alto: 18px) {
+  display: grid;
+  grid-template-rows: repeat(3, calc(#{$alto} / 3));
+  height: $alto;
+
+  > i {
+    display: block;
+  }
+
+  > i:nth-child(1) {
+    background: var(--es-rescoldo);
+    margin-left: 0;
+  }
+
+  > i:nth-child(2) {
+    background: var(--es-magma);
+    margin-left: 4%;
+  }
+
+  > i:nth-child(3) {
+    background: var(--es-ladrillo);
+    margin-left: 8%;
+  }
+}

@@ -2,36 +2,60 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  PLATFORM_ID,
   afterNextRender,
+  effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AssetService } from '../../core/services/asset.service';
 import { SeoService } from '../../core/services/seo.service';
 import { montarEntradas } from '../shared/entradas';
 import { abrirPruebaSiLaPiden } from '../shared/abrir-prueba';
-import { precioAnual } from '../shared/ciclo';
+import {
+  Ciclo,
+  MESES_GRATIS,
+  ahorroAnual,
+  equivalenteMensual,
+  precioAnual,
+  precioDelCiclo,
+  sufijoCiclo,
+} from '../shared/ciclo';
+import { CicloSelectorComponent } from '../shared/ciclo-selector.component';
+import { TRAMOS_FE } from '../shared/facturacion';
 import { TemaSelectorComponent } from '../shared/tema-selector.component';
 import { PruebaGratisStore } from '../shared/prueba-gratis.store';
 import { environment } from '../../../environments/environment';
 
 /**
- * La página madre — `/inicio`.
+ * La página madre — `/` (antes `/inicio`).
  *
- * Su único trabajo es repartir al visitante: una pregunta («¿cómo trabaja tu negocio?»), dos
- * respuestas con su captura real y su botón, y lo que es igual en las dos. El detalle de cada plan,
- * la calculadora de mensajes y el relevo de pantallas viven en `/restaurantes` y `/reservas`; aquí
- * repetirlos competiría con ellas.
+ * ## Identidad Magma (2026-12-10)
+ *
+ * Desde la rama `feature/identidad-magma` esta página es la nueva cara de EscalApp: noche, basalto,
+ * ceniza y el magma como marca (`shared/_magma.scss`, activado solo en esta página). El SISTEMA es
+ * el protagonista: la portada enseña una vista del panel construida en HTML, no un adorno. Orden:
+ * portada en noche con el panel · negocios que ya lo usan · «Un sistema, todo conectado» (un cobro
+ * recorriendo caja, inventario, factura y WhatsApp) · los tres oficios con el mismo rango
+ * (restaurantes, citas, tecnología) · planes con su ciclo · la Copa EscalApp · cierre con el mes de
+ * prueba y pie. `/restaurantes` NO usa esta identidad.
+ *
+ * Ronda 2 (2026-12-10, comentarios del dueño): sin franjas de estratos, sin gimnasios, sin tabla de
+ * la Copa y con el título de la Copa a ancho normal, como el afiche.
+ *
+ * Su trabajo es repartir al visitante a la página de su oficio. El detalle de cada plan, la
+ * calculadora de mensajes y el relevo de pantallas viven en `/restaurantes`, `/reservas` y
+ * `/celulares`; aquí repetirlos competiría con ellas.
  *
  * ## Estado
  *
- * Es una ruta NUEVA, sin tocar `/` (la landing viva), a propósito: mismo criterio con que se
- * publicó `/restaurantes` («con la landing / intacta hasta que se valide»). Cuando se apruebe, el
- * cambio es mover esta ruta a `path: ''` y decidir qué se hace con las secciones de la landing
- * vieja; ver `admin_ws/docs/landing-reservas.md` §6.
+ * Es la ruta `''` (la portada) desde 2026-10-27. La identidad Magma vive en la rama
+ * `feature/identidad-magma`, sin desplegar: el dueño la revisa antes de publicarla.
  *
  * ## Lo que NO ofrece
  *
@@ -40,111 +64,211 @@ import { environment } from '../../../environments/environment';
  * sigue en el botón flotante y en el pie.
  */
 
-/** Una de las dos respuestas a «¿cómo trabaja tu negocio?». */
-interface Opcion {
-  id: 'restaurantes' | 'reservas';
+/**
+ * Uno de los tres oficios que atendemos hoy, con el mismo rango: título, a quién sirve, tres cosas
+ * concretas que hace y el enlace a su página. La vista de arriba de cada tarjeta es un recorte de
+ * SU pantalla clave hecho en HTML (`data-ui`), así se ve nítida a cualquier tamaño.
+ */
+interface Oficio {
+  id: 'restaurantes' | 'reservas' | 'tecnologia';
+  /** El oficio, como antetítulo. */
   titulo: string;
-  frase: string;
-  /** Los oficios que atiende, tal como los lista la landing viva. */
-  oficios: string[];
-  /** La captura (nombre dentro de `images/producto/`, sin ancho ni extensión). */
-  imagen: string;
-  alt: string;
+  /** La frase que le habla a ese dueño: lo primero que se lee de la tarjeta. */
+  gancho: string;
+  quienes: string;
+  hace: string[];
   ruta: string;
   boton: string;
-  /**
-   * La conversación de ejemplo que corre en bucle sobre la captura: escrita, no de un cliente real,
-   * con el orden real del asistente de cada motor.
-   */
-  chat: Mensaje[];
 }
 
-interface Mensaje {
-  de: 'cliente' | 'asistente';
-  texto: string;
-}
-
-/** Un mensaje tal como se pinta: su posición en la conversación y cuántos han llegado después. */
-interface MensajeVisible extends Mensaje {
-  i: number;
-  edad: number;
-  sale: boolean;
-}
-
-/** Cuántos mensajes se ven a la vez: dos, para que la captura de debajo se siga viendo. */
-const VENTANA_CHAT = 2;
-/** Cada cuánto llega el siguiente mensaje. */
-const RITMO_CHAT_MS = 1900;
-
-interface Comun {
-  titulo: string;
-  texto: string;
-}
-
-// Las dos tarjetas dicen lo mismo con la misma forma (título corto con «y más», una frase, cuatro
-// oficios): así quedan del mismo alto y se comparan de un vistazo.
-const OPCIONES: Opcion[] = [
+const OFICIOS: Oficio[] = [
   {
     id: 'restaurantes',
-    titulo: 'Restaurantes, cafeterías y más',
-    frase:
-      'Pedidos, mesas, cocina, caja e inventario. El asistente toma el pedido por WhatsApp y lo deja en tu caja.',
-    oficios: ['Restaurante', 'Comidas rápidas', 'Cafetería', 'Bar'],
-    imagen: 'pedidos',
-    alt: 'Pantalla de despacho de EscalApp: una tarjeta por pedido, con el cliente, los productos, el total y el botón de cobrar.',
+    titulo: 'Restaurantes',
+    gancho: 'El pedido llega solo a tu caja.',
+    quienes: 'Restaurantes, comidas rápidas, cafeterías y bares',
+    hace: [
+      'Mesas, para llevar y domicilios en una sola pantalla',
+      'La comanda llega a cocina y el inventario se descuenta solo',
+      'El asistente toma el pedido por WhatsApp y lo deja en tu caja',
+    ],
     ruta: '/restaurantes',
     boton: 'Ver EscalApp para restaurantes',
-    // El #0084 «para llevar» de $24.000 es la primera tarjeta de la captura de Despacho de debajo.
-    chat: [
-      { de: 'cliente', texto: 'Hola, ¿ya están atendiendo?' },
-      { de: 'asistente', texto: '¡Hola! Sí, ya estamos atendiendo. ¿Qué te provoca hoy?' },
-      { de: 'cliente', texto: 'Una hamburguesa doble para llevar, porfa' },
-      { de: 'asistente', texto: 'Hamburguesa doble para llevar, $24.000. ¿Te la confirmo?' },
-      { de: 'cliente', texto: 'Sí, dale' },
-      { de: 'asistente', texto: 'Listo, quedó el pedido #0084. Te aviso cuando esté.' },
-    ],
   },
   {
     id: 'reservas',
-    titulo: 'Barberías, salones, spas y más',
-    frase:
-      'Agenda, caja, informes y una página para que te agenden solos. El asistente agenda la cita por WhatsApp.',
-    oficios: ['Barbería', 'Salón de belleza', 'Spa', 'Estética'],
-    imagen: 'reserva-agenda',
-    alt: 'Agenda de EscalApp: una columna por profesional con las citas del día, el cliente, el servicio y su estado.',
+    titulo: 'Negocios de citas',
+    gancho: 'Tu agenda se llena mientras atiendes.',
+    quienes: 'Barberías, salones de belleza, spas y estética',
+    hace: [
+      'Agenda por profesional, con el recordatorio un día antes',
+      'Una página propia para que tus clientes agenden solos',
+      'Caja e informes de lo que hizo cada profesional',
+    ],
     ruta: '/reservas',
     boton: 'Ver EscalApp para negocios de citas',
-    // El orden del asistente de reserva: servicio, día y hora con su profesional, nombre.
-    chat: [
-      { de: 'cliente', texto: 'Hola, buenas' },
-      { de: 'asistente', texto: '¡Hola! ¿Qué servicio quieres agendar?' },
-      { de: 'cliente', texto: 'Corte y barba, mañana en la mañana' },
-      { de: 'asistente', texto: 'Tengo a las 10:30 con Camila. ¿Te sirve?' },
-      { de: 'cliente', texto: 'Sí, perfecto' },
-      { de: 'asistente', texto: 'Listo, quedó agendada. Te la recuerdo un día antes.' },
+  },
+  {
+    id: 'tecnologia',
+    titulo: 'Negocios de tecnología',
+    gancho: 'Cada equipo, con su IMEI y su garantía.',
+    quienes: 'Tiendas de celulares, tecnología y repuestos',
+    hace: [
+      'Inventario por IMEI o serial, nuevos y usados',
+      'Garantías, separados y servicio técnico con su orden',
+      'Factura electrónica con el IVA bien puesto en cada venta',
     ],
+    ruta: '/celulares',
+    boton: 'Ver EscalApp para tecnología',
   },
 ];
 
 /** «27999» → «$27.999», para los precios escritos en los textos de abajo. */
 const pesos = (v: number) => `$${new Intl.NumberFormat('es-CO').format(v)}`;
 
-const COMUNES: Comun[] = [
+/**
+ * «Un sistema, todo conectado»: UN cobro recorriendo el sistema. Cada paso dice qué pasa y el dato
+ * que le llega del anterior (la misma mesa 4 de principio a fin), para que se vea la conexión.
+ */
+interface Paso {
+  modulo: string;
+  dato: string;
+  texto: string;
+}
+
+const RECORRIDO: Paso[] = [
   {
-    titulo: 'Tu WhatsApp contesta solo',
-    texto:
-      'El asistente responde a cualquier hora y deja el pedido o la cita en tu sistema, sin que nadie la copie a mano. Viene en el plan con asistente.',
+    modulo: 'Caja',
+    dato: 'Mesa 4 · $48.000',
+    texto: 'Cobras en efectivo, tarjeta o transferencia y cierras la caja con el arqueo hecho.',
   },
   {
-    titulo: 'Lo pruebas 30 días sin pagar',
-    texto: 'No pedimos tarjeta ni firmas contrato. Usas el sistema completo y al final eliges el plan.',
+    modulo: 'Inventario',
+    dato: '−2 panes · −300 g de carne',
+    texto: 'La venta descuenta lo que gastó. Ves qué se acaba y cuánto ganas en cada plato.',
   },
   {
-    titulo: 'Los mismos planes y precios',
-    texto:
-      `Emprendedor a ${pesos(27999)} al mes y con asistente a ${pesos(67999)}. Si pagas el año, te regalamos 2 meses: ${pesos(precioAnual(27999))} y ${pesos(precioAnual(67999))} al año. El asistente trae 1.000 mensajes de WhatsApp al mes; si tu negocio escribe más, cada mensaje extra (unos $2,54) lo cobra WhatsApp a tu tarjeta, no nosotros.`,
+    modulo: 'Factura DIAN',
+    dato: 'FE 1043 · Aceptada',
+    texto: 'Sale del mismo cobro, con CUFE y QR, y llega al correo del comprador con tu marca.',
+  },
+  {
+    modulo: 'WhatsApp',
+    dato: '«Tu pedido está listo»',
+    texto: 'El asistente toma pedidos y citas, y le avisa al cliente sin que tú escribas.',
   },
 ];
+
+/** Un plan de la portada. El precio mensual es el de la tarifa vigente (`precios-y-planes.md` §0). */
+interface PlanInicio {
+  id: 'base' | 'asistente' | 'facturacion';
+  nombre: string;
+  /** Al mes, en pesos. El año sale de `shared/ciclo.ts`. */
+  mensual: number;
+  /** «Desde»: el plan tiene paquetes más grandes. */
+  desde?: boolean;
+  que: string;
+  incluye: string[];
+  /** El código que entiende `/adquirir?plan=`. */
+  codigo: string;
+}
+
+const PLANES_INICIO: PlanInicio[] = [
+  {
+    id: 'base',
+    nombre: 'Emprendedor',
+    mensual: 27999,
+    que: 'El sistema completo para operar tu negocio desde el primer día.',
+    incluye: [
+      '15 usuarios y 1 caja',
+      'Caja, inventario y reportes',
+      'Carta digital o página para agendar',
+      'El WhatsApp lo sigues contestando tú',
+    ],
+    codigo: 'BASICO',
+  },
+  {
+    id: 'asistente',
+    nombre: 'Emprendedor con asistente',
+    mensual: 67999,
+    que: 'Todo lo del Emprendedor y un asistente de IA que atiende tu WhatsApp.',
+    incluye: [
+      'Usuarios ilimitados y 2 cajas',
+      'Contesta a cualquier hora, también con el local cerrado',
+      'Toma el pedido o agenda la cita',
+      '1.000 mensajes de WhatsApp al mes',
+    ],
+    codigo: 'AVANZADO',
+  },
+  {
+    id: 'facturacion',
+    nombre: 'Emprendedor + Facturación',
+    mensual: TRAMOS_FE[0].base,
+    desde: true,
+    que: 'El sistema y la factura electrónica ante la DIAN, sin pagar por documento.',
+    incluye: [
+      `${TRAMOS_FE[0].nombre} al mes`,
+      'Factura, tiquete POS y notas',
+      'Paquetes de 5.500 y sin tope',
+      'Con el asistente, $40.000 más al mes',
+    ],
+    codigo: TRAMOS_FE[0].codigoBase ?? 'EMPRENDEDOR_FE_2500',
+  },
+];
+
+/**
+ * Al recargar «/» (F5) la página quedaba a media altura. La portada siempre abre en el hero, salvo
+ * que la URL traiga un `#fragmento` o que se llegue con «atrás/adelante» (ahí manda la posición
+ * guardada). Solo en el navegador y solo en la carga del documento: las navegaciones internas las
+ * sigue llevando el router, como en el resto de rutas.
+ *
+ * Por qué no basta un `scrollTo(0, 0)` al hidratar: Chrome restaura SU desplazamiento más tarde,
+ * cuando el documento ya tiene su altura (imágenes y fuentes, cerca de `load`), y pisa el nuestro.
+ * Por eso: `scrollRestoration = 'manual'` desde el constructor, y arriba otra vez en `load` y en
+ * `pageshow` (salvo si la página sale de la caché de atrás/adelante). Si la persona ya se movió
+ * antes de `load` (rueda, toque, tecla), se respeta. Al salir de la portada se devuelve el valor
+ * anterior de `scrollRestoration`, el que puso el router.
+ */
+function fijarArribaAlCargar(destroyRef: DestroyRef): void {
+  if (typeof window === 'undefined') return;
+  const anterior = history.scrollRestoration;
+  history.scrollRestoration = 'manual';
+
+  const [nav] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  const conPosicionPropia = nav?.type === 'back_forward' || !!window.location.hash;
+  let seMovio = false;
+  const marcar = () => (seMovio = true);
+  const arriba = () => {
+    if (!conPosicionPropia && !seMovio) window.scrollTo(0, 0);
+  };
+  const alCargar = () => {
+    arriba();
+    // Un fotograma después: Chrome puede restaurar justo tras `load`.
+    requestAnimationFrame(arriba);
+  };
+  const alMostrar = (e: PageTransitionEvent) => {
+    if (!e.persisted) arriba();
+  };
+  const gestos = ['wheel', 'touchstart', 'keydown', 'mousedown'] as const;
+
+  arriba();
+  gestos.forEach((g) => window.addEventListener(g, marcar, { once: true, passive: true }));
+  if (document.readyState !== 'complete') window.addEventListener('load', alCargar, { once: true });
+  window.addEventListener('pageshow', alMostrar);
+
+  destroyRef.onDestroy(() => {
+    history.scrollRestoration = anterior;
+    window.removeEventListener('load', alCargar);
+    window.removeEventListener('pageshow', alMostrar);
+    gestos.forEach((g) => window.removeEventListener(g, marcar));
+  });
+}
+
+/**
+ * La variante del pulpo de la portada (`images/marca/magma/pulpo-laptop-<480|960>-<variante>.webp`).
+ * Cambiar de pose o de color es cambiar esta línea: la plantilla arma el `src` y el `srcset` de aquí.
+ */
+const PULPO_PORTADA = 'magma-acento';
 
 /**
  * Un logo de la franja de aliados o de clientes. Sin `imagen`, el nombre se escribe como logotipo;
@@ -177,17 +301,32 @@ const ALIADOS: Logo[] = [
 ];
 
 /**
- * Negocios reales que trabajan hoy con EscalApp (producción, 2026-10-26). Cada uno enlaza a lo que
- * su cliente ve: la carta virtual (restaurante) o su página para agendar (reserva). Logos en blanco
- * y negro, como sellos sobre negro: los envió el dueño el 2026-10-26 (Zona Burger es el que subió el
- * propio negocio). Sin logo, el nombre escrito: ICONIC no tiene, y Quesudas Yomi Yomi y Mi Dulce Nariño
- * aún no lo han dado. Fuera: negocios de prueba (10, 12), los inactivos (14) y los de módulos sin
- * desplegar (2, 7, 8).
+ * Negocios reales que trabajan hoy con EscalApp (lista de producción confirmada por el dueño el
+ * 2026-12-10). Diez, todos con su logo como sello redondo y el nombre al lado. Cada restaurante
+ * enlaza a su carta, D'Alex a su página para agendar, y Azgamer, AYM y Sweetcase a su vitrina
+ * pública de celulares (`/celulares/t/<slug>`).
+ *
+ * Fuera de la franja a propósito: ICONIC, Mi Dulce Nariño, Dulce encanto y Hot Dog Burguer (sin
+ * logo: un nombre escrito entre sellos la desequilibra), los negocios de prueba (10, 12, 33, 36) y
+ * Quesudas Yomi Yomi (ya no existe en producción). Los logos los bajó de producción el
+ * coordinador, con permiso del dueño, a `entregables/maquetas/identidad-magma/logos-clientes/`.
  */
 const CARTA = 'https://escalapp.cloud/restaurante/carta/';
+const VITRINA = 'https://escalapp.cloud/celulares/t/';
 const CLIENTES: Logo[] = [
   { nombre: 'Zona Burger', imagen: 'zona-burger.webp', url: `${CARTA}6`, insignia: true },
-  { nombre: 'Zona Burger VIP', imagen: 'zona-burger-vip.webp', url: `${CARTA}27`, insignia: true },
+  {
+    nombre: 'Mi Pueblo Pastuso',
+    imagen: 'mi-pueblo-pastuso.webp',
+    url: `${CARTA}41`,
+    insignia: true,
+  },
+  {
+    nombre: 'Azgamer',
+    imagen: 'azgamer.webp',
+    url: `${VITRINA}azgamer-tienda-oficial`,
+    insignia: true,
+  },
   { nombre: 'El Callejero', imagen: 'el-callejero.webp', url: `${CARTA}13`, insignia: true },
   {
     nombre: "D'Alex Barber Studio",
@@ -195,9 +334,29 @@ const CLIENTES: Logo[] = [
     url: 'https://d-alex-barberia.escalapp.cloud',
     insignia: true,
   },
-  { nombre: 'Quesudas Yomi Yomi', url: `${CARTA}28` },
-  { nombre: 'ICONIC', url: `${CARTA}15` },
-  { nombre: 'Mi Dulce Nariño', url: `${CARTA}29` },
+  { nombre: 'Rincón Dulce', imagen: 'rincon-dulce.webp', url: `${CARTA}37`, insignia: true },
+  {
+    nombre: 'AYM Soluciones Móviles',
+    imagen: 'aym-soluciones-moviles.webp',
+    url: `${VITRINA}aym-soluciones-moviles`,
+    insignia: true,
+  },
+  { nombre: 'Rooftop El Faro', imagen: 'rooftop-el-faro.webp', url: `${CARTA}43`, insignia: true },
+  {
+    nombre: 'Sweetcase',
+    imagen: 'sweetcase.webp',
+    url: `${VITRINA}sweetcase`,
+    insignia: true,
+  },
+  { nombre: 'Zona Burger VIP', imagen: 'zona-burger-vip.webp', url: `${CARTA}27`, insignia: true },
+];
+
+/** El mes de prueba en cuatro momentos (los mismos de `/restaurantes`). */
+const PASOS_PRUEBA: { cuando: string; que: string }[] = [
+  { cuando: 'Hoy', que: 'Te registras con tu cédula y tu correo. Sin tarjeta.' },
+  { cuando: 'En dos minutos', que: 'Tu negocio queda creado, con todo abierto.' },
+  { cuando: 'Durante el mes', que: 'Lo cargas y lo usas con tu equipo de verdad.' },
+  { cuando: 'El día 30', que: 'Eliges plan o lo dejas. No hay contrato.' },
 ];
 
 /**
@@ -227,7 +386,7 @@ const OFICIOS_INICIO: { nombre: string; label: string }[] = [
 @Component({
   selector: 'app-inicio',
   standalone: true,
-  imports: [NgTemplateOutlet, RouterLink, TemaSelectorComponent],
+  imports: [NgTemplateOutlet, RouterLink, TemaSelectorComponent, CicloSelectorComponent],
   providers: [PruebaGratisStore],
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.scss',
@@ -238,51 +397,86 @@ export class InicioComponent {
   private readonly assets = inject(AssetService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly plataforma = inject(PLATFORM_ID);
 
   protected readonly prueba = inject(PruebaGratisStore);
+
+  /** La ventana de la prueba: existe solo mientras `prueba.abierto()`. */
+  private readonly ventanaPrueba = viewChild<ElementRef<HTMLDialogElement>>('ventanaPrueba');
 
   /** El menú de la cabecera en un celular: ahí solo quedan a la vista «Entrar» y la prueba. */
   protected readonly menuAbierto = signal(false);
 
-  protected readonly opciones = OPCIONES;
-  protected readonly comunes = COMUNES;
+  protected readonly oficios = OFICIOS;
+  protected readonly recorrido = RECORRIDO;
+  protected readonly planes = PLANES_INICIO;
+  /** El precio del plan base, escrito en la portada («Desde $27.999 al mes»). */
+  protected readonly precioBase = pesos(PLANES_INICIO[0].mensual);
+
+  /** Mensual o anual; las tarjetas de planes cambian todas a la vez. */
+  protected readonly ciclo = signal<Ciclo>('mensual');
+  protected readonly sufijoMensual = sufijoCiclo('mensual');
+  protected readonly sufijoAnual = sufijoCiclo('anual');
+  protected readonly mesesGratis = MESES_GRATIS;
+  /**
+   * Lo que oye un lector de pantalla al cambiar de ciclo (región `aria-live`). Vacío al cargar: no
+   * debe hablar sin que nadie haya tocado nada.
+   */
+  protected readonly anuncioCiclo = signal('');
+
+  protected cambiarCiclo(ciclo: Ciclo): void {
+    this.ciclo.set(ciclo);
+    this.anuncioCiclo.set(
+      ciclo === 'anual'
+        ? `Precios del pago anual, con ${MESES_GRATIS} meses gratis.`
+        : 'Precios del pago mensual.',
+    );
+  }
+
+  /** El portal de eventos (torneos). En producción, `eventos.escalapp.cloud`. */
+  protected readonly eventosUrl = environment.eventosAppUrl;
   /** Apagados por ahora: el dueño está decidiendo si la franja de aliados va o no. */
   protected readonly aliados = ALIADOS;
-  /**
-   * Solo los que tienen logo: una fila de nombres escritos junto a logos se ve a medias. Cuando haya
-   * más logos, esta franja pasa a ser un carrusel.
-   */
-  protected readonly clientes = CLIENTES.filter((c) => c.imagen);
+  /** Los diez, todos con su sello y el nombre. */
+  protected readonly clientes = CLIENTES;
 
-  /**
-   * El reloj del chat de las tarjetas: cada tic llega un mensaje. Nace en 1 para que el servidor (y
-   * quien pide menos movimiento) vea el saludo y la primera respuesta, quietos.
-   */
-  private readonly pasoChat = signal(1);
+  /** Los cuatro momentos de la prueba, en el cierre (como en `/restaurantes`). */
+  protected readonly pasosPrueba = PASOS_PRUEBA;
 
   /** Para la barra legal del pie. */
   protected readonly anio = new Date().getFullYear();
 
   /** El WhatsApp comercial, el único canal real. El número vive en `environment`. */
-  protected readonly whatsappContacto =
-    `${environment.whatsappUrl}?text=${encodeURIComponent('Hola, quiero saber más de EscalApp para mi negocio')}`;
+  protected readonly whatsappContacto = `${environment.whatsappUrl}?text=${encodeURIComponent('Hola, quiero saber más de EscalApp para mi negocio')}`;
 
   constructor() {
     // En el constructor y no en `afterNextRender`: la ruta es `Prerender` y los rastreadores de
     // WhatsApp y Facebook no ejecutan JavaScript.
     this.seo.aplicar({
-      titulo: 'EscalApp — el sistema para tu negocio, con un asistente en WhatsApp',
-      descripcion:
-        'Restaurantes, barberías, salones, spas y otros negocios de citas: el sistema para operarlos y un asistente que contesta tu WhatsApp. Prueba 30 días gratis, sin tarjeta.',
+      // Ronda 4 (2026-12-10): título y descripción con lo que la gente busca —sistema POS,
+      // factura electrónica, WhatsApp, Colombia— y la cifra que la página enseña (el plan base).
+      titulo: 'Sistema POS con factura electrónica y asistente de WhatsApp | EscalApp',
+      descripcion: `Software para restaurantes y negocios en Colombia: caja POS, inventario, factura electrónica DIAN y un asistente que atiende tu WhatsApp. Desde ${pesos(PLANES_INICIO[0].mensual)} al mes. Prueba 30 días gratis.`,
       ruta: '/',
     });
     this.aplicarDatosEstructurados();
 
+    // Cuando la ventana aparece en el DOM, se abre como modal. En el servidor nunca está abierta.
+    effect(() => {
+      const ventana = this.ventanaPrueba()?.nativeElement;
+      if (ventana && !ventana.open && typeof ventana.showModal === 'function') ventana.showModal();
+    });
+
     this.prueba.oficios.set(OFICIOS_INICIO);
+    // ¿Es la primera navegación del documento (entrar, F5)? Se mira aquí, antes del NavigationEnd.
+    const cargaDelDocumento = !this.router.navigated;
+    if (cargaDelDocumento && isPlatformBrowser(this.plataforma)) {
+      fijarArribaAlCargar(this.destroyRef);
+    }
     afterNextRender(() => {
       this.prueba.cargarOficios(OFICIOS_INICIO.map((o) => o.nombre));
       montarEntradas(this.destroyRef);
-      this.arrancarChat();
       abrirPruebaSiLaPiden(this.route, () => this.abrirPrueba());
     });
   }
@@ -295,13 +489,13 @@ export class InicioComponent {
    * porque no se ve. En producción la portada quedó sin una sola línea de datos estructurados
    * mientras `/restaurantes` y `/reservas` sí los tenían.
    *
-   * ## Por qué aquí va `Organization` y no `SoftwareApplication`
+   * ## `Organization` + `SoftwareApplication`
    *
-   * Esta página no enseña precios: reparte al visitante entre los dos motores, y el precio vive
-   * en la página de cada uno. Declarar aquí una `Offer` sería una cifra que la página no muestra
-   * —y una cifra más que se queda atrás cuando cambie la tarifa—. Lo que sí es de la portada, y
-   * de ninguna otra, es **quién es EscalApp**: es el bloque del que Google saca el nombre y el
-   * logotipo de la marca.
+   * La portada es la única que dice **quién es EscalApp** (`Organization`: de ahí saca Google el
+   * nombre y el logotipo). Desde la identidad Magma también ENSEÑA precios (la sección de
+   * planes), así que declara el producto con sus ofertas. Las cifras salen de `PLANES_INICIO`
+   * —las mismas tarjetas que se ven—, nunca de un literal que se quede atrás con la tarifa. El
+   * plan de facturación va como `lowPrice` porque la página dice «Desde».
    *
    * El `logo` apunta a `logo-escalapp-512.png` —el logotipo COMPLETO, con la palabra escrita,
    * que genera `scripts/generar-iconos.mjs` desde el archivo del diseñador— y no al
@@ -326,10 +520,39 @@ export class InicioComponent {
           logo: this.seo.urlAbsoluta('/logo-escalapp-512.png'),
           image: this.seo.urlAbsoluta('/images/og-escalapp-marca.png'),
           description:
-            'Software de gestión para restaurantes y negocios de citas, con un asistente de IA '
-            + 'que atiende el WhatsApp del negocio.',
+            'Software de gestión hecho en Pasto para restaurantes, negocios de citas y tiendas de ' +
+            'tecnología en Colombia, con un asistente de IA que atiende el WhatsApp del negocio.',
           areaServed: 'CO',
           sameAs: [environment.whatsappUrl],
+        },
+        {
+          '@type': 'SoftwareApplication',
+          '@id': `${sitio}#producto`,
+          name: 'EscalApp',
+          applicationCategory: 'BusinessApplication',
+          applicationSubCategory: 'Sistema POS',
+          operatingSystem: 'Web, Android',
+          url: sitio,
+          inLanguage: 'es-CO',
+          image: this.seo.urlAbsoluta('/images/og-escalapp-marca.png'),
+          description:
+            'Sistema POS para restaurantes, negocios de citas y tiendas de tecnología en ' +
+            'Colombia: caja, inventario, factura electrónica ante la DIAN y un asistente que ' +
+            'atiende el WhatsApp del negocio. Prueba de 30 días.',
+          publisher: { '@id': `${sitio}#organizacion` },
+          offers: PLANES_INICIO.flatMap((p) =>
+            (['mensual', 'anual'] as const).map((c) => {
+              const precio = String(precioDelCiclo(p.mensual, c));
+              return {
+                '@type': p.desde ? 'AggregateOffer' : 'Offer',
+                name: `${p.nombre}, pago ${c}`,
+                ...(p.desde ? { lowPrice: precio } : { price: precio }),
+                priceCurrency: 'COP',
+                availability: 'https://schema.org/InStock',
+                url: this.seo.urlAbsoluta('/adquirir'),
+              };
+            }),
+          ),
         },
         {
           '@type': 'WebSite',
@@ -343,65 +566,73 @@ export class InicioComponent {
     });
   }
 
-  /**
-   * Los mensajes que se ven ahora en el chat de una tarjeta: llegan de uno en uno, caben
-   * `VENTANA_CHAT`, y los viejos se desvanecen según su `edad`. Al terminar la conversación se queda
-   * dos tics a la vista, se borra entera (`sale`) y vuelve a empezar. La segunda tarjeta va un tic
-   * por detrás para que las dos no hablen a la vez.
-   */
-  protected chatVisible(o: Opcion, desfase: number): MensajeVisible[] {
-    const total = o.chat.length;
-    const ciclo = total + 3;
-    const p = (this.pasoChat() + ciclo - desfase) % ciclo;
-    const sale = p >= total + 2;
-    const llegados = sale ? total : Math.min(p + 1, total);
-    const desde = Math.max(0, llegados - VENTANA_CHAT);
-    return o.chat.slice(desde, llegados).map((m, k) => ({
-      ...m,
-      i: desde + k,
-      edad: llegados - 1 - (desde + k),
-      sale,
-    }));
-  }
-
-  /**
-   * Solo en el navegador y sin `prefers-reduced-motion`. El reloj no avanza con la pestaña oculta ni
-   * con las tarjetas fuera de la pantalla: nadie lo ve y no tiene por qué gastar.
-   */
-  private arrancarChat(): void {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const reloj = window.setInterval(() => {
-      if (document.hidden) return;
-      const tarjetas = document.querySelector('.eleccion');
-      const caja = tarjetas?.getBoundingClientRect();
-      if (caja && (caja.bottom < 0 || caja.top > window.innerHeight)) return;
-      this.pasoChat.update((n) => n + 1);
-    }, RITMO_CHAT_MS);
-    this.destroyRef.onDestroy(() => window.clearInterval(reloj));
-  }
-
-  /** Los recursos de la marca (logo, pulpo, logotipo), por el servicio como el resto de imágenes. */
-  protected marca(archivo: string): string {
-    return this.assets.getAssetPath(`marca/${archivo}`);
-  }
-
-  /** Una pose de la mascota oficial (WebP con fondo transparente, a 480 o 960 px de ancho). */
-  protected mascota(pose: 'laptop' | 'guino' | 'sentado' | 'descanso', ancho: 480 | 960): string {
-    return this.assets.getAssetPath(`marca/pulpo-${pose}-${ancho}.webp`);
+  /** Los recursos de la identidad Magma (`images/marca/magma/`): logo, isotipo y pulpo. */
+  protected magma(archivo: string): string {
+    return this.assets.getAssetPath(`marca/magma/${archivo}`);
   }
 
   protected logo(archivo: string): string {
     return this.assets.getAssetPath(`aliados/${archivo}`);
   }
 
-  protected rutaImagen(nombre: string, ancho: 640 | 1280): string {
-    return this.assets.getAssetPath(`producto/${nombre}-${ancho}.webp`);
+  /** El pulpo de la portada al ancho pedido (480 o 960), en la variante de `PULPO_PORTADA`. */
+  protected pulpoPortada(ancho: 480 | 960): string {
+    return this.magma(`pulpo-laptop-${ancho}-${PULPO_PORTADA}.webp`);
   }
 
-  protected rutaMovil(nombre: string): string {
-    return this.assets.getAssetPath(`producto/${nombre}-movil-430.webp`);
+  /** Las cifras de las tarjetas de planes. Todo sale de `shared/ciclo.ts`, nada a mano. */
+  protected mensual(valor: number): string {
+    return pesos(valor);
   }
 
+  protected anual(valor: number): string {
+    return pesos(precioAnual(valor));
+  }
+
+  /** Doce mensualidades: el precio «de lista» del año, el que va tachado. */
+  protected doceMeses(valor: number): string {
+    return pesos(valor * 12);
+  }
+
+  protected equivale(valor: number): string {
+    return pesos(equivalenteMensual(valor));
+  }
+
+  protected ahorro(valor: number): string {
+    return pesos(ahorroAnual(valor));
+  }
+
+  /**
+   * Los enlaces internos («Ver planes y precios», «Torneos») bajan a su sección SIN escribir el
+   * `#fragmento` en la URL. Con el `#planes` en la barra, recargar volvía a bajar a los planes y la
+   * portada parecía abrir desplazada. El `href` se queda para quien abre en otra pestaña o sin
+   * JavaScript, y un enlace externo a `/#planes` sigue funcionando (lo lleva el router).
+   */
+  protected irA(evento: MouseEvent, id: string): void {
+    if (
+      evento.button !== 0 ||
+      evento.metaKey ||
+      evento.ctrlKey ||
+      evento.shiftKey ||
+      evento.altKey
+    ) {
+      return;
+    }
+    const destino = document.getElementById(id);
+    if (!destino) return;
+    evento.preventDefault();
+    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    destino.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' });
+    // El foco va a la sección, para que el teclado y el lector de pantalla sigan desde ahí.
+    if (!destino.hasAttribute('tabindex')) destino.setAttribute('tabindex', '-1');
+    destino.focus({ preventScroll: true });
+  }
+
+  /** Un clic en el fondo oscuro (el propio `<dialog>`, fuera de su caja) la cierra. */
+  protected cerrarSiFondo(evento: MouseEvent): void {
+    const ventana = this.ventanaPrueba()?.nativeElement;
+    if (ventana && evento.target === ventana) ventana.close();
+  }
 
   /** Sin oficio por defecto: la página habla de dos mundos, así que el visitante elige el suyo. */
   protected abrirPrueba(): void {

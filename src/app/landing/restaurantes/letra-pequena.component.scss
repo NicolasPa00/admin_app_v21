@@ -1,0 +1,151 @@
+@use 'renglones';
+
+/* La letra pequeña del precio de /restaurantes (2026-12-09): lo de `es-precios-condiciones`, con
+   las mismas palabras y cifras, compuesto como la última página de una carta. */
+
+:host {
+  display: block;
+}
+
+
+.letra {
+  display: grid;
+  gap: 2rem;
+  margin-top: clamp(2.5rem, 1.75rem + 2vw, 3.5rem);
+}
+
+@media (min-width: 960px) {
+  .letra {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 1fr);
+    gap: 0;
+  }
+
+  /* Un filete vino entre columna y columna, como en una carta impresa. */
+  .letra__bloque + .letra__bloque {
+    padding-left: clamp(1.5rem, 0.75rem + 1.5vw, 2.5rem);
+    border-left: 1px solid color-mix(in oklab, var(--b-vino) 28%, transparent);
+  }
+
+  .letra__bloque:not(:last-child) {
+    padding-right: clamp(1.5rem, 0.75rem + 1.5vw, 2.5rem);
+  }
+}
+
+@media (max-width: 959px) {
+  .letra__bloque + .letra__bloque {
+    padding-top: 2rem;
+    border-top: 1px solid color-mix(in oklab, var(--b-vino) 28%, transparent);
+  }
+}
+
+.letra__titulo {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--b-titulo);
+}
+
+.letra__texto {
+  margin: 0.6rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--b-mudo);
+}
+
+.letra__lista {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.letra__lista li {
+  position: relative;
+  padding-left: 1.1rem;
+}
+
+.letra__lista li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--b-vino);
+}
+
+:host-context(html[data-tema='oscuro']) .letra__lista li::before {
+  background: #e89bb0;
+}
+
+/* El resumen: en escritorio es el título de la columna y no se pliega; en el celular se abre y
+   se cierra con un chevron. */
+.letra__resumen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.letra__resumen::-webkit-details-marker {
+  display: none;
+}
+
+.letra__resumen:focus-visible {
+  outline: 2px solid var(--b-vino);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+@media (min-width: 960px) {
+  .letra__resumen {
+    pointer-events: none;
+    cursor: default;
+  }
+}
+
+@media (max-width: 959px) {
+  .letra {
+    gap: 0;
+  }
+
+  .letra__bloque + .letra__bloque {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .letra__bloque {
+    padding-block: 1rem;
+    border-top: 1px solid color-mix(in oklab, var(--b-vino) 28%, transparent);
+  }
+
+  .letra__bloque:last-child {
+    border-bottom: 1px solid color-mix(in oklab, var(--b-vino) 28%, transparent);
+  }
+
+  .letra__resumen::after {
+    content: '';
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    border: solid var(--b-vino);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translateY(-2px);
+    transition: transform 160ms ease;
+  }
+
+  .letra__bloque[open] .letra__resumen::after {
+    transform: rotate(225deg);
+  }
+}
+
+:host-context(html[data-tema='oscuro']) .letra__resumen::after {
+  border-color: #e89bb0;
+}

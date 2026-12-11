@@ -51,11 +51,14 @@
        `--font-family` en _theme.scss— pero no se cargaba en ninguna parte, así que todo
        caía al siguiente de la lista: Segoe UI en Windows, San Francisco en Mac, Roboto en
        Android. La marca se veía distinta en cada máquina, y de ahí la sensación de que el
-       nombre cambiaba de fuente entre unas pantallas y otras. -->
+       nombre cambiaba de fuente entre unas pantallas y otras.
+       Bricolage Grotesque (2026-12-10): la letra de los títulos de la identidad Magma
+       (`--es-font-display`, solo en las páginas que la activan). Peso 600–800 y tamaño óptico:
+       sin el eje de ancho (ya no hay letra condensada) el archivo pesa menos. Licencia SIL OFL. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap"
     rel="stylesheet"
   >
   <!-- Icono de marca.
@@ -74,10 +77,16 @@
 
        El `?v=2` es lo único que obliga al navegador —y a Google, que cachea el icono por HOSTNAME
        y lo rastrea en su propio calendario— a volver a pedirlo. Al cambiar el icono: subir a v3.
-       Sin los PNG de 16/32 a propósito: Chrome los escoge antes que el SVG si están. -->
-  <link rel="icon" href="favicon.ico?v=2" sizes="any">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+       Sin los PNG de 16/32 a propósito: Chrome los escoge antes que el SVG si están.
+
+       2026-12-10, identidad Magma (decisión del dueño): el icono de TODO el sitio (landing, login y
+       panel, que comparten este index.html) pasa a ser el isotipo Magma sobre noche, de
+       `images/marca/magma/`. Los `favicon.*`, `apple-touch-icon.png` e `icon-*.png` viejos de la
+       raíz se quedan donde están (no se borran: otros los pueden enlazar), pero ya nadie los
+       declara aquí. Va el SVG y el PNG de 32 como respaldo para los navegadores sin SVG; v3. -->
+  <link rel="icon" type="image/svg+xml" href="images/marca/magma/favicon-magma.svg?v=3">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/marca/magma/favicon-magma-32.png?v=3">
+  <link rel="apple-touch-icon" href="images/marca/magma/apple-touch-icon-magma-180.png?v=3">
   <link rel="manifest" href="site.webmanifest">
   <!-- El mismo `#191a24` del fondo del logotipo, y el mismo que el manifiesto. Hasta el
        2026-10-28 aquí decía `#4338CA` (el índigo anterior al Brand Book) y el manifiesto

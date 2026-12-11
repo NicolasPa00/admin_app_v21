@@ -1,79 +1,64 @@
-@use '../shared/oscuro';
 @use '../shared/comun';
+@use '../shared/magma';
 
 /* ============================================================================
-   Landing de restaurantes — «El pase»
+   La portada de EscalApp — identidad «Magma» (2026-12-10)
 
-   La paleta medida vive AQUÍ, en el `:host`, y no en `tokens.css`: la app ya tiene dos sistemas
-   conviviendo (`--es-*` de la landing viva y `--color-*` del admin) y meter un tercero en `:root`
-   los pondría a pelearse. Es la misma receta que usa la carta virtual con sus `--carta-*`.
+   Tokens en `shared/_magma.scss` (los `--es-*` de la landing con valores Magma, solo en este
+   `:host`). Dos registros: CLARO (ceniza, blanco, basalto; el magma solo marca) y NOCHE (noche,
+   basalto, ceniza-noche; el magma sube al botón).
 
-   Contrastes medidos sobre blanco:
-     tinta          #212142  15,4:1
-     violeta        #5d5497   6,60:1  ← texto, contorno y botones (texto blanco encima)
-     lavanda        #847bb4   3,84:1  ← SOLO relleno. Nunca texto.
+   Ritmo: portada NOCHE · clientes blanco · sistema ceniza · oficios BASALTO · planes ceniza ·
+   copa NOCHE · cierre ceniza que se para sobre el pie NOCHE. En modo oscuro los bloques claros
+   pasan a noche-2 / basalto, alternando, para que se siga leyendo el cambio de sección.
 
-   Ocho cosas que esta hoja no hace, porque tumbaron el primer intento:
-   etiquetas sobre los títulos · 01/02/03 · filetes de 1 px como adorno · degradados · tarjetas con
-   icono arriba · sombras en reposo · versalitas rastreadas · una palabra del titular coloreada.
+   Ronda 2 (dueño): sin franjas de estratos en la página. La única capa de estratos es la del
+   pulpo de la Copa.
+
+   Lo que esta hoja no hace: degradados, resplandores, sombras en reposo, etiquetas sobre los
+   títulos, numeración 01/02/03, monoespaciada. El magma nunca es un estado ni un número malo.
    ============================================================================ */
 
+/* Mientras llega Bricolage, Arial negrita ajustada a sus medidas (medidas en el navegador: el
+   mismo texto ocupa 92,7 % de ancho y sube 93/27 sobre 100): el titular no cambia de alto ni de
+   ancho al cambiar de letra, y la portada no salta. */
+@font-face {
+  font-family: 'Bricolage respaldo';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Arial');
+  font-weight: 600 800;
+  size-adjust: 92.7%;
+  ascent-override: 100%;
+  descent-override: 29%;
+  line-gap-override: 0%;
+}
+
 :host {
-  --r-tinta: #212142;
-  --r-violeta-hondo: #5d5497;
-  --r-violeta: #5d5497;
-  --r-violeta-claro: #847bb4;
+  @include magma.tokens;
 
-  --r-papel: #f4f3f8;
-  --r-superficie: #e9e7f1;
-  --r-blanco: #ffffff;
-  /* 7,4:1 sobre el papel. El #55526f de la paleta medida da 6,96:1 sobre BLANCO, pero el fondo
-     de esta página es #f4f3f8 y ahí se queda en 6,7:1. El texto corrido va en tinta completa. */
-  --r-mudo: #4f4c68;
-  --r-borde: #dedaea;
-  /* El borde de arriba desaparece sobre el papel (#f4f3f8): sirve para separar una tarjeta
-     blanca del blanco, pero no para decir «esto se puede abrir». Este sí se ve. */
-  --r-borde-marcado: #cbc4de;
-
-  --r-marco: 1280px;
+  /* Lo que leen `shared/_comun.scss` (menú del celular y entradas) con nombres de antes. */
   --r-gutter: 16px;
-  --r-radio: 14px;
-  /* Alto de la barra pegada. Lo usan las píldoras del relevo y la columna de capturas para
-     saber dónde empieza el espacio libre: si cambia aquí, se mueven las tres a la vez. */
+  --r-paso: var(--es-paso);
+  --r-blanco: var(--es-noche);
+  --r-borde: rgb(255 255 255 / 0.1);
   --r-cabecera: 64px;
 
-  /* Los colores de WhatsApp, tal cual.
-     Es la única excepción a la paleta de la página, y es deliberada: la maqueta del chat es una
-     interfaz AJENA que el visitante conoce de memoria. Pintarla de violeta la convertía en «una
-     app de mensajes cualquiera» y se perdía justo lo que había que decir — que esto pasa dentro
-     de su WhatsApp. Las capturas del panel hacen lo mismo con los colores del panel.
-     No se usan en ningún otro sitio de la página. */
-  --wa-barra: #075e54;
-  /* El verde de marca de WhatsApp, el del botón flotante y el glifo. Sin tocar. */
+  /* WhatsApp tal cual: la maqueta del chat es una interfaz ajena que el visitante conoce. */
   --wa-verde: #25d366;
   --wa-verde-hondo: #1da851;
-  --wa-fondo: #ece5dd;
-  --wa-entrante: #ffffff;
-  --wa-saliente: #dcf8c6;
-  --wa-visto: #53bdeb;
+  --wa-saliente: #d9fdd3;
 
-  --r-paso: cubic-bezier(0.22, 1, 0.36, 1);
+  --marco: 1280px;
+  --radio: var(--es-radius-lg);
 
   display: block;
-  background: var(--r-papel);
-  color: var(--r-tinta);
-  font-family: var(--es-font-sans, 'Inter', system-ui, sans-serif);
+  background: var(--es-bg);
+  color: var(--es-text-primary);
+  font-family: var(--es-font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
-/* El marco con tope de ancho. Nada en esta hoja mide su ancho en `vw`: a 1920 el contenido se
-   queda donde está y lo que crece son los márgenes, que es justo lo que el intento anterior no
-   hacía. */
-.marco {
-  width: 100%;
-  max-width: var(--r-marco);
-  margin-inline: auto;
-  padding-inline: var(--r-gutter);
+:host-context(html[data-tema='oscuro']) {
+  @include magma.noche;
 }
 
 @media (min-width: 768px) {
@@ -82,128 +67,96 @@
   }
 }
 
-/* Con la cabecera pegada, un salto a una sección dejaba su titular debajo de la barra. Esto es
-   lo que le reserva el hueco; `irA()` solo hace `scrollIntoView({block:'start'})`. */
-.relevo,
-.precio,
-.mensajes,
-.cifras,
-.parada {
-  scroll-margin-top: calc(var(--r-cabecera) + 1.5rem);
+/* En oscuro los bloques que en claro son ceniza pasan a noche-2 (y no a la noche de la portada):
+   así se sigue leyendo dónde empieza cada sección. */
+:host-context(html[data-tema='oscuro']) .sistema,
+:host-context(html[data-tema='oscuro']) .planes,
+:host-context(html[data-tema='oscuro']) .cierre {
+  --es-bg: var(--es-noche-2);
 }
 
-/**
- * El sello de la alianza con WhatsApp y Meta.
- *
- * Qué se puede poner y qué no, según las normas de marca de Meta (consultadas 2026-10-24):
- *  · El **glifo de WhatsApp** sí: se permite usarlo para decir que tu producto funciona con
- *    WhatsApp, siempre que sea el asset oficial, SIN modificar ni recolorear, SIN combinarlo con
- *    otros logotipos en un mismo bloque, y sin dar a entender un respaldo que no existe. Por eso
- *    va suelto, en su verde, al lado de un texto que solo describe un hecho.
- *  · El **logotipo corporativo de Meta y la insignia de socio, NO**: la insignia solo la pueden
- *    mostrar quienes están en el programa y además tiene que enlazar a la ficha del directorio de
- *    socios de Meta. Mientras no haya ficha que enlazar, «Meta» se queda en texto.
- * Si algún día entramos al directorio, aquí es donde entra la insignia oficial — enlazada.
- */
-.alianza {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin: 1.25rem 0 0;
-  font-size: 0.9375rem;
-  line-height: 1.45;
-  color: var(--r-mudo);
-  max-width: 44ch;
+::selection {
+  background: var(--es-magma-300);
+  color: var(--es-noche);
 }
 
-.alianza__glifo {
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  flex: none;
-  color: var(--wa-verde);
-}
-
-.alianza__glifo svg {
+.marco {
   width: 100%;
-  height: 100%;
+  max-width: var(--marco);
+  margin-inline: auto;
+  padding-inline: var(--r-gutter);
 }
 
-.visualmente-oculto {
+.planes,
+.copa {
+  scroll-margin-top: calc(var(--r-cabecera) + 1rem);
+}
+
+.sr-only {
   position: absolute;
   width: 1px;
-  height: 1px; /* taste-skill-ignore: utilidad para lectores de pantalla, no es un filete */
+  height: 1px; /* taste-skill-ignore: utilidad para lectores de pantalla */
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
 }
 
-/* ── Escala tipográfica ───────────────────────────────────────────────────── */
-
-.titular {
-  margin: 0;
-  /* El titular es una frase larga a propósito —dice qué es, para quién y qué hace— así que el
-     tope es bajo: a 3,9rem se comía el pliegue entero en cinco líneas. */
-  font-size: clamp(2rem, 1.25rem + 2.3vw, 3rem);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
+/* ── Tipografía común ─────────────────────────────────────────────────────── */
 
 .titulo-seccion {
-  margin: 0 0 clamp(2rem, 1rem + 2.4vw, 3.25rem);
-  font-size: clamp(1.75rem, 1.15rem + 2.1vw, 2.9rem);
-  font-weight: 800;
-  line-height: 1.1;
+  margin: 0;
+  font-family: var(--es-font-display);
+  font-size: clamp(2rem, 1.45rem + 2.2vw, 3.25rem);
+  font-weight: 750;
+  line-height: 1.04;
   letter-spacing: -0.03em;
-  max-width: 20ch;
   text-wrap: balance;
+  max-width: 20ch;
 }
 
-.entrada {
-  margin: clamp(1.25rem, 1rem + 0.8vw, 1.75rem) 0 0;
+.bajada {
+  margin: 1rem 0 0;
+  max-width: 54ch;
   font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-  line-height: 1.6;
-  color: var(--r-mudo);
-  max-width: 46ch;
+  line-height: 1.55;
+  color: var(--es-text-secondary);
 }
 
-/* ── Botones y enlaces ────────────────────────────────────────────────────── */
-
+/* ── Botones ──────────────────────────────────────────────────────────────────
+   Uno solo, y su color lo pone el registro: basalto con letra blanca en claro, magma con letra
+   noche en la noche (4,67:1). Esquinas casi rectas: serio, no de juguete. */
 .boton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 0;
-  border-radius: var(--r-radio);
-  background: var(--r-violeta);
-  color: var(--r-blanco);
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.7rem 1.25rem;
+  border: 2px solid transparent;
+  border-radius: var(--es-radius-sm);
+  background: var(--es-primary);
+  color: var(--es-on-primary);
   font: inherit;
-  font-weight: 650;
-  padding: 0.75rem 1.25rem;
-  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
   text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
   transition:
-    background 160ms var(--r-paso),
-    transform 160ms var(--r-paso);
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms var(--es-paso);
 }
 
-/* Responde al dedo antes de que llegue la navegación: un botón que no se hunde parece muerto. */
-.boton:active,
-.flotante:active,
-.pie__whatsapp:active {
+.boton:active {
   transform: scale(0.97);
 }
 
-.boton:hover {
-  background: #4d4580;
-}
-
 .boton:focus-visible {
-  outline: 3px solid var(--r-tinta);
-  outline-offset: 2px;
+  outline: 3px solid var(--es-focus);
+  outline-offset: 3px;
 }
 
 .boton[disabled] {
@@ -211,69 +164,78 @@
   cursor: not-allowed;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .boton:hover {
+    background: var(--es-primary-hover);
+  }
+
+  .boton--contorno:hover {
+    background: color-mix(in srgb, var(--es-text-primary) 8%, transparent);
+  }
+}
+
 .boton--lg {
-  padding: 1rem 1.75rem;
+  min-height: 52px;
+  padding: 0.85rem 1.6rem;
   font-size: 1.0625rem;
 }
 
 .boton--sm {
-  padding: 0.5rem 0.9rem;
-  font-size: 0.9375rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
 }
 
-/* El contorno usa el violeta hondo (6,60:1), no el de relleno: aquí el violeta ES el texto. */
 .boton--contorno {
   background: transparent;
-  color: var(--r-violeta-hondo);
-  box-shadow: inset 0 0 0 2px var(--r-violeta-hondo); /* taste-skill-ignore: es el contorno del botón, no una sombra */
-}
-
-.boton--contorno:hover {
-  background: var(--r-superficie);
+  border-color: var(--es-border-strong);
+  color: var(--es-text-primary);
 }
 
 .enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 0.25rem;
   border: 0;
   background: none;
-  padding: 0;
+  color: inherit;
   font: inherit;
-  color: var(--r-tinta);
-  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 600;
   text-decoration: none;
-  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  text-underline-offset: 6px;
 }
 
-.enlace:hover {
-  border-bottom-color: var(--r-violeta-claro);
+@media (hover: hover) and (pointer: fine) {
+  .enlace:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--es-magma);
+    text-decoration-thickness: 2px;
+  }
 }
 
 .enlace:focus-visible {
-  outline: 3px solid var(--r-violeta-hondo);
-  outline-offset: 3px;
+  outline: 3px solid var(--es-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .enlace[disabled] {
-  color: var(--r-mudo);
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
-.enlace--sutil {
-  color: var(--r-mudo);
-  font-size: 0.9375rem;
-}
+/* ═════════════════════════ CABECERA ═════════════════════════ */
 
-/* ── Cabecera ─────────────────────────────────────────────────────────────── */
-
-/* La cabecera es su propia banda y se queda arriba.
-   El cuerpo va sobre el papel (#f4f3f8) y la cabecera sobre blanco: ese escalón de tono es el que
-   la separa. Un filete de 1 px haría el mismo trabajo peor, y es de lo que esta página no lleva.
-   La sombra sí está permitida aquí porque una barra pegada SÍ flota sobre el contenido. */
 .cabecera {
+  @include magma.noche;
+
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--r-blanco);
-  box-shadow: 0 1px 0 rgb(26 31 56 / 8%), 0 6px 20px rgb(26 31 56 / 6%); /* taste-skill-ignore: barra pegada, flota de verdad */
+  background: var(--es-noche);
+  color: var(--es-text-primary);
 }
 
 .cabecera__fila {
@@ -282,1274 +244,2265 @@
   justify-content: space-between;
   gap: 1rem;
   min-height: var(--r-cabecera);
-  padding-block: 0.85rem;
-}
-
-.cabecera__nav {
-  display: flex;
-  align-items: center;
-  gap: clamp(0.75rem, 0.4rem + 1.2vw, 1.75rem);
 }
 
 .marca {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  text-decoration: none;
-  color: inherit;
+  min-height: 44px;
+  border-radius: 4px;
+}
+
+.marca:focus-visible {
+  outline: 3px solid var(--es-focus);
+  outline-offset: 4px;
 }
 
 .marca__logo {
   display: block;
-  height: 32px;
   width: auto;
-  flex: none;
+  height: 30px;
 }
 
-/* ── 1 · El escenario ─────────────────────────────────────────────────────── */
-
-.heroe {
-  padding-block: clamp(1.5rem, 0.5rem + 3vw, 3.5rem) clamp(3.5rem, 2rem + 4vw, 6rem);
+.marca__logo--iso {
+  display: none;
 }
 
-.heroe__reja {
-  display: grid;
-  gap: clamp(2.5rem, 1.5rem + 3vw, 4rem);
-}
-
-@media (min-width: 1024px) {
-  .heroe__reja {
-    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
-    align-items: center;
-    column-gap: clamp(2.5rem, 1rem + 3vw, 4.5rem);
-    /* El teléfono asoma 40 px por debajo del escenario; esta fila le deja el sitio sin abrir un
-       hueco muerto entre la escena y el «Ver otra vez». */
-    row-gap: 3.5rem;
-  }
-
-  /* El «Ver otra vez» pertenece al escenario, así que vive bajo su columna, no bajo el titular. */
-  .heroe__repetir {
-    grid-column: 2;
-    margin-top: 0;
-  }
-}
-
-.heroe__accion {
-  margin-top: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
-}
-
-.heroe__letra {
-  margin: 0.75rem 0 0;
-  font-size: 0.9375rem;
-  color: var(--r-mudo);
-}
-
-.heroe__repetir {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.4rem 1rem;
-  margin: 1rem 0 0;
-}
-
-.heroe__aviso {
-  font-size: 0.8125rem;
-  color: var(--r-mudo);
-}
-
-.heroe__escenario {
-  position: relative;
-}
-
-/* En un móvil la escena se cuenta en orden: primero la conversación, y debajo el panel donde
-   acaba el pedido. Apiladas al revés —el panel antes que el chat— se perdía la causa. */
-@media (max-width: 767px) {
-  .heroe__escenario {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 1.25rem;
-  }
-
-  .heroe__escenario .telefono {
-    margin-top: 0;
-  }
-
-  /* Una captura vertical de 860 px de alto se come la pantalla entera: se enseña la parte de
-     arriba, que es donde están los pedidos. */
-  .pantalla__lienzo {
-    aspect-ratio: 430 / 560;
-  }
-
-  .pantalla__img {
-    object-position: top center;
-  }
-}
-
-/* El marco de navegador. Sin sombra: lo que lo separa del papel es su propio campo, no una
-   penumbra. */
-.pantalla {
-  margin: 0;
-  border-radius: var(--r-radio);
-  overflow: hidden;
-  background: var(--r-blanco);
-  box-shadow: inset 0 0 0 1px var(--r-borde); /* taste-skill-ignore: marco de la tarjeta, sin desenfoque */
-}
-
-.pantalla__barra {
+.cabecera__nav {
   display: flex;
   align-items: center;
-  padding: 0.6rem 0.9rem;
-  background: var(--r-superficie);
-  color: var(--r-mudo);
-  font-size: 0.8125rem;
+  gap: 0.5rem 1.25rem;
 }
 
-.pantalla__lienzo {
-  position: relative;
-  /* Por debajo de 768 la captura es la del panel en un móvil, que es vertical. */
-  aspect-ratio: 430 / 860;
-  background: var(--r-superficie);
+.cabecera__nav .enlace {
+  color: var(--es-text-secondary);
 }
 
-.pantalla__lienzo picture {
-  display: block;
-  height: 100%;
+.cabecera__nav .enlace--entrar {
+  color: var(--es-text-primary);
 }
 
-@media (min-width: 768px) {
-  .pantalla__lienzo {
-    aspect-ratio: 16 / 10;
+@media (hover: hover) and (pointer: fine) {
+  .cabecera__nav .enlace:hover {
+    color: var(--es-text-primary);
   }
 }
 
-.pantalla__img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top left;
-}
-
-/* La tarjeta que entra al panel al final de la conversación. */
-.entrante {
-  position: absolute;
-  right: 4%;
-  top: 30%;
-  width: min(42%, 230px);
-  display: grid;
-  gap: 0.2rem;
-  padding: 0.7rem 0.85rem;
-  border-radius: 10px;
-  background: var(--r-blanco);
-  box-shadow: 0 10px 24px rgb(26 31 56 / 18%); /* taste-skill-ignore: la tarjeta se monta sobre el panel */
-  opacity: 0;
-  transform: translateX(18px);
-  transition:
-    opacity 420ms var(--r-paso),
-    transform 420ms var(--r-paso);
-}
-
-.entrante--dentro {
-  opacity: 1;
-  transform: none;
-}
-
-.entrante__id {
-  font-weight: 750;
-  font-size: 0.9375rem;
-}
-
-.entrante__detalle {
-  font-size: 0.8125rem;
-  color: var(--r-mudo);
-}
-
-.entrante__estado {
-  justify-self: start;
-  margin-top: 0.15rem;
-  padding: 0.1rem 0.45rem;
-  border-radius: 999px;
-  background: var(--r-superficie);
-  color: var(--r-violeta-hondo);
-  font-size: 0.8125rem;
-  font-weight: 650;
-}
-
-/* El teléfono. Debajo de 768 va en su sitio, sin solaparse: con 390 px de ancho el solape tapa
-   la captura entera y no se entiende ninguna de las dos cosas. */
-.telefono {
-  margin-top: 1rem;
-  border-radius: var(--r-radio);
-  overflow: hidden;
-  background: var(--wa-fondo);
-}
-
-/* Desde 768 el teléfono se monta sobre el panel por la esquina de abajo a la izquierda, y asoma
-   fuera del marco de la captura. Encima del centro tapaba justo lo que había que leer: las
-   tarjetas de los pedidos. Abajo a la izquierda tapa el final de la lista, que es lo prescindible. */
-@media (min-width: 768px) {
-  .telefono {
-    position: absolute;
-    left: clamp(-32px, -2vw, -16px);
-    bottom: -36px;
-    width: min(42%, 276px);
-    margin-top: 0;
-    box-shadow: 0 18px 40px rgb(26 31 56 / 22%); /* taste-skill-ignore: el teléfono se monta sobre la captura */
+@media (min-width: 720px) {
+  .cabecera__secciones {
+    display: contents;
   }
 }
 
-/* La cabecera verde de WhatsApp. Es el detalle que hace que la pantalla se reconozca antes de
-   leer una sola palabra, así que vale más que cualquier adaptación a la paleta de la marca. */
-.telefono__cabeza {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.65rem 0.8rem;
-  background: var(--wa-barra);
-  color: #ffffff;
-}
+@media (max-width: 719px) {
+  .cabecera__nav {
+    gap: 0.25rem 0.5rem;
+  }
 
-.telefono__avatar {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  flex: none;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 22%);
-}
-
-.telefono__avatar svg {
-  width: 1.4rem;
-  height: 1.4rem;
-}
-
-.telefono__quien {
-  display: grid;
-  line-height: 1.2;
-}
-
-.telefono__nombre {
-  font-weight: 650;
-  font-size: 0.9375rem;
-}
-
-.telefono__estado {
-  font-size: 0.8125rem;
-  color: rgb(255 255 255 / 78%);
-}
-
-/* El fondo beige con el garabato de WhatsApp. El patrón va en un SVG embebido y muy tenue: a
-   tamaño de maqueta se nota como textura, no como dibujo. */
-.chat {
-  list-style: none;
-  margin: 0;
-  padding: 0.7rem 0.6rem 0.9rem;
-  display: grid;
-  gap: 0.35rem;
-  /* Reserva el alto de la conversación entera: si creciera a medida que llegan las burbujas, el
-     panel de detrás daría un salto en cada mensaje. */
-  min-height: 300px;
-  align-content: start;
-  background-color: var(--wa-fondo);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='none' stroke='%23c8bfae' stroke-width='1.1' stroke-linecap='round' opacity='.5'%3E%3Cpath d='M12 16c3-4 7-4 10 0M58 10l5 5M66 12l-5 5M20 46a5 5 0 1 0 0-10M44 62h8M48 58v8M70 44c2 3 2 6 0 9M30 70c3-3 7-3 10 0M74 70l4 4M78 70l-4 4M8 62h7M10 58l3 8'/%3E%3Ccircle cx='54' cy='34' r='4'/%3E%3Ccircle cx='16' cy='78' r='3'/%3E%3C/g%3E%3C/svg%3E");
-}
-
-/* Lo que llega: blanco, a la izquierda, con la puntita arriba. */
-.burbuja {
-  position: relative;
-  justify-self: start;
-  max-width: 85%;
-  padding: 0.35rem 0.55rem 0.3rem;
-  border-radius: 8px;
-  border-top-left-radius: 0;
-  background: var(--wa-entrante);
-  color: #111b21;
-  box-shadow: 0 1px 1px rgb(11 20 26 / 13%); /* taste-skill-ignore: es la sombra real de WhatsApp */
-  animation: burbuja-entra 320ms var(--r-paso) both;
-}
-
-/* Lo que manda el cliente desde su teléfono: verde, a la derecha. */
-.burbuja--propia {
-  justify-self: end;
-  border-radius: 8px;
-  border-top-right-radius: 0;
-  background: var(--wa-saliente);
-}
-
-.burbuja__texto {
-  margin: 0;
-  font-size: 0.8125rem;
-  line-height: 1.34;
-}
-
-/* La hora va al final de la última línea, como en WhatsApp, no en un renglón propio. */
-.burbuja__pie {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.2rem;
-  margin-top: -0.1rem;
-  line-height: 1;
-}
-
-.burbuja__hora {
-  font-size: 0.6875rem;
-  color: rgb(17 27 33 / 50%);
-}
-
-.burbuja__visto {
-  width: 15px;
-  height: 10px;
-  color: var(--wa-visto);
-}
-
-.burbuja--puntos {
-  display: flex;
-  gap: 4px;
-  padding: 0.6rem 0.7rem;
-}
-
-.punto {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgb(17 27 33 / 35%);
-  animation: punto 1.1s infinite;
-}
-
-.punto:nth-child(2) {
-  animation-delay: 0.18s;
-}
-
-.punto:nth-child(3) {
-  animation-delay: 0.36s;
-}
-
-@keyframes burbuja-entra {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
+  .cabecera__secciones .enlace {
+    color: var(--es-text-primary);
   }
 }
 
-@keyframes punto {
-  0%,
-  60%,
-  100% {
-    opacity: 0.35;
-  }
-  30% {
-    opacity: 1;
-  }
-}
-
-/* ── 2 · El relevo ────────────────────────────────────────────────────────── */
-
-.relevo {
-  padding-block: clamp(3.5rem, 2rem + 4vw, 6.5rem);
-  background: var(--r-blanco);
-}
-
-.relevo__reja {
-  display: grid;
-  gap: 2.5rem;
-}
-
-/* Las píldoras viven dentro de la columna pegada, justo encima de la captura, así que no tienen
-   `position` propia: suben y bajan con ella y la alineación entre las dos es automática. Antes
-   cada una estaba sujeta a una altura distinta y al bajar se separaban a la vista. */
-.saltos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  list-style: none;
-  margin: 0 0 1rem;
-  padding: 0;
-}
-
-.salto {
-  border: 0;
-  border-radius: 999px;
-  background: var(--r-superficie);
-  color: var(--r-tinta);
-  font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 650;
-  padding: 0.4rem 0.85rem;
-  cursor: pointer;
-  transition: background 160ms var(--r-paso);
-}
-
-.salto--activo {
-  background: var(--r-violeta);
-  color: var(--r-blanco);
-}
-
-.salto:focus-visible {
-  outline: 3px solid var(--r-tinta);
-  outline-offset: 2px;
-}
-
-.parada {
-  padding-block: clamp(2rem, 1rem + 3vw, 3.5rem);
-}
-
-.parada__titulo {
-  margin: 0;
-  font-size: clamp(1.375rem, 1.1rem + 1.1vw, 1.875rem);
-  font-weight: 750;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
-.parada__frase {
-  margin: 0.75rem 0 0;
-  font-size: 1.0625rem;
-  line-height: 1.6;
-  color: var(--r-mudo);
-  max-width: 44ch;
-}
-
-/* Tres cosas concretas por parada.
-   Sin ellas la columna quedaba con dos líneas frente a una captura de 450 px y la sección se leía
-   como una página a medio hacer — que es exactamente lo que pasaba a 1366×768. */
-.detalles {
-  list-style: none;
-  margin: 1.5rem 0 0;
-  padding: 0;
-  display: grid;
-  gap: 0.6rem;
-  max-width: 42ch;
-}
-
-.detalle {
-  position: relative;
-  padding-left: 1.6rem;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  color: var(--r-tinta);
-}
-
-/* La marca de la lista es la «E» de tres cintas reducida a una, no un icono de catálogo ni una
-   palomita: la página no lleva ni un icono decorativo. */
-.detalle::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.5em;
-  width: 11px;
-  height: 4px;
-  border-radius: 1px;
-  background: var(--r-violeta-claro);
-  transform: skewX(-20deg);
-}
-
-.parada__captura {
-  margin: 1.5rem 0 0;
-  border-radius: var(--r-radio);
-  overflow: hidden;
-  background: var(--r-superficie);
-  box-shadow: inset 0 0 0 1px var(--r-borde); /* taste-skill-ignore: marco de la tarjeta, sin desenfoque */
-}
-
-.parada__captura picture,
-.parada__captura img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* La captura de móvil es vertical y de 860 px: entera ocuparía más que la pantalla, así que se
-   recorta por abajo y se deja ver lo de arriba, que es lo que explica la frase de al lado. */
-@media (max-width: 767px) {
-  .parada__captura {
-    max-height: 62vh;
-    overflow: hidden;
-  }
-}
-
-/* Debajo de 1024 esta columna existe solo para las píldoras, y va la primera: la captura de cada
-   parada la pone la propia parada. */
-@media (max-width: 1023px) {
-  .relevo__pegado {
-    order: -1;
-    margin-bottom: 1.5rem;
-  }
-
-  .relevo__pegado .pantalla {
-    display: none;
-  }
-}
-
-@media (min-width: 1024px) {
-  .relevo__reja {
-    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
-    column-gap: clamp(2rem, 1rem + 2.5vw, 3.5rem);
-    align-items: start;
-  }
-
-  /* Debajo de 1024 cada parada lleva su captura; aquí manda la columna pegada y sobran. */
-  .parada__captura {
+@media (max-width: 379px) {
+  .marca__logo--completo {
     display: none;
   }
 
-  /* Píldoras y captura, pegadas juntas y centradas en el alto libre.
-     Separadas, cada una tenía su propia altura y al bajar se veía la disparidad; ancladas arriba,
-     en una pantalla de 1080 dejaban 460 px de nada por debajo. El `max` impide que el bloque se
-     meta bajo la cabecera en pantallas bajas, y le deja aire para no quedar pegado a ella. */
-  .relevo__pegado {
-    position: sticky;
-    top: max(calc(var(--r-cabecera) + 2rem), calc(50vh - 300px));
-  }
-
-  /* El alto de una parada decide cuánto dura cada tramo del relevo. Con menos de una ventana el
-     cambio se atropella; con mucho más, la columna de texto se queda vacía mientras se baja —que
-     es lo que pasaba a 62vh antes de que cada parada tuviera sus tres detalles. */
-  .parada {
-    min-height: 48vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-block: clamp(1.5rem, 1rem + 2vw, 3rem);
+  .marca__logo--iso {
+    display: inline-flex;
   }
 }
 
-/* Las capturas se cruzan en el mismo hueco: apiladas, y solo una opaca. */
-.pantalla__img--capa {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 320ms var(--r-paso);
+/* ═════════════════════════ 1 · PORTADA ═════════════════════════ */
+
+.portada {
+  @include magma.noche;
+
+  position: relative;
+  background: var(--es-noche);
+  color: var(--es-text-primary);
+  padding-top: clamp(3.5rem, 2rem + 5vw, 7rem);
 }
 
-.pantalla__img--visible {
-  opacity: 1;
-}
-
-/* ── 3 · La madrugada ─────────────────────────────────────────────────────── */
-
-.madrugada {
-  /* Campo plano. Un degradado aquí sería lo que se le pide a una landing genérica. */
-  background: var(--r-tinta);
-  color: var(--r-blanco);
-  padding-block: clamp(3.5rem, 2rem + 4vw, 6rem);
-  overflow: hidden;
-}
-
-.madrugada__reja {
-  display: grid;
-  gap: 2rem;
-  align-items: center;
-}
-
-@media (min-width: 900px) {
-  .madrugada__reja {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  }
-}
-
-.madrugada__cifra {
-  margin: 0;
-  font-size: clamp(3.5rem, 2rem + 6vw, 6.5rem);
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.045em;
-  font-variant-numeric: tabular-nums;
-  color: var(--r-violeta-claro);
-}
-
-.madrugada__titulo {
-  margin: 1rem 0 0;
-  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
-  font-weight: 750;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-  max-width: 24ch;
-  text-wrap: balance;
-}
-
-.madrugada__texto {
-  margin: 1.25rem 0 0;
-  font-size: 1.0625rem;
-  line-height: 1.65;
-  color: #c9c6dd;
-  max-width: 48ch;
-}
-
-.madrugada__nota {
-  margin: 1.5rem 0 0;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  color: #9d99b8;
-  max-width: 46ch;
-}
-
-.madrugada__pulpo {
-  margin: 0;
-  justify-self: center;
-}
-
-/* ── 4 · Las cifras ───────────────────────────────────────────────────────── */
-
-.cifras {
-  padding-block: clamp(3.5rem, 2rem + 4vw, 6rem);
-}
-
-.cifras__salvedad {
-  margin: -1.5rem 0 clamp(2.5rem, 1.5rem + 2vw, 3.5rem);
-  font-size: 1rem;
-  line-height: 1.6;
-  color: var(--r-mudo);
-  max-width: 54ch;
-}
-
-.cifras__lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
-}
-
-@media (min-width: 640px) {
-  .cifras__lista {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .cifras__lista {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-/* Las cuatro iguales, también la que cuenta lo que el asistente NO pudo hacer. */
-.cifra__valor {
-  margin: 0;
-  font-size: clamp(2.75rem, 2rem + 2.4vw, 4rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--r-violeta-hondo);
-}
-
-.cifra__titulo {
-  margin: 0.75rem 0 0;
-  font-size: 1.0625rem;
-  font-weight: 650;
-  line-height: 1.35;
-}
-
-.cifra__definicion {
-  margin: 0.5rem 0 0;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  color: var(--r-mudo);
-}
-
-/* ── 5 · Los mensajes ─────────────────────────────────────────────────────── */
-
-.mensajes {
-  background: var(--r-blanco);
-  padding-block: clamp(3.5rem, 2rem + 4vw, 6rem);
-}
-
-.mensajes__texto {
-  margin: 0 0 1.25rem;
-  /* A tamaño legible y no en letra chica: es lo que el cliente paga aparte. */
-  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
-  line-height: 1.6;
-  color: var(--r-mudo);
-  max-width: 56ch;
-}
-
-.mensajes__texto strong {
-  color: var(--r-tinta);
-  font-weight: 700;
-}
-
-/* Centrado, no anclado arriba: la columna de texto y la calculadora tienen altos distintos y
-   alineadas por el borde superior la tarjeta quedaba visiblemente descolgada. */
-.mensajes__reja {
-  display: grid;
-  gap: 2rem;
-  align-items: center;
-}
-
-@media (min-width: 900px) {
-  .mensajes__reja {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    column-gap: clamp(2.5rem, 1rem + 3vw, 4.5rem);
-  }
-}
-
-/* ── La calculadora de mensajes ──────────────────────────────────────────── */
-
-.calculadora {
-  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-  border-radius: var(--r-radio);
-  background: var(--r-papel);
-}
-
-.calculadora__pregunta {
-  display: block;
-  font-size: 0.9375rem;
-  font-weight: 650;
-  color: var(--r-tinta);
-}
-
-.calculadora__cuantos {
-  display: block;
-  margin-top: 0.4rem;
-  font-size: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
-  color: var(--r-violeta-hondo);
-}
-
-.calculadora__barra {
-  width: 100%;
-  margin: 1rem 0 0;
-  accent-color: var(--r-violeta);
-  cursor: pointer;
-}
-
-.calculadora__barra:focus-visible {
-  outline: 3px solid var(--r-tinta);
-  outline-offset: 4px;
-}
-
-.calculadora__cuenta {
-  margin: 1.25rem 0 0;
-  display: grid;
-  gap: 0.5rem;
-  font-size: 0.9375rem;
-}
-
-.calculadora__cuenta > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.calculadora__cuenta dt {
-  color: var(--r-mudo);
-}
-
-.calculadora__cuenta dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-/* El total se separa del desglose por tono y peso, no por un filete. */
-.calculadora__total {
-  margin-top: 0.4rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--r-borde); /* taste-skill-ignore: cierra una cuenta, como en una factura */
-  font-weight: 750;
-}
-
-.calculadora__total dt {
-  color: var(--r-tinta);
-}
-
-/* Tres líneas reservadas: la nota cambia de texto al cruzar los 6.000 y sin esto el bloque
-   crecía y encogía mientras se arrastra la barra. */
-.calculadora__aviso {
-  margin: 1rem 0 0;
-  min-height: 3.9375rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--r-mudo);
-}
-
-/* ── 6 · El precio ────────────────────────────────────────────────────────── */
-
-.precio {
-  padding-block: clamp(3.5rem, 2rem + 4vw, 6rem);
-}
-
-.planes {
+/* Texto a la izquierda y la mascota a la derecha, centrada en la altura del bloque de texto. */
+.portada__intro {
   display: grid;
   gap: 1.5rem;
 }
 
-@media (min-width: 860px) {
-  .planes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (min-width: 900px) {
+  .portada__intro {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 1rem + 2vw, 3rem);
   }
 }
 
-.plan {
+.portada__mascota {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 0.9rem;
+}
+
+/* La base: una sombra en el suelo y una raya magma que la ancla. */
+.portada__mascota::before {
+  content: '';
+  position: absolute;
+  bottom: 0.5rem;
+  left: 50%;
+  width: 78%;
+  height: 22px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+}
+
+.portada__mascota::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 8%;
+  right: 8%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--es-magma) 20%,
+    var(--es-magma) 80%,
+    transparent
+  );
+}
+
+.portada__pulpo {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  transform-origin: 50% 100%;
+}
+
+@media (max-width: 899px) {
+  .portada__mascota {
+    justify-content: flex-start;
+  }
+
+  .portada__mascota::before,
+  .portada__mascota::after {
+    left: 0;
+    right: auto;
+    width: 15rem;
+    translate: none;
+  }
+
+  .portada__pulpo {
+    max-width: 15rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portada__pulpo {
+    animation: pulpo-respira 5.5s ease-in-out infinite;
+  }
+}
+
+@keyframes pulpo-respira {
+  50% {
+    transform: translateY(-4px) scale(1.012);
+  }
+}
+
+.portada__titulo {
+  margin: 0;
+  max-width: 20ch;
+  font-family: var(--es-font-display);
+  font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.portada__entrada {
+  margin: 1.5rem 0 0;
+  max-width: 48ch;
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--es-text-secondary);
+}
+
+.portada__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.portada__nota {
+  margin: 0.9rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--es-text-secondary);
+}
+
+.portada__escena {
+  margin-top: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+}
+
+/* ── La cadena de los tres diferenciales ──────────────────────────────────────
+   Tres tarjetas del producto (`data-ui`, registro claro) sobre UN pedido: WhatsApp → pago
+   confirmado solo → factura aceptada. Un conector magma las une; el magma también es la franja del
+   dato vivo de cada una. Entran en orden, una tras otra; con movimiento reducido, quietas. */
+.cadena {
+  --enlace: clamp(1.25rem, 0.5rem + 2vw, 2.5rem);
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--enlace);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eslabon {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
-  border-radius: var(--r-radio);
-  background: var(--r-blanco);
-  box-shadow: inset 0 0 0 1px var(--r-borde); /* taste-skill-ignore: marco de la tarjeta, sin desenfoque */
-}
-
-/* El plan con asistente se distingue por campo, no por una sombra ni una insignia. */
-.plan--destacado {
-  background: var(--r-superficie);
-  box-shadow: inset 0 0 0 2px var(--r-violeta-claro); /* taste-skill-ignore: marco de la tarjeta, sin desenfoque */
-}
-
-.plan__nombre {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
-.plan__precio {
-  margin: 0.75rem 0 0;
-  color: var(--r-mudo);
+  min-width: 0;
+  border-radius: 12px;
+  background: var(--es-ceniza);
+  color: var(--es-basalto);
   font-size: 0.9375rem;
 }
 
-.plan__cifra {
-  display: block;
-  font-size: clamp(2.25rem, 1.75rem + 1.6vw, 3rem);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-  color: var(--r-tinta);
+/* El conector: una raya magma con su nudo, del borde de una tarjeta al de la siguiente. */
+.eslabon + .eslabon::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: var(--enlace);
+  height: 2px;
+  background: var(--es-magma);
+}
+
+.eslabon + .eslabon::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 4px);
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--es-magma);
+}
+
+.eslabon__canal {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 1rem 1.25rem 0;
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.eslabon__n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--es-basalto);
+  color: var(--es-ceniza);
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
 
-.plan__que {
-  margin: 1.25rem 0 0;
-  font-size: 1rem;
-  line-height: 1.6;
-  color: var(--r-mudo);
+.eslabon__cuerpo {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  flex: 1;
+  padding: 1rem 1.25rem 1.25rem;
 }
 
-.plan__lista {
-  margin: 1.25rem 0 0;
-  padding-left: 1.1rem;
+.burbuja {
+  max-width: 88%;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.burbuja--cliente {
+  justify-self: end;
+  border-bottom-right-radius: 3px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--es-ceniza-2); /* taste-skill-ignore: borde de la burbuja */
+}
+
+.burbuja--asistente {
+  justify-self: start;
+  border-bottom-left-radius: 3px;
+  background: var(--es-basalto);
+  color: var(--es-ceniza);
+}
+
+.eslabon__cifra {
+  margin: 0;
+  font-family: var(--es-font-display);
+  font-size: clamp(2rem, 1.6rem + 1.2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.eslabon__filas {
   display: grid;
-  gap: 0.4rem;
-  font-size: 0.9375rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eslabon__filas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--es-ceniza-2);
+  font-size: 0.875rem;
+}
+
+.eslabon__filas li span:first-child {
+  color: var(--es-roca);
+}
+
+.eslabon__filas li span:last-child {
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.eslabon__vivo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  margin: 0;
+  padding: 0.8rem 1.25rem;
+  border-radius: 0 0 12px 12px;
+  background: var(--es-magma);
+  color: var(--es-noche); /* 4,67:1 sobre magma */
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.eslabon__vivo b {
+  margin-left: auto;
+  font-weight: 800;
+}
+
+.eslabon__pulso {
+  position: relative;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--es-noche);
+}
+
+.portada__pie {
+  margin: 0;
+  padding: 1rem 0 clamp(2.75rem, 2rem + 3vw, 4.5rem);
+  max-width: 72ch;
+  color: var(--es-text-secondary);
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 
-/* «Ver todo lo que incluye»: la lista completa no cabe en la tarjeta sin convertirla en un
-   inventario, pero quien compara de verdad la necesita.
-   Va con borde y a todo el ancho, no como un enlace subrayado: suelto no se leía como algo que
-   se pueda pulsar y la gente pasaba de largo. */
-.plan__mas {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  width: 100%;
-  margin-top: 1.5rem;
-  padding: 0.7rem 1rem;
-  border: 1px solid var(--r-borde-marcado); /* taste-skill-ignore: el borde es lo que lo hace parecer pulsable */
-  border-radius: var(--r-radio);
-  background: var(--r-blanco);
-  font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 650;
-  color: var(--r-violeta-hondo);
-  cursor: pointer;
-  transition: background 160ms var(--r-paso), border-color 160ms var(--r-paso);
-}
+@media (max-width: 899px) {
+  .cadena {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
 
-.plan__mas:hover {
-  background: var(--r-superficie);
-  border-color: var(--r-violeta-claro);
-}
+  .eslabon + .eslabon::before {
+    top: auto;
+    bottom: 100%;
+    right: auto;
+    left: 2rem;
+    width: 2px;
+    height: 1.75rem;
+  }
 
-.plan__mas:focus-visible {
-  outline: 3px solid var(--r-tinta);
-  outline-offset: 2px;
-}
-
-.plan__mas-flecha {
-  width: 0.9rem;
-  height: 0.9rem;
-  transition: transform 160ms var(--r-paso);
-}
-
-.plan__mas:hover .plan__mas-flecha {
-  transform: translateY(2px);
-}
-
-/* La diferencia entre los dos planes, dicha al pie de cada tarjeta.
-   Nada de insignias de «más popular»: con siete clientes eso sería una invención. */
-.plan__sello {
-  margin: auto 0 0;
-  padding-top: 1.5rem;
-  font-size: 1rem;
-  line-height: 1.45;
-  font-weight: 650;
-  color: var(--r-mudo);
-}
-
-.plan__sello--fuerte {
-  color: var(--r-violeta-hondo);
-}
-
-/* Un solo botón para los dos planes. La prueba es una. */
-.precio__accion {
-  margin-top: clamp(2rem, 1rem + 2vw, 2.75rem);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.9rem;
-  text-align: center;
-}
-
-.precio__nota {
-  margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  color: var(--r-mudo);
-  max-width: 46ch;
-}
-
-.precio__complementos {
-  margin: 2rem 0 0;
-  font-size: 1rem;
-  line-height: 1.6;
-  color: var(--r-mudo);
-  max-width: 60ch;
-}
-
-/* La facturación electrónica, plegada y con aspecto de acción.
-   Antes era una línea de texto en violeta y nadie veía que se podía pulsar; pero tampoco puede
-   gritar: a un restaurante pequeño este trámite no le hace ninguna gracia, y ponerlo en el centro
-   de la sección de precios lo convertiría en el tema. Un panel sobrio con su chevron. */
-.plegable {
-  margin-top: 2rem;
-  border-radius: var(--r-radio);
-  background: var(--r-blanco);
-  /* Un borde de verdad, y visible sobre el papel: es lo que dice que esto se abre. Con el
-     `inset 0 0 0 1px` de las tarjetas no se distinguía nada y, al abrirlo, la cabecera parecía
-     quedarse fuera de la caja. */
-  border: 1px solid var(--r-borde-marcado); /* taste-skill-ignore: el borde es lo que lo hace parecer pulsable */
-  overflow: hidden;
-}
-
-.plegable__tirador {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  width: 100%;
-  border: 0;
-  background: none;
-  padding: 1.1rem clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
-  font: inherit;
-  cursor: pointer;
-  text-align: left;
-  color: var(--r-tinta);
-  transition: background 160ms var(--r-paso);
-}
-
-.plegable__tirador:hover {
-  background: var(--r-papel);
-}
-
-.plegable__tirador:focus-visible {
-  outline: 3px solid var(--r-tinta);
-  outline-offset: -3px;
-}
-
-.plegable__texto {
-  flex: 1;
-  font-weight: 650;
-}
-
-.plegable__pista {
-  font-size: 0.9375rem;
-  color: var(--r-violeta-hondo);
-  font-weight: 650;
-}
-
-.plegable__chevron {
-  width: 1.1rem;
-  height: 1.1rem;
-  flex: none;
-  color: var(--r-violeta-hondo);
-  transition: transform 200ms var(--r-paso);
-}
-
-.plegable--abierto .plegable__chevron {
-  transform: rotate(180deg);
-}
-
-/* Dos columnas: el texto a la izquierda, la tabla a la derecha. En una sola, la tabla dejaba
-   media sección en blanco a su derecha.
-   La línea de arriba separa la cabecera del cuerpo: sin ella las dos partes se funden en un
-   bloque blanco y no se ve dónde empieza lo que se acaba de abrir. */
-.plegable__cuerpo {
-  display: grid;
-  gap: clamp(1.5rem, 1rem + 2vw, 3rem);
-  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem) clamp(1rem, 0.5rem + 1.5vw, 1.75rem)
-    clamp(1.5rem, 1rem + 1.5vw, 2rem);
-  border-top: 1px solid var(--r-borde); /* taste-skill-ignore: separa cabecera y cuerpo del acordeón */
-}
-
-@media (min-width: 860px) {
-  .plegable__cuerpo {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    align-items: start;
+  .eslabon + .eslabon::after {
+    top: -5px;
+    left: calc(2rem - 4px);
   }
 }
 
-.plegable__texto-cuerpo {
-  margin: 0 0 1rem;
-  font-size: 1rem;
-  line-height: 1.6;
-  color: var(--r-mudo);
+@media (prefers-reduced-motion: no-preference) {
+  .eslabon {
+    animation: eslabon-entra 640ms var(--es-paso) both;
+  }
+
+  .eslabon:nth-child(2) {
+    animation-delay: 320ms;
+  }
+
+  .eslabon:nth-child(3) {
+    animation-delay: 640ms;
+  }
+
+  .eslabon__pulso::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--es-noche);
+    animation: pulso 1.8s var(--es-paso) infinite;
+  }
+
+  .eslabon:nth-child(2) .eslabon__pulso::after {
+    animation-delay: 600ms;
+  }
+
+  .eslabon:nth-child(3) .eslabon__pulso::after {
+    animation-delay: 1200ms;
+  }
 }
 
-.plegable__texto-cuerpo:last-child {
-  margin-bottom: 0;
+@keyframes eslabon-entra {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
 }
 
-.tabla-fe {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
+/* ═════════════════════════ 2 · CLIENTES ═════════════════════════ */
+
+.clientes {
+  padding-block: clamp(2.75rem, 2rem + 2.5vw, 4.5rem);
+  background: var(--es-bg-card);
 }
 
-.tabla-fe th,
-.tabla-fe td {
-  padding: 0.6rem 0.75rem;
-  text-align: right;
-  font-size: 0.9375rem;
+.clientes__titulo {
+  margin: 0 0 clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--es-text-secondary);
+  text-align: center;
 }
 
-.tabla-fe thead th,
-.tabla-fe tbody th {
-  text-align: left;
-  font-weight: 650;
-  color: var(--r-tinta);
-}
-
-.tabla-fe tbody tr:nth-child(odd) {
-  background: var(--r-superficie);
-}
-
-/* ── 7 · El cierre y el pie ───────────────────────────────────────────────────
-   Un bloque, no dos: el corte diagonal, el pulpo asomando por él, la marca de agua y la barra
-   legal — la misma gramática del pie de la landing viva, con la paleta de esta página. El campo
-   es tinta PLANA: allá hay un degradado y un resplandor azul, y aquí no entra ninguno de los dos.
-   ─────────────────────────────────────────────────────────────────────────── */
-
-.pie {
-  position: relative;
-  isolation: isolate;
+/* ── La marquesina ──
+   Una sola pista con la lista dos veces (la copia, `aria-hidden` e `inert`) que se corre la mitad
+   de su ancho en bucle: al terminar, la copia ocupa justo el sitio del original y no hay salto.
+   CSS puro: nada que calcular al hidratar, así que el servidor y el navegador pintan lo mismo.
+   La duración crece con el número de logos (`--n`, desde la plantilla): la velocidad es la misma
+   con diez que con treinta. Se detiene con el cursor encima o con el foco del teclado dentro. */
+.carrusel {
+  margin-inline: calc(var(--r-gutter) * -1);
   overflow: hidden;
-  background: var(--r-tinta);
-  color: var(--r-blanco);
-  /* Apretado respecto a la primera versión: el cierre ocupaba dos pantallas enteras y el pie es
-     lo último que se lee, no una sección más. */
-  padding-top: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  ); /* taste-skill-ignore: máscara de recorte del carrusel, no un degradado visible */
 }
 
-/* El triángulo claro que corta en diagonal la sección anterior. */
-.pie__corte {
-  position: absolute;
-  inset: 0 0 auto;
-  height: clamp(80px, 10vw, 150px);
-  /* El color de la sección de arriba, que desde que precio y mensajes cambiaron de orden es
-     `.mensajes` y va en BLANCO. Con el papel de antes salían tres bandas —blanco, papel, tinta—
-     y la del medio se leía como un corte de color sin motivo. El corte tiene que parecer que la
-     sección de arriba entra en diagonal, no que hay una cuña de otro color. */
-  background: var(--r-blanco);
-  clip-path: polygon(0 0, 100% 0, 100% 22%, 0 64%);
-  z-index: 0;
+.logos {
+  --n: 10;
+  --por-logo: 3.6s;
+
+  display: flex;
+  align-items: center;
+  width: max-content;
+  margin: 0;
+  padding: 0.5rem 0;
+  list-style: none;
+  animation: carrusel-corre calc(var(--n) * var(--por-logo)) linear infinite;
 }
 
-/* La marca de agua se apoya sobre la barra legal: las descendentes de las «pp» entran en esa
-   franja a propósito y se ven a través de ella. */
-.pie__filigrana {
-  position: absolute;
-  right: clamp(16px, 4vw, 72px);
-  bottom: clamp(44px, 3vw, 52px);
-  width: clamp(220px, 30vw, 440px);
-  height: auto;
-  opacity: 0.06;
-  pointer-events: none;
-  user-select: none;
-  z-index: 0;
+.logos > li {
+  flex: none;
+  padding-inline-end: clamp(2.25rem, 1.5rem + 2vw, 3.5rem);
 }
 
-.pie__pulpo {
-  position: absolute;
-  top: clamp(-8px, 0.5vw, 20px);
-  left: clamp(-20px, 3vw, 72px);
-  z-index: 1;
-  pointer-events: none;
-  line-height: 0;
+.carrusel:hover .logos,
+.carrusel:focus-within .logos {
+  animation-play-state: paused;
 }
 
-.pie__pulpo img {
-  width: clamp(120px, 12vw, 190px);
-  height: auto;
-}
+/* Quieta: sin copia, y se recorre a mano (dedo, rueda o teclado). */
+@media (prefers-reduced-motion: reduce) {
+  .carrusel {
+    overflow-x: auto;
+    mask-image: none;
+    scrollbar-width: thin;
+  }
 
-/* Debajo de 900 el pulpo se comería el texto del cierre. */
-@media (max-width: 899px) {
-  .pie__pulpo {
+  .logos {
+    padding-inline: var(--r-gutter);
+    animation: none;
+  }
+
+  .logos__copia {
     display: none;
   }
 }
 
-.pie__dentro {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  gap: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem);
-  padding-bottom: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+@keyframes carrusel-corre {
+  to {
+    transform: translateX(-50%);
+  }
 }
 
-.pie__cta {
-  display: flex;
-  flex-direction: column;
+.logo {
+  display: inline-flex;
   align-items: center;
-  text-align: center;
-  gap: 1rem;
-  max-width: 46ch;
-  margin-inline: auto;
+  gap: 0.75rem;
+  min-height: 44px;
+  color: var(--es-text-primary);
+  text-decoration: none;
+  opacity: 0.85;
+  transition:
+    opacity 220ms ease,
+    transform 160ms var(--es-paso);
 }
 
-.pie__titulo {
+a.logo:hover,
+a.logo:focus-visible {
+  opacity: 1;
+}
+
+a.logo:focus-visible {
+  outline: 3px solid var(--es-focus);
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+
+a.logo:active {
+  transform: scale(0.97);
+}
+
+.logo__img {
+  display: block;
+  width: auto;
+  height: clamp(1.75rem, 1.4rem + 1vw, 2.375rem);
+}
+
+.logo__img--insignia {
+  width: clamp(2.75rem, 2.4rem + 1vw, 3.25rem);
+  height: clamp(2.75rem, 2.4rem + 1vw, 3.25rem);
+  border-radius: 50%;
+  object-fit: cover;
+  background: #000;
+  /* Un anillo que la separa del fondo: en noche, una insignia negra se perdía. */
+  box-shadow: 0 0 0 1px var(--es-border-strong); /* taste-skill-ignore: borde de la insignia */
+  /* El mismo trato para todos: sellos en blanco y negro, que recuperan su color al pasar el cursor.
+     Los logos llegan en sus colores y en una fila de diez se pelearían entre sí. */
+  filter: grayscale(1);
+  transition:
+    transform 320ms var(--es-paso),
+    filter 220ms ease;
+}
+
+.logo__nombre {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+
+.logo__nombre--grande {
+  font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem);
+}
+
+/* Sin logo, el nombre escrito: un paso más grande que el de al lado de un sello, para que pese
+   parecido, en la letra de los títulos. */
+.logo__texto {
+  font-family: var(--es-font-display);
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.logo:hover {
+    transform: translateY(-2px);
+  }
+
+  a.logo:hover .logo__img--insignia {
+    transform: scale(1.06) rotate(-4deg);
+  }
+
+  .logo:hover .logo__img--insignia {
+    filter: none;
+  }
+
+  a.logo:hover .logo__nombre {
+    color: var(--es-accent-text);
+  }
+}
+
+/* ═════════════════════════ 3 · UN SISTEMA ═════════════════════════ */
+
+.sistema {
+  padding-block: clamp(4.5rem, 3rem + 5vw, 8rem);
+  background: var(--es-bg);
+}
+
+.sistema__cabeza {
+  display: grid;
+  gap: 0 3rem;
+  align-items: end;
+  margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+}
+
+@media (min-width: 900px) {
+  .sistema__cabeza {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .sistema__cabeza .bajada {
+    margin: 0;
+  }
+}
+
+/* El recorrido de un cobro: UN panel con cuatro tramos. Un riel corre por encima de los cuatro y
+   cada tramo cuelga de su nudo; el dato que pasa de uno a otro va en una ficha con cifras
+   tabulares. En el celular el riel baja por la izquierda. */
+.recorrido {
+  --nudo: 12px;
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
-  font-size: clamp(1.625rem, 1.15rem + 1.7vw, 2.25rem);
+  padding: 0;
+  list-style: none;
+  border-radius: var(--radio);
+  background: var(--es-bg-card);
+  overflow: hidden;
+}
+
+.recorrido__paso {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 2.75rem clamp(1.25rem, 0.75rem + 1vw, 1.75rem) 1.75rem;
+}
+
+/* El riel: una raya de punta a punta del tramo, a la altura del nudo. */
+.recorrido__paso::before {
+  content: '';
+  position: absolute;
+  top: calc(1.25rem + var(--nudo) / 2 - 1px);
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--es-magma); /* 4,05:1 sobre blanco: alcanza como elemento gráfico */
+}
+
+/* El nudo de cada tramo. */
+.recorrido__paso::after {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  left: clamp(1.25rem, 0.75rem + 1vw, 1.75rem);
+  width: var(--nudo);
+  height: var(--nudo);
+  border-radius: 50%;
+  background: var(--es-magma);
+  box-shadow: 0 0 0 4px var(--es-bg-card); /* taste-skill-ignore: separa el nudo del riel */
+}
+
+.recorrido__paso:first-child::before {
+  left: clamp(1.25rem, 0.75rem + 1vw, 1.75rem);
+}
+
+/* El riel termina como empieza: en un nudo al final de la última tarjeta, con el mismo margen
+   interior que el primero (punto–línea–punto). El nudo final lo pone la lista misma. */
+.recorrido {
+  position: relative;
+}
+
+.recorrido__paso:last-child::before {
+  right: calc(clamp(1.25rem, 0.75rem + 1vw, 1.75rem) + var(--nudo) / 2);
+}
+
+.recorrido::after {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  right: clamp(1.25rem, 0.75rem + 1vw, 1.75rem);
+  width: var(--nudo);
+  height: var(--nudo);
+  border-radius: 50%;
+  background: var(--es-magma);
+}
+
+/* Entre tramo y tramo, un corte de tono (no una línea): siguen siendo un solo panel. */
+.recorrido__paso + .recorrido__paso {
+  box-shadow: inset 1px 0 0 var(--es-border); /* taste-skill-ignore: división entre tramos */
+}
+
+.recorrido__modulo {
+  font-family: var(--es-font-display);
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.recorrido__dato {
+  justify-self: start;
+  max-width: 100%;
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  background: var(--es-bg);
+  color: var(--es-text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.recorrido__texto {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--es-text-secondary);
+}
+
+@media (max-width: 899px) {
+  .recorrido {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .recorrido__paso {
+    padding: 1.5rem 1.25rem 1.5rem 3.25rem;
+  }
+
+  .recorrido__paso + .recorrido__paso {
+    box-shadow: none;
+  }
+
+  .recorrido__paso::before,
+  .recorrido__paso:first-child::before,
+  .recorrido__paso:last-child::before {
+    top: 0;
+    bottom: 0;
+    left: calc(1.25rem + var(--nudo) / 2 - 1px);
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+
+  .recorrido__paso:first-child::before {
+    top: 1.85rem;
+  }
+
+  .recorrido__paso:last-child::before {
+    bottom: calc(1.85rem + var(--nudo) / 2);
+  }
+
+  .recorrido__paso::after {
+    top: 1.85rem;
+    left: 1.25rem;
+  }
+
+  /* El nudo final, abajo: a 1,85 rem del borde inferior, como el primero del superior. */
+  .recorrido::after {
+    top: auto;
+    bottom: 1.85rem;
+    right: auto;
+    left: 1.25rem;
+  }
+}
+
+/* ═════════════════════════ 4 · OFICIOS ═════════════════════════ */
+
+.oficios {
+  @include magma.noche;
+
+  padding-block: clamp(4.5rem, 3rem + 5vw, 8rem);
+  background: var(--es-basalto);
+  color: var(--es-text-primary);
+}
+
+.oficios__cabeza {
+  margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+/* Tres tarjetas del mismo rango. */
+.tres {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 0.75rem + 1vw, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 960px) {
+  .tres {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.tres__item {
+  display: flex;
+  min-width: 0;
+}
+
+/* La tarjeta entera es un enlace: arriba el recorte de la pantalla sobre la noche, abajo el
+   cuerpo en basalto-2. */
+.oficio {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radio);
+  background: var(--es-basalto-2);
+  color: var(--es-text-primary);
+  text-decoration: none;
+  transition:
+    transform 220ms var(--es-paso),
+    box-shadow 220ms ease;
+}
+
+/* La raya magma de la tarjeta: asoma a un tercio y, al pasar el cursor, cruza la tarjeta entera. */
+.oficio::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--es-magma);
+  transform: scaleX(0.34);
+  transform-origin: left;
+  transition: transform 420ms var(--es-paso);
+}
+
+.oficio:focus-visible {
+  outline: 3px solid var(--es-focus);
+  outline-offset: 4px;
+}
+
+.oficio:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.oficio:active {
+  transform: scale(0.99);
+}
+
+/* El campo noche y, encima, la vista: se asoma desde abajo como una pantalla cortada. */
+/* El campo noche lleva una trama de puntos muy tenue (la retícula de una mesa de trabajo): da
+   textura sin ser un adorno. */
+.oficio__vista {
+  padding: clamp(1.5rem, 1.25rem + 1vw, 2rem) clamp(1.25rem, 1rem + 1vw, 1.75rem) 0;
+  background-color: var(--es-noche);
+  background-image: radial-gradient(
+    rgb(255 255 255 / 0.07) 1px,
+    transparent 1.2px
+  ); /* taste-skill-ignore: trama de puntos, no un degradado visible */
+  background-size: 14px 14px;
+}
+
+/* El recorte de la pantalla, en el registro claro del producto. */
+/* Mismo alto en las tres: es un recorte, lo que no cabe se corta por abajo. */
+.vista {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  height: 14.75rem;
+  overflow: hidden;
+  padding: 1rem 1rem 1.1rem;
+  border-radius: 10px 10px 0 0;
+  background: var(--es-ceniza);
+  color: var(--es-basalto);
+  font-size: 0.8125rem;
+  transition: transform 420ms var(--es-paso);
+}
+
+/* Lo vivo de cada recorte: lo que acaba de pasar, en magma, con un pulso que late. Texto noche
+   sobre magma: 4,67:1. */
+.vista__aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.5rem;
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  background: var(--es-magma);
+  color: var(--es-noche);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+.vista__aviso b {
+  flex-basis: 100%;
+  padding-left: 1rem;
+  font-size: 0.9375rem;
   font-weight: 800;
-  line-height: 1.14;
+  font-variant-numeric: tabular-nums;
+}
+
+.vista__pulso {
+  position: relative;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--es-noche);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vista__pulso::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--es-noche);
+    animation: pulso 1.8s var(--es-paso) infinite;
+  }
+}
+
+@keyframes pulso {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+.vista__cabeza {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.vista__cabeza b {
+  font-size: 0.9375rem;
+}
+
+.vista__cabeza span {
+  color: var(--es-roca);
+}
+
+.vista__lineas {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vista__lineas li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  background: var(--es-blanco);
+  font-variant-numeric: tabular-nums;
+}
+
+.vista__lineas li > span:first-child {
+  min-width: 0;
+}
+
+.vista__lineas small {
+  display: block;
+  color: var(--es-roca);
+  font-size: 0.75rem;
+}
+
+.vista__lineas--agenda li {
+  justify-content: flex-start;
+}
+
+.vista__lineas--agenda .vista__estado {
+  margin-left: auto;
+}
+
+.vista__hora {
+  flex: none;
+  width: 2.6rem;
+  font-weight: 700;
+}
+
+.vista__pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.vista__estado {
+  flex: none;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--es-blanco);
+  color: var(--es-roca);
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--es-ceniza-2); /* taste-skill-ignore: borde de la insignia */
+}
+
+.vista__estado--ok {
+  color: #3f6b5f;
+  box-shadow: inset 0 0 0 1px #c6dcd4; /* taste-skill-ignore: borde de la insignia */
+}
+
+.vista__estado--info {
+  color: #1f5f8e;
+  box-shadow: inset 0 0 0 1px #bfd3e6; /* taste-skill-ignore: borde de la insignia */
+}
+
+/* La cita que acaba de entrar: la misma del aviso, marcada con la raya magma. */
+.vista__nueva {
+  box-shadow: inset 3px 0 0 var(--es-magma); /* taste-skill-ignore: marcador de lo nuevo */
+}
+
+.vista__estado--nueva {
+  color: var(--es-magma-600); /* 6,5:1 sobre blanco */
+  box-shadow: inset 0 0 0 1px #f3c2b5; /* taste-skill-ignore: borde de la insignia */
+}
+
+.vista__estado--usado {
+  color: #a3166e;
+  box-shadow: inset 0 0 0 1px #e8c3da; /* taste-skill-ignore: borde de la insignia */
+}
+
+.oficio__cuerpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+}
+
+.oficio__antetitulo {
+  margin: 0;
+  color: var(--es-rescoldo);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* La frase del dueño: lo que primero se lee. */
+.oficio__titulo {
+  margin: 0;
+  font-family: var(--es-font-display);
+  font-size: clamp(1.625rem, 1.3rem + 1vw, 2rem);
+  font-weight: 800;
+  line-height: 1.05;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
-.pie__texto {
+.oficio__quienes {
   margin: 0;
-  font-size: 1rem;
-  line-height: 1.55;
-  color: #c9c6dd;
-}
-
-/* Sobre tinta el violeta de los botones se apaga; el blanco es lo único que de verdad llama. */
-.boton--claro {
-  background: var(--r-blanco);
-  color: var(--r-tinta);
-}
-
-.boton--claro:hover {
-  background: #e7e4f2;
-}
-
-.boton--claro:focus-visible {
-  outline-color: var(--r-violeta-claro);
-}
-
-.pie__marca {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 0.85rem;
-  padding-top: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
-  /* Lo único que separa el cierre del bloque de marca. No es un filete de adorno: es el borde
-     entre dos cosas distintas, y es lo que hace la landing viva en el mismo sitio. */
-  border-top: 1px solid rgb(255 255 255 / 10%); /* taste-skill-ignore: separa dos bloques del pie */
-}
-
-.pie__lema {
-  margin: 0;
+  color: var(--es-text-secondary);
   font-size: 0.9375rem;
-  line-height: 1.55;
-  color: #a6a2c0;
-  max-width: 42ch;
+  line-height: 1.5;
 }
 
-.pie__nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem 1.5rem;
-  font-size: 0.9375rem;
-}
-
-.pie__nav a,
-.pie__nav button {
-  border: 0;
-  background: none;
+.oficio__hace {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.75rem 0 1.5rem;
   padding: 0;
-  font: inherit;
-  color: #c9c6dd;
-  cursor: pointer;
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
+  list-style: none;
+  font-size: 1rem;
+  line-height: 1.45;
 }
 
-.pie__nav a:hover,
-.pie__nav button:hover {
-  color: var(--r-blanco);
-  border-bottom-color: var(--r-violeta-claro);
+.oficio__hace li {
+  position: relative;
+  padding-left: 1.2rem;
 }
 
-.pie__nav a:focus-visible,
-.pie__nav button:focus-visible {
-  outline: 3px solid var(--r-violeta-claro);
-  outline-offset: 3px;
+.oficio__hace li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 0.55rem;
+  height: 0.55rem;
+  background: var(--es-magma);
+  clip-path: polygon(0 30%, 100% 0, 100% 70%, 0 100%); /* el corte inclinado del isotipo */
 }
 
-/* Verde de WhatsApp: es el canal de ellos y se reconoce por el color antes que por el texto.
-   El glifo va sin modificar, como pide su guía de marca. */
-.pie__whatsapp {
+/* Parece un enlace con flecha pero es parte del enlace de la tarjeta. */
+.oficio__ir {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 0.25rem;
-  padding: 0.6rem 1.1rem;
-  border-radius: 999px;
-  background: var(--wa-verde);
-  color: #06301a;
-  font-size: 0.9375rem;
+  margin-top: auto;
+  color: var(--es-rescoldo);
   font-weight: 700;
+  font-size: 1rem;
+}
+
+.oficio__ir svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  transition: transform 220ms var(--es-paso);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .oficio:hover {
+    transform: translateY(-6px);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--es-magma) 55%, transparent),
+      0 24px 48px -24px rgb(0 0 0 / 0.6); /* taste-skill-ignore: la tarjeta se levanta */
+  }
+
+  .oficio:hover::after {
+    transform: scaleX(1);
+  }
+
+  .oficio:hover .vista {
+    transform: translateY(-4px);
+  }
+
+  .oficio:hover .oficio__ir svg {
+    transform: translateX(3px);
+  }
+}
+
+/* ═════════════════════════ 5 · PLANES ═════════════════════════ */
+
+.planes {
+  padding-block: clamp(4.5rem, 3rem + 5vw, 8rem);
+  background: var(--es-bg);
+}
+
+.planes__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+/* El selector de ciclo lee `--ciclo-*`: aquí se pinta con la pista ceniza y la pieza blanca, y el
+   regalo en verde frailejón (un dato bueno, nunca magma). */
+.planes__ciclo {
+  --ciclo-tinta: var(--es-text-primary);
+  --ciclo-pista: var(--es-ceniza-2);
+  --ciclo-pieza: var(--es-blanco);
+  --ciclo-mudo: var(--es-text-secondary);
+  --ciclo-regalo: #3f6b5f;
+  --ciclo-foco: var(--es-focus);
+}
+
+:host-context(html[data-tema='oscuro']) .planes__ciclo {
+  --ciclo-pista: var(--es-basalto);
+  --ciclo-pieza: var(--es-basalto-2);
+  --ciclo-regalo: #7fb5a5;
+}
+
+/* Con más presencia: más ancho, y en anual la pieza que se desliza se vuelve magma con la letra en
+   noche (4,67:1), «2 meses gratis» incluido. Es el único sitio de la sección donde manda el magma. */
+.planes__ciclo {
+  min-width: min(100%, 24rem);
+}
+
+.planes__ciclo--anual,
+:host-context(html[data-tema='oscuro']) .planes__ciclo--anual {
+  --ciclo-pieza: var(--es-magma);
+  --ciclo-tinta: var(--es-noche);
+  --ciclo-regalo: var(--es-noche);
+}
+
+.tarifas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 960px) {
+  .tarifas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+
+.tarifa {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  border-radius: var(--radio);
+  background: var(--es-bg-card);
+  color: var(--es-text-primary);
+}
+
+/* El recomendado: noche con el botón en magma. Es el único bloque de noche dentro del claro. */
+.tarifa--destacada {
+  @include magma.noche;
+
+  background: var(--es-noche);
+  color: var(--es-text-primary);
+  box-shadow: inset 0 4px 0 var(--es-magma); /* taste-skill-ignore: raya de marca de 4 px arriba, sin desenfoque */
+}
+
+:host-context(html[data-tema='oscuro']) .tarifa--destacada {
+  background: var(--es-basalto-2);
+}
+
+.tarifa__nombre {
+  margin: 0;
+  font-family: var(--es-font-display);
+  font-size: 1.375rem;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.tarifa__que {
+  margin: 0;
+  min-height: 3em;
+  color: var(--es-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.tarifa__bloque {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+}
+
+/* El año «de lista» tachado + «2 meses gratis». En mensual ocupa su sitio, invisible: así el
+   precio no salta al cambiar de ciclo. */
+.tarifa__antes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  min-height: 1.6rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--es-text-secondary);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.tarifa__bloque--anual .tarifa__antes {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+.tarifa__antes s {
+  text-decoration-thickness: 2px;
+  text-decoration-color: currentColor;
+}
+
+/* La insignia: verde frailejón, el color de lo que se gana (nunca magma). */
+.tarifa__regalo {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: #3f6b5f;
+  color: #fff; /* 6,2:1 */
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.tarifa__precio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+/* Las dos cifras en la misma celda: la más ancha (la anual) reserva el ancho. */
+.tarifa__cifras {
+  display: inline-grid;
+}
+
+.tarifa__cifras > .tarifa__cifra {
+  grid-area: 1 / 1;
+}
+
+.tarifa__cifra--anual,
+.tarifa__bloque--anual .tarifa__cifra--mensual {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(0.3em);
+}
+
+.tarifa__bloque--anual .tarifa__cifra--anual {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+.tarifa__bloque--anual .tarifa__cifra--mensual {
+  transform: translateY(-0.3em);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tarifa__antes,
+  .tarifa__cifra {
+    transition:
+      opacity 260ms var(--es-paso),
+      transform 320ms var(--es-paso),
+      visibility 0s linear 320ms;
+  }
+
+  .tarifa__bloque--anual .tarifa__antes,
+  .tarifa__bloque--anual .tarifa__cifra--anual,
+  .tarifa__cifra--mensual {
+    transition:
+      opacity 260ms var(--es-paso) 60ms,
+      transform 320ms var(--es-paso) 60ms,
+      visibility 0s;
+  }
+
+  .tarifa__bloque--anual .tarifa__cifra--mensual {
+    transition:
+      opacity 260ms var(--es-paso),
+      transform 320ms var(--es-paso),
+      visibility 0s linear 320ms;
+  }
+}
+
+.tarifa__cifra .tarifa__sufijo {
+  margin-left: -0.15em; /* el espacio de la cifra, a 3 rem, separa de más */
+  font-family: var(--es-font-sans);
+  letter-spacing: 0;
+}
+
+.tarifa__desde,
+.tarifa__sufijo {
+  color: var(--es-text-secondary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.tarifa__cifra {
+  font-family: var(--es-font-display);
+  font-size: clamp(2.25rem, 1.9rem + 1.3vw, 3rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dos líneas en anual («Equivale a…» y «Ahorras…»), el botón en mensual: la misma altura. */
+.tarifa__ciclo {
+  margin: 0;
+  min-height: 3.25rem;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.15rem;
+  color: var(--es-text-secondary);
+  font-size: 0.9375rem;
+}
+
+.tarifa__ahorro {
+  color: var(--es-text-primary);
+  font-weight: 700;
+}
+
+/* En mensual, una invitación a cambiar de ciclo (no un texto más). */
+.tarifa__al-anio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--es-accent-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.tarifa__al-anio:focus-visible {
+  outline: 2px solid var(--es-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tarifa__al-anio:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+.tarifa__lista {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.75rem 0 1.25rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.tarifa__lista li {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+/* Un visto dibujado: en el destacado sale en rescoldo, en los demás en basalto. */
+.tarifa__lista li::before {
+  content: '';
+  position: absolute;
+  left: 0.15rem;
+  top: 0.32em;
+  width: 0.7rem;
+  height: 0.4rem;
+  border-left: 2px solid var(--es-accent-text);
+  border-bottom: 2px solid var(--es-accent-text);
+  transform: rotate(-45deg);
+}
+
+.tarifa__adquirir {
+  margin-top: auto;
+  width: 100%;
+}
+
+.planes__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-top: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+}
+
+.planes__nota {
+  flex: 1 1 28rem;
+  margin: 0;
+  max-width: 70ch;
+  color: var(--es-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+/* ═════════════════════════ 6 · COPA ESCALAPP ═════════════════════════ */
+
+.copa {
+  @include magma.noche;
+
+  padding-block: clamp(4.5rem, 3rem + 5vw, 8rem);
+  background: var(--es-noche);
+  color: var(--es-text-primary);
+}
+
+.copa__cabeza {
+  display: grid;
+  gap: 1.5rem 3rem;
+  align-items: end;
+  margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+}
+
+@media (min-width: 900px) {
+  .copa__cabeza {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* Como el afiche: Bricolage a ancho normal, «Copa» en ceniza y «EscalApp» en magma (a este
+   tamaño el 4,67:1 sobre noche alcanza de sobra). */
+.copa__titulo {
+  margin: 0;
+  font-family: var(--es-font-display);
+  font-size: clamp(3rem, 2rem + 4.5vw, 5.75rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+
+.copa__titulo span {
+  display: block;
+}
+
+.copa__marca {
+  color: var(--es-magma);
+}
+
+.copa__entrada {
+  margin: 0 0 1.5rem;
+  max-width: 44ch;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  line-height: 1.55;
+  color: var(--es-text-secondary);
+}
+
+.copa__boton {
+  gap: 0.6rem;
+}
+
+.copa__boton svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  transition: transform 220ms var(--es-paso);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .copa__boton:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+/* ── La galería de flyers ──
+   Escritorio: afiche (4:5) y publicación (1:1) lado a lado, del mismo alto (anchos 1 : 1,25);
+   las llaves a lo ancho debajo. Celular: uno debajo del otro. */
+.flyers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
+  align-items: end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flyers__item {
+  min-width: 0;
+}
+
+.flyers__item--llaves {
+  grid-column: 1 / -1;
+}
+
+.flyer {
+  margin: 0;
+}
+
+.flyer > article,
+.flyer > section {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--es-border); /* taste-skill-ignore: borde de la pieza sobre la noche */
+}
+
+.flyer__pie {
+  margin-top: 0.75rem;
+  color: var(--es-text-secondary);
+  font-size: 0.875rem;
+}
+
+/* Hasta 900 px, apilados: un carrusel dejaba un hueco del alto de las llaves junto a las piezas
+   cortas. Las piezas escalan solas con su ancho (`cqw`). */
+@media (max-width: 899px) {
+  .flyers {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+}
+
+/* ── El afiche 4:5 (componente `afiche-tarjeta`, tokens en `--es-*`) ──
+   Todo escala con el ancho de la tarjeta (`cqw`). */
+.copa-afiche {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: var(--es-noche);
+  color: var(--es-ceniza-noche);
+}
+
+/* Reinicio sin especificidad: no pisa los márgenes de las clases de abajo. */
+:where(.copa-afiche, .copa-post, .copa-llaves) :where(p, h3, h4, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.copa-afiche__top {
+  position: absolute;
+  left: 7.4cqw;
+  right: 7.4cqw;
+  top: 6.6cqw;
+  display: flex;
+  align-items: center;
+  gap: 2.2cqw;
+  font-size: max(12px, 2.6cqw);
+  font-weight: 600;
+  color: var(--es-roca-noche);
+}
+
+.copa-afiche__top img {
+  display: block;
+  width: 3.7cqw;
+  height: auto;
+}
+
+.copa-afiche__top span:last-child {
+  margin-left: auto;
+}
+
+.copa-afiche__titulo {
+  position: absolute;
+  left: 7.4cqw;
+  top: 17cqw;
+  z-index: 2;
+  font-family: var(--es-font-display);
+  font-weight: 800;
+  font-size: 17cqw;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+
+.copa-afiche__titulo span {
+  display: block;
+  color: var(--es-magma);
+}
+
+.copa-afiche__juego {
+  position: absolute;
+  left: 7.4cqw;
+  top: 50cqw;
+  z-index: 2;
+  font-size: max(14px, 3.7cqw);
+  font-weight: 600;
+  color: var(--es-rescoldo);
+}
+
+.copa-afiche__pulpo {
+  position: absolute;
+  right: -18cqw;
+  bottom: -35cqw;
+  z-index: 1;
+  display: block;
+  width: 92cqw;
+  height: auto;
+}
+
+.copa-afiche__datos {
+  position: absolute;
+  left: 7.4cqw;
+  bottom: 7.4cqw;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5cqw;
+  width: 56cqw;
+}
+
+.copa-afiche__dato {
+  padding: 3cqw 3.4cqw 3.2cqw;
+  border-radius: 1cqw;
+  background: var(--es-basalto);
+}
+
+.copa-afiche__valor {
+  font-family: var(--es-font-display);
+  font-weight: 700;
+  font-size: max(15px, 3.7cqw);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+
+.copa-afiche__nota {
+  margin-top: 0.8cqw;
+  font-size: max(12px, 2.6cqw);
+  line-height: 1.35;
+  color: var(--es-roca-noche);
+}
+
+@container (max-width: 440px) {
+  /* Angosto: la dirección no cabe junto a la marca sin partirla; va solo la marca. */
+  .copa-afiche__top span:last-child {
+    display: none;
+  }
+
+  .copa-afiche__datos {
+    width: 76cqw;
+  }
+
+  .copa-afiche__pulpo {
+    right: -34cqw;
+    bottom: -38cqw;
+  }
+}
+
+/* ── La publicación 1:1 «Inscribe a tu equipo» ──
+   Campo magma con todo el texto en noche (4,67:1, nada por debajo de 14 px/600). */
+.copa-post {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: var(--es-magma);
+  color: var(--es-noche);
+}
+
+.copa-post__top {
+  position: absolute;
+  left: 7.4cqw;
+  right: 7.4cqw;
+  top: 7.4cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: max(14px, 2.8cqw);
+  font-weight: 600;
+}
+
+.copa-post__top img {
+  display: block;
+  width: 4cqw;
+  height: auto;
+}
+
+.copa-post__titulo {
+  position: absolute;
+  left: 7.4cqw;
+  top: 20cqw;
+  max-width: 7.5ch;
+  font-family: var(--es-font-display);
+  font-weight: 800;
+  font-size: 12.6cqw;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+}
+
+.copa-post__sub {
+  position: absolute;
+  left: 7.4cqw;
+  top: 50cqw;
+  max-width: 50cqw;
+  font-size: max(14px, 3.5cqw);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.copa-post__url {
+  position: absolute;
+  left: 7.4cqw;
+  bottom: 7.4cqw;
+  font-size: max(14px, 3.3cqw);
+  font-weight: 600;
+}
+
+.copa-post__pulpo {
+  position: absolute;
+  right: -12cqw;
+  bottom: -12cqw;
+  display: block;
+  width: 56cqw;
+  height: auto;
+}
+
+/* ── Las llaves (componente `llaves`, tokens en `--es-*`, sin la franja de estratos) ── */
+.copa-llaves {
+  --ll-t: 34px;
+
+  container-type: inline-size;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 40px) clamp(24px, 3vw, 40px);
+  background: var(--es-noche);
+  color: var(--es-ceniza-noche);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.copa-llaves__cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.copa-llaves__titulo {
+  font-family: var(--es-font-display);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.copa-llaves__bajada {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--es-roca-noche);
+}
+
+.copa-llaves__marca {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--es-roca-noche);
+}
+
+.copa-llaves__marca img {
+  display: block;
+  width: 20px;
+  height: 26px;
+}
+
+.copa-llaves__rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr) 32px minmax(0, 0.9fr);
+  align-items: stretch;
+}
+
+.copa-llaves__ronda {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.copa-llaves__ronda-t {
+  height: calc(var(--ll-t) - 12px);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--es-roca-noche);
+}
+
+.copa-llaves__ronda-t b {
+  color: var(--es-ceniza-noche);
+  font-weight: 600;
+}
+
+.copa-llaves__duelos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.copa-llaves__duelo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 0;
+}
+
+.copa-llaves__eq {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px 0 12px;
+  background: var(--es-basalto);
+  color: var(--es-roca-noche);
+  font-weight: 500;
+}
+
+.copa-llaves__eq:first-child {
+  border-radius: 6px 6px 0 0;
+}
+
+.copa-llaves__eq:last-child {
+  border-radius: 0 0 6px 6px;
+}
+
+.copa-llaves__nombre {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.copa-llaves__esc {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  background: var(--es-basalto-2);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.copa-llaves__pts {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+/* Sin resultados todavía: ningún equipo va marcado como ganador; el marcador es un guion. */
+.copa-llaves__pts {
+  color: var(--es-text-secondary);
+}
+
+.copa-llaves__con {
+  position: relative;
+  margin-top: var(--ll-t);
+}
+
+.copa-llaves__con::before,
+.copa-llaves__con::after {
+  content: '';
+  position: absolute;
+  background: #41464b;
+}
+
+.copa-llaves__con--doble::before {
+  left: 0;
+  right: 50%;
+  top: 25%;
+  bottom: 25%;
+  border: 2px solid #41464b;
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  background: transparent;
+}
+
+.copa-llaves__con--doble::after,
+.copa-llaves__con--simple::after {
+  left: 50%;
+  right: 0;
+  top: calc(50% - 1px);
+  height: 2px;
+}
+
+.copa-llaves__con--simple::after {
+  left: 0;
+}
+
+/* El campeón: el único bloque magma, con su placa ladrillo desplazada 6 px. */
+.copa-llaves__duelos--campeon {
+  justify-content: center;
+}
+
+.copa-llaves__campeon {
+  position: relative;
+  align-self: center;
+  width: calc(100% - 6px);
+  padding: 18px 20px 20px;
+  border-radius: 6px;
+  background: var(--es-magma);
+  color: var(--es-noche);
+}
+
+.copa-llaves__campeon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 6px;
+  background: var(--es-ladrillo);
+  transform: translate(6px, 6px);
+}
+
+.copa-llaves__campeon-n {
+  font-family: var(--es-font-display);
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.copa-llaves__campeon-d {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@container (max-width: 720px) {
+  .copa-llaves__cab {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .copa-llaves__titulo {
+    font-size: 24px;
+  }
+
+  .copa-llaves__rejilla {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .copa-llaves__con {
+    display: none;
+  }
+
+  .copa-llaves__duelo {
+    padding: 4px 0;
+  }
+}
+
+/* ═════════════════════════ 7 · EL CIERRE ═════════════════════════ */
+
+/* El bloque se para sobre el pie: la noche del pie asoma bajo su base. */
+.cierre {
+  padding-top: clamp(4rem, 3rem + 4vw, 6.5rem);
+  background: linear-gradient(
+    180deg,
+    var(--es-bg) 0 calc(100% - clamp(3rem, 2rem + 4vw, 6rem)),
+    var(--es-noche) 0
+  ); /* taste-skill-ignore: dos campos planos con corte duro, no un degradado */
+}
+
+.cierre__bloque {
+  @include magma.noche;
+
+  display: grid;
+  gap: 2.5rem;
+  padding: clamp(2.25rem, 1.5rem + 3vw, 4rem) clamp(1.25rem, 0.5rem + 4vw, 4rem);
+  border-radius: var(--radio);
+  background: var(--es-basalto);
+  color: var(--es-text-primary);
+  box-shadow: inset 0 4px 0 var(--es-magma); /* taste-skill-ignore: la raya magma del bloque destacado */
+}
+
+@media (min-width: 900px) {
+  .cierre__bloque {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 1rem + 4vw, 5rem);
+    align-items: center;
+  }
+}
+
+.cierre__titulo {
+  margin: 0;
+  max-width: 16ch;
+  font-family: var(--es-font-display);
+  font-size: clamp(2rem, 1.45rem + 2.2vw, 3rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.cierre__texto {
+  margin: 1rem 0 1.75rem;
+  max-width: 44ch;
+  color: var(--es-text-secondary);
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  line-height: 1.55;
+}
+
+.cierre__whatsapp {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 0.75rem;
+  color: var(--es-text-primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
   text-decoration: none;
-  transition: background 160ms var(--r-paso);
+  border-bottom: 2px solid transparent;
+  transition: border-color 160ms ease;
 }
 
-.pie__whatsapp:hover {
-  background: var(--wa-verde-hondo);
-  color: #ffffff;
+.cierre__whatsapp svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  color: var(--wa-verde);
 }
 
-.pie__whatsapp:focus-visible {
-  outline: 3px solid var(--r-blanco);
+@media (hover: hover) and (pointer: fine) {
+  .cierre__whatsapp:hover {
+    border-bottom-color: var(--es-magma);
+  }
+}
+
+.cierre__whatsapp:focus-visible {
+  outline: 3px solid var(--es-focus);
   outline-offset: 3px;
+  border-radius: 4px;
 }
 
-.pie__whatsapp svg {
-  width: 1.1rem;
-  height: 1.1rem;
+/* El mes de prueba: cuatro momentos sobre un hilo, cada uno con su nudo. */
+.calendario {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendario__paso {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0 0 1.35rem 2.1rem;
+}
+
+.calendario__paso:last-child {
+  padding-bottom: 0;
+}
+
+.calendario__paso::before {
+  content: '';
+  position: absolute;
+  left: 0.2rem;
+  top: 0.3rem;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--es-roca-noche); /* taste-skill-ignore: anillo del nudo */
+}
+
+.calendario__paso:last-child::before {
+  background: var(--es-magma);
+  box-shadow: none;
+}
+
+.calendario__paso:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(0.2rem + 4.5px);
+  top: 1.2rem;
+  bottom: 0.15rem;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--es-border-strong);
+}
+
+.calendario__cuando {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--es-rescoldo);
+}
+
+.calendario__que {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+/* ═════════════════════════ EL PIE ═════════════════════════ */
+
+.pie {
+  @include magma.noche;
+
+  padding-block: clamp(3rem, 2rem + 3vw, 4.5rem) 2rem;
+  background: var(--es-noche);
+  color: var(--es-text-secondary);
+}
+
+.pie__fila {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .pie__fila {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: 3rem;
+  }
+}
+
+.pie__logo {
+  display: block;
+  width: auto;
+  height: 34px;
+}
+
+.pie__lema {
+  margin: 0.9rem 0 0;
+  max-width: 34ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.pie__nav {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0 2rem;
+}
+
+.pie__nav a,
+.pie__legal-enlaces a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.pie__nav a {
+  justify-self: start;
+  padding: 0;
+  color: var(--es-text-primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 5px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pie__nav a:hover,
+  .pie__legal-enlaces a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--es-magma);
+    text-decoration-thickness: 2px;
+  }
+}
+
+.pie__nav a:focus-visible,
+.pie__legal-enlaces a:focus-visible {
+  outline: 3px solid var(--es-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 .pie__legal {
-  position: relative;
-  z-index: 2;
-  background: rgb(0 0 0 / 25%);
-  padding-block: 1rem;
-  font-size: 0.8125rem;
-  color: #a6a2c0;
-}
-
-.pie__legal-fila {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1.5rem;
+  gap: 0.25rem 2rem;
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  box-shadow: inset 0 1px 0 var(--es-border); /* taste-skill-ignore: separa la barra legal */
+  font-size: 0.875rem;
 }
 
 .pie__legal p {
@@ -1559,22 +2512,16 @@
 .pie__legal-enlaces {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
+  gap: 0 1.25rem;
 }
 
 .pie__legal-enlaces a {
-  color: inherit;
+  color: var(--es-text-secondary);
   text-decoration: none;
-  border-bottom: 2px solid transparent;
+  text-underline-offset: 5px;
 }
 
-.pie__legal-enlaces a:hover {
-  color: var(--r-blanco);
-  border-bottom-color: var(--r-violeta-claro);
-}
-
-/* ── El botón flotante de WhatsApp ────────────────────────────────────────── */
-
+/* ── El botón flotante de WhatsApp ── */
 .flotante {
   position: fixed;
   right: clamp(16px, 2vw, 24px);
@@ -1587,196 +2534,60 @@
   border-radius: 50%;
   background: var(--wa-verde);
   color: #ffffff;
-  box-shadow: 0 8px 24px rgb(26 31 56 / 28%); /* taste-skill-ignore: flota de verdad sobre la página */
-  transition: background 160ms var(--r-paso), transform 160ms var(--r-paso);
+  box-shadow: 0 8px 24px rgb(15 17 19 / 30%); /* taste-skill-ignore: flota de verdad sobre la página */
+  transition:
+    background-color 160ms ease,
+    transform 160ms var(--es-paso);
 }
 
-.flotante:hover {
-  background: var(--wa-verde-hondo);
-  transform: translateY(-2px);
+.flotante:active {
+  transform: scale(0.95);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .flotante:hover {
+    background: var(--wa-verde-hondo);
+  }
+}
+
+/* Anillo doble: el botón flota sobre fondos claros y oscuros, así que una raya clara pegada y una
+   oscura por fuera dan ≥ 3:1 sobre cualquiera de los dos. */
 .flotante:focus-visible {
-  outline: 3px solid var(--r-tinta);
-  outline-offset: 3px;
+  outline: 3px solid var(--es-noche);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--es-blanco); /* taste-skill-ignore: anillo de foco, sin desenfoque */
 }
 
 .flotante svg {
   width: 1.6rem;
   height: 1.6rem;
+  fill: currentColor;
 }
 
-/* ── El detalle de un plan ────────────────────────────────────────────────── */
+/* ═════════════════════════ LA PRUEBA (ventana) ═════════════════════════ */
 
-/* La capa del detalle: cabecera fija, cuerpo que se desplaza, pie fijo con las acciones.
-   Va con las dos clases (`0-2-0`) para ganarle a `.capa__caja`, que está más abajo en la hoja y
-   con la misma especificidad le devolvería su relleno y su `overflow-y`. */
-.capa__caja.detalle {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  overflow: hidden;
-}
-
-.detalle__cabeza {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  /* El relleno de la derecha le reserva el sitio al botón de cerrar, que va absoluto encima: sin
-     él, el precio y el botón de cerrar se tocan. */
-  padding: clamp(1.5rem, 1rem + 1.5vw, 2rem) clamp(3.25rem, 2.5rem + 2vw, 4rem) 1.25rem
-    clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
-  border-bottom: 1px solid var(--r-borde); /* taste-skill-ignore: separa la cabecera fija del cuerpo */
-}
-
-.detalle__quien {
-  flex: 1 1 16rem;
-}
-
-.detalle__nombre {
-  margin: 0;
-  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
-  font-weight: 750;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
-.detalle__que {
-  margin: 0.5rem 0 0;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  color: var(--r-mudo);
-}
-
-/* El precio es lo primero que se busca al abrir esto, así que va grande y a la derecha, no
-   escondido en una línea de texto corrido. */
-.detalle__precio {
-  display: grid;
-  justify-items: end;
-  text-align: right;
-  margin: 0;
-}
-
-.detalle__cifra {
-  font-size: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
-}
-
-.detalle__moneda {
-  margin-top: 0.2rem;
-  font-size: 0.9375rem;
-  color: var(--r-mudo);
-}
-
-.detalle__sin {
-  margin-top: 0.4rem;
-  font-size: 0.8125rem;
-  color: var(--r-mudo);
-}
-
-.detalle__cuerpo {
-  flex: 1;
-  overflow-y: auto;
-  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem) clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
-}
-
-.detalle__columnas {
-  display: grid;
-  gap: clamp(1.75rem, 1rem + 2vw, 2.5rem);
-}
-
-@media (min-width: 800px) {
-  .detalle__columnas {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-  }
-
-  /* El plan sin asistente no tiene segunda sección: en vez de dejar media capa vacía, la lista
-     se reparte ella misma en dos columnas. */
-  .detalle__columnas--sola {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .detalle__columnas--sola .detalle-lista {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 1.5rem;
-  }
-}
-
-.detalle__rotulo {
-  margin: 0 0 1rem;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: var(--r-tinta);
-}
-
-.detalle__panel {
-  padding: 1rem 1.1rem;
-  border-radius: var(--r-radio);
-  background: var(--r-superficie);
-}
-
-.detalle__panel-titulo {
-  margin: 0 0 0.6rem;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: var(--r-violeta-hondo);
-}
-
-.detalle__panel-lista {
-  margin: 0;
-  padding-left: 1.1rem;
-  display: grid;
-  gap: 0.5rem;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  color: var(--r-mudo);
-}
-
-/* Pegado abajo y siempre a la vista: en una pantalla corta los botones quedaban al final de
-   veinte líneas y no se veían sin desplazarse hasta el fondo. */
-.detalle__pie {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.5rem;
-  padding: 1rem clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
-  border-top: 1px solid var(--r-borde); /* taste-skill-ignore: separa el pie fijo del cuerpo */
-  background: var(--r-blanco);
-}
-
-.detalle-lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.6rem;
-}
-
-.detalle-nota {
-  margin: 1rem 0 0;
-  font-size: 0.875rem;
-  line-height: 1.55;
-  color: var(--r-mudo);
-}
-
-/* ── La capa de la prueba ─────────────────────────────────────────────────── */
-
+/* Un `<dialog>` modal que ocupa toda la ventana: su fondo oscuro es el propio dialog (así un clic
+   ahí lo cierra) y el `::backdrop` del navegador queda transparente. */
 .capa {
   position: fixed;
   inset: 0;
   z-index: 50;
   display: grid;
   place-items: center;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
   padding: var(--r-gutter);
-  background: rgb(26 31 56 / 72%);
+  border: 0;
+  background: rgb(15 17 19 / 78%);
+  color: inherit;
   overflow-y: auto;
-  animation: capa-entra 180ms ease both;
+}
+
+.capa::backdrop {
+  background: transparent;
 }
 
 .capa__caja {
@@ -1786,15 +2597,20 @@
   max-height: 92vh;
   overflow-y: auto;
   padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
-  border-radius: var(--r-radio);
-  background: var(--r-blanco);
+  border-radius: var(--radio);
+  background: var(--es-bg-card);
+  color: var(--es-text-primary);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35); /* taste-skill-ignore: la ventana flota */
 }
 
-/* El detalle de un plan necesita el doble de ancho que el formulario de la prueba: son veinte
-   líneas en dos columnas. Va DESPUÉS de `.capa__caja`: con la misma especificidad gana la última,
-   y puesta antes el modal salía con los 440 px del formulario. */
-.capa__caja--ancha {
-  max-width: 720px;
+@media (prefers-reduced-motion: no-preference) {
+  .capa {
+    animation: capa-entra 180ms ease both;
+  }
+
+  .capa__caja {
+    animation: caja-entra 220ms var(--es-paso) both;
+  }
 }
 
 .capa__cerrar {
@@ -1803,13 +2619,18 @@
   right: 0.75rem;
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border: 0;
   border-radius: 8px;
-  background: var(--r-superficie);
-  color: var(--r-tinta);
+  background: var(--es-bg);
+  color: var(--es-text-primary);
   cursor: pointer;
+}
+
+.capa__cerrar:focus-visible {
+  outline: 3px solid var(--es-focus);
+  outline-offset: 2px;
 }
 
 .capa__cerrar svg {
@@ -1819,8 +2640,9 @@
 
 .capa__titulo {
   margin: 0;
-  padding-right: 2rem;
-  font-size: 1.5rem;
+  padding-right: 2.25rem;
+  font-family: var(--es-font-display);
+  font-size: 1.625rem;
   font-weight: 750;
   letter-spacing: -0.02em;
 }
@@ -1829,12 +2651,16 @@
   margin: 0.6rem 0 1.5rem;
   font-size: 0.9375rem;
   line-height: 1.55;
-  color: var(--r-mudo);
+  color: var(--es-text-secondary);
 }
 
 .formulario {
   display: grid;
   gap: 1rem;
+}
+
+.formulario .boton {
+  width: 100%;
 }
 
 .campo {
@@ -1843,26 +2669,35 @@
 }
 
 .campo label {
-  font-size: 0.9375rem;
-  font-weight: 650;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .campo input,
 .campo select {
   width: 100%;
-  padding: 0.65rem 0.75rem;
-  border: 2px solid var(--r-borde);
-  border-radius: 10px;
-  background: var(--r-blanco);
-  color: var(--r-tinta);
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--es-border-strong); /* 3,4:1 sobre blanco */
+  border-radius: 8px;
+  background: var(--es-bg-card);
+  color: var(--es-text-primary);
   font: inherit;
   font-size: 1rem;
+  caret-color: var(--es-magma);
 }
 
-.campo input:focus,
-.campo select:focus {
-  outline: none;
-  border-color: var(--r-violeta);
+/* En noche el borde fuerte de siempre (24 %) se queda corto para un campo: 40 % da ~4:1. */
+:host-context(html[data-tema='oscuro']) .campo input,
+:host-context(html[data-tema='oscuro']) .campo select {
+  border-color: rgb(255 255 255 / 0.4);
+}
+
+.campo input:focus-visible,
+.campo select:focus-visible {
+  outline: 3px solid var(--es-focus);
+  outline-offset: 2px;
+  border-color: var(--es-text-primary);
 }
 
 .campo__codigo {
@@ -1872,17 +2707,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Error en rubí, nunca en magma. */
 .campo__error {
   font-size: 0.8125rem;
-  color: #b3261e;
+  color: #a3166e;
 }
 
 .capa__error {
   margin: 0;
   padding: 0.7rem 0.85rem;
-  border-radius: 10px;
-  background: #fdecea;
-  color: #8c1d18;
+  border-radius: 8px;
+  background: #fbe3ef;
+  color: #7d0f54;
   font-size: 0.9375rem;
 }
 
@@ -1896,8 +2732,7 @@
 }
 
 .capa__secundario .enlace {
-  font-size: 0.9375rem;
-  color: var(--r-mudo);
+  color: var(--es-text-secondary);
 }
 
 @keyframes capa-entra {
@@ -1906,620 +2741,32 @@
   }
 }
 
-/* ── Quietud ──────────────────────────────────────────────────────────────── */
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  .relevo__pegado {
-    position: static;
-  }
-}
-
-
-/* ═══════════════════════════ LA PÁGINA MADRE (/inicio) ═══════════════════════════
-   Se apoya en lo ya definido arriba (marco, titular, entrada, boton, pie). Lo único nuevo son dos
-   tarjetas de elección, la sección de lo que no cambia y la de aliados y clientes. Mismas reglas de la casa:
-   sin degradados, sin sombras en reposo, sin filetes; el marco de la tarjeta es un anillo de 1 px. */
-
-.inicio {
-  padding-block: clamp(1.75rem, 1rem + 2.5vw, 3rem) clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
-  background: var(--r-papel);
-}
-.inicio__titular {
-  max-width: 30ch;
-}
-.inicio__entrada {
-  margin-top: 0.875rem;
-  max-width: 44ch;
-}
-
-.eleccion {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(1.25rem, 1rem + 1.5vw, 2rem);
-  margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
-}
-@media (min-width: 900px) {
-  .eleccion {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* ── La tarjeta: un solo enlace ──────────────────────────────────────────────
-   Arriba, la ESCENA: el campo de color del motor (noche para restaurantes, violeta para citas) con la
-   captura como una ventana que asoma desde abajo y la conversación que la produjo flotando encima.
-   Abajo, el CUERPO en papel blanco. El campo de color distingue las dos respuestas de un vistazo. */
-.opcion {
-  --campo: var(--r-tinta);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  overflow: hidden;
-  border-radius: calc(var(--r-radio) + 6px);
-  background: var(--r-blanco);
-  color: var(--r-tinta);
-  text-decoration: none;
-  box-shadow: inset 0 0 0 1px var(--r-borde); /* taste-skill-ignore: marco de la tarjeta, sin desenfoque */
-  transition: transform 260ms var(--r-paso);
-}
-.opcion--reservas {
-  --campo: var(--r-violeta);
-}
-.opcion:focus-visible {
-  outline: 3px solid var(--r-violeta-hondo);
-  outline-offset: 4px;
-}
-.opcion:active {
-  transform: scale(0.99);
-}
-
-.opcion__escena {
-  position: relative;
-  /* Más ancha que la captura (1280×800 = 16/10): así la imagen siempre es más alta que su ventana y
-     tiene recorrido para deslizarse al pasar el cursor. */
-  aspect-ratio: 2 / 1;
-  overflow: hidden;
-  padding: clamp(1.25rem, 0.75rem + 2vw, 2.25rem) clamp(1.25rem, 0.75rem + 2vw, 2.25rem) 0;
-  background: var(--campo);
-}
-
-/* La ventana: esquinas de arriba redondeadas y cortada por el borde de abajo, como una pantalla que
-   asoma. La imagen es más alta que el hueco: al pasar el cursor se desliza hacia arriba y deja ver el
-   resto del panel — «te mostramos cómo se ve por dentro». */
-.opcion__ventana {
-  position: relative;
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-  border-radius: 10px 10px 0 0;
-  background: var(--r-blanco);
-  animation: ventana-asoma 720ms var(--r-paso) both;
-}
-.opcion--reservas .opcion__ventana {
-  animation-delay: 90ms;
-}
-.opcion__ventana img {
-  display: block;
-  width: 100%;
-  height: auto;
-  transition: transform 900ms var(--r-paso);
-}
-
-/* La conversación: burbujas de WhatsApp que flotan sobre la esquina de la captura y corren en
-   bucle, de dos en dos para no tapar la pantalla. Cliente a la izquierda (blanco), asistente a la
-   derecha (verde), como lo ve el negocio. Cada mensaje entra subiendo y empuja al anterior; al acabar
-   la conversación se borran y vuelve a empezar. Flotan de verdad: de ahí la sombra. */
-.opcion__chat {
-  position: absolute;
-  right: clamp(0.75rem, 0.25rem + 1.5vw, 1.5rem);
-  bottom: clamp(0.75rem, 0.25rem + 1.5vw, 1.5rem);
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  width: min(20rem, 80%);
-  pointer-events: none;
-}
-.opcion__burbuja {
-  flex: none;
-  max-width: 92%;
-  margin: 0;
-  padding: 0.5rem 0.75rem;
-  border-radius: 12px;
-  font-size: 0.875rem;
-  line-height: 1.35;
-  color: #1f2a24;
-  box-shadow: 0 6px 18px rgb(17 17 40 / 0.22); /* taste-skill-ignore: la burbuja flota sobre la captura */
-  animation: burbuja-llega 420ms var(--r-paso) both;
-  transition:
-    opacity 600ms var(--r-paso),
-    transform 600ms var(--r-paso);
-}
-.opcion__burbuja--cliente {
-  align-self: flex-start;
-  background: var(--r-blanco);
-  border-bottom-left-radius: 4px;
-  transform-origin: left bottom;
-}
-.opcion__burbuja--asistente {
-  align-self: flex-end;
-  background: #d9fdd3;
-  border-bottom-right-radius: 4px;
-  transform-origin: right bottom;
-}
-/* La edad es cuántos mensajes llegaron después. Hasta 2026-10-27 el anterior se apagaba al 85 %
-   y la captura de debajo se transparentaba por el texto: con poco brillo o al sol no se leía.
-   Ahora las burbujas son opacas y la vieja solo baja un tono de letra (más de 8:1 sobre el verde). */
-.opcion__burbuja--edad1 {
-  color: #3d4a43;
-}
-.opcion__burbuja--sale {
-  opacity: 0;
-  transform: translateY(-10px);
-}
-
-@keyframes burbuja-llega {
+@keyframes caja-entra {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.96);
+    transform: translateY(8px) scale(0.98);
   }
 }
 
-.opcion__cuerpo {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-  padding: clamp(1.25rem, 1rem + 1.2vw, 2rem);
-}
-.opcion__titulo {
-  margin: 0;
-  font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-.opcion__frase {
-  margin: 0;
-  color: var(--r-tinta);
-  font-size: 1.0625rem;
-  line-height: 1.5;
-  max-width: 46ch;
-}
-.opcion__oficios {
-  margin: 0 0 0.5rem;
-  color: var(--r-mudo);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-/* El «botón» es parte del enlace: se ve como acción pero no es un control aparte (un botón dentro de
-   un enlace es HTML inválido). `margin-top: auto` lo baja al fondo y alinea los de las dos tarjetas. */
-.opcion__ir {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: auto;
-  padding: 0.875rem 1.375rem;
-  border-radius: var(--r-radio);
-  background: var(--r-violeta);
-  color: var(--r-blanco);
-  font-weight: 700;
-  font-size: 1.0625rem;
-  transition: background 160ms var(--r-paso);
-}
-.opcion__ir svg {
-  width: 1.125rem;
-  height: 1.125rem;
-  flex: none;
-  transition: transform 220ms var(--r-paso);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .opcion:hover {
-    transform: translateY(-4px);
-  }
-  .opcion:hover .opcion__ventana img {
-    transform: translateY(-16%);
-  }
-  .opcion:hover .opcion__ir {
-    background: #4d4580;
-  }
-  .opcion:hover .opcion__ir svg {
-    transform: translateX(4px);
-  }
-}
-
-@media (max-width: 767px) {
-  .opcion__escena {
-    aspect-ratio: 1 / 1;
-  }
-}
-/* Por debajo de 1200 px la ventana es pequeña y dos burbujas la tapan: queda solo el último mensaje. */
-@media (max-width: 1199px) {
-  .opcion__burbuja--edad1 {
-    display: none;
-  }
-}
-
-@keyframes ventana-asoma {
-  from {
-    clip-path: inset(100% 0 0 0 round 10px 10px 0 0);
-    transform: translateY(24px);
-  }
-  to {
-    clip-path: inset(0 0 0 0 round 10px 10px 0 0);
-    transform: none;
-  }
-}
-
-/* ── Lo que no cambia ──────────────────────────────────────────────────────── */
-/* Papel desde 2026-10-27: ahora va después de la franja de clientes (blanca) y antes del pie,
-   que abre con una franja de papel. */
-.comun {
-  padding-block: clamp(3rem, 2rem + 4vw, 6rem);
-  background: var(--r-papel);
-}
-.comun__fila {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(2rem, 1rem + 3vw, 4rem);
-}
-@media (min-width: 960px) {
-  .comun__fila {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    align-items: center;
-  }
-}
-.comun__cabeza .titulo-seccion {
-  margin-bottom: 1rem;
-}
-.comun__bajada {
-  margin: 0;
-  font-size: 1.1875rem;
-  line-height: 1.5;
-  max-width: 38ch;
-}
-.comun__lista {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-/* Tres filas sobre un tono de superficie, separadas por espacio y no por líneas. */
-.comun__item {
-  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem) clamp(1.25rem, 1rem + 1.2vw, 2rem);
-  border-radius: var(--r-radio);
-  background: var(--r-blanco);
-  transition:
-    background 220ms var(--r-paso),
-    transform 220ms var(--r-paso);
-}
-/* Al pasar el cursor la fila se adelanta un poco y toma el tono violeta de la casa; el título se
-   colorea. Solo con ratón: en el celular no hay «encima». */
-@media (hover: hover) and (pointer: fine) {
-  .comun__item:hover {
-    background: var(--r-superficie);
-    transform: translateX(6px);
-  }
-  .comun__item:hover .comun__titulo {
-    color: var(--r-violeta-hondo);
-  }
-}
-.comun__titulo {
-  transition: color 220ms var(--r-paso);
-  margin: 0 0 0.375rem;
-  font-size: 1.25rem;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
-.comun__texto {
-  margin: 0;
-  color: var(--r-tinta);
-  font-size: 1.0625rem;
-  line-height: 1.55;
-  max-width: 56ch;
-}
-.comun__accion {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.25rem;
-  margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
-}
-.comun__nota {
-  margin: 0;
-  color: var(--r-mudo);
-}
-
-/* ── Aliados y clientes ─────────────────────────────────────────────────────
-   Dos franjas de logos en gris sobre el papel, como una fila de marcas. Gris y medio apagados en
-   reposo, para que ninguno compita con el contenido ni con los demás; a todo color al pasar el
-   cursor o al enfocarlos. Todos a la misma altura óptica: los anchos varían, la altura no. */
-/* Una franja corta y blanca entre las tarjetas y los precios: es una prueba, no una sección
-   entera, así que no se lleva una pantalla. */
-.aliados {
-  padding-block: clamp(2.5rem, 1.75rem + 2.5vw, 4rem);
-  background: var(--r-blanco);
-}
-.aliados .titulo-seccion {
-  margin-bottom: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
-}
-.logos {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: clamp(1.5rem, 1rem + 2.5vw, 3.5rem) clamp(2rem, 1rem + 4vw, 4.5rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 44px;
-  color: var(--r-tinta);
-  text-decoration: none;
-  filter: grayscale(1);
-  opacity: 0.62;
-  transition:
-    filter 260ms var(--r-paso),
-    opacity 260ms var(--r-paso),
-    transform 160ms var(--r-paso);
-}
-a.logo:hover,
-a.logo:focus-visible {
-  filter: none;
-  opacity: 1;
-}
-a.logo:focus-visible {
-  outline: 3px solid var(--r-violeta-hondo);
-  outline-offset: 6px;
-  border-radius: 6px;
-}
-a.logo:active {
-  transform: scale(0.97);
-}
-.logo__img {
-  display: block;
-  width: auto;
-  height: clamp(1.75rem, 1.4rem + 1vw, 2.375rem);
-}
-.logo__texto {
-  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-}
-
-/* Clientes: sus logos son insignias cuadradas con fondo, así que van recortadas en círculo con el
-   nombre al lado (una insignia sola no se lee de lejos). */
-/* Con la franja de aliados apagada, los clientes son la sección: título y logos centrados. */
-.aliados .clientes__titulo {
-  max-width: none;
-  margin: 0 0 clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem);
-  text-align: center;
-}
-.logos--clientes {
-  justify-content: center;
-  gap: clamp(1.25rem, 1rem + 1.5vw, 2.25rem) clamp(1.75rem, 1rem + 3vw, 3.5rem);
-}
-.logo__img--insignia {
-  width: clamp(3.25rem, 2.6rem + 1.8vw, 4.25rem);
-  height: clamp(3.25rem, 2.6rem + 1.8vw, 4.25rem);
-  border-radius: 50%;
-  object-fit: cover;
-  background: #000;
-}
-/* Los sellos de cliente ya vienen en blanco y negro: en reposo solo se apagan un poco. Al pasar el
-   cursor el sello sube, crece un poco y gira apenas, y el nombre se enciende en violeta. */
-.logos--clientes .logo {
-  filter: none;
-  opacity: 0.8;
-}
-.logo__img--insignia,
-.logo__nombre {
-  transition:
-    transform 320ms var(--r-paso),
-    color 220ms var(--r-paso),
-    box-shadow 320ms var(--r-paso);
-}
-@media (hover: hover) and (pointer: fine) {
-  a.logo:hover {
-    transform: translateY(-3px);
-  }
-  .logos--clientes a.logo:hover .logo__img--insignia {
-    transform: scale(1.08) rotate(-4deg);
-    box-shadow: 0 10px 22px rgb(17 17 40 / 0.25); /* taste-skill-ignore: el sello se levanta al pasar el cursor */
-  }
-  .logos--clientes a.logo:hover .logo__nombre {
-    color: var(--r-violeta-hondo);
-  }
-}
-.logo__nombre {
-  font-size: 1.125rem;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  white-space: nowrap;
-}
-.logo__nombre--grande {
-  font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem);
-  letter-spacing: -0.03em;
-}
-/* ── El carrusel del celular ──────────────────────────────────────────────── */
-.logos__copia {
-  display: none;
-}
-@media (max-width: 767px) {
-  .carrusel {
-    /* Los bordes se difuminan para que los logos entren y salgan, no aparezcan cortados. */
-    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); /* taste-skill-ignore: máscara de recorte del carrusel, no un degradado visible */
-    margin-inline: calc(var(--r-gutter) * -1);
-    overflow: hidden;
-  }
-  .carrusel .logos--clientes {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    gap: 0;
-    width: max-content;
-    animation: carrusel-corre 22s linear infinite;
-  }
-  /* El espacio va en cada elemento y no en `gap`: así las dos mitades miden exactamente lo mismo y
-     el salto del final cae en el mismo píxel que el principio. */
-  .carrusel .logos--clientes > li {
-    flex: none;
-    padding-inline-end: 2.25rem;
-  }
-  .logos__copia {
-    display: block;
-  }
-  /* Tocarlo lo detiene, para poder leer o abrir uno. */
-  .carrusel:active .logos--clientes,
-  .carrusel:focus-within .logos--clientes {
-    animation-play-state: paused;
-  }
-}
-@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
-  .carrusel {
-    mask-image: none;
-    margin-inline: 0;
-  }
-  .carrusel .logos--clientes {
-    flex-wrap: wrap;
-    justify-content: center;
-    width: auto;
-    animation: none;
-  }
-  .logos__copia {
-    display: none;
-  }
-}
-@keyframes carrusel-corre {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.logos--clientes .logo__texto {
-  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem);
-}
-
+/* ── Quietud ── */
 @media (prefers-reduced-motion: reduce) {
-  .opcion__ventana,
-  .opcion__burbuja {
+  .eslabon,
+  .portada__pulpo,
+  .capa,
+  .capa__caja {
     animation: none;
   }
-  .opcion:hover,
-  .opcion:hover .opcion__ventana img,
-  .comun__item:hover,
+
+  .oficio:hover,
+  .oficio:hover .vista,
   a.logo:hover,
-  .logos--clientes a.logo:hover .logo__img--insignia {
+  a.logo:hover .logo__img--insignia {
     transform: none;
   }
 }
 
-
-/* ── Modo oscuro de esta página (el resto está en shared/_oscuro.scss) ─────────
-   La primera pantalla pasa a noche; las tarjetas de elección se quedan blancas (llevan capturas
-   claras del panel) y `.comun` y `.aliados` siguen claras: ahí se lee. Por eso el corte del pie
-   toma el color de `.aliados` y no el de los mensajes, que esta página no tiene. */
-:host-context(html[data-tema='oscuro']) .inicio {
-  background: var(--noche);
-}
-
-:host-context(html[data-tema='oscuro']) .inicio .titular,
-:host-context(html[data-tema='oscuro']) .inicio .inicio__titular {
-  color: var(--r-blanco);
-}
-
-:host-context(html[data-tema='oscuro']) .inicio .entrada {
-  color: var(--noche-texto);
-}
-
-/* El campo de restaurantes es azul noche, igual que la primera pantalla oscura: se subiría a ella sin
-   borde. Un paso más claro lo despega y conserva la idea (noche para restaurantes). */
-:host-context(html[data-tema='oscuro']) .opcion--restaurantes {
-  --campo: #34345f;
-}
-
-:host-context(html[data-tema='oscuro']) .pie__corte {
-  background: var(--r-papel);
-}
-
-/* En esta página lo que va justo encima del pie es `.aliados`, en papel (no `.mensajes` en blanco,
-   como en las páginas de cada motor): el corte toma ese color y sube un píxel para que no quede un
-   filo entre las dos secciones. */
-/* El pie empieza en una posición con decimales (la altura de lo de arriba no es entera) y el
-   navegador pinta a medias su primera fila: el azul del fondo y el papel del corte se mezclan en un
-   filo gris. Los primeros 6 px del propio fondo del pie ya son papel (una franja lisa, el corte la
-   tapa entera), así que no queda azul que asome. */
-.pie {
-  margin-top: -1px;
-  background-image: linear-gradient(var(--r-papel), var(--r-papel)); /* taste-skill-ignore: franja lisa de 6 px, no un degradado */
-  background-size: 100% 6px;
-  background-repeat: no-repeat;
-}
-.pie__corte {
-  background: var(--r-papel);
-}
-
-/* `_oscuro.scss` reinicia el fondo del pie con el atajo `background`: se repone la franja de papel de
-   arriba (ver `.pie` más arriba) para que en oscuro tampoco asome el filo. Van las TRES propiedades:
-   el atajo también devuelve el tamaño a `auto` y la repetición a `repeat`, y con solo la imagen la
-   franja de 6 px se estiraba a todo el pie y lo dejaba claro. */
-:host-context(html[data-tema='oscuro']) .pie {
-  background-image: linear-gradient(var(--r-papel), var(--r-papel)); /* taste-skill-ignore: franja lisa de 6 px, no un degradado */
-  background-size: 100% 6px;
-  background-repeat: no-repeat;
-}
-
-/* La tira de «Tiendas de celulares» bajo las dos tarjetas. */
-.tira-celulares {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  margin-top: 1.25rem;
-  padding: 1.1rem 1.4rem;
-  border-radius: var(--r-radio);
-  background: var(--r-blanco);
-  color: var(--r-tinta);
-  text-decoration: none;
-  box-shadow: inset 0 0 0 1px var(--r-borde); /* taste-skill-ignore: marco de tarjeta, sin desenfoque */
-}
-.tira-celulares__texto {
-  display: grid;
-  gap: 0.2rem;
-  min-width: 0;
-  color: var(--r-mudo);
-}
-.tira-celulares__texto strong {
-  color: var(--r-tinta);
-}
-.tira-celulares__ir {
-  font-weight: 700;
-  color: var(--r-violeta);
+/* Las secciones a las que lleva `irA()` reciben el foco solo para que el teclado siga desde ahí:
+   no son controles, no llevan anillo. */
+section[tabindex='-1']:focus {
+  outline: none;
 }
