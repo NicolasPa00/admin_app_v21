@@ -325,7 +325,7 @@
   padding-top: clamp(3.5rem, 2rem + 5vw, 7rem);
 }
 
-/* Texto a la izquierda y la mascota a la derecha, apoyada al pie del bloque de texto. */
+/* Texto a la izquierda y la mascota a la derecha, centrada en la altura del bloque de texto. */
 .portada__intro {
   display: grid;
   gap: 1.5rem;
@@ -334,7 +334,7 @@
 @media (min-width: 900px) {
   .portada__intro {
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    align-items: end;
+    align-items: center;
     gap: clamp(1.5rem, 1rem + 2vw, 3rem);
   }
 }
