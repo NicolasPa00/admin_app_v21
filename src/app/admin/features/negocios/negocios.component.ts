@@ -28,12 +28,13 @@ import {
   Trash2,
   History,
   BookOpen,
+  FileText,
   MapPin,
   CornerDownRight,
   DotsThree,
 } from '../../../core/icons/phosphor';
 /** Las acciones que viven en el menú «Más acciones». */
-type AccionMenu = 'sedes' | 'historial' | 'contabilidad' | 'estado' | 'eliminar';
+type AccionMenu = 'sedes' | 'historial' | 'facturacion' | 'contabilidad' | 'estado' | 'eliminar';
 
 import { Router } from '@angular/router';
 
@@ -248,6 +249,7 @@ const PASOS_CREAR: readonly Paso[] = [
         Trash2,
         History,
         BookOpen,
+        FileText,
         MapPin,
         CornerDownRight,
         DotsThree,
@@ -1606,6 +1608,11 @@ export class NegociosComponent implements OnInit, OnDestroy {
         break;
       // Los libros de un cliente se abren desde aquí: «Contabilidad» del menú lateral es la de
       // EscalApp (decisión del dueño, 2026-12-11).
+      case 'facturacion':
+        void this.router.navigate(['/admin/facturacion'], {
+          queryParams: { negocio: n.id_negocio },
+        });
+        break;
       case 'contabilidad':
         void this.router.navigate(['/admin/contador/empresa', n.id_negocio]);
         break;

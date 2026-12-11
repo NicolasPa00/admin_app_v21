@@ -362,6 +362,16 @@
         role="menuitem"
         tabindex="-1"
         class="es-menu__item"
+        (click)="desdeMenu('facturacion')"
+      >
+        <lucide-icon name="file-text" [size]="16" aria-hidden="true" />
+        Facturación
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        tabindex="-1"
+        class="es-menu__item"
         (click)="desdeMenu('contabilidad')"
       >
         <lucide-icon name="book-open" [size]="16" aria-hidden="true" />

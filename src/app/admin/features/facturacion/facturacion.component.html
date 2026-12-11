@@ -14,9 +14,15 @@
       @if (viendoEmpresa()) {
         <h1 class="fac__title">Facturación de EscalApp</h1>
         <p class="fac__sub">
-          EscalApp como emisor: con estos datos salen las facturas de las mensualidades. Para la
-          emisión de un cliente, elige su negocio en «Negocio».
+          EscalApp como emisor: con estos datos salen las facturas de las mensualidades. La de un
+          cliente se abre desde Negocios → «Más acciones» → «Facturación».
         </p>
+      } @else if (viendoCliente()) {
+        <a class="fac__volver" routerLink="/admin/negocios">
+          <lucide-icon name="arrow-left" [size]="16" aria-hidden="true"></lucide-icon> Negocios
+        </a>
+        <h1 class="fac__title">Facturación de {{ negocioActual()?.nombre ?? 'un cliente' }}</h1>
+        <p class="fac__sub">Los datos fiscales y la emisión de este cliente ante la DIAN.</p>
       } @else {
         <h1 class="fac__title">Facturación electrónica</h1>
         <p class="fac__sub">
@@ -43,7 +49,7 @@
        El propio selector no pinta nada cuando hay uno solo, así que aquí solo se decide lo que
        él no sabe: dentro del asistente se esconde, porque cambiar de negocio a mitad de los
        cuatro pasos dejaría el formulario a medias apuntando a otro sitio. -->
-  @if (!enAsistente()) {
+  @if (!enAsistente() && verSelector()) {
     <app-selector-negocio
       idBase="fac-neg"
       [negocios]="opcionesNegocio()"

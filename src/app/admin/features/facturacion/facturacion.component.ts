@@ -1,13 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   OnInit,
   computed,
   inject,
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   AlertCircle,
@@ -21,6 +23,7 @@ import {
   Save,
   Store,
   TriangleAlert,
+  ArrowLeft,
 } from '../../../core/icons/phosphor';
 
 import { forkJoin, of } from 'rxjs';
@@ -101,6 +104,7 @@ import {
     LucideAngularModule,
     TelefonoPaisComponent,
     SelectorNegocioComponent,
+    RouterLink,
     FeOperacionComponent,
     FeHabilitacionComponent,
   ],
@@ -123,6 +127,7 @@ import {
         Save,
         Store,
         TriangleAlert,
+        ArrowLeft,
       }),
     },
   ],
@@ -132,6 +137,7 @@ export class FacturacionComponent implements OnInit {
   private readonly facturacion = inject(FacturacionService);
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly empresas = inject(EmpresaEscalappService);
 
   /**
@@ -164,7 +170,21 @@ export class FacturacionComponent implements OnInit {
    */
   readonly empresa = signal<EmpresaEscalapp | null>(null);
   readonly viendoEmpresa = computed(
-    () => this.esSuper() && this.empresa() !== null && this.idNegocio() === this.empresa()!.id_negocio,
+    () =>
+      this.esSuper() && this.empresa() !== null && this.idNegocio() === this.empresa()!.id_negocio,
+  );
+
+  /**
+   * Para el super admin, «Facturación» del menú es SOLO la de EscalApp (decisión del dueño,
+   * 2026-12-11): sin selector de negocios. La emisión de un cliente se abre desde Negocios → «Más
+   * acciones» → «Facturación» (`?negocio=<id>`), igual que su contabilidad. Los demás roles
+   * conservan el selector entre sus negocios. Si no aparece el negocio ESCALAPP, el de siempre.
+   */
+  readonly verSelector = computed(() => !this.esSuper() || this.empresa() === null);
+
+  /** El super admin viendo la facturación de un cliente (abierta desde Negocios). */
+  readonly viendoCliente = computed(
+    () => this.esSuper() && this.empresa() !== null && !this.viendoEmpresa(),
   );
 
   /** Los chips de negocio. Sin estado por negocio: no hay dato barato de dónde sacarlo. */
@@ -228,13 +248,20 @@ export class FacturacionComponent implements OnInit {
       next: ({ negocios, empresa }) => {
         this.negocios.set(negocios);
         this.empresa.set(empresa);
-        const ids = [...(empresa ? [empresa.id_negocio] : []), ...negocios.map((n) => n.id_negocio)];
+        const ids = [
+          ...(empresa ? [empresa.id_negocio] : []),
+          ...negocios.map((n) => n.id_negocio),
+        ];
         if (ids.length > 0) {
-          // El portal del contador abre aquí con `?negocio=<id>`: la ficha de UNA empresa no puede
-          // terminar mostrando (y dejando editar) el RUT de otra. Si no está en la lista, la primera
-          // (para el super admin, EscalApp).
-          const pedido = Number(this.route.snapshot.queryParamMap.get('negocio'));
-          this.seleccionar(ids.includes(pedido) ? pedido : ids[0]);
+          // El portal del contador y Negocios abren aquí con `?negocio=<id>`: la ficha de UNA
+          // empresa no puede terminar mostrando (y dejando editar) el RUT de otra. Si no está en la
+          // lista, la primera (para el super admin, EscalApp). Se escucha la URL y no solo la
+          // primera lectura: del cliente al menú «Facturación» Angular reusa el componente.
+          this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((q) => {
+            const pedido = Number(q.get('negocio'));
+            const id = ids.includes(pedido) ? pedido : ids[0];
+            if (id !== this.idNegocio()) this.seleccionar(id);
+          });
         } else {
           this.cargando.set(false);
         }
