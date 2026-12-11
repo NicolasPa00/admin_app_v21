@@ -38,6 +38,10 @@
   --color-accent-bg: #fff0ec;
   --color-link: #b02d12;
   --color-link-hover: #8f2410;
+  // Pestaña elegida (contrato de @escalapp/cuenta, 2026-12-11): raya en magma, texto en noche
+  // (el magma no llega a 4,5:1 como letra). Es lo que ya pinta `_pestanas.scss` del panel.
+  --color-pestana-activa: var(--color-accent);
+  --color-pestana-activa-texto: var(--color-text-primary);
 
   // --- Fondo y superficies ---
   --color-bg: #f4f4f2;
