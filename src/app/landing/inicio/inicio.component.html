@@ -30,7 +30,9 @@
         <a class="enlace" routerLink="/restaurantes">Restaurantes</a>
         <a class="enlace" routerLink="/reservas">Citas</a>
         <a class="enlace" routerLink="/celulares">Celulares</a>
-        <a class="enlace" href="#copa" (click)="menuAbierto.set(false)">Torneos</a>
+        <a class="enlace" href="#copa" (click)="menuAbierto.set(false); irA($event, 'copa')"
+          >Torneos</a
+        >
         <app-tema-selector />
       </div>
       <a class="enlace enlace--entrar" routerLink="/login">Entrar</a>
@@ -76,7 +78,9 @@
           <button type="button" class="boton boton--lg" (click)="abrirPrueba()">
             Probar 30 días gratis
           </button>
-          <a class="boton boton--lg boton--contorno" href="#planes">Ver planes y precios</a>
+          <a class="boton boton--lg boton--contorno" href="#planes" (click)="irA($event, 'planes')"
+            >Ver planes y precios</a
+          >
         </div>
         <p class="portada__nota">Sin tarjeta de crédito. Sin contrato. Hecho en Pasto.</p>
       </div>
