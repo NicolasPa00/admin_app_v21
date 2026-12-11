@@ -8,8 +8,6 @@
   "src/app/auth/features/reset-password/reset-password.component.scss": 4,
   "src/app/auth/shared/escenas/escenas-login.component.scss": 35,
   "src/app/auth/shared/_acceso.scss": 18,
-  "src/app/ayuda/ayuda-shell.component.scss": 26,
-  "src/app/ayuda/ayuda-tema.component.scss": 1,
   "src/app/legal/legal-page.component.scss": 9,
   "src/app/pagos/pagar-page.component.scss": 12
 }

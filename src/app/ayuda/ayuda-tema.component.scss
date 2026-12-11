@@ -5,15 +5,14 @@
   // El alto de la cabecera pegajosa del shell. Está aquí y no repetido en cada `calc` porque de
   // él dependen tres cosas: el alto del escenario, el del lateral de pasos y el ancho máximo del
   // video (que se deduce del alto disponible, no del ancho de la columna).
-  --ay-cabecera: 69px;
+  --ay-cabecera: 65px;
 }
 
 // ── El escenario ────────────────────────────────────────────────────────────────────────────
 //
 // Ocupa la ventana entera menos la cabecera, así que al llegar no se ve nada más: pasos a la
-// izquierda, video a la derecha. El fondo oscuro usa los tokens de superficie oscura que la
-// landing ya tiene (`--es-ink`, `--es-text-on-dark`) — no es modo oscuro ni toca `data-theme`,
-// igual que las plantillas oscuras de la carta virtual.
+// izquierda, video a la derecha. Es la NOCHE de Magma, la misma de la cabecera y de la portada
+// (`/`): plana, sin degradados ni resplandores, para que el único brillo sea el del video.
 
 .ay-escena {
   position: relative;
@@ -23,22 +22,7 @@
   padding-block: 20px 26px;
   min-height: calc(100vh - var(--ay-cabecera));
   min-height: calc(100dvh - var(--ay-cabecera));
-  // El fondo difuminado de siempre, con los azules más oscuros de la marca: arranca en el azul
-  // noche de la cabecera oscura (sin costura) y baja a la «noche honda» de las landings, con el
-  // resplandor violeta arriba a la izquierda. La malla del paquete del diseñador se probó y el
-  // dueño prefirió volver a este, en los azules más oscuros (2026-10-28).
-  background:
-    radial-gradient( /* taste-skill-ignore: el fondo difuminado lo pidió el dueño (2026-10-28) */
-      900px 420px at 15% 0%,
-      color-mix(in srgb, var(--es-primary) 34%, transparent),
-      transparent 70%
-    ),
-    radial-gradient( /* taste-skill-ignore: idem */
-      700px 500px at 100% 100%,
-      color-mix(in srgb, var(--es-primary) 14%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(180deg, var(--es-secondary-darker), #171733); /* taste-skill-ignore: idem */
+  background: var(--es-noche);
   color: var(--es-text-on-dark);
 
   &__interior {
@@ -77,7 +61,14 @@
     a {
       color: var(--es-text-on-dark-secondary);
       text-decoration: none;
-      &:hover { color: var(--es-text-on-dark); text-decoration: underline; }
+      text-underline-offset: 4px;
+      &:hover {
+        color: var(--es-text-on-dark);
+        text-decoration: underline;
+        text-decoration-color: var(--es-magma);
+        text-decoration-thickness: 2px;
+      }
+      &:focus-visible { outline: 3px solid var(--es-rescoldo); outline-offset: 2px; border-radius: 3px; }
     }
     lucide-icon { opacity: 0.5; }
   }
@@ -126,11 +117,10 @@
     margin-bottom: 12px;
 
     h1 {
+      @include ui.titulo;
       margin: 0;
-      font-size: var(--es-font-size-xl);
-      font-weight: 750;
-      letter-spacing: -0.01em;
-      line-height: 1.25;
+      font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      line-height: 1.15;
     }
   }
 
@@ -178,21 +168,24 @@
     align-items: center;
     gap: 6px;
     flex: 0 0 auto;
-    padding: 8px 14px;
-    border: 1px solid var(--es-border-on-dark-strong);
-    border-radius: var(--es-radius-full);
-    background: color-mix(in srgb, var(--es-text-on-dark) 8%, transparent);
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 2px solid var(--es-border-on-dark-strong);
+    border-radius: var(--es-radius-sm);
+    background: transparent;
     color: var(--es-text-on-dark);
     font-family: inherit;
     font-size: var(--es-font-size-sm);
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    transition: background var(--es-transition), border-color var(--es-transition);
+    transition: background-color 160ms ease, border-color 160ms ease,
+      transform 160ms var(--ay-ease-out);
 
-    &:hover {
-      background: color-mix(in srgb, var(--es-text-on-dark) 16%, transparent);
-      border-color: var(--es-text-on-dark);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover { background: color-mix(in srgb, var(--es-text-on-dark) 8%, transparent); }
     }
+    &:active { transform: scale(0.97); }
+    &:focus-visible { outline: 3px solid var(--es-rescoldo); outline-offset: 3px; }
   }
 }
 
@@ -216,7 +209,8 @@
   padding: 14px;
   border: 1px solid var(--es-border-on-dark);
   border-radius: var(--es-radius-lg);
-  background: color-mix(in srgb, var(--es-text-on-dark) 6%, transparent);
+  // El basalto de las tarjetas en noche de la portada.
+  background: var(--es-basalto);
 
   &__cabecera {
     display: flex;
@@ -274,29 +268,33 @@
   padding: 11px 12px;
   border: 1px solid var(--es-border-on-dark);
   border-radius: var(--es-radius-md);
-  background: color-mix(in srgb, var(--es-text-on-dark) 5%, transparent);
+  background: transparent;
   color: var(--es-text-on-dark);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background var(--es-transition), border-color var(--es-transition);
+  transition: background-color 160ms ease, border-color 160ms ease;
 
-  &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--es-text-on-dark) 12%, transparent);
-    border-color: var(--es-border-on-dark-strong);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: var(--es-basalto-2);
+      border-color: var(--es-border-on-dark-strong);
+    }
   }
+  &:focus-visible { outline: 3px solid var(--es-rescoldo); outline-offset: 2px; }
 
   &:disabled { cursor: default; }
 
-  // El paso en curso. El borde violeta y el fondo marcado son el único hilo entre el video y la
-  // lista: sin él, la lista es un menú y no un índice de lo que está pasando.
+  // El paso en curso. El borde magma y el número encendido son el único hilo entre el video y la
+  // lista: sin él, la lista es un menú y no un índice de lo que está pasando. Número: noche
+  // sobre magma, 4,67:1.
   &--activo {
-    background: color-mix(in srgb, var(--es-primary) 26%, transparent);
-    border-color: var(--es-primary-light);
+    background: color-mix(in srgb, var(--es-magma) 14%, var(--es-basalto));
+    border-color: var(--es-magma);
 
     .ay-paso__num {
-      background: var(--es-primary);
-      color: var(--es-on-primary);
+      background: var(--es-magma);
+      color: var(--es-noche);
     }
   }
 
@@ -340,8 +338,8 @@
     align-items: center;
     gap: 4px;
     margin-top: 2px;
-    font-family: var(--es-font-mono);
     font-size: var(--es-font-size-xs);
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--es-primary-light);
   }
@@ -367,11 +365,9 @@
   }
 
   &__titulo {
+    @include ui.titulo;
     margin: 0;
-    font-size: var(--es-font-size-2xl);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
   }
 
   &__resumen {
@@ -399,7 +395,13 @@
   a {
     color: var(--es-text-secondary);
     text-decoration: none;
-    &:hover { color: var(--es-primary); text-decoration: underline; }
+    text-underline-offset: 4px;
+    &:hover {
+      color: var(--es-text-primary);
+      text-decoration: underline;
+      text-decoration-color: var(--es-magma);
+      text-decoration-thickness: 2px;
+    }
   }
 }
 
@@ -409,12 +411,12 @@
   gap: 14px;
   margin-top: 8px;
   padding: 18px 20px;
-  border: 1px dashed var(--es-border);
+  border: 1px solid var(--es-border);
   border-radius: var(--es-radius-lg);
-  background: var(--es-surface-alt);
+  background: var(--es-bg-card);
   color: var(--es-text-secondary);
 
-  lucide-icon { color: var(--es-primary); flex: 0 0 auto; }
+  lucide-icon { color: var(--es-magma-600); flex: 0 0 auto; }
   div { display: flex; flex-direction: column; gap: 2px; }
   strong { color: var(--es-text-primary); font-size: var(--es-font-size-base); }
   span { font-size: var(--es-font-size-sm); }
@@ -436,14 +438,17 @@
 
 // ── Paso a paso escrito ─────────────────────────────────────────────────────────────────────
 
+// Los números van unidos por una línea, el recorrido «punto – línea – punto» de la portada: el
+// paso en curso se enciende en magma.
 .ay-pasos {
   h2 {
-    margin: 0 0 14px;
-    font-size: var(--es-font-size-lg);
-    font-weight: 750;
+    @include ui.titulo;
+    margin: 0 0 16px;
+    font-size: 1.5rem;
   }
 
   ol {
+    position: relative;
     list-style: none;
     counter-reset: paso;
     margin: 0;
@@ -451,6 +456,16 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 27px;
+      top: 28px;
+      bottom: 28px;
+      width: 2px;
+      background: var(--es-ceniza-2);
+    }
   }
 
   li {
@@ -461,7 +476,7 @@
     border-radius: var(--es-radius-lg);
     background: var(--es-bg-card);
     scroll-margin-top: calc(var(--ay-cabecera) + 20px);
-    transition: border-color var(--es-transition), background var(--es-transition);
+    transition: border-color 200ms ease;
 
     &::before {
       content: counter(paso);
@@ -473,16 +488,22 @@
       display: grid;
       place-items: center;
       border-radius: var(--es-radius-full);
-      background: color-mix(in srgb, var(--es-primary) 12%, transparent);
-      color: var(--es-primary);
+      background: var(--es-basalto);
+      color: var(--es-ceniza-noche);
       font-size: var(--es-font-size-xs);
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 200ms ease, color 200ms ease;
     }
   }
 
   &__activo {
-    border-color: var(--es-primary);
-    background: var(--es-surface-alt);
+    border-color: var(--es-magma);
+
+    &::before {
+      background: var(--es-magma) !important;
+      color: var(--es-noche) !important;
+    }
   }
 
   &__titulo {
@@ -499,21 +520,26 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 2px 10px;
-    border: 1px solid var(--es-border);
-    border-radius: var(--es-radius-full);
-    background: var(--es-bg);
-    color: var(--es-primary);
-    font-family: var(--es-font-mono);
+    padding: 3px 10px;
+    border: 1px solid var(--es-border-strong);
+    border-radius: var(--es-radius-sm);
+    background: transparent;
+    color: var(--es-accent-text);
+    font-family: inherit;
     font-size: var(--es-font-size-xs);
-    font-weight: 600;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
     cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease;
 
-    &:hover {
-      background: var(--es-primary);
-      color: var(--es-on-primary);
-      border-color: var(--es-primary);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--es-basalto);
+        color: var(--es-ceniza-noche);
+        border-color: var(--es-basalto);
+      }
     }
+    &:focus-visible { outline: 3px solid var(--es-focus); outline-offset: 2px; }
   }
 }
 
@@ -528,9 +554,14 @@
   padding: 16px 20px;
   border: 1px solid var(--es-border);
   border-radius: var(--es-radius-lg);
-  background: var(--es-surface-alt);
+  background: var(--es-bg-card);
 
-  &__pregunta { font-size: var(--es-font-size-sm); font-weight: 650; }
+  &__pregunta {
+    font-family: var(--es-font-display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
   &__botones { display: flex; gap: 8px; }
 
   button {
@@ -547,7 +578,7 @@
     color: var(--es-text-secondary);
 
     lucide-icon { color: var(--es-success); }
-    a { color: var(--es-primary); font-weight: 600; }
+    a { color: var(--es-accent-text); font-weight: 600; text-underline-offset: 3px; }
   }
 }
 
@@ -570,7 +601,7 @@
     &--der { justify-content: flex-end; text-align: right; }
 
     lucide-icon { color: var(--es-text-muted); flex: 0 0 auto; }
-    &:hover lucide-icon { color: var(--es-primary); }
+    &:hover lucide-icon { color: var(--es-magma-600); }
 
     span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     small { font-size: var(--es-font-size-xs); color: var(--es-text-muted); }
