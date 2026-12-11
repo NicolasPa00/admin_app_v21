@@ -39,13 +39,19 @@ export class AyudaExplorarComponent {
   private readonly assets = inject(AssetService);
 
   protected readonly icono = iconoSeguro;
-  /** La mascota del libro de marca (guiño), la misma pose que en la portada de la landing. */
+  /**
+   * La mascota en la identidad Magma (`images/marca/magma/`): el guiño en la portada de la ayuda,
+   * sentado en los estados vacíos y descansando cuando el enlace ya no existe. Nunca la portátil
+   * ni la oficina: aquí el pulpo acompaña, no trabaja.
+   */
   protected readonly pulpo = {
-    src: this.assets.getAssetPath('marca/pulpo-guino-480.webp'),
+    src: this.magma('pulpo-guino-480-magma.webp'),
     srcset:
-      this.assets.getAssetPath('marca/pulpo-guino-480.webp') + ' 480w, ' +
-      this.assets.getAssetPath('marca/pulpo-guino-960.webp') + ' 960w',
+      this.magma('pulpo-guino-480-magma.webp') + ' 480w, ' +
+      this.magma('pulpo-guino-960-magma.webp') + ' 960w',
   };
+  protected readonly pulpoSentado = this.magma('pulpo-sentado-480-magma.webp');
+  protected readonly pulpoDescanso = this.magma('pulpo-descanso-480-magma.webp');
   protected readonly duracion = duracionLegible;
 
   /** Los parámetros vienen de la URL, no de un estado: así «atrás» y recargar funcionan. */
@@ -97,6 +103,10 @@ export class AyudaExplorarComponent {
     if (this.claveApp()) return this.aplicativo() === null;
     return false;
   });
+
+  private magma(archivo: string): string {
+    return this.assets.getAssetPath(`marca/magma/${archivo}`);
+  }
 
   constructor() {
     // Siempre el catálogo COMPLETO, aunque la URL nombre un aplicativo: así entrar por

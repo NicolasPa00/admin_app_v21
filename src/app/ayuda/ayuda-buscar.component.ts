@@ -9,6 +9,7 @@ import { PROVEEDOR_ICONOS_AYUDA, iconoSeguro } from './ayuda-iconos';
 import { ResaltadoPipe } from './markdown.pipe';
 import { marcaTiempo } from './duracion';
 import { environment } from '../../environments/environment';
+import { AssetService } from '../core/services/asset.service';
 
 /**
  * Los resultados de búsqueda.
@@ -37,6 +38,10 @@ export class AyudaBuscarComponent {
   protected readonly icono = iconoSeguro;
   protected readonly marca = marcaTiempo;
   protected readonly whatsappSoporte = environment.whatsappUrl;
+  /** El pulpo sentado (Magma) de «sin resultados». */
+  protected readonly pulpoSentado = inject(AssetService).getAssetPath(
+    'marca/magma/pulpo-sentado-480-magma.webp',
+  );
 
   protected readonly resultado = signal<RespuestaBusqueda | null>(null);
   protected readonly cargando = signal(true);

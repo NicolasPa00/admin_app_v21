@@ -5,8 +5,20 @@
   // vez de dejar los lados en blanco. Ver el mixin `contenedor`.
   @include ui.contenedor;
   display: block;
-  padding-block: 32px 56px;
+  padding-block: 32px 64px;
 }
+
+// ── El toque de cada oficio ─────────────────────────────────────────────────────────────────
+//
+// La casa es Magma; el oficio solo cambia el cuadro del icono (`--ay-oficio`, que lee el mixin
+// `icono-redondo`). Los colores salen de la paleta: ladrillo, frailejón, basalto, magma-600. El
+// icono va en ceniza-noche encima de todos (≥ 5:1). Lo que no esté aquí se queda en basalto.
+[data-oficio='restaurante'] { --ay-oficio: var(--es-ladrillo); }
+[data-oficio='celulares'] { --ay-oficio: var(--es-frailejon-700); }
+[data-oficio='tienda'] { --ay-oficio: var(--es-frailejon-700); }
+[data-oficio='reserva'] { --ay-oficio: var(--es-frailejon); }
+[data-oficio='tecnologia'] { --ay-oficio: var(--es-basalto-2); }
+[data-oficio='consola'] { --ay-oficio: var(--es-magma-600); }
 
 // La portada: título, pulpo y tarjetas en UN bloque centrado del ancho de tres tarjetas. Con el
 // contenedor que crece hasta 1660px las tres tarjetas quedaban a la izquierda y el pulpo, alineado
@@ -30,7 +42,14 @@
   a {
     color: var(--es-text-secondary);
     text-decoration: none;
-    &:hover { color: var(--es-primary); text-decoration: underline; }
+    text-underline-offset: 4px;
+    &:hover {
+      color: var(--es-text-primary);
+      text-decoration: underline;
+      text-decoration-color: var(--es-magma);
+      text-decoration-thickness: 2px;
+    }
+    &:focus-visible { outline: 3px solid var(--es-focus); outline-offset: 2px; border-radius: 3px; }
   }
   span[aria-current] { color: var(--es-text-primary); font-weight: 600; }
 }
@@ -41,14 +60,14 @@
   margin-bottom: 28px;
 
   h1 {
-    margin: 0 0 8px;
-    font-size: var(--es-font-size-2xl);
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    @include ui.titulo;
+    margin: 0 0 12px;
+    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+    max-width: 18ch;
   }
   p {
     margin: 0;
-    max-width: 62ch;
+    max-width: 58ch;
     color: var(--es-text-secondary);
     font-size: var(--es-font-size-base);
     line-height: 1.6;
@@ -72,11 +91,11 @@
   // Por encima de las tarjetas: los tentáculos se apoyan sobre el borde de la tercera.
   z-index: 1;
   flex: 0 0 auto;
-  width: 150px;
+  width: 168px;
   height: auto;
-  // Sentado sobre la tercera tarjeta, no al borde de la pantalla: baja hasta pisarla 8px y se
+  // Sentado sobre la tercera tarjeta, no al borde de la pantalla: baja hasta pisarla y se
   // aparta un poco de su esquina.
-  margin-bottom: -36px;
+  margin-bottom: -30px;
   margin-right: 28px;
   // El único momento con autor de la portada: aparece una vez al llegar, sin rebote. La ayuda
   // se visita de vez en cuando, así que una entrada aquí no cansa.
@@ -104,15 +123,14 @@
   gap: 14px;
   margin-bottom: 24px;
 
-  &__icono { @include ui.icono-redondo(52px); }
+  &__icono { @include ui.icono-redondo(56px); }
 
   h1 {
-    margin: 0 0 2px;
-    font-size: var(--es-font-size-xl);
-    font-weight: 800;
-    letter-spacing: -0.01em;
+    @include ui.titulo;
+    margin: 0 0 4px;
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
   }
-  p { margin: 0; color: var(--es-text-secondary); font-size: var(--es-font-size-sm); }
+  p { margin: 0; max-width: 62ch; color: var(--es-text-secondary); font-size: var(--es-font-size-base); }
 }
 
 // ── Tarjetas ────────────────────────────────────────────────────────────────────────────────
@@ -136,7 +154,12 @@
     gap: 6px;
   }
 
-  &__titulo { font-size: var(--es-font-size-base); font-weight: 700; }
+  &__titulo {
+    font-family: var(--es-font-display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
 
   &__texto {
     color: var(--es-text-secondary);
@@ -146,8 +169,21 @@
 
   &__meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
 
-  &__flecha { color: var(--es-text-muted); flex: 0 0 auto; align-self: center; }
-  &:hover &__flecha { color: var(--es-primary); }
+  &__flecha {
+    color: var(--es-text-muted);
+    flex: 0 0 auto;
+    align-self: center;
+    transition: transform 200ms var(--ay-ease-out), color 160ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover &__flecha { color: var(--es-magma-600); transform: translateX(3px); }
+  }
+}
+
+// La tarjeta del oficio, en la portada, un poco más alta: es la puerta de entrada.
+.ay-tarjeta--app {
+  padding: 20px;
+  gap: 16px;
 }
 
 // ── Lista de temas ──────────────────────────────────────────────────────────────────────────
@@ -175,12 +211,14 @@
 
   &__icono {
     @include ui.icono-redondo(40px);
-    background: var(--es-surface-alt);
-    color: var(--es-text-muted);
+    background: var(--es-ceniza);
+    color: var(--es-text-secondary);
 
+    // Con video: el cuadro sólido de la marca, con el «play» en rescoldo. Sin video (guía
+    // escrita) queda en ceniza: la primera pregunta de quien está en una cocina sin audio.
     &--video {
-      background: color-mix(in srgb, var(--es-primary) 12%, transparent);
-      color: var(--es-primary);
+      background: var(--es-solido);
+      color: var(--es-rescoldo);
     }
   }
 
@@ -194,6 +232,14 @@
     strong { font-size: var(--es-font-size-base); font-weight: 650; }
   }
 
+  @media (hover: hover) and (pointer: fine) {
+    &:hover strong {
+      text-decoration: underline;
+      text-decoration-color: var(--es-magma);
+      text-underline-offset: 4px;
+    }
+  }
+
   &__texto {
     color: var(--es-text-secondary);
     font-size: var(--es-font-size-sm);
@@ -203,7 +249,7 @@
   &__meta { display: flex; flex-wrap: wrap; gap: 6px; flex: 0 0 auto; }
 
   &__flecha { color: var(--es-text-muted); flex: 0 0 auto; }
-  &:hover &__flecha { color: var(--es-primary); }
+  &:hover &__flecha { color: var(--es-magma-600); }
 }
 
 .ay-etiqueta-neutra { @include ui.etiqueta-neutra; }
@@ -223,15 +269,18 @@
   p { margin: 0; }
   &--error { color: var(--es-error); }
   &__accion { @include ui.boton-suave; margin-top: 6px; }
+  &__pulpo { @include ui.pulpo-vacio(190px); }
 }
 
 .ay-vacio {
   @include ui.vacio;
 
+  &__pulpo { @include ui.pulpo-vacio(150px); }
+
   h2 {
-    margin: 12px 0 6px;
-    font-size: var(--es-font-size-lg);
-    font-weight: 700;
+    @include ui.titulo;
+    margin: 12px 0 8px;
+    font-size: 1.375rem;
     color: var(--es-text-primary);
   }
   p { margin: 0 auto; max-width: 52ch; font-size: var(--es-font-size-sm); }
@@ -253,6 +302,9 @@
   .ay-tema {
     flex-wrap: wrap;
 
+    // `flex-basis: 0` en el cuerpo: así el título se queda al lado del icono y solo las
+    // etiquetas bajan a su propia línea.
+    &__cuerpo { flex: 1 1 0; }
     &__meta { flex-basis: 100%; padding-left: 54px; }
     &__flecha { display: none; }
   }
@@ -269,7 +321,6 @@
 
   .ay-portada {
     margin-bottom: 34px;
-    h1 { font-size: var(--es-font-size-3xl); }
     p { font-size: var(--es-font-size-lg); }
   }
 
