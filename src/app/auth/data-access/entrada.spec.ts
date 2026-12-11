@@ -4,6 +4,7 @@ import {
   NegocioEntrada,
   RUTA_PANEL,
   apiDelModulo,
+  appDeVuelta,
   decidirEntrada,
   destinoCuenta,
   esRutaInterna,
@@ -106,6 +107,25 @@ describe('destinoCuenta (ruta neutral /cuenta/...)', () => {
     expect(destinoCuenta(null)).toBe(RUTA_PANEL);
     expect(destinoCuenta('')).toBe(RUTA_PANEL);
     expect(destinoCuenta('no-existe')).toBe(RUTA_PANEL);
+  });
+});
+
+describe('appDeVuelta (vuelta de Wompi a la «Mis pagos» de una app)', () => {
+  it('reconoce restaurante y celulares, sin importar mayúsculas ni espacios', () => {
+    expect(appDeVuelta('pagos', 'restaurante')).toBe('restaurante');
+    expect(appDeVuelta('Pagos', ' CELULARES ')).toBe('celulares');
+  });
+
+  it('solo en la sección pagos', () => {
+    expect(appDeVuelta('facturacion', 'restaurante')).toBeNull();
+    expect(appDeVuelta(null, 'restaurante')).toBeNull();
+  });
+
+  it('una app desconocida o vacía no es vuelta (manda destinoCuenta)', () => {
+    expect(appDeVuelta('pagos', 'gym')).toBeNull();
+    expect(appDeVuelta('pagos', '')).toBeNull();
+    expect(appDeVuelta('pagos', null)).toBeNull();
+    expect(appDeVuelta('pagos', '//otro.com')).toBeNull();
   });
 });
 

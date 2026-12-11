@@ -3,7 +3,14 @@ import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { AuthService } from '../../data-access/auth.service';
-import { destinoCuenta } from '../../data-access/entrada';
+import { AppVuelta, appDeVuelta, destinoCuenta } from '../../data-access/entrada';
+import { environment } from '../../../../environments/environment';
+
+/** URL de cada app del oficio que recibe la vuelta del pago (por ambiente). */
+const URL_APP: Readonly<Record<AppVuelta, string>> = {
+  restaurante: environment.negocioAppUrl,
+  celulares: environment.celularesAppUrl,
+};
 
 /**
  * Ruta neutral `escalapp.cloud/cuenta/<seccion>` (ADR-037, decisión 3).
@@ -12,7 +19,8 @@ import { destinoCuenta } from '../../data-access/entrada';
  * avisos) apuntan aquí y no a una app concreta: así, cuando «Mis pagos» se mude a la app del
  * oficio (fase 3), el enlace ya enviado sigue sirviendo y solo cambia `destinoCuenta`.
  *
- * Hoy todo resuelve a `/admin/...`. Sin sesión, guarda el destino y manda al login, que lo cumple
+ * `/cuenta/pagos/<app>` (ADR-037 F3) es la vuelta de Wompi a la «Mis pagos» de una app del
+ * oficio: se reenvía a `<app>/cuenta/pagos?id=…`. El resto resuelve a `/admin/...`. Sin sesión, guarda el destino y manda al login, que lo cumple
  * al terminar. Se renderiza solo en el navegador (`app.routes.server.ts`): sin sesión en el
  * servidor no hay nada que decidir.
  */
@@ -44,7 +52,18 @@ export class CuentaComponent implements OnInit {
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
 
-    const destino = destinoCuenta(this.route.snapshot.paramMap.get('seccion'));
+    const seccion = this.route.snapshot.paramMap.get('seccion');
+
+    // Vuelta de la pasarela a una app del oficio (F3): se reenvía tal cual, con `?id=` y todo.
+    // No hace falta sesión de la consola: la app confirma el pago con la suya.
+    const app = appDeVuelta(seccion, this.route.snapshot.paramMap.get('app'));
+    if (app) {
+      const base = URL_APP[app].replace(/\/+$/, '');
+      window.location.replace(`${base}/cuenta/pagos${window.location.search}`);
+      return;
+    }
+
+    const destino = destinoCuenta(seccion);
     const url = this.router.serializeUrl(
       this.router.createUrlTree([destino], { queryParams: this.route.snapshot.queryParams }),
     );

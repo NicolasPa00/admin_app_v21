@@ -128,6 +128,26 @@ export function destinoCuenta(seccion: string | null | undefined): string {
   return DESTINO_CUENTA[clave] ?? RUTA_PANEL;
 }
 
+/** Apps del oficio con «Mis pagos» propia (`@escalapp/cuenta`, ADR-037 F3). Lista cerrada. */
+export type AppVuelta = 'restaurante' | 'celulares';
+
+const APPS_VUELTA: readonly AppVuelta[] = ['restaurante', 'celulares'];
+
+/**
+ * `/cuenta/pagos/<app>`: la vuelta de la pasarela de pago (Wompi) cuando se pagó desde la «Mis
+ * pagos» de una app del oficio. El backend la arma (`urlRetornoDe`, con `volver_a`) y la consola
+ * solo reenvía a `<app>/cuenta/pagos?id=…`, que confirma el pago con su propia sesión. Devuelve la
+ * app o `null` si no es una vuelta conocida (entonces manda `destinoCuenta`, como siempre).
+ */
+export function appDeVuelta(
+  seccion: string | null | undefined,
+  app: string | null | undefined,
+): AppVuelta | null {
+  if ((seccion ?? '').trim().toLowerCase() !== 'pagos') return null;
+  const a = (app ?? '').trim().toLowerCase();
+  return (APPS_VUELTA as readonly string[]).includes(a) ? (a as AppVuelta) : null;
+}
+
 /**
  * ¿Es una ruta interna segura para volver después del login? Solo `/algo` del mismo sitio: con
  * `//otro.com` o `/\otro.com` sería un redirector abierto.

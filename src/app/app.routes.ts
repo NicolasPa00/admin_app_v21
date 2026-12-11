@@ -128,6 +128,13 @@ export const routes: Routes = [
       import('./auth/features/cuenta/cuenta.component').then((m) => m.CuentaComponent),
     title: 'Tu cuenta',
   },
+  // ADR-037 F3: vuelta de la pasarela a la «Mis pagos» de una app del oficio (`/cuenta/pagos/restaurante`).
+  {
+    path: 'cuenta/:seccion/:app',
+    loadComponent: () =>
+      import('./auth/features/cuenta/cuenta.component').then((m) => m.CuentaComponent),
+    title: 'Tu cuenta',
+  },
 
   // Módulo de autenticación — /auth/register, /auth/callback, etc. (el login está en /login).
   { path: 'auth', children: authRoutes },
