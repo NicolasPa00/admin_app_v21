@@ -891,7 +891,9 @@ export class AdminLayoutComponent {
     if (camino.includes('/admin/whatsapp/numero')) {
       return { ruta: '/admin/whatsapp', titulo: 'Tu número' };
     }
-    if (camino.includes('/admin/contador/empresa/')) {
+    // El super admin no tiene «Mis empresas» (2026-12-11): «Contabilidad» ES la ficha de EscalApp,
+    // y la de un cliente se abre desde Negocios, con su propio «←». Sin miga de padre.
+    if (camino.includes('/admin/contador/empresa/') && !this.isSuperAdmin()) {
       return { ruta: '/admin/contador', titulo: 'Ficha de la empresa' };
     }
     return null;
