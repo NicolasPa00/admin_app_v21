@@ -33,6 +33,8 @@ import {
   VerticalCompra,
 } from '../soporte.models';
 import { TerceroDialogoComponent } from '../tercero-dialogo/tercero-dialogo.component';
+import { CATEGORIAS_GASTO } from '../../registros/registros.models';
+import { ClaseSoporte } from '../soporte.models';
 
 /** Lo que el diálogo necesita de una compra para hacerle su documento soporte. */
 export interface CompraParaSoporte {
@@ -135,6 +137,10 @@ export class DsDialogoComponent {
   protected readonly medioPago = signal('10');
   protected readonly venceEn = signal('');
   protected readonly nota = signal('');
+  /** DS suelto: ¿respalda una compra o un gasto? Y si es gasto, su categoría. */
+  protected readonly clase = signal<ClaseSoporte | null>(null);
+  protected readonly categoria = signal('');
+  protected readonly CATEGORIAS_GASTO = CATEGORIAS_GASTO;
   protected readonly motivoObligado = signal('');
   protected readonly pideMotivo = signal(false);
   protected readonly enviando = signal(false);
@@ -175,6 +181,7 @@ export class DsDialogoComponent {
     if (this.necesitaMotivo() && this.motivoObligado().trim().length < 10) return false;
     if (this.formaPago() === '2' && !/^\d{4}-\d{2}-\d{2}$/.test(this.venceEn())) return false;
     if (this.compra()) return true;
+    if (!this.clase() || (this.clase() === 'GASTO' && !this.categoria())) return false;
     if (this.diasAtras() < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(this.fecha())) return false;
     const ls = this.lineas();
     return (
@@ -230,6 +237,8 @@ export class DsDialogoComponent {
     this.medioPago.set('10');
     this.venceEn.set('');
     this.nota.set('');
+    this.clase.set(null);
+    this.categoria.set('');
     this.motivoObligado.set('');
     this.pideMotivo.set(false);
     this.error.set(null);
@@ -358,6 +367,8 @@ export class DsDialogoComponent {
               vence_en: vence,
               nota: this.nota().trim() || null,
               confirmar_obligado_motivo: motivo,
+              clase: this.clase()!,
+              categoria: this.clase() === 'GASTO' ? this.categoria() : null,
             },
             this.llave,
           );

@@ -144,7 +144,27 @@
               <p class="rs__nota">
                 Cobrado {{ dinero(res.ventas_cobradas) }} − compras
                 {{ dinero(res.compras.total) }} − gastos {{ dinero(res.gastos.total) }}
+                @if (res.soporte_suelto && res.soporte_suelto.total !== 0) {
+                  − documentos soporte {{ dinero(res.soporte_suelto.total) }}
+                }
               </p>
+              @if (res.soporte_suelto && res.soporte_suelto.total !== 0) {
+                <p class="rs__nota">
+                  Los documentos soporte que se restan son los hechos sin una compra o un gasto
+                  registrado detrás; los demás ya están dentro de compras y gastos.
+                </p>
+              }
+              @if ((res.soporte_suelto?.n_sin_clasificar ?? 0) > 0) {
+                <p class="rs__nota rs__nota--aviso">
+                  {{ res.soporte_suelto!.n_sin_clasificar }}
+                  {{
+                    res.soporte_suelto!.n_sin_clasificar === 1
+                      ? 'documento soporte no dice'
+                      : 'documentos soporte no dicen'
+                  }}
+                  si es compra o gasto. Clasifícalos en la pestaña Soporte.
+                </p>
+              }
               <p class="rs__nota rs__nota--aviso">
                 Indicativo: no es el estado de resultados. Lo cobrado no incluye la propina, y no se
                 descuentan nómina, impuestos ni depreciación.

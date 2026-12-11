@@ -243,9 +243,9 @@
                 @if (c.resultado_indicativo !== null && c.resultado_indicativo !== undefined) {
                   <p
                     class="es-capa es-negocio__capa es-negocio__capa--linea"
-                    title="Ventas cobradas menos compras y gastos del periodo. No es el estado de resultados."
+                    title="Ventas cobradas menos compras, gastos y documentos soporte sueltos del periodo. Los documentos soporte hechos sobre una compra o un gasto ya están dentro de compras y gastos. No es el estado de resultados."
                   >
-                    Cobrado − compras − gastos:
+                    Cobrado − compras − gastos{{ (c.soporte_suelto_total ?? 0) !== 0 ? ' − doc. soporte' : '' }}:
                     <strong class="num">{{ dinero(c.resultado_indicativo) }}</strong>
                     <span class="es-negocio__indicativo">(indicativo)</span>
                   </p>

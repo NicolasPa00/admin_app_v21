@@ -139,6 +139,8 @@ describe('SoporteEmpresaComponent', () => {
   let http: HttpTestingController;
   afterEach(() => http.verify());
 
+  let refrescar = () => {};
+
   function montar(datos: ListaSoporte) {
     TestBed.configureTestingModule({
       imports: [SoporteEmpresaComponent],
@@ -147,6 +149,7 @@ describe('SoporteEmpresaComponent', () => {
     http = TestBed.inject(HttpTestingController);
     TestBed.inject(FichaEstado).fijar(41, '2026-11');
     const fixture = TestBed.createComponent(SoporteEmpresaComponent);
+    refrescar = () => fixture.detectChanges();
     fixture.detectChanges();
     const req = http.expectOne((r) => r.url === `${API}/41/soporte`);
     expect(req.request.params.get('periodo')).toBe('2026-11');
@@ -169,9 +172,69 @@ describe('SoporteEmpresaComponent', () => {
     expect(filas[0].textContent).toContain('SEDS984000001');
     expect(filas[0].textContent).toContain('Ana Contadora');
     expect(filas[0].textContent).toContain('Contador del negocio');
-    expect(filas[0].querySelector('.ds__accion button')?.textContent).toContain('Nota de ajuste');
+    const botones = (fila: Element) =>
+      [...fila.querySelectorAll('.ds__accion button')].map((b) => b.textContent?.trim());
+    expect(botones(filas[0])).toContain('Nota de ajuste');
     expect(filas[1].textContent).toContain('Devolución parcial');
-    expect(filas[1].querySelector('.ds__accion button')).toBeNull();
+    expect(botones(filas[1])).not.toContain('Nota de ajuste');
+    // Los dos están aceptados y con número: los dos tienen PDF. Ninguno es suelto: no se clasifican.
+    expect(botones(filas[0])).toContain('PDF');
+    expect(botones(filas[1])).toContain('PDF');
+    expect(botones(filas[0]).some((t) => t === 'Clasificar' || t === 'Cambiar')).toBe(false);
+  });
+
+  it('un DS suelto sin clasificar lo avisa y se clasifica como gasto con su categoría', () => {
+    const base = lista().documentos[0];
+    const el = montar(
+      lista({
+        documentos: [
+          { ...base, origen: 'CONTADOR:SOPORTE', referencia: null, clase: null, categoria: null },
+          {
+            ...base,
+            id_documento: '33333333-3333-3333-3333-333333333333',
+            numero: 'SEDS984000002',
+            origen: 'CONTADOR:SOPORTE',
+            referencia: null,
+            clase: 'GASTO',
+            categoria: 'ARRIENDO',
+          },
+        ],
+      }),
+    );
+    expect(el.textContent).toContain('1 documento soporte no dice si es compra o gasto');
+    const filas = el.querySelectorAll('tbody tr');
+    expect(filas[0].textContent).toContain('Sin clasificar');
+    expect(filas[1].textContent).toContain('Gasto · Arriendo');
+
+    const clasificar = [...filas[0].querySelectorAll('.ds__accion button')].find(
+      (b) => b.textContent?.trim() === 'Clasificar',
+    ) as HTMLButtonElement;
+    // jsdom no implementa showModal.
+    HTMLDialogElement.prototype.showModal ??= function () {};
+    HTMLDialogElement.prototype.close ??= function () {};
+    clasificar.click();
+    refrescar();
+    const dialogo = el.querySelector('dialog[aria-labelledby="dsc-titulo"]') as HTMLElement;
+    const selects = () => dialogo.querySelectorAll('select');
+    const clase = selects()[0] as HTMLSelectElement;
+    clase.value = 'GASTO';
+    clase.dispatchEvent(new Event('change'));
+    refrescar();
+    const categoria = selects()[1] as HTMLSelectElement;
+    categoria.value = 'SERVICIOS_PUBLICOS';
+    categoria.dispatchEvent(new Event('change'));
+    refrescar();
+    const guardar = [...dialogo.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Guardar',
+    ) as HTMLButtonElement;
+    guardar.click();
+    const req = http.expectOne(`${API}/41/soporte/${base.id_documento}/clasificacion`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({ clase: 'GASTO', categoria: 'SERVICIOS_PUBLICOS' });
+    req.flush({ success: true, message: 'ok', data: { id_documento: base.id_documento, clase: 'GASTO', categoria: 'SERVICIOS_PUBLICOS' } });
+    // Recarga la lista.
+    refrescar();
+    http.expectOne((r) => r.url === `${API}/41/soporte`).flush({ success: true, message: 'ok', data: lista() });
   });
 });
 

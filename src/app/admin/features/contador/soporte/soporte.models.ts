@@ -73,8 +73,14 @@ export interface DocumentoSoporte {
   id_documento_referencia: string | null;
   vendedor: string | null;
   vendedor_documento: string | null;
+  /** Solo en los DS sueltos: compra o gasto (null = sin clasificar) y la categoría del gasto. */
+  clase?: ClaseSoporte | null;
+  categoria?: string | null;
   error: string | null;
 }
+
+/** Qué respalda un DS suelto: una compra o un gasto (con categoría, la lista de los gastos). */
+export type ClaseSoporte = 'COMPRA' | 'GASTO';
 
 export interface ListaSoporte {
   habilitado: boolean;
@@ -100,6 +106,9 @@ export interface SoporteSueltoPeticion {
   vence_en?: string | null;
   nota?: string | null;
   confirmar_obligado_motivo?: string | null;
+  clase?: ClaseSoporte;
+  /** Obligatoria si `clase` es GASTO. */
+  categoria?: string | null;
 }
 
 export interface SoporteCompraPeticion {

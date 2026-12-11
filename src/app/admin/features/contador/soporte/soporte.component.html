@@ -92,6 +92,20 @@
           </p>
         </div>
       } @else {
+        @if (sinClasificar() > 0) {
+          <div class="ct-banner ct-banner--nota" role="note">
+            <lucide-icon name="info" [size]="18" aria-hidden="true" />
+            <span>
+              {{ sinClasificar() }}
+              {{
+                sinClasificar() === 1
+                  ? 'documento soporte no dice si es compra o gasto'
+                  : 'documentos soporte no dicen si son compra o gasto'
+              }}. Mientras tanto cuentan en gastos como «Doc. soporte sin clasificar». Usa
+              «Clasificar» en cada fila.
+            </span>
+          </div>
+        }
         <div class="ct-tabla-wrap" [attr.aria-busy]="cargando()">
           <table class="ct-tabla">
             <thead>
@@ -136,6 +150,17 @@
                   <td data-label="Origen" class="ct-sec">
                     {{ ORIGEN[doc.origen] || doc.origen
                     }}{{ doc.referencia ? ' · ' + doc.referencia : '' }}
+                    @if (esSuelto(doc)) {
+                      @if (textoClase(doc); as tc) {
+                        <span class="ct-sub">{{ tc }}</span>
+                      } @else {
+                        <span
+                          class="ct-pill ct-pill--aviso"
+                          title="No dice si es compra o gasto: en Reportes va a «Doc. soporte sin clasificar»"
+                          >Sin clasificar</span
+                        >
+                      }
+                    }
                   </td>
                   <td data-label="Total" class="ct-num">
                     <b>{{ doc.tipo === 'NAS' ? '−' : '' }}{{ dinero(doc.total) }}</b>
@@ -154,6 +179,29 @@
                     }
                   </td>
                   <td class="ds__accion">
+                    @if (conPdf(doc)) {
+                      <button
+                        type="button"
+                        class="ct-icon-btn"
+                        (click)="verPdf(doc)"
+                        [disabled]="ocupado() === doc.id_documento"
+                        [attr.aria-label]="'Ver o imprimir el PDF · ' + (doc.numero || 'documento soporte')"
+                      >
+                        <lucide-icon name="file-text" [size]="14" aria-hidden="true" /> PDF
+                      </button>
+                    }
+                    @if (esSuelto(doc) && doc.estado !== 'ANULADO') {
+                      <button
+                        type="button"
+                        class="ct-icon-btn"
+                        (click)="abrirClasificar(doc)"
+                        [disabled]="!!ocupado()"
+                        [attr.aria-label]="'Clasificar · ' + (doc.numero || 'documento soporte')"
+                      >
+                        <lucide-icon name="tag" [size]="14" aria-hidden="true" />
+                        {{ doc.clase ? 'Cambiar' : 'Clasificar' }}
+                      </button>
+                    }
                     @if (reintentable(doc)) {
                       <button
                         type="button"
@@ -295,6 +343,87 @@
         } @else {
           Corregir y reenviar
         }
+      </button>
+    </footer>
+  </dialog>
+
+  <dialog
+    #dialogoClase
+    class="em-dialogo es-modal__tarjeta em-dialogo--estrecho"
+    aria-labelledby="dsc-titulo"
+    (cancel)="$event.preventDefault(); cerrarClasificar()"
+  >
+    <app-modal-cabecera
+      icono="tag"
+      titulo="¿Compra o gasto?"
+      [subtitulo]="
+        'Documento soporte ' +
+        (clasificando()?.numero || '') +
+        ' · ' +
+        dinero(clasificando()?.total ?? 0)
+      "
+      tituloId="dsc-titulo"
+      [bloqueado]="!!ocupado()"
+      (cerrar)="cerrarClasificar()"
+    />
+    <div class="em-cuerpo">
+      <section class="em-seccion es-modal__grupo" aria-labelledby="dsc-g-clase">
+        <h3 class="es-modal__grupo-titulo" id="dsc-g-clase">Qué respalda</h3>
+        <div class="es-capa em-capa">
+          <label class="em-campo">
+            <span>Es una</span>
+            <select (change)="claseElegida.set($any($event.target).value || null)">
+              <option value="" [selected]="!claseElegida()">Elige compra o gasto</option>
+              <option value="COMPRA" [selected]="claseElegida() === 'COMPRA'">
+                Compra (para vender o preparar)
+              </option>
+              <option value="GASTO" [selected]="claseElegida() === 'GASTO'">
+                Gasto (para funcionar)
+              </option>
+            </select>
+          </label>
+          @if (claseElegida() === 'GASTO') {
+            <label class="em-campo">
+              <span>Categoría</span>
+              <select (change)="categoriaElegida.set($any($event.target).value)">
+                <option value="" [selected]="!categoriaElegida()">Elige la categoría</option>
+                @for (c of CATEGORIAS_GASTO; track c.codigo) {
+                  <option [value]="c.codigo" [selected]="categoriaElegida() === c.codigo">
+                    {{ c.texto }}
+                  </option>
+                }
+              </select>
+            </label>
+          }
+          <p class="em-ayuda">
+            Dice en qué columna cuenta en «Cobrado − compras − gastos» y en Reportes. No cambia el
+            documento enviado a la DIAN.
+          </p>
+        </div>
+      </section>
+      @if (errorClase(); as texto) {
+        <div class="em-aviso em-aviso--error" role="alert">
+          <lucide-icon name="circle-alert" [size]="16" aria-hidden="true" />
+          <div>{{ texto }}</div>
+        </div>
+      }
+    </div>
+    <footer class="em-pie es-modal__pie">
+      <button
+        type="button"
+        class="btn btn--secondary"
+        [disabled]="!!ocupado()"
+        (click)="cerrarClasificar()"
+      >
+        Volver
+      </button>
+      <button
+        type="button"
+        class="btn btn--primary"
+        [disabled]="!claseValida() || !!ocupado()"
+        (click)="guardarClasificar()"
+      >
+        Guardar
       </button>
     </footer>
   </dialog>

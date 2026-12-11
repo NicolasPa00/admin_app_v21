@@ -72,7 +72,15 @@ export interface CifrasEmpresa {
   /** Documentos soporte (DS) válidos de producción emitidos en el periodo, y su total. */
   soporte_n?: number;
   soporte_total?: number;
-  /** Cobrado − compras − gastos. `null` si el módulo no lee ventas. Indicativo. */
+  /**
+   * De esos DS, los SUELTOS (sin compra ni gasto detrás), netos de sus notas de ajuste: son los
+   * que se restan aparte. Los DS sobre una compra o un gasto ya están dentro de compras y gastos.
+   */
+  soporte_suelto_n?: number;
+  soporte_suelto_total?: number;
+  /** DS sueltos que aún no dicen si son compra o gasto. */
+  soporte_sin_clasificar_n?: number;
+  /** Cobrado − compras − gastos − DS sueltos. `null` si el módulo no lee ventas. Indicativo. */
   resultado_indicativo?: number | null;
 }
 
@@ -131,7 +139,18 @@ export interface ResultadoIndicativo {
   ventas_cobradas: number;
   compras: { total: number; caja: number; portal: number };
   gastos: { total: number; por_origen: Partial<Record<OrigenGasto, number>> };
+  /** DS sueltos del periodo, netos de sus notas de ajuste (opcional: servidor anterior). */
+  soporte_suelto?: SoporteSuelto;
   valor: number | null;
+}
+
+export interface SoporteSuelto {
+  n: number;
+  total: number;
+  compras: number;
+  gastos: number;
+  sin_clasificar: number;
+  n_sin_clasificar: number;
 }
 
 // ── Reportes por tercero, categoría y proveedor ─────────────
@@ -144,6 +163,8 @@ export interface GrupoReporte {
   n: number;
   n_compras: number;
   n_gastos: number;
+  /** Cuántos de esos registros son documentos soporte sueltos. */
+  n_soporte?: number;
   subtotal: number;
   impuesto: number;
   total: number;
@@ -182,6 +203,10 @@ export interface ReportesContador {
     sin_soporte: number;
     compras: number;
     gastos: number;
+    /** De compras + gastos, lo que viene de documentos soporte sueltos. */
+    soporte?: number;
+    /** DS sueltos sin clasificar (van a gastos, «Doc. soporte sin clasificar»). */
+    soporte_sin_clasificar?: number;
   };
 }
 

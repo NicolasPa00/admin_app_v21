@@ -89,6 +89,21 @@
           <p class="ct-total-valor">{{ numero(t.sin_soporte) }}</p>
         </div>
       </div>
+      @if ((t.soporte ?? 0) !== 0) {
+        <div class="ct-banner ct-banner--nota" role="note">
+          <lucide-icon name="info" [size]="18" aria-hidden="true" />
+          <span>
+            Compras y gastos incluyen {{ dinero(t.soporte ?? 0) }} de documentos soporte hechos sin
+            una compra o un gasto registrado detrás.
+            @if ((t.soporte_sin_clasificar ?? 0) > 0) {
+              {{ numero(t.soporte_sin_clasificar ?? 0) }}
+              {{ t.soporte_sin_clasificar === 1 ? 'no dice' : 'no dicen' }} si es compra o gasto: van
+              en gastos, «Doc. soporte sin clasificar», hasta que los clasifiques en la pestaña
+              Soporte.
+            }
+          </span>
+        </div>
+      }
     }
 
     @if (!hayDatos()) {
@@ -161,6 +176,9 @@
                       {{ numero(g.n_compras) }}
                       {{ g.n_compras === 1 ? 'compra' : 'compras' }} · {{ numero(g.n_gastos) }}
                       {{ g.n_gastos === 1 ? 'gasto' : 'gastos' }}
+                      @if ((g.n_soporte ?? 0) > 0) {
+                        · {{ numero(g.n_soporte ?? 0) }} doc. soporte
+                      }
                     </span>
                   }
                 </th>

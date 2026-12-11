@@ -213,6 +213,31 @@
               </label>
             }
             @if (!compra()) {
+              <label class="em-campo">
+                <span>¿Es una compra o un gasto?</span>
+                <select (change)="clase.set($any($event.target).value || null)">
+                  <option value="" [selected]="!clase()">— Elegir —</option>
+                  <option value="COMPRA" [selected]="clase() === 'COMPRA'">
+                    Compra (para vender o preparar)
+                  </option>
+                  <option value="GASTO" [selected]="clase() === 'GASTO'">
+                    Gasto (para funcionar)
+                  </option>
+                </select>
+              </label>
+              @if (clase() === 'GASTO') {
+                <label class="em-campo">
+                  <span>Categoría</span>
+                  <select (change)="categoria.set($any($event.target).value)">
+                    <option value="" [selected]="!categoria()">— Elegir —</option>
+                    @for (c of CATEGORIAS_GASTO; track c.codigo) {
+                      <option [value]="c.codigo" [selected]="categoria() === c.codigo">
+                        {{ c.texto }}
+                      </option>
+                    }
+                  </select>
+                </label>
+              }
               <label class="em-campo em-campo--ancho">
                 <span>Nota (opcional)</span>
                 <input

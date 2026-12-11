@@ -110,5 +110,7 @@ export const CATEGORIAS_GASTO: { codigo: CategoriaGasto; texto: string }[] = [
 /** El nombre llano de una categoría (si el servidor manda una nueva, se muestra tal cual). */
 export function textoCategoria(codigo: string | null | undefined): string {
   if (!codigo) return '';
+  // Documentos soporte sueltos que aún no dicen si son compra o gasto (Reportes los pone en gastos).
+  if (codigo === 'DS_SIN_CLASIFICAR') return 'Doc. soporte sin clasificar';
   return CATEGORIAS_GASTO.find((c) => c.codigo === codigo)?.texto ?? codigo;
 }
