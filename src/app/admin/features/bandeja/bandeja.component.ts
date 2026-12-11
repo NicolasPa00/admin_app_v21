@@ -1376,7 +1376,7 @@ export class BandejaComponent implements OnInit, OnDestroy {
   // en verde WhatsApp y las cifras del día que la lista ya tiene: no pide nada al servidor.
 
   /** El isotipo blanco de la marca, sobre el círculo verde. El mismo archivo que la barra. */
-  readonly isotipo = inject(AssetService).getAssetPath('marca/magma/isotipo-magma-oscuro.svg');
+  readonly isotipo = inject(AssetService).getAssetPath('marca/magma/isotipo-magma-blanco.svg');
 
   /** Conversaciones de hoy que lleva el asistente: ni esperan a una persona ni las tomó una. */
   readonly atendidasHoy = computed(() => {
