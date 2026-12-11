@@ -13,8 +13,8 @@
 // Sigue siendo un sistema PROPIO del admin (--color-*): no se mezcla con los --es-* de la portada,
 // solo comparte los valores.
 //
-// Contrastes medidos sobre blanco: noche #0f1113 19,0:1 · basalto #1e2124 16,2:1 · #3f4449
-// 10,0:1 · roca #5b6167 6,3:1 (5,8:1 sobre el fondo #f4f4f2) · magma-600 #b02d12 6,5:1 (enlaces y
+// Contrastes medidos sobre blanco: noche #0f1113 18,9:1 · basalto #1e2124 16,2:1 · #3f4449
+// 8,9:1 · roca #5b6167 6,3:1 (5,8:1 sobre el fondo #f4f4f2) · magma-600 #b02d12 6,5:1 (enlaces y
 // texto naranja) · borde de campo #868c92 3,4:1. El MAGMA #e8401f da 4,05:1: sirve para contornos,
 // rayas y rellenos con texto NOCHE encima (4,67:1), NUNCA como texto blanco sobre magma ni como
 // texto naranja normal.
@@ -89,7 +89,7 @@
   --color-border-campo: #868c92;
 
   // --- Barra lateral (noche) ---
-  // El ancla de la marca en el panel. Texto #c4c8cc = 11,6:1 sobre la noche. El ítem activo es
+  // El ancla de la marca en el panel. Texto #c4c8cc = 11,3:1 sobre la noche. El ítem activo es
   // basalto-2 con una raya magma de 3 px (`--color-sidebar-active-bar`): el magma marca dónde estás.
   --color-sidebar-bg: #0f1113;
   --color-sidebar-text: #c4c8cc;
@@ -102,7 +102,7 @@
 
   // --- Estados (semánticos) ---
   // Medidos 2026-12-10 sobre blanco y sobre su fondo. El error y el magma son vecinos: el error se
-  // oscurece a carmesí (#a1221a, 7,4:1) y va SIEMPRE con ícono y palabra. La advertencia deja el
+  // oscurece a carmesí (#a1221a, 7,6:1) y va SIEMPRE con ícono y palabra. La advertencia deja el
   // naranja quemado (chocaba con el magma) y pasa a ocre (#8a5a00, 5,9:1). Éxito sin cambio.
   // Una pastilla de estado SIEMPRE lleva su palabra, nunca solo el color.
   --color-success: #17734f;
