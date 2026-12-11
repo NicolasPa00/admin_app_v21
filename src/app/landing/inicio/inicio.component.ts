@@ -11,7 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AssetService } from '../../core/services/asset.service';
 import { SeoService } from '../../core/services/seo.service';
@@ -209,10 +209,25 @@ const PLANES_INICIO: PlanInicio[] = [
 ];
 
 /**
+ * Al recargar «/» (F5) la página quedaba a media altura: el navegador conserva el desplazamiento
+ * del documento al recargar y el `scrollPositionRestoration: 'enabled'` del router no lo devuelve
+ * arriba en la navegación inicial de una página hidratada. La portada siempre abre en el hero, salvo
+ * que la URL traiga un `#fragmento` o que se llegue con «atrás/adelante» del navegador (ahí manda la
+ * posición guardada). Solo en el navegador (`afterNextRender`) y solo en la carga del documento: las
+ * navegaciones internas las sigue llevando el router, como en el resto de rutas.
+ */
+function arribaAlCargar(): void {
+  if (window.location.hash) return;
+  const [nav] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  if (nav?.type === 'back_forward') return;
+  window.scrollTo(0, 0);
+}
+
+/**
  * La variante del pulpo de la portada (`images/marca/magma/pulpo-laptop-<480|960>-<variante>.webp`).
  * Cambiar de pose o de color es cambiar esta línea: la plantilla arma el `src` y el `srcset` de aquí.
  */
-const PULPO_PORTADA = 'magma-noche';
+const PULPO_PORTADA = 'magma-acento';
 
 /**
  * Un logo de la franja de aliados o de clientes. Sin `imagen`, el nombre se escribe como logotipo;
@@ -325,6 +340,7 @@ export class InicioComponent {
   private readonly assets = inject(AssetService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   protected readonly prueba = inject(PruebaGratisStore);
 
@@ -379,7 +395,10 @@ export class InicioComponent {
     });
 
     this.prueba.oficios.set(OFICIOS_INICIO);
+    // ¿Es la primera navegación del documento (entrar, F5)? Se mira aquí, antes del NavigationEnd.
+    const cargaDelDocumento = !this.router.navigated;
     afterNextRender(() => {
+      if (cargaDelDocumento) arribaAlCargar();
       this.prueba.cargarOficios(OFICIOS_INICIO.map((o) => o.nombre));
       montarEntradas(this.destroyRef);
       abrirPruebaSiLaPiden(this.route, () => this.abrirPrueba());
@@ -495,6 +514,32 @@ export class InicioComponent {
     return this.ciclo() === 'anual'
       ? `Equivale a ${pesos(Math.round(precioAnual(mensual) / 12))} al mes. Ahorras ${pesos(mensual * 2)}.`
       : `O ${pesos(precioAnual(mensual))} al año, con 2 meses gratis.`;
+  }
+
+  /**
+   * Los enlaces internos («Ver planes y precios», «Torneos») bajan a su sección SIN escribir el
+   * `#fragmento` en la URL. Con el `#planes` en la barra, recargar volvía a bajar a los planes y la
+   * portada parecía abrir desplazada. El `href` se queda para quien abre en otra pestaña o sin
+   * JavaScript, y un enlace externo a `/#planes` sigue funcionando (lo lleva el router).
+   */
+  protected irA(evento: MouseEvent, id: string): void {
+    if (
+      evento.button !== 0 ||
+      evento.metaKey ||
+      evento.ctrlKey ||
+      evento.shiftKey ||
+      evento.altKey
+    ) {
+      return;
+    }
+    const destino = document.getElementById(id);
+    if (!destino) return;
+    evento.preventDefault();
+    const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    destino.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' });
+    // El foco va a la sección, para que el teclado y el lector de pantalla sigan desde ahí.
+    if (!destino.hasAttribute('tabindex')) destino.setAttribute('tabindex', '-1');
+    destino.focus({ preventScroll: true });
   }
 
   /** Un clic en el fondo oscuro (el propio `<dialog>`, fuera de su caja) la cierra. */
