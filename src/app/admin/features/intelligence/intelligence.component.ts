@@ -39,6 +39,7 @@ import {
 } from '../../models/intelligence.models';
 import { LoadingState } from '../../models/admin.models';
 import { PaginadorComponent } from '../../../shared/paginador/paginador.component';
+import { AssetService } from '../../../core/services/asset.service';
 
 const LIMIT = 25;
 
@@ -95,6 +96,9 @@ const LIMIT = 25;
   styleUrl: './intelligence.component.scss',
 })
 export class IntelligenceComponent implements OnInit {
+  protected readonly pulpo = inject(AssetService).getAssetPath(
+    'marca/magma/pulpo-descanso-480-magma.webp',
+  );
   private readonly service = inject(IntelligenceService);
 
   readonly estado = signal<LoadingState>('idle');

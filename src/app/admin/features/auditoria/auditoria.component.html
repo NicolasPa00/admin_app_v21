@@ -78,6 +78,24 @@
       />
     </summary>
     <div class="aud__filters">
+      @if (pestania() === 'datos') {
+        <div class="es-filtros aud__op">
+          <span class="es-filtros-rotulo" id="aud-op-rotulo">Operación</span>
+          <div class="ui-filtros" role="group" aria-labelledby="aud-op-rotulo">
+            @for (o of operaciones; track o.v) {
+              <button
+                type="button"
+                class="ui-filtro"
+                [class.ui-filtro--on]="fOperacion() === o.v"
+                [attr.aria-pressed]="fOperacion() === o.v"
+                (click)="fOperacion.set(o.v)"
+              >
+                {{ o.t }}
+              </button>
+            }
+          </div>
+        </div>
+      }
       <select
         class="input aud__select"
         [value]="fNegocio()"
@@ -110,18 +128,6 @@
           }
         </select>
 
-        <select
-          class="input aud__select aud__select--sm"
-          [value]="fOperacion()"
-          (change)="fOperacion.set($any($event.target).value)"
-          aria-label="Filtrar por operación"
-        >
-          <option value="" [selected]="fOperacion() === ''">Toda operación</option>
-          <option value="I" [selected]="fOperacion() === 'I'">Creación</option>
-          <option value="U" [selected]="fOperacion() === 'U'">Modificación</option>
-          <option value="D" [selected]="fOperacion() === 'D'">Eliminación</option>
-          <option value="B" [selected]="fOperacion() === 'B'">Baseline</option>
-        </select>
       } @else {
         <select
           class="input aud__select aud__select--sm"
@@ -171,11 +177,11 @@
       </label>
 
       <!-- Las acciones de la fila, como en las demás barras de filtros del panel: mismo alto que los
-           campos y alineadas abajo con ellos. «Filtrar» secundario (no grita) y «Limpiar» fantasma
-           (un botón, no un enlace). Exportar es de la página: va en la cabecera. -->
+           campos y alineadas abajo con ellos. «Filtrar» principal (basalto) y «Limpiar» secundario
+           (un botón con borde, no un enlace). Exportar es de la página: va en la cabecera. -->
       <div class="aud__filtros-acciones">
-        <button type="button" class="btn btn--secondary" (click)="aplicarFiltros()">Filtrar</button>
-        <button type="button" class="btn btn--ghost" (click)="limpiarFiltros()">Limpiar</button>
+        <button type="button" class="btn btn--primary" (click)="aplicarFiltros()">Filtrar</button>
+        <button type="button" class="btn btn--secondary" (click)="limpiarFiltros()">Limpiar</button>
       </div>
     </div>
   </details>
@@ -196,7 +202,7 @@
   } @else if (total() === 0) {
     <div class="es-card" role="status">
       <div class="es-vacio">
-        <lucide-icon name="history" [size]="28" aria-hidden="true" />
+        <img class="es-vacio__pulpo" [src]="pulpo" alt="" width="120" height="120" />
         <p class="es-vacio__titulo">Sin registros para mostrar</p>
         <p>Ajusta los filtros o el rango de fechas.</p>
       </div>

@@ -42,7 +42,8 @@
   }
 
   .ui-pestana--on .ui-pestana__n {
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    background: var(--color-text-primary);
+    color: var(--color-on-primary);
     box-shadow: none;
   }
 }
@@ -150,7 +151,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* Tinte violeta claro con la inicial en violeta: acompaña al nombre sin pesar más que él. El
+  /* Tinte neutro con la inicial en basalto: acompaña al nombre sin pesar más que él. El
      azul noche queda para las cabeceras destacadas. */
   width: 32px;
   height: 32px;

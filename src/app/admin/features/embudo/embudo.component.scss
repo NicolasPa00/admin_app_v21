@@ -109,6 +109,7 @@
 
   &__cifra {
     margin: 0 0 18px;
+    font-family: var(--font-titulo);
     font-size: 2rem;
     font-weight: 750;
     letter-spacing: -0.025em;
@@ -287,6 +288,15 @@
   &__mes {
     font-weight: 600;
   }
+
+  /* Las señales no deben empujar la tabla fuera de la tarjeta: la pastilla puede partirse. */
+  &__tabla .emb__senales {
+    max-width: 300px;
+  }
+
+  &__tabla .emb__senal {
+    white-space: normal;
+  }
 }
 
 // Señales de salud: la palabra siempre va escrita; el color solo refuerza (rojo = mirar hoy).
@@ -300,6 +310,9 @@
 }
 
 .emb__senal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 2px 8px;
   border-radius: 999px;
   font-size: var(--font-size-xs);
@@ -331,6 +344,7 @@
   }
 
   .emb__cifra {
+    font-family: var(--font-titulo);
     font-size: 1.625rem;
   }
 

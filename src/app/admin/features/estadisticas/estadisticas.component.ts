@@ -51,7 +51,7 @@ const AREA_PAD = { top: 16, right: 16, bottom: 30, left: 62 };
  *
  * Los colores son una paleta CATEGÓRICA: identifican al aplicativo, no su tamaño, así que el
  * orden es fijo y no se recicla ni se reordena al filtrar. Desde el rediseño 2026-12 son SOLO
- * tokens del panel (el violeta de marca, los acentos y los de estado informativo y neutro): nada
+ * tokens del panel (el basalto de marca, los acentos y los de estado informativo y neutro): nada
  * de índigo ni rosa sueltos. Van como `var(--…)` y se pintan con `[style.*]`, que sí resuelve
  * variables (un atributo de presentación del SVG no siempre lo hace).
  */
@@ -456,6 +456,7 @@ export class EstadisticasComponent implements OnInit {
         label: `${String(h).padStart(2, '0')}:00`,
         valor,
         pct: (valor / max) * 100,
+        punta: valor === max && valor > 0,
       };
     });
   });

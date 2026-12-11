@@ -141,7 +141,7 @@
   gap: 6px;
 }
 
-// Piezas hundidas sin borde; la elegida sube (blanca, con relieve y contorno violeta).
+// Piezas hundidas sin borde; la elegida sube (blanca, con relieve y contorno basalto).
 .reg__icon-btn {
   display: inline-flex;
   align-items: center;
@@ -193,7 +193,7 @@
   width: 48px;
   height: 40px;
   padding: 2px;
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border-campo);
   border-radius: var(--radius-pieza);
   background: var(--color-surface);
   cursor: pointer;

@@ -61,6 +61,7 @@
 
   &__total-value {
     margin: 0;
+    font-family: var(--font-titulo);
     font-size: 2rem;
     font-weight: 750;
     line-height: 1.1;
@@ -255,6 +256,7 @@
 
   &__metrica-valor {
     margin: 2px 0 0;
+    font-family: var(--font-titulo);
     font-size: 1.75rem;
     font-weight: 750;
     line-height: 1.1;
@@ -442,6 +444,12 @@
 
     &.is-hover {
       background: var(--color-primary-hover);
+    }
+
+    /* El día más caro: la única barra en magma (acento sobre el basalto de la serie). */
+    &--pico,
+    &--pico.is-hover {
+      background: var(--color-serie-destacada);
     }
   }
 
@@ -741,7 +749,7 @@
       padding: 8px 10px;
       color: var(--color-text-primary);
       background: var(--color-surface);
-      border: 1px solid var(--color-border-strong);
+      border: 1px solid var(--color-border-campo);
       border-radius: var(--radius-pieza);
       min-width: 0;
 
@@ -763,7 +771,7 @@
     height: var(--control-h);
     display: flex;
     align-items: center;
-    border: 1px solid var(--color-border-strong);
+    border: 1px solid var(--color-border-campo);
     border-radius: var(--radius-pieza);
     background: var(--color-surface);
     overflow: hidden;

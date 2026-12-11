@@ -52,7 +52,7 @@
     @if (d.kpis.registrados === 0) {
       <div class="es-card">
         <div class="es-vacio">
-          <lucide-icon name="users" [size]="28" aria-hidden="true" />
+          <img class="es-vacio__pulpo" [src]="pulpo" alt="" width="120" height="120" />
           <p class="es-vacio__titulo">Sin registros</p>
           <p>Nadie se registró en este rango.</p>
         </div>
@@ -135,7 +135,14 @@
                   @if (n.senales?.length) {
                     <ul class="emb__senales" aria-label="Señales de salud">
                       @for (s of n.senales; track s.codigo) {
-                        <li class="emb__senal" [attr.data-nivel]="s.nivel">{{ s.texto }}</li>
+                        <li class="emb__senal" [attr.data-nivel]="s.nivel">
+                          <lucide-icon
+                            [name]="s.nivel === 'rojo' ? 'alert-circle' : 'alert-triangle'"
+                            [size]="12"
+                            aria-hidden="true"
+                          />
+                          {{ s.texto }}
+                        </li>
                       }
                     </ul>
                   }
@@ -237,7 +244,14 @@
                     @if (n.senales.length) {
                       <ul class="emb__senales" aria-label="Señales de salud">
                         @for (s of n.senales; track s.codigo) {
-                          <li class="emb__senal" [attr.data-nivel]="s.nivel">{{ s.texto }}</li>
+                          <li class="emb__senal" [attr.data-nivel]="s.nivel">
+                          <lucide-icon
+                            [name]="s.nivel === 'rojo' ? 'alert-circle' : 'alert-triangle'"
+                            [size]="12"
+                            aria-hidden="true"
+                          />
+                          {{ s.texto }}
+                        </li>
                         }
                       </ul>
                     } @else {
