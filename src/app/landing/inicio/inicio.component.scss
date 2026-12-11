@@ -333,7 +333,7 @@
 
 @media (min-width: 900px) {
   .portada__intro {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
     align-items: end;
     gap: clamp(1.5rem, 1rem + 2vw, 3rem);
   }
@@ -418,9 +418,9 @@
 
 .portada__titulo {
   margin: 0;
-  max-width: 17ch;
+  max-width: 20ch;
   font-family: var(--es-font-display);
-  font-size: clamp(2.5rem, 1.5rem + 4.2vw, 5rem);
+  font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
   font-weight: 800;
   line-height: 0.98;
   letter-spacing: -0.035em;
@@ -1434,6 +1434,19 @@ a.logo:active {
   --ciclo-regalo: #7fb5a5;
 }
 
+/* Con más presencia: más ancho, y en anual la pieza que se desliza se vuelve magma con la letra en
+   noche (4,67:1), «2 meses gratis» incluido. Es el único sitio de la sección donde manda el magma. */
+.planes__ciclo {
+  min-width: min(100%, 24rem);
+}
+
+.planes__ciclo--anual,
+:host-context(html[data-tema='oscuro']) .planes__ciclo--anual {
+  --ciclo-pieza: var(--es-magma);
+  --ciclo-tinta: var(--es-noche);
+  --ciclo-regalo: var(--es-noche);
+}
+
 .tarifas {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1490,12 +1503,114 @@ a.logo:active {
   line-height: 1.5;
 }
 
+.tarifa__bloque {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+}
+
+/* El año «de lista» tachado + «2 meses gratis». En mensual ocupa su sitio, invisible: así el
+   precio no salta al cambiar de ciclo. */
+.tarifa__antes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  min-height: 1.6rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--es-text-secondary);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.tarifa__bloque--anual .tarifa__antes {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+.tarifa__antes s {
+  text-decoration-thickness: 2px;
+  text-decoration-color: currentColor;
+}
+
+/* La insignia: verde frailejón, el color de lo que se gana (nunca magma). */
+.tarifa__regalo {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: #3f6b5f;
+  color: #fff; /* 6,2:1 */
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
 .tarifa__precio {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.35rem;
-  margin: 0.75rem 0 0;
+  margin: 0;
+}
+
+/* Las dos cifras en la misma celda: la más ancha (la anual) reserva el ancho. */
+.tarifa__cifras {
+  display: inline-grid;
+}
+
+.tarifa__cifras > .tarifa__cifra {
+  grid-area: 1 / 1;
+}
+
+.tarifa__cifra--anual,
+.tarifa__bloque--anual .tarifa__cifra--mensual {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(0.3em);
+}
+
+.tarifa__bloque--anual .tarifa__cifra--anual {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+.tarifa__bloque--anual .tarifa__cifra--mensual {
+  transform: translateY(-0.3em);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tarifa__antes,
+  .tarifa__cifra {
+    transition:
+      opacity 260ms var(--es-paso),
+      transform 320ms var(--es-paso),
+      visibility 0s linear 320ms;
+  }
+
+  .tarifa__bloque--anual .tarifa__antes,
+  .tarifa__bloque--anual .tarifa__cifra--anual,
+  .tarifa__cifra--mensual {
+    transition:
+      opacity 260ms var(--es-paso) 60ms,
+      transform 320ms var(--es-paso) 60ms,
+      visibility 0s;
+  }
+
+  .tarifa__bloque--anual .tarifa__cifra--mensual {
+    transition:
+      opacity 260ms var(--es-paso),
+      transform 320ms var(--es-paso),
+      visibility 0s linear 320ms;
+  }
+}
+
+.tarifa__cifra .tarifa__sufijo {
+  margin-left: -0.15em; /* el espacio de la cifra, a 3 rem, separa de más */
+  font-family: var(--es-font-sans);
+  letter-spacing: 0;
 }
 
 .tarifa__desde,
@@ -1514,11 +1629,53 @@ a.logo:active {
   font-variant-numeric: tabular-nums;
 }
 
+/* Dos líneas en anual («Equivale a…» y «Ahorras…»), el botón en mensual: la misma altura. */
 .tarifa__ciclo {
   margin: 0;
-  min-height: 1.5em;
+  min-height: 3.25rem;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.15rem;
   color: var(--es-text-secondary);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
+}
+
+.tarifa__ahorro {
+  color: var(--es-text-primary);
+  font-weight: 700;
+}
+
+/* En mensual, una invitación a cambiar de ciclo (no un texto más). */
+.tarifa__al-anio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--es-accent-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.tarifa__al-anio:focus-visible {
+  outline: 2px solid var(--es-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tarifa__al-anio:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 
 .tarifa__lista {
