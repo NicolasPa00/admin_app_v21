@@ -45,7 +45,8 @@
   padding: 0 0.875rem;
   margin-bottom: -1px;
   border: 0;
-  border-bottom: 2px solid transparent;
+  // Grosor del tema (3 px desde 2026-12-11, «un poco más gruesa»); 2 px si no hay token.
+  border-bottom: var(--pestana-raya-grosor, 2px) solid transparent;
   background: transparent;
   color: var(--color-text-secondary);
   font: inherit;
@@ -82,8 +83,8 @@
 // texto pasa a noche, no a naranja (el magma no llega a 4,5:1 como texto).
 .ui-pestana--on,
 .ui-pestana--on:hover:not(:disabled) {
-  border-bottom-color: var(--color-accent);
-  color: var(--color-text-primary);
+  border-bottom-color: var(--color-pestana-activa, var(--color-accent));
+  color: var(--color-pestana-activa-texto, var(--color-text-primary));
 }
 
 // El número al lado del nombre (Clientes 10, Terraza 4).

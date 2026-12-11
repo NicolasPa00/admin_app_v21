@@ -54,14 +54,13 @@ import { ModalTecladoDirective } from '../modal-teclado/modal-teclado.directive'
  * </app-modal-cabecera>
  * ```
  *
- * ## Cabecera con presencia (comentario 3.1 del dueño, 2026-12-06)
+ * ## Cabecera clara con el filo de los estratos (ronda 2 Magma, 2026-12-11)
  *
- * Franja AZUL NOCHE con el título en blanco: la misma piel que la cabecera de `.es-card--destacada`
- * y la barra lateral, así el modal se lee como una pieza de la marca y no como un formulario
- * blanco suelto. Se eligió frente a «cabecera blanca con avatar grande» porque funciona igual en
- * los 40 modales (no todos tienen a quién poner avatar) y marca a la primera qué tapa la página.
- * Los estilos viven en `_theme.scss` (`.es-modal__cab*`) para que un modal con cabecera propia
- * (p. ej. Mi contador) use exactamente la misma.
+ * Hasta el 2026-12-11 era una franja oscura con el título en blanco (comentario 3.1 del dueño,
+ * 2026-12-06). En la ronda 2 de Magma el dueño pidió lo contrario: «los encabezados de los modales
+ * no deben ser oscuros». Ahora es la superficie blanca, el título en Bricolage (`--font-titulo`),
+ * el ícono de la acción en magma y, arriba, el filo de los estratos de la portada. Los estilos viven
+ * en `_theme.scss` (`.es-modal__cab*`) para que un modal con cabecera propia use la misma.
  *
  * A la izquierda el ícono de la acción, suelto y de 20 px (o el avatar de 48 px con las iniciales,
  * si se pasa `avatar`); a la derecha la X. El ícono NO es un botón: no reacciona y se oculta a los
@@ -69,8 +68,8 @@ import { ModalTecladoDirective } from '../modal-teclado/modal-teclado.directive'
  *
  * ## El color del ícono es UNO
  *
- * Lavanda sobre el azul noche para todos. El rojo para «eliminar» o el ámbar para «inactivar» los
- * pone el botón de la acción en el pie del modal, no la cabecera.
+ * Magma para todos. El rojo para «eliminar» o el ámbar para «inactivar» los pone el botón de la
+ * acción en el pie del modal, no la cabecera.
  *
  * ## Iconos por acción (convención)
  * eliminar → `trash-2` · ver → `eye` · editar → `pencil` · crear/registrar → `plus` ·

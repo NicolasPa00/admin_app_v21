@@ -438,15 +438,15 @@
     width: 100%;
     max-width: 28px;
     min-height: 0;
-    background: var(--color-primary);
+    background: var(--color-serie-base);
     border-radius: 4px 4px 0 0;
     transition: background-color 150ms ease;
 
     &.is-hover {
-      background: var(--color-primary-hover);
+      background: var(--color-frailejon-texto);
     }
 
-    /* El día más caro: la única barra en magma (acento sobre el basalto de la serie). */
+    /* El día más caro: la única barra en magma (acento sobre el frailejón de la serie). */
     &--pico,
     &--pico.is-hover {
       background: var(--color-serie-destacada);
@@ -568,7 +568,7 @@
     width: 100%;
     height: 100%;
     border-radius: 4px;
-    background: var(--color-primary);
+    background: var(--color-serie-base);
     transform-origin: left center;
     transition: transform 240ms var(--ease-out);
   }

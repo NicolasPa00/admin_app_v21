@@ -8,7 +8,7 @@
   display: block;
 
   /* Las dos únicas variables propias: el relleno del área y el grosor del anillo. */
-  --est-serie: var(--color-primary-hover);
+  --est-serie: var(--color-serie-base);
   --est-anillo: 14px;
 }
 
@@ -459,7 +459,7 @@
     display: block;
     height: 100%;
     border-radius: 4px;
-    background: var(--color-primary);
+    background: var(--color-serie-base);
     min-width: 3px;
   }
 

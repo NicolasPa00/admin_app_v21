@@ -42,6 +42,38 @@
   // (el magma no llega a 4,5:1 como letra). Es lo que ya pinta `_pestanas.scss` del panel.
   --color-pestana-activa: var(--color-accent);
   --color-pestana-activa-texto: var(--color-text-primary);
+  // Grosor de la raya de la pestaña elegida (2026-12-11, pedido del dueño: «un poco más gruesa»).
+  // Lo lee `_pestanas.scss` con respaldo; la librería `@escalapp/cuenta` adopta el mismo nombre.
+  --pestana-raya-grosor: 3px;
+
+  // --- Paleta cálida de la portada, como tokens PROPIOS del panel (2026-12-11, ronda 2) ---
+  // El dueño: «muy sombría… no veo nada del magma ni de la landing». Mismos valores que los
+  // `--es-*` de la portada, pero en el sistema `--color-*` (no se mezclan los dos).
+  //   rescoldo  #ffb4a3  relleno claro o texto SOBRE noche (11,1:1); nunca texto sobre blanco.
+  //   ladrillo  #8f2410  texto cálido sobre fondos rescoldo (7,7:1 sobre `--color-rescoldo-bg`).
+  //   frailejón #4d8072  el verde frío: relleno o ícono (4,52:1); su texto es `-texto` (8,7:1).
+  --color-rescoldo: #ffb4a3;
+  --color-rescoldo-bg: #ffeee8;
+  --color-ladrillo: #8f2410;
+  --color-frailejon: #4d8072;
+  --color-frailejon-texto: #2f5248;
+  --color-frailejon-bg: #e8f1ee;
+  // Los ESTRATOS de la portada: tres franjas planas rescoldo / magma / ladrillo. Detalle de marca
+  // en cabeceras (filo de modales, tarjeta de EscalApp). Una vez por pieza.
+  --color-estratos: linear-gradient(
+    180deg,
+    var(--color-rescoldo) 0 33.4%,
+    var(--color-accent) 33.4% 66.7%,
+    var(--color-ladrillo) 66.7% 100%
+  );
+
+  // --- Botón principal en MAGMA (ronda 2) ---
+  // Antes basalto con texto blanco. Ahora magma con texto NOCHE (4,67:1); al pasar el ratón se
+  // ACLARA (5,6:1), nunca se oscurece, para no perder contraste con la letra oscura. `--color-primary`
+  // NO cambia: se usa como texto y borde en ~150 sitios, y el magma no llega a 4,5:1 como letra.
+  --color-boton: var(--color-accent);
+  --color-boton-hover: #ef5a3b;
+  --color-on-boton: var(--color-on-accent);
 
   // --- Fondo y superficies ---
   --color-bg: #f4f4f2;
@@ -99,7 +131,8 @@
   --color-sidebar-text: #c4c8cc;
   --color-sidebar-text-strong: #ffffff;
   --color-sidebar-hover: rgba(255, 255, 255, 0.06);
-  --color-sidebar-active: #2a2e32;
+  // Ronda 2: el activo ya no es gris basalto-2; es la noche teñida de magma (18 %), con la raya.
+  --color-sidebar-active: color-mix(in srgb, #e8401f 18%, #0f1113);
   --color-sidebar-active-bar: #e8401f;
   --color-sidebar-border: rgba(255, 255, 255, 0.08);
   --color-sidebar-focus: #e8401f;
@@ -125,7 +158,9 @@
   // --- Series de gráficas ---
   // Base basalto (o roca), la destacada magma, apoyo frailejón e info. Nunca dos naranjas juntos:
   // en una gráfica el magma es UNA serie, la que se quiere señalar.
-  --color-serie-base: #1e2124;
+  // La serie base es frailejón (antes basalto: las gráficas se leían negras); la destacada sigue
+  // magma. Cálido contra frío: se distinguen por tono, no solo por claridad.
+  --color-serie-base: #4d8072;
   --color-serie-roca: #868c92;
   --color-serie-destacada: #e8401f;
   --color-serie-frailejon: #4d8072;
@@ -301,8 +336,8 @@ a.btn:not(.btn--link) {
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
+  background-color: var(--color-boton);
+  color: var(--color-on-boton);
   transition:
     background-color var(--transition-fast),
     color var(--transition-fast),
@@ -312,7 +347,7 @@ a.btn:not(.btn--link) {
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
-      background-color: var(--color-primary-hover);
+      background-color: var(--color-boton-hover);
     }
   }
 
@@ -328,15 +363,24 @@ a.btn:not(.btn--link) {
 
   // Se conserva aunque ya sea el comportamiento de la base: decirlo en el marcado es lo que
   // hace que un botón principal se lea como tal sin abrir la hoja de estilos.
+  // Magma con letra noche (ronda 2). El foco va en NOCHE: un anillo magma alrededor de un botón
+  // magma no se vería.
   &--primary {
-    background-color: var(--color-primary);
-    color: var(--color-on-primary);
+    background-color: var(--color-boton);
+    color: var(--color-on-boton);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
-        background-color: var(--color-primary-hover);
+        background-color: var(--color-boton-hover);
       }
     }
+  }
+
+  &:not([class*='btn--']):focus-visible,
+  &--primary:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--color-surface),
+      0 0 0 4px var(--color-text-primary);
   }
 
   &--outline {
@@ -605,13 +649,13 @@ a.btn:not(.btn--link) {
   }
 
   &--primary {
-    background-color: var(--color-primary);
-    color: var(--color-on-primary);
+    background-color: var(--color-boton);
+    color: var(--color-on-boton);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
-        background-color: var(--color-primary-hover);
-        color: var(--color-on-primary);
+        background-color: var(--color-boton-hover);
+        color: var(--color-on-boton);
       }
     }
   }
@@ -700,7 +744,7 @@ a.btn:not(.btn--link) {
 //
 // Tres alturas, cada una para una jerarquía (nunca la misma tarjeta para todo):
 //   .es-card                 normal: blanca, flota, sin borde.
-//   .es-card--destacada      el dato principal de la pantalla: cabecera azul noche + cuerpo blanco
+//   .es-card--destacada      el dato principal de la pantalla: cabecera rescoldo + cuerpo blanco
 //                            (`__cab` y `__cuerpo`). Una, como mucho dos, por pantalla.
 //   .es-capa                 lo secundario DENTRO de una tarjeta: hundida, sin sombra.
 // Sin ícono en recuadro tintado arriba de cada tarjeta: si algo identifica la tarjeta es el logo
@@ -724,8 +768,11 @@ a.btn:not(.btn--link) {
     gap: 2px var(--spacing-md);
     flex-wrap: wrap;
     padding: 12px 20px;
-    background-color: var(--color-sidebar-bg);
-    color: var(--color-sidebar-text-strong);
+    // Ronda 2 (2026-12-11): ya no noche. Rescoldo claro con un filo magma abajo: la tarjeta que
+    // destaca lo hace con el calor de la marca, no con negro. Texto noche (16,8:1).
+    background-color: var(--color-rescoldo-bg);
+    color: var(--color-text-primary);
+    box-shadow: inset 0 -2px 0 var(--color-accent);
 
     h2,
     h3 {
@@ -738,7 +785,7 @@ a.btn:not(.btn--link) {
 
   &__cab-extra {
     font-size: var(--font-size-sm);
-    color: var(--color-sidebar-text);
+    color: var(--color-ladrillo);
   }
 
   &__cuerpo {
@@ -1786,7 +1833,7 @@ app-admin-layout select:not([multiple]):not([size]) {
 //                           desenfoque corto. Entra con opacidad.
 //   .es-modal__tarjeta      la tarjeta (o el `<dialog>` nativo): sin borde, radio de tarjeta y la
 //                           sombra más larga. Entra creciendo de 0,96 a 1 con opacidad, 180 ms.
-//   .es-modal__cab*         la franja azul noche de arriba (la pinta `<app-modal-cabecera>`).
+//   .es-modal__cab*         la cabecera clara con el filo de los estratos (`<app-modal-cabecera>`).
 //   .es-modal__grupo        un grupo de datos con su título («Contacto», «Cuenta»…) y su capa.
 //   .es-modal__pie          el pie: separador fino arriba y la acción principal a la derecha.
 //   .es-valor-vacio         un dato que falta («Sin correo»): gris e itálica, no compite.
@@ -1844,17 +1891,38 @@ app-admin-layout select:not([multiple]):not([size]) {
   }
 }
 
-// --- Cabecera con presencia ---
+// --- Cabecera del modal: CLARA, con el filo de los estratos (ronda 2, 2026-12-11) ---
+// El dueño: «los encabezados de los modales no deben ser oscuros». Antes era una franja noche con
+// el título en blanco. Ahora: fondo de la superficie, título en Bricolage (`--font-titulo`) noche,
+// el ícono de la acción en magma y, arriba, el filo de los ESTRATOS de la portada (rescoldo,
+// magma, ladrillo; 6 px, uno por franja de 2 px). Abajo, una línea fina la separa del cuerpo.
+// Contrastes: título noche 18,9:1 · subtítulo #3f4449 8,9:1 · ícono magma 4,05:1 (gráfico ≥ 3:1).
 .es-modal__cab {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-md);
-  padding: 16px 24px;
-  background-color: var(--color-sidebar-bg);
-  color: var(--color-sidebar-text-strong);
+  padding: 22px 24px 16px;
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  border-bottom: 1px solid var(--color-border);
   // La tarjeta casi siempre recorta con `overflow: hidden`; si no, la franja trae su propio radio.
   border-radius: var(--radius-tarjeta) var(--radius-tarjeta) 0 0;
+
+  // El filo: tres franjas planas, escalonadas como en la portada (cada una entra un poco más).
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 6px;
+    background:
+      linear-gradient(var(--color-rescoldo), var(--color-rescoldo)) 0 0 / 100% 2px no-repeat,
+      linear-gradient(var(--color-accent), var(--color-accent)) 16px 2px / 100% 2px no-repeat,
+      linear-gradient(var(--color-ladrillo), var(--color-ladrillo)) 32px 4px / 100% 2px no-repeat;
+    border-radius: inherit;
+    pointer-events: none;
+  }
 
   @media (max-width: 520px) {
     padding-inline: var(--spacing-md);
@@ -1874,17 +1942,18 @@ app-admin-layout select:not([multiple]):not([size]) {
 
 .es-modal__cab-titulo {
   margin: 0;
+  font-family: var(--font-titulo);
   font-size: var(--font-size-lg);
   font-weight: 700;
   line-height: 1.3;
-  color: var(--color-sidebar-text-strong);
+  color: var(--color-text-primary);
   overflow-wrap: anywhere;
 }
 
 .es-modal__cab-sub {
   margin: 2px 0 0;
   font-size: 13px;
-  color: var(--color-sidebar-text);
+  color: var(--color-text-secondary);
   overflow-wrap: anywhere;
 }
 
@@ -1899,20 +1968,19 @@ app-admin-layout select:not([multiple]):not([size]) {
   }
 }
 
-// El ícono de la acción, SUELTO (ronda 2: el recuadro tintado era un tic): 20 px en el lavanda
-// claro de la barra sobre el azul noche. No es un botón: sin hover ni cursor.
+// El ícono de la acción, SUELTO: 20 px en magma. No es un botón: sin hover ni cursor.
 .es-modal__cab-icono {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  color: var(--color-sidebar-focus);
+  color: var(--color-accent);
   line-height: 0;
   cursor: default;
   user-select: none;
 }
 
-// Avatar de una persona: 48 px, iniciales en blanco sobre el lavanda de la barra lateral.
+// Avatar de una persona: 48 px, iniciales en ladrillo sobre rescoldo claro (7,7:1).
 .es-modal__cab-avatar {
   display: inline-flex;
   align-items: center;
@@ -1921,9 +1989,9 @@ app-admin-layout select:not([multiple]):not([size]) {
   width: 48px;
   height: 48px;
   border-radius: var(--radius-full);
-  background-color: var(--color-sidebar-active);
-  box-shadow: inset 0 0 0 1px var(--color-sidebar-border);
-  color: var(--color-sidebar-text-strong);
+  background-color: var(--color-rescoldo-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-rescoldo) 70%, transparent);
+  color: var(--color-ladrillo);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -1942,7 +2010,7 @@ app-admin-layout select:not([multiple]):not([size]) {
   border: none;
   border-radius: var(--radius-pieza);
   background: transparent;
-  color: var(--color-sidebar-text);
+  color: var(--color-text-muted);
   cursor: pointer;
   transition:
     background-color 150ms ease,
@@ -1951,8 +2019,8 @@ app-admin-layout select:not([multiple]):not([size]) {
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
-      background-color: var(--color-sidebar-hover);
-      color: var(--color-sidebar-text-strong);
+      background-color: var(--color-surface-hover);
+      color: var(--color-text-primary);
     }
   }
 
@@ -1960,20 +2028,14 @@ app-admin-layout select:not([multiple]):not([size]) {
     transform: scale(0.94);
   }
 
-  // Sobre el azul noche el anillo violeta no se vería: va en el lavanda claro de la barra.
   &:focus-visible {
-    outline: 2px solid var(--color-sidebar-focus);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: var(--focus-ring);
   }
 
   &:disabled {
     opacity: 0.45;
     cursor: not-allowed;
-  }
-
-  @media (pointer: coarse) {
-    width: 44px;
-    height: 44px;
   }
 }
 
@@ -2095,8 +2157,9 @@ app-admin-layout select:not([multiple]):not([size]) {
   width: 52px;
   height: 52px;
   border-radius: var(--radius-capa);
-  background: color-mix(in oklab, var(--color-primary) 62%, var(--color-sidebar-bg));
-  color: var(--color-on-primary);
+  // Iniciales en ladrillo sobre rescoldo (5,1:1): el cuadro del negocio con el calor de la marca.
+  background: var(--color-rescoldo);
+  color: var(--color-ladrillo);
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -2318,7 +2381,6 @@ app-admin-layout select:not([multiple]):not([size]) {
   .btn.es-negocio__principal {
     flex: 1;
     min-width: 0;
-    background-color: color-mix(in oklab, var(--color-primary) 62%, var(--color-sidebar-bg));
   }
 
   lucide-icon {
@@ -2332,9 +2394,6 @@ app-admin-layout select:not([multiple]):not([size]) {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .es-negocio__pie .btn.es-negocio__principal:hover:not(:disabled) {
-    background-color: color-mix(in oklab, var(--color-primary) 52%, var(--color-sidebar-bg));
-  }
   .es-negocio__principal:hover .es-negocio__flecha {
     transform: translateX(3px);
   }
