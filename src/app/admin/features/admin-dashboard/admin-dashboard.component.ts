@@ -43,6 +43,7 @@ import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cab
 import { AuthService } from '../../../auth/data-access/auth.service';
 import { AdminService } from '../../data-access/admin.service';
 import { EntradaNegocioService } from '../../../auth/data-access/entrada-negocio.service';
+import { esModuloEscalapp } from '../../data-access/empresa-escalapp.service';
 import { Negocio, TipoNegocio, LoadingState, MetricasResumen } from '../../models/admin.models';
 import { SUPER_ADMIN_ROL, esSoloContador } from '../../guards/admin.guard';
 import { environment } from '../../../../environments/environment';
@@ -230,6 +231,23 @@ export class AdminDashboardComponent implements OnInit {
       { id: 'al-dia' as const, titulo: 'Al día', negocios: alDia },
     ].filter((g) => g.negocios.length > 0);
   });
+
+  /**
+   * El super admin ve una LISTA, no tarjetas (2026-12-11, pedido del dueño): nombre, oficio y logo,
+   * con «Administrar». El plan, el próximo pago y «Ver plan» son de la cuenta del dueño, no suyos.
+   * El negocio de tipo ESCALAPP no sale: es la empresa, no un cliente al que se entre, y no tiene
+   * app de vertical (su facturación, WhatsApp y contabilidad están en el menú, bloque «EscalApp»).
+   */
+  protected readonly listaSuper = computed<NegocioVista[]>(() =>
+    this.negocios()
+      .filter((n) => !esModuloEscalapp(n.tipoNombre))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+  );
+
+  /** «Administrar» del super admin: entra igual que «Entrar», sin el aviso del plan (no paga él). */
+  protected administrarComoSoporte(negocio: NegocioVista): void {
+    this.entrarAlNegocio(negocio);
+  }
 
   // ── Métricas (solo Super Admin) ─────────────────────────────
   protected readonly metricas = signal<MetricasResumen | null>(null);
