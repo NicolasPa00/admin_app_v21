@@ -337,7 +337,7 @@ describe('Bandeja — estado vacío', () => {
     );
     // Comentario del dueño 4.5 (2026-12-06): el isotipo de la marca, el mismo archivo de la barra.
     const img = v.el.querySelector('.bdj__vacio-sello img') as HTMLImageElement;
-    expect(img.getAttribute('src')).toContain('marca/isotipo-blanco.svg');
+    expect(img.getAttribute('src')).toContain('marca/magma/isotipo-magma-oscuro.svg');
     // La nota del candado nombra el negocio de la lista.
     expect(v.el.querySelector('.bdj__vacio-pie')?.textContent).toContain('Prueba Barbería');
   });

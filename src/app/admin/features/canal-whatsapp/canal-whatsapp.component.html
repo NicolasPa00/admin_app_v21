@@ -44,7 +44,7 @@
     </div>
   } @else if (negocios().length === 0) {
     <div class="es-card es-vacio">
-      <lucide-icon name="store" [size]="28"></lucide-icon>
+      <img class="es-vacio__pulpo" [src]="pulpo" alt="" width="120" height="120" />
       <p class="es-vacio__titulo">No tienes ningún negocio activo</p>
     </div>
   } @else if (conectado()) {

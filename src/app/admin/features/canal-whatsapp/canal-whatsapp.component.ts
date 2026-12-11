@@ -1,3 +1,4 @@
+import { AssetService } from '../../../core/services/asset.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -177,6 +178,7 @@ export function appDeConversaciones(
   ],
 })
 export class CanalWhatsappComponent implements OnInit {
+  protected readonly pulpo = inject(AssetService).getAssetPath('marca/magma/pulpo-descanso-480-magma.webp');
   private readonly adminService = inject(AdminService);
   private readonly canalService = inject(CanalWhatsappService);
   private readonly platformId = inject(PLATFORM_ID);

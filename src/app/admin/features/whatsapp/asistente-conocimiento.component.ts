@@ -1,3 +1,4 @@
+import { AssetService } from '../../../core/services/asset.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -87,6 +88,7 @@ function vacia(): DatosConocimiento {
   styleUrl: './asistente-conocimiento.component.scss',
 })
 export class AsistenteConocimientoComponent implements OnInit {
+  protected readonly pulpo = inject(AssetService).getAssetPath('marca/magma/pulpo-descanso-480-magma.webp');
   private readonly api = inject(AsistenteEscalappService);
   private readonly toast = inject(ToastService);
 
