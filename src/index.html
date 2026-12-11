@@ -77,10 +77,16 @@
 
        El `?v=2` es lo único que obliga al navegador —y a Google, que cachea el icono por HOSTNAME
        y lo rastrea en su propio calendario— a volver a pedirlo. Al cambiar el icono: subir a v3.
-       Sin los PNG de 16/32 a propósito: Chrome los escoge antes que el SVG si están. -->
-  <link rel="icon" href="favicon.ico?v=2" sizes="any">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+       Sin los PNG de 16/32 a propósito: Chrome los escoge antes que el SVG si están.
+
+       2026-12-10, identidad Magma (decisión del dueño): el icono de TODO el sitio (landing, login y
+       panel, que comparten este index.html) pasa a ser el isotipo Magma sobre noche, de
+       `images/marca/magma/`. Los `favicon.*`, `apple-touch-icon.png` e `icon-*.png` viejos de la
+       raíz se quedan donde están (no se borran: otros los pueden enlazar), pero ya nadie los
+       declara aquí. Va el SVG y el PNG de 32 como respaldo para los navegadores sin SVG; v3. -->
+  <link rel="icon" type="image/svg+xml" href="images/marca/magma/favicon-magma.svg?v=3">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/marca/magma/favicon-magma-32.png?v=3">
+  <link rel="apple-touch-icon" href="images/marca/magma/apple-touch-icon-magma-180.png?v=3">
   <link rel="manifest" href="site.webmanifest">
   <!-- El mismo `#191a24` del fondo del logotipo, y el mismo que el manifiesto. Hasta el
        2026-10-28 aquí decía `#4338CA` (el índigo anterior al Brand Book) y el manifiesto
