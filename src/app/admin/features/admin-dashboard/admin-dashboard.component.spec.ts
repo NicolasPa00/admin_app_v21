@@ -5,8 +5,9 @@ import { signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 
-import { AdminDashboardComponent } from './admin-dashboard.component';
-import { AuthService } from '../../../auth/data-access/auth.service';
+import { AdminDashboardComponent, restauranteDelContador } from './admin-dashboard.component';
+import { Router } from '@angular/router';
+import { AuthService, SALTO_TRAS_LOGIN } from '../../../auth/data-access/auth.service';
 import { User } from '../../../auth/models/auth.models';
 import { Negocio, TipoNegocio } from '../../models/admin.models';
 import { environment } from '../../../../environments/environment';
@@ -97,9 +98,11 @@ describe('AdminDashboardComponent', () => {
     }).compileComponents();
 
     httpMock = TestBed.inject(HttpTestingController);
+    // Antes de pintar: ngOnInit ya puede navegar (el contador).
+    const ir = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const fixture = TestBed.createComponent(AdminDashboardComponent);
     fixture.detectChanges();
-    return { fixture, authMock };
+    return { fixture, authMock, ir };
   }
 
   /** Resuelve las dos peticiones que dispara loadData(). */
@@ -267,5 +270,83 @@ describe('AdminDashboardComponent', () => {
 
     const errorState = fixture.nativeElement.querySelector('.dashboard__state--error');
     expect(errorState).toBeTruthy();
+  });
+
+  describe('quien es SOLO contador', () => {
+    const contador = (): User =>
+      buildUser({
+        negocios: [
+          { id_negocio: 10, nombre: 'La Parrilla', roles: [{ id_rol: 49, descripcion: 'CONTADOR' }] },
+        ],
+      });
+    const raiz = environment.apiUrl.replace(/\/admin\/?$/, '');
+
+    afterEach(() => sessionStorage.removeItem(SALTO_TRAS_LOGIN));
+
+    const crear = (user: User) => createComponent(user);
+
+    function flushContador(negocios: Negocio[]) {
+      httpMock
+        .expectOne(`${environment.apiUrl}/mis-negocios`)
+        .flush({ success: true, data: negocios });
+      httpMock
+        .expectOne(`${environment.apiUrl}/tipos-negocio`)
+        .flush({ success: true, data: TIPOS_MOCK });
+    }
+
+    it('recién iniciada la sesión y con restaurante, pide el código del restaurante con destino contable', async () => {
+      sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+      const { ir } = await crear(contador());
+      flushContador(NEGOCIOS_MOCK);
+      const gen = httpMock.expectOne(`${raiz}/restaurante/auth/generar-codigo`);
+      expect(gen.request.body).toEqual({ token: 'tok', id_negocio: 10 });
+      gen.flush({ success: false }, { status: 500, statusText: 'x' });
+      // El salto falló: cae en «Mis empresas», sin bucle y con la marca ya consumida.
+      expect(ir).toHaveBeenCalledWith('/admin/contador', { replaceUrl: true });
+      expect(sessionStorage.getItem(SALTO_TRAS_LOGIN)).toBeNull();
+    });
+
+    it('sin restaurante cae en /admin/contador', async () => {
+      sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+      const { ir } = await crear(contador());
+      flushContador([NEGOCIOS_MOCK[1]]);
+      expect(ir).toHaveBeenCalledWith('/admin/contador', { replaceUrl: true });
+    });
+
+    it('si falla la lista de negocios cae en /admin/contador', async () => {
+      sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+      const { ir } = await crear(contador());
+      httpMock.expectOne(`${environment.apiUrl}/tipos-negocio`);
+      httpMock.expectOne(`${environment.apiUrl}/mis-negocios`).error(new ErrorEvent('red'));
+      expect(ir).toHaveBeenCalledWith('/admin/contador', { replaceUrl: true });
+    });
+
+    it('sin la marca de login no salta: va a /admin/contador sin pedir nada', async () => {
+      const { ir } = await crear(contador());
+      expect(ir).toHaveBeenCalledWith('/admin/contador', { replaceUrl: true });
+      httpMock.expectNone(`${environment.apiUrl}/mis-negocios`);
+    });
+
+    it('un super admin no salta', async () => {
+      sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+      const { ir } = await crear(
+        buildUser({
+          roles_globales: [{ id_rol: 1, descripcion: 'SUPER ADMINISTRADOR' }],
+          negocios: contador().negocios,
+        }),
+      );
+      flushData([], TIPOS_MOCK);
+      httpMock.match(`${environment.apiUrl}/metricas/resumen`).forEach((r) => r.flush({ data: {} }));
+      expect(ir).not.toHaveBeenCalled();
+      httpMock.expectNone(`${raiz}/restaurante/auth/generar-codigo`);
+    });
+
+    it('restauranteDelContador elige el primer restaurante y devuelve null sin ninguno', () => {
+      const a = { id_negocio: 1, tipoNombre: 'PARQUEADERO' };
+      const b = { id_negocio: 2, tipoNombre: 'restaurante' };
+      const c = { id_negocio: 3, tipoNombre: 'RESTAURANTE' };
+      expect(restauranteDelContador([a, b, c])).toBe(b);
+      expect(restauranteDelContador([a])).toBeNull();
+    });
   });
 });

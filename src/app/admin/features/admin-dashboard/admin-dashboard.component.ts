@@ -320,7 +320,10 @@ export class AdminDashboardComponent implements OnInit {
     // ANTES de pedir nada (las rutas del Inicio le contestarían 403). Sin bucle: el portal no
     // vuelve a mandar aquí, y los guards solo redirigen por el paso obligatorio.
     if (esSoloContador(this.authService.currentUser())) {
-      this.router.navigateByUrl('/admin/contador', { replaceUrl: true });
+      // Recién iniciada la sesión y con un restaurante, su entrada es el Portal contable DENTRO
+      // del restaurante (dueño, 2026-12-14); en cualquier otro caso, «Mis empresas» como siempre.
+      if (consumirMarcaSalto()) this.saltarContadorAlRestaurante();
+      else this.router.navigateByUrl('/admin/contador', { replaceUrl: true });
       return;
     }
     this.loadData();
@@ -526,18 +529,22 @@ export class AdminDashboardComponent implements OnInit {
    * navega a `${appUrl}/auth/callback?code=<uuid>`. La app destino canjea
    * el código por la sesión completa (token + permisos).
    */
-  private entrarAlNegocio(negocio: NegocioVista): void {
+  private entrarAlNegocio(
+    negocio: Pick<NegocioVista, 'id_negocio' | 'tipoNombre'> & { id_tipo_negocio?: number },
+    opciones: { destino?: string; alFallar?: () => void } = {},
+  ): void {
+    const fallar = (): void => (opciones.alFallar ? opciones.alFallar() : this.authService.logout());
     const appUrl = this.resolveAppUrl(negocio.tipoNombre);
 
     // Tipo sin app dedicada aún: ruta interna de placeholder.
     if (!appUrl) {
-      this.router.navigate(['/dashboard/negocio', negocio.id_tipo_negocio]);
+      this.router.navigate(['/dashboard/negocio', negocio.id_tipo_negocio ?? negocio.id_negocio]);
       return;
     }
 
     const token = this.authService.getAccessToken();
     if (!token) {
-      this.authService.logout();
+      fallar();
       return;
     }
 
@@ -579,14 +586,19 @@ export class AdminDashboardComponent implements OnInit {
       .subscribe({
         next: (code) => {
           if (!code) {
-            this.authService.logout();
+            fallar();
             return;
           }
-          window.location.href = `${appUrl}/auth/callback?code=${encodeURIComponent(code)}`;
+          // `destino` lo canjea el callback de la app y entra directo a esa pantalla interna.
+          const destino =
+            opciones.destino && opciones.destino.startsWith('/') && !opciones.destino.startsWith('//')
+              ? `&destino=${encodeURIComponent(opciones.destino)}`
+              : '';
+          window.location.href = `${appUrl}/auth/callback?code=${encodeURIComponent(code)}${destino}`;
         },
         error: () => {
-          // Sin código no podemos transferir sesión: forzar relogin.
-          this.authService.logout();
+          // Sin código no podemos transferir sesión: forzar relogin (o lo que pida quien llama).
+          fallar();
         },
       });
   }
@@ -629,6 +641,41 @@ export class AdminDashboardComponent implements OnInit {
     if (this.aviso()) this.saltando.set(false);
   }
 
+  /**
+   * Quien es SOLO contador entra, recién iniciada la sesión, al Portal contable del restaurante
+   * (`/cuenta/contable`). Con varios restaurantes, al primero: el portal deja cambiar de empresa.
+   * Sin restaurante, o si el salto falla, cae en «Mis empresas» (`/admin/contador`): la marca ya
+   * está consumida, así que no hay bucle.
+   */
+  private saltarContadorAlRestaurante(): void {
+    const alPortal = (): void => {
+      this.saltando.set(false);
+      void this.router.navigateByUrl('/admin/contador', { replaceUrl: true });
+    };
+    forkJoin({
+      negocios: this.adminService.getMisNegociosUsuario(),
+      tipos: this.adminService.getTiposNegocio().pipe(catchError(() => of([] as TipoNegocio[]))),
+    }).subscribe({
+      next: ({ negocios, tipos }) => {
+        const nombres = new Map(tipos.map((t) => [t.id_tipo_negocio, t.nombre]));
+        const restaurante = restauranteDelContador(
+          negocios.map((n) => ({
+            id_negocio: n.id_negocio,
+            // `modulo` lo manda `/mis-negocios` (ADR-037); si no, el nombre del tipo.
+            tipoNombre:
+              (n as { modulo?: string | null }).modulo ?? nombres.get(n.id_tipo_negocio) ?? '',
+          })),
+        );
+        if (!restaurante) {
+          alPortal();
+          return;
+        }
+        this.entrarAlNegocio(restaurante, { destino: DESTINO_CONTADOR, alFallar: alPortal });
+      },
+      error: alPortal,
+    });
+  }
+
   private loadData(): void {
     this.loadingState.set('loading');
     forkJoin({
@@ -652,6 +699,27 @@ export class AdminDashboardComponent implements OnInit {
 function leerMarcaSalto(): boolean {
   try {
     return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(SALTO_TRAS_LOGIN) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Pantalla del restaurante donde aterriza quien es solo contador. */
+export const DESTINO_CONTADOR = '/cuenta/contable';
+
+/** El primer negocio de tipo RESTAURANTE de la lista, o `null` si no tiene ninguno. */
+export function restauranteDelContador<T extends { tipoNombre?: string | null }>(
+  lista: readonly T[],
+): T | null {
+  return lista.find((n) => (n.tipoNombre ?? '').toUpperCase() === 'RESTAURANTE') ?? null;
+}
+
+/** Lee y borra la marca de «recién inició sesión»; `true` si estaba puesta. */
+function consumirMarcaSalto(): boolean {
+  try {
+    const marcado = sessionStorage.getItem(SALTO_TRAS_LOGIN) === '1';
+    sessionStorage.removeItem(SALTO_TRAS_LOGIN);
+    return marcado;
   } catch {
     return false;
   }

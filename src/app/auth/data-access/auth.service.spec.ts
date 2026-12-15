@@ -209,6 +209,9 @@ describe('AuthService', () => {
       ],
     };
 
+    // El login deja la marca de «recién entró» en sessionStorage: que no pase de una prueba a otra.
+    beforeEach(() => sessionStorage.removeItem('escalapp_salto_tras_login'));
+
     it('sin pasos pendientes, pasoObligatorio es null y el inicio es el tablero', () => {
       service.currentUser.set(mockUser);
       expect(service.pasoObligatorio()).toBeNull();
@@ -221,6 +224,19 @@ describe('AuthService', () => {
       expect(service.pasoObligatorio()).toBeNull();
       expect(service.inicioDelPanel()).toBe('/admin/contador');
       expect(service.destinoTrasEntrar()).toBe('/admin/contador');
+    });
+
+    it('solo contador con negocios y recién iniciada la sesión pasa por el Inicio (que lo manda al restaurante)', () => {
+      service.currentUser.set(contadora);
+      sessionStorage.setItem('escalapp_salto_tras_login', '1');
+      try {
+        expect(service.destinoTrasEntrar()).toBe('/admin/dashboard');
+        // Sin la marca (volver a la consola, recargar) no rebota.
+        sessionStorage.removeItem('escalapp_salto_tras_login');
+        expect(service.destinoTrasEntrar()).toBe('/admin/contador');
+      } finally {
+        sessionStorage.removeItem('escalapp_salto_tras_login');
+      }
     });
 
     it('con un rol más que CONTADOR, arranca en el tablero', () => {
@@ -245,7 +261,7 @@ describe('AuthService', () => {
       expect(service.pasoObligatorio()).toBe('/auth/aceptar-terminos');
     });
 
-    it('primer ingreso con clave temporal: cambia la clave y luego llega a /admin/contador', () => {
+    it('primer ingreso con clave temporal: cambia la clave y luego pasa por el Inicio, que la manda al portal', () => {
       service
         .login({ num_identificacion: '1000000009', password: '1000000009' })
         .subscribe();
@@ -262,7 +278,9 @@ describe('AuthService', () => {
       httpTesting
         .expectOne(`${API}/auth/change-password`)
         .flush({ success: true, message: 'ok', data: { token: 'tok-2' } });
-      expect(routerSpy.navigate).toHaveBeenLastCalledWith(['/admin/contador']);
+      // Recién entrada y con negocios: el Inicio decide (restaurante → su Portal contable;
+      // si no, /admin/contador). La marca sigue puesta porque el Inicio aún no la ha consumido.
+      expect(routerSpy.navigate).toHaveBeenLastCalledWith(['/admin/dashboard']);
     });
   });
 

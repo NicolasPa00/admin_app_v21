@@ -516,7 +516,18 @@ export class AuthService {
    * obligatorio si queda alguno y, si no, su portada.
    */
   destinoTrasEntrar(): string {
-    return this.pasoObligatorio() ?? this.inicioDelPanel();
+    const paso = this.pasoObligatorio();
+    if (paso) return paso;
+    // Quien es SOLO contador y acaba de iniciar sesión pasa por el Inicio, que lo manda al Portal
+    // contable de su restaurante (o, sin restaurante, a «Mis empresas»). Sin la marca, no rebota.
+    if (esSoloContador(this.currentUser()) && (this.currentUser()?.negocios ?? []).length > 0) {
+      try {
+        if (sessionStorage.getItem(SALTO_TRAS_LOGIN) === '1') return '/admin/dashboard';
+      } catch {
+        /* sin almacenamiento: «Mis empresas» */
+      }
+    }
+    return this.inicioDelPanel();
   }
 
   /**
