@@ -40,7 +40,7 @@ import {
 import { inicialesNegocio } from '../../../core/utils/iniciales-negocio';
 
 import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
-import { AuthService } from '../../../auth/data-access/auth.service';
+import { AuthService, SALTO_TRAS_LOGIN } from '../../../auth/data-access/auth.service';
 import { AdminService } from '../../data-access/admin.service';
 import { Negocio, TipoNegocio, LoadingState, MetricasResumen } from '../../models/admin.models';
 import { SUPER_ADMIN_ROL, esSoloContador } from '../../guards/admin.guard';
@@ -589,6 +589,29 @@ export class AdminDashboardComponent implements OnInit {
 
   // ===================== Helpers privados =====================
 
+  /**
+   * Recién iniciada la sesión (dueño, 2026-12-15): quien no es super admin y tiene UN solo
+   * negocio, y ese negocio es un restaurante, entra directo a él. Ahí lo recibe el panel «Mi
+   * cuenta» del restaurante, así que «Mis negocios» de la consola solo estorbaba. Pasa por
+   * `administrar()`, así que el aviso de un plan vencido sale igual que con el botón «Entrar».
+   */
+  private saltarAlRestauranteSiToca(): void {
+    let marcado = false;
+    try {
+      marcado = sessionStorage.getItem(SALTO_TRAS_LOGIN) === '1';
+      sessionStorage.removeItem(SALTO_TRAS_LOGIN);
+    } catch {
+      return;
+    }
+    if (!marcado || this.isSuperAdmin()) return;
+    const lista = this.negocios();
+    if (lista.length !== 1) return;
+    const unico = lista[0];
+    if ((unico.tipoNombre ?? '').toUpperCase() !== 'RESTAURANTE') return;
+    if (this.sinPlan(unico)) return;
+    this.administrar(unico);
+  }
+
   private loadData(): void {
     this.loadingState.set('loading');
     forkJoin({
@@ -599,6 +622,7 @@ export class AdminDashboardComponent implements OnInit {
         this._negocios.set(negocios);
         this._tipos.set(tipos);
         this.loadingState.set('success');
+        this.saltarAlRestauranteSiToca();
       },
       error: () => {
         this.loadingState.set('error');

@@ -76,6 +76,12 @@ function metaCorrespondeAlToken(user: User, token: string): boolean {
   return Number(user?.id_usuario) === idDelToken;
 }
 
+/**
+ * Marca de «acaba de iniciar sesión» (sessionStorage). La lee y la borra el Inicio: con ella, un
+ * ADMINISTRADOR que solo tiene UN restaurante entra directo a él, sin pasar por «Mis negocios».
+ */
+export const SALTO_TRAS_LOGIN = 'escalapp_salto_tras_login';
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -201,6 +207,13 @@ export class AuthService {
               localStorage.setItem('app_token', res.data.token);
             }
             this.persistUserMeta(res.data.usuario);
+            // Recién entrado: el Inicio puede saltar solo a su restaurante (2026-12-15). Solo
+            // tras un login, para que volver a la consola desde el negocio no rebote.
+            try {
+              sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+            } catch {
+              /* sin almacenamiento: se queda en el Inicio, como antes */
+            }
             this.router.navigate([this.destinoTrasEntrar()]);
           }
         }),
