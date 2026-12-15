@@ -168,6 +168,14 @@ export class AdminDashboardComponent implements OnInit {
   private readonly _negocios = signal<Negocio[]>([]);
   private readonly _tipos = signal<TipoNegocio[]>([]);
 
+  /**
+   * Recién iniciada la sesión puede tocar saltar al restaurante (ver `saltarAlRestauranteSiToca`).
+   * Mientras se decide, una cortina tapa la consola: sin ella «Mis negocios» se asomaba un
+   * instante antes de irse (dueño, 2026-12-15). Se lee al crear el componente, antes del primer
+   * pintado; si al final no se salta, se quita y la consola se ve como siempre.
+   */
+  protected readonly saltando = signal(leerMarcaSalto());
+
   /** Negocio cuyo plan pide un aviso antes de entrar (abre el modal). */
   protected readonly aviso = signal<NegocioVista | null>(null);
 
@@ -603,13 +611,22 @@ export class AdminDashboardComponent implements OnInit {
     } catch {
       return;
     }
-    if (!marcado || this.isSuperAdmin()) return;
     const lista = this.negocios();
-    if (lista.length !== 1) return;
-    const unico = lista[0];
-    if ((unico.tipoNombre ?? '').toUpperCase() !== 'RESTAURANTE') return;
-    if (this.sinPlan(unico)) return;
+    const unico = lista.length === 1 ? lista[0] : null;
+    const toca =
+      marcado &&
+      !this.isSuperAdmin() &&
+      !!unico &&
+      (unico.tipoNombre ?? '').toUpperCase() === 'RESTAURANTE' &&
+      !this.sinPlan(unico);
+    if (!toca || !unico) {
+      this.saltando.set(false);
+      return;
+    }
     this.administrar(unico);
+    // Con el aviso del plan abierto hay que ver la consola; si no, la cortina sigue hasta que el
+    // navegador cambia de página.
+    if (this.aviso()) this.saltando.set(false);
   }
 
   private loadData(): void {
@@ -625,8 +642,17 @@ export class AdminDashboardComponent implements OnInit {
         this.saltarAlRestauranteSiToca();
       },
       error: () => {
+        this.saltando.set(false);
         this.loadingState.set('error');
       },
     });
+  }
+}
+
+function leerMarcaSalto(): boolean {
+  try {
+    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(SALTO_TRAS_LOGIN) === '1';
+  } catch {
+    return false;
   }
 }

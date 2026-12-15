@@ -4,6 +4,14 @@
   Muestra los NEGOCIOS ACTIVOS del usuario; clic → revisa el plan → entra a la vertical.
   ============================================================ -->
 
+@if (saltando()) {
+  <!-- Cortina mientras se entra directo al restaurante tras el login (2026-12-15). -->
+  <div class="cortina-salto" role="status" aria-live="polite">
+    <span class="cortina-salto__giro" aria-hidden="true"></span>
+    <span class="cortina-salto__texto">Entrando a tu restaurante…</span>
+  </div>
+}
+
 <div class="dashboard">
   <!-- Encabezado de sección -->
   <section class="dashboard__section-header" aria-labelledby="section-title">
