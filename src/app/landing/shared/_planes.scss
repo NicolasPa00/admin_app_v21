@@ -603,6 +603,16 @@
   box-shadow: none;
 }
 
+/* El paquete de 300 solo existe con asistente: la celda de la izquierda lo dice, sin botón. */
+.fe-precio--vacio {
+  min-width: 0;
+  box-shadow: none;
+  font-weight: 400;
+  font-size: 0.8125rem;
+  color: var(--r-tinta-suave, currentColor);
+  opacity: 0.75;
+}
+
 /* «¿Tienes dudas?»: una franja suave al final del cuerpo, con el verde de WhatsApp en el botón. */
 .fe-dudas {
   display: flex;

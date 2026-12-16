@@ -27,7 +27,7 @@ import {
   sufijoCiclo,
 } from '../shared/ciclo';
 import { CicloSelectorComponent } from '../shared/ciclo-selector.component';
-import { TRAMOS_FE } from '../shared/facturacion';
+import { PRIMER_TRAMO_BASE, TRAMOS_FE } from '../shared/facturacion';
 import { TemaSelectorComponent } from '../shared/tema-selector.component';
 import { PruebaGratisStore } from '../shared/prueba-gratis.store';
 import { environment } from '../../../environments/environment';
@@ -315,7 +315,7 @@ const PLANES_INICIO: PlanInicio[] = [
   {
     id: 'base',
     nombre: 'Emprendedor',
-    mensual: 27999,
+    mensual: 19999,
     que: 'El sistema completo para operar tu negocio desde el primer día.',
     incluye: [
       '15 usuarios y 1 caja',
@@ -328,29 +328,30 @@ const PLANES_INICIO: PlanInicio[] = [
   {
     id: 'asistente',
     nombre: 'Emprendedor con asistente',
-    mensual: 67999,
+    mensual: 49999,
     que: 'Todo lo del Emprendedor y un asistente de IA que atiende tu WhatsApp.',
     incluye: [
       'Usuarios ilimitados y 2 cajas',
       'Contesta a cualquier hora, también con el local cerrado',
       'Toma el pedido o agenda la cita',
       '1.000 mensajes de WhatsApp al mes',
+      `${TRAMOS_FE[0].tope} facturas electrónicas al mes incluidas`,
     ],
     codigo: 'AVANZADO',
   },
   {
     id: 'facturacion',
     nombre: 'Emprendedor + Facturación',
-    mensual: TRAMOS_FE[0].base,
+    mensual: PRIMER_TRAMO_BASE.base!,
     desde: true,
     que: 'El sistema y la factura electrónica ante la DIAN, sin pagar por documento.',
     incluye: [
-      `${TRAMOS_FE[0].nombre} al mes`,
+      `${PRIMER_TRAMO_BASE.nombre} al mes`,
       'Factura, tiquete POS y notas',
-      'Paquetes de 5.500 y sin tope',
-      'Con el asistente, $40.000 más al mes',
+      'Paquetes de 10.000 y sin tope',
+      `Con el asistente, ${pesos(PRIMER_TRAMO_BASE.asistente)} al mes`,
     ],
-    codigo: TRAMOS_FE[0].codigoBase ?? 'EMPRENDEDOR_FE_2500',
+    codigo: PRIMER_TRAMO_BASE.codigoBase ?? 'EMPRENDEDOR_FE_2500',
   },
 ];
 

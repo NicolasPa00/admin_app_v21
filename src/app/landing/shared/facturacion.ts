@@ -3,10 +3,11 @@
  * `/reservas` y `/celulares` vende los mismos paquetes al mismo precio, así que los precios no se
  * escriben tres veces.
  *
- * **Desde 2026-11-22: tres paquetes del emisor propio** (`admin_ws/docs/precios-y-planes.md` §0,
- * «DECIDIDO 2026-11-22»): 2.500 documentos $54.999, 5.500 $74.999 e Ilimitada $99.999; con el
- * asistente de WhatsApp, $40.000 más. Reemplazan los cuatro de 2026-11-14 (2.500 a Ilimitada, de
- * $69.999 a $159.999) y, antes, los tramos S–XL de Factus.
+ * **Tarifa 2027 (propuesta, 2026-12-16; `admin_ws/docs/precios-y-planes.md` §0):** el plan con
+ * asistente ($49.999) trae 300 documentos al mes; 2.500 documentos $44.999 / $74.999, 10.000
+ * $59.999 / $89.999 e Ilimitada $99.999 / $139.999 (sin / con asistente). El paquete de 300 solo
+ * existe con asistente: su `base` es `null`. Antes (2026-11-22): 2.500 $54.999, 5.500 $74.999 e
+ * Ilimitada $99.999, con el asistente $40.000 más.
  *
  * Cada paquete ES un plan de `gener_plan` (migración `cobranza-tarifa-2026-11` del backend), así
  * que «Adquirir» lo vende directo con `codigoBase` / `codigoAsistente`. Si se cambia un precio
@@ -20,33 +21,45 @@ export interface TramoFe {
   detalle: string;
   /** Documentos al mes; `null` = sin tope. La calculadora hace cuentas con ellos. */
   tope: number | null;
-  /** Total al mes, sistema + facturación, sin asistente. */
-  base: number;
+  /** Total al mes, sistema + facturación, sin asistente; `null` = solo existe con asistente. */
+  base: number | null;
   /** Total al mes con el asistente de WhatsApp. */
   asistente: number;
   /** Los planes de `gener_plan` que vende `/adquirir` (`?plan=<código>`); `null` = aún no existen. */
   codigoBase: string | null;
   codigoAsistente: string | null;
+  /** El nombre del plan con asistente en este paquete, si no es «Plan Empresarial». */
+  planAsistente?: string;
 }
 
 export const TRAMOS_FE: TramoFe[] = [
   {
+    nombre: '300 documentos',
+    detalle: 'Incluidos en el plan con asistente',
+    tope: 300,
+    base: null,
+    asistente: 49999,
+    codigoBase: null,
+    codigoAsistente: 'AVANZADO',
+    planAsistente: 'Emprendedor con asistente',
+  },
+  {
     nombre: '2.500 documentos',
     detalle: 'Al mes, unos 80 al día',
     tope: 2500,
-    base: 54999,
-    asistente: 94999,
+    base: 44999,
+    asistente: 74999,
     codigoBase: 'EMPRENDEDOR_FE_2500',
     codigoAsistente: 'EMPRESARIAL_2500',
   },
   {
-    nombre: '5.500 documentos',
-    detalle: 'Al mes, unos 180 al día',
-    tope: 5500,
-    base: 74999,
-    asistente: 114999,
-    codigoBase: 'EMPRENDEDOR_FE_5500',
-    codigoAsistente: 'EMPRESARIAL_5500',
+    nombre: '10.000 documentos',
+    detalle: 'Al mes, unos 330 al día',
+    tope: 10000,
+    base: 59999,
+    asistente: 89999,
+    codigoBase: 'EMPRENDEDOR_FE_10000',
+    codigoAsistente: 'EMPRESARIAL_10000',
   },
   {
     nombre: 'Ilimitada',
@@ -62,23 +75,38 @@ export const TRAMOS_FE: TramoFe[] = [
 export type PlanFe = 'base' | 'asistente';
 
 /** El nombre del plan como lo lee el cliente. */
-export function nombrePlanFe(plan: PlanFe): string {
-  return plan === 'asistente' ? 'Plan Empresarial' : 'Emprendedor + Facturación';
+export function nombrePlanFe(plan: PlanFe, tramo?: TramoFe): string {
+  if (plan === 'asistente') return tramo?.planAsistente ?? 'Plan Empresarial';
+  return 'Emprendedor + Facturación';
 }
 
-/** El índice en `TRAMOS_FE` del paquete que le alcanza a `docs` (Ilimitada si ninguno alcanza). */
-export function indiceTramoFe(docs: number): number {
-  const i = TRAMOS_FE.findIndex((t) => t.tope === null || docs <= t.tope);
+/** El paquete más pequeño sin asistente: el que anuncia «Emprendedor + Facturación desde…». */
+export const PRIMER_TRAMO_BASE = TRAMOS_FE.find((t) => t.base !== null)!;
+
+/**
+ * El índice en `TRAMOS_FE` del paquete que le alcanza a `docs` con ese plan (Ilimitada si ninguno
+ * alcanza). Sin asistente se salta el de 300, que solo existe con asistente.
+ */
+export function indiceTramoFe(docs: number, plan: PlanFe = 'asistente'): number {
+  const i = TRAMOS_FE.findIndex(
+    (t) => (plan === 'asistente' || t.base !== null) && (t.tope === null || docs <= t.tope),
+  );
   return i === -1 ? TRAMOS_FE.length - 1 : i;
+}
+
+/** Lo que cuesta un paquete con ese plan. Sin asistente, el de 300 no existe: sube al siguiente. */
+function totalFe(tramo: TramoFe, plan: PlanFe): number {
+  if (plan === 'asistente') return tramo.asistente;
+  return tramo.base ?? PRIMER_TRAMO_BASE.base!;
 }
 
 /** La cuenta de la calculadora: el paquete que le alcanza a `docs` documentos al mes y el total. */
 export function calcularFe(docs: number, plan: PlanFe) {
-  const tramo = TRAMOS_FE[indiceTramoFe(docs)];
+  const tramo = TRAMOS_FE[indiceTramoFe(docs, plan)];
   return {
     tramo,
-    plan: nombrePlanFe(plan),
-    total: plan === 'asistente' ? tramo.asistente : tramo.base,
+    plan: nombrePlanFe(plan, tramo),
+    total: totalFe(tramo, plan),
   };
 }
 
@@ -99,13 +127,17 @@ export function eleccionFe(
   plan: PlanFe,
   numero: (valor: number) => string,
 ): EleccionFe {
-  const tramo = TRAMOS_FE[tramoElegido];
+  // Sin asistente no hay paquete de 300: se toma el primero que sí existe.
+  const tramo =
+    plan === 'base' && TRAMOS_FE[tramoElegido].base === null
+      ? PRIMER_TRAMO_BASE
+      : TRAMOS_FE[tramoElegido];
   const conAsistente = plan === 'asistente';
   const docs =
     tramo.tope === null ? 'facturación ilimitada' : `hasta ${numero(tramo.tope)} documentos al mes`;
   return {
-    resumen: `${nombrePlanFe(plan)} · ${docs}`,
-    total: conAsistente ? tramo.asistente : tramo.base,
+    resumen: `${nombrePlanFe(plan, tramo)} · ${docs}`,
+    total: totalFe(tramo, plan),
     codigo: conAsistente ? tramo.codigoAsistente : tramo.codigoBase,
   };
 }

@@ -312,7 +312,7 @@ const PLANES: Plan[] = [
   {
     id: 'base',
     nombre: 'Emprendedor',
-    mensual: 27999,
+    mensual: 19999,
     que: 'El sistema completo para operar el restaurante desde el primer día.',
     destacados: [
       '15 usuarios y 1 caja incluidos',
@@ -327,7 +327,7 @@ const PLANES: Plan[] = [
   {
     id: 'asistente',
     nombre: 'Emprendedor con asistente',
-    mensual: 67999,
+    mensual: 49999,
     que: 'Un asistente de IA que atiende tu WhatsApp por ti.',
     antesDeLista: 'Todo lo del Emprendedor, más:',
     destacados: [
@@ -336,6 +336,7 @@ const PLANES: Plan[] = [
       'Toma el pedido completo y lo deja en tu caja',
       'Avisa al cliente cuando su pedido está listo',
       'Te pasa el turno si hace falta una persona',
+      '300 facturas electrónicas al mes incluidas',
     ],
     sello: 'El WhatsApp lo contesta el asistente, también de madrugada.',
   },
@@ -556,7 +557,7 @@ export class RestaurantesComponent {
 
   protected moverDocsFe(docs: number): void {
     this.feDocsMes.set(docs);
-    this.feTramo.set(indiceTramoFe(docs));
+    this.feTramo.set(indiceTramoFe(docs, this.fePlan()));
   }
 
   protected readonly feDocsMes = signal(3000);

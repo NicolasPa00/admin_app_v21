@@ -244,7 +244,7 @@ const PLANES: Plan[] = [
   {
     id: 'base',
     nombre: 'Emprendedor',
-    mensual: 27999,
+    mensual: 19999,
     que: 'El sistema completo para llevar tu agenda desde el primer día.',
     destacados: [
       '15 usuarios y 1 caja incluidos',
@@ -259,7 +259,7 @@ const PLANES: Plan[] = [
   {
     id: 'asistente',
     nombre: 'Emprendedor con asistente',
-    mensual: 67999,
+    mensual: 49999,
     que: 'Un asistente que atiende tu WhatsApp por ti.',
     antesDeLista: 'Todo lo del Emprendedor, más:',
     destacados: [
@@ -268,6 +268,7 @@ const PLANES: Plan[] = [
       'Ofrece las horas libres y deja la cita en la agenda',
       'Manda el recordatorio de la cita un día antes',
       'Te pasa el turno si hace falta una persona',
+      '300 facturas electrónicas al mes incluidas',
     ],
     sello: 'El WhatsApp lo contesta el asistente, también de madrugada.',
   },
@@ -480,7 +481,7 @@ export class ReservasComponent {
   /** Mover la calculadora también elige: el paquete que le alcanza a esos documentos. */
   protected moverDocsFe(docs: number): void {
     this.feDocsMes.set(docs);
-    this.feTramo.set(indiceTramoFe(docs));
+    this.feTramo.set(indiceTramoFe(docs, this.fePlan()));
   }
 
   /** Lo que el dueño responde en la calculadora. */
