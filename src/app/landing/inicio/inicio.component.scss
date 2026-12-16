@@ -1779,15 +1779,11 @@ a.logo:active {
 
 /* ═════════════════════════ 6 · EL TÓTEM ═════════════════════════ */
 
-/* Claro (ceniza). La única voz fuerte es el lienzo de magma donde está el tótem; la calidez de
-   restaurante (vino y uchuva) vive solo en la pantalla del tótem. Fija sus tokens claros para que
-   el modo oscuro de la página no lo cambie. */
+/* Claro (ceniza). El lienzo es blanco para que el aparato oscuro resalte; la única voz fuerte es el
+   magma (flecha, categoría activa, botón y un led). La calidez de restaurante vive solo en los
+   platos de la pantalla. Fija sus tokens claros para que el modo oscuro no lo cambie. */
 .totem {
   @include magma.claro;
-
-  --vino: #7a2840;
-  --orujo: #30102a;
-  --uchuva: #e3962a;
 
   background: var(--es-ceniza);
   color: var(--es-text-primary);
@@ -1799,20 +1795,20 @@ a.logo:active {
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: center;
-  gap: 1rem;
-  padding: clamp(2rem, 1.5rem + 2vw, 3rem) clamp(1rem, 0.5rem + 1vw, 1.5rem) 0;
+  gap: 1.25rem;
+  padding: clamp(2.25rem, 1.75rem + 2vw, 3rem) clamp(1rem, 0.5rem + 1vw, 1.5rem) 0;
   border-radius: var(--radio);
-  background: var(--es-magma);
+  background: var(--es-blanco);
   overflow: hidden;
 }
 
-/* El piso del local: la misma marca, un paso más hondo (ladrillo). */
+/* El piso del local: una franja plana donde se apoyan el tótem y el pedido. */
 .totem__escena::after {
   content: '';
   position: absolute;
   inset: auto 0 0;
-  height: 3.25rem;
-  background: var(--es-ladrillo);
+  height: 3rem;
+  background: var(--es-ceniza-2);
   z-index: 0;
 }
 
@@ -1823,45 +1819,68 @@ a.logo:active {
 
 .totem__escena > .ejemplo {
   z-index: 2;
-  color: var(--es-noche);
+  color: var(--es-roca);
 }
 
+/* El tótem: cuerpo de kiosco (marco grueso), cabezal con la marca, pantalla vertical, repisa con
+   lector y ranura del recibo, columna y base ancha apoyada en el piso, con su sombra. */
 .tot {
+  position: relative;
   display: grid;
   justify-items: center;
-  width: min(100%, 14.5rem);
+  width: min(100%, 15.5rem);
+  margin-bottom: 1.5rem;
 }
 
 .tot__cuerpo {
   display: grid;
   gap: 0.6rem;
   width: 100%;
-  padding: 0.7rem 0.7rem 0.8rem;
-  border-radius: 22px 22px 10px 10px;
-  background: var(--es-blanco);
+  padding: 0.8rem;
+  border-radius: 28px 28px 14px 14px;
+  background: var(--es-basalto);
 }
 
-/* La cabecera luminosa del tótem: una barra de uchuva encendida. */
-.tot__luz {
-  display: grid;
-  place-items: center;
-  margin: 0;
-  padding: 0.4rem;
-  border-radius: 12px 12px 6px 6px;
-  background: var(--es-basalto);
-  color: var(--uchuva);
-  font-family: var(--es-font-display);
-  font-size: 0.9375rem;
-  font-weight: 800;
+.tot__cabezal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.1rem 0.3rem 0;
+}
+
+.tot__marca {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tot__marca img {
+  display: block;
+  width: auto;
+  height: 1.1rem;
+}
+
+.tot__marca img + img {
+  height: 0.7rem;
+}
+
+.tot__led {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--es-magma);
 }
 
 .tot__pantalla {
   display: grid;
-  gap: 0.55rem;
-  padding: 0.65rem;
-  border-radius: 10px;
-  background: #fff8f1;
-  color: var(--orujo);
+  align-content: start;
+  gap: 0.6rem;
+  min-height: 24rem;
+  padding: 0.7rem;
+  border-radius: 12px;
+  background: #fbf7f1;
+  color: var(--es-basalto);
   font-size: 0.75rem;
 }
 
@@ -1872,8 +1891,13 @@ a.logo:active {
   margin: 0;
 }
 
+.tot__cabeza b {
+  font-family: var(--es-font-display);
+  font-size: 0.9375rem;
+}
+
 .tot__cabeza span {
-  color: var(--vino);
+  color: var(--es-roca);
   font-weight: 600;
 }
 
@@ -1887,19 +1911,19 @@ a.logo:active {
 .tot__cat {
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
-  background: #f0e3d4;
+  background: var(--es-ceniza);
   font-weight: 600;
 }
 
 .tot__cat--on {
-  background: var(--vino);
-  color: #fff8f1;
+  background: var(--es-magma);
+  color: var(--es-noche);
 }
 
 .tot__platos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.4rem;
+  gap: 0.45rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1911,7 +1935,7 @@ a.logo:active {
   min-width: 0;
   padding: 0.3rem;
   border-radius: 8px;
-  background: #fff;
+  background: var(--es-blanco);
   line-height: 1.2;
 }
 
@@ -1924,7 +1948,6 @@ a.logo:active {
 }
 
 .tot__platos span {
-  color: var(--vino);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -1935,7 +1958,7 @@ a.logo:active {
   gap: 0.55rem;
   padding: 0.5rem;
   border-radius: 8px;
-  background: #f3e6d6;
+  background: var(--es-ceniza);
 }
 
 .tot__qr {
@@ -1959,27 +1982,77 @@ a.logo:active {
 
 .tot__pago span {
   font-size: 0.6875rem;
-  color: var(--vino);
+  color: var(--es-roca);
 }
 
-/* El pedestal: cuello y base. */
-.tot__cuello {
-  width: 2.75rem;
-  height: 2.4rem;
+/* La repisa bajo la pantalla: el lector del QR y la ranura por donde sale el recibo. */
+.tot__repisa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+  background: var(--es-basalto-2);
+}
+
+.tot__lector {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 6px;
+  background: var(--es-noche);
+}
+
+.tot__lector::after {
+  content: '';
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--es-magma); /* taste-skill-ignore: el visor del lector */
+  border-radius: 3px;
+}
+
+.tot__ranura {
+  flex: 1;
+  max-width: 6rem;
+  height: 0.4rem;
+  border-radius: 4px;
+  background: var(--es-noche);
+}
+
+.tot__columna {
+  width: 3.25rem;
+  height: 5rem;
   background: var(--es-basalto);
 }
 
 .tot__base {
-  width: 8.5rem;
-  height: 0.7rem;
-  border-radius: 6px 6px 0 0;
+  width: 11rem;
+  height: 0.85rem;
+  border-radius: 8px 8px 3px 3px;
   background: var(--es-basalto);
+}
+
+/* La sombra en el piso, bajo la base. */
+.tot::after {
+  content: '';
+  position: absolute;
+  bottom: -0.55rem;
+  left: 50%;
+  width: 13rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: rgb(15 17 19 / 0.22);
+  filter: blur(4px);
+  transform: translateX(-50%);
+  z-index: -1;
 }
 
 .flecha--tot {
   align-self: center;
-  background: var(--es-noche);
-  color: var(--es-magma);
+  background: var(--es-magma);
+  color: var(--es-noche);
 }
 
 .despacho-pedido {
@@ -1990,7 +2063,7 @@ a.logo:active {
   margin-bottom: 1.5rem;
   padding: 1rem;
   border-radius: 14px;
-  background: var(--es-blanco);
+  background: var(--es-ceniza);
   color: var(--es-basalto);
   font-size: 0.8125rem;
 }
@@ -2018,7 +2091,7 @@ a.logo:active {
   gap: 0.55rem;
   padding: 0.75rem;
   border-radius: 10px;
-  background: var(--es-ceniza);
+  background: var(--es-blanco);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2058,21 +2131,14 @@ a.logo:active {
   text-align: center;
 }
 
+/* En celular: el tótem entero arriba (cabe en el ancho) y Despacho debajo, sin flecha. */
 @media (max-width: 959px) {
   .flecha--tot {
     display: none;
   }
 
-  .totem__escena {
-    padding-bottom: 0;
-  }
-
   .despacho-pedido {
-    margin-bottom: 4.25rem;
-  }
-
-  .totem__escena::after {
-    height: 3.25rem;
+    width: min(100%, 15.5rem);
   }
 }
 
