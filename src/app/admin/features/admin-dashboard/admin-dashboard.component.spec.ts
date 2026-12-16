@@ -451,6 +451,95 @@ describe('AdminDashboardComponent', () => {
       httpMock.expectNone(`${raiz}/celulares/auth/generar-codigo`);
     });
 
+    for (const [modulo, idTipo, ruta] of [
+      ['CELULARES', 55, 'celulares'],
+      ['RESERVA', 8, 'reserva'],
+    ] as const) {
+      it(`un super admin con un solo negocio ${modulo} no salta`, async () => {
+        sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+        await createComponent(
+          buildUser({
+            roles_globales: [{ id_rol: 1, descripcion: 'SUPER ADMINISTRADOR' }],
+            negocios: admin(20).negocios,
+          }),
+        );
+        flushData([{ ...NEGOCIOS_MOCK[0], id_negocio: 20, id_tipo_negocio: idTipo, plan }], tipos);
+        httpMock
+          .match(`${environment.apiUrl}/metricas/resumen`)
+          .forEach((r) => r.flush({ data: {} }));
+        httpMock.match(() => true).forEach((r) => r.flush({ success: true, data: null }));
+        httpMock.expectNone(`${raiz}/${ruta}/auth/generar-codigo`);
+      });
+    }
+
+    it('RESERVA sin plan no salta (el administrador ve «Elegir plan» en la consola)', async () => {
+      sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+      const { fixture } = await createComponent(admin(20));
+      flushData([{ ...NEGOCIOS_MOCK[0], id_negocio: 20, id_tipo_negocio: 8, plan: null }], tipos);
+      httpMock.expectNone(`${raiz}/reserva/auth/generar-codigo`);
+      const comp = fixture.componentInstance as unknown as { saltando: () => boolean };
+      expect(comp.saltando()).toBe(false);
+    });
+
+    it('RESERVA con el plan vencido abre el aviso y no navega', async () => {
+      sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+      const { fixture } = await createComponent(admin(20));
+      const vencido = {
+        ...plan,
+        fecha_inicio: '2025-01-01',
+        fecha_fin: '2025-02-01',
+        vigente: false,
+        dias_restantes: 0,
+        estado: 'VENCIDO' as const,
+        activo: false,
+      };
+      flushData(
+        [{ ...NEGOCIOS_MOCK[0], id_negocio: 20, id_tipo_negocio: 8, plan: vencido }],
+        tipos,
+      );
+      httpMock.expectNone(`${raiz}/reserva/auth/generar-codigo`);
+      const comp = fixture.componentInstance as unknown as {
+        aviso: () => { id_negocio: number } | null;
+      };
+      expect(comp.aviso()?.id_negocio).toBe(20);
+    });
+
+    it('el contador que solo lleva una empresa de citas entra a /cuenta/contable de la app de citas', async () => {
+      sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+      const { fixture } = await createComponent(
+        buildUser({
+          negocios: [
+            { id_negocio: 30, nombre: 'D', roles: [{ id_rol: 49, descripcion: 'CONTADOR' }] },
+          ],
+        }),
+      );
+      const comp = fixture.componentInstance as unknown as {
+        entrarAlNegocio: (...a: unknown[]) => void;
+        resolveAppUrl: (t: string) => string | undefined;
+      };
+      const entrar = vi.spyOn(comp, 'entrarAlNegocio').mockImplementation(() => undefined);
+      flushData([{ ...NEGOCIOS_MOCK[0], id_negocio: 30, id_tipo_negocio: 8 }], tipos);
+      expect(entrar).toHaveBeenCalledWith(
+        expect.objectContaining({ id_negocio: 30, tipoNombre: 'RESERVA' }),
+        expect.objectContaining({ destino: '/cuenta/contable' }),
+      );
+      expect(comp.resolveAppUrl('RESERVA')).toBe(environment.reservaAppUrl);
+    });
+
+    it('el contador sin ninguna empresa en una app con panel cae en /admin/contador', async () => {
+      sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+      const { ir } = await createComponent(
+        buildUser({
+          negocios: [
+            { id_negocio: 11, nombre: 'P', roles: [{ id_rol: 49, descripcion: 'CONTADOR' }] },
+          ],
+        }),
+      );
+      flushData([{ ...NEGOCIOS_MOCK[1] }], tipos);
+      expect(ir).toHaveBeenCalledWith('/admin/contador', { replaceUrl: true });
+      httpMock.expectNone(`${raiz}/parqueadero/auth/generar-codigo`);
+    });
+
     it('un negocio de un módulo sin panel (PARQUEADERO) no salta', async () => {
       sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
       await createComponent(admin(11));

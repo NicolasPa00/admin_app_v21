@@ -169,7 +169,7 @@ export class AdminDashboardComponent implements OnInit {
   private readonly _tipos = signal<TipoNegocio[]>([]);
 
   /**
-   * Recién iniciada la sesión puede tocar saltar al restaurante (ver `saltarAlRestauranteSiToca`).
+   * Recién iniciada la sesión puede tocar saltar al restaurante (ver `saltarASuAppSiToca`).
    * Mientras se decide, una cortina tapa la consola: sin ella «Mis negocios» se asomaba un
    * instante antes de irse (dueño, 2026-12-15). Se lee al crear el componente, antes del primer
    * pintado; si al final no se salta, se quita y la consola se ve como siempre.
@@ -322,7 +322,7 @@ export class AdminDashboardComponent implements OnInit {
     if (esSoloContador(this.authService.currentUser())) {
       // Recién iniciada la sesión y con un restaurante, su entrada es el Portal contable DENTRO
       // del restaurante (dueño, 2026-12-14); en cualquier otro caso, «Mis empresas» como siempre.
-      if (consumirMarcaSalto()) this.saltarContadorAlRestaurante();
+      if (consumirMarcaSalto()) this.saltarContadorASuApp();
       else this.router.navigateByUrl('/admin/contador', { replaceUrl: true });
       return;
     }
@@ -619,7 +619,7 @@ export class AdminDashboardComponent implements OnInit {
    * así que «Mis negocios» de la consola solo estorbaba. Pasa por `administrar()`, así que el
    * aviso de un plan vencido sale igual que con el botón «Entrar».
    */
-  private saltarAlRestauranteSiToca(): void {
+  private saltarASuAppSiToca(): void {
     let marcado = false;
     try {
       marcado = sessionStorage.getItem(SALTO_TRAS_LOGIN) === '1';
@@ -652,7 +652,7 @@ export class AdminDashboardComponent implements OnInit {
    * ninguna, o si el salto falla, cae en «Mis empresas» (`/admin/contador`): la marca ya está
    * consumida, así que no hay bucle.
    */
-  private saltarContadorAlRestaurante(): void {
+  private saltarContadorASuApp(): void {
     const alPortal = (): void => {
       this.saltando.set(false);
       void this.router.navigateByUrl('/admin/contador', { replaceUrl: true });
@@ -691,7 +691,7 @@ export class AdminDashboardComponent implements OnInit {
         this._negocios.set(negocios);
         this._tipos.set(tipos);
         this.loadingState.set('success');
-        this.saltarAlRestauranteSiToca();
+        this.saltarASuAppSiToca();
       },
       error: () => {
         this.saltando.set(false);
