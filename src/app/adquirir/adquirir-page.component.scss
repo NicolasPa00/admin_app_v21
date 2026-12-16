@@ -1,12 +1,25 @@
+@use '../landing/shared/magma';
+
 /* ============================================================
    EscalApp — Adquirir plan
-   Misma identidad que la landing: tokens --es-*, índigo #312e81 de marca.
+   Identidad Magma (2026-12-16), registro claro, como la portada: `@include magma.tokens` en el
+   `:host` y el color de marca de la página (`--es-secondary-dark`, antes índigo #312e81) pasa a
+   basalto. El magma solo marca; el botón principal es basalto. Nada va a `:root`.
 
    Los estilos de `.es-btn` se repiten aquí, cortos, en vez de importarse de la landing: sus
    estilos son de componente (scoped), así que no cruzan de un componente a otro. Duplicar
    cuarenta líneas de botón es más barato que sacar medio sistema a un parcial global y arriesgar
    la landing, que ya está en producción.
    ============================================================ */
+
+:host {
+  @include magma.tokens;
+  /* Lo que esta página llama «color de marca»: títulos, bordes activos, pasos hechos. */
+  --es-secondary-dark: var(--es-basalto);
+  --es-surface-alt: var(--es-ceniza);
+  --es-focus-ring: 0 0 0 3px color-mix(in srgb, var(--es-magma-600) 35%, transparent);
+  display: block;
+}
 
 lucide-icon {
   display: inline-flex;
@@ -38,13 +51,15 @@ lucide-icon {
   }
 
   &--primary {
-    background-color: var(--lp-blue, #4f46e5);
-    color: #ffffff;
-    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+    background-color: var(--es-primary);
+    color: var(--es-on-primary);
 
     &:hover:not(:disabled) {
-      background-color: var(--lp-blue-deep, #4338ca);
-      transform: translateY(-1px);
+      background-color: var(--es-primary-hover);
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.98);
     }
 
     &:disabled {
@@ -81,14 +96,8 @@ lucide-icon {
     text-decoration: none;
   }
 
-  &__icono { height: 30px; width: auto; }
-
-  &__nombre {
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--es-secondary-dark);
-  }
+  /* El logo horizontal Magma (isotipo + nombre), el mismo de la cabecera de la portada. */
+  &__logo { display: block; height: 30px; width: auto; }
 
   &__seguro {
     display: inline-flex;

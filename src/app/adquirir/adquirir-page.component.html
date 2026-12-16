@@ -1,20 +1,21 @@
 <!-- ============================================================
      EscalApp — Adquirir plan
-     Misma identidad que la landing: tokens --es-*, botones es-btn.
+     Identidad Magma, como la portada: tokens --es-* con valores Magma, botones es-btn.
      ============================================================ -->
 
 <div class="cp-page">
   <!-- Cabecera mínima: la marca y la salida. Nada de navegación: quien llega aquí viene a
        comprar, y cada enlace de más es una puerta para irse. -->
   <header class="cp-header">
-    <a routerLink="/" class="cp-header__brand">
+    <a routerLink="/" class="cp-header__brand" aria-label="EscalApp, inicio">
+      <!-- Logo Magma (2026-12-16). Antes iba `icono-escalapp.png`, el hexágono índigo anterior. -->
       <img
-        [src]="assetService.getAssetPath('icono-escalapp.png')"
+        [src]="assetService.getAssetPath('marca/magma/logo-horizontal-magma-claro.svg')"
         alt=""
-        aria-hidden="true"
-        class="cp-header__icono"
+        width="108"
+        height="30"
+        class="cp-header__logo"
       />
-      <span class="cp-header__nombre">EscalApp</span>
     </a>
 
     <span class="cp-header__seguro">
