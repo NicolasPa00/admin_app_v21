@@ -88,7 +88,7 @@ interface Oficio {
    * («Enviado a cocina»), nunca un monto: en una píldora de color, un monto se lee como el precio
    * del plan (dueño, 2026-12-16).
    */
-  caso: { estado?: string; titulo: string; detalle: string; cifra: string };
+  caso: { ejemplo: string; estado?: string; titulo: string; detalle: string; cifra: string };
   /** La frase que le habla a ese dueño. */
   gancho: string;
   quienes: string;
@@ -110,10 +110,11 @@ const OFICIOS: Oficio[] = [
     marca: 'vino',
     seccion: 'Restaurante',
     titulo: 'Restaurantes',
-    nota: 'Vino y uchuva · el restaurante. Luz cálida de mesa.',
+    nota: 'Los pedidos · restaurantes, cafeterías y bares.',
     pulpo: { src: '/images/familia/pulpo-vino.webp', ancho: 280, alto: 330 },
     isotipo: '/images/familia/isotipo-vino.svg',
     caso: {
+      ejemplo: 'Pedido de ejemplo',
       titulo: 'Mesa 4 · 3 personas',
       detalle: '2 × Bandeja paisa, 1 × Jugo de mora',
       cifra: 'Enviado a cocina',
@@ -137,6 +138,7 @@ const OFICIOS: Oficio[] = [
     pulpo: { src: '/images/marca/pulpo-sentado-480.webp', ancho: 480, alto: 341 },
     isotipo: '/images/marca/isotipo-blanco.svg',
     caso: {
+      ejemplo: 'Cita de ejemplo',
       estado: 'Agendada por WhatsApp',
       titulo: 'Martes 11:15 · Diego',
       detalle: 'Corte y barba con Camila',
@@ -161,6 +163,7 @@ const OFICIOS: Oficio[] = [
     pulpo: { src: '/images/marca/pulpo-laptop-480.webp', ancho: 480, alto: 417 },
     isotipo: '/images/marca/isotipo-blanco.svg',
     caso: {
+      ejemplo: 'Venta de ejemplo',
       estado: 'Nuevo',
       titulo: 'iPhone 13 · 128 GB',
       detalle: 'IMEI ••• 214 · garantía hasta dic. 2027',

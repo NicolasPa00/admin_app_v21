@@ -59,10 +59,14 @@
   <!-- La mini tarjeta del caso: sube a la mitad oscura cuando la tarjeta no lleva pulpo. -->
   <ng-template #casoTpl let-o>
     <div class="fam__caso" data-ui>
-      <span class="ejemplo">Ejemplo</span>
-      @if (o.caso.estado) {
-        <span class="fam__estado">{{ o.caso.estado }}</span>
-      }
+      <!-- Primera fila: el estado (si lo hay) a la izquierda y el rótulo del ejemplo a la derecha.
+           En la fila y no flotando encima: a 390 px se montaba sobre el título. -->
+      <p class="fam__arriba">
+        @if (o.caso.estado) {
+          <span class="fam__estado">{{ o.caso.estado }}</span>
+        }
+        <span class="ejemplo ejemplo--escena">{{ o.caso.ejemplo }}</span>
+      </p>
       <b>{{ o.caso.titulo }}</b>
       <span>{{ o.caso.detalle }}</span>
       <span class="fam__cifra">{{ o.caso.cifra }}</span>

@@ -1463,10 +1463,18 @@ a.logo:active {
   position: relative;
 }
 
+.fam__arriba {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
 .fam__caso .ejemplo {
-  top: 0.5rem;
-  right: 0.8rem;
-  color: color-mix(in srgb, var(--f-tinta) 70%, var(--f-card));
+  position: static;
+  margin-left: auto;
+  color: var(--f-tinta);
 }
 
 .pagos__escena,
