@@ -511,16 +511,20 @@
                       <span class="comparar__que-sub">{{ tramo.detalle }}</span>
                     </th>
                     <td class="comparar__valor">
-                      <button
-                        type="button"
-                        class="fe-precio"
-                        [class.fe-precio--elegido]="feTramo() === i && fePlan() === 'base'"
-                        [attr.aria-pressed]="feTramo() === i && fePlan() === 'base'"
-                        [attr.aria-label]="'Emprendedor + Facturación, ' + tramo.nombre + ': ' + precio(tramo.base) + ' ' + sufijo()"
-                        (click)="elegirFe(i, 'base')"
-                      >
-                        {{ precio(tramo.base) }}
-                      </button>
+                      @if (tramo.base; as base) {
+                        <button
+                          type="button"
+                          class="fe-precio"
+                          [class.fe-precio--elegido]="feTramo() === i && fePlan() === 'base'"
+                          [attr.aria-pressed]="feTramo() === i && fePlan() === 'base'"
+                          [attr.aria-label]="'Emprendedor + Facturación, ' + tramo.nombre + ': ' + precio(base) + ' ' + sufijo()"
+                          (click)="elegirFe(i, 'base')"
+                        >
+                          {{ precio(base) }}
+                        </button>
+                      } @else {
+                        <span class="fe-precio fe-precio--vacio">Solo con asistente</span>
+                      }
                     </td>
                     <td class="comparar__valor">
                       <button
@@ -528,7 +532,7 @@
                         class="fe-precio"
                         [class.fe-precio--elegido]="feTramo() === i && fePlan() === 'asistente'"
                         [attr.aria-pressed]="feTramo() === i && fePlan() === 'asistente'"
-                        [attr.aria-label]="'Plan Empresarial, ' + tramo.nombre + ': ' + precio(tramo.asistente) + ' ' + sufijo()"
+                        [attr.aria-label]="(tramo.planAsistente ?? 'Plan Empresarial') + ', ' + tramo.nombre + ': ' + precio(tramo.asistente) + ' ' + sufijo()"
                         (click)="elegirFe(i, 'asistente')"
                       >
                         {{ precio(tramo.asistente) }}
@@ -651,7 +655,8 @@
         </button>
         <p class="precio__nota">
           La prueba es la misma para los dos: entras con todo abierto y eliges plan al terminar.
-          Sin tarjeta de crédito.
+          Sin tarjeta de crédito. Estos precios rigen desde el 1 de enero de 2027: si empiezas hoy la
+          prueba, tu primer pago ya es con ellos.
         </p>
       </div>
 
