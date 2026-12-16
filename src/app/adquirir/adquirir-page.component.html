@@ -80,7 +80,7 @@
             </div>
 
             <div class="cp-campo">
-              <label for="cp-negocio">¿Cómo se llama tú negocio?</label>
+              <label for="cp-negocio">¿Cómo se llama tu negocio?</label>
               <input
                 id="cp-negocio"
                 class="cp-input"
@@ -500,6 +500,12 @@
                 <span>al mes</span>
               }
             </p>
+            @if (avisoTarifa2027(); as nuevo) {
+              <p class="cp-resumen__tarifa">
+                Hoy pagas la tarifa de 2026. Desde el 1 de enero, {{ nuevo }}. Si prefieres, prueba
+                30 días gratis y tu primer pago ya es con el precio nuevo.
+              </p>
+            }
             @if (ciclo() === 'anual') {
               <p class="cp-resumen__equivale">
                 Equivale a {{ formatPrice(equivalenteAlMes()) }} al mes. El certificado digital y los

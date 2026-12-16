@@ -31,7 +31,14 @@ import { SeoService } from '../core/services/seo.service';
 import { TelefonoPaisComponent } from '../shared/telefono-pais/telefono-pais.component';
 import { PagosPublicosService } from '../pagos/pagos-publicos.service';
 import { recordarPago, tomarPagoEnCurso } from '../core/utils/pasarelas';
-import { Ciclo, MESES_GRATIS, cicloDesdeTexto } from '../landing/shared/ciclo';
+import {
+  Ciclo,
+  MESES_GRATIS,
+  cicloDesdeTexto,
+  precioDelCiclo,
+  sufijoCiclo,
+} from '../landing/shared/ciclo';
+import { antesDeTarifa2027, precioMensual2027 } from '../landing/shared/tarifa-2027';
 import { CicloSelectorComponent } from '../landing/shared/ciclo-selector.component';
 
 /**
@@ -182,6 +189,21 @@ export class AdquirirPageComponent {
     // El enlace lleva el CÓDIGO del plan (o el nombre, los enlaces antiguos de la landing).
     () => this.planes().find((p) => p.codigo === this.planPedido() || p.nombre === this.planPedido()) ?? null,
   );
+
+  /**
+   * Hasta el 1 de enero de 2027 (hora de Bogotá) la base cobra la tarifa de 2026, aunque las
+   * landings ya anuncian la nueva. Si el plan elegido baja ese día, se dice en el resumen, con el
+   * precio de enero en el ciclo elegido. Desde el 1 de enero devuelve `null` y el aviso se va solo.
+   */
+  protected readonly avisoTarifa2027 = computed(() => {
+    const p = this.plan();
+    if (!p || !antesDeTarifa2027()) return null;
+    const mensual = precioMensual2027(p.codigo);
+    if (mensual === null) return null;
+    const nuevo = precioDelCiclo(mensual, this.ciclo());
+    if (nuevo >= p.precio) return null;
+    return `${this.formatPrice(nuevo)} ${sufijoCiclo(this.ciclo())}`;
+  });
 
   protected readonly etiquetaCategoria = computed(() =>
     this.moduloPedido() === 'RESERVA'
@@ -593,13 +615,9 @@ export class AdquirirPageComponent {
     return this.rubros().find((r) => r.nombre === nombre)?.etiqueta ?? nombre;
   }
 
+  /** «$19.999», como la portada: sin el espacio que mete el formato de moneda. */
   protected formatPrice(valor: number): string {
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(valor);
+    return `$${new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 }).format(valor)}`;
   }
 
   /* ── Pago ── */

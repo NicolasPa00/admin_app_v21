@@ -689,6 +689,17 @@ lucide-icon {
   }
 
   /* Con anual, lo que equivale al mes y lo que no entra en los meses gratis. */
+  /* La tarifa de 2026 mientras dure (hasta el 1 de enero de 2027): un escalón de tono, sin borde. */
+  &__tarifa {
+    margin: calc(var(--es-spacing-2) * -1) 0 var(--es-spacing-4);
+    padding: var(--es-spacing-3);
+    border-radius: var(--es-radius-md);
+    background: var(--es-ceniza);
+    font-size: var(--es-font-size-sm);
+    line-height: 1.5;
+    color: var(--es-text-primary);
+  }
+
   &__equivale {
     margin: calc(var(--es-spacing-2) * -1) 0 var(--es-spacing-4);
     font-size: var(--es-font-size-sm);
