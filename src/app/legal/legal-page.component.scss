@@ -9,7 +9,19 @@
   una tarjeta blanca elevada que la monta con margen negativo. Lo que NO se copia de la landing es
   el ritmo: aquí hay que leer, así que la medida de línea es corta y el interlineado generoso. Un
   documento legal que no se lee no protege a nadie.
+
+  Identidad Magma desde 2026-12-16 (como la portada): `@include magma.tokens` en el `:host`, la
+  banda en noche plana (antes degradado índigo) y el logo horizontal Magma para fondo oscuro.
 */
+@use '../landing/shared/magma';
+
+:host {
+  @include magma.tokens;
+  --es-gradient-hero: var(--es-noche);
+  --es-gradient-primary: var(--es-basalto);
+  display: block;
+}
+
 .lg {
   min-height: 100dvh;
   display: flex;
@@ -46,28 +58,12 @@
     text-decoration: none;
   }
 
-  /* Sobre el degradado oscuro de esta banda, la pastilla blanca: el icono tiene el
-     interior del hexágono transparente y sin ella la E —azul marino— no se ve.
-     La inversión a blanco que llevaba el logotipo anterior aquí no sirve, porque
-     aplanaría los índigos y la E en una silueta. */
-  &__icono {
-    height: 40px;
+  /* El logo horizontal Magma en su versión para fondo oscuro (el de la cabecera de la portada). */
+  &__logo {
+    height: 34px;
     width: auto;
     display: block;
     flex-shrink: 0;
-    box-sizing: content-box;
-    padding: 6px;
-    background: #ffffff;
-    border-radius: 13px;
-  }
-
-  &__nombre {
-    font-family: var(--es-font-sans);
-    font-size: 1.35rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--es-text-on-dark);
-    white-space: nowrap;
   }
 
   &__nav-links {
@@ -106,10 +102,9 @@
     display: inline-block;
     margin-bottom: 1rem;
     padding: 0.3rem 0.8rem;
-    border: 1px solid rgba(129, 140, 248, 0.3);
     border-radius: var(--es-radius-full);
-    background: rgba(99, 102, 241, 0.14);
-    color: #a5b4fc;
+    background: rgb(255 255 255 / 0.08);
+    color: var(--es-rescoldo);
     font-size: var(--es-font-size-xs);
     font-weight: 600;
     letter-spacing: 0.03em;
