@@ -1211,6 +1211,7 @@ a.logo:active {
   padding: 0.9rem 1rem;
   border-radius: 12px;
   background: var(--f-card);
+  color: var(--f-tinta);
   font-size: 0.875rem;
   line-height: 1.35;
 }
@@ -1282,6 +1283,39 @@ a.logo:active {
   height: 0.45rem;
   border-radius: 2px;
   background: var(--f-btn);
+}
+
+/* Sin pulpo: la mitad oscura se llena con el nombre del oficio, la nota y la mini tarjeta del caso,
+   que sube ahí (blanca sobre el campo oscuro, con presencia). */
+.fam--sin-pulpo .fam__top {
+  grid-template-rows: auto;
+  align-content: start;
+  min-height: 0;
+  gap: 0.9rem;
+  padding-bottom: 1.5rem;
+}
+
+.fam__oficio {
+  margin: 1.1rem 0 0;
+  font-family: var(--es-font-display);
+  font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.fam--sin-pulpo .fam__nota {
+  min-height: 0;
+  margin-bottom: 0.4rem;
+}
+
+.fam--sin-pulpo .fam__caso {
+  margin-top: 0.2rem;
+}
+
+.fam--sin-pulpo .fam__bot {
+  padding-top: 1.5rem;
 }
 
 /* El botón es el único enlace y su `::after` cubre la tarjeta entera. */
@@ -1464,10 +1498,6 @@ a.logo:active {
   scroll-margin-top: calc(var(--r-cabecera) + 1rem);
 }
 
-.pagos {
-  background: var(--es-bg);
-}
-
 .pagos__marco,
 .totem__marco,
 .certificado__marco {
@@ -1483,105 +1513,161 @@ a.logo:active {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
+  .pagos__marco {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
   .totem__marco {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   }
 }
 
-/* La escena: el aviso del banco, la flecha y el pedido ya confirmado. */
-.pagos__escena {
-  display: grid;
-  gap: 0.75rem;
-  max-width: 30rem;
-  width: 100%;
-  justify-self: center;
-  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-  border-radius: var(--radio);
-  background: var(--es-bg-card);
+.pagos {
+  @include magma.noche;
+
+  background: var(--es-noche);
+  color: var(--es-text-primary);
 }
 
-.aviso-banco {
-  padding: 0.9rem 1.1rem;
-  border-radius: 14px;
+/* La escena: celular, flecha y pedido en una sola línea; en el celular, una columna. */
+.pagos__escena {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.celular {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  width: min(100%, 14rem);
+  min-height: 24rem;
+  padding: 1.1rem 0.8rem 1rem;
+  border: 8px solid var(--es-basalto-2); /* taste-skill-ignore: el marco del celular */
+  border-radius: 34px;
   background: var(--es-basalto);
   color: var(--es-ceniza-noche);
 }
 
-.aviso-banco p {
-  margin: 0;
+.celular__ranura {
+  justify-self: center;
+  width: 4.2rem;
+  height: 1.1rem;
+  border-radius: 999px;
+  background: var(--es-noche);
 }
 
-.aviso-banco__app {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+.celular__hora {
+  display: grid;
+  justify-items: center;
+  margin: 0.6rem 0 0.4rem;
+}
+
+.celular__hora b {
+  font-family: var(--es-font-display);
+  font-size: 2.5rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.celular__hora span {
   color: var(--es-roca-noche);
   font-size: 0.8125rem;
 }
 
-.aviso-banco__app i {
-  width: 18px;
-  height: 18px;
+.notif {
+  padding: 0.6rem 0.7rem;
+  border-radius: 14px;
+  background: var(--es-blanco);
+  color: var(--es-basalto);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.notif p {
+  margin: 0;
+}
+
+.notif__app {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--es-roca);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.notif__icono {
+  width: 16px;
+  height: 16px;
   border-radius: 5px;
-  background: var(--es-roca);
+  background: var(--es-magma);
 }
 
-.aviso-banco__texto {
-  margin-top: 0.4rem !important;
-  font-size: 1rem;
-  line-height: 1.4;
+.notif__icono--banco {
+  background: var(--es-roca-clara);
 }
 
-.aviso-banco__texto b {
+.notif__texto {
+  margin-top: 0.25rem !important;
+}
+
+.notif__texto b {
   font-variant-numeric: tabular-nums;
 }
 
-.pagos__lee {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: 0.25rem 0;
-  color: var(--es-accent-text);
-  font-size: 0.875rem;
-  font-weight: 700;
+/* El aviso de EscalApp Cobros: lo que EscalApp hizo con el del banco. */
+.notif--cobros {
+  box-shadow: inset 4px 0 0 var(--es-magma); /* taste-skill-ignore: marca de lo que hizo EscalApp */
 }
 
-.pagos__lee svg {
-  width: 1.1rem;
-  height: 1.1rem;
+.flecha {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--es-magma);
+  color: var(--es-noche);
+}
+
+.flecha svg {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .caja-pago {
   display: grid;
   gap: 0.75rem;
-  padding: 1rem;
-  border-radius: 12px;
-  background: var(--es-ceniza);
+  width: min(100%, 16rem);
+  padding: 1.1rem;
+  border-radius: 16px;
+  background: var(--es-blanco);
   color: var(--es-basalto);
   font-size: 0.8125rem;
 }
 
 .caja-pago__cabeza,
-.caja-pago__pie {
+.caja-pago__total {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 0.5rem;
   margin: 0;
 }
 
 .caja-pago__cabeza b {
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 
 .caja-pago__cabeza span {
   color: var(--es-roca);
-}
-
-.caja-pago__pie b {
-  font-size: 1.0625rem;
-  font-variant-numeric: tabular-nums;
 }
 
 .caja-pago__lineas {
@@ -1598,114 +1684,259 @@ a.logo:active {
   gap: 0.5rem;
   padding: 0.45rem 0.6rem;
   border-radius: 6px;
-  background: var(--es-blanco);
+  background: var(--es-ceniza);
   font-variant-numeric: tabular-nums;
+}
+
+.caja-pago__total {
+  font-size: 0.9375rem;
+}
+
+.caja-pago__total b {
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* La marca de «Pago confirmado»: lo que el personal ve primero. */
+.caja-pago__sello {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border-radius: 10px;
+  background: var(--es-magma);
+  color: var(--es-noche);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.caja-pago__sello svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+@media (max-width: 959px) {
+  .flecha {
+    display: none;
+  }
 }
 
 /* ═════════════════════════ 6 · EL TÓTEM ═════════════════════════ */
 
+/* Claro (ceniza). La única voz fuerte es el lienzo de magma donde está el tótem; la calidez de
+   restaurante (vino y uchuva) vive solo en la pantalla del tótem. Fija sus tokens claros para que
+   el modo oscuro de la página no lo cambie. */
 .totem {
-  @include magma.noche;
+  @include magma.claro;
 
-  background: var(--es-noche);
+  --vino: #7a2840;
+  --orujo: #30102a;
+  --uchuva: #e3962a;
+
+  background: var(--es-ceniza);
   color: var(--es-text-primary);
 }
 
 .totem__escena {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  gap: 1.5rem;
-  padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  gap: 1rem;
+  padding: clamp(2rem, 1.5rem + 2vw, 3rem) clamp(1rem, 0.5rem + 1vw, 1.5rem) 0;
   border-radius: var(--radio);
-  background: var(--es-basalto);
+  background: var(--es-magma);
+  overflow: hidden;
 }
 
-.totem-aparato {
+/* El piso del local: la misma marca, un paso más hondo (ladrillo). */
+.totem__escena::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3.25rem;
+  background: var(--es-ladrillo);
+  z-index: 0;
+}
+
+.totem__escena > :not(.ejemplo) {
+  position: relative;
+  z-index: 1;
+}
+
+.totem__escena > .ejemplo {
+  z-index: 2;
+  color: var(--es-noche);
+}
+
+.tot {
   display: grid;
   justify-items: center;
-  width: min(100%, 15.5rem);
+  width: min(100%, 14.5rem);
 }
 
-.totem-pantalla {
+.tot__cuerpo {
   display: grid;
   gap: 0.6rem;
   width: 100%;
-  padding: 1rem;
-  border: 10px solid var(--es-basalto-2); /* taste-skill-ignore: el marco del aparato */
-  border-radius: 20px;
-  background: var(--es-ceniza);
-  color: var(--es-basalto);
-  font-size: 0.8125rem;
+  padding: 0.7rem 0.7rem 0.8rem;
+  border-radius: 22px 22px 10px 10px;
+  background: var(--es-blanco);
 }
 
-.totem-pantalla__cabeza,
-.totem-pantalla__pie {
+/* La cabecera luminosa del tótem: una barra de uchuva encendida. */
+.tot__luz {
+  display: grid;
+  place-items: center;
   margin: 0;
+  padding: 0.4rem;
+  border-radius: 12px 12px 6px 6px;
+  background: var(--es-basalto);
+  color: var(--uchuva);
+  font-family: var(--es-font-display);
+  font-size: 0.9375rem;
+  font-weight: 800;
 }
 
-.totem-pantalla__cabeza {
+.tot__pantalla {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.65rem;
+  border-radius: 10px;
+  background: #fff8f1;
+  color: var(--orujo);
+  font-size: 0.75rem;
+}
+
+.tot__cabeza {
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
+  margin: 0;
 }
 
-.totem-pantalla__cabeza span {
-  color: var(--es-roca);
+.tot__cabeza span {
+  color: var(--vino);
+  font-weight: 600;
 }
 
-.totem-pantalla__lineas {
-  display: grid;
+.tot__cats {
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.3rem;
+  margin: 0;
+}
+
+.tot__cat {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: #f0e3d4;
+  font-weight: 600;
+}
+
+.tot__cat--on {
+  background: var(--vino);
+  color: #fff8f1;
+}
+
+.tot__platos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.totem-pantalla__lineas li {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.4rem;
-  padding: 0.35rem 0.5rem;
-  border-radius: 6px;
-  background: var(--es-blanco);
-  font-variant-numeric: tabular-nums;
-}
-
-.totem-qr {
-  width: 7.5rem;
-  height: 7.5rem;
-  justify-self: center;
-  border-radius: 6px;
-}
-
-.totem-pantalla__pie {
+.tot__platos li {
   display: grid;
-  gap: 0.1rem;
-  text-align: center;
-  color: var(--es-roca);
+  gap: 0.05rem;
+  min-width: 0;
+  padding: 0.3rem;
+  border-radius: 8px;
+  background: #fff;
+  line-height: 1.2;
 }
 
-.totem-pantalla__pie b {
-  color: var(--es-basalto);
-  font-size: 1.0625rem;
+.tot__platos svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 0.2rem;
+  border-radius: 5px;
+}
+
+.tot__platos span {
+  color: var(--vino);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-.totem-pie {
-  width: 2.5rem;
-  height: 1.75rem;
-  background: var(--es-basalto-2);
+.tot__pago {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem;
+  border-radius: 8px;
+  background: #f3e6d6;
+}
+
+.tot__qr {
+  flex: none;
+  width: 4.1rem;
+  height: 4.1rem;
+  border-radius: 4px;
+}
+
+.tot__pago p {
+  display: grid;
+  gap: 0.05rem;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.tot__pago b {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tot__pago span {
+  font-size: 0.6875rem;
+  color: var(--vino);
+}
+
+/* El pedestal: cuello y base. */
+.tot__cuello {
+  width: 2.75rem;
+  height: 2.4rem;
+  background: var(--es-basalto);
+}
+
+.tot__base {
+  width: 8.5rem;
+  height: 0.7rem;
+  border-radius: 6px 6px 0 0;
+  background: var(--es-basalto);
+}
+
+.flecha--tot {
+  align-self: center;
+  background: var(--es-noche);
+  color: var(--es-magma);
 }
 
 .despacho-pedido {
   display: grid;
   gap: 0.75rem;
-  width: min(100%, 15.5rem);
+  align-self: center;
+  width: min(100%, 13rem);
+  margin-bottom: 1.5rem;
   padding: 1rem;
-  border-radius: 12px;
-  background: var(--es-ceniza);
+  border-radius: 14px;
+  background: var(--es-blanco);
   color: var(--es-basalto);
   font-size: 0.8125rem;
 }
@@ -1725,14 +1956,15 @@ a.logo:active {
 
 .despacho-pedido__cabeza span {
   color: var(--es-roca);
+  font-weight: 600;
 }
 
 .despacho-pedido__ficha {
   display: grid;
   gap: 0.55rem;
   padding: 0.75rem;
-  border-radius: 8px;
-  background: var(--es-blanco);
+  border-radius: 10px;
+  background: var(--es-ceniza);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1745,14 +1977,49 @@ a.logo:active {
   font-weight: 700;
 }
 
+.despacho-pedido__pagado {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  background: var(--es-basalto);
+  color: var(--es-ceniza-noche);
+  font-weight: 800;
+}
+
+.despacho-pedido__pagado svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
 .despacho-pedido__boton {
   display: block;
   padding: 0.55rem 0.6rem;
   border-radius: 6px;
-  background: var(--es-basalto);
-  color: var(--es-blanco);
+  background: var(--es-magma);
+  color: var(--es-noche);
   font-weight: 700;
   text-align: center;
+}
+
+@media (max-width: 959px) {
+  .flecha--tot {
+    display: none;
+  }
+
+  .totem__escena {
+    padding-bottom: 0;
+  }
+
+  .despacho-pedido {
+    margin-bottom: 4.25rem;
+  }
+
+  .totem__escena::after {
+    height: 3.25rem;
+  }
 }
 
 /* ═════════════════════════ 7 · EL CERTIFICADO DIGITAL ═════════════════════════ */

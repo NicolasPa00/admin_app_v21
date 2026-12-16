@@ -56,6 +56,19 @@
 </header>
 
 <main id="contenido">
+  <!-- La mini tarjeta del caso: sube a la mitad oscura cuando la tarjeta no lleva pulpo. -->
+  <ng-template #casoTpl let-o>
+    <div class="fam__caso" data-ui>
+      <span class="ejemplo">Ejemplo</span>
+      @if (o.caso.estado) {
+        <span class="fam__estado">{{ o.caso.estado }}</span>
+      }
+      <b>{{ o.caso.titulo }}</b>
+      <span>{{ o.caso.detalle }}</span>
+      <span class="fam__cifra">{{ o.caso.cifra }}</span>
+    </div>
+  </ng-template>
+
   <!-- ═══════════════════════════ 1 · PORTADA ═══════════════════════════
        En noche. Un h1 que dice qué es (lo que la gente busca: sistema POS, factura electrónica,
        WhatsApp) y, debajo, los tres diferenciales encadenados sobre UN pedido: el asistente lo toma
@@ -234,7 +247,12 @@
       <ul class="tres">
         @for (o of oficios; track o.id) {
           <li class="tres__item" data-entra>
-            <article class="fam" [attr.data-marca]="o.marca" [attr.data-oficio]="o.id">
+            <article
+              class="fam"
+              [class.fam--sin-pulpo]="!conPulpo"
+              [attr.data-marca]="o.marca"
+              [attr.data-oficio]="o.id"
+            >
               <div class="fam__top">
                 <p class="fam__firma">
                   <img [src]="o.isotipo" alt="" width="22" height="29" />
@@ -247,28 +265,29 @@
                   />
                   <span class="fam__seccion">{{ o.seccion }}</span>
                 </p>
-                <div class="fam__pulpo">
-                  <img
-                    [src]="o.pulpo.src"
-                    [attr.width]="o.pulpo.ancho"
-                    [attr.height]="o.pulpo.alto"
-                    alt=""
-                    loading="lazy"
-                  />
-                </div>
+                @if (conPulpo) {
+                  <div class="fam__pulpo">
+                    <img
+                      [src]="o.pulpo.src"
+                      [attr.width]="o.pulpo.ancho"
+                      [attr.height]="o.pulpo.alto"
+                      alt=""
+                      loading="lazy"
+                    />
+                  </div>
+                } @else {
+                  <p class="fam__oficio">{{ o.titulo }}</p>
+                }
                 <p class="fam__nota">{{ o.nota }}</p>
+                @if (!conPulpo) {
+                  <ng-container *ngTemplateOutlet="casoTpl; context: { $implicit: o }" />
+                }
               </div>
 
               <div class="fam__bot">
-                <div class="fam__caso" data-ui>
-                  <span class="ejemplo">Ejemplo</span>
-                  @if (o.caso.estado) {
-                    <span class="fam__estado">{{ o.caso.estado }}</span>
-                  }
-                  <b>{{ o.caso.titulo }}</b>
-                  <span>{{ o.caso.detalle }}</span>
-                  <span class="fam__cifra">{{ o.caso.cifra }}</span>
-                </div>
+                @if (conPulpo) {
+                  <ng-container *ngTemplateOutlet="casoTpl; context: { $implicit: o }" />
+                }
 
                 <h3 class="fam__gancho">{{ o.gancho }}</h3>
                 <p class="fam__quienes">{{ o.quienes }}</p>
@@ -299,9 +318,9 @@
   </section>
 
   <!-- ═══════════════════════════ 5 · EL PAGO SE CONFIRMA SOLO ═══════════════════════════
-       Lo que el héroe solo nombra, explicado: el aviso del banco entra, EscalApp lo reconoce y el
-       personal ve «Pago confirmado». A la derecha, las dos piezas de interfaz del momento. Los
-       montos son de ejemplo.
+       Un campo de magma entero (nada de grises). A la derecha el proceso en tres piezas: el celular
+       con el aviso del banco y el de EscalApp Cobros, la flecha, y el pedido con «Pago confirmado»
+       en grande. Montos y nombres de ejemplo.
   -->
   <section class="pagos" id="pagos" aria-labelledby="pagos-titulo">
     <div class="marco pagos__marco">
@@ -324,26 +343,35 @@
       <div
         class="pagos__escena"
         role="img"
-        aria-label="Ejemplo: el aviso del banco llega y el pedido de la mesa 4 queda con el pago confirmado"
+        aria-label="Ejemplo: llega el aviso del banco al celular y el pedido de la mesa 4 queda con el pago confirmado"
       >
         <span class="ejemplo">Ejemplo</span>
-        <div class="aviso-banco" data-ui aria-hidden="true">
-          <p class="aviso-banco__app"><i></i>Aviso del banco · ahora</p>
-          <p class="aviso-banco__texto">Recibiste <b>$48.000</b> por Bre-B de Laura M.</p>
+        <div class="celular" aria-hidden="true">
+          <span class="celular__ranura"></span>
+          <p class="celular__hora"><b>9:41</b><span>Martes</span></p>
+          <div class="notif" data-ui>
+            <p class="notif__app"><i class="notif__icono notif__icono--banco"></i>Banco · ahora</p>
+            <p class="notif__texto">Recibiste <b>$48.000</b> por Bre-B de Laura M.</p>
+          </div>
+          <div class="notif notif--cobros" data-ui>
+            <p class="notif__app"><i class="notif__icono"></i>EscalApp Cobros · ahora</p>
+            <p class="notif__texto">Pago leído: <b>$48.000</b>. Buscando el pedido.</p>
+          </div>
         </div>
-        <p class="pagos__lee" aria-hidden="true">
-          <svg viewBox="0 0 20 20" focusable="false">
+
+        <span class="flecha" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
             <path
-              d="M10 3v13M5 11.5 10 16.5 15 11.5"
+              d="M4 12h15M13 6l6 6-6 6"
               fill="none"
               stroke="currentColor"
-              stroke-width="2"
+              stroke-width="2.6"
               stroke-linecap="round"
               stroke-linejoin="round"
             />
           </svg>
-          EscalApp lee el aviso y lo reconoce
-        </p>
+        </span>
+
         <div class="caja-pago" data-ui aria-hidden="true">
           <p class="caja-pago__cabeza"><b>Mesa 4</b><span>3 personas</span></p>
           <ul class="caja-pago__lineas">
@@ -351,20 +379,19 @@
             <li><span>1 × Jugo de mora</span><span>$7.000</span></li>
             <li><span>Servicio</span><span>$3.000</span></li>
           </ul>
-          <p class="caja-pago__pie">
-            <span class="sello"
-              ><svg viewBox="0 0 20 20" focusable="false">
-                <path
-                  d="M4.5 10.5 8.5 14.5 15.5 6"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.4"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                /></svg
-              >Pago confirmado</span
-            >
-            <b>$48.000</b>
+          <p class="caja-pago__total"><span>Total</span><b>$48.000</b></p>
+          <p class="caja-pago__sello">
+            <svg viewBox="0 0 20 20" focusable="false">
+              <path
+                d="M4.5 10.5 8.5 14.5 15.5 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            Pago confirmado
           </p>
         </div>
       </div>
@@ -372,8 +399,10 @@
   </section>
 
   <!-- ═══════════════════════════ 6 · EL TÓTEM ═══════════════════════════
-       En noche. El cliente se atiende solo: tótem con QR Bre-B por el monto exacto, y el pedido
-       aparece en Despacho ya pagado. Hoy es del restaurante. El QR es un dibujo, no un código real.
+       Cálido, de restaurante (Vino y uchuva, porque es una función del restaurante): un tótem
+       físico —pantalla vertical, cabecera con luz, pedestal— sobre el piso de un local, con la
+       pantalla del producto (categorías, platos dibujados, carrito, QR y monto) y, al lado, el
+       pedido ya en Despacho. El QR es un dibujo, no un código real.
   -->
   <section class="totem" id="totem" aria-labelledby="totem-titulo">
     <div class="marco totem__marco">
@@ -396,24 +425,86 @@
       <div
         class="totem__escena"
         role="img"
-        aria-label="Ejemplo: un tótem muestra el QR Bre-B de un pedido de 32.000 pesos y el pedido aparece en Despacho como pagado"
+        aria-label="Ejemplo: un tótem muestra la carta y el QR Bre-B de un pedido de 32.000 pesos y el pedido aparece en Despacho como pagado"
       >
         <span class="ejemplo">Ejemplo</span>
-        <div class="totem-aparato" aria-hidden="true">
-          <div class="totem-pantalla" data-ui>
-            <p class="totem-pantalla__cabeza"><b>Tu pedido</b><span>Para llevar</span></p>
-            <ul class="totem-pantalla__lineas">
-              <li><span>1 × Hamburguesa doble</span><span>$25.000</span></li>
-              <li><span>1 × Limonada</span><span>$7.000</span></li>
-            </ul>
-            <svg class="totem-qr" viewBox="-2 -2 29 29" focusable="false">
-              <rect x="-2" y="-2" width="29" height="29" fill="#fff" />
-              <path [attr.d]="trazoQr" fill="#0f1113" />
-            </svg>
-            <p class="totem-pantalla__pie">Escanea con tu app del banco <b>$32.000</b></p>
+        <div class="tot" aria-hidden="true">
+          <div class="tot__cuerpo">
+            <p class="tot__luz"><span>Pide aquí</span></p>
+            <div class="tot__pantalla" data-ui>
+              <p class="tot__cabeza"><b>Hacer pedido</b><span>Para llevar</span></p>
+              <p class="tot__cats">
+                <span class="tot__cat tot__cat--on">Hamburguesas</span>
+                <span class="tot__cat">Bebidas</span>
+                <span class="tot__cat">Postres</span>
+              </p>
+              <ul class="tot__platos">
+                <li>
+                  <svg viewBox="0 0 48 40" focusable="false">
+                    <rect width="48" height="40" fill="#f6dcc0" />
+                    <path d="M9 20a15 11 0 0 1 30 0z" fill="#d98a2b" />
+                    <path d="M8 22q4 4 8 0t8 0 8 0 8 0v2H8z" fill="#6b9a4b" />
+                    <rect x="8" y="24" width="32" height="5" rx="2.5" fill="#5a2a20" />
+                    <path d="M9 30h30a15 5 0 0 1-30 0z" fill="#d98a2b" />
+                  </svg>
+                  <b>Hamburguesa doble</b><span>$25.000</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 48 40" focusable="false">
+                    <rect width="48" height="40" fill="#f6e7a8" />
+                    <path d="M15 8h18l-2.5 26h-13z" fill="#fff8f1" />
+                    <path d="M16.2 16h15.6l-1.4 18H17.6z" fill="#f3d654" />
+                    <circle cx="33" cy="9" r="5" fill="#6b9a4b" />
+                  </svg>
+                  <b>Limonada</b><span>$7.000</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 48 40" focusable="false">
+                    <rect width="48" height="40" fill="#f3c9c0" />
+                    <path d="M14 20h20l-10 18z" fill="#d98a2b" />
+                    <circle cx="24" cy="15" r="9" fill="#c46a84" />
+                    <circle cx="20" cy="12" r="2" fill="#fff8f1" opacity=".55" />
+                  </svg>
+                  <b>Helado</b><span>$9.000</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 48 40" focusable="false">
+                    <rect width="48" height="40" fill="#f6dcc0" />
+                    <path d="M12 18h24l-3 18H15z" fill="#b8392a" />
+                    <path d="M16 6h3v14h-3zM22 4h3v16h-3zM28 7h3v13h-3z" fill="#f3c04a" />
+                  </svg>
+                  <b>Papas</b><span>$8.000</span>
+                </li>
+              </ul>
+              <div class="tot__pago">
+                <svg class="tot__qr" viewBox="-2 -2 29 29" focusable="false">
+                  <rect x="-2" y="-2" width="29" height="29" fill="#fff" />
+                  <path [attr.d]="trazoQr" fill="#30102a" />
+                </svg>
+                <p>
+                  <span>2 productos · Bre-B</span>
+                  <b>$32.000</b>
+                  <span>Escanea con tu app del banco</span>
+                </p>
+              </div>
+            </div>
           </div>
-          <span class="totem-pie"></span>
+          <span class="tot__cuello"></span>
+          <span class="tot__base"></span>
         </div>
+
+        <span class="flecha flecha--tot" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path
+              d="M4 12h15M13 6l6 6-6 6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
 
         <div class="despacho-pedido" data-ui aria-hidden="true">
           <p class="despacho-pedido__cabeza"><b>Despacho</b><span>1 nuevo</span></p>
@@ -421,20 +512,19 @@
             <p class="despacho-pedido__fila">
               <b>Pedido #0114</b><span class="etiqueta-tot">Tótem</span>
             </p>
-            <p class="despacho-pedido__fila">
-              <span>Para llevar · $32.000</span
-              ><span class="sello"
-                ><svg viewBox="0 0 20 20" focusable="false">
-                  <path
-                    d="M4.5 10.5 8.5 14.5 15.5 6"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.4"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  /></svg
-                >Pagado</span
-              >
+            <p class="despacho-pedido__fila"><span>Para llevar · $32.000</span></p>
+            <p class="despacho-pedido__pagado">
+              <svg viewBox="0 0 20 20" focusable="false">
+                <path
+                  d="M4.5 10.5 8.5 14.5 15.5 6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              Pagado
             </p>
             <span class="despacho-pedido__boton">Confirmar y enviar a cocina</span>
           </div>

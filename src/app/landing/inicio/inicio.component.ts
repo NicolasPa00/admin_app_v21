@@ -93,6 +93,13 @@ interface Oficio {
   boton: string;
 }
 
+/**
+ * ¿Las tarjetas Familia llevan el pulpo? Se probó SIN él, para ver si se ve más serio (dueño,
+ * 2026-12-15). Volver a la versión con pulpo es cambiar esto a `true`: el pulpo, su altura y la
+ * mini tarjeta (que sube a la mitad oscura cuando no hay pulpo) se acomodan solos.
+ */
+const FAMILIA_CON_PULPO = false;
+
 const OFICIOS: Oficio[] = [
   {
     id: 'restaurantes',
@@ -540,6 +547,7 @@ export class InicioComponent {
   protected readonly menuAbierto = signal(false);
 
   protected readonly oficios = OFICIOS;
+  protected readonly conPulpo = FAMILIA_CON_PULPO;
   protected readonly pagosPasos = PAGOS_PASOS;
   protected readonly totemPasos = TOTEM_PASOS;
   protected readonly certificado = CERTIFICADO;
