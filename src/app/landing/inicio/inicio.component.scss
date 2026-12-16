@@ -295,6 +295,17 @@
   }
 }
 
+/* A 768 px la fila de enlaces no cabe con el gasto de espacio de escritorio. */
+@media (min-width: 720px) and (max-width: 899px) {
+  .cabecera__fila {
+    gap: 0.5rem;
+  }
+
+  .cabecera__nav {
+    gap: 0.25rem 0.5rem;
+  }
+}
+
 @media (max-width: 719px) {
   .cabecera__nav {
     gap: 0.25rem 0.5rem;
@@ -1108,9 +1119,17 @@ a.logo:active {
   --f-on-pastilla: #212142;
 }
 
-.fam:has(.fam__ir:focus-visible) {
-  outline: 3px solid var(--es-focus);
-  outline-offset: 4px;
+/* Foco: el anillo va en el botón (sirve en cualquier navegador); donde existe `:has()` pasa a la
+   tarjeta entera, que es lo que el botón estira. */
+@supports selector(:has(a)) {
+  .fam:has(.fam__ir:focus-visible) {
+    outline: 3px solid var(--es-focus);
+    outline-offset: 4px;
+  }
+
+  .fam__ir:focus-visible {
+    outline: none;
+  }
 }
 
 .fam:active {
@@ -1204,8 +1223,8 @@ a.logo:active {
   justify-self: start;
   padding: 0.1rem 0.55rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--f-btn) 12%, var(--f-card));
-  color: var(--f-btn);
+  background: color-mix(in srgb, var(--f-btn) 14%, var(--f-card));
+  color: var(--f-tinta);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -1298,7 +1317,8 @@ a.logo:active {
 }
 
 .fam__ir:focus-visible {
-  outline: none;
+  outline: 3px solid var(--es-focus);
+  outline-offset: 3px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1313,6 +1333,52 @@ a.logo:active {
   .fam:hover .fam__ir svg {
     transform: translateX(3px);
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fam,
+  .fam__ir svg {
+    transition: none;
+  }
+
+  .fam:hover,
+  .fam:active,
+  .fam:hover .fam__ir svg {
+    transform: none;
+  }
+}
+
+/* El rótulo discreto de lo que es un ejemplo (no datos reales). */
+.ejemplo {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.85rem;
+  color: var(--es-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.fam__caso {
+  position: relative;
+}
+
+.fam__caso .ejemplo {
+  top: 0.5rem;
+  right: 0.8rem;
+  color: color-mix(in srgb, var(--f-tinta) 70%, var(--f-card));
+}
+
+.pagos__escena,
+.totem__escena {
+  position: relative;
+}
+
+.totem__escena .ejemplo {
+  top: 0.75rem;
+}
+
+.totem .titulo-seccion {
+  max-width: 24ch;
 }
 
 /* ═════════ Pasos con riel (pagos, tótem y certificado) ═════════ */
@@ -2763,6 +2829,7 @@ a.logo:active {
 
 .pie__fila {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
   align-items: start;
 }
@@ -2789,8 +2856,8 @@ a.logo:active {
 
 .pie__nav {
   display: grid;
-  grid-template-columns: repeat(2, max-content);
-  gap: 0 2rem;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 0 clamp(1rem, 0.25rem + 3vw, 2rem);
 }
 
 .pie__nav a,

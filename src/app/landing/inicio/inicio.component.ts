@@ -100,19 +100,19 @@ const OFICIOS: Oficio[] = [
     seccion: 'Restaurante',
     titulo: 'Restaurantes',
     nota: 'Vino y uchuva · el restaurante. Luz cálida de mesa.',
-    pulpo: { src: '/images/familia/pulpo-vino.webp', ancho: 480, alto: 565 },
+    pulpo: { src: '/images/familia/pulpo-vino.webp', ancho: 280, alto: 330 },
     isotipo: '/images/familia/isotipo-vino.svg',
     caso: {
-      titulo: 'Mesa 4 · 2 personas',
-      detalle: 'Bandeja paisa, limonada de coco',
-      cifra: '$ 46.000',
+      titulo: 'Mesa 4 · 3 personas',
+      detalle: '2 × Bandeja paisa, 1 × Jugo de mora',
+      cifra: '$ 48.000',
     },
     gancho: 'El pedido llega solo a tu caja.',
     quienes: 'Restaurantes, comidas rápidas, cafeterías y bares',
     hace: [
       'Mesas, para llevar y domicilios en una sola pantalla',
-      'La comanda llega a cocina y el inventario se descuenta solo',
-      'El asistente toma el pedido por WhatsApp y lo deja en tu caja',
+      'La comanda llega a cocina y, si lo usas, el inventario se descuenta',
+      'Con el plan que incluye WhatsApp, el asistente toma el pedido y lo deja en tu caja',
     ],
     ruta: '/restaurantes',
     boton: 'Ver EscalApp para restaurantes',
@@ -160,7 +160,7 @@ const OFICIOS: Oficio[] = [
     hace: [
       'Inventario por IMEI o serial, nuevos y usados',
       'Garantías, separados y servicio técnico con su orden',
-      'Factura electrónica con el IVA bien puesto en cada venta',
+      'Factura electrónica en cada venta',
     ],
     ruta: '/celulares',
     boton: 'Ver EscalApp para tecnología',
@@ -174,28 +174,26 @@ const OFICIOS: Oficio[] = [
 const PAGOS_PASOS: { titulo: string; texto: string }[] = [
   {
     titulo: 'El cliente paga',
-    texto:
-      'Por Bre-B o por transferencia, desde la app de su banco. Sin datáfono y sin pedir cuentas.',
+    texto: 'Por Bre-B o transferencia, desde la app de su banco. Nadie te manda capturas.',
   },
   {
     titulo: 'EscalApp lee el aviso del banco',
     texto:
-      'El correo de Nequi o Bancolombia, o la app EscalApp Cobros en un celular Android que lee la notificación del pago.',
+      'Hoy: el correo de Nequi, el SMS o la app de Bancolombia, y Nu con la app EscalApp Cobros en un celular Android que lee la notificación.',
   },
   {
     titulo: 'El personal ve «Pago confirmado»',
-    texto: 'En segundos, sin pedir capturas de pantalla. El pedido sigue su camino.',
+    texto: 'El pedido queda pagado y puede pasar a cocina, sin revisar capturas de pantalla.',
   },
 ];
 
-/** El tótem: del cliente al pedido que entra solo a Despacho. */
+/** El tótem, en tres pasos: lo propio es que el cliente pida solo; el pago reusa la confirmación de arriba. */
 const TOTEM_PASOS: { titulo: string; texto: string }[] = [
   { titulo: 'Arma su pedido', texto: 'En un tótem o una tableta, con tu carta y tus precios.' },
   {
     titulo: 'Paga con un QR Bre-B',
-    texto: 'El código sale por el monto exacto: no se paga de más ni de menos.',
+    texto: 'El código lleva el monto del pedido y usa la misma confirmación del pago de arriba.',
   },
-  { titulo: 'El pago se confirma solo', texto: 'Nadie en caja tiene que mirar el celular.' },
   {
     titulo: 'Entra a Despacho, ya pagado',
     texto: 'El personal lo confirma y sale a cocina.',
@@ -205,25 +203,25 @@ const TOTEM_PASOS: { titulo: string; texto: string }[] = [
 /**
  * El certificado digital. TEXTO PROVISIONAL: el precio para el cliente no está decidido (el
  * certificado es un costo de un tercero, aparte de los planes y sin descuento) y no se nombra al
- * proveedor. Cuando se decida, se cambia aquí y la sección lo muestra sola.
+ * proveedor. Todavía no existe: por eso los pasos van en futuro. Cuando se decida, se cambia aquí.
  */
 const CERTIFICADO = {
   etiqueta: 'Próximamente' as string | null,
-  nota: 'El certificado lo emite una entidad certificadora acreditada y tiene un costo aparte de los planes. Te lo mostramos antes de pedirlo.' as
+  nota: 'El certificado lo emite una entidad certificadora acreditada y tiene un costo aparte de los planes.' as
     | string
     | null,
   pasos: [
     {
-      titulo: 'Lo pides desde EscalApp',
-      texto: 'Una solicitud dentro de la plataforma, sin buscar trámites por tu cuenta.',
+      titulo: 'Podrás pedirlo desde EscalApp',
+      texto: 'Una solicitud dentro de la plataforma, sin hacer el trámite por tu cuenta.',
     },
     {
-      titulo: 'Validan tu identidad y tus documentos',
-      texto: 'Lo hace un aliado certificador acreditado; tú solo subes lo que te piden.',
+      titulo: 'Un aliado certificador validará tu identidad',
+      texto: 'Una entidad acreditada revisa tus documentos y te guiamos con lo que te pidan.',
     },
     {
-      titulo: 'Queda instalado y tus facturas salen firmadas',
-      texto: 'Cada factura electrónica sale con tu firma, lista para la DIAN.',
+      titulo: 'Quedará instalado y tus facturas saldrán firmadas',
+      texto: 'Cada factura electrónica saldrá con tu firma, lista para la DIAN.',
     },
   ],
 };
@@ -287,7 +285,8 @@ const RECORRIDO: Paso[] = [
   {
     modulo: 'WhatsApp',
     dato: '«Tu pedido está listo»',
-    texto: 'El asistente toma pedidos y citas, y le avisa al cliente sin que tú escribas.',
+    texto:
+      'Con el plan que incluye WhatsApp, el asistente toma pedidos y citas y le avisa al cliente.',
   },
 ];
 

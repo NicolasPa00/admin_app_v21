@@ -158,8 +158,9 @@
         </li>
       </ol>
       <p class="portada__pie">
-        Ejemplo de un pedido: lo toma el asistente, el pago por Bre-B lo confirma la app EscalApp
-        Cobros leyendo el aviso del banco, y la factura sale del mismo cobro.
+        Ejemplo de un pedido, con el plan que incluye WhatsApp: lo toma el asistente, el pago por
+        Bre-B lo confirma la app EscalApp Cobros leyendo el aviso del banco, y la factura sale del
+        mismo cobro.
       </p>
     </div>
   </section>
@@ -260,6 +261,7 @@
 
               <div class="fam__bot">
                 <div class="fam__caso" data-ui>
+                  <span class="ejemplo">Ejemplo</span>
                   @if (o.caso.estado) {
                     <span class="fam__estado">{{ o.caso.estado }}</span>
                   }
@@ -306,8 +308,8 @@
       <div class="pagos__texto">
         <h2 class="titulo-seccion" id="pagos-titulo">El pago se confirma solo.</h2>
         <p class="bajada">
-          Tu cliente paga por Bre-B o transferencia y EscalApp se entera sin que nadie mire el
-          celular ni pida una captura.
+          Tu cliente paga por Bre-B o transferencia y EscalApp se entera leyendo el aviso del banco,
+          sin que tengas que revisar capturas.
         </p>
         <ol class="pasos">
           @for (p of pagosPasos; track p.titulo) {
@@ -324,6 +326,7 @@
         role="img"
         aria-label="Ejemplo: el aviso del banco llega y el pedido de la mesa 4 queda con el pago confirmado"
       >
+        <span class="ejemplo">Ejemplo</span>
         <div class="aviso-banco" data-ui aria-hidden="true">
           <p class="aviso-banco__app"><i></i>Aviso del banco · ahora</p>
           <p class="aviso-banco__texto">Recibiste <b>$48.000</b> por Bre-B de Laura M.</p>
@@ -339,7 +342,7 @@
               stroke-linejoin="round"
             />
           </svg>
-          EscalApp lo reconoce en segundos
+          EscalApp lee el aviso y lo reconoce
         </p>
         <div class="caja-pago" data-ui aria-hidden="true">
           <p class="caja-pago__cabeza"><b>Mesa 4</b><span>3 personas</span></p>
@@ -375,10 +378,10 @@
   <section class="totem" id="totem" aria-labelledby="totem-titulo">
     <div class="marco totem__marco">
       <div class="totem__texto">
-        <h2 class="titulo-seccion" id="totem-titulo">Que tu cliente haga el pedido solo.</h2>
+        <h2 class="titulo-seccion" id="totem-titulo">Tótem de autopedido para restaurantes.</h2>
         <p class="bajada">
-          Un tótem o una tableta en tu local: arma su pedido, paga con un QR y el pedido llega a
-          Despacho ya pagado. Hoy está disponible para restaurantes.
+          Tu cliente pide solo en una pantalla de tu local y el pedido llega a Despacho ya pagado.
+          Para el pago usa la misma confirmación de la sección anterior.
         </p>
         <ol class="pasos">
           @for (p of totemPasos; track p.titulo) {
@@ -395,6 +398,7 @@
         role="img"
         aria-label="Ejemplo: un tótem muestra el QR Bre-B de un pedido de 32.000 pesos y el pedido aparece en Despacho como pagado"
       >
+        <span class="ejemplo">Ejemplo</span>
         <div class="totem-aparato" aria-hidden="true">
           <div class="totem-pantalla" data-ui>
             <p class="totem-pantalla__cabeza"><b>Tu pedido</b><span>Para llevar</span></p>
@@ -452,8 +456,8 @@
         </h2>
         <p class="bajada">
           Para facturar electrónicamente ante la DIAN, cada negocio firma sus facturas con un
-          certificado digital. Normalmente lo tramita el dueño por su cuenta; con EscalApp lo pides
-          dentro de la plataforma.
+          certificado digital. Normalmente lo tramita el dueño por su cuenta; con EscalApp podrás
+          pedirlo dentro de la plataforma.
         </p>
         @if (certificado.nota) {
           <p class="certificado__nota">{{ certificado.nota }}</p>
