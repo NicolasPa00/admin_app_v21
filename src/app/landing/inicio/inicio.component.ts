@@ -671,7 +671,7 @@ export class InicioComponent {
           name: 'EscalApp',
           url: sitio,
           logo: this.seo.urlAbsoluta('/logo-escalapp-512.png'),
-          image: this.seo.urlAbsoluta('/images/og-escalapp-marca.png'),
+          image: this.seo.urlAbsoluta('/images/og-escalapp-magma.png'),
           description:
             'Software de gestión hecho en Pasto para restaurantes, negocios de citas y tiendas de ' +
             'tecnología en Colombia, con un asistente de IA que atiende el WhatsApp del negocio.',
@@ -687,7 +687,7 @@ export class InicioComponent {
           operatingSystem: 'Web, Android',
           url: sitio,
           inLanguage: 'es-CO',
-          image: this.seo.urlAbsoluta('/images/og-escalapp-marca.png'),
+          image: this.seo.urlAbsoluta('/images/og-escalapp-magma.png'),
           description:
             'Sistema POS para restaurantes, negocios de citas y tiendas de tecnología en ' +
             'Colombia: caja, inventario, factura electrónica ante la DIAN y un asistente que ' +

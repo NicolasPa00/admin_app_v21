@@ -594,7 +594,7 @@ export class RestaurantesComponent {
       operatingSystem: 'Web',
       url: this.seo.urlAbsoluta('/restaurantes'),
       inLanguage: 'es-CO',
-      image: this.seo.urlAbsoluta('/images/og-escalapp-marca.png'),
+      image: this.seo.urlAbsoluta('/images/og-escalapp-magma.png'),
       description:
         'Sistema de restaurante con asistente de IA en WhatsApp: pedidos, mesas, cocina, caja, inventario y reportes.',
       offers: PLANES.flatMap((p) =>

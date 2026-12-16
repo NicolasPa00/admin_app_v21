@@ -524,7 +524,7 @@ export class ReservasComponent {
       operatingSystem: 'Web',
       url: this.seo.urlAbsoluta('/reservas'),
       inLanguage: 'es-CO',
-      image: this.seo.urlAbsoluta('/images/og-escalapp-marca.png'),
+      image: this.seo.urlAbsoluta('/images/og-escalapp-magma.png'),
       description:
         'Sistema de agenda y reservas con asistente en WhatsApp: citas por profesional, página para agendar, caja e informes.',
       // Una oferta por plan y ciclo: el mensual y el anual (10 mensualidades), con su duración.

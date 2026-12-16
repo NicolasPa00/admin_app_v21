@@ -386,7 +386,7 @@ export class CelularesComponent {
       operatingSystem: 'Web',
       url: this.seo.urlAbsoluta('/celulares'),
       inLanguage: 'es-CO',
-      image: this.seo.urlAbsoluta('/images/og-escalapp-marca.png'),
+      image: this.seo.urlAbsoluta('/images/og-escalapp-magma.png'),
       description:
         'Sistema para tiendas de celulares: inventario por IMEI, ventas con factura electrónica, garantías, apartados, servicio técnico y asistente de WhatsApp.',
       // Una oferta por plan y ciclo: el mensual y el anual (10 mensualidades), con su duración.
