@@ -8,7 +8,7 @@
    `:host`). Dos registros: CLARO (ceniza, blanco, basalto; el magma solo marca) y NOCHE (noche,
    basalto, ceniza-noche; el magma sube al botón).
 
-   Ritmo: portada NOCHE · clientes blanco · sistema ceniza · oficios BASALTO · planes ceniza ·
+   Ritmo: portada NOCHE · clientes blanco · sistema ceniza · familia BASALTO · pagos ceniza · tótem NOCHE · certificado blanco · planes ceniza ·
    copa NOCHE · cierre ceniza que se para sobre el pie NOCHE. En modo oscuro los bloques claros
    pasan a noche-2 / basalto, alternando, para que se siga leyendo el cambio de sección.
 
@@ -70,6 +70,7 @@
 /* En oscuro los bloques que en claro son ceniza pasan a noche-2 (y no a la noche de la portada):
    así se sigue leyendo dónde empieza cada sección. */
 :host-context(html[data-tema='oscuro']) .sistema,
+:host-context(html[data-tema='oscuro']) .pagos,
 :host-context(html[data-tema='oscuro']) .planes,
 :host-context(html[data-tema='oscuro']) .cierre {
   --es-bg: var(--es-noche-2);
@@ -1032,9 +1033,9 @@ a.logo:active {
   }
 }
 
-/* ═════════════════════════ 4 · OFICIOS ═════════════════════════ */
+/* ═════════════════════════ 4 · LA FAMILIA ═════════════════════════ */
 
-.oficios {
+.familia {
   @include magma.noche;
 
   padding-block: clamp(4.5rem, 3rem + 5vw, 8rem);
@@ -1042,7 +1043,7 @@ a.logo:active {
   color: var(--es-text-primary);
 }
 
-.oficios__cabeza {
+.familia__cabeza {
   margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem);
 }
 
@@ -1067,9 +1068,21 @@ a.logo:active {
   min-width: 0;
 }
 
-/* La tarjeta entera es un enlace: arriba el recorte de la pantalla sobre la noche, abajo el
-   cuerpo en basalto-2. */
-.oficio {
+/* Cada tarjeta trae su identidad en cuatro variables: el campo oscuro, el claro, la tinta y el
+   color del botón. Todo lo demás lee de ahí. Vino y uchuva (restaurante) y la violeta de siempre
+   (citas y tiendas, hasta que decidan la suya). */
+.fam {
+  --f-top: #30102a; /* orujo */
+  --f-bot: #f6efe6; /* lino */
+  --f-card: #fff8f1;
+  --f-tinta: #30102a;
+  --f-acento: #e3962a; /* uchuva: sobre orujo 7,2:1 */
+  --f-nota: #d9c7bf;
+  --f-btn: #7a2840; /* vino: con letra clara 10,6:1 */
+  --f-on-btn: #fff8f1;
+  --f-pastilla: #e3962a;
+  --f-on-pastilla: #30102a;
+
   position: relative;
   display: flex;
   flex: 1;
@@ -1077,143 +1090,435 @@ a.logo:active {
   min-width: 0;
   overflow: hidden;
   border-radius: var(--radio);
-  background: var(--es-basalto-2);
-  color: var(--es-text-primary);
-  text-decoration: none;
-  transition:
-    transform 220ms var(--es-paso),
-    box-shadow 220ms ease;
+  background: var(--f-bot);
+  color: var(--f-tinta);
+  transition: transform 220ms var(--es-paso);
 }
 
-/* La raya magma de la tarjeta: asoma a un tercio y, al pasar el cursor, cruza la tarjeta entera. */
-.oficio::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 4px;
-  background: var(--es-magma);
-  transform: scaleX(0.34);
-  transform-origin: left;
-  transition: transform 420ms var(--es-paso);
+.fam[data-marca='violeta'] {
+  --f-top: #212142; /* azul noche */
+  --f-bot: #eeecf8;
+  --f-card: #ffffff;
+  --f-tinta: #212142;
+  --f-acento: #c9c3f0; /* lavanda: sobre azul noche 9,6:1 */
+  --f-nota: #c9c6e0;
+  --f-btn: #5d5497; /* violeta: con letra blanca 7,2:1 */
+  --f-on-btn: #ffffff;
+  --f-pastilla: #dcd8f5;
+  --f-on-pastilla: #212142;
 }
 
-.oficio:focus-visible {
+.fam:has(.fam__ir:focus-visible) {
   outline: 3px solid var(--es-focus);
   outline-offset: 4px;
 }
 
-.oficio:focus-visible::after {
-  transform: scaleX(1);
-}
-
-.oficio:active {
+.fam:active {
   transform: scale(0.99);
 }
 
-/* El campo noche y, encima, la vista: se asoma desde abajo como una pantalla cortada. */
-/* El campo noche lleva una trama de puntos muy tenue (la retícula de una mesa de trabajo): da
-   textura sin ser un adorno. */
-.oficio__vista {
-  padding: clamp(1.5rem, 1.25rem + 1vw, 2rem) clamp(1.25rem, 1rem + 1vw, 1.75rem) 0;
-  background-color: var(--es-noche);
-  background-image: radial-gradient(
-    rgb(255 255 255 / 0.07) 1px,
-    transparent 1.2px
-  ); /* taste-skill-ignore: trama de puntos, no un degradado visible */
-  background-size: 14px 14px;
-}
-
-/* El recorte de la pantalla, en el registro claro del producto. */
-/* Mismo alto en las tres: es un recorte, lo que no cabe se corta por abajo. */
-.vista {
+.fam__top {
   display: grid;
-  align-content: start;
-  gap: 0.75rem;
-  height: 14.75rem;
-  overflow: hidden;
-  padding: 1rem 1rem 1.1rem;
-  border-radius: 10px 10px 0 0;
-  background: var(--es-ceniza);
-  color: var(--es-basalto);
-  font-size: 0.8125rem;
-  transition: transform 420ms var(--es-paso);
+  grid-template-rows: auto 1fr auto;
+  gap: 1rem;
+  min-height: 19rem;
+  padding: 1.5rem;
+  background: var(--f-top);
+  color: #ffffff;
 }
 
-/* Lo vivo de cada recorte: lo que acaba de pasar, en magma, con un pulso que late. Texto noche
-   sobre magma: 4,67:1. */
-.vista__aviso {
+.fam__firma {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.15rem 0.5rem;
+  gap: 0.6rem;
   margin: 0;
-  padding: 0.55rem 0.7rem;
-  border-radius: 8px;
-  background: var(--es-magma);
-  color: var(--es-noche);
-  font-weight: 600;
-  font-size: 0.8125rem;
-  line-height: 1.25;
 }
 
-.vista__aviso b {
-  flex-basis: 100%;
-  padding-left: 1rem;
+.fam__firma img {
+  display: block;
+  width: auto;
+  height: 1.7rem;
+}
+
+.fam__firma .fam__logo {
+  height: 1.05rem;
+}
+
+.fam__seccion {
+  padding-left: 0.65rem;
+  border-left: 2px solid rgb(255 255 255 / 0.22); /* taste-skill-ignore: separa la firma de la sección */
+  color: var(--f-acento);
+  font-family: var(--es-font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.fam__pulpo {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.fam__pulpo img {
+  width: auto;
+  max-width: 100%;
+  height: 9.75rem;
+  object-fit: contain;
+}
+
+.fam__nota {
+  margin: 0;
+  min-height: 2.8em; /* dos líneas: así los tres pulpos quedan a la misma altura */
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--f-nota);
+}
+
+.fam__bot {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+/* La mini tarjeta del caso: un recorte de la pantalla del oficio. */
+.fam__caso {
+  display: grid;
+  gap: 0.3rem;
+  align-self: stretch;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: var(--f-card);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.fam__caso b {
   font-size: 0.9375rem;
-  font-weight: 800;
+}
+
+.fam__estado {
+  justify-self: start;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--f-btn) 12%, var(--f-card));
+  color: var(--f-btn);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.fam__cifra {
+  justify-self: start;
+  margin-top: 0.15rem;
+  padding: 0.1rem 0.65rem;
+  border-radius: 999px;
+  background: var(--f-pastilla);
+  color: var(--f-on-pastilla);
+  font-size: 0.8125rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-.vista__pulso {
+.fam__gancho {
+  margin: 0.5rem 0 0;
+  font-family: var(--es-font-display);
+  font-size: 1.375rem;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.fam__quienes {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--f-tinta) 78%, var(--f-bot));
+}
+
+.fam__hace {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.fam__hace li {
   position: relative;
+  padding-left: 1.1rem;
+}
+
+.fam__hace li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 2px;
+  background: var(--f-btn);
+}
+
+/* El botón es el único enlace y su `::after` cubre la tarjeta entera. */
+.fam__ir {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 0.7rem 1.1rem;
+  border-radius: var(--es-radius-sm);
+  background: var(--f-btn);
+  color: var(--f-on-btn);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: background-color 160ms ease;
+}
+
+.fam__ir::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.fam__ir svg {
   flex: none;
-  width: 8px;
-  height: 8px;
+  width: 1.1rem;
+  height: 1.1rem;
+  transition: transform 220ms var(--es-paso);
+}
+
+.fam__ir:focus-visible {
+  outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fam:hover {
+    transform: translateY(-3px);
+  }
+
+  .fam:hover .fam__ir {
+    background: color-mix(in srgb, var(--f-btn) 86%, #000);
+  }
+
+  .fam:hover .fam__ir svg {
+    transform: translateX(3px);
+  }
+}
+
+/* ═════════ Pasos con riel (pagos, tótem y certificado) ═════════ */
+
+.pasos {
+  display: grid;
+  gap: 0;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pasos__item {
+  position: relative;
+  padding: 0 0 1.5rem 2.25rem;
+}
+
+.pasos__item:last-child {
+  padding-bottom: 0;
+}
+
+.pasos__item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.3rem;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: var(--es-noche);
+  background: var(--es-magma);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .vista__pulso::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: var(--es-noche);
-    animation: pulso 1.8s var(--es-paso) infinite;
+.pasos__item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: calc(0.3rem + 12px);
+  bottom: 0.3rem;
+  width: 2px;
+  background: var(--es-border-strong);
+}
+
+.pasos__titulo {
+  margin: 0;
+  font-family: var(--es-font-display);
+  font-size: 1.1875rem;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.pasos__texto {
+  margin: 0.3rem 0 0;
+  max-width: 46ch;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--es-text-secondary);
+}
+
+.sello {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.6rem 0.15rem 0.4rem;
+  border-radius: 999px;
+  background: #dcebe5;
+  color: var(--es-frailejon-700);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.sello svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+/* ═════════════════════════ 5 · EL PAGO SE CONFIRMA SOLO ═════════════════════════ */
+
+.pagos,
+.totem,
+.certificado {
+  padding-block: clamp(4.5rem, 3rem + 5vw, 8rem);
+  scroll-margin-top: calc(var(--r-cabecera) + 1rem);
+}
+
+.pagos {
+  background: var(--es-bg);
+}
+
+.pagos__marco,
+.totem__marco,
+.certificado__marco {
+  display: grid;
+  gap: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .pagos__marco,
+  .totem__marco,
+  .certificado__marco {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .totem__marco {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   }
 }
 
-@keyframes pulso {
-  from {
-    opacity: 0.6;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(2.6);
-  }
+/* La escena: el aviso del banco, la flecha y el pedido ya confirmado. */
+.pagos__escena {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 30rem;
+  width: 100%;
+  justify-self: center;
+  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  border-radius: var(--radio);
+  background: var(--es-bg-card);
 }
 
-.vista__cabeza {
+.aviso-banco {
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
+  background: var(--es-basalto);
+  color: var(--es-ceniza-noche);
+}
+
+.aviso-banco p {
+  margin: 0;
+}
+
+.aviso-banco__app {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--es-roca-noche);
+  font-size: 0.8125rem;
+}
+
+.aviso-banco__app i {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--es-roca);
+}
+
+.aviso-banco__texto {
+  margin-top: 0.4rem !important;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.aviso-banco__texto b {
+  font-variant-numeric: tabular-nums;
+}
+
+.pagos__lee {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
+  color: var(--es-accent-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.pagos__lee svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.caja-pago {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--es-ceniza);
+  color: var(--es-basalto);
+  font-size: 0.8125rem;
+}
+
+.caja-pago__cabeza,
+.caja-pago__pie {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   margin: 0;
 }
 
-.vista__cabeza b {
+.caja-pago__cabeza b {
   font-size: 0.9375rem;
 }
 
-.vista__cabeza span {
+.caja-pago__cabeza span {
   color: var(--es-roca);
 }
 
-.vista__lineas {
+.caja-pago__pie b {
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.caja-pago__lineas {
   display: grid;
   gap: 0.375rem;
   margin: 0;
@@ -1221,184 +1526,212 @@ a.logo:active {
   list-style: none;
 }
 
-.vista__lineas li {
+.caja-pago__lineas li {
   display: flex;
-  align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  min-width: 0;
   padding: 0.45rem 0.6rem;
   border-radius: 6px;
   background: var(--es-blanco);
   font-variant-numeric: tabular-nums;
 }
 
-.vista__lineas li > span:first-child {
-  min-width: 0;
+/* ═════════════════════════ 6 · EL TÓTEM ═════════════════════════ */
+
+.totem {
+  @include magma.noche;
+
+  background: var(--es-noche);
+  color: var(--es-text-primary);
 }
 
-.vista__lineas small {
-  display: block;
-  color: var(--es-roca);
-  font-size: 0.75rem;
-}
-
-.vista__lineas--agenda li {
-  justify-content: flex-start;
-}
-
-.vista__lineas--agenda .vista__estado {
-  margin-left: auto;
-}
-
-.vista__hora {
-  flex: none;
-  width: 2.6rem;
-  font-weight: 700;
-}
-
-.vista__pie {
+.totem__escena {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  border-radius: var(--radio);
+  background: var(--es-basalto);
+}
+
+.totem-aparato {
+  display: grid;
+  justify-items: center;
+  width: min(100%, 15.5rem);
+}
+
+.totem-pantalla {
+  display: grid;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 1rem;
+  border: 10px solid var(--es-basalto-2); /* taste-skill-ignore: el marco del aparato */
+  border-radius: 20px;
+  background: var(--es-ceniza);
+  color: var(--es-basalto);
+  font-size: 0.8125rem;
+}
+
+.totem-pantalla__cabeza,
+.totem-pantalla__pie {
   margin: 0;
-  font-size: 0.9375rem;
+}
+
+.totem-pantalla__cabeza {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.totem-pantalla__cabeza span {
+  color: var(--es-roca);
+}
+
+.totem-pantalla__lineas {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.totem-pantalla__lineas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  background: var(--es-blanco);
   font-variant-numeric: tabular-nums;
 }
 
-.vista__estado {
-  flex: none;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  background: var(--es-blanco);
+.totem-qr {
+  width: 7.5rem;
+  height: 7.5rem;
+  justify-self: center;
+  border-radius: 6px;
+}
+
+.totem-pantalla__pie {
+  display: grid;
+  gap: 0.1rem;
+  text-align: center;
   color: var(--es-roca);
-  font-size: 0.75rem;
-  font-weight: 600;
-  box-shadow: inset 0 0 0 1px var(--es-ceniza-2); /* taste-skill-ignore: borde de la insignia */
 }
 
-.vista__estado--ok {
-  color: #3f6b5f;
-  box-shadow: inset 0 0 0 1px #c6dcd4; /* taste-skill-ignore: borde de la insignia */
+.totem-pantalla__pie b {
+  color: var(--es-basalto);
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.vista__estado--info {
-  color: #1f5f8e;
-  box-shadow: inset 0 0 0 1px #bfd3e6; /* taste-skill-ignore: borde de la insignia */
+.totem-pie {
+  width: 2.5rem;
+  height: 1.75rem;
+  background: var(--es-basalto-2);
 }
 
-/* La cita que acaba de entrar: la misma del aviso, marcada con la raya magma. */
-.vista__nueva {
-  box-shadow: inset 3px 0 0 var(--es-magma); /* taste-skill-ignore: marcador de lo nuevo */
+.despacho-pedido {
+  display: grid;
+  gap: 0.75rem;
+  width: min(100%, 15.5rem);
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--es-ceniza);
+  color: var(--es-basalto);
+  font-size: 0.8125rem;
 }
 
-.vista__estado--nueva {
-  color: var(--es-magma-600); /* 6,5:1 sobre blanco */
-  box-shadow: inset 0 0 0 1px #f3c2b5; /* taste-skill-ignore: borde de la insignia */
-}
-
-.vista__estado--usado {
-  color: #a3166e;
-  box-shadow: inset 0 0 0 1px #e8c3da; /* taste-skill-ignore: borde de la insignia */
-}
-
-.oficio__cuerpo {
+.despacho-pedido__cabeza,
+.despacho-pedido__fila {
   display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
-  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  margin: 0;
 }
 
-.oficio__antetitulo {
-  margin: 0;
-  color: var(--es-rescoldo);
+.despacho-pedido__cabeza b {
   font-size: 0.9375rem;
-  font-weight: 700;
 }
 
-/* La frase del dueño: lo que primero se lee. */
-.oficio__titulo {
-  margin: 0;
-  font-family: var(--es-font-display);
-  font-size: clamp(1.625rem, 1.3rem + 1vw, 2rem);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
+.despacho-pedido__cabeza span {
+  color: var(--es-roca);
 }
 
-.oficio__quienes {
-  margin: 0;
-  color: var(--es-text-secondary);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-
-.oficio__hace {
+.despacho-pedido__ficha {
   display: grid;
   gap: 0.55rem;
-  margin: 0.75rem 0 1.5rem;
-  padding: 0;
-  list-style: none;
-  font-size: 1rem;
-  line-height: 1.45;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: var(--es-blanco);
+  font-variant-numeric: tabular-nums;
 }
 
-.oficio__hace li {
-  position: relative;
-  padding-left: 1.2rem;
-}
-
-.oficio__hace li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.45em;
-  width: 0.55rem;
-  height: 0.55rem;
-  background: var(--es-magma);
-  clip-path: polygon(0 30%, 100% 0, 100% 70%, 0 100%); /* el corte inclinado del isotipo */
-}
-
-/* Parece un enlace con flecha pero es parte del enlace de la tarjeta. */
-.oficio__ir {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: auto;
-  color: var(--es-rescoldo);
+.etiqueta-tot {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--es-basalto);
+  color: var(--es-ceniza-noche);
+  font-size: 0.75rem;
   font-weight: 700;
-  font-size: 1rem;
 }
 
-.oficio__ir svg {
-  width: 1.125rem;
-  height: 1.125rem;
-  flex: none;
-  transition: transform 220ms var(--es-paso);
+.despacho-pedido__boton {
+  display: block;
+  padding: 0.55rem 0.6rem;
+  border-radius: 6px;
+  background: var(--es-basalto);
+  color: var(--es-blanco);
+  font-weight: 700;
+  text-align: center;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .oficio:hover {
-    transform: translateY(-6px);
-    box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--es-magma) 55%, transparent),
-      0 24px 48px -24px rgb(0 0 0 / 0.6); /* taste-skill-ignore: la tarjeta se levanta */
-  }
+/* ═════════════════════════ 7 · EL CERTIFICADO DIGITAL ═════════════════════════ */
 
-  .oficio:hover::after {
-    transform: scaleX(1);
-  }
+.certificado {
+  background: var(--es-bg-card);
+}
 
-  .oficio:hover .vista {
-    transform: translateY(-4px);
-  }
+.certificado__nota {
+  margin: 1.25rem 0 0;
+  max-width: 54ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--es-text-secondary);
+}
 
-  .oficio:hover .oficio__ir svg {
-    transform: translateX(3px);
-  }
+.certificado__panel {
+  padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+  border-radius: var(--radio);
+  background: var(--es-bg);
+  color: var(--es-text-primary);
+}
+
+.certificado__cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0;
+  font-family: var(--es-font-display);
+  font-size: 1.25rem;
+}
+
+.certificado__etiqueta {
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px currentColor; /* taste-skill-ignore: contorno de la etiqueta */
+  color: var(--es-accent-text);
+  font-family: var(--es-font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.certificado__panel .pasos {
+  margin-top: 1.5rem;
 }
 
 /* ═════════════════════════ 5 · PLANES ═════════════════════════ */
@@ -2757,8 +3090,7 @@ a.logo:active {
     animation: none;
   }
 
-  .oficio:hover,
-  .oficio:hover .vista,
+  .fam:hover,
   a.logo:hover,
   a.logo:hover .logo__img--insignia {
     transform: none;

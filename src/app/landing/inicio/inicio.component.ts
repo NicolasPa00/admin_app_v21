@@ -65,15 +65,27 @@ import { environment } from '../../../environments/environment';
  */
 
 /**
- * Uno de los tres oficios que atendemos hoy, con el mismo rango: título, a quién sirve, tres cosas
- * concretas que hace y el enlace a su página. La vista de arriba de cada tarjeta es un recorte de
- * SU pantalla clave hecho en HTML (`data-ui`), así se ve nítida a cualquier tamaño.
+ * Una tarjeta de la «Familia» de negocios: cada oficio en su propia identidad (la excepción a Magma,
+ * que es la página misma). Arriba, oscura: firma «EscalApp | Sección», el pulpo y una nota. Abajo,
+ * clara: una mini tarjeta de un caso real del oficio y el botón. Debajo del caso va lo que hacía la
+ * sección de oficios: el gancho, para quién es y tres cosas concretas.
+ *
+ * `marca` escoge la paleta (en el SCSS): `vino` = «Vino y uchuva» (restaurante); `violeta` = la
+ * identidad morada de siempre, que Citas y Tiendas usan mientras no tengan una propia.
  */
 interface Oficio {
   id: 'restaurantes' | 'reservas' | 'tecnologia';
-  /** El oficio, como antetítulo. */
+  marca: 'vino' | 'violeta';
+  /** El nombre de la sección en la firma: «EscalApp | Restaurante». */
+  seccion: string;
+  /** El oficio, como antetítulo del gancho. */
   titulo: string;
-  /** La frase que le habla a ese dueño: lo primero que se lee de la tarjeta. */
+  nota: string;
+  pulpo: { src: string; ancho: number; alto: number };
+  isotipo: string;
+  /** La mini tarjeta del caso: la pieza de interfaz propia del oficio. */
+  caso: { estado?: string; titulo: string; detalle: string; cifra: string };
+  /** La frase que le habla a ese dueño. */
   gancho: string;
   quienes: string;
   hace: string[];
@@ -84,7 +96,17 @@ interface Oficio {
 const OFICIOS: Oficio[] = [
   {
     id: 'restaurantes',
+    marca: 'vino',
+    seccion: 'Restaurante',
     titulo: 'Restaurantes',
+    nota: 'Vino y uchuva · el restaurante. Luz cálida de mesa.',
+    pulpo: { src: '/images/familia/pulpo-vino.webp', ancho: 480, alto: 565 },
+    isotipo: '/images/familia/isotipo-vino.svg',
+    caso: {
+      titulo: 'Mesa 4 · 2 personas',
+      detalle: 'Bandeja paisa, limonada de coco',
+      cifra: '$ 46.000',
+    },
     gancho: 'El pedido llega solo a tu caja.',
     quienes: 'Restaurantes, comidas rápidas, cafeterías y bares',
     hace: [
@@ -97,7 +119,18 @@ const OFICIOS: Oficio[] = [
   },
   {
     id: 'reservas',
+    marca: 'violeta',
+    seccion: 'Citas',
     titulo: 'Negocios de citas',
+    nota: 'La agenda · barberías, salones y spas.',
+    pulpo: { src: '/images/marca/pulpo-sentado-480.webp', ancho: 480, alto: 341 },
+    isotipo: '/images/marca/isotipo-blanco.svg',
+    caso: {
+      estado: 'Agendada por WhatsApp',
+      titulo: 'Martes 11:15 · Diego',
+      detalle: 'Corte y barba con Camila',
+      cifra: 'Recordatorio un día antes',
+    },
     gancho: 'Tu agenda se llena mientras atiendes.',
     quienes: 'Barberías, salones de belleza, spas y estética',
     hace: [
@@ -110,7 +143,18 @@ const OFICIOS: Oficio[] = [
   },
   {
     id: 'tecnologia',
+    marca: 'violeta',
+    seccion: 'Tiendas',
     titulo: 'Negocios de tecnología',
+    nota: 'El inventario · celulares, tecnología y repuestos.',
+    pulpo: { src: '/images/marca/pulpo-laptop-480.webp', ancho: 480, alto: 417 },
+    isotipo: '/images/marca/isotipo-blanco.svg',
+    caso: {
+      estado: 'Nuevo',
+      titulo: 'iPhone 13 · 128 GB',
+      detalle: 'IMEI ••• 214 · garantía hasta dic. 2027',
+      cifra: 'Vendido con factura',
+    },
     gancho: 'Cada equipo, con su IMEI y su garantía.',
     quienes: 'Tiendas de celulares, tecnología y repuestos',
     hace: [
@@ -122,6 +166,94 @@ const OFICIOS: Oficio[] = [
     boton: 'Ver EscalApp para tecnología',
   },
 ];
+
+/**
+ * «El pago se confirma solo»: los tres momentos, de lo que hace el cliente a lo que ve el personal.
+ * Texto fácil de cambiar: no hay nada más escrito en la plantilla.
+ */
+const PAGOS_PASOS: { titulo: string; texto: string }[] = [
+  {
+    titulo: 'El cliente paga',
+    texto:
+      'Por Bre-B o por transferencia, desde la app de su banco. Sin datáfono y sin pedir cuentas.',
+  },
+  {
+    titulo: 'EscalApp lee el aviso del banco',
+    texto:
+      'El correo de Nequi o Bancolombia, o la app EscalApp Cobros en un celular Android que lee la notificación del pago.',
+  },
+  {
+    titulo: 'El personal ve «Pago confirmado»',
+    texto: 'En segundos, sin pedir capturas de pantalla. El pedido sigue su camino.',
+  },
+];
+
+/** El tótem: del cliente al pedido que entra solo a Despacho. */
+const TOTEM_PASOS: { titulo: string; texto: string }[] = [
+  { titulo: 'Arma su pedido', texto: 'En un tótem o una tableta, con tu carta y tus precios.' },
+  {
+    titulo: 'Paga con un QR Bre-B',
+    texto: 'El código sale por el monto exacto: no se paga de más ni de menos.',
+  },
+  { titulo: 'El pago se confirma solo', texto: 'Nadie en caja tiene que mirar el celular.' },
+  {
+    titulo: 'Entra a Despacho, ya pagado',
+    texto: 'El personal lo confirma y sale a cocina.',
+  },
+];
+
+/**
+ * El certificado digital. TEXTO PROVISIONAL: el precio para el cliente no está decidido (el
+ * certificado es un costo de un tercero, aparte de los planes y sin descuento) y no se nombra al
+ * proveedor. Cuando se decida, se cambia aquí y la sección lo muestra sola.
+ */
+const CERTIFICADO = {
+  etiqueta: 'Próximamente' as string | null,
+  nota: 'El certificado lo emite una entidad certificadora acreditada y tiene un costo aparte de los planes. Te lo mostramos antes de pedirlo.' as
+    | string
+    | null,
+  pasos: [
+    {
+      titulo: 'Lo pides desde EscalApp',
+      texto: 'Una solicitud dentro de la plataforma, sin buscar trámites por tu cuenta.',
+    },
+    {
+      titulo: 'Validan tu identidad y tus documentos',
+      texto: 'Lo hace un aliado certificador acreditado; tú solo subes lo que te piden.',
+    },
+    {
+      titulo: 'Queda instalado y tus facturas salen firmadas',
+      texto: 'Cada factura electrónica sale con tu firma, lista para la DIAN.',
+    },
+  ],
+};
+
+/** Un QR de adorno para el tótem (no es un código real): 25×25 módulos con los tres cuadros. */
+function trazoQr(): string {
+  const n = 25;
+  const celdas: boolean[][] = Array.from({ length: n }, () => Array<boolean>(n).fill(false));
+  let x = 20261215;
+  const azar = () => (x = (x * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff > 0.5;
+  for (let f = 0; f < n; f++) for (let c = 0; c < n; c++) celdas[f][c] = azar();
+  const buscador = (f0: number, c0: number) => {
+    for (let f = -1; f <= 7; f++)
+      for (let c = -1; c <= 7; c++) {
+        const ff = f0 + f;
+        const cc = c0 + c;
+        if (ff < 0 || cc < 0 || ff >= n || cc >= n) continue;
+        const borde = f === 0 || f === 6 || c === 0 || c === 6;
+        const centro = f >= 2 && f <= 4 && c >= 2 && c <= 4;
+        celdas[ff][cc] = f >= 0 && f <= 6 && c >= 0 && c <= 6 && (borde || centro);
+      }
+  };
+  buscador(0, 0);
+  buscador(0, n - 7);
+  buscador(n - 7, 0);
+  let d = '';
+  for (let f = 0; f < n; f++)
+    for (let c = 0; c < n; c++) if (celdas[f][c]) d += `M${c} ${f}h1v1h-1z`;
+  return d;
+}
 
 /** «27999» → «$27.999», para los precios escritos en los textos de abajo. */
 const pesos = (v: number) => `$${new Intl.NumberFormat('es-CO').format(v)}`;
@@ -409,6 +541,10 @@ export class InicioComponent {
   protected readonly menuAbierto = signal(false);
 
   protected readonly oficios = OFICIOS;
+  protected readonly pagosPasos = PAGOS_PASOS;
+  protected readonly totemPasos = TOTEM_PASOS;
+  protected readonly certificado = CERTIFICADO;
+  protected readonly trazoQr = trazoQr();
   protected readonly recorrido = RECORRIDO;
   protected readonly planes = PLANES_INICIO;
   /** El precio del plan base, escrito en la portada («Desde $27.999 al mes»). */

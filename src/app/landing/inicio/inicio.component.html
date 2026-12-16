@@ -215,15 +215,16 @@
     </div>
   </section>
 
-  <!-- ═══════════════════════════ 4 · LOS OFICIOS ═══════════════════════════
-       En basalto. Tres oficios con el mismo rango, cada tarjeta UN enlace a su página: arriba un
-       recorte de SU pantalla clave hecho en HTML (`data-ui`, nítido a cualquier tamaño), abajo tres
-       cosas concretas que hace.
+  <!-- ═══════════════════════════ 4 · LA FAMILIA ═══════════════════════════
+       En basalto. Una tarjeta por oficio, cada una en SU identidad (la excepción a Magma, que es la
+       página misma): arriba oscura con la firma «EscalApp | Sección», el pulpo y una nota; abajo
+       clara con una mini tarjeta de un caso real del oficio, el gancho de venta y el botón. El
+       botón es el único enlace y se estira sobre toda la tarjeta (`fam__ir::after`).
   -->
-  <section class="oficios" aria-labelledby="oficios-titulo">
+  <section class="familia" id="oficios" aria-labelledby="familia-titulo">
     <div class="marco">
-      <div class="oficios__cabeza">
-        <h2 class="titulo-seccion" id="oficios-titulo">
+      <div class="familia__cabeza">
+        <h2 class="titulo-seccion" id="familia-titulo">
           La misma plataforma, configurada para tu negocio.
         </h2>
         <p class="bajada">Elige el tuyo y te mostramos cómo se trabaja por dentro.</p>
@@ -232,77 +233,49 @@
       <ul class="tres">
         @for (o of oficios; track o.id) {
           <li class="tres__item" data-entra>
-            <a class="oficio" [routerLink]="o.ruta">
-              <div class="oficio__vista" aria-hidden="true">
-                <div class="vista" data-ui>
-                  @switch (o.id) {
-                    @case ('restaurantes') {
-                      <p class="vista__aviso">
-                        <i class="vista__pulso"></i>Nuevo pedido por WhatsApp
-                        <b>#0113 · $32.000</b>
-                      </p>
-                      <p class="vista__cabeza"><b>Mesa 4</b><span>3 personas</span></p>
-                      <ul class="vista__lineas">
-                        <li><span>2 × Bandeja paisa</span><span>$38.000</span></li>
-                        <li><span>1 × Jugo de mora</span><span>$7.000</span></li>
-                      </ul>
-                      <p class="vista__pie">
-                        <span class="vista__estado vista__estado--info">En cocina</span>
-                        <b>$48.000</b>
-                      </p>
-                    }
-                    @case ('reservas') {
-                      <p class="vista__aviso">
-                        <i class="vista__pulso"></i>Agendada por WhatsApp
-                        <b>11:15 · Corte y barba</b>
-                      </p>
-                      <p class="vista__cabeza"><b>Martes · Camila</b><span>4 citas</span></p>
-                      <ul class="vista__lineas vista__lineas--agenda">
-                        <li>
-                          <span class="vista__hora">9:00</span><span>Corte · Andrés</span>
-                          <span class="vista__estado vista__estado--ok">Confirmada</span>
-                        </li>
-                        <li>
-                          <span class="vista__hora">10:30</span><span>Corte y barba · Julián</span>
-                          <span class="vista__estado vista__estado--info">WhatsApp</span>
-                        </li>
-                        <li class="vista__nueva">
-                          <span class="vista__hora">11:15</span><span>Corte y barba · Diego</span>
-                          <span class="vista__estado vista__estado--nueva">Nueva</span>
-                        </li>
-                      </ul>
-                    }
-                    @case ('tecnologia') {
-                      <p class="vista__aviso">
-                        <i class="vista__pulso"></i>Vendido con factura
-                        <b>Garantía hasta dic. 2027</b>
-                      </p>
-                      <p class="vista__cabeza"><b>Inventario</b><span>por IMEI</span></p>
-                      <ul class="vista__lineas">
-                        <li>
-                          <span>iPhone 13 · 128 GB <small>IMEI ••• 214</small></span>
-                          <span class="vista__estado">Nuevo</span>
-                        </li>
-                        <li>
-                          <span>Galaxy A15 · 128 GB <small>IMEI ••• 871</small></span>
-                          <span class="vista__estado">Nuevo</span>
-                        </li>
-                      </ul>
-                    }
-                  }
+            <article class="fam" [attr.data-marca]="o.marca" [attr.data-oficio]="o.id">
+              <div class="fam__top">
+                <p class="fam__firma">
+                  <img [src]="o.isotipo" alt="" width="22" height="29" />
+                  <img
+                    class="fam__logo"
+                    src="/images/marca/logotipo-blanco.svg"
+                    alt="EscalApp"
+                    width="106"
+                    height="22"
+                  />
+                  <span class="fam__seccion">{{ o.seccion }}</span>
+                </p>
+                <div class="fam__pulpo">
+                  <img
+                    [src]="o.pulpo.src"
+                    [attr.width]="o.pulpo.ancho"
+                    [attr.height]="o.pulpo.alto"
+                    alt=""
+                    loading="lazy"
+                  />
                 </div>
+                <p class="fam__nota">{{ o.nota }}</p>
               </div>
 
-              <div class="oficio__cuerpo">
-                <p class="oficio__antetitulo">{{ o.titulo }}</p>
-                <h3 class="oficio__titulo">{{ o.gancho }}</h3>
-                <p class="oficio__quienes">{{ o.quienes }}</p>
-                <ul class="oficio__hace">
+              <div class="fam__bot">
+                <div class="fam__caso" data-ui>
+                  @if (o.caso.estado) {
+                    <span class="fam__estado">{{ o.caso.estado }}</span>
+                  }
+                  <b>{{ o.caso.titulo }}</b>
+                  <span>{{ o.caso.detalle }}</span>
+                  <span class="fam__cifra">{{ o.caso.cifra }}</span>
+                </div>
+
+                <h3 class="fam__gancho">{{ o.gancho }}</h3>
+                <p class="fam__quienes">{{ o.quienes }}</p>
+                <ul class="fam__hace">
                   @for (h of o.hace; track h) {
                     <li>{{ h }}</li>
                   }
                 </ul>
-                <span class="oficio__ir">
+                <a class="fam__ir" [routerLink]="o.ruta">
                   {{ o.boton }}
                   <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
                     <path
@@ -314,12 +287,195 @@
                       stroke-linejoin="round"
                     />
                   </svg>
-                </span>
+                </a>
               </div>
-            </a>
+            </article>
           </li>
         }
       </ul>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ 5 · EL PAGO SE CONFIRMA SOLO ═══════════════════════════
+       Lo que el héroe solo nombra, explicado: el aviso del banco entra, EscalApp lo reconoce y el
+       personal ve «Pago confirmado». A la derecha, las dos piezas de interfaz del momento. Los
+       montos son de ejemplo.
+  -->
+  <section class="pagos" id="pagos" aria-labelledby="pagos-titulo">
+    <div class="marco pagos__marco">
+      <div class="pagos__texto">
+        <h2 class="titulo-seccion" id="pagos-titulo">El pago se confirma solo.</h2>
+        <p class="bajada">
+          Tu cliente paga por Bre-B o transferencia y EscalApp se entera sin que nadie mire el
+          celular ni pida una captura.
+        </p>
+        <ol class="pasos">
+          @for (p of pagosPasos; track p.titulo) {
+            <li class="pasos__item" data-entra>
+              <h3 class="pasos__titulo">{{ p.titulo }}</h3>
+              <p class="pasos__texto">{{ p.texto }}</p>
+            </li>
+          }
+        </ol>
+      </div>
+
+      <div
+        class="pagos__escena"
+        role="img"
+        aria-label="Ejemplo: el aviso del banco llega y el pedido de la mesa 4 queda con el pago confirmado"
+      >
+        <div class="aviso-banco" data-ui aria-hidden="true">
+          <p class="aviso-banco__app"><i></i>Aviso del banco · ahora</p>
+          <p class="aviso-banco__texto">Recibiste <b>$48.000</b> por Bre-B de Laura M.</p>
+        </div>
+        <p class="pagos__lee" aria-hidden="true">
+          <svg viewBox="0 0 20 20" focusable="false">
+            <path
+              d="M10 3v13M5 11.5 10 16.5 15 11.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          EscalApp lo reconoce en segundos
+        </p>
+        <div class="caja-pago" data-ui aria-hidden="true">
+          <p class="caja-pago__cabeza"><b>Mesa 4</b><span>3 personas</span></p>
+          <ul class="caja-pago__lineas">
+            <li><span>2 × Bandeja paisa</span><span>$38.000</span></li>
+            <li><span>1 × Jugo de mora</span><span>$7.000</span></li>
+            <li><span>Servicio</span><span>$3.000</span></li>
+          </ul>
+          <p class="caja-pago__pie">
+            <span class="sello"
+              ><svg viewBox="0 0 20 20" focusable="false">
+                <path
+                  d="M4.5 10.5 8.5 14.5 15.5 6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >Pago confirmado</span
+            >
+            <b>$48.000</b>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ 6 · EL TÓTEM ═══════════════════════════
+       En noche. El cliente se atiende solo: tótem con QR Bre-B por el monto exacto, y el pedido
+       aparece en Despacho ya pagado. Hoy es del restaurante. El QR es un dibujo, no un código real.
+  -->
+  <section class="totem" id="totem" aria-labelledby="totem-titulo">
+    <div class="marco totem__marco">
+      <div class="totem__texto">
+        <h2 class="titulo-seccion" id="totem-titulo">Que tu cliente haga el pedido solo.</h2>
+        <p class="bajada">
+          Un tótem o una tableta en tu local: arma su pedido, paga con un QR y el pedido llega a
+          Despacho ya pagado. Hoy está disponible para restaurantes.
+        </p>
+        <ol class="pasos">
+          @for (p of totemPasos; track p.titulo) {
+            <li class="pasos__item" data-entra>
+              <h3 class="pasos__titulo">{{ p.titulo }}</h3>
+              <p class="pasos__texto">{{ p.texto }}</p>
+            </li>
+          }
+        </ol>
+      </div>
+
+      <div
+        class="totem__escena"
+        role="img"
+        aria-label="Ejemplo: un tótem muestra el QR Bre-B de un pedido de 32.000 pesos y el pedido aparece en Despacho como pagado"
+      >
+        <div class="totem-aparato" aria-hidden="true">
+          <div class="totem-pantalla" data-ui>
+            <p class="totem-pantalla__cabeza"><b>Tu pedido</b><span>Para llevar</span></p>
+            <ul class="totem-pantalla__lineas">
+              <li><span>1 × Hamburguesa doble</span><span>$25.000</span></li>
+              <li><span>1 × Limonada</span><span>$7.000</span></li>
+            </ul>
+            <svg class="totem-qr" viewBox="-2 -2 29 29" focusable="false">
+              <rect x="-2" y="-2" width="29" height="29" fill="#fff" />
+              <path [attr.d]="trazoQr" fill="#0f1113" />
+            </svg>
+            <p class="totem-pantalla__pie">Escanea con tu app del banco <b>$32.000</b></p>
+          </div>
+          <span class="totem-pie"></span>
+        </div>
+
+        <div class="despacho-pedido" data-ui aria-hidden="true">
+          <p class="despacho-pedido__cabeza"><b>Despacho</b><span>1 nuevo</span></p>
+          <div class="despacho-pedido__ficha">
+            <p class="despacho-pedido__fila">
+              <b>Pedido #0114</b><span class="etiqueta-tot">Tótem</span>
+            </p>
+            <p class="despacho-pedido__fila">
+              <span>Para llevar · $32.000</span
+              ><span class="sello"
+                ><svg viewBox="0 0 20 20" focusable="false">
+                  <path
+                    d="M4.5 10.5 8.5 14.5 15.5 6"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  /></svg
+                >Pagado</span
+              >
+            </p>
+            <span class="despacho-pedido__boton">Confirmar y enviar a cocina</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ 7 · EL CERTIFICADO DIGITAL ═══════════════════════════
+       Para facturar ante la DIAN se necesita un certificado digital. Aquí se explica y se enseña
+       cómo se pide desde la plataforma. Precio y plazos NO se escriben: están por decidir (ver
+       `CERTIFICADO` en el .ts).
+  -->
+  <section class="certificado" id="certificado" aria-labelledby="certificado-titulo">
+    <div class="marco certificado__marco">
+      <div class="certificado__texto">
+        <h2 class="titulo-seccion" id="certificado-titulo">
+          Tu certificado digital, desde EscalApp.
+        </h2>
+        <p class="bajada">
+          Para facturar electrónicamente ante la DIAN, cada negocio firma sus facturas con un
+          certificado digital. Normalmente lo tramita el dueño por su cuenta; con EscalApp lo pides
+          dentro de la plataforma.
+        </p>
+        @if (certificado.nota) {
+          <p class="certificado__nota">{{ certificado.nota }}</p>
+        }
+      </div>
+
+      <div class="certificado__panel" data-ui>
+        <p class="certificado__cabeza">
+          <b>Certificado digital</b>
+          @if (certificado.etiqueta) {
+            <span class="certificado__etiqueta">{{ certificado.etiqueta }}</span>
+          }
+        </p>
+        <ol class="pasos">
+          @for (p of certificado.pasos; track p.titulo) {
+            <li class="pasos__item" data-entra>
+              <h3 class="pasos__titulo">{{ p.titulo }}</h3>
+              <p class="pasos__texto">{{ p.texto }}</p>
+            </li>
+          }
+        </ol>
+      </div>
     </div>
   </section>
 
