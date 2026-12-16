@@ -83,7 +83,11 @@ interface Oficio {
   nota: string;
   pulpo: { src: string; ancho: number; alto: number };
   isotipo: string;
-  /** La mini tarjeta del caso: la pieza de interfaz propia del oficio. */
+  /**
+   * La mini tarjeta del caso: la pieza de interfaz propia del oficio. `cifra` es el RESULTADO
+   * («Enviado a cocina»), nunca un monto: en una píldora de color, un monto se lee como el precio
+   * del plan (dueño, 2026-12-16).
+   */
   caso: { estado?: string; titulo: string; detalle: string; cifra: string };
   /** La frase que le habla a ese dueño. */
   gancho: string;
@@ -112,7 +116,7 @@ const OFICIOS: Oficio[] = [
     caso: {
       titulo: 'Mesa 4 · 3 personas',
       detalle: '2 × Bandeja paisa, 1 × Jugo de mora',
-      cifra: '$ 48.000',
+      cifra: 'Enviado a cocina',
     },
     gancho: 'El pedido llega solo a tu caja.',
     quienes: 'Restaurantes, comidas rápidas, cafeterías y bares',
@@ -265,7 +269,8 @@ const pesos = (v: number) => `$${new Intl.NumberFormat('es-CO').format(v)}`;
 
 /**
  * «Un sistema, todo conectado»: UN cobro recorriendo el sistema. Cada paso dice qué pasa y el dato
- * que le llega del anterior (la misma mesa 4 de principio a fin), para que se vea la conexión.
+ * que le llega del anterior (el mismo pedido #0113 de la portada), para que se vea la conexión.
+ * Sin montos: una cifra suelta en una página de precios se lee como lo que cuesta EscalApp.
  */
 interface Paso {
   modulo: string;
@@ -276,12 +281,12 @@ interface Paso {
 const RECORRIDO: Paso[] = [
   {
     modulo: 'Caja',
-    dato: 'Mesa 4 · $48.000',
+    dato: 'Pedido #0113 · Cobrado',
     texto: 'Cobras en efectivo, tarjeta o transferencia y cierras la caja con el arqueo hecho.',
   },
   {
     modulo: 'Inventario',
-    dato: '−2 panes · −300 g de carne',
+    dato: '−1 pan · −300 g de carne',
     texto: 'La venta descuenta lo que gastó. Ves qué se acaba y cuánto ganas en cada plato.',
   },
   {

@@ -1446,6 +1446,19 @@ a.logo:active {
   font-weight: 600;
 }
 
+/* En las escenas de pagos y tótem el rótulo dice QUÉ es («Pedido de ejemplo») y se lee de un
+   vistazo: con «Ejemplo» en 12 px gris, quien buscaba el precio leía el total como lo que cuesta
+   EscalApp (dueño, 2026-12-16). Un escalón de tono, sin borde. */
+.ejemplo--escena {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  color: var(--es-text-primary);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
 .fam__caso {
   position: relative;
 }
