@@ -40,7 +40,7 @@
   &:hover,
   &:focus-visible {
     border-color: var(--color-primary);
-    background: color-mix(in oklab, var(--color-primary) 6%, var(--color-surface));
+    background: color-mix(in oklab, var(--color-frailejon) 6%, var(--color-surface));
   }
 
   &__titulo {

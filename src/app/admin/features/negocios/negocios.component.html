@@ -1369,6 +1369,7 @@
     >
       <app-modal-cabecera
         icono="power"
+        [tono]="n.estado === 'A' ? 'peligro' : null"
         [titulo]="n.estado === 'A' ? 'Desactivar negocio' : 'Activar negocio'"
         tituloId="neg-est-title"
         [bloqueado]="actionId() !== null"
@@ -1436,7 +1437,7 @@
 @if (eliminarDe(); as n) {
   <div class="neg-modal es-modal" (click)="cancelarEliminar()">
     <div
-      class="neg-modal__card es-modal__tarjeta neg-modal__card--md"
+      class="neg-modal__card es-modal__tarjeta neg-modal__card--md neg-modal__card--del"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="neg-del-title"
@@ -1444,6 +1445,7 @@
     >
       <app-modal-cabecera
         icono="trash-2"
+        tono="peligro"
         [titulo]="'Eliminar «' + n.nombre + '»'"
         tituloId="neg-del-title"
         [bloqueado]="eliminando()"
@@ -1568,7 +1570,19 @@
         }
       </div>
 
+      <!-- Pie: la salida suave («Inactivar en su lugar») a la izquierda; Cancelar y Eliminar a la
+           derecha. En el celular se apilan con Eliminar abajo, a todo el ancho. -->
       <footer class="neg-modal__foot neg-del__foot">
+        @if (n.estado === 'A') {
+          <button
+            type="button"
+            class="btn btn--ghost neg-del__alterna"
+            (click)="inactivarEnVezDeEliminar()"
+            [disabled]="eliminando()"
+          >
+            <lucide-icon name="power" [size]="16" aria-hidden="true" /> Inactivar en su lugar
+          </button>
+        }
         <button
           type="button"
           class="btn btn--outline"
@@ -1577,16 +1591,6 @@
         >
           Cancelar
         </button>
-        @if (n.estado === 'A') {
-          <button
-            type="button"
-            class="btn btn--secondary"
-            (click)="inactivarEnVezDeEliminar()"
-            [disabled]="eliminando()"
-          >
-            <lucide-icon name="power" [size]="16" aria-hidden="true" /> Inactivar en su lugar
-          </button>
-        }
         <button
           type="button"
           class="btn neg-btn--danger"

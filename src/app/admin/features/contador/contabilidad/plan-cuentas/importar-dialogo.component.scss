@@ -15,7 +15,7 @@
   padding: var(--spacing-md) var(--spacing-lg);
   border: 1.5px dashed var(--color-border-strong);
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-primary) 3%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-frailejon) 3%, var(--color-surface));
   color: var(--color-text-primary);
   font: inherit;
   text-align: left;
@@ -29,7 +29,7 @@
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
       border-color: var(--color-primary);
-      background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+      background: color-mix(in srgb, var(--color-frailejon) 6%, var(--color-surface));
     }
   }
 
@@ -54,8 +54,8 @@
   width: 44px;
   height: 44px;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-frailejon) 12%, transparent);
+  color: var(--color-frailejon-texto);
 }
 
 .imp__zona-texto {
@@ -203,7 +203,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+      background: color-mix(in srgb, var(--color-frailejon) 8%, transparent);
     }
   }
 

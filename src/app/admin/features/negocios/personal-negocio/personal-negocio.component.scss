@@ -140,8 +140,8 @@
       color: var(--color-error);
     }
     &--admin {
-      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-      color: var(--color-primary);
+      background: color-mix(in srgb, var(--color-frailejon) 12%, transparent);
+      color: var(--color-frailejon-texto);
     }
   }
 
@@ -189,7 +189,7 @@
     padding: 0.875rem;
     border: 1px dashed var(--color-border);
     border-radius: 0.5rem;
-    background: color-mix(in srgb, var(--color-primary) 4%, transparent);
+    background: color-mix(in srgb, var(--color-frailejon) 4%, transparent);
   }
 
   &__campo {

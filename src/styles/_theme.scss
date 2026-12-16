@@ -9,16 +9,19 @@
 // Versión sobria de la identidad Magma (la de la portada). Plan:
 // entregables/maquetas/identidad-magma/PLAN-panel.md §3 y §9.
 //
-// JERARQUÍA DE COLOR (ronda 3, 2026-12-11 — el dueño: «no queda muy bien ese color naranja en el
-// sistema… contrasta mucho; si este verde es a propósito, podemos darle más uso»):
+// JERARQUÍA DE COLOR (ronda 3, 2026-12-11; ronda 4, 2026-12-16 — el dueño eligió el botón
+// principal en BASALTO; lámina: entregables/maquetas/identidad-magma/boton-principal/):
 //
-//   BASALTO / NOCHE  (#0f1113 · #1e2124)  la ESTRUCTURA. Texto, barra lateral, botón con borde,
-//                    el activo del filtro segmentado, la cabecera oscura de la tarjeta de negocio.
-//                    Es lo que más pesa en la pantalla y no pide atención.
-//   FRAILEJÓN        (#4d8072 · relleno #3f6f62 · texto #2f5248 · fondo #e8f1ee)  la ACCIÓN y la
-//                    INTERACCIÓN. Botón principal, enlaces, foco, pestaña elegida, el paso del ratón
-//                    y la selección de filas, avatares de iniciales, insignias de conteo, la serie
-//                    base de las gráficas. Verde frío y apagado: acompaña a la noche sin chocar.
+//   BASALTO / NOCHE  (#0f1113 · #1e2124)  la ESTRUCTURA y el BOTÓN PRINCIPAL. Texto, barra
+//                    lateral, botón con borde, la cabecera oscura de la tarjeta de negocio y el
+//                    botón relleno (`--color-boton`, basalto con letra blanca 16,2:1).
+//                    Lo ELEGIDO de un grupo (filtro, segmento, página) NO va relleno de basalto:
+//                    es frailejón tenue con anillo frailejón-600 de 1,5 px, para que no se
+//                    confunda con un botón.
+//   FRAILEJÓN        (#4d8072 · relleno #3f6f62 · texto #2f5248 · fondo #e8f1ee)  la
+//                    INTERACCIÓN. Enlaces, foco, pestaña elegida, el paso del ratón y la selección
+//                    de filas, avatares de iniciales, insignias de conteo, casillas e interruptores,
+//                    la serie base de las gráficas. Verde frío y apagado: acompaña a la noche.
 //   MAGMA            (#e8401f)  la MARCA, escasa: el logo, la raya del ítem activo del menú, la
 //                    insignia «Nuevo», el dato que la pantalla quiere señalar (una serie de una
 //                    gráfica; la cabecera de la tarjeta destacada ya NO) y el filo de la tarjeta de EscalApp. Nunca un
@@ -33,13 +36,15 @@
 // Contrastes medidos sobre blanco: noche #0f1113 18,9:1 · basalto #1e2124 16,2:1 · #3f4449
 // 8,9:1 · roca #5b6167 6,3:1 (5,8:1 sobre el fondo #f4f4f2) · magma-600 #b02d12 6,5:1 (texto
 // naranja, solo el dato urgente) · borde de campo #868c92 3,4:1 · blanco sobre frailejón-600
-// #3f6f62 5,7:1 (botón; el #4d8072 da 4,52 y con el hover no llegaba) · frailejón-600 como texto
+// #3f6f62 5,7:1 (casillas; el #4d8072 da 4,52) · blanco sobre basalto #1e2124 16,2:1 (botón) y sobre
+// #3a3f44 10,6:1 (botón al pasar el ratón) · frailejón-600 como texto
 // 5,7:1 (enlace) · frailejón-texto #2f5248 sobre su fondo #e8f1ee 7,5:1 (avatares, conteos). El MAGMA #e8401f da 4,05:1: sirve para contornos,
 // rayas y rellenos con texto NOCHE encima (4,67:1), NUNCA como texto blanco sobre magma ni como
 // texto naranja normal.
 :root {
   // --- Colores principales ---
-  // «Primary» es la ACCIÓN: el botón principal en basalto con texto blanco (16,2:1). No es naranja.
+  // «Primary» es el BASALTO de la estructura (texto fuerte, bordes, marcas) y, desde la ronda 4, el
+  // color del botón principal (`--color-boton` lo toma de aquí). No es naranja ni frailejón.
   --color-primary: #1e2124;
   --color-primary-hover: #2a2e32;
   --color-primary-light: #868c92; // roca clara: solo relleno (barras, fondos tenues), nunca texto
@@ -89,13 +94,28 @@
   // Ronda 3: el filo de los ESTRATOS (tres rayas rescoldo/magma/ladrillo) salió del panel —modales
   // y barra lateral—: al dueño no le gustaron. Sigue en la portada, que tiene sus propios `--es-*`.
 
-  // --- Botón principal en FRAILEJÓN (ronda 3) ---
-  // Ronda 2 lo puso en magma con letra noche; al dueño no le gustó («contrasta mucho»). Ahora
-  // frailejón-600 con texto blanco (5,7:1) y al pasar el ratón se oscurece (7,5:1).
-  // `--color-primary` NO cambia: es basalto y se usa como texto y borde en ~150 sitios.
-  --color-boton: var(--color-frailejon-600);
-  --color-boton-hover: var(--color-frailejon-700);
+  // --- Botón principal en BASALTO (ronda 4, 2026-12-16, decisión del dueño) ---
+  // Ronda 2 lo puso en magma con letra noche («contrasta mucho»); la ronda 3, en frailejón. El dueño
+  // eligió basalto: solo cambia el BOTÓN; enlaces, foco, pestaña, fila y casillas siguen frailejón.
+  //   normal     #1e2124 con blanco 16,2:1
+  //   hover      #3a3f44 con blanco 10,6:1 — se ACLARA para que se vea el cambio (oscurecer a la
+  //              noche #0f1113 casi no se nota: 1,17:1 contra el normal)
+  //   presionado #0f1113 + anillo interior claro: se distingue aunque se apague el `scale`
+  //              (movimiento reducido); 1,78:1 contra el hover
+  //   foco       la MISMA regla de todo el panel: anillo frailejón-600 con separación blanca de
+  //              2 px (`--foco-boton` = `--focus-ring`); sobre el basalto la franja blanca lo despega
+  //   deshabilitado  fondo #d5d7d9 con borde fino y texto #4f555a (5,2:1; el #5b6167 daba 4,3):
+  //              se lee «no disponible» sin opacidad
+  --color-boton: var(--color-primary);
+  --color-boton-hover: #3a3f44;
+  --color-boton-press: #0f1113;
+  --boton-press-anillo: inset 0 0 0 2px rgba(255, 255, 255, 0.16);
   --color-on-boton: #ffffff;
+  --color-foco-boton: var(--color-focus);
+  --foco-boton: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-foco-boton);
+  --color-boton-deshabilitado: #d5d7d9;
+  --color-on-boton-deshabilitado: #4f555a;
+  --boton-deshabilitado-borde: inset 0 0 0 1px #bfc2c5; // se ve sobre el #d5d7d9 y sobre blanco
 
   // --- Fondo y superficies ---
   --color-bg: #f4f4f2;
@@ -406,8 +426,7 @@ a.btn:not(.btn--link) {
 
   // Se conserva aunque ya sea el comportamiento de la base: decirlo en el marcado es lo que
   // hace que un botón principal se lea como tal sin abrir la hoja de estilos.
-  // Frailejón con letra blanca (ronda 3). El foco va en NOCHE: un anillo frailejón alrededor de
-  // un botón frailejón no se vería.
+  // Basalto con letra blanca (ronda 4); al pasar el ratón se ACLARA a #3a3f44.
   &--primary {
     background-color: var(--color-boton);
     color: var(--color-on-boton);
@@ -419,28 +438,54 @@ a.btn:not(.btn--link) {
     }
   }
 
-  &:not([class*='btn--']):focus-visible,
-  &--primary:focus-visible {
-    box-shadow:
-      0 0 0 2px var(--color-surface),
-      0 0 0 4px var(--color-text-primary);
+  // Todo botón RELLENO de basalto (sin modificador, `--primary`, `--sm`, `--lg`): presionado, foco
+  // y deshabilitado comunes. Quedan fuera `--outline`, `--secondary`, `--ghost`, `--link` y
+  // `--peligro`, que tienen los suyos.
+  $sin-relleno: '.btn--outline, .btn--secondary, .btn--ghost, .btn--link, .btn--peligro';
+
+  &:not([class*='btn--']),
+  &--primary:not(#{$sin-relleno}),
+  &--sm:not(#{$sin-relleno}),
+  &--lg:not(#{$sin-relleno}) {
+    // Presionado: la noche más un anillo interior claro. Se distingue del hover por color, así
+    // que sigue diciendo «oído» aunque el movimiento reducido apague el `scale`.
+    &:active:not(:disabled) {
+      background-color: var(--color-boton-press);
+      box-shadow: var(--boton-press-anillo);
+    }
+
+    // Foco: el anillo frailejón de todo el panel, con separación blanca (se ve sobre el basalto).
+    &:focus-visible {
+      box-shadow: var(--foco-boton);
+    }
+
+    // Deshabilitado con su propio color (no opacidad): gris #d5d7d9 con texto #4f555a (5,2:1).
+    &:disabled {
+      opacity: 1;
+      background-color: var(--color-boton-deshabilitado);
+      color: var(--color-on-boton-deshabilitado);
+      box-shadow: var(--boton-deshabilitado-borde);
+    }
   }
 
+  // Con borde GRIS y texto noche (ronda 4): con el borde noche, «Cancelar» parecía la acción
+  // principal junto a un «Siguiente» deshabilitado. Al pasar el ratón NO se rellena de basalto,
+  // solo toma el gris del paso.
   &--outline {
     background-color: transparent;
-    color: var(--color-primary);
-    border: 1px solid var(--color-primary);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border-strong);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
-        background-color: var(--color-primary);
-        color: var(--color-on-primary);
+        background-color: var(--color-surface-hover);
+        color: var(--color-text-primary);
       }
     }
   }
 
   // Secundario: misma presencia que el principal pero sin relleno (superficie, anillo del borde
-  // fuerte y texto violeta). Para la segunda acción de una zona, o la que no conviene empujar.
+  // fuerte y texto basalto). Para la segunda acción de una zona, o la que no conviene empujar.
   &--secondary {
     background-color: var(--color-surface);
     color: var(--color-primary);
@@ -514,6 +559,11 @@ a.btn:not(.btn--link) {
     padding: 6px var(--spacing-md);
     font-size: var(--font-size-sm);
     gap: 6px;
+
+    // Con el dedo, 44 px aunque sea el botón pequeño de una fila.
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
   }
 
   &:disabled {
@@ -528,6 +578,10 @@ a.btn:not(.btn--link) {
   min-height: 32px;
   padding: 6px var(--spacing-md);
   gap: 6px;
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
 }
 
 // --- Input base ---
@@ -764,8 +818,25 @@ a.btn:not(.btn--link) {
   &--neutral {
     --estado: var(--color-neutral);
   }
+  // Identidad (el plan de un negocio): frailejón tenue, como los avatares (ronda 4). Va siempre
+  // «suave» (sin anillo): con anillo parecía un botón.
   &--primary {
-    --estado: var(--color-primary);
+    --estado: var(--color-frailejon-texto);
+    background-color: var(--color-frailejon-bg);
+    border-radius: var(--radius-full);
+    box-shadow: none;
+    font-weight: 500;
+  }
+
+  // «Suave» (ronda 4): un dato que acompaña («1 factura por cobrar», «Sin configurar»), no un
+  // control. Sin anillo, fondo tenue de su tono, texto oscuro, píldora y peso 500. El anillo
+  // queda SOLO para lo elegido de un grupo.
+  &--suave {
+    color: color-mix(in oklab, var(--estado) 88%, black);
+    background-color: color-mix(in oklab, var(--estado) 12%, white);
+    border-radius: var(--radius-full);
+    box-shadow: none;
+    font-weight: 500;
   }
   // «Nuevo» (Magma): la insignia del dato nuevo es de las pocas manchas magma permitidas. Relleno
   // magma con texto NOCHE (4,67:1); nunca texto blanco sobre magma.
@@ -1314,6 +1385,19 @@ html:has([aria-modal='true']) {
       color: var(--color-on-primary);
     }
   }
+
+  // Presionado: un paso más oscuro que el hover, para que se distinga sin el `scale`.
+  &:active:not(:disabled) {
+    background-color: color-mix(in oklab, var(--color-error) 75%, black);
+  }
+
+  // Deshabilitado como el principal: gris con texto roca, sin opacidad.
+  &:disabled {
+    opacity: 1;
+    background-color: var(--color-boton-deshabilitado);
+    color: var(--color-on-boton-deshabilitado);
+    box-shadow: var(--boton-deshabilitado-borde);
+  }
 }
 
 // --- Tabla ---
@@ -1559,9 +1643,24 @@ html:has([aria-modal='true']) {
   }
 }
 
+// Elegido: frailejón tenue con anillo frailejón-600 de 1,5 px y texto frailejón oscuro (ronda 4).
+// Antes era relleno de noche, y con el botón principal en basalto parecía un botón más; en blanco
+// con anillo basalto se confundía con «Pausar» o «Exportar CSV». El mismo patrón llevan la página
+// actual del paginador, el modo de `neg-user-mode` y el chip elegido de la personalidad.
+// OJO: un `.ui-filtro` FUERA de `.ui-filtros` saldría con el `.ui-filtro--on` de `_pestanas.scss`
+// (relleno basalto). Ese archivo es copia del de restaurante_app y no se toca: envolver siempre en
+// `.ui-filtros`.
 .ui-filtros .ui-filtro.ui-filtro--on {
-  background: var(--color-sidebar-bg);
-  color: var(--color-sidebar-text-strong);
+  background: var(--color-frailejon-bg);
+  color: var(--color-frailejon-texto);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px var(--color-frailejon-600);
+
+  &:focus-visible {
+    box-shadow:
+      inset 0 0 0 1.5px var(--color-frailejon-600),
+      var(--focus-ring);
+  }
 }
 
 .ui-filtros .ui-filtro .ui-filtro__n.ui-filtro__n {
@@ -1577,7 +1676,15 @@ html:has([aria-modal='true']) {
 }
 
 .ui-filtros .ui-filtro.ui-filtro--on .ui-filtro__n.ui-filtro__n {
-  color: var(--color-sidebar-text);
+  color: var(--color-frailejon-texto);
+}
+
+// Conteo de la pestaña elegida («Activos 28»): frailejón tenue, como los avatares (ronda 4). Va
+// aquí con más peso porque `_pestanas.scss` (copia del de restaurante_app, no se toca) lo pinta de
+// noche y se carga después.
+.ui-pestana.ui-pestana--on .ui-pestana__n.ui-pestana__n {
+  background: var(--color-frailejon-bg);
+  color: var(--color-frailejon-texto);
 }
 
 // Celular: la bandeja ocupa el ancho y, si los botoncitos no caben, se desplaza de lado (lo que
@@ -2011,6 +2118,11 @@ app-admin-layout select:not([multiple]):not([size]) {
   line-height: 0;
   cursor: default;
   user-select: none;
+
+  // Acción destructiva: el carmesí del botón de peligro del pie (`tono="peligro"`).
+  &--peligro {
+    color: var(--color-error);
+  }
 }
 
 // Avatar de una persona: 48 px, iniciales en frailejón-texto sobre su fondo (7,5:1). Ronda 3.

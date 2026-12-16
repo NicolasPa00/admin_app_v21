@@ -312,10 +312,10 @@
   }
 
   &--info {
-    background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+    background: color-mix(in srgb, var(--color-info) 8%, var(--color-surface));
 
     lucide-icon {
-      color: var(--color-primary);
+      color: var(--color-info);
     }
   }
 

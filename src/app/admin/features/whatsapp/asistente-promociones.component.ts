@@ -66,7 +66,7 @@ const ESTADOS: Record<EstadoCampana, { texto: string; tono: string }> = {
   PENDIENTE_PLANTILLA: { texto: 'Esperando a WhatsApp', tono: 'warning' },
   LISTA: { texto: 'Lista', tono: 'info' },
   PROGRAMADA: { texto: 'Programada', tono: 'info' },
-  ENVIANDO: { texto: 'Enviando', tono: 'primary' },
+  ENVIANDO: { texto: 'Enviando', tono: 'info' },
   PAUSADA: { texto: 'En pausa', tono: 'warning' },
   ENVIADA: { texto: 'Enviada', tono: 'success' },
   CANCELADA: { texto: 'Cancelada', tono: 'neutral' },

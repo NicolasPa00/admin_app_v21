@@ -227,7 +227,7 @@
 
   &--on {
     border-color: var(--color-primary);
-    background-color: color-mix(in oklab, var(--color-primary) 6%, var(--color-surface));
+    background-color: color-mix(in oklab, var(--color-frailejon) 6%, var(--color-surface));
   }
 
   &__texto {
@@ -270,9 +270,10 @@
   border-radius: var(--radius-pieza);
   color: var(--color-on-primary);
 
+  // Marcada en frailejón, como las casillas nativas (`accent-color`) (ronda 4).
   .pr-segmento--on & {
-    border-color: var(--color-primary);
-    background-color: var(--color-primary);
+    border-color: var(--color-frailejon-600);
+    background-color: var(--color-frailejon-600);
   }
 
   // lucide-icon es en línea: sin esto el SVG se sienta en la línea base y la palomita baja.
@@ -365,7 +366,7 @@
 }
 
 #pr-imagen:focus-visible + .pr-archivo {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -376,8 +377,8 @@
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-frailejon-texto);
+  background: color-mix(in srgb, var(--color-frailejon) 12%, transparent);
 }
 
 .pr-archivo__mini {

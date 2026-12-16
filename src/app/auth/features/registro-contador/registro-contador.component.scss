@@ -35,8 +35,8 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  color: var(--color-primary);
-  background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-frailejon-texto);
+  background-color: color-mix(in srgb, var(--color-frailejon) 12%, transparent);
 }
 
 .rc-titulo {
@@ -70,8 +70,8 @@
 
   &--info {
     color: var(--color-text-primary);
-    background-color: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
-    border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
+    background-color: color-mix(in srgb, var(--color-frailejon) 8%, var(--color-surface));
+    border: 1px solid color-mix(in srgb, var(--color-frailejon) 30%, transparent);
   }
 }
 
@@ -113,7 +113,7 @@
   border-radius: var(--radius-md, 8px);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-focus);
     outline-offset: 1px;
   }
 

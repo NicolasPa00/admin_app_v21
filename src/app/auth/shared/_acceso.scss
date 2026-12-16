@@ -28,8 +28,10 @@
   --l-tinta: #0f1113;
   --l-magma: #e8401f;
   --l-magma-suave: #fff0ec;
-  --l-enlace: #b02d12;
-  --l-enlace-hover: #8f2410;
+  // Enlaces en frailejón (ronda 4 del panel): el magma queda para la marca, no para la interacción.
+  // #3f6f62 sobre blanco 5,7:1 · #345c51 (hover) 7,5:1.
+  --l-enlace: #3f6f62;
+  --l-enlace-hover: #345c51;
   --l-foco: #e8401f;
   --l-niebla: #c4c8cc;
   --l-linea: #dfe1e2;

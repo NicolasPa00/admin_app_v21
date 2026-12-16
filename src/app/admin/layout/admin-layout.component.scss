@@ -731,8 +731,9 @@
   height: 32px;
   flex-shrink: 0;
   border-radius: var(--radius-full);
-  background: var(--color-sidebar-bg);
-  color: var(--color-sidebar-text-strong);
+  // Iniciales en frailejón tenue, como los avatares de Usuarios y la Bandeja (ronda 4).
+  background: var(--color-frailejon-bg);
+  color: var(--color-frailejon-texto);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -1156,10 +1157,21 @@
       box-shadow: inset var(--focus-ring);
     }
 
-    // Sin relleno: el rótulo en noche y una raya magma de 2 px arriba marcan dónde se está.
-    &.is-active {
+    // Sin relleno: el rótulo en noche 700 y una raya magma de 2 px arriba marcan dónde se está.
+    // Vale igual para «Más» cuando la página abierta vive dentro de él (ronda 4): raya, ícono y
+    // texto juntos, nunca la raya sola sobre un rótulo gris.
+    &.is-active,
+    &.is-active span {
       color: var(--color-text-primary);
+      font-weight: 700;
+    }
+    &.is-active {
       box-shadow: inset 0 2px 0 var(--color-accent);
+    }
+    &.is-active:focus-visible {
+      box-shadow:
+        inset 0 2px 0 var(--color-accent),
+        inset var(--focus-ring);
     }
   }
 

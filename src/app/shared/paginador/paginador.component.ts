@@ -104,14 +104,27 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
       opacity: 0.4;
       cursor: default;
     }
+    /* Página actual: frailejón tenue con anillo frailejón-600 de 1,5 px, como el filtro elegido
+       (ronda 4); relleno de basalto parecía un botón principal. */
     .pag__btn--on {
-      background: var(--color-primary);
-      border-color: var(--color-primary);
-      color: var(--color-on-primary);
-      font-weight: 600;
+      background: var(--color-frailejon-bg);
+      border-color: transparent;
+      box-shadow: inset 0 0 0 1.5px var(--color-frailejon-600);
+      color: var(--color-frailejon-texto);
+      font-weight: 700;
     }
     .pag__btn--on:hover:not(:disabled) {
-      color: var(--color-on-primary);
+      color: var(--color-frailejon-texto);
+    }
+    /* Foco: el anillo frailejón de todo el panel; la página actual conserva además el suyo. */
+    .pag__btn:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+    .pag__btn--on:focus-visible {
+      box-shadow:
+        inset 0 0 0 1.5px var(--color-frailejon-600),
+        var(--focus-ring);
     }
     .pag__gap {
       padding: 0 0.25rem;
@@ -149,7 +162,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
     .pag__tam select:focus-visible {
       outline: none;
       border-color: var(--color-primary);
-      box-shadow: var(--focus-campo, 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent));
+      box-shadow: var(--focus-campo, 0 0 0 3px color-mix(in srgb, var(--color-frailejon) 18%, transparent));
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

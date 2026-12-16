@@ -69,8 +69,9 @@ import { ModalTecladoDirective } from '../modal-teclado/modal-teclado.directive'
  *
  * ## El color del ícono es UNO
  *
- * Frailejón-600 para todos. El rojo para «eliminar» o el ámbar para «inactivar» los pone el botón de la
- * acción en el pie del modal, no la cabecera.
+ * Frailejón-600 para todos, salvo la acción destructiva (desactivar, eliminar): con
+ * `tono="peligro"` el ícono toma el carmesí del botón de peligro del pie, para que cabecera y botón
+ * digan lo mismo (ronda 4, 2026-12-16).
  *
  * ## Iconos por acción (convención)
  * eliminar → `trash-2` · ver → `eye` · editar → `pencil` · crear/registrar → `plus` ·
@@ -113,7 +114,11 @@ import { ModalTecladoDirective } from '../modal-teclado/modal-teclado.directive'
         @if (avatar()) {
           <span class="es-modal__cab-avatar" aria-hidden="true">{{ avatar() }}</span>
         } @else {
-          <span class="es-modal__cab-icono" aria-hidden="true">
+          <span
+            class="es-modal__cab-icono"
+            [class.es-modal__cab-icono--peligro]="tono() === 'peligro'"
+            aria-hidden="true"
+          >
             <lucide-icon [name]="icono() || 'info'" [size]="20" />
           </span>
         }
@@ -157,6 +162,8 @@ export class ModalCabeceraComponent {
   readonly tituloId = input<string>();
   /** Deshabilita la X mientras hay algo guardándose. */
   readonly bloqueado = input(false);
+  /** `'peligro'`: ícono en el carmesí del botón de peligro (desactivar, eliminar). */
+  readonly tono = input<'peligro' | null>(null);
 
   readonly cerrar = output<void>();
 }

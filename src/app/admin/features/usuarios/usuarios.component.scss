@@ -41,9 +41,10 @@
     box-shadow: inset 0 0 0 1px var(--color-border);
   }
 
+  // Elegida: frailejón tenue, como los avatares (ronda 4).
   .ui-pestana--on .ui-pestana__n {
-    background: var(--color-text-primary);
-    color: var(--color-on-primary);
+    background: var(--color-frailejon-bg);
+    color: var(--color-frailejon-texto);
     box-shadow: none;
   }
 }
@@ -151,14 +152,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* Tinte neutro con la inicial en basalto: acompaña al nombre sin pesar más que él. El
-     azul noche queda para las cabeceras destacadas. */
+  /* Frailejón tenue con la inicial en frailejón oscuro (ronda 4): acompaña al nombre sin pesar
+     más que él, igual que en Inicio y la Bandeja. */
   width: 32px;
   height: 32px;
   flex-shrink: 0;
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
-  color: var(--color-primary);
+  background: var(--color-frailejon-bg);
+  color: var(--color-frailejon-texto);
   font-size: var(--font-size-xs);
   font-weight: 700;
 

@@ -319,12 +319,12 @@
     }
 
     &--marcada {
-      background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      background: color-mix(in srgb, var(--color-frailejon) 10%, transparent);
     }
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+        background: color-mix(in srgb, var(--color-frailejon) 10%, transparent);
       }
     }
   }
@@ -383,8 +383,8 @@
     width: 3.5rem;
     height: 3.5rem;
     border-radius: 0.5rem;
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-frailejon) 12%, transparent);
+    color: var(--color-frailejon-texto);
   }
 
   &__adjunto-datos {
@@ -404,20 +404,46 @@
     }
   }
 
+  // Botón principal suelto: mismos tokens que `.btn` (basalto, ronda 4).
   &__btn-primario {
     flex: 0 0 auto;
     padding: 0.4375rem 0.875rem;
     border: none;
     border-radius: 0.5rem;
-    background: var(--color-primary);
-    color: var(--color-on-primary, #fff);
+    background: var(--color-boton);
+    color: var(--color-on-boton);
     font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      box-shadow 150ms ease;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background: var(--color-boton-hover);
+      }
+    }
+
+    &:active:not(:disabled) {
+      background: var(--color-boton-press);
+      box-shadow: var(--boton-press-anillo);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--foco-boton);
+    }
 
     &:disabled {
-      opacity: 0.6;
-      cursor: default;
+      background: var(--color-boton-deshabilitado);
+      color: var(--color-on-boton-deshabilitado);
+      box-shadow: var(--boton-deshabilitado-borde);
+      cursor: not-allowed;
+    }
+
+    @media (pointer: coarse) {
+      min-height: 44px;
     }
   }
 }
@@ -508,7 +534,7 @@
   border-radius: 0.5rem;
 
   &--editando {
-    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    background: color-mix(in srgb, var(--color-frailejon) 10%, transparent);
   }
 }
 

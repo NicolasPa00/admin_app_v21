@@ -371,8 +371,9 @@
         transition: transform 160ms var(--ease-out);
       }
 
+      // Encendido en frailejón, como las casillas (`accent-color`): es interacción (ronda 4).
       &:checked {
-        background: var(--color-primary);
+        background: var(--color-frailejon-600);
 
         &::after {
           transform: translateX(1.125rem);

@@ -39,8 +39,8 @@
     width: 36px;
     height: 36px;
     border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-frailejon) 12%, transparent);
+    color: var(--color-frailejon-texto);
   }
 
   &__label {
@@ -81,7 +81,7 @@
     text-underline-offset: 2px;
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary);
+      outline: 2px solid var(--color-focus);
       outline-offset: 2px;
       border-radius: 2px;
     }
@@ -179,7 +179,7 @@
 
 /* «Ingresos − gastos»: cifra grande y la advertencia de que es indicativa. */
 .rs__tarjeta--resultado {
-  border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+  border-color: color-mix(in srgb, var(--color-frailejon) 30%, var(--color-border));
 }
 
 .rs__valor--negativo {

@@ -513,7 +513,7 @@
   height: 36px;
   flex-shrink: 0;
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  background: color-mix(in srgb, var(--color-frailejon) 12%, transparent);
   color: var(--color-primary);
 
   &--danger {
@@ -543,6 +543,18 @@
     &:hover:not(:disabled) {
       background-color: color-mix(in srgb, var(--color-error) 85%, black);
     }
+  }
+
+  // Presionado más oscuro que el hover; deshabilitado como el principal (ronda 4).
+  &:active:not(:disabled) {
+    background-color: color-mix(in oklab, var(--color-error) 75%, black);
+  }
+
+  &:disabled {
+    opacity: 1;
+    background-color: var(--color-boton-deshabilitado);
+    color: var(--color-on-boton-deshabilitado);
+    box-shadow: var(--boton-deshabilitado-borde);
   }
 }
 
@@ -664,13 +676,13 @@
   gap: var(--spacing-xs) var(--spacing-sm);
   margin-top: var(--spacing-md);
   padding: var(--spacing-sm) var(--spacing-md);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-frailejon) 25%, transparent);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+  background: color-mix(in srgb, var(--color-frailejon) 6%, transparent);
 }
 
 .neg-vig__icon {
-  color: var(--color-primary);
+  color: var(--color-frailejon-texto);
 }
 
 .neg-vig__rango {
@@ -889,15 +901,24 @@
     }
   }
 
+  // Elegido: frailejón tenue con anillo frailejón-600 de 1,5 px, como el filtro elegido (ronda 4).
   &--active {
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    border-color: var(--color-primary);
+    background: var(--color-frailejon-bg);
+    color: var(--color-frailejon-texto);
+    border-color: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--color-frailejon-600);
   }
 
   &:focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);
+  }
+
+  // Con foco, lo elegido conserva su anillo y suma el de foco.
+  &--active:focus-visible {
+    box-shadow:
+      inset 0 0 0 1.5px var(--color-frailejon-600),
+      var(--focus-ring);
   }
 }
 
@@ -971,8 +992,8 @@
   gap: var(--spacing-sm);
   margin-top: var(--spacing-xs);
   padding: var(--spacing-sm) var(--spacing-md);
-  background: rgba(var(--color-primary-rgb), 0.08);
-  border: 1px solid rgba(var(--color-primary-rgb), 0.25);
+  background: color-mix(in srgb, var(--color-frailejon) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-frailejon) 25%, transparent);
   border-radius: var(--radius-md);
 }
 
@@ -1095,8 +1116,8 @@
 .neg__tabs {
   margin-bottom: var(--spacing-md);
 
-  // El conteo es texto, no cápsula: gris en la pestaña quieta, del color de la marca en la activa.
-  // Así «Inactivos 0» no deja un cero suelto dentro de un óvalo.
+  // El conteo es texto en la pestaña quieta (gris) y cápsula frailejón tenue en la elegida.
+  // Así «Inactivos 0» no deja un cero suelto dentro de un óvalo gris.
   .ui-pestana__n {
     min-width: 0;
     padding: 0;
@@ -1105,10 +1126,14 @@
     color: var(--color-text-secondary);
   }
 
+  // Elegida: cápsula frailejón tenue, como los avatares y el resto de conteos (ronda 4).
   .ui-pestana--on .ui-pestana__n {
-    background: none;
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: var(--radius-full);
+    background: var(--color-frailejon-bg);
     font-weight: 600;
-    color: var(--color-primary);
+    color: var(--color-frailejon-texto);
   }
 }
 
@@ -1291,8 +1316,33 @@
 }
 
 // Tres botones en el pie: en móvil se apilan para que ninguno quede truncado.
+.neg-modal__card--del {
+  width: min(640px, calc(100vw - 2rem));
+}
+
+// Una fila en pantalla ancha: «Inactivar en su lugar» a la izquierda, Cancelar y Eliminar a la
+// derecha. En el celular, apilados con Eliminar abajo a todo el ancho (la acción que pesa, lejos
+// del pulgar que pasa de largo).
 .neg-del__foot {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
+
+  .neg-del__alterna {
+    margin-right: auto;
+  }
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: stretch;
+
+    .neg-del__alterna {
+      margin-right: 0;
+    }
+
+    > .btn {
+      width: 100%;
+    }
+  }
 }
 
 // ════════════ Línea de tiempo del historial ════════════
