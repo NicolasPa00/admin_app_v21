@@ -58,8 +58,10 @@ export const TRAMOS_FE: TramoFe[] = [
     tope: 10000,
     base: 59999,
     asistente: 89999,
-    codigoBase: 'EMPRENDEDOR_FE_10000',
-    codigoAsistente: 'EMPRESARIAL_10000',
+    // Nacen con la migración de la tarifa 2027 (1 de enero): hasta entonces el pie manda a
+    // WhatsApp. Ese día, poner 'EMPRENDEDOR_FE_10000' / 'EMPRESARIAL_10000'.
+    codigoBase: null,
+    codigoAsistente: null,
   },
   {
     nombre: 'Ilimitada',
