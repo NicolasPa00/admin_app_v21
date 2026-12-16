@@ -27,7 +27,7 @@ import {
   sufijoCiclo,
 } from '../shared/ciclo';
 import { CicloSelectorComponent } from '../shared/ciclo-selector.component';
-import { PRIMER_TRAMO_BASE, TRAMOS_FE } from '../shared/facturacion';
+import { PRECIO_EMPRENDEDOR, PRIMER_TRAMO_BASE, TRAMOS_FE } from '../shared/facturacion';
 import { TemaSelectorComponent } from '../shared/tema-selector.component';
 import { PruebaGratisStore } from '../shared/prueba-gratis.store';
 import { environment } from '../../../environments/environment';
@@ -320,7 +320,7 @@ const PLANES_INICIO: PlanInicio[] = [
   {
     id: 'base',
     nombre: 'Emprendedor',
-    mensual: 19999,
+    mensual: PRECIO_EMPRENDEDOR,
     que: 'El sistema completo para operar tu negocio desde el primer día.',
     incluye: [
       '15 usuarios y 1 caja',
@@ -333,7 +333,7 @@ const PLANES_INICIO: PlanInicio[] = [
   {
     id: 'asistente',
     nombre: 'Emprendedor con asistente',
-    mensual: 49999,
+    mensual: TRAMOS_FE[0].asistente,
     que: 'Todo lo del Emprendedor y un asistente de IA que atiende tu WhatsApp.',
     incluye: [
       'Usuarios ilimitados y 2 cajas',

@@ -15,6 +15,7 @@ import { SeoService } from '../../core/services/seo.service';
 import { montarEntradas } from '../shared/entradas';
 import { abrirPruebaSiLaPiden } from '../shared/abrir-prueba';
 import {
+  PRECIO_EMPRENDEDOR,
   PlanFe,
   TRAMOS_FE,
   calcularFe,
@@ -244,7 +245,7 @@ const PLANES: Plan[] = [
   {
     id: 'base',
     nombre: 'Emprendedor',
-    mensual: 19999,
+    mensual: PRECIO_EMPRENDEDOR,
     que: 'El sistema completo para llevar tu agenda desde el primer día.',
     destacados: [
       '15 usuarios y 1 caja incluidos',
@@ -259,7 +260,7 @@ const PLANES: Plan[] = [
   {
     id: 'asistente',
     nombre: 'Emprendedor con asistente',
-    mensual: 49999,
+    mensual: TRAMOS_FE[0].asistente,
     que: 'Un asistente que atiende tu WhatsApp por ti.',
     antesDeLista: 'Todo lo del Emprendedor, más:',
     destacados: [

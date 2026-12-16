@@ -14,6 +14,12 @@
  * aquí, se cambia también en esa migración: lo que se cobra sale de la base, no de esta lista.
  */
 
+/**
+ * El plan Emprendedor (sin asistente ni facturación), al mes. Vive aquí con los paquetes para que
+ * las cuatro landings y `/adquirir` lean la misma cifra.
+ */
+export const PRECIO_EMPRENDEDOR = 19999;
+
 export interface TramoFe {
   /** Cómo se llama el paquete en la tabla: «2.500 documentos», «Ilimitada». */
   nombre: string;
