@@ -577,11 +577,9 @@ export class InicioComponent {
     );
   }
 
-  /**
-   * La página PÚBLICA del torneo con inscripciones abiertas. La raíz de eventos.escalapp.cloud es el
-   * panel del organizador (pide sesión). Cuando haya un listado público de torneos, apuntar ahí.
-   */
-  protected readonly eventosUrl = `${environment.eventosAppUrl}/e/copa-escalapp-relampago`;
+  /** «Ver los eventos» y «Torneos» llevan a la portada de eventos.escalapp.cloud (decisión del
+   *  dueño, 2026-12-15). */
+  protected readonly eventosUrl = `${environment.eventosAppUrl}/`;
   /** Apagados por ahora: el dueño está decidiendo si la franja de aliados va o no. */
   protected readonly aliados = ALIADOS;
   /** Los diez, todos con su sello y el nombre. */
