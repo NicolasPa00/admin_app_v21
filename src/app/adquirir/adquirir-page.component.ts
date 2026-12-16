@@ -17,6 +17,7 @@ import {
   Loader2,
   Lock,
   Mail,
+  MessageSquare,
   Minus,
   Monitor,
   Plus,
@@ -120,6 +121,7 @@ const PASOS: { id: Exclude<Paso, 'resultado'>; etiqueta: string }[] = [
         Loader2,
         Lock,
         Mail,
+        MessageSquare,
         Minus,
         Monitor,
         Plus,
@@ -197,7 +199,7 @@ export class AdquirirPageComponent {
    */
   protected readonly avisoTarifa2027 = computed(() => {
     const p = this.plan();
-    if (!p || !antesDeTarifa2027()) return null;
+    if (!p?.codigo || !antesDeTarifa2027()) return null;
     const mensual = precioMensual2027(p.codigo);
     if (mensual === null) return null;
     const nuevo = precioDelCiclo(mensual, this.ciclo());
@@ -578,8 +580,11 @@ export class AdquirirPageComponent {
     return partes.length ? partes.join(' y ') : null;
   });
 
+  /** Usuarios y cajas tienen su ícono; los paquetes de mensajes del asistente, un chat. */
   protected iconoComplemento(c: ComplementoVendible): string {
-    return c.amplia === 'cajas' ? 'monitor' : 'user-plus';
+    if (c.amplia === 'cajas') return 'monitor';
+    if (c.amplia === 'usuarios') return 'user-plus';
+    return 'message-square';
   }
 
   /**
