@@ -647,8 +647,8 @@ export class AdminDashboardComponent implements OnInit {
 
   /**
    * Quien es SOLO contador entra, recién iniciada la sesión, al Portal contable de la app de su
-   * empresa (`/cuenta/contable`): el restaurante si lleva alguno y, si no, la tienda o la agenda
-   * de citas (2026-12-16). Con varias, a la primera: el portal deja cambiar de empresa. Sin
+   * empresa (`/cuenta/contable`): el restaurante si lleva alguno y, si no, la tienda (2026-12-16;
+   * citas no tiene portal contable, ver `MODULOS_CON_PORTAL_CONTABLE`). Con varias, a la primera: el portal deja cambiar de empresa. Sin
    * ninguna, o si el salto falla, cae en «Mis empresas» (`/admin/contador`): la marca ya está
    * consumida, así que no hay bucle.
    */
@@ -735,14 +735,25 @@ export function restauranteDelContador<T extends { tipoNombre?: string | null }>
 }
 
 /**
+ * Los módulos cuya app trae el PORTAL CONTABLE (`/cuenta/contable`): adonde puede saltar el
+ * contador. Citas (RESERVA) tiene panel pero NO portal contable: el contador caería en «Mi perfil»
+ * sin salida en cada login (juez de cierre, 2026-12-16). Con solo citas, va a «Mis empresas».
+ */
+export const MODULOS_CON_PORTAL_CONTABLE: readonly string[] = ['RESTAURANTE', 'CELULARES'];
+
+/**
  * A qué empresa entra el contador tras el login: el primer restaurante (lo de siempre) y, sin
- * ninguno, la primera cuya app tenga el panel (tienda, citas). `null` si ninguna lo tiene.
+ * ninguno, la primera tienda (catálogo). `null` si no lleva ninguna de las dos.
  */
 export function negocioDelContador<T extends { tipoNombre?: string | null }>(
   lista: readonly T[],
 ): T | null {
   return (
-    restauranteDelContador(lista) ?? lista.find((n) => tienePanelEnSuApp(n.tipoNombre)) ?? null
+    restauranteDelContador(lista) ??
+    lista.find((n) =>
+      MODULOS_CON_PORTAL_CONTABLE.includes((n.tipoNombre ?? '').trim().toUpperCase()),
+    ) ??
+    null
   );
 }
 

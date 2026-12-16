@@ -380,7 +380,9 @@ describe('AdminDashboardComponent', () => {
       const r = { id_negocio: 3, tipoNombre: 'RESERVA' };
       const x = { id_negocio: 4, tipoNombre: 'RESTAURANTE' };
       expect(negocioDelContador([p, t, r, x])).toBe(x);
-      expect(negocioDelContador([p, r, t])).toBe(r);
+      // Citas no tiene portal contable: el contador va a la tienda, o a ningún lado.
+      expect(negocioDelContador([p, r, t])).toBe(t);
+      expect(negocioDelContador([p, r])).toBeNull();
       expect(negocioDelContador([p])).toBeNull();
       expect(tienePanelEnSuApp('reserva')).toBe(true);
       expect(tienePanelEnSuApp('GIMNASIO')).toBe(false);
@@ -504,26 +506,18 @@ describe('AdminDashboardComponent', () => {
       expect(comp.aviso()?.id_negocio).toBe(20);
     });
 
-    it('el contador que solo lleva una empresa de citas entra a /cuenta/contable de la app de citas', async () => {
+    it('el contador que solo lleva una empresa de citas NO salta (citas no tiene portal contable): /admin/contador', async () => {
       sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
-      const { fixture } = await createComponent(
+      const { ir } = await createComponent(
         buildUser({
           negocios: [
             { id_negocio: 30, nombre: 'D', roles: [{ id_rol: 49, descripcion: 'CONTADOR' }] },
           ],
         }),
       );
-      const comp = fixture.componentInstance as unknown as {
-        entrarAlNegocio: (...a: unknown[]) => void;
-        resolveAppUrl: (t: string) => string | undefined;
-      };
-      const entrar = vi.spyOn(comp, 'entrarAlNegocio').mockImplementation(() => undefined);
       flushData([{ ...NEGOCIOS_MOCK[0], id_negocio: 30, id_tipo_negocio: 8 }], tipos);
-      expect(entrar).toHaveBeenCalledWith(
-        expect.objectContaining({ id_negocio: 30, tipoNombre: 'RESERVA' }),
-        expect.objectContaining({ destino: '/cuenta/contable' }),
-      );
-      expect(comp.resolveAppUrl('RESERVA')).toBe(environment.reservaAppUrl);
+      expect(ir).toHaveBeenCalledWith('/admin/contador', { replaceUrl: true });
+      httpMock.expectNone(`${raiz}/reserva/auth/generar-codigo`);
     });
 
     it('el contador sin ninguna empresa en una app con panel cae en /admin/contador', async () => {
