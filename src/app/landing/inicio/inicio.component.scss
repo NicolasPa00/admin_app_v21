@@ -1318,6 +1318,60 @@ a.logo:active {
   padding-top: 1.5rem;
 }
 
+/* Las tres tarjetas lado a lado comparten filas (subgrid): firma, oficio, nota, caso, gancho,
+   para quién, lista y botón quedan a la misma altura aunque un título ocupe dos líneas. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 960px) {
+    .tres:has(.fam--sin-pulpo) {
+      grid-template-rows: repeat(8, auto);
+      row-gap: 0;
+    }
+
+    .tres:has(.fam--sin-pulpo) .tres__item,
+    .fam--sin-pulpo {
+      display: grid;
+      grid-row: span 8;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+
+    .fam--sin-pulpo .fam__top,
+    .fam--sin-pulpo .fam__bot {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      align-items: start;
+      row-gap: 0.9rem;
+    }
+
+    .fam--sin-pulpo .fam__bot {
+      row-gap: 0.75rem;
+    }
+
+    .fam--sin-pulpo .fam__oficio,
+    .fam--sin-pulpo .fam__nota,
+    .fam--sin-pulpo .fam__caso,
+    .fam--sin-pulpo .fam__gancho {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+
+    .fam--sin-pulpo .fam__caso {
+      align-self: stretch;
+    }
+
+    /* Un nombre de una línea se apoya abajo, junto a su nota, en vez de dejar el hueco debajo. */
+    .fam--sin-pulpo .fam__oficio {
+      align-self: end;
+    }
+
+    .fam--sin-pulpo .fam__ir {
+      align-self: end;
+      justify-self: start;
+    }
+  }
+}
+
 /* El botón es el único enlace y su `::after` cubre la tarjeta entera. */
 .fam__ir {
   display: inline-flex;
