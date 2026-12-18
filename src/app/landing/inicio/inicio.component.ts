@@ -29,6 +29,7 @@ import {
 import { CicloSelectorComponent } from '../shared/ciclo-selector.component';
 import { PRIMER_TRAMO_BASE, TRAMOS_FE } from '../shared/facturacion';
 import { TemaSelectorComponent } from '../shared/tema-selector.component';
+import { DescargasAppsComponent } from '../shared/descargas-apps.component';
 import { PruebaGratisStore } from '../shared/prueba-gratis.store';
 import { environment } from '../../../environments/environment';
 
@@ -525,7 +526,13 @@ const OFICIOS_INICIO: { nombre: string; label: string }[] = [
 @Component({
   selector: 'app-inicio',
   standalone: true,
-  imports: [NgTemplateOutlet, RouterLink, TemaSelectorComponent, CicloSelectorComponent],
+  imports: [
+    NgTemplateOutlet,
+    RouterLink,
+    TemaSelectorComponent,
+    CicloSelectorComponent,
+    DescargasAppsComponent,
+  ],
   providers: [PruebaGratisStore],
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.scss',
@@ -594,6 +601,7 @@ export class InicioComponent {
 
   /** El WhatsApp comercial, el único canal real. El número vive en `environment`. */
   protected readonly whatsappContacto = `${environment.whatsappUrl}?text=${encodeURIComponent('Hola, quiero saber más de EscalApp para mi negocio')}`;
+  protected readonly whatsappApps = `${environment.whatsappUrl}?text=${encodeURIComponent('Hola, quiero instalar la app de EscalApp en el computador de la caja')}`;
 
   constructor() {
     // En el constructor y no en `afterNextRender`: la ruta es `Prerender` y los rastreadores de

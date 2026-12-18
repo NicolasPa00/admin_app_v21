@@ -543,8 +543,44 @@ export const PRIVACIDAD: DocumentoLegal = {
         <a href="eliminacion-datos">Cómo eliminar tus datos</a>.</p>`,
     },
     {
+      id: 'app-cobros',
+      titulo: '13. La app EscalApp Cobros para Android',
+      html: `
+        <p>«EscalApp Cobros» (Google Play, identificador <code>cloud.escalapp.cobros</code>) es una
+        app aparte que el dueño o el cajero instala en el celular donde le llegan los avisos de su
+        banco. Sirve para una sola cosa: confirmar solos los pagos por transferencia (Bre-B) que
+        recibe el negocio, para que el pedido o la mensualidad queden pagados sin revisarlos a
+        mano.</p>
+        <ul>
+          <li><strong>Acceso a notificaciones:</strong> la app solo lo pide después de explicar en
+          pantalla qué lee, y solo si la persona toca «Entiendo, dar acceso». Lee únicamente las
+          notificaciones de la app o los mensajes de texto del banco que el negocio eligió (por
+          ejemplo Nu o Bancolombia). Todas las demás notificaciones se descartan en el propio
+          celular y nunca salen de él.</li>
+          <li><strong>Qué envía de un aviso del banco:</strong> el título y el texto de la
+          notificación de plata recibida (monto, nombre de quien paga y, si lo trae, la referencia),
+          la app de origen y la hora. Con eso se busca el cobro que corresponde a ese pago.</li>
+          <li><strong>Diagnóstico:</strong> para saber si el celular dejó de leer, la app envía cada
+          cierto tiempo su estado (permisos, batería, conexión) y un diario de eventos técnicos. El
+          diario <strong>no</strong> incluye textos de notificaciones, montos, nombres ni números de
+          cuenta.</li>
+          <li><strong>Para entrar:</strong> el usuario y la contraseña de EscalApp viajan una sola
+          vez a nuestro servidor; el celular guarda solo un código de acceso, cifrado, que no se
+          copia en las copias de seguridad del teléfono.</li>
+          <li><strong>Para qué y cuánto tiempo:</strong> solo para confirmar los pagos del negocio
+          que vinculó el celular. Los avisos se conservan el mismo tiempo que el registro del cobro
+          al que corresponden (sección 10). No se venden ni se comparten con terceros, y no se usan
+          para publicidad.</li>
+          <li><strong>Cómo quitarlo:</strong> «Desvincular» en la app borra del celular todo lo que
+          guardó y anula su código de acceso; el negocio también puede desvincularlo desde la caja.
+          El acceso a notificaciones se retira en los ajustes de Android en cualquier momento.</li>
+        </ul>
+        <p>Lo que la app envía viaja cifrado (HTTPS). Para borrar la cuenta y sus datos, sigue
+        <a href="eliminacion-datos">Cómo eliminar tus datos</a>.</p>`,
+    },
+    {
       id: 'rnbd',
-      titulo: '13. Registro Nacional de Bases de Datos',
+      titulo: '14. Registro Nacional de Bases de Datos',
       html: `
         <p>A la fecha de esta versión, EscalApp no está obligada a inscribirse en el RNBD: esa
         obligación recae sobre sociedades con activos totales superiores a 100.000 UVT y EscalApp
@@ -552,7 +588,7 @@ export const PRIVACIDAD: DocumentoLegal = {
     },
     {
       id: 'vigencia',
-      titulo: '14. Vigencia y cambios',
+      titulo: '15. Vigencia y cambios',
       html: `
         <p>Los cambios materiales se publicarán en escalapp.cloud y se avisarán a los usuarios
         registrados. Las bases de datos se conservarán mientras se mantengan las finalidades

@@ -883,6 +883,10 @@
     </div>
   </section>
 
+  <!-- ═══════════════════════════ 6½ · DESCARGA LA APP ═══════════════════════════
+       Android (Play), computador de la caja e iPhone (pronto). La app trae solo el restaurante. -->
+  <app-descargas-apps [whatsapp]="whatsappApps" />
+
   <!-- ═══════════════════════════ 7 · EL CIERRE ═══════════════════════════
        Como en `/restaurantes`: el bloque de la invitación se para sobre el pie (la noche asoma
        bajo su base). A un lado la invitación; al otro, el mes de prueba en cuatro momentos.
@@ -983,6 +987,7 @@
         <a routerLink="/reservas">Negocios de citas</a>
         <a routerLink="/celulares">Negocios de tecnología</a>
         <a [href]="eventosUrl">Torneos</a>
+        <a routerLink="/" fragment="apps">Descarga la app</a>
         <a routerLink="/login">Iniciar sesión</a>
         <!-- Los clientes que pagan a mano llegan por aquí y no deben perder el camino. -->
         <a routerLink="/pagar">Paga tu mensualidad</a>

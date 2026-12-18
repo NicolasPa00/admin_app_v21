@@ -764,6 +764,19 @@
     </div>
   </section>
 
+  <!-- ═══════════════════════════ 6½ · DESCARGA LA APP ═══════════════════════════ -->
+  <!-- Colores de Vino y uchuva en el propio elemento: la hoja de la página está en su tope. -->
+  <app-descargas-apps
+    [whatsapp]="whatsappApps"
+    style="
+      --da-titulo: var(--b-titulo); --da-texto: var(--b-tinta); --da-mudo: var(--b-mudo);
+      --da-tarjeta: var(--b-mantel); --da-borde: var(--b-lienzo); --da-acento: var(--b-vino);
+      --da-acento-texto: var(--b-crema); --da-marca: var(--b-vino); --da-marco: var(--r-marco);
+      --da-gutter: var(--r-gutter); --da-radio: 18px; --da-radio-boton: 999px;
+      --da-extra-abajo: clamp(5rem, 4rem + 4vw, 7rem);
+    "
+  />
+
   <!-- ═══════════════════════════ 7 · EL CIERRE ═══════════════════════════
        No es una franja: es un arco —la puerta del restaurante— que se levanta sobre el pie. A un
        lado la invitación; en el medio, lo que pasa del día uno al treinta; al otro, el celular del
@@ -821,6 +834,7 @@
         <nav class="pie__nav" aria-label="Secciones">
           <button type="button" (click)="irA('recorrido')">El recorrido</button>
           <button type="button" (click)="irA('precio')">Precio</button>
+          <button type="button" (click)="irA('apps')">Descarga la app</button>
           <a routerLink="/">Todos los negocios</a>
           <a routerLink="/login">Iniciar sesión</a>
         </nav>

@@ -3556,3 +3556,20 @@ a.logo:active {
 section[tabindex='-1']:focus {
   outline: none;
 }
+
+/* ── Descarga la app (componente compartido; toma los colores de Magma y del tema) ── */
+app-descargas-apps {
+  --da-titulo: var(--es-text-primary);
+  --da-texto: var(--es-text-primary);
+  --da-mudo: var(--es-text-secondary);
+  --da-tarjeta: var(--es-bg-card);
+  --da-borde: var(--es-border);
+  --da-acento: var(--es-primary);
+  --da-acento-texto: var(--es-on-primary);
+  --da-marca: var(--es-accent-text);
+  --da-fuente-titulo: var(--es-font-display);
+  --da-marco: var(--marco);
+  --da-gutter: var(--r-gutter);
+  --da-radio: var(--radio);
+  --da-radio-boton: 6px;
+}

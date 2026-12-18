@@ -30,6 +30,7 @@ import { CuentaMetaComponent } from './cuenta-meta.component';
 import { LetraPequenaComponent } from './letra-pequena.component';
 import { Burbuja, ChatPortadaComponent } from './chat-portada.component';
 import { CifraReal, CifrasRealesComponent } from './cifras-reales.component';
+import { DescargasAppsComponent } from '../shared/descargas-apps.component';
 import { environment } from '../../../environments/environment';
 
 /**
@@ -429,6 +430,7 @@ const BURBUJAS_DE_ENTRADA = 2;
     LetraPequenaComponent,
     ChatPortadaComponent,
     CifrasRealesComponent,
+    DescargasAppsComponent,
   ],
   providers: [PruebaGratisStore],
   templateUrl: './restaurantes.component.html',
@@ -469,6 +471,7 @@ export class RestaurantesComponent {
 
   /** El WhatsApp comercial; el número vive en `environment`. */
   protected readonly whatsappContacto = `${environment.whatsappUrl}?text=${encodeURIComponent('Hola, quiero saber más de EscalApp para mi restaurante')}`;
+  protected readonly whatsappApps = `${environment.whatsappUrl}?text=${encodeURIComponent('Hola, quiero instalar la app de EscalApp en el computador de la caja')}`;
 
   /** ¿El visitante pidió menos movimiento? Se lee en el navegador; en el servidor, «no sé» = quieto. */
   protected readonly quieto = signal(false);
