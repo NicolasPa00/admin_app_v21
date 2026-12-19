@@ -10,16 +10,27 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
  * Toma los colores de la página que lo usa: cada página define las `--da-*` en el `:host` del
  * componente (la portada es Magma, restaurantes es Vino y uchuva). Sin definirlas cae en Magma.
  *
- * El computador: el instalador de la caja (Electron «EscalAppCaja») aún no tiene un enlace de
- * descarga público. Mientras `DESCARGA_ESCRITORIO` sea `null`, la tarjeta ofrece pedirlo por
- * WhatsApp; el día que haya enlace, basta con escribirlo aquí.
+ * El computador: «EscalApp Caja» (repo `escalapp_escritorio`, Electron). Windows baja un
+ * instalador .exe de doble clic (`npm run empaquetar:win:exe`); Ubuntu el .tar.gz con
+ * `instalar.sh`. Los dos los sirve el backend desde `/var/www/admin_ws/movil/escritorio/` (el
+ * repo es privado: sus releases de GitHub no se pueden bajar sin sesión). Una versión nueva =
+ * subir el archivo y cambiar la URL aquí. Si `DESCARGA_ESCRITORIO` vuelve a `null`, la tarjeta
+ * ofrece pedirla por WhatsApp.
  */
 
 /** Ficha pública de la app en Google Play (aprobada; responde 200 desde 2026-11). */
 export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=cloud.escalapp.movil';
 
-/** Instalador del computador de la caja. `null` = todavía se entrega por WhatsApp. */
-export const DESCARGA_ESCRITORIO: { url: string; etiqueta: string } | null = null;
+/** Instaladores del computador de la caja. `null` = se entrega por WhatsApp. */
+export const DESCARGA_ESCRITORIO: {
+  windows: string;
+  linux: string;
+  version: string;
+} | null = {
+  windows: 'https://api.escalapp.cloud/movil/escritorio/EscalApp-Caja-Setup-1.1.2.exe',
+  linux: 'https://api.escalapp.cloud/movil/escritorio/escalapp-caja-1.1.2-linux-x64.tar.gz',
+  version: '1.1.2',
+};
 
 @Component({
   selector: 'app-descargas-apps',
@@ -63,9 +74,14 @@ export const DESCARGA_ESCRITORIO: { url: string; etiqueta: string } | null = nul
               de red del local.
             </p>
             @if (escritorio) {
-              <a class="app__boton" [href]="escritorio.url" download>
-                {{ escritorio.etiqueta }}
+              <a class="app__boton" [href]="escritorio.windows" download>
+                Descargar para Windows
               </a>
+              <p class="app__nota">
+                Doble clic en el archivo y «Instalar». ¿Tu caja usa Ubuntu?
+                <a [href]="escritorio.linux" download>Descárgala para Linux</a>. Versión
+                {{ escritorio.version }}.
+              </p>
             } @else {
               <a
                 class="app__boton app__boton--suave"
@@ -226,6 +242,19 @@ export const DESCARGA_ESCRITORIO: { url: string; etiqueta: string } | null = nul
       text-decoration: none;
       touch-action: manipulation;
       transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .app__nota {
+      margin: 0;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      color: var(--_mudo);
+    }
+
+    .app__nota a {
+      color: var(--_titulo);
+      font-weight: 600;
+      text-underline-offset: 2px;
     }
 
     .app__boton--suave {
