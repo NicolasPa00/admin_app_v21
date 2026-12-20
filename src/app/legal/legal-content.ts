@@ -334,7 +334,8 @@ export const PRIVACIDAD: DocumentoLegal = {
         <p><strong>Con una excepción, y por eso tiene sección propia:</strong> la plataforma de
         eventos admite menores de edad cuando el organizador de un torneo lo activa, y entonces sí
         tratamos sus datos con la autorización de su representante legal. Está explicado en el
-        punto 4.</p>`,
+        punto 4, y lo que tiene que ver con las cuentas de Riot Games y el público de un torneo, en
+        el punto 14.</p>`,
     },
     {
       id: 'eventos-menores',
@@ -445,6 +446,8 @@ export const PRIVACIDAD: DocumentoLegal = {
           <li><strong>Proveedor de modelos de inteligencia artificial</strong> — respuestas del
           asistente (Estados Unidos).</li>
           <li><strong>Proveedor de correo saliente</strong> — notificaciones (Estados Unidos).</li>
+          <li><strong>Riot Games</strong> — en los torneos de sus juegos, consulta de la cuenta que
+          el propio jugador escribió (Estados Unidos). Ver sección 14.</li>
           <li><strong>Proveedor tecnológico de facturación electrónica</strong> — emisión de
           documentos ante la DIAN (Colombia).</li>
         </ul>
@@ -579,8 +582,69 @@ export const PRIVACIDAD: DocumentoLegal = {
         <a href="eliminacion-datos">Cómo eliminar tus datos</a>.</p>`,
     },
     {
+      /*
+       * Existe porque lo pide la solicitud de llave a Riot Games (docs/eventos/28 del backend): el
+       * revisor contrasta la descripción de uso con esta página, como hizo Meta (sección 9). Y
+       * porque la tribuna de un torneo recoge correo y alias de gente que no se inscribió a jugar.
+       */
+      id: 'eventos-riot-publico',
+      titulo: '14. Torneos: cuentas de Riot Games y el público de la tribuna',
+      html: `
+        <p>Como en el punto 4, en un torneo el Responsable es <strong>el organizador</strong> y
+        EscalApp es el Encargado.</p>
+
+        <p><strong>Cuentas de Riot Games</strong> (League of Legends, Valorant, Teamfight Tactics).
+        Cuando el formulario de un torneo pide el <strong>Riot ID</strong> («Nombre#TAG»), lo
+        escribe el propio jugador, y con él consultamos la API pública de Riot Games:</p>
+        <ul>
+          <li>el identificador interno de la cuenta, su nivel y su ícono de perfil;</li>
+          <li>en League of Legends, su rango en las colas clasificatorias, que se muestra en su ficha y
+          que el organizador puede usar para <strong>ordenar la llave</strong> («sembrar por rango»);</li>
+          <li>el resultado de las partidas <strong>del torneo</strong>, para confirmar quién ganó
+          cada una.</li>
+        </ul>
+        <p><strong>Para comprobar que la cuenta es suya</strong>, le pedimos poner por unos minutos
+        un ícono de perfil concreto y verificamos que lo tiene. Nunca pedimos la contraseña de Riot
+        ni acceso a la cuenta. Si lo comprueba, en la página del torneo sale «cuenta verificada».</p>
+        <p><strong>Qué se publica:</strong> el Riot ID, el ícono, el rango y si la cuenta está
+        verificada. No consultamos su historial de partidas fuera del torneo ni lo publicamos. Las
+        consultas a Riot las hace nuestro servidor; la llave de Riot nunca llega al navegador, y no
+        vendemos ni cedemos estos datos.</p>
+        <p>EscalApp Eventos no está respaldado por Riot Games y no refleja las opiniones de Riot
+        Games ni de nadie que participe oficialmente en la producción o gestión de sus
+        propiedades. Riot Games y sus juegos son marcas de Riot Games, Inc.</p>
+
+        <p><strong>La encuesta y el certificado.</strong> Al terminar, el jugador puede calificar el
+        torneo (de 1 a 5, si volvería y un comentario). Eso lo ve solo el organizador, y a los
+        patrocinadores les llegan cifras agregadas, sin nombres. El certificado se genera en el
+        propio navegador del jugador con su nombre de jugador y su puesto.</p>
+
+        <p><strong>El público: «La tribuna».</strong> Quien quiera pronosticar, votar o apartar un
+        cupo en el punto de encuentro de un torneo entra con su <strong>correo</strong> (le
+        llega un código de un solo uso) y un <strong>alias</strong> que elige. Guardamos su correo,
+        su alias, sus pronósticos, sus votos, los cupos que apartó y si pidió aviso.</p>
+        <ul>
+          <li><strong>Qué se publica:</strong> solo el alias y los puntos en la tabla de pronósticos.
+          Nunca el correo. Los votos se publican sumados, no quién votó qué.</li>
+          <li><strong>Para qué se usa el correo:</strong> para el código de entrada y, solo si lo
+          pidió, para un aviso cuando el torneo está en vivo (como mucho uno al día). No lo usamos
+          para publicidad ni lo compartimos con los patrocinadores.</li>
+          <li>El organizador puede ocultar un alias ofensivo.</li>
+        </ul>
+
+        <p><strong>Lo que ven los patrocinadores:</strong> cuántas visitas tuvo la página y cuántos
+        clics recibió su enlace o su beneficio, contados por día y <strong>sin datos
+        personales</strong>.</p>
+
+        <p><strong>Cómo se borran:</strong> quien está en la tribuna tiene el botón «Borrar mis
+        datos», que elimina en el acto su correo, su alias, sus pronósticos, sus votos y sus cupos.
+        El jugador lo hace desde su espacio, como en el punto 4, y con eso se borran también su
+        Riot ID, la verificación de la cuenta, su encuesta y la copia de su cuenta que guardamos de
+        Riot.</p>`,
+    },
+    {
       id: 'rnbd',
-      titulo: '14. Registro Nacional de Bases de Datos',
+      titulo: '15. Registro Nacional de Bases de Datos',
       html: `
         <p>A la fecha de esta versión, EscalApp no está obligada a inscribirse en el RNBD: esa
         obligación recae sobre sociedades con activos totales superiores a 100.000 UVT y EscalApp
@@ -588,7 +652,7 @@ export const PRIVACIDAD: DocumentoLegal = {
     },
     {
       id: 'vigencia',
-      titulo: '15. Vigencia y cambios',
+      titulo: '16. Vigencia y cambios',
       html: `
         <p>Los cambios materiales se publicarán en escalapp.cloud y se avisarán a los usuarios
         registrados. Las bases de datos se conservarán mientras se mantengan las finalidades
