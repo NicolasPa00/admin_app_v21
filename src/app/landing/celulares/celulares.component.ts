@@ -29,6 +29,7 @@ import { CicloSelectorComponent } from '../shared/ciclo-selector.component';
 import { PreciosCondicionesComponent } from '../shared/precios-condiciones.component';
 import { TemaSelectorComponent } from '../shared/tema-selector.component';
 import { VitrinaCelularComponent } from './vitrina-celular.component';
+import { AppsTiendasComponent } from './apps-tiendas.component';
 import { PruebaGratisStore } from '../shared/prueba-gratis.store';
 import { environment } from '../../../environments/environment';
 
@@ -486,6 +487,7 @@ const PASOS_ESCENA = CONVERSACION.length + 1;
     CicloSelectorComponent,
     PreciosCondicionesComponent,
     VitrinaCelularComponent,
+    AppsTiendasComponent,
   ],
   providers: [PruebaGratisStore],
   templateUrl: './celulares.component.html',
