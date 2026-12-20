@@ -1,80 +1,87 @@
-@use '../shared/oscuro';
 @use '../shared/comun';
 @use '../shared/planes';
 
 /* ============================================================================
-   Landing de restaurantes — «El pase»
+   Landing de EscalApp Tiendas — «Índigo de pantalla» (opción 15 v3, 2026-12-18)
 
-   La paleta medida vive AQUÍ, en el `:host`, y no en `tokens.css`: la app ya tiene dos sistemas
-   conviviendo (`--es-*` de la landing viva y `--color-*` del admin) y meter un tercero en `:root`
-   los pondría a pelearse. Es la misma receta que usa la carta virtual con sus `--carta-*`.
+   La idea de la identidad: una pantalla OLED apagada es negra de verdad; al encenderse, lo primero
+   es luz índigo. Por eso los campos oscuros de la página son NEGRO OLED (#02051B) —la portada, la
+   tarjeta del plan recomendado, el cierre y el pie— y el resto es vidrio claro.
 
-   Contrastes medidos sobre blanco:
-     tinta          #212142  15,4:1
-     violeta        #5d5497   6,60:1  ← texto, contorno y botones (texto blanco encima)
-     lavanda        #847bb4   3,84:1  ← SOLO relleno. Nunca texto.
+   Reglas que no caben en un token:
+   · ÍNDIGO #1E1594 = acción, foco y lo elegido. Nunca un estado ni un adorno.
+   · LUZ #B4C0FF solo sobre lo oscuro (1,76:1 sobre claro: prohibida como letra ahí).
+   · Éxito verde hoja #567914, siempre con ✓ y palabra. Rojo solo para error.
+   · Tono serio de software: sin franjas, sin fondos teñidos, sin degradados, sin sombras en reposo.
+     Lo que separa un bloque de otro es un escalón de tono (vidrio ↔ blanco), no una línea.
 
-   Ocho cosas que esta hoja no hace, porque tumbaron el primer intento:
-   etiquetas sobre los títulos · 01/02/03 · filetes de 1 px como adorno · degradados · tarjetas con
-   icono arriba · sombras en reposo · versalitas rastreadas · una palabra del titular coloreada.
+   Contrastes sobre blanco: tinta #12132A 17,9:1 · mudo #4A4C68 8,4:1 · índigo 13,6:1.
+   Sobre el negro OLED: blanco 20:1 · #B3B6D3 10,4:1 · luz #B4C0FF 11,3:1.
    ============================================================================ */
 
 :host {
-  --r-tinta: #212142;
-  --r-violeta-hondo: #5d5497;
-  --r-violeta: #5d5497;
-  --r-violeta-claro: #847bb4;
+  /* ── Los de la identidad (fijos: no cambian con el tema) ── */
+  --t-indigo: #1e1594;
+  --t-indigo-hondo: #150b72;
+  --t-brillo: #535df2;
+  --t-luz: #b4c0ff;
+  --t-sobre-luz: #0c0748;
+  --t-oled: #02051b;
+  --t-oled-alto: #0b1036;
+  --t-oled-texto: #b3b6d3;
+  --t-oled-borde: rgb(180 192 255 / 12%);
+  --t-exito: #567914;
+  --t-exito-fondo: #f3f7ea;
+  --t-tostado: #6b2f00;
+  --t-tostado-fondo: #fdeedb;
 
-  --r-papel: #f4f3f8;
-  --r-superficie: #e9e7f1;
+  /* ── La app dibujada (siempre clara, como la app real) ── */
+  --a-fondo: #f4f5fb;
+  --a-superficie: #ffffff;
+  --a-pozo: #e7e8f3;
+  --a-borde: #e0e1ee;
+  --a-tinta: #12132a;
+  --a-mudo: #5a5c78;
+
+  /* ── Los nombres `--r-*` que leen las piezas compartidas (planes, ciclo, condiciones) ── */
+  --r-tinta: #12132a;
+  --r-tinta-suave: #3d3f5a;
+  --r-violeta: var(--t-indigo);
+  --r-violeta-hondo: var(--t-indigo);
+  --r-violeta-claro: var(--t-brillo);
+  --r-papel: #f4f5fb;
+  --r-superficie: #e7e8f3;
   --r-blanco: #ffffff;
-  /* 7,4:1 sobre el papel. El #55526f de la paleta medida da 6,96:1 sobre BLANCO, pero el fondo
-     de esta página es #f4f3f8 y ahí se queda en 6,7:1. El texto corrido va en tinta completa. */
-  --r-mudo: #4f4c68;
-  --r-borde: #dedaea;
-  /* El borde de arriba desaparece sobre el papel (#f4f3f8): sirve para separar una tarjeta
-     blanca del blanco, pero no para decir «esto se puede abrir». Este sí se ve. */
-  --r-borde-marcado: #cbc4de;
-
+  --r-mudo: #4a4c68;
+  --r-borde: #e0e1ee;
+  --r-borde-marcado: #c2c4d8;
   --r-marco: 1280px;
   --r-gutter: 16px;
-  --r-radio: 14px;
-  /* Alto de la barra pegada. Lo usan las píldoras del relevo y la columna de capturas para
-     saber dónde empieza el espacio libre: si cambia aquí, se mueven las tres a la vez. */
+  --r-radio: 12px;
   --r-cabecera: 64px;
+  --r-paso: cubic-bezier(0.23, 1, 0.32, 1);
 
-  /* Los colores de WhatsApp, tal cual.
-     Es la única excepción a la paleta de la página, y es deliberada: la maqueta del chat es una
-     interfaz AJENA que el visitante conoce de memoria. Pintarla de violeta la convertía en «una
-     app de mensajes cualquiera» y se perdía justo lo que había que decir — que esto pasa dentro
-     de su WhatsApp. Las capturas del panel hacen lo mismo con los colores del panel.
-     No se usan en ningún otro sitio de la página. */
+  /* El texto de las secciones (cambia con el tema). */
+  --s-titulo: var(--t-oled);
+  --s-boton-hover: var(--t-indigo-hondo);
+
+  /* WhatsApp, tal cual: la maqueta del chat es una interfaz AJENA que se reconoce de memoria. */
   --wa-barra: #075e54;
-  /* El verde de marca de WhatsApp, el del botón flotante y el glifo. Sin tocar. */
   --wa-verde: #25d366;
   --wa-verde-hondo: #1da851;
-  --wa-fondo: #ece5dd;
+  --wa-fondo: #efeae2;
   --wa-entrante: #ffffff;
-  --wa-saliente: #dcf8c6;
+  --wa-saliente: #d9fdd3;
   --wa-visto: #53bdeb;
 
-  --r-paso: cubic-bezier(0.22, 1, 0.36, 1);
+  --f-titulo: 'Onest', var(--es-font-sans, 'Inter'), system-ui, sans-serif;
 
   display: block;
+  overflow-x: clip;
   background: var(--r-papel);
   color: var(--r-tinta);
   font-family: var(--es-font-sans, 'Inter', system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
-}
-
-/* El marco con tope de ancho. Nada en esta hoja mide su ancho en `vw`: a 1920 el contenido se
-   queda donde está y lo que crece son los márgenes, que es justo lo que el intento anterior no
-   hacía. */
-.marco {
-  width: 100%;
-  max-width: var(--r-marco);
-  margin-inline: auto;
-  padding-inline: var(--r-gutter);
 }
 
 @media (min-width: 768px) {
@@ -83,151 +90,111 @@
   }
 }
 
-/* Con la cabecera pegada, un salto a una sección dejaba su titular debajo de la barra. Esto es
-   lo que le reserva el hueco; `irA()` solo hace `scrollIntoView({block:'start'})`. */
-.relevo,
+/* ── Tema oscuro: el vidrio se vuelve noche índigo; los campos OLED siguen siendo el negro más
+   hondo de la página, así que cada bloque se sigue separando por un escalón de tono. ── */
+:host-context(html[data-tema='oscuro']) {
+  --r-tinta: #f4f5fb;
+  --r-tinta-suave: #d4d6ea;
+  --r-violeta: var(--t-luz);
+  --r-violeta-hondo: var(--t-luz);
+  --r-violeta-claro: var(--t-luz);
+  --r-papel: #080b26;
+  --r-superficie: #161b45;
+  --r-blanco: #10143a;
+  --r-mudo: #b3b6d3;
+  --r-borde: #232a5c;
+  --r-borde-marcado: #343c75;
+  --s-titulo: #ffffff;
+  --s-boton-hover: #c9d2ff;
+}
+
+/* El regalo del ciclo anual: el verde de siempre no se lee sobre la noche (2,8:1). */
+:host-context(html[data-tema='oscuro']) es-ciclo-selector {
+  --ciclo-regalo: #9fd65a;
+}
+
+/* En oscuro el escenario negro queda sobre la noche: un canto de 1 px le devuelve la forma. */
+:host-context(html[data-tema='oscuro']) .escenario__reja::before {
+  box-shadow: inset 0 0 0 1px var(--t-oled-borde); /* taste-skill-ignore: canto del campo OLED en oscuro */
+}
+
+:host-context(html[data-tema='oscuro']) .boton:not(.boton--contorno) {
+  color: var(--t-sobre-luz);
+}
+
+.marco {
+  width: 100%;
+  max-width: var(--r-marco);
+  margin-inline: auto;
+  padding-inline: var(--r-gutter);
+}
+
+.recorrido,
 .precio,
-.mensajes,
-.cifras,
-.parada {
-  scroll-margin-top: calc(var(--r-cabecera) + 1.5rem);
-}
-
-/**
- * El sello de la alianza con WhatsApp y Meta.
- *
- * Qué se puede poner y qué no, según las normas de marca de Meta (consultadas 2026-10-24):
- *  · El **glifo de WhatsApp** sí: se permite usarlo para decir que tu producto funciona con
- *    WhatsApp, siempre que sea el asset oficial, SIN modificar ni recolorear, SIN combinarlo con
- *    otros logotipos en un mismo bloque, y sin dar a entender un respaldo que no existe. Por eso
- *    va suelto, en su verde, al lado de un texto que solo describe un hecho.
- *  · El **logotipo corporativo de Meta y la insignia de socio, NO**: la insignia solo la pueden
- *    mostrar quienes están en el programa y además tiene que enlazar a la ficha del directorio de
- *    socios de Meta. Mientras no haya ficha que enlazar, «Meta» se queda en texto.
- * Si algún día entramos al directorio, aquí es donde entra la insignia oficial — enlazada.
- */
-/* Desde 2026-10-27 es una credencial y no una línea gris: el dueño quiere que sorprenda que somos
-   proveedores. Tarjeta blanca (también en oscuro: es un documento que se lee), el glifo en su verde
-   dentro de un círculo verde claro, el hecho en negrita y, debajo, por qué le importa al cliente.
-   Los colores del texto van fijos porque la tarjeta es clara en los dos temas. */
-.alianza {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  margin: 1.5rem 0 0;
-  padding: 0.9rem 1.1rem 0.9rem 0.9rem;
-  max-width: 30rem;
-  border-radius: var(--r-radio);
-  background: var(--r-blanco);
-  box-shadow:
-    inset 0 0 0 1px rgb(37 211 102 / 35%),
-    0 10px 28px -14px rgb(18 140 126 / 45%); /* taste-skill-ignore: la credencial se separa del papel */
-}
-
-.alianza__glifo {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  flex: none;
-  border-radius: 50%;
-  background: #e7f8ee;
-  color: var(--wa-verde);
-}
-
-.alianza__glifo svg {
-  width: 1.6rem;
-  height: 1.6rem;
-}
-
-/* El «verificado»: un anillo verde que sale del glifo dos veces al cargar la página y se apaga.
-   Se ve una vez por visita, así que puede ser un gesto; transform y opacity, nada más. */
-.alianza__glifo::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--wa-verde); /* taste-skill-ignore: es el anillo que se expande, no un borde */
-  opacity: 0;
-  animation: alianza-anillo 1400ms var(--r-paso) 700ms 2;
-}
-
-@keyframes alianza-anillo {
-  from {
-    opacity: 0.7;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.7);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .alianza__glifo::after {
-    animation: none;
-  }
-}
-
-.alianza__texto {
-  display: grid;
-  gap: 0.2rem;
-  min-width: 0;
-}
-
-.alianza__titulo {
-  font-size: 1.0625rem;
-  font-weight: 750;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  color: var(--r-tinta);
-}
-
-.alianza__detalle {
-  font-size: 0.9375rem;
-  line-height: 1.45;
-  color: var(--r-mudo);
+.ley {
+  scroll-margin-top: calc(var(--r-cabecera) + 1rem);
 }
 
 .visualmente-oculto {
   position: absolute;
   width: 1px;
-  height: 1px; /* taste-skill-ignore: utilidad para lectores de pantalla, no es un filete */
+  height: 1px; /* taste-skill-ignore: utilidad para lectores de pantalla */
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
 }
 
-/* ── Escala tipográfica ───────────────────────────────────────────────────── */
+.simbolos {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--t-luz);
+  color: var(--t-sobre-luz);
+}
+
+/* ── Escala tipográfica: Onest en los títulos, Inter en el texto. Cinco tamaños. ── */
 
 .titular {
   margin: 0;
-  /* El titular es una frase larga a propósito —dice qué es, para quién y qué hace— así que el
-     tope es bajo: a 3,9rem se comía el pliegue entero en cinco líneas. */
-  font-size: clamp(2rem, 1.25rem + 2.3vw, 3rem);
-  font-weight: 800;
-  line-height: 1.08;
+  max-width: 20ch;
+  font-family: var(--f-titulo);
+  font-size: clamp(2.25rem, 1.45rem + 2.7vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.04;
   letter-spacing: -0.03em;
+  color: var(--s-titulo);
   text-wrap: balance;
 }
 
 .titulo-seccion {
-  margin: 0 0 clamp(2rem, 1rem + 2.4vw, 3.25rem);
-  font-size: clamp(1.75rem, 1.15rem + 2.1vw, 2.9rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  max-width: 20ch;
+  margin: 0;
+  font-family: var(--f-titulo);
+  font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.625rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--s-titulo);
   text-wrap: balance;
 }
 
 .entrada {
-  margin: clamp(1.25rem, 1rem + 0.8vw, 1.75rem) 0 0;
+  margin: 1.5rem 0 0;
+  max-width: 58ch;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--r-tinta-suave);
+}
+
+.bajada {
+  margin: 1rem 0 0;
+  max-width: 56ch;
   font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-  line-height: 1.6;
+  line-height: 1.55;
   color: var(--r-mudo);
-  max-width: 46ch;
 }
 
 /* ── Botones y enlaces ────────────────────────────────────────────────────── */
@@ -236,34 +203,46 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: 44px;
   border: 0;
   border-radius: var(--r-radio);
   background: var(--r-violeta);
-  color: var(--r-blanco);
+  color: #ffffff;
   font: inherit;
   font-weight: 650;
   padding: 0.75rem 1.25rem;
   cursor: pointer;
   text-decoration: none;
+  touch-action: manipulation;
   transition:
-    background 160ms var(--r-paso),
+    background-color 160ms ease,
     transform 160ms var(--r-paso);
 }
 
-/* Responde al dedo antes de que llegue la navegación: un botón que no se hunde parece muerto. */
 .boton:active,
 .flotante:active,
-.pie__whatsapp:active {
+.pie__whatsapp:active,
+.paso:active {
   transform: scale(0.97);
 }
 
-.boton:hover {
-  background: #4d4580;
+@media (hover: hover) and (pointer: fine) {
+  .boton:hover {
+    background: var(--s-boton-hover);
+  }
 }
 
-.boton:focus-visible {
-  outline: 3px solid var(--r-tinta);
-  outline-offset: 2px;
+/* Doble aro: blanco + índigo. Se ve sobre el vidrio, sobre el blanco y sobre el propio botón. */
+.boton:focus-visible,
+.enlace:focus-visible,
+.paso:focus-visible,
+.pie__nav a:focus-visible,
+.pie__nav button:focus-visible,
+.escenario__boton:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--r-papel),
+    0 0 0 4px var(--r-violeta); /* taste-skill-ignore: el aro de foco */
 }
 
 .boton[disabled] {
@@ -272,24 +251,45 @@
 }
 
 .boton--lg {
-  padding: 1rem 1.75rem;
+  min-height: 52px;
+  padding: 0.95rem 1.6rem;
   font-size: 1.0625rem;
 }
 
 .boton--sm {
-  padding: 0.5rem 0.9rem;
+  min-height: 40px;
+  padding: 0.5rem 0.95rem;
   font-size: 0.9375rem;
 }
 
-/* El contorno usa el violeta hondo (6,60:1), no el de relleno: aquí el violeta ES el texto. */
 .boton--contorno {
   background: transparent;
   color: var(--r-violeta-hondo);
-  box-shadow: inset 0 0 0 2px var(--r-violeta-hondo); /* taste-skill-ignore: es el contorno del botón, no una sombra */
+  box-shadow: inset 0 0 0 1.5px var(--r-violeta-hondo); /* taste-skill-ignore: contorno del botón */
 }
 
-.boton--contorno:hover {
-  background: var(--r-superficie);
+@media (hover: hover) and (pointer: fine) {
+  .boton--contorno:hover {
+    background: var(--r-superficie);
+  }
+}
+
+/* Sobre el negro OLED el índigo se pierde (1,3:1 contra el fondo): el botón es de luz. */
+.boton--luz {
+  background: var(--t-luz);
+  color: var(--t-sobre-luz);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .boton--luz:hover {
+    background: #c9d2ff;
+  }
+}
+
+.boton--luz:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--t-oled),
+    0 0 0 4px #ffffff; /* taste-skill-ignore: el aro de foco sobre OLED */
 }
 
 .enlace {
@@ -300,16 +300,14 @@
   color: var(--r-tinta);
   cursor: pointer;
   text-decoration: none;
-  border-bottom: 2px solid transparent;
+  border-radius: 4px;
+  transition: color 160ms ease;
 }
 
-.enlace:hover {
-  border-bottom-color: var(--r-violeta-claro);
-}
-
-.enlace:focus-visible {
-  outline: 3px solid var(--r-violeta-hondo);
-  outline-offset: 3px;
+@media (hover: hover) and (pointer: fine) {
+  .enlace:hover {
+    color: var(--r-violeta);
+  }
 }
 
 .enlace[disabled] {
@@ -317,23 +315,14 @@
   cursor: not-allowed;
 }
 
-.enlace--sutil {
-  color: var(--r-mudo);
-  font-size: 0.9375rem;
-}
-
 /* ── Cabecera ─────────────────────────────────────────────────────────────── */
 
-/* La cabecera es su propia banda y se queda arriba.
-   El cuerpo va sobre el papel (#f4f3f8) y la cabecera sobre blanco: ese escalón de tono es el que
-   la separa. Un filete de 1 px haría el mismo trabajo peor, y es de lo que esta página no lleva.
-   La sombra sí está permitida aquí porque una barra pegada SÍ flota sobre el contenido. */
 .cabecera {
   position: sticky;
   top: 0;
   z-index: 30;
   background: var(--r-blanco);
-  box-shadow: 0 1px 0 rgb(26 31 56 / 8%), 0 6px 20px rgb(26 31 56 / 6%); /* taste-skill-ignore: barra pegada, flota de verdad */
+  box-shadow: 0 1px 0 rgb(12 7 72 / 7%); /* taste-skill-ignore: barra pegada, flota de verdad */
 }
 
 .cabecera__fila {
@@ -342,7 +331,7 @@
   justify-content: space-between;
   gap: 1rem;
   min-height: var(--r-cabecera);
-  padding-block: 0.85rem;
+  padding-block: 0.75rem;
 }
 
 .cabecera__nav {
@@ -351,171 +340,339 @@
   gap: clamp(0.75rem, 0.4rem + 1.2vw, 1.75rem);
 }
 
-.marca {
+.cabecera__nav .boton {
+  white-space: nowrap;
+}
+
+/* La firma de la app: isotipo, logotipo y el oficio detrás de una raya, como en la barra de
+   EscalApp Tiendas. «Tiendas» va en índigo sobre claro y en luz sobre oscuro. */
+.firma {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  text-decoration: none;
-  color: inherit;
-}
-
-.marca__logo {
-  display: block;
-  height: 32px;
-  width: auto;
+  gap: 0.5rem;
   flex: none;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 6px;
 }
 
-/* ── 1 · El escenario ─────────────────────────────────────────────────────── */
-
-.heroe {
-  padding-block: clamp(1.5rem, 0.5rem + 3vw, 3.5rem) clamp(3.5rem, 2rem + 4vw, 6rem);
+.firma:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--r-papel),
+    0 0 0 4px var(--r-violeta); /* taste-skill-ignore: el aro de foco */
 }
 
-.heroe__reja {
+.firma__isotipo {
+  display: block;
+  height: 28px;
+  width: auto;
+}
+
+.firma__logotipo {
+  display: block;
+  height: 18px;
+  width: auto;
+}
+
+.firma__oficio {
+  padding-left: 0.6rem;
+  border-left: 1.5px solid var(--r-borde-marcado);
+  font-family: var(--f-titulo);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--r-violeta);
+}
+
+.firma--oscuro {
+  display: none;
+}
+
+:host-context(html[data-tema='oscuro']) .cabecera .firma--claro {
+  display: none;
+}
+
+:host-context(html[data-tema='oscuro']) .cabecera .firma--oscuro {
+  display: block;
+}
+
+@media (max-width: 400px) {
+  .cabecera .firma__logotipo,
+  .cabecera .firma__oficio {
+    display: none !important;
+  }
+}
+
+/* ── 1 · La portada ──────────────────────────────────────────────────────── */
+
+.portada {
+  padding-top: clamp(2.5rem, 1.5rem + 4vw, 5.5rem);
+}
+
+.portada__reja {
   display: grid;
-  gap: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+  gap: 2rem;
 }
 
-@media (min-width: 1024px) {
-  .heroe__reja {
-    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
-    align-items: center;
-    column-gap: clamp(2.5rem, 1rem + 3vw, 4.5rem);
-    /* El teléfono asoma 40 px por debajo del escenario; esta fila le deja el sitio sin abrir un
-       hueco muerto entre la escena y el «Ver otra vez». */
-    row-gap: 3.5rem;
-  }
-
-  /* El «Ver otra vez» pertenece al escenario, así que vive bajo su columna, no bajo el titular. */
-  .heroe__repetir {
-    grid-column: 2;
-    margin-top: 0;
+@media (min-width: 1200px) {
+  .portada__reja {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+    align-items: end;
+    column-gap: 4rem;
   }
 }
 
-.heroe__accion {
-  margin-top: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+.portada__accion {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
 }
 
-.heroe__letra {
-  margin: 0.75rem 0 0;
+.portada__letra {
+  margin: 0;
   font-size: 0.9375rem;
   color: var(--r-mudo);
 }
 
-.heroe__repetir {
+.portada__seguir {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+  font-weight: 600;
+  color: var(--r-violeta);
+}
+
+.portada__seguir svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* El escenario: un campo de negro OLED dentro del marco (los dos márgenes iguales), con la
+   pantalla del inventario y el chat. Lo dibuja un `::before` para que respete el margen. */
+.escenario {
+  margin-top: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+}
+
+.escenario__reja {
+  position: relative;
+  display: grid;
+  gap: 1.75rem;
+  padding-block: clamp(1.5rem, 1rem + 2.5vw, 3.5rem);
+  padding-inline: calc(var(--r-gutter) + clamp(1rem, 0.5rem + 2.5vw, 3.5rem));
+  color: var(--t-oled-texto);
+}
+
+.escenario__reja::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0 var(--r-gutter);
+  border-radius: 24px;
+  background: var(--t-oled);
+}
+
+.escenario__reja > * {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .escenario__reja {
+    grid-template-columns: minmax(0, 18.5rem) minmax(0, 1fr);
+    column-gap: clamp(2rem, 1rem + 2vw, 3.5rem);
+    align-items: end;
+  }
+
+  .escenario__pantalla {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .telefono {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .escenario__pie {
+    grid-column: 1 / -1;
+  }
+}
+
+.escenario__pie {
+  display: grid;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .escenario__pie {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+
+.escenario__repetir {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.4rem 1rem;
-  margin: 1rem 0 0;
-}
-
-.heroe__aviso {
-  font-size: 0.8125rem;
-  color: var(--r-mudo);
-}
-
-.heroe__escenario {
-  position: relative;
-}
-
-/* El pulpo se sienta ENCIMA del panel (fuera de su caja), así que la rejilla no le cuenta el alto.
-   En /restaurantes el titular de cinco líneas empuja el escenario hacia abajo y le deja sitio; aquí
-   el titular es corto y, sin este margen, el pulpo quedaba cortado bajo la barra de arriba. */
-@media (min-width: 1024px) {
-  .heroe__escenario {
-    margin-top: clamp(96px, 12vw, 170px);
-  }
-}
-
-/* En un móvil la escena se cuenta en orden: primero la conversación, y debajo el panel donde
-   acaba el pedido. Apiladas al revés —el panel antes que el chat— se perdía la causa. */
-@media (max-width: 767px) {
-  .heroe__escenario {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 1.25rem;
-  }
-
-  .heroe__escenario .telefono {
-    margin-top: 0;
-  }
-
-  /* Una captura vertical de 860 px de alto se come la pantalla entera: se enseña la parte de
-     arriba, que es donde están los pedidos. */
-  .pantalla__lienzo {
-    aspect-ratio: 430 / 560;
-  }
-
-  .pantalla__img {
-    object-position: top center;
-  }
-}
-
-/* El marco de navegador. Sin sombra: lo que lo separa del papel es su propio campo, no una
-   penumbra. */
-.pantalla {
+  align-items: center;
+  gap: 0.5rem 1rem;
   margin: 0;
-  border-radius: var(--r-radio);
-  overflow: hidden;
-  background: var(--r-blanco);
-  box-shadow: inset 0 0 0 1px var(--r-borde); /* taste-skill-ignore: marco de la tarjeta, sin desenfoque */
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.escenario__boton {
+  min-height: 36px;
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--t-oled-alto);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .escenario__boton:hover {
+    background: #161c4d;
+  }
+}
+
+.escenario__boton:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--t-oled),
+    0 0 0 4px #ffffff; /* taste-skill-ignore: el aro de foco sobre OLED */
+}
+
+/* El sello de la alianza con Meta: el glifo oficial de WhatsApp sin recolorear y Meta solo en
+   texto (el logotipo corporativo y la insignia de socio tienen condiciones que no se cumplen). */
+.alianza {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  margin: 0;
+}
+
+.alianza__glifo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--wa-verde);
+}
+
+.alianza__glifo svg {
+  width: 24px;
+  height: 24px;
+}
+
+.alianza__texto {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.alianza__titulo {
+  font-size: 0.9375rem;
+  color: #ffffff;
+}
+
+.alianza__detalle {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* El marco de navegador. Claro aun sobre el negro: es la app, y la app es clara. */
+.pantalla {
+  position: relative;
+  margin: 0;
+  overflow: clip;
+  border-radius: 12px;
+  background: var(--a-superficie);
 }
 
 .pantalla__barra {
   display: flex;
   align-items: center;
-  padding: 0.6rem 0.9rem;
-  background: var(--r-superficie);
-  color: var(--r-mudo);
+  gap: 0.75rem;
+  padding: 0.55rem 0.9rem;
+  background: var(--a-pozo);
+  color: var(--a-mudo);
   font-size: 0.8125rem;
 }
 
-.pantalla__lienzo {
-  position: relative;
-  /* Por debajo de 768 la captura es la del panel en un móvil, que es vertical. */
-  aspect-ratio: 430 / 860;
-  background: var(--r-superficie);
+.pantalla__puntos {
+  display: inline-flex;
+  gap: 0.35rem;
 }
 
-.pantalla__lienzo picture {
-  display: block;
-  height: 100%;
+.pantalla__puntos i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c2c4d8;
 }
 
-@media (min-width: 768px) {
-  .pantalla__lienzo {
-    aspect-ratio: 16 / 10;
-  }
+.pantalla__url {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
+.pantalla picture,
 .pantalla__img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top left;
+  height: auto;
 }
 
-/* La tarjeta que entra al panel al final de la conversación. */
+/* En el escenario la captura no se recorta: la tarjeta «Separado» cuelga por debajo de ella, sobre
+   el negro, y no tapa ninguna fila del inventario. */
+.escenario__pantalla {
+  overflow: visible;
+}
+
+.escenario__pantalla .pantalla__barra {
+  border-radius: 12px 12px 0 0;
+}
+
+.escenario__pantalla .pantalla__img {
+  border-radius: 0 0 12px 12px;
+}
+
+/* El equipo que queda separado cuando termina la conversación. Flota: lleva sombra. */
 .entrante {
   position: absolute;
-  right: 4%;
-  top: 30%;
-  width: min(42%, 230px);
+  right: clamp(0.75rem, 3%, 1.75rem);
+  top: calc(100% - 1.5rem);
   display: grid;
-  gap: 0.2rem;
-  padding: 0.7rem 0.85rem;
-  border-radius: 10px;
-  background: var(--r-blanco);
-  box-shadow: 0 10px 24px rgb(26 31 56 / 18%); /* taste-skill-ignore: la tarjeta se monta sobre el panel */
+  gap: 0.15rem;
+  min-width: 15rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--a-tinta);
+  box-shadow:
+    0 0 0 1px rgb(12 7 72 / 8%),
+    0 18px 40px -16px rgb(12 7 72 / 45%); /* taste-skill-ignore: tarjeta que flota sobre la captura */
   opacity: 0;
-  transform: translateX(18px);
+  transform: translateY(12px) scale(0.98);
   transition:
-    opacity 420ms var(--r-paso),
-    transform 420ms var(--r-paso);
+    opacity 320ms var(--r-paso),
+    transform 320ms var(--r-paso);
 }
 
 .entrante--dentro {
@@ -523,25 +680,44 @@
   transform: none;
 }
 
-.entrante__id {
-  font-weight: 750;
+.entrante__estado {
+  justify-self: start;
+  margin-bottom: 0.3rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--t-tostado-fondo);
+  color: var(--t-tostado);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.entrante__equipo {
+  font-weight: 700;
   font-size: 0.9375rem;
 }
 
-.entrante__detalle {
+.entrante__imei {
   font-size: 0.8125rem;
-  color: var(--r-mudo);
+  color: var(--a-mudo);
+  font-variant-numeric: tabular-nums;
 }
 
-.entrante__estado {
-  justify-self: start;
-  margin-top: 0.15rem;
-  padding: 0.1rem 0.45rem;
-  border-radius: 999px;
-  background: var(--r-superficie);
-  color: var(--r-violeta-hondo);
-  font-size: 0.8125rem;
-  font-weight: 650;
+@media (min-width: 768px) {
+  .escenario__pantalla {
+    margin-bottom: 4.5rem;
+  }
+}
+
+/* En el celular la tarjeta va debajo de la captura, en su sitio: así no tapa las filas. */
+@media (max-width: 767px) {
+  .entrante {
+    position: relative;
+    top: auto;
+    right: auto;
+    min-width: 0;
+    margin: 0.75rem 0 0;
+    padding: 0.7rem 0.9rem;
+  }
 }
 
 /* El teléfono. Debajo de 768 va en su sitio, sin solaparse: con 390 px de ancho el solape tapa
@@ -551,20 +727,6 @@
   border-radius: var(--r-radio);
   overflow: hidden;
   background: var(--wa-fondo);
-}
-
-/* Desde 768 el teléfono se monta sobre el panel por la esquina de abajo a la izquierda, y asoma
-   fuera del marco de la captura. Encima del centro tapaba justo lo que había que leer: las
-   tarjetas de los pedidos. Abajo a la izquierda tapa el final de la lista, que es lo prescindible. */
-@media (min-width: 768px) {
-  .telefono {
-    position: absolute;
-    left: clamp(-32px, -2vw, -16px);
-    bottom: -36px;
-    width: min(42%, 276px);
-    margin-top: 0;
-    box-shadow: 0 18px 40px rgb(26 31 56 / 22%); /* taste-skill-ignore: el teléfono se monta sobre la captura */
-  }
 }
 
 /* La cabecera verde de WhatsApp. Es el detalle que hace que la pantalla se reconozca antes de
@@ -664,7 +826,7 @@
 
 .burbuja__hora {
   font-size: 0.6875rem;
-  color: rgb(17 27 33 / 50%);
+  color: rgb(17 27 33 / 66%);
 }
 
 .burbuja__visto {
@@ -713,436 +875,1060 @@
   }
 }
 
-/* ── 2 · El relevo ────────────────────────────────────────────────────────── */
+.telefono {
+  margin-top: 0;
+  border-radius: 16px;
+  box-shadow: 0 0 0 6px var(--t-oled-alto); /* taste-skill-ignore: el canto del teléfono, sin desenfoque */
+}
 
-.relevo {
-  padding-block: clamp(3.5rem, 2rem + 4vw, 6.5rem);
+.telefono__avatar {
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+/* ── 2 · Los oficios ─────────────────────────────────────────────────────── */
+
+.oficios,
+.recorrido,
+.transferencias,
+.vitrina,
+.ley,
+.precio {
+  padding-block: clamp(4.5rem, 3rem + 5vw, 8rem);
+}
+
+.oficios__cabeza,
+.recorrido__cabeza {
+  display: grid;
+  gap: 0.25rem 4rem;
+  align-items: end;
+}
+
+@media (min-width: 1024px) {
+  .oficios__cabeza,
+  .recorrido__cabeza {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .oficios__cabeza .bajada,
+  .recorrido__cabeza .bajada {
+    margin: 0;
+  }
+}
+
+.oficios__lista {
+  display: grid;
+  gap: 1rem;
+  margin: clamp(2rem, 1.5rem + 2vw, 3rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 860px) {
+  .oficios__lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.oficio {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  border-radius: 16px;
   background: var(--r-blanco);
 }
 
-.relevo__reja {
-  display: grid;
-  gap: 2.5rem;
-}
-
-/* Las píldoras viven dentro de la columna pegada, justo encima de la captura, así que no tienen
-   `position` propia: suben y bajan con ella y la alineación entre las dos es automática. Antes
-   cada una estaba sujeta a una altura distinta y al bajar se separaban a la vista. */
-.saltos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  list-style: none;
-  margin: 0 0 1rem;
-  padding: 0;
-}
-
-.salto {
-  border: 0;
-  border-radius: 999px;
-  background: var(--r-superficie);
-  color: var(--r-tinta);
-  font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 650;
-  padding: 0.4rem 0.85rem;
-  cursor: pointer;
-  transition: background 160ms var(--r-paso);
-}
-
-.salto--activo {
-  background: var(--r-violeta);
-  color: var(--r-blanco);
-}
-
-.salto:focus-visible {
-  outline: 3px solid var(--r-tinta);
-  outline-offset: 2px;
-}
-
-.parada {
-  padding-block: clamp(2rem, 1rem + 3vw, 3.5rem);
-}
-
-.parada__titulo {
-  text-wrap: balance;
+.oficio__nombre {
   margin: 0;
-  font-size: clamp(1.375rem, 1.1rem + 1.1vw, 1.875rem);
-  font-weight: 750;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-family: var(--f-titulo);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--s-titulo);
 }
 
-.parada__frase {
-  margin: 0.75rem 0 0;
-  font-size: 1.0625rem;
-  line-height: 1.6;
+.oficio__frase {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.55;
   color: var(--r-mudo);
-  max-width: 44ch;
 }
 
-/* Tres cosas concretas por parada.
-   Sin ellas la columna quedaba con dos líneas frente a una captura de 450 px y la sección se leía
-   como una página a medio hacer — que es exactamente lo que pasaba a 1366×768. */
-.detalles {
-  list-style: none;
-  margin: 1.5rem 0 0;
-  padding: 0;
+.oficio__puntos {
   display: grid;
-  gap: 0.6rem;
-  max-width: 42ch;
-}
-
-.detalle {
-  position: relative;
-  padding-left: 1.6rem;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
   font-size: 0.9375rem;
-  line-height: 1.5;
-  color: var(--r-tinta);
+  font-weight: 600;
 }
 
-/* La marca de la lista es la «E» de tres cintas reducida a una, no un icono de catálogo ni una
-   palomita: la página no lleva ni un icono decorativo. */
-.detalle::before {
+.oficio__puntos li,
+.detalles li {
+  position: relative;
+  padding-left: 1.4rem;
+}
+
+/* La viñeta es un píxel encendido: un cuadrito índigo (luz en el tema oscuro). */
+.oficio__puntos li::before,
+.detalles li::before {
   content: '';
   position: absolute;
   left: 0;
   top: 0.5em;
-  width: 11px;
-  height: 4px;
-  border-radius: 1px;
-  background: var(--r-violeta-claro);
-  transform: skewX(-20deg);
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  /* Gris y no índigo: el índigo es solo acción, foco y lo elegido. */
+  background: var(--r-mudo);
+  opacity: 0.7;
 }
 
-.parada__captura {
-  margin: 1.5rem 0 0;
-  border-radius: var(--r-radio);
-  overflow: hidden;
-  background: var(--r-superficie);
-  box-shadow: inset 0 0 0 1px var(--r-borde); /* taste-skill-ignore: marco de la tarjeta, sin desenfoque */
+/* ── 3 · Un día de la tienda ─────────────────────────────────────────────── */
+
+.recorrido {
+  background: var(--r-blanco);
 }
 
-.parada__captura picture,
-.parada__captura img {
-  display: block;
-  width: 100%;
-  height: auto;
+/* La fila: las pestañas y, a su derecha, «Pausar». El riel va en la fila para pasar por debajo de
+   las dos. */
+.pasos-fila {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+  box-shadow: inset 0 -1px 0 var(--r-borde); /* taste-skill-ignore: el riel de las pestañas */
 }
 
-/* La captura de móvil es vertical y de 860 px: entera ocuparía más que la pantalla, así que se
-   recorta por abajo y se deja ver lo de arriba, que es lo que explica la frase de al lado. */
-@media (max-width: 767px) {
-  .parada__captura {
-    max-height: 62vh;
-    overflow: hidden;
+/* Pestañas con raya debajo: cambian la SECCIÓN que se ve (el estándar de la app). */
+.pasos {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pasos__pausa {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  min-width: 40px;
+  justify-content: center;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--r-mudo);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 160ms ease;
+}
+
+.pasos__pausa svg {
+  fill: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pasos__pausa:hover {
+    color: var(--r-tinta);
   }
 }
 
-/* Debajo de 1024 esta columna existe solo para las píldoras, y va la primera: la captura de cada
-   parada la pone la propia parada. */
-@media (max-width: 1023px) {
-  .relevo__pegado {
-    order: -1;
-    margin-bottom: 1.5rem;
+.pasos__pausa:focus-visible {
+  outline: 2px solid var(--r-violeta);
+  outline-offset: 2px;
+}
+
+/* A 390 px la palabra no cabe junto a las pestañas: queda el icono, con su nombre para el lector. */
+@media (max-width: 640px) {
+  .pasos__pausa {
+    padding-inline: 0.5rem;
   }
 
-  .relevo__pegado .pantalla {
+  .pasos__pausa-texto {
     display: none;
   }
+}
+
+/* A 390 px no caben las cinco: el borde derecho se desvanece para decir que hay más. */
+@media (max-width: 640px) {
+  .pasos {
+    mask-image: linear-gradient(
+      90deg,
+      #000 calc(100% - 3rem),
+      transparent
+    ); /* taste-skill-ignore: máscara de desplazamiento, no un degradado visible */
+    padding-right: 2rem;
+  }
+}
+
+.pasos::-webkit-scrollbar {
+  display: none;
+}
+
+.paso {
+  position: relative;
+  flex: none;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  background: none;
+  color: var(--r-mudo);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms var(--r-paso);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .paso:hover {
+    color: var(--r-tinta);
+  }
+}
+
+.paso--activo {
+  color: var(--r-violeta);
+  box-shadow: inset 0 -2px 0 var(--r-violeta); /* taste-skill-ignore: la raya de la pestaña activa */
+}
+
+/* Mientras avanza solo, la raya de la pestaña activa es la cuenta: un riel tenue que se llena. */
+.paso--activo:has(.paso__avance) {
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--r-violeta) 22%, transparent); /* taste-skill-ignore: el riel de la cuenta */
+}
+
+.paso__avance {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--r-violeta);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation-name: paso-avance;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  pointer-events: none;
+}
+
+.paso__avance--quieto {
+  animation-play-state: paused;
+}
+
+@keyframes paso-avance {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.recorrido__panel {
+  display: grid;
+  gap: clamp(1.75rem, 1rem + 2vw, 3rem);
+  margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
 }
 
 @media (min-width: 1024px) {
-  .relevo__reja {
-    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
-    column-gap: clamp(2rem, 1rem + 2.5vw, 3.5rem);
-    align-items: start;
+  .recorrido__panel {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    align-items: center;
   }
+}
 
-  /* Debajo de 1024 cada parada lleva su captura; aquí manda la columna pegada y sobran. */
-  .parada__captura {
-    display: none;
-  }
+.recorrido__pantalla {
+  box-shadow: 0 0 0 1px var(--a-borde); /* taste-skill-ignore: el canto de la captura sobre blanco */
+}
 
-  /* Píldoras y captura, pegadas juntas y centradas en el alto libre.
-     Separadas, cada una tenía su propia altura y al bajar se veía la disparidad; ancladas arriba,
-     en una pantalla de 1080 dejaban 460 px de nada por debajo. El `max` impide que el bloque se
-     meta bajo la cabecera en pantallas bajas, y le deja aire para no quedar pegado a ella. */
-  .relevo__pegado {
-    position: sticky;
-    top: max(calc(var(--r-cabecera) + 2rem), calc(50vh - 300px));
-  }
-
-  /* El alto de una parada decide cuánto dura cada tramo del relevo. Con menos de una ventana el
-     cambio se atropella; con mucho más, la columna de texto se queda vacía mientras se baja —que
-     es lo que pasaba a 62vh antes de que cada parada tuviera sus tres detalles. */
-  .parada {
-    min-height: 48vh;
+/* Las cinco pantallas miden lo mismo (capturas recortadas a 1280 × 914 más la barra): al cambiar
+   de paso el texto de al lado no salta. */
+@media (min-width: 768px) {
+  .recorrido__pantalla {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding-block: clamp(1.5rem, 1rem + 2vw, 3rem);
+    aspect-ratio: 1280 / 950;
+  }
+
+  .recorrido__pantalla > picture {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .recorrido__pantalla > picture .pantalla__img {
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
   }
 }
 
-/* Las capturas se cruzan en el mismo hueco: apiladas, y solo una opaca. */
-.pantalla__img--capa {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 320ms var(--r-paso);
+.recorrido__pantalla > :not(.pantalla__barra) {
+  animation: cambia-paso 260ms var(--r-paso) both;
 }
 
-.pantalla__img--visible {
-  opacity: 1;
+@keyframes cambia-paso {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
-/* ── 3 · La madrugada ─────────────────────────────────────────────────────── */
-
-.madrugada {
-  /* Campo plano. Un degradado aquí sería lo que se le pide a una landing genérica. */
-  background: var(--r-tinta);
-  color: var(--r-blanco);
-  padding-block: clamp(3.5rem, 2rem + 4vw, 6rem);
-  overflow: hidden;
+.recorrido__titulo {
+  margin: 0;
+  font-family: var(--f-titulo);
+  font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--s-titulo);
+  text-wrap: balance;
 }
 
-.madrugada__reja {
+.recorrido__frase {
+  margin: 0.85rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--r-tinta-suave);
+}
+
+.detalles {
   display: grid;
-  gap: 2rem;
+  gap: 0.6rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.recorrido__nota {
+  margin: 1.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--r-mudo);
+}
+
+/* ── La app dibujada: separado, venta y servicio técnico ──────────────────
+   Con el aspecto de EscalApp Tiendas (barra OLED plegada, vidrio, tarjetas blancas) y colores
+   fijos: la app es clara también cuando la página está en oscuro. */
+.app {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  min-height: 0;
+  background: var(--a-fondo);
+  color: var(--a-tinta);
+  font-size: 0.9375rem;
+}
+
+.app__riel {
+  background: var(--t-oled);
+  background-image: linear-gradient(
+    var(--t-luz),
+    var(--t-luz)
+  ); /* taste-skill-ignore: el marcador de 3 px de «estás aquí», no un degradado */
+  background-size: 3px 28px;
+  background-position: 0 92px;
+  background-repeat: no-repeat;
+}
+
+.app__cuerpo {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+  padding: clamp(1rem, 0.6rem + 1.5vw, 1.75rem);
+}
+
+.app__titulo {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.app__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.25rem;
+  border-radius: 10px;
+  background: var(--a-pozo);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--a-mudo);
+}
+
+.app__filtro {
+  padding: 0.35rem 0.65rem;
+  border-radius: 7px;
+}
+
+.app__filtro--on {
+  background: var(--t-indigo);
+  color: #ffffff;
+}
+
+.app__filtro b {
+  margin-left: 0.25rem;
+}
+
+.ficha {
+  display: grid;
+  gap: 0.85rem;
+  min-width: 0;
+  padding: clamp(1rem, 0.8rem + 0.8vw, 1.4rem);
+  border-radius: 12px;
+  background: var(--a-superficie);
+  box-shadow: 0 0 0 1px var(--a-borde); /* taste-skill-ignore: el canto de la tarjeta de la app */
+}
+
+.ficha__fila,
+.linea,
+.pago,
+.ficha__abono,
+.cobro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}
+
+.ficha__equipo {
+  margin: 0;
+  font-weight: 700;
+}
+
+.ficha__imei {
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--a-mudo);
+  font-variant-numeric: tabular-nums;
+}
+
+.ficha__cliente {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--a-mudo);
+}
+
+.ficha__barra {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--a-pozo);
+  overflow: clip;
+}
+
+.ficha__barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--t-indigo);
+}
+
+.ficha__cifras,
+.ficha__datos {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.ficha__cifras {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ficha__cifras dt,
+.ficha__datos dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--a-mudo);
+}
+
+.ficha__cifras dd,
+.ficha__datos dd {
+  margin: 0.15rem 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.ficha__datos dd {
+  font-weight: 500;
+}
+
+.ficha__abono {
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: var(--a-fondo);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ficha__aviso {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--t-exito);
+  font-weight: 600;
+}
+
+.app__boton {
+  justify-self: start;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  background: var(--t-indigo);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip--info {
+  background: #eaf0f6;
+  color: var(--t-info, #48658b);
+}
+
+.chip {
+  flex: none;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chip--tostado {
+  background: var(--t-tostado-fondo);
+  color: var(--t-tostado);
+}
+
+.chip--exito {
+  background: var(--t-exito-fondo);
+  color: var(--t-exito);
+}
+
+.linea {
+  padding-bottom: 0.75rem;
+  box-shadow: inset 0 -1px 0 var(--a-borde); /* taste-skill-ignore: renglón de la venta, como en la app */
+}
+
+.linea--suave {
+  font-size: 0.875rem;
+  color: var(--a-mudo);
+}
+
+.linea__valor {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pago {
+  align-items: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.pago .chip {
+  white-space: normal;
+}
+
+.interruptor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.interruptor__mando {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--t-indigo);
+}
+
+.interruptor__mando::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+/* El cierre del cobro va en negro OLED con la cifra encendida en luz: así lo hace la app. */
+.cobro {
+  align-items: center;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  background: var(--t-oled);
+  color: var(--t-oled-texto);
+  font-size: 0.875rem;
+}
+
+.cobro strong {
+  font-size: 1.375rem;
+  color: var(--t-luz);
+  font-variant-numeric: tabular-nums;
+}
+
+.etapas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--a-mudo);
+}
+
+.etapa {
+  padding-top: 0.5rem;
+  border-top: 4px solid var(--a-pozo);
+  overflow-wrap: anywhere;
+}
+
+.etapa--hecha {
+  border-top-color: #054a5e;
+  color: var(--a-tinta);
+}
+
+.etapa--ahora {
+  border-top-color: var(--t-exito);
+  color: var(--t-exito);
+}
+
+@media (max-width: 599px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app__riel {
+    display: none;
+  }
+}
+
+/* ── 3b · Las transferencias se confirman solas ──────────────────────────── */
+
+.transferencias {
+  scroll-margin-top: calc(var(--r-cabecera) + 1rem);
+}
+
+.transferencias__reja {
+  display: grid;
+  gap: clamp(2rem, 1rem + 3vw, 4rem);
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .transferencias__reja {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+}
+
+.confirmacion {
+  display: grid;
+  gap: 1.25rem;
+  margin: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: confirmacion;
+}
+
+.confirmacion__paso {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  counter-increment: confirmacion;
+}
+
+.confirmacion__paso::before {
+  content: counter(confirmacion);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--r-borde-marcado); /* taste-skill-ignore: el número del paso */
+  color: var(--r-tinta);
+  font-family: var(--f-titulo);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.confirmacion__titulo {
+  margin: 0.2rem 0 0;
+  font-family: var(--f-titulo);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--s-titulo);
+}
+
+.confirmacion__texto {
+  margin: 0.3rem 0 0;
+  color: var(--r-mudo);
+  line-height: 1.55;
+}
+
+.transferencias__nota {
+  margin: 1.75rem 0 0;
+  padding-top: 1.25rem;
+  box-shadow: inset 0 1px 0 var(--r-borde); /* taste-skill-ignore: separa la letra pequeña */
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--r-mudo);
+}
+
+.transferencias__pantalla {
+  margin: 0;
+  box-shadow: 0 0 0 1px var(--a-borde); /* taste-skill-ignore: el canto de la maqueta sobre el fondo */
+}
+
+.transferencias__pie {
+  padding: 0.6rem 1rem;
+  background: var(--a-fondo);
+  font-size: 0.8125rem;
+  color: var(--a-mudo);
+  box-shadow: inset 0 1px 0 var(--a-borde); /* taste-skill-ignore: separa el pie de la maqueta */
+}
+
+.cobro--arriba strong {
+  font-size: 1.5rem;
+}
+
+/* «Transferencias que entraron», como en el selector de cobro de la app. */
+.entraron {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--a-borde); /* taste-skill-ignore: el recuadro del selector */
+}
+
+.entraron__cab {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  font-size: 0.875rem;
+}
+
+.entraron__titulo {
+  font-weight: 700;
+}
+
+.entraron__para {
+  color: var(--a-mudo);
+  font-variant-numeric: tabular-nums;
+}
+
+.entraron__lista {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entraron__op {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.65rem;
+  row-gap: 0.1rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: var(--a-superficie);
+  box-shadow: inset 0 0 0 1px var(--a-borde); /* taste-skill-ignore: cada aviso del banco */
+}
+
+.entraron__op--elegido {
+  box-shadow: inset 0 0 0 2px var(--t-indigo); /* taste-skill-ignore: el aviso elegido */
+}
+
+.entraron__radio {
+  grid-row: span 2;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--a-mudo); /* taste-skill-ignore: el botón de opción */
+}
+
+.entraron__op--elegido .entraron__radio {
+  box-shadow:
+    inset 0 0 0 2px var(--t-indigo),
+    inset 0 0 0 5px var(--a-superficie);
+  background: var(--t-indigo);
+}
+
+.entraron__quien {
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.entraron__monto {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.entraron__cuando {
+  grid-column: 2 / -1;
+  font-size: 0.8125rem;
+  color: var(--a-mudo);
+}
+
+.entraron__pista {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--a-mudo);
+}
+
+/* ── 4 · La vitrina ──────────────────────────────────────────────────────── */
+
+.vitrina__reja {
+  display: grid;
+  gap: clamp(2.5rem, 1.5rem + 3vw, 4rem);
   align-items: center;
 }
 
 @media (min-width: 900px) {
-  .madrugada__reja {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  .vitrina__reja {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   }
 }
 
-.madrugada__cifra {
-  margin: 0;
-  font-size: clamp(3.5rem, 2rem + 6vw, 6.5rem);
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.045em;
-  font-variant-numeric: tabular-nums;
-  color: var(--r-violeta-claro);
-}
-
-.madrugada__titulo {
-  margin: 1rem 0 0;
-  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
-  font-weight: 750;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-  max-width: 24ch;
-  text-wrap: balance;
-}
-
-.madrugada__texto {
-  margin: 1.25rem 0 0;
-  font-size: 1.0625rem;
-  line-height: 1.65;
-  color: #c9c6dd;
-  max-width: 48ch;
-}
-
-.madrugada__nota {
-  margin: 1.5rem 0 0;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  color: #9d99b8;
-  max-width: 46ch;
-}
-
-.madrugada__pulpo {
-  margin: 0;
+.celular {
   justify-self: center;
+  width: min(100%, 320px);
+  margin: 0;
+  padding: 10px;
+  border-radius: 44px;
+  background: var(--t-oled);
 }
 
-/* ── 4 · Las cifras ───────────────────────────────────────────────────────── */
-
-.cifras {
-  padding-block: clamp(3.5rem, 2rem + 4vw, 6rem);
+.celular img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 34px;
 }
 
-.cifras__salvedad {
-  margin: -1.5rem 0 clamp(2.5rem, 1.5rem + 2vw, 3.5rem);
-  font-size: 1rem;
-  line-height: 1.6;
+.detalles--grandes {
+  gap: 1rem;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--r-tinta-suave);
+}
+
+.detalles--grandes b {
+  color: var(--r-tinta);
+  font-weight: 650;
+}
+
+/* ── 5 · La ley ──────────────────────────────────────────────────────────── */
+
+.ley {
+  background: var(--r-blanco);
+}
+
+.ley__reja {
+  display: grid;
+  gap: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+@media (min-width: 1024px) {
+  .ley__reja {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+    column-gap: 4rem;
+    align-items: start;
+  }
+}
+
+.ley__nota {
+  margin: 1.5rem 0 0;
+  max-width: 48ch;
+  font-size: 0.875rem;
+  line-height: 1.55;
   color: var(--r-mudo);
-  max-width: 54ch;
 }
 
-.cifras__lista {
-  list-style: none;
+.ley__lista {
+  display: grid;
+  gap: 1rem;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+  list-style: none;
 }
 
 @media (min-width: 640px) {
-  .cifras__lista {
+  .ley__lista {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 1024px) {
-  .cifras__lista {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.regla {
+  min-width: 0;
+  padding: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
+  border-radius: 16px;
+  background: var(--r-papel);
 }
 
-/* Las cuatro iguales, también la que cuenta lo que el asistente NO pudo hacer. */
-.cifra__valor {
+.regla__titulo {
   margin: 0;
-  font-size: clamp(2.75rem, 2rem + 2.4vw, 4rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--r-violeta-hondo);
+  line-height: 1.25;
+  font-family: var(--f-titulo);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  color: var(--s-titulo);
 }
 
-.cifra__titulo {
-  margin: 0.75rem 0 0;
-  font-size: 1.0625rem;
-  font-weight: 650;
-  line-height: 1.35;
-}
-
-.cifra__definicion {
+.regla__texto {
   margin: 0.5rem 0 0;
   font-size: 0.9375rem;
   line-height: 1.55;
   color: var(--r-mudo);
 }
 
-/* ── 5 · Los mensajes ─────────────────────────────────────────────────────── */
+/* ── 6 · El precio ───────────────────────────────────────────────────────── */
 
-.mensajes {
-  background: var(--r-blanco);
-  padding-block: clamp(3.5rem, 2rem + 4vw, 6rem);
+.precio__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem);
 }
 
-.mensajes__texto {
-  margin: 0 0 1.25rem;
-  /* A tamaño legible y no en letra chica: es lo que el cliente paga aparte. */
-  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
-  line-height: 1.6;
-  color: var(--r-mudo);
-  max-width: 56ch;
+.precio__titulos {
+  min-width: 0;
+  max-width: 44rem;
 }
 
-.mensajes__texto strong {
-  color: var(--r-tinta);
-  font-weight: 700;
+/* El plan recomendado es la «etiqueta de precio» de la identidad: negro OLED con la cifra en
+   blanco y la luz como acento. */
+.plan--destacado {
+  --plan-texto: #ffffff;
+  --plan-suave: var(--t-oled-texto);
+  --plan-acento: var(--t-luz);
+  --plan-marco: rgb(180 192 255 / 14%);
+  --plan-marco-ancho: 1px;
+  background: var(--t-oled);
 }
 
-/* Centrado, no anclado arriba: la columna de texto y la calculadora tienen altos distintos y
-   alineadas por el borde superior la tarjeta quedaba visiblemente descolgada. */
-.mensajes__reja {
-  display: grid;
-  gap: 2rem;
+.precio .plan__insignia {
+  position: static;
+  display: inline-flex;
   align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  transform: none;
+  background: none;
+  box-shadow: none;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--t-luz);
 }
 
-@media (min-width: 900px) {
-  .mensajes__reja {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    column-gap: clamp(2.5rem, 1rem + 3vw, 4.5rem);
+.precio .plan__insignia::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--t-luz);
+}
+
+.precio .plan--destacado .plan__adquirir {
+  background: var(--t-luz);
+  color: var(--t-sobre-luz);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .precio .plan--destacado .plan__adquirir:hover {
+    background: #c9d2ff;
   }
 }
 
-/* ── La calculadora de mensajes ──────────────────────────────────────────── */
+.precio .plan--destacado .plan__adquirir:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--t-oled),
+    0 0 0 4px #ffffff; /* taste-skill-ignore: el aro de foco sobre OLED */
+}
 
-.calculadora {
-  position: relative;
-  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-  border-radius: var(--r-radio);
+.precio .plan--destacado .plan__ciclo--anual {
+  color: #c5e88a;
+}
+
+/* Los títulos de las tarjetas de precio, en la letra de los títulos de la página. */
+.precio .plan__nombre {
+  font-family: var(--f-titulo);
+}
+
+/* Las piezas compartidas de condiciones traían fondos lavanda («Lo que va aparte», «Hoy pagas…»):
+   aquí van en el escalón neutro, la cifra en tinta. Modificador local; `shared/` no se toca. */
+.precio es-precios-condiciones {
+  --r-superficie: #ecedf2;
+}
+
+:host-context(html[data-tema='oscuro']) .precio es-precios-condiciones {
+  --r-superficie: #161b45;
+}
+
+.precio es-precios-condiciones ::ng-deep .ejemplo__paso--hoy {
   background: var(--r-papel);
-}
-
-.calculadora__pregunta {
-  display: block;
-  font-size: 0.9375rem;
-  font-weight: 650;
   color: var(--r-tinta);
+  box-shadow: inset 0 0 0 1.5px var(--r-borde-marcado); /* taste-skill-ignore: lo que pagas hoy, marcado sin color */
 }
 
-.calculadora__cuantos {
-  display: block;
-  margin-top: 0.4rem;
-  font-size: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
-  color: var(--r-violeta-hondo);
+.precio es-precios-condiciones ::ng-deep .condicion__titulo {
+  font-family: var(--f-titulo);
 }
 
-.calculadora__barra {
-  width: 100%;
-  margin: 1rem 0 0;
-  accent-color: var(--r-violeta);
-  cursor: pointer;
+.precio es-precios-condiciones ::ng-deep .condicion__lista li::before {
+  background: var(--r-mudo);
 }
 
-.calculadora__barra:focus-visible {
-  outline: 3px solid var(--r-tinta);
-  outline-offset: 4px;
+.precio .plan__sello {
+  background: #ecedf2;
+  color: var(--r-tinta-suave);
 }
 
-.calculadora__cuenta {
-  margin: 1.25rem 0 0;
-  display: grid;
-  gap: 0.5rem;
-  font-size: 0.9375rem;
+:host-context(html[data-tema='oscuro']) .precio .plan__sello {
+  background: var(--r-superficie);
 }
 
-.calculadora__cuenta > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.calculadora__cuenta dt {
-  color: var(--r-mudo);
-}
-
-.calculadora__cuenta dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-/* El total se separa del desglose por tono y peso, no por un filete. */
-.calculadora__total {
-  margin-top: 0.4rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--r-borde); /* taste-skill-ignore: cierra una cuenta, como en una factura */
-  font-weight: 750;
-}
-
-.calculadora__total dt {
-  color: var(--r-tinta);
-}
-
-/* Tres líneas reservadas: la nota cambia de texto al cruzar los 6.000 y sin esto el bloque
-   crecía y encogía mientras se arrastra la barra. */
-.calculadora__aviso {
-  margin: 1rem 0 0;
-  min-height: 3.9375rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--r-mudo);
+.precio .plan--destacado .plan__sello {
+  background: var(--t-oled-alto);
+  color: var(--t-luz);
 }
 
 /* ── 6 · El precio ────────────────────────────────────────────────────────── */
-
-.precio {
-  padding-block: clamp(3.5rem, 2rem + 4vw, 6rem);
-}
 
 /* Un solo botón para los dos planes. La prueba es una. */
 .precio__accion {
@@ -1161,7 +1947,6 @@
   color: var(--r-mudo);
   max-width: 46ch;
 }
-
 
 /* La facturación electrónica, plegada y con aspecto de acción.
    Antes era una línea de texto en violeta y nadie veía que se podía pulsar; pero tampoco puede
@@ -1279,219 +2064,248 @@
   background: var(--r-superficie);
 }
 
-/* ── 7 · El cierre y el pie ───────────────────────────────────────────────────
-   Un bloque, no dos: el corte diagonal, el pulpo asomando por él, la marca de agua y la barra
-   legal — la misma gramática del pie de la landing viva, con la paleta de esta página. El campo
-   es tinta PLANA: allá hay un degradado y un resplandor azul, y aquí no entra ninguno de los dos.
-   ─────────────────────────────────────────────────────────────────────────── */
+/* ── 7 · El cierre ───────────────────────────────────────────────────────── */
 
-.pie {
+.cierre {
+  --cierre-bajo: clamp(3rem, 2rem + 3vw, 4.5rem);
+  padding-block: clamp(4.5rem, 3rem + 5vw, 8rem) var(--cierre-bajo);
+  background: var(--t-oled);
+  color: var(--t-oled-texto);
+}
+
+.cierre__campo {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--r-tinta);
-  color: var(--r-blanco);
-  /* Apretado respecto a la primera versión: el cierre ocupaba dos pantallas enteras y el pie es
-     lo último que se lee, no una sección más. */
-  padding-top: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+  display: grid;
+  gap: 2rem;
 }
 
-/* El triángulo claro que corta en diagonal la sección anterior. */
-.pie__corte {
-  position: absolute;
-  inset: 0 0 auto;
-  height: clamp(80px, 10vw, 150px);
-  /* El color de la sección de arriba, que desde que precio y mensajes cambiaron de orden es
-     `.mensajes` y va en BLANCO. Con el papel de antes salían tres bandas —blanco, papel, tinta—
-     y la del medio se leía como un corte de color sin motivo. El corte tiene que parecer que la
-     sección de arriba entra en diagonal, no que hay una cuña de otro color. */
-  background: var(--r-blanco);
-  clip-path: polygon(0 0, 100% 0, 100% 22%, 0 64%);
-  z-index: 0;
-}
-
-/* La marca de agua se apoya sobre la barra legal: las descendentes de las «pp» entran en esa
-   franja a propósito y se ven a través de ella. */
-.pie__filigrana {
-  position: absolute;
-  right: clamp(16px, 4vw, 72px);
-  bottom: clamp(44px, 3vw, 52px);
-  width: clamp(220px, 30vw, 440px);
-  height: auto;
-  opacity: 0.06;
-  pointer-events: none;
-  user-select: none;
-  z-index: 0;
-}
-
-.pie__pulpo {
-  position: absolute;
-  top: clamp(-8px, 0.5vw, 20px);
-  left: clamp(-20px, 3vw, 72px);
-  z-index: 1;
-  pointer-events: none;
-  line-height: 0;
-}
-
-.pie__pulpo img {
-  width: clamp(130px, 13vw, 200px);
-  height: auto;
-}
-
-/* Debajo de 900 el pulpo se comería el texto del cierre. */
-@media (max-width: 899px) {
-  .pie__pulpo {
-    display: none;
+@media (min-width: 1024px) {
+  .cierre__campo {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 1rem + 3vw, 4.5rem);
+    align-items: center;
   }
 }
 
-.pie__dentro {
-  position: relative;
-  z-index: 2;
+.cierre__invitacion {
   display: grid;
-  gap: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem);
-  padding-bottom: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+  justify-items: start;
+  gap: 1.25rem;
+  min-width: 0;
 }
 
-.pie__cta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 1rem;
-  max-width: 46ch;
-  margin-inline: auto;
-}
-
-.pie__titulo {
+.cierre__titulo {
   margin: 0;
-  font-size: clamp(1.625rem, 1.15rem + 1.7vw, 2.25rem);
-  font-weight: 800;
-  line-height: 1.14;
-  letter-spacing: -0.03em;
+  font-family: var(--f-titulo);
+  font-size: clamp(1.875rem, 1.35rem + 1.8vw, 2.875rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: #ffffff;
   text-wrap: balance;
 }
 
-.pie__texto {
+.cierre__texto {
   margin: 0;
-  font-size: 1rem;
-  line-height: 1.55;
-  color: #c9c6dd;
+  max-width: 44ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
 }
 
-/* Sobre tinta el violeta de los botones se apaga; el blanco es lo único que de verdad llama. */
-.boton--claro {
-  background: var(--r-blanco);
-  color: var(--r-tinta);
-}
-
-.boton--claro:hover {
-  background: #e7e4f2;
-}
-
-.boton--claro:focus-visible {
-  outline-color: var(--r-violeta-claro);
-}
-
-.pie__marca {
-  display: flex;
-  flex-direction: column;
+.cierre__whatsapp {
+  display: inline-flex;
   align-items: center;
-  text-align: center;
-  gap: 0.85rem;
-  padding-top: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
-  /* Lo único que separa el cierre del bloque de marca. No es un filete de adorno: es el borde
-     entre dos cosas distintas, y es lo que hace la landing viva en el mismo sitio. */
-  border-top: 1px solid rgb(255 255 255 / 10%); /* taste-skill-ignore: separa dos bloques del pie */
+  gap: 0.5rem;
+  min-height: 44px;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.cierre__whatsapp svg {
+  width: 20px;
+  height: 20px;
+  color: var(--wa-verde);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cierre__whatsapp:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.cierre__whatsapp:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #ffffff; /* taste-skill-ignore: el aro de foco sobre OLED */
+}
+
+.calendario {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.calendario__paso {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  background: var(--t-oled-alto);
+}
+
+.calendario__cuando {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--t-luz);
+}
+
+.calendario__que {
+  font-size: 1rem;
+  line-height: 1.45;
+  color: #ffffff;
+}
+
+.cierre__pulpo {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .cierre__campo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) 13rem;
+  }
+
+  .cierre__pulpo {
+    display: block;
+    align-self: end;
+    width: 100%;
+    height: auto;
+    margin-bottom: calc(-1 * var(--cierre-bajo));
+  }
+}
+
+/* ── El pie ──────────────────────────────────────────────────────────────── */
+
+.pie {
+  padding-block: 0 1.5rem;
+  background: var(--t-oled);
+  color: var(--t-oled-texto);
+}
+
+/* El cierre y el pie son UN solo campo negro: la invitación arriba y el pie debajo, separados por
+   un canto de tono, no por una franja de vidrio. */
+.pie .pie__fila {
+  padding-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  box-shadow: inset 0 1px 0 var(--t-oled-borde); /* taste-skill-ignore: el canto entre cierre y pie */
+}
+
+.pie__fila {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .pie__fila {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    column-gap: 3rem;
+  }
+}
+
+.firma--pie .firma__oficio {
+  border-left-color: var(--t-oled-borde);
+  color: var(--t-luz);
 }
 
 .pie__lema {
-  margin: 0;
+  margin: 1rem 0 0;
+  max-width: 36ch;
   font-size: 0.9375rem;
   line-height: 1.55;
-  color: #a6a2c0;
-  max-width: 42ch;
 }
 
 .pie__nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem 1.5rem;
-  font-size: 0.9375rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 0.25rem 2rem;
 }
 
 .pie__nav a,
 .pie__nav button {
-  border: 0;
-  background: none;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.3;
+  justify-self: start;
+  min-height: 40px;
   padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #ffffff;
   font: inherit;
-  color: #c9c6dd;
-  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: left;
   text-decoration: none;
-  border-bottom: 2px solid transparent;
+  cursor: pointer;
 }
 
-.pie__nav a:hover,
-.pie__nav button:hover {
-  color: var(--r-blanco);
-  border-bottom-color: var(--r-violeta-claro);
+@media (hover: hover) and (pointer: fine) {
+  .pie__nav a:hover,
+  .pie__nav button:hover {
+    color: var(--t-luz);
+  }
 }
 
-.pie__nav a:focus-visible,
-.pie__nav button:focus-visible {
-  outline: 3px solid var(--r-violeta-claro);
-  outline-offset: 3px;
+.pie .pie__nav a:focus-visible,
+.pie .pie__nav button:focus-visible {
+  box-shadow: 0 0 0 2px #ffffff; /* taste-skill-ignore: el aro de foco sobre OLED */
 }
 
-/* Verde de WhatsApp: es el canal de ellos y se reconoce por el color antes que por el texto.
-   El glifo va sin modificar, como pide su guía de marca. */
+/* Verde de WhatsApp: es el canal de ellos y se reconoce por el color antes que por el texto. */
 .pie__whatsapp {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
-  padding: 0.6rem 1.1rem;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.65rem 1.1rem;
   border-radius: 999px;
   background: var(--wa-verde);
-  color: #06301a;
-  font-size: 0.9375rem;
+  color: #0b2b19;
   font-weight: 700;
+  font-size: 0.9375rem;
   text-decoration: none;
-  transition: background 160ms var(--r-paso);
-}
-
-.pie__whatsapp:hover {
-  background: var(--wa-verde-hondo);
-  color: #ffffff;
-}
-
-.pie__whatsapp:focus-visible {
-  outline: 3px solid var(--r-blanco);
-  outline-offset: 3px;
+  white-space: nowrap;
+  justify-self: start;
+  transition: transform 160ms var(--r-paso);
 }
 
 .pie__whatsapp svg {
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 20px;
+  height: 20px;
+}
+
+.pie__whatsapp:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--t-oled),
+    0 0 0 4px #ffffff; /* taste-skill-ignore: el aro de foco sobre OLED */
 }
 
 .pie__legal {
-  position: relative;
-  z-index: 2;
-  background: rgb(0 0 0 / 25%);
-  padding-block: 1rem;
-  font-size: 0.8125rem;
-  color: #a6a2c0;
-}
-
-.pie__legal-fila {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1.5rem;
+  gap: 0.75rem 1.5rem;
+  margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  padding-top: 1.5rem;
+  box-shadow: inset 0 1px 0 var(--t-oled-borde); /* taste-skill-ignore: el canto de la barra legal */
+  font-size: 0.875rem;
 }
 
 .pie__legal p {
@@ -1505,14 +2319,22 @@
 }
 
 .pie__legal-enlaces a {
-  color: inherit;
+  color: var(--t-oled-texto);
   text-decoration: none;
-  border-bottom: 2px solid transparent;
+  border-radius: 4px;
 }
 
-.pie__legal-enlaces a:hover {
-  color: var(--r-blanco);
-  border-bottom-color: var(--r-violeta-claro);
+@media (hover: hover) and (pointer: fine) {
+  .pie__legal-enlaces a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.pie__legal-enlaces a:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #ffffff; /* taste-skill-ignore: el aro de foco sobre OLED */
 }
 
 /* ── El botón flotante de WhatsApp ────────────────────────────────────────── */
@@ -1530,12 +2352,23 @@
   background: var(--wa-verde);
   color: #ffffff;
   box-shadow: 0 8px 24px rgb(26 31 56 / 28%); /* taste-skill-ignore: flota de verdad sobre la página */
-  transition: background 160ms var(--r-paso), transform 160ms var(--r-paso);
+  transition:
+    background 160ms var(--r-paso),
+    transform 160ms var(--r-paso);
 }
 
 .flotante:hover {
   background: var(--wa-verde-hondo);
   transform: translateY(-2px);
+}
+
+.flotante--fuera {
+  opacity: 0;
+  transform: translateY(calc(100% + 24px));
+  pointer-events: none;
+  transition:
+    opacity 200ms var(--r-paso),
+    transform 200ms var(--r-paso);
 }
 
 .flotante:focus-visible {
@@ -1698,269 +2531,35 @@
   }
 }
 
-
-/* ── 2-bis · Los oficios ─────────────────────────────────────────────────── */
-.oficios {
-  padding-block: clamp(3rem, 2rem + 4vw, 6rem);
-  background: var(--r-superficie);
-}
-.oficios__texto {
-  margin: 1.25rem 0 0;
-  max-width: 52ch;
-  color: var(--r-tinta);
-  font-size: 1.1875rem;
-  line-height: 1.55;
-}
-.galeria {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1rem, 0.75rem + 1.25vw, 1.75rem) clamp(0.75rem, 0.5rem + 1.25vw, 1.5rem);
-  margin: clamp(1.75rem, 1.25rem + 2vw, 3rem) 0 0;
-  padding: 0;
-  list-style: none;
-}
-@media (min-width: 900px) {
-  .galeria {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.galeria__item {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-/* `overflow: clip` y no `hidden`: recorta igual las esquinas sin crear un contenedor de scroll. */
-.galeria__marco {
-  overflow: clip;
-  border-radius: var(--r-radio);
-}
-.galeria__img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  transition: transform 520ms var(--r-paso);
-}
-.galeria__nombre {
-  transition: color 200ms var(--r-paso);
-  margin: 0.875rem 0 0.25rem;
-  font-size: 1.125rem;
-  font-weight: 750;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
-.galeria__frase {
-  margin: 0;
-  color: var(--r-mudo);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  max-width: 34ch;
-}
-/* Al pasar el ratón la foto se acerca un poco dentro de su marco (solo transform: no mueve nada
-   alrededor) y el nombre toma el violeta de la casa, como las filas de «Lo que no cambia» en
-   /inicio. Lento a propósito (520 ms): es una foto, no un botón. Solo con ratón: en el celular no
-   hay «encima» y un toque dejaría la foto ampliada. */
-@media (hover: hover) and (pointer: fine) {
-  .galeria__item:hover .galeria__img {
-    transform: scale(1.06);
-  }
-  .galeria__item:hover .galeria__nombre {
-    color: var(--r-violeta-hondo);
-  }
-}
+/* ── Quietud ──────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .galeria__img {
-    transition: none;
+  .paso__avance {
+    display: none;
   }
-  .galeria__item:hover .galeria__img {
+
+  .burbuja,
+  .punto,
+  .recorrido__pantalla > :not(.pantalla__barra),
+  .capa__caja {
+    animation: none !important;
+  }
+
+  .entrante,
+  .boton,
+  .paso,
+  .pie__whatsapp,
+  .flotante {
+    transition: opacity 160ms ease !important;
+  }
+
+  .entrante {
     transform: none;
   }
-}
-.oficios__nota {
-  margin: clamp(1.5rem, 1rem + 1.5vw, 2.25rem) 0 0;
-  color: var(--r-mudo);
-  font-size: 0.9375rem;
-}
 
-/* El filo entre `.mensajes` y el pie (2026-10-27). El corte diagonal es una capa blanca encima del
-   fondo tinta del pie; según el ancho, el redondeo deja una fila de un píxel donde asoma la tinta y
-   se ve una raya gris. Como en /inicio: el pie sube un píxel y lleva arriba una franja lisa de 6 px
-   del color de la sección de arriba, que tapa ese hueco a cualquier ancho. En oscuro, `_oscuro.scss`
-   reinicia el fondo con el atajo `background`, así que se reponen las TRES propiedades. */
-.pie {
-  margin-top: -1px;
-  background-image: linear-gradient(var(--r-blanco), var(--r-blanco)); /* taste-skill-ignore: franja lisa de 6 px, no un degradado */
-  background-size: 100% 6px;
-  background-repeat: no-repeat;
-}
-
-:host-context(html[data-tema='oscuro']) .pie {
-  background-image: linear-gradient(var(--noche), var(--noche)); /* taste-skill-ignore: franja lisa de 6 px, no un degradado */
-  background-size: 100% 6px;
-  background-repeat: no-repeat;
-}
-
-/* ── Celulares: composición del héroe, problema, qué incluye y la ley ─────── */
-
-/* El panel del héroe: una lista de inventario dibujada en CSS, sin capturas ni fotos. */
-.inv {
-  position: absolute;
-  inset: 0;
-  padding: 1.1rem 1.25rem;
-  background: var(--r-blanco);
-  color: var(--r-tinta);
-}
-
-.inv__titulo {
-  margin: 0 0 0.75rem;
-  font-weight: 700;
-  font-size: 0.9375rem;
-}
-
-.inv__lista {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.5rem;
-}
-
-.inv__fila {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.15rem 0.75rem;
-  padding: 0.6rem 0.75rem;
-  border-radius: 10px;
-  background: var(--r-papel);
-  font-size: 0.8125rem;
-}
-
-.inv__nombre {
-  font-weight: 650;
-}
-
-.inv__imei {
-  grid-column: 1;
-  color: var(--r-mudo);
-  font-variant-numeric: tabular-nums;
-}
-
-.inv__tag {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  padding: 0.1rem 0.55rem;
-  border-radius: 999px;
-  background: var(--r-violeta);
-  color: var(--r-blanco);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.inv__tag--usado {
-  background: var(--r-superficie);
-  color: var(--r-tinta);
-}
-
-.dolor,
-.incluye,
-.ley {
-  padding-block: clamp(3rem, 2rem + 4vw, 6rem);
-  scroll-margin-top: calc(var(--r-cabecera) + 1.5rem);
-}
-
-.incluye {
-  background: var(--r-blanco);
-}
-
-.dolor__lista {
-  margin: 1.5rem 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-}
-
-.dolor__lista li {
-  padding: 1.1rem 1.25rem;
-  border-radius: var(--r-radio);
-  background: var(--r-blanco);
-  box-shadow: inset 0 0 0 1px var(--r-borde); /* taste-skill-ignore: marco de tarjeta, sin desenfoque */
-  color: var(--r-mudo);
-  line-height: 1.5;
-}
-
-.dolor__lista strong {
-  color: var(--r-tinta);
-}
-
-.incluye__reja {
-  margin-top: 1.5rem;
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
-}
-
-.capacidad {
-  min-width: 0;
-  padding: 1.25rem;
-  border-radius: var(--r-radio);
-  background: var(--r-papel);
-}
-
-.capacidad__titulo {
-  margin: 0 0 0.4rem;
-  font-size: 1.0625rem;
-  font-weight: 700;
-  color: var(--r-tinta);
-}
-
-.capacidad__texto {
-  margin: 0;
-  color: var(--r-mudo);
-  line-height: 1.5;
-}
-
-.ley__entrada {
-  margin: 0.75rem 0 0;
-  max-width: 46rem;
-  color: var(--r-mudo);
-  line-height: 1.55;
-}
-
-.ley__lista {
-  margin: 1.5rem 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
-}
-
-.ley__item {
-  min-width: 0;
-  padding: 1.25rem;
-  border-radius: var(--r-radio);
-  background: var(--r-blanco);
-  border-left: 4px solid var(--r-violeta);
-}
-
-.ley__titulo {
-  margin: 0 0 0.4rem;
-  font-size: 1.0625rem;
-  font-weight: 700;
-}
-
-.ley__texto {
-  margin: 0;
-  color: var(--r-mudo);
-  line-height: 1.5;
-}
-
-.ley__nota {
-  margin: 1.25rem 0 0;
-  font-size: 0.875rem;
-  color: var(--r-mudo);
+  .boton:active,
+  .flotante:active,
+  .pie__whatsapp:active,
+  .paso:active {
+    transform: none;
+  }
 }

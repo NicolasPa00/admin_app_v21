@@ -1,15 +1,38 @@
 <!-- ═══════════════════════════ CABECERA ═══════════════════════════
-     Tiene su propio campo (blanco sobre el papel) y se queda arriba al bajar. La separación es un
-     escalón de tono, no un filete: la página no lleva ni una línea de adorno.
+     Blanca sobre el vidrio y pegada arriba. La firma es la de la app: «EscalApp | Tiendas».
 -->
 <header class="cabecera" (keydown.escape)="menuAbierto.set(false)">
   <div class="marco cabecera__fila">
-    <!-- El logo lleva a la página que elige entre los dos negocios (`/inicio` hasta que pase a ser
-         `/`). El «‹ Todos los negocios» que iba a su lado se quitó (2026-10-27): suelto junto al logo
-         parecía una miga de pan; ahora «Inicio» va escrito en el menú, junto a la luna. -->
-    <a class="marca" routerLink="/" aria-label="EscalApp, todos los negocios">
-      <img class="marca__logo marca__logo--claro" [src]="marca('logo-horizontal-color.svg')" alt="" width="116" height="32" />
-      <img class="marca__logo marca__logo--oscuro" [src]="marca('logo-horizontal-blanco.svg')" alt="" width="116" height="32" />
+    <a class="firma" routerLink="/" aria-label="EscalApp Tiendas, ir a todos los negocios">
+      <img
+        class="firma__isotipo firma--claro"
+        [src]="tienda('isotipo-tiendas-claro.svg')"
+        alt=""
+        width="24"
+        height="32"
+      />
+      <img
+        class="firma__isotipo firma--oscuro"
+        [src]="tienda('isotipo-tiendas-noche.svg')"
+        alt=""
+        width="24"
+        height="32"
+      />
+      <img
+        class="firma__logotipo firma--claro"
+        [src]="tienda('logotipo-tinta.svg')"
+        alt=""
+        width="98"
+        height="20"
+      />
+      <img
+        class="firma__logotipo firma--oscuro"
+        [src]="tienda('logotipo-blanco.svg')"
+        alt=""
+        width="98"
+        height="20"
+      />
+      <span class="firma__oficio" aria-hidden="true">Tiendas</span>
     </a>
 
     <nav class="cabecera__nav" aria-label="Secciones">
@@ -19,26 +42,26 @@
         [class.cabecera__secciones--abierto]="menuAbierto()"
       >
         <app-tema-selector />
-        <!-- «Inicio» escrito, junto a la luna y en todos los anchos (2026-10-27): que el logo lleve al
-             inicio lo sabe quien hace páginas, no el dueño de una barbería. -->
         <a class="enlace enlace--inicio" routerLink="/">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
-            <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <path
+              d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+            />
           </svg>
           Inicio
         </a>
         <a class="enlace" routerLink="/restaurantes">Restaurantes</a>
         <a class="enlace" routerLink="/reservas">Citas</a>
-        <button type="button" class="enlace" (click)="irA('ley'); menuAbierto.set(false)">La ley</button>
-        <button type="button" class="enlace" (click)="irA('precio'); menuAbierto.set(false)">Precio</button>
+        <button type="button" class="enlace" (click)="irA('recorrido'); menuAbierto.set(false)">
+          El recorrido
+        </button>
+        <button type="button" class="enlace" (click)="irA('precio'); menuAbierto.set(false)">
+          Precio
+        </button>
       </div>
       <a class="enlace enlace--entrar" routerLink="/login">Entrar</a>
-      <button type="button" class="boton boton--sm" (click)="abrirPrueba()">
-        Probar gratis
-      </button>
-      <!-- En un celular solo quedan a la vista «Entrar» y «Probar gratis» (2026-10-28): ocultar
-           «Entrar» dejaba a los clientes sin forma de iniciar sesión. Lo demás va en este menú. -->
+      <button type="button" class="boton boton--sm" (click)="abrirPrueba()">Probar gratis</button>
       <button
         type="button"
         class="menu-boton"
@@ -57,115 +80,87 @@
   </div>
 </header>
 
+<!-- El glifo oficial de WhatsApp, una vez: lo usan el sello, el cierre, el pie y el flotante. -->
+<svg class="simbolos" aria-hidden="true" focusable="false">
+  <symbol id="wa" viewBox="0 0 24 24">
+    <path
+      fill="currentColor"
+      d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 0 1 8.413 3.488 11.824 11.824 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"
+    />
+  </symbol>
+</svg>
+
 <main id="contenido">
-  <!-- ═══════════════════════════ 1 · EL ESCENARIO ═══════════════════════════
-       La primera pantalla dice qué es, para quién y qué hace. Sin etiqueta encima del titular y
-       sin ninguna palabra coloreada: lo que tiene que destacar es la frase entera.
-  -->
-  <section class="heroe">
-    <div class="marco heroe__reja">
-      <!-- El titular va con el mismo tamaño y en la misma columna que el de /restaurantes
-           (2026-10-27): las dos páginas son hermanas y a 5,25rem este se veía de otra familia. -->
-      <div class="heroe__dicho">
-        <h1 class="titular">Tu tienda de celulares, en orden y al día con la ley.</h1>
-
+  <!-- ═══════════════════════════ 1 · LA PORTADA ═══════════════════════════
+       Qué es, para quién y qué hace, y debajo la pantalla encendida: la captura REAL del inventario
+       por IMEI sobre negro OLED, con la conversación que se escribe sola delante. -->
+  <section class="portada">
+    <div class="marco portada__reja">
+      <div class="portada__dicho">
+        <h1 class="titular">Cada equipo con su IMEI, de la compra a la garantía.</h1>
         <p class="entrada">
-          Inventario por IMEI, ventas con factura electrónica, garantías, apartados y servicio
-          técnico en un solo sistema. Y un asistente que contesta en WhatsApp «¿tiene el iPhone 13
-          de 128?» a cualquier hora, mientras tú atiendes en el mostrador.
+          EscalApp Tiendas es el sistema de tu tienda de celulares, tecnología o repuestos:
+          inventario, ventas y caja, separados y servicio técnico. Y un asistente contesta tu
+          WhatsApp con el precio del día, también con la tienda cerrada.
         </p>
-
-        <!-- El sello de la alianza: el glifo oficial de WhatsApp sin tocar ni recolorear, y Meta
-             solo en texto. Ver el comentario de `.alianza` en la hoja de estilos: el logotipo
-             corporativo de Meta y la insignia de socio tienen condiciones que hoy no se cumplen. -->
-        <p class="alianza">
-          <span class="alianza__glifo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
-              <path
-                d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 0 1 8.413 3.488 11.824 11.824 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"
-              />
-            </svg>
-          </span>
-          <span class="alianza__texto">
-            <strong class="alianza__titulo">Somos Proveedor de Tecnología de Meta</strong>
-            <span class="alianza__detalle">
-              Tu número se conecta por la API oficial de WhatsApp Business, no con apps no oficiales que
-              ponen en riesgo tu línea.
-            </span>
-          </span>
-        </p>
-
-        <div class="heroe__accion">
-          <button type="button" class="boton boton--lg" (click)="abrirPrueba()">
-            Probar 30 días gratis
-          </button>
-          <p class="heroe__letra">Sin tarjeta de crédito. Sin contrato.</p>
-        </div>
       </div>
 
-      <!-- El escenario: la captura real del panel detrás, el chat dibujado delante.
-           Se representa solo al entrar en pantalla; «Ver otra vez» es la única forma de repetirlo. -->
-      <div class="heroe__escenario">
-        <!-- La mascota trabaja sobre la agenda: se sienta en el borde del marco del panel. -->
-        <img
-          class="mascota mascota--laptop"
-          [src]="mascota('laptop', 480)"
-          [srcset]="mascota('laptop', 480) + ' 480w, ' + mascota('laptop', 960) + ' 960w'"
-          sizes="(max-width: 1023px) 38vw, 18vw"
-          width="480"
-          height="417"
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          decoding="async"
-        />
-        <figure class="pantalla">
+      <div class="portada__accion">
+        <button type="button" class="boton boton--lg" (click)="abrirPrueba()">
+          Probar 30 días gratis
+        </button>
+        <p class="portada__letra">Sin tarjeta de crédito y sin contrato.</p>
+        <button type="button" class="enlace portada__seguir" (click)="irA('recorrido')">
+          Ver el recorrido
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 5v14" />
+            <path d="m19 12-7 7-7-7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="escenario">
+      <div class="marco escenario__reja">
+        <figure class="pantalla escenario__pantalla" data-ui>
           <div class="pantalla__barra" aria-hidden="true">
+            <span class="pantalla__puntos"><i></i><i></i><i></i></span>
             <span class="pantalla__url">escalapp.cloud · Inventario</span>
           </div>
-          <div class="pantalla__lienzo">
-            <!-- En un móvil una captura de escritorio no enseña nada: se encoge hasta no leerse.
-                 Por debajo de 768 se sirve la captura del panel EN un móvil, que es además como
-                 lo usa de verdad un dueño de negocio entre cita y cita. -->
-            <div class="inv" aria-hidden="true">
-              <p class="inv__titulo">Inventario · equipos por IMEI</p>
-              <ul class="inv__lista">
-                <li class="inv__fila"><span class="inv__nombre">iPhone 13 · 128 GB · Azul</span><span class="inv__imei">IMEI 35•• •••• •••• 214</span><span class="inv__tag">Nuevo</span></li>
-                <li class="inv__fila"><span class="inv__nombre">Galaxy A15 · 128 GB · Negro</span><span class="inv__imei">IMEI 35•• •••• •••• 871</span><span class="inv__tag">Nuevo</span></li>
-                <li class="inv__fila"><span class="inv__nombre">Redmi Note 12 · 256 GB</span><span class="inv__imei">IMEI 86•• •••• •••• 450</span><span class="inv__tag inv__tag--usado">Usado</span></li>
-                <li class="inv__fila"><span class="inv__nombre">Moto G54 · 128 GB · Verde</span><span class="inv__imei">IMEI 35•• •••• •••• 093</span><span class="inv__tag">Nuevo</span></li>
-              </ul>
-            </div>
+          <picture>
+            <source
+              media="(max-width: 767px)"
+              [srcset]="tienda('inventario-imei-640.webp')"
+              width="640"
+              height="684"
+            />
+            <img
+              class="pantalla__img"
+              [src]="tienda('inventario-imei-1280.webp')"
+              width="1280"
+              height="914"
+              alt="El inventario de una tienda de prueba en EscalApp Tiendas buscando «iPhone 15»: cuatro equipos de 128 GB, dos azules y dos negros, cada uno con su IMEI, su condición, su estado, su costo y su precio."
+              fetchpriority="high"
+              decoding="async"
+            />
+          </picture>
 
-            <!-- La consecuencia de la conversación: la cita ya está dentro de la agenda. -->
-            <div class="entrante" [class.entrante--dentro]="pedidoEnPanel()" aria-hidden="true">
-              <span class="entrante__id">10:30</span>
-              <span class="entrante__detalle">iPhone 13 · 128 GB</span>
-              <span class="entrante__estado">Apartado</span>
-            </div>
+          <!-- La consecuencia de la conversación: el equipo queda separado en el inventario. -->
+          <div class="entrante" [class.entrante--dentro]="pedidoEnPanel()" aria-hidden="true">
+            <span class="entrante__estado">Separado</span>
+            <span class="entrante__equipo">iPhone 15 128 GB Negro</span>
+            <span class="entrante__imei">IMEI 350000000010138</span>
           </div>
         </figure>
 
-        <!-- El chat. Es lo único dibujado a mano de toda la página, porque es lo que se anima.
-             Va con los colores de WhatsApp y no con los de la marca a propósito: lo que se enseña
-             aquí es una interfaz ajena que el visitante ya conoce de memoria, igual que las
-             capturas del panel llevan los colores del panel. Es la pantalla DEL CLIENTE: arriba
-             sale el negocio como contacto, así que lo verde de la derecha es lo que escribe
-             él y lo blanco de la izquierda es lo que contesta el asistente. -->
         <div class="telefono">
           <div class="telefono__cabeza">
-            <span class="telefono__avatar" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
-                <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z" opacity=".25" />
-                <path d="M12 6a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 9.5c3 0 5.5 1.6 5.5 3.3V20h-11v-1.2c0-1.7 2.5-3.3 5.5-3.3Z" />
-              </svg>
-            </span>
+            <span class="telefono__avatar" aria-hidden="true">T</span>
             <span class="telefono__quien">
-              <span class="telefono__nombre">Tu negocio</span>
+              <span class="telefono__nombre">Tu tienda</span>
               <span class="telefono__estado">en línea</span>
             </span>
           </div>
-
           <ol class="chat" aria-live="polite">
             @for (b of conversacion; track $index) {
               @if (pasoEscena() > $index) {
@@ -174,9 +169,12 @@
                   <span class="burbuja__pie">
                     <span class="burbuja__hora">{{ b.hora }}</span>
                     @if (b.de === 'cliente') {
-                      <!-- El doble visto azul de WhatsApp: sin él, las burbujas verdes no se leen
-                           como mensajes enviados. -->
-                      <svg class="burbuja__visto" viewBox="0 0 18 12" aria-hidden="true" focusable="false">
+                      <svg
+                        class="burbuja__visto"
+                        viewBox="0 0 18 12"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
                         <path
                           d="M1 6.6 4 9.6 10.2 2.4 M6.8 6.6 9.8 9.6 16 2.4"
                           fill="none"
@@ -199,88 +197,503 @@
             }
           </ol>
         </div>
-      </div>
 
-      <p class="heroe__repetir">
-        <button type="button" class="enlace enlace--sutil" (click)="volverAVer()">
-          Ver otra vez
-        </button>
-        <!-- La conversación no es de un cliente: sacar mensajes reales a una pieza pública sería
-             un problema de privacidad. Se dice aquí, pegado al chat, y no en una nota al pie. -->
-        <span class="heroe__aviso">
-          Conversación de ejemplo: no es de un cliente real.
-        </span>
-      </p>
-    </div>
-  </section>
-
-
-  <!-- ═══════════════════════════ 2 · EL PROBLEMA ═══════════════════════════ -->
-  <section class="dolor" id="problema" aria-label="El problema">
-    <div class="marco">
-      <h2 class="titulo-seccion">Si vendes celulares, esto te suena.</h2>
-      <ul class="dolor__lista">
-        <li><strong>El WhatsApp lleno</strong> de «¿tiene el iPhone 13 de 128?», «¿cuánto vale el A15?», y tú atendiendo en el mostrador.</li>
-        <li><strong>Un cuaderno de reparaciones</strong> donde ya no se sabe de quién es cuál equipo ni cuándo se prometió.</li>
-        <li><strong>Apartados en papel</strong>: quién abonó, cuánto y hasta cuándo le guardas el equipo.</li>
-        <li><strong>La factura y la garantía</strong>, con el IMEI y el IVA bien puestos, en cada venta.</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- ═══════════════════════════ 3 · QUÉ INCLUYE ═══════════════════════════ -->
-  <section class="incluye" id="incluye" aria-label="Qué incluye">
-    <div class="marco">
-      <h2 class="titulo-seccion">Todo lo de tu tienda, en un solo lugar.</h2>
-      <div class="incluye__reja">
-        @for (c of capacidades; track c.titulo) {
-          <article class="capacidad">
-            <h3 class="capacidad__titulo">{{ c.titulo }}</h3>
-            <p class="capacidad__texto">{{ c.texto }}</p>
-          </article>
-        }
+        <div class="escenario__pie">
+          <p class="escenario__repetir">
+            <button type="button" class="escenario__boton" (click)="volverAVer()">
+              Ver otra vez
+            </button>
+            <span
+              >Conversación de ejemplo, con lo que hace el asistente. La pantalla es la de
+              verdad.</span
+            >
+          </p>
+          <p class="alianza">
+            <span class="alianza__glifo" aria-hidden="true"
+              ><svg focusable="false"><use href="#wa" /></svg
+            ></span>
+            <span class="alianza__texto">
+              <strong class="alianza__titulo">Somos Proveedor de Tecnología de Meta</strong>
+              <span class="alianza__detalle">
+                Tu número se conecta por la API oficial de WhatsApp Business, no con apps no
+                oficiales que ponen en riesgo tu línea.
+              </span>
+            </span>
+          </p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- ═══════════════════════════ 4 · LA LEY ═══════════════════════════ -->
-  <section class="ley" id="ley" aria-label="Cumple con la ley">
-    <div class="marco">
-      <h2 class="titulo-seccion">Cumple con la ley, sin llevar la cuenta a mano.</h2>
-      <p class="ley__entrada">
-        Vender celulares en Colombia trae reglas propias. El sistema las deja resueltas en el día a
-        día para que no dependan de tu memoria.
-      </p>
-      <ul class="ley__lista">
-        @for (l of reglas; track l.titulo) {
-          <li class="ley__item">
-            <h3 class="ley__titulo">{{ l.titulo }}</h3>
-            <p class="ley__texto">{{ l.texto }}</p>
+  <!-- ═══════════════════════════ 2 · LOS OFICIOS ═══════════════════════════
+       El mismo sistema para tres oficios: lo que cambia es cómo se busca y qué se cuenta. -->
+  <section class="oficios" aria-labelledby="oficios-titulo">
+    <div class="marco oficios__reja">
+      <div class="oficios__cabeza">
+        <h2 class="titulo-seccion" id="oficios-titulo">Un sistema, tres oficios.</h2>
+        <p class="bajada">
+          Al registrarte eliges el tuyo y el sistema se acomoda: qué se cuenta por IMEI, qué por
+          cantidad y cómo lo busca tu cliente.
+        </p>
+      </div>
+      <ul class="oficios__lista">
+        @for (o of oficios; track o.nombre) {
+          <li class="oficio" data-entra>
+            <h3 class="oficio__nombre">{{ o.nombre }}</h3>
+            <p class="oficio__frase">{{ o.frase }}</p>
+            <ul class="oficio__puntos">
+              @for (p of o.puntos; track p) {
+                <li>{{ p }}</li>
+              }
+            </ul>
           </li>
         }
       </ul>
-      <p class="ley__nota">
-        EscalApp te ayuda a cumplir, pero no es asesoría legal ni contable. Para casos particulares,
-        consulta con tu contador o tu abogado.
-      </p>
     </div>
   </section>
 
-  <!-- ═══════════════════════════ 5 · EL PRECIO ═══════════════════════════
-       Va ANTES de lo que cobra Meta: primero lo que te cuesta a ti, y solo después el coste que
-       no nos pagas a nosotros. Al revés se abría con una factura ajena antes de haber dicho el
-       precio propio.
-  -->
-  <section class="precio" id="precio" aria-label="Precio">
+  <!-- ═══════════════════════════ 3 · UN DÍA DE LA TIENDA ═══════════════════════════
+       UN equipo cuenta la página: el iPhone 15 de 128 GB con IMEI 350000000010138. Cinco pasos que
+       elige el visitante (no avanzan solos). Inventario y WhatsApp son capturas reales de una tienda
+       de prueba; separado, venta y servicio técnico van dibujados con el aspecto de la app. -->
+  <section class="recorrido" id="recorrido" aria-labelledby="recorrido-titulo">
+    <div class="marco">
+      <div class="recorrido__cabeza">
+        <h2 class="titulo-seccion" id="recorrido-titulo">Un día de tu tienda, en el sistema.</h2>
+        <p class="bajada">
+          Del inventario al servicio técnico, cada pantalla es del mismo sistema y cada equipo lleva
+          su IMEI.
+        </p>
+      </div>
+
+      <div
+        class="recorrido__vista"
+        (pointerenter)="punteroEncima($event, true)"
+        (pointerleave)="punteroEncima($event, false)"
+        (pointerdown)="toqueEnRecorrido($event, false)"
+        (pointerup)="toqueEnRecorrido($event, true)"
+        (pointercancel)="toqueEnRecorrido($event, true)"
+        (focusin)="focoEnRecorrido($event, true)"
+        (focusout)="focoEnRecorrido($event, false)"
+      >
+        <div class="pasos-fila">
+          <div
+            class="pasos"
+            role="tablist"
+            aria-label="Pantallas del recorrido"
+            (keydown)="teclaPasos($event)"
+          >
+            @for (p of pasosEquipo; track p.id; let i = $index) {
+              <button
+                type="button"
+                class="paso"
+                role="tab"
+                [id]="'paso-' + p.id"
+                [class.paso--activo]="pasoActivo() === i"
+                [attr.aria-selected]="pasoActivo() === i"
+                [attr.aria-controls]="'panel-paso'"
+                [attr.tabindex]="pasoActivo() === i ? 0 : -1"
+                (click)="elegirPaso(i)"
+              >
+                {{ p.etiqueta }}
+                @if (avanzando() && pasoActivo() === i) {
+                  <span
+                    class="paso__avance"
+                    aria-hidden="true"
+                    [class.paso__avance--quieto]="avancePausado()"
+                    [style.animation-duration.ms]="avanceMs"
+                    (animationend)="avanzarSolo(i)"
+                  ></span>
+                }
+              </button>
+            }
+          </div>
+          @if (avanceSolo()) {
+            <button
+              type="button"
+              class="pasos__pausa"
+              [attr.aria-label]="avanzando() ? 'Pausar el recorrido' : 'Seguir el recorrido'"
+              (click)="alternarAvance()"
+            >
+              @if (avanzando()) {
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <rect x="4" y="3" width="2.5" height="10" rx="1" />
+                  <rect x="9.5" y="3" width="2.5" height="10" rx="1" />
+                </svg>
+                <span class="pasos__pausa-texto">Pausar</span>
+              } @else {
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path
+                    d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.4-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5Z"
+                  />
+                </svg>
+                <span class="pasos__pausa-texto">Seguir</span>
+              }
+            </button>
+          }
+        </div>
+
+        <div
+          class="recorrido__panel"
+          id="panel-paso"
+          role="tabpanel"
+          [attr.aria-labelledby]="'paso-' + paso().id"
+        >
+          <figure class="pantalla recorrido__pantalla" data-ui>
+            <div class="pantalla__barra" aria-hidden="true">
+              <span class="pantalla__puntos"><i></i><i></i><i></i></span>
+              <span class="pantalla__url">escalapp.cloud · {{ paso().ruta }}</span>
+            </div>
+
+            @switch (paso().id) {
+              @case ('separa') {
+                <div
+                  class="app"
+                  role="img"
+                  aria-label="Pantalla de Separados: el iPhone 15 de 128 GB negro separado a nombre de Tatiana Ordóñez, con $500.000 abonados de $3.190.000, saldo de $2.690.000 y vencimiento el 17 de enero."
+                >
+                  <div class="app__riel" aria-hidden="true"></div>
+                  <div class="app__cuerpo">
+                    <p class="app__titulo">Separados</p>
+                    <div class="app__filtros">
+                      <span class="app__filtro app__filtro--on">Abiertos <b>1</b></span
+                      ><span class="app__filtro">Pedidos de WhatsApp</span
+                      ><span class="app__filtro">Completados</span
+                      ><span class="app__filtro">Vencidos</span>
+                    </div>
+                    <div class="ficha">
+                      <div class="ficha__fila">
+                        <div>
+                          <p class="ficha__equipo">iPhone 15 128 GB Negro</p>
+                          <p class="ficha__imei">IMEI 350000000010138 · Nuevo</p>
+                        </div>
+                        <span class="chip chip--tostado">Separado</span>
+                      </div>
+                      <p class="ficha__cliente">Tatiana Ordóñez · vence el 17 de enero</p>
+                      <div class="ficha__barra"><span style="width: 16%"></span></div>
+                      <dl class="ficha__cifras">
+                        <div>
+                          <dt>Total</dt>
+                          <dd>$3.190.000</dd>
+                        </div>
+                        <div>
+                          <dt>Abonado</dt>
+                          <dd>$500.000</dd>
+                        </div>
+                        <div>
+                          <dt>Saldo</dt>
+                          <dd>$2.690.000</dd>
+                        </div>
+                      </dl>
+                      <div class="ficha__abono">
+                        <span>19 dic · Nequi</span><span>$500.000</span>
+                      </div>
+                      <span class="app__boton">Registrar abono</span>
+                    </div>
+                  </div>
+                </div>
+              }
+              @case ('vende') {
+                <div
+                  class="app"
+                  role="img"
+                  aria-label="Pantalla de cobro de la venta: el iPhone 15 con su IMEI y garantía de 12 meses y un forro de silicona, $3.225.000 en total; descontado el abono, la transferencia de $2.725.000 aparece confirmada con el aviso del banco y la factura electrónica está marcada."
+                >
+                  <div class="app__riel" aria-hidden="true"></div>
+                  <div class="app__cuerpo">
+                    <p class="app__titulo">Nueva venta</p>
+                    <div class="ficha">
+                      <div class="linea">
+                        <div>
+                          <p class="ficha__equipo">iPhone 15 128 GB Negro</p>
+                          <p class="ficha__imei">IMEI 350000000010138 · garantía 12 meses</p>
+                        </div>
+                        <span class="linea__valor">$3.190.000</span>
+                      </div>
+                      <div class="linea">
+                        <p class="ficha__equipo">Forro de silicona negro</p>
+                        <span class="linea__valor">$35.000</span>
+                      </div>
+                      <div class="linea linea--suave">
+                        <span>Abono del separado</span><span class="linea__valor">−$500.000</span>
+                      </div>
+                      <div class="pago">
+                        <span>Transferencia · Nequi · $2.725.000</span>
+                        <span class="chip chip--exito">✓ Confirmada por el banco</span>
+                      </div>
+                      <div class="interruptor">
+                        <span class="interruptor__mando" aria-hidden="true"></span> Factura
+                        electrónica
+                      </div>
+                    </div>
+                    <div class="cobro">
+                      <span>Por cobrar</span>
+                      <strong>$2.725.000</strong>
+                    </div>
+                  </div>
+                </div>
+              }
+              @case ('repara') {
+                <div
+                  class="app"
+                  role="img"
+                  aria-label="Orden de servicio técnico 0187: el Samsung Galaxy A54 de Julián Cárdenas, recibido con la pantalla rota en la esquina; diagnóstico, cambio de pantalla; presupuesto de $310.000 aprobado por WhatsApp; recibido y en reparación hechos, ahora en Listo para entregar."
+                >
+                  <div class="app__riel" aria-hidden="true"></div>
+                  <div class="app__cuerpo">
+                    <p class="app__titulo">Servicio técnico</p>
+                    <div class="ficha">
+                      <div class="ficha__fila">
+                        <div>
+                          <p class="ficha__equipo">Orden 0187 · Samsung Galaxy A54</p>
+                          <p class="ficha__imei">
+                            Julián Cárdenas · recibido el 18 dic, 10:05 a. m.
+                          </p>
+                        </div>
+                        <span class="chip chip--exito">✓ Listo</span>
+                      </div>
+                      <ol class="etapas">
+                        <li class="etapa etapa--hecha">Recibido</li>
+                        <li class="etapa etapa--hecha">En reparación</li>
+                        <li class="etapa etapa--ahora">Listo</li>
+                        <li class="etapa">Entregado</li>
+                      </ol>
+                      <dl class="ficha__datos">
+                        <div>
+                          <dt>Llegó con</dt>
+                          <dd>Pantalla rota en la esquina; enciende y carga</dd>
+                        </div>
+                        <div>
+                          <dt>Diagnóstico</dt>
+                          <dd>Cambio de pantalla</dd>
+                        </div>
+                        <div>
+                          <dt>Presupuesto</dt>
+                          <dd>$310.000 · aprobado por WhatsApp</dd>
+                        </div>
+                      </dl>
+                      <p class="ficha__aviso">
+                        Constancia de recepción impresa · 2 fotos del equipo
+                      </p>
+                      <span class="app__boton">Entregar</span>
+                    </div>
+                  </div>
+                </div>
+              }
+              @default {
+                <picture>
+                  <source
+                    media="(max-width: 767px)"
+                    [srcset]="tienda(paso().imagen + '-640.webp')"
+                    width="640"
+                    [attr.height]="paso().id === 'pregunta' ? 427 : 684"
+                  />
+                  <img
+                    class="pantalla__img"
+                    [src]="tienda(paso().imagen + '-1280.webp')"
+                    width="1280"
+                    height="914"
+                    [alt]="paso().alt"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+              }
+            }
+          </figure>
+
+          <div class="recorrido__texto">
+            <h3 class="recorrido__titulo">{{ paso().titulo }}</h3>
+            <p class="recorrido__frase">{{ paso().frase }}</p>
+            <ul class="detalles">
+              @for (d of paso().detalles; track d) {
+                <li>{{ d }}</li>
+              }
+            </ul>
+            <p class="recorrido__nota">Datos de una tienda de prueba.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════ 3b · LAS TRANSFERENCIAS SE CONFIRMAN SOLAS ═══════════════════════
+       Lo que hace de verdad (admin_ws app_core/pagos/verificacion/transferenciasPos.js y el
+       selector de cobro de catalogo_app): el aviso del banco —correo de Bancolombia o Nequi a un
+       buzón, o la notificación que lee la app EscalApp Cobros en un Android de la tienda (Nu,
+       Bancolombia)— llega al sistema, y al cobrar salen «Transferencias que entraron» del MISMO
+       valor que nadie ha tomado. Con dos iguales nunca se elige sola. Sin aviso no se cobra con
+       transferencia; la salida de emergencia «sin verificar» es solo con permiso y queda marcada.
+       Lo enciende EscalApp por negocio (no hay interruptor del cliente), por eso «lo activamos
+       contigo». La caja de la derecha es una maqueta con el aspecto de la app, no una captura. -->
+  <section class="transferencias" id="transferencias" aria-labelledby="transferencias-titulo">
+    <div class="marco transferencias__reja">
+      <div class="transferencias__texto">
+        <h2 class="titulo-seccion" id="transferencias-titulo">
+          Las transferencias se confirman solas.
+        </h2>
+        <p class="bajada">
+          Cuando el banco avisa que entró la plata, el aviso aparece en la caja. Quien cobra elige
+          la de su cliente y sigue: sin pedir el pantallazo ni llamar a revisar la cuenta.
+        </p>
+        <ol class="confirmacion">
+          <li class="confirmacion__paso">
+            <h3 class="confirmacion__titulo">Entra la transferencia</h3>
+            <p class="confirmacion__texto">
+              El cliente paga a tu cuenta por Nequi, Bre-B o transferencia, y el aviso del banco
+              llega al sistema en segundos.
+            </p>
+          </li>
+          <li class="confirmacion__paso">
+            <h3 class="confirmacion__titulo">La eliges al cobrar</h3>
+            <p class="confirmacion__texto">
+              Salen solo las del mismo valor que nadie ha tomado. Si hay dos iguales, le preguntas
+              el nombre al cliente y eliges la suya.
+            </p>
+          </li>
+          <li class="confirmacion__paso">
+            <h3 class="confirmacion__titulo">Un comprobante falso no pasa</h3>
+            <p class="confirmacion__texto">
+              Sin aviso del banco la venta no se cobra por transferencia. Si un día el aviso no
+              llega, quien tenga permiso cobra sin verificar y queda marcado hasta que entre.
+            </p>
+          </li>
+        </ol>
+        <p class="transferencias__nota">
+          Funciona con Bancolombia, Nequi y Nu. Los avisos llegan por el correo de notificaciones de
+          tu banco o por la app EscalApp Cobros en un celular Android de la tienda. Lo activamos
+          contigo.
+        </p>
+      </div>
+
+      <figure class="pantalla transferencias__pantalla" data-ui>
+        <div class="pantalla__barra" aria-hidden="true">
+          <span class="pantalla__puntos"><i></i><i></i><i></i></span>
+          <span class="pantalla__url">escalapp.cloud · Ventas</span>
+        </div>
+        <div
+          class="app"
+          role="img"
+          aria-label="El cobro de una venta de $2.725.000 por transferencia. En «Transferencias que entraron» salen dos avisos del banco del mismo valor: Tatiana Ordóñez, hace 1 minuto por Nequi, elegida, y Andrés Muñoz, hace 9 minutos por Bancolombia. Debajo, el botón Cobrar."
+        >
+          <div class="app__riel" aria-hidden="true"></div>
+          <div class="app__cuerpo">
+            <p class="app__titulo">Cobrar</p>
+            <div class="ficha">
+              <div class="cobro cobro--arriba">
+                <span>Por cobrar</span>
+                <strong>$2.725.000</strong>
+              </div>
+              <div class="app__filtros">
+                <span class="app__filtro">Efectivo</span
+                ><span class="app__filtro app__filtro--on">Transferencia</span
+                ><span class="app__filtro">Tarjeta</span>
+              </div>
+              <div class="entraron">
+                <div class="entraron__cab">
+                  <span class="entraron__titulo">Transferencias que entraron</span>
+                  <span class="entraron__para">$2.725.000</span>
+                </div>
+                <ul class="entraron__lista">
+                  <li class="entraron__op entraron__op--elegido">
+                    <span class="entraron__radio" aria-hidden="true"></span>
+                    <span class="entraron__quien">Tatiana Ordóñez</span>
+                    <span class="entraron__monto">$2.725.000</span>
+                    <span class="entraron__cuando">hace 1 min · Nequi</span>
+                  </li>
+                  <li class="entraron__op">
+                    <span class="entraron__radio" aria-hidden="true"></span>
+                    <span class="entraron__quien">Andrés Muñoz</span>
+                    <span class="entraron__monto">$2.725.000</span>
+                    <span class="entraron__cuando">hace 9 min · Bancolombia</span>
+                  </li>
+                </ul>
+                <p class="entraron__pista">Dos del mismo valor: pregúntale el nombre al cliente.</p>
+              </div>
+              <span class="app__boton">Cobrar $2.725.000</span>
+            </div>
+          </div>
+        </div>
+        <figcaption class="transferencias__pie">
+          Maqueta con datos de ejemplo. Los nombres los pone el aviso del banco.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ 4 · LA VITRINA ═══════════════════════════
+       La página pública de la tienda, tal cual se ve en un celular (captura real). Lleva los
+       colores DEL NEGOCIO, no los de EscalApp: es la vitrina de él. -->
+  <section class="vitrina" aria-labelledby="vitrina-titulo">
+    <div class="marco vitrina__reja">
+      <figure class="celular" data-ui>
+        <img
+          [src]="tienda('vitrina-390.webp')"
+          width="390"
+          height="844"
+          alt="La página pública de la tienda de prueba en un celular: su nombre, los botones Escríbenos, Llamar y Cómo llegar, 12 meses de garantía, 5 días hábiles de retracto y los recién llegados."
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+      <div class="vitrina__texto">
+        <h2 class="titulo-seccion" id="vitrina-titulo">Tu tienda, abierta también en internet.</h2>
+        <p class="bajada">
+          Cada tienda tiene su página con lo que hay en el inventario, sin cargar nada dos veces. El
+          cliente arma su pedido y te llega por WhatsApp, ya escrito.
+        </p>
+        <ul class="detalles detalles--grandes">
+          <li><b>Tu dirección propia</b> para compartir en redes y en tu estado de WhatsApp.</li>
+          <li>
+            <b>Precios y existencias al día</b>: lo que vendes en el mostrador sale de la vitrina.
+          </li>
+          <li>
+            <b>Garantía y retracto a la vista</b>, como lo pide la ley para la venta a distancia.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ 5 · LA LEY ═══════════════════════════ -->
+  <section class="ley" id="ley" aria-labelledby="ley-titulo">
+    <div class="marco ley__reja">
+      <div class="ley__cabeza">
+        <h2 class="titulo-seccion" id="ley-titulo">
+          Al día con la ley, sin llevar la cuenta a mano.
+        </h2>
+        <p class="bajada">
+          Vender equipos en Colombia trae reglas propias. El sistema las deja resueltas en el día a
+          día para que no dependan de tu memoria.
+        </p>
+        <p class="ley__nota">
+          EscalApp te ayuda a cumplir, pero no es asesoría legal ni contable. Para casos
+          particulares, consulta con tu contador o tu abogado.
+        </p>
+      </div>
+      <ul class="ley__lista">
+        @for (r of reglas; track r.titulo) {
+          <li class="regla" data-entra>
+            <h3 class="regla__titulo">{{ r.titulo }}</h3>
+            <p class="regla__texto">{{ r.texto }}</p>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════ 6 · EL PRECIO ═══════════════════════════ -->
+  <section class="precio" id="precio" aria-labelledby="precio-titulo">
     <div class="marco">
       <!-- La cabecera de la sección: el titular a la izquierda y, a su lado, cómo pagar
            (2026-11-22). El interruptor cambia todas las cifras de la sección a la vez: las
            tarjetas, la comparación y la ventana de facturación comparten la señal `ciclo`. -->
       <div class="precio__cabeza">
         <div class="precio__titulos">
-          <h2 class="titulo-seccion">Dos planes. El asistente es la diferencia.</h2>
-          <p class="precio__bajada">
-            Paga mes a mes o el año completo. Si pagas el año, te regalamos 2 meses.
+          <h2 class="titulo-seccion" id="precio-titulo">Elige si el asistente contesta por ti.</h2>
+          <p class="bajada">
+            El sistema es el mismo en los dos planes; cambia quién contesta el WhatsApp. Pagas mes a
+            mes o el año completo, y si pagas el año te regalamos 2 meses.
           </p>
         </div>
         <es-ciclo-selector class="precio__ciclo" [(ciclo)]="ciclo" />
@@ -294,8 +707,12 @@
               <p class="plan__insignia">Recomendado</p>
             }
             <h3 class="plan__nombre">{{ plan.nombre }}</h3>
-            <p class="plan__precio"><span class="plan__cifra">{{ precio(plan.mensual) }}</span> {{ sufijo() }}</p>
-            <p class="plan__ciclo" [class.plan__ciclo--anual]="ciclo() === 'anual'">{{ lineaCiclo(plan.mensual) }}</p>
+            <p class="plan__precio">
+              <span class="plan__cifra">{{ precio(plan.mensual) }}</span> {{ sufijo() }}
+            </p>
+            <p class="plan__ciclo" [class.plan__ciclo--anual]="ciclo() === 'anual'">
+              {{ lineaCiclo(plan.mensual) }}
+            </p>
             <p class="plan__que">{{ plan.que }}</p>
 
             @if (plan.antesDeLista) {
@@ -307,7 +724,6 @@
               }
             </ul>
 
-
             <!-- Comprar este plan, desde su tarjeta (2026-10-27). Relleno en el recomendado y de
                  contorno en el otro: el mismo par que «Adquirir» en la ventana de comparación. La
                  prueba gratis sigue siendo UNA, debajo de las dos tarjetas. -->
@@ -315,7 +731,11 @@
               class="boton plan__adquirir"
               [class.boton--contorno]="plan.id !== 'asistente'"
               routerLink="/adquirir"
-              [queryParams]="{ plan: plan.id === 'asistente' ? 'AVANZADO' : 'BASICO', modulo: 'CELULARES', ciclo: ciclo() }"
+              [queryParams]="{
+                plan: plan.id === 'asistente' ? 'AVANZADO' : 'BASICO',
+                modulo: 'CELULARES',
+                ciclo: ciclo(),
+              }"
               [attr.aria-label]="'Adquirir el plan ' + plan.nombre"
             >
               Adquirir plan
@@ -339,16 +759,26 @@
         <button type="button" class="abre-ventana" (click)="abrirVentana(ventanaComparar)">
           <span class="abre-ventana__icono" aria-hidden="true">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" />
-              <path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" />
-          </svg>
+              <path d="M3 5h.01" />
+              <path d="M3 12h.01" />
+              <path d="M3 19h.01" />
+              <path d="M8 5h13" />
+              <path d="M8 12h13" />
+              <path d="M8 19h13" />
+            </svg>
           </span>
           <span class="abre-ventana__texto">
             <span class="abre-ventana__titulo">Comparar los dos planes</span>
             <span class="abre-ventana__pista">Todo lo que trae cada uno, línea a línea</span>
           </span>
-          <svg class="abre-ventana__flecha" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+          <svg
+            class="abre-ventana__flecha"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
           </svg>
         </button>
         <button type="button" class="abre-ventana" (click)="abrirVentana(ventanaFe)">
@@ -357,25 +787,41 @@
               <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
               <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
               <path d="M12 17.5v-11" />
-          </svg>
+            </svg>
           </span>
           <span class="abre-ventana__texto">
             <span class="abre-ventana__titulo">Precios con facturación electrónica</span>
             <span class="abre-ventana__pista">Opcional. Tres paquetes de cuota fija</span>
           </span>
-          <svg class="abre-ventana__flecha" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+          <svg
+            class="abre-ventana__flecha"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
           </svg>
         </button>
       </div>
 
-      <dialog #ventanaComparar class="ventana" [attr.aria-labelledby]="'ventana-comparar-titulo'" (click)="cerrarSiFondo($event, ventanaComparar)">
+      <dialog
+        #ventanaComparar
+        class="ventana"
+        [attr.aria-labelledby]="'ventana-comparar-titulo'"
+        (click)="cerrarSiFondo($event, ventanaComparar)"
+      >
         <header class="ventana__cabeza">
           <div>
             <h3 class="ventana__titulo" id="ventana-comparar-titulo">Comparar los dos planes</h3>
             <p class="ventana__bajada">Todo lo que trae cada uno, línea a línea.</p>
           </div>
-          <button type="button" class="ventana__cerrar" (click)="ventanaComparar.close()" aria-label="Cerrar">
+          <button
+            type="button"
+            class="ventana__cerrar"
+            (click)="ventanaComparar.close()"
+            aria-label="Cerrar"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d="M18 6 6 18" />
               <path d="m6 6 12 12" />
@@ -384,7 +830,9 @@
         </header>
         <div class="ventana__cuerpo">
           <table class="comparar__tabla">
-            <caption class="sr-only">Qué trae cada plan</caption>
+            <caption class="sr-only">
+              Qué trae cada plan
+            </caption>
             <colgroup>
               <col />
               <col class="comparar__col" />
@@ -395,7 +843,9 @@
                 <td></td>
                 @for (plan of planes; track plan.id) {
                   <th scope="col" class="comparar__plan">
-                    <span class="comparar__plan-nombre">{{ plan.id === 'asistente' ? 'Con asistente' : plan.nombre }}</span>
+                    <span class="comparar__plan-nombre">{{
+                      plan.id === 'asistente' ? 'Con asistente' : plan.nombre
+                    }}</span>
                     <span class="comparar__plan-precio">{{ precio(plan.mensual) }}</span>
                     <span class="comparar__plan-sub">{{ sufijo() }}</span>
                   </th>
@@ -415,9 +865,11 @@
                     @for (valor of [fila.base, fila.asistente]; track $index) {
                       <td class="comparar__valor">
                         @if (valor === true) {
-                          <span class="comparar__si" aria-hidden="true"></span><span class="sr-only">Incluido</span>
+                          <span class="comparar__si" aria-hidden="true"></span
+                          ><span class="sr-only">Incluido</span>
                         } @else if (valor === false) {
-                          <span class="comparar__no" aria-hidden="true"></span><span class="sr-only">No incluido</span>
+                          <span class="comparar__no" aria-hidden="true"></span
+                          ><span class="sr-only">No incluido</span>
                         } @else {
                           {{ valor }}
                         }
@@ -436,7 +888,11 @@
                       class="boton boton--sm"
                       [class.boton--contorno]="plan.id !== 'asistente'"
                       routerLink="/adquirir"
-                      [queryParams]="{ plan: plan.id === 'asistente' ? 'AVANZADO' : 'BASICO', modulo: 'CELULARES', ciclo: ciclo() }"
+                      [queryParams]="{
+                        plan: plan.id === 'asistente' ? 'AVANZADO' : 'BASICO',
+                        modulo: 'CELULARES',
+                        ciclo: ciclo(),
+                      }"
                       [attr.aria-label]="'Adquirir ' + plan.nombre"
                     >
                       Adquirir
@@ -447,7 +903,8 @@
             </tfoot>
           </table>
           <p class="comparar__nota">
-            El asistente incluye 1.000 mensajes de WhatsApp al mes. Desde el 1.001 los cobra Meta a tu tarjeta, unos $2,54 cada uno, y eso no nos lo pagas a nosotros.
+            El asistente incluye 1.000 mensajes de WhatsApp al mes. Desde el 1.001 los cobra Meta a
+            tu tarjeta, unos $2,54 cada uno, y eso no nos lo pagas a nosotros.
           </p>
         </div>
       </dialog>
@@ -456,13 +913,25 @@
            documentos que interesa, y la barra de abajo lo resume con UN botón de «Adquirir» que
            lleva a comprar ese tramo exacto. Arriba, lo que incluye (solo lo que el producto ya hace);
            al final, «¿Tienes dudas?» con el WhatsApp. -->
-      <dialog #ventanaFe class="ventana" [attr.aria-labelledby]="'ventana-fe-titulo'" (click)="cerrarSiFondo($event, ventanaFe)">
+      <dialog
+        #ventanaFe
+        class="ventana"
+        [attr.aria-labelledby]="'ventana-fe-titulo'"
+        (click)="cerrarSiFondo($event, ventanaFe)"
+      >
         <header class="ventana__cabeza">
           <div>
-            <h3 class="ventana__titulo" id="ventana-fe-titulo">Facturación electrónica ante la DIAN</h3>
+            <h3 class="ventana__titulo" id="ventana-fe-titulo">
+              Facturación electrónica ante la DIAN
+            </h3>
             <p class="ventana__bajada">Elige tu paquete según los documentos que emites al mes.</p>
           </div>
-          <button type="button" class="ventana__cerrar" (click)="ventanaFe.close()" aria-label="Cerrar">
+          <button
+            type="button"
+            class="ventana__cerrar"
+            (click)="ventanaFe.close()"
+            aria-label="Cerrar"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d="M18 6 6 18" />
               <path d="m6 6 12 12" />
@@ -482,8 +951,8 @@
           <div class="fe-tabla">
             <table class="comparar__tabla">
               <caption class="sr-only">
-                Precio total con facturación electrónica, en el ciclo elegido, según el plan y los documentos que emitas.
-                Toca un precio para elegirlo.
+                Precio total con facturación electrónica, en el ciclo elegido, según el plan y los
+                documentos que emitas. Toca un precio para elegirlo.
               </caption>
               <colgroup>
                 <col />
@@ -517,7 +986,14 @@
                           class="fe-precio"
                           [class.fe-precio--elegido]="feTramo() === i && fePlan() === 'base'"
                           [attr.aria-pressed]="feTramo() === i && fePlan() === 'base'"
-                          [attr.aria-label]="'Emprendedor + Facturación, ' + tramo.nombre + ': ' + precio(base) + ' ' + sufijo()"
+                          [attr.aria-label]="
+                            'Emprendedor + Facturación, ' +
+                            tramo.nombre +
+                            ': ' +
+                            precio(base) +
+                            ' ' +
+                            sufijo()
+                          "
                           (click)="elegirFe(i, 'base')"
                         >
                           {{ precio(base) }}
@@ -532,7 +1008,15 @@
                         class="fe-precio"
                         [class.fe-precio--elegido]="feTramo() === i && fePlan() === 'asistente'"
                         [attr.aria-pressed]="feTramo() === i && fePlan() === 'asistente'"
-                        [attr.aria-label]="(tramo.planAsistente ?? 'Plan Empresarial') + ', ' + tramo.nombre + ': ' + precio(tramo.asistente) + ' ' + sufijo()"
+                        [attr.aria-label]="
+                          (tramo.planAsistente ?? 'Plan Empresarial') +
+                          ', ' +
+                          tramo.nombre +
+                          ': ' +
+                          precio(tramo.asistente) +
+                          ' ' +
+                          sufijo()
+                        "
                         (click)="elegirFe(i, 'asistente')"
                       >
                         {{ precio(tramo.asistente) }}
@@ -544,19 +1028,20 @@
             </table>
           </div>
           <p class="comparar__nota fe-nota">
-            Precios totales {{ sufijo() }}, con el plan incluido. Si pagas el año, te regalamos 2 meses.
-            El certificado digital que exige la DIAN va aparte y no entra en los meses gratis: lo
-            adquiere tu negocio con la entidad certificadora. Sin facturación electrónica, los planes
-            cuestan {{ precio(planes[0].mensual) }} y {{ precio(planes[1].mensual) }} {{ sufijo() }}.
-            ¿Todavía no facturas electrónicamente? Empieza sin ella y actívala cuando la necesites.
+            Precios totales {{ sufijo() }}, con el plan incluido. Si pagas el año, te regalamos 2
+            meses. El certificado digital que exige la DIAN va aparte y no entra en los meses
+            gratis: lo adquiere tu negocio con la entidad certificadora. Sin facturación
+            electrónica, los planes cuestan {{ precio(planes[0].mensual) }} y
+            {{ precio(planes[1].mensual) }} {{ sufijo() }}. ¿Todavía no facturas electrónicamente?
+            Empieza sin ella y actívala cuando la necesites.
           </p>
 
           <div class="fe-dudas">
             <div>
               <p class="fe-dudas__titulo">¿Tienes dudas?</p>
               <p class="fe-dudas__texto">
-                Charla con nosotros: te ayudamos a calcular cuántos documentos emites y qué paquete te
-                conviene.
+                Charla con nosotros: te ayudamos a calcular cuántos documentos emites y qué paquete
+                te conviene.
               </p>
             </div>
             <a class="fe-dudas__boton" [href]="whatsappFe" target="_blank" rel="noopener">
@@ -575,9 +1060,9 @@
             <div>
               <p class="fe-dudas__titulo" id="fe-extra-titulo">¿Qué paquete te alcanza?</p>
               <p class="fe-dudas__texto">
-                Cuentan las facturas, los tiquetes POS electrónicos y las notas. Si un mes te pasas del
-                cupo, facturas igual: el mes siguiente pasas al paquete de arriba. Con Ilimitada no hay
-                tope.
+                Cuentan las facturas, los tiquetes POS electrónicos y las notas. Si un mes te pasas
+                del cupo, facturas igual: el mes siguiente pasas al paquete de arriba. Con Ilimitada
+                no hay tope.
               </p>
             </div>
 
@@ -613,8 +1098,8 @@
               </dl>
 
               <p class="calculadora__aviso">
-                Te alcanza el paquete {{ feCalculo().tramo.nombre }}. También lo puedes elegir en la tabla
-                de arriba.
+                Te alcanza el paquete {{ feCalculo().tramo.nombre }}. También lo puedes elegir en la
+                tabla de arriba.
               </p>
             </div>
           </section>
@@ -623,7 +1108,9 @@
         <footer class="ventana__pie">
           <p class="fe-eleccion" aria-live="polite">
             <span class="fe-eleccion__que">{{ feEleccion().resumen }}</span>
-            <span class="fe-eleccion__precio">{{ feEleccion().precio }} <small>{{ sufijo() }}</small></span>
+            <span class="fe-eleccion__precio"
+              >{{ feEleccion().precio }} <small>{{ sufijo() }}</small></span
+            >
           </p>
           @if (feEleccion().codigo) {
             <a
@@ -634,7 +1121,12 @@
               Adquirir
             </a>
           } @else {
-            <a class="boton fe-eleccion__boton" [href]="whatsappFeElegido()" target="_blank" rel="noopener">
+            <a
+              class="boton fe-eleccion__boton"
+              [href]="whatsappFeElegido()"
+              target="_blank"
+              rel="noopener"
+            >
               Contratar
             </a>
           }
@@ -654,77 +1146,101 @@
           Probar 30 días gratis
         </button>
         <p class="precio__nota">
-          La prueba es la misma para los dos: entras con todo abierto y eliges plan al terminar.
-          Sin tarjeta de crédito. Estos precios rigen desde el 1 de enero de 2027: si empiezas hoy la
+          La prueba es la misma para los dos: entras con todo abierto y eliges plan al terminar. Sin
+          tarjeta de crédito. Estos precios rigen desde el 1 de enero de 2027: si empiezas hoy la
           prueba, tu primer pago ya es con ellos.
         </p>
       </div>
-
     </div>
   </section>
 
+  <!-- ═══════════════════════════ 7 · EL CIERRE ═══════════════════════════
+       La pantalla apagada que se enciende: un campo de negro OLED con la invitación, lo que pasa del
+       día uno al treinta y el pulpo índigo. El botón es de luz: el índigo se pierde sobre el negro. -->
+  <section class="cierre" aria-labelledby="cierre-titulo">
+    <div class="marco">
+      <div class="cierre__campo">
+        <div class="cierre__invitacion">
+          <h2 class="cierre__titulo" id="cierre-titulo">Abre tu tienda en EscalApp.</h2>
+          <p class="cierre__texto">
+            Carga tu inventario, invita a tu equipo y vende con el sistema. Son 30 días con todo
+            abierto; si no te sirve, no pagas nada.
+          </p>
+          <button type="button" class="boton boton--lg boton--luz" (click)="abrirPrueba()">
+            Probar 30 días gratis
+          </button>
+          <a class="cierre__whatsapp" [href]="whatsappContacto" target="_blank" rel="noopener">
+            <svg aria-hidden="true" focusable="false"><use href="#wa" /></svg>
+            O pregúntanos primero por WhatsApp
+          </a>
+        </div>
 
-  <!-- ═══════════════════════════ 7 · EL CIERRE Y EL PIE ═══════════════════════════
-       Un solo bloque, como en la landing viva: el corte diagonal, el pulpo asomando por él, la
-       marca de agua y la barra legal. Lo que cambia es la paleta — campo de tinta plano con los
-       tokens `--r-*`, sin el degradado ni el resplandor azul de allá.
-  -->
-  <footer class="pie" aria-label="Empezar y pie de página">
-    <div class="pie__corte" aria-hidden="true"></div>
-    <img class="pie__filigrana" [src]="marca('logotipo-blanco.svg')" width="768" height="159" alt="" aria-hidden="true" />
+        <ol class="calendario" aria-label="Cómo es la prueba">
+          @for (p of pasosPrueba; track p.cuando) {
+            <li class="calendario__paso" data-entra>
+              <span class="calendario__cuando">{{ p.cuando }}</span>
+              <span class="calendario__que">{{ p.que }}</span>
+            </li>
+          }
+        </ol>
 
-    <div class="pie__pulpo" aria-hidden="true">
-      <img [src]="mascota('guino', 480)" width="480" height="577" alt="" loading="lazy" decoding="async" />
-    </div>
-
-    <div class="marco pie__dentro">
-      <div class="pie__cta">
-        <h2 class="pie__titulo">Pruébalo 30 días con tu tienda.</h2>
-        <p class="pie__texto">
-          Te registras con tu cédula y tu correo, y el negocio queda creado en un par de minutos.
-          No pedimos tarjeta y no hay contrato.
-        </p>
-        <button type="button" class="boton boton--lg boton--claro" (click)="abrirPrueba()">
-          Probar 30 días gratis
-        </button>
+        <img
+          class="cierre__pulpo"
+          [src]="tienda('pulpo-laptop-indigo-noche.webp')"
+          width="480"
+          height="417"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+        />
       </div>
+    </div>
+  </section>
 
-      <div class="pie__marca">
-        <span class="marca marca--pie">
-          <img class="marca__logo" [src]="marca('logo-horizontal-blanco.svg')" alt="EscalApp" width="116" height="32" />
-        </span>
-        <p class="pie__lema">El sistema para tiendas de celulares, con su asistente de WhatsApp.</p>
+  <!-- ═══════════════════════════ EL PIE ═══════════════════════════ -->
+  <footer class="pie" aria-label="Pie de página">
+    <div class="marco">
+      <div class="pie__fila">
+        <div class="pie__marca">
+          <span class="firma firma--pie">
+            <img
+              class="firma__isotipo"
+              [src]="tienda('isotipo-tiendas-noche.svg')"
+              alt=""
+              width="24"
+              height="32"
+            />
+            <img
+              class="firma__logotipo"
+              [src]="tienda('logotipo-blanco.svg')"
+              alt="EscalApp"
+              width="98"
+              height="20"
+            />
+            <span class="firma__oficio">Tiendas</span>
+          </span>
+          <p class="pie__lema">
+            El sistema para tiendas de celulares, tecnología y repuestos, con su asistente de
+            WhatsApp.
+          </p>
+        </div>
 
-        <nav class="pie__nav" aria-label="Secciones y legal">
-          <button type="button" (click)="irA('incluye')">Qué incluye</button>
+        <nav class="pie__nav" aria-label="Secciones del pie">
+          <button type="button" (click)="irA('recorrido')">El recorrido</button>
+          <button type="button" (click)="irA('ley')">La ley</button>
           <button type="button" (click)="irA('precio')">Precio</button>
           <a routerLink="/">Todos los negocios</a>
           <a routerLink="/login">Iniciar sesión</a>
-          <a routerLink="/privacidad">Privacidad</a>
         </nav>
 
-        <!-- El único canal real es el WhatsApp comercial, que además es el propio asistente
-             contestando: la demo y el contacto son la misma cosa. Nada de iconos de redes que no
-             llevan a ninguna cuenta. -->
-        <a
-          class="pie__whatsapp"
-          [href]="whatsappContacto"
-          target="_blank"
-          rel="noopener"
-          aria-label="Escríbenos por WhatsApp"
-        >
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-            <path
-              d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 0 1 8.413 3.488 11.824 11.824 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"
-            />
-          </svg>
+        <a class="pie__whatsapp" [href]="whatsappContacto" target="_blank" rel="noopener">
+          <svg aria-hidden="true" focusable="false"><use href="#wa" /></svg>
           Escríbenos por WhatsApp
         </a>
       </div>
-    </div>
 
-    <div class="pie__legal">
-      <div class="marco pie__legal-fila">
+      <div class="pie__legal">
         <p>&copy; {{ anio }} EscalApp. Todos los derechos reservados.</p>
         <div class="pie__legal-enlaces">
           <a routerLink="/terminos">Términos y condiciones</a>
@@ -736,20 +1252,17 @@
   </footer>
 </main>
 
-<!-- El botón flotante de WhatsApp, como en la landing viva: el canal de contacto real está
-     siempre a un toque, en toda la página y no solo al final. Verde de WhatsApp, glifo oficial. -->
+<!-- El botón flotante de WhatsApp: el canal de contacto real, a un toque en toda la página. -->
 <a
   class="flotante"
+  [class.flotante--fuera]="flotanteOculto()"
+  [attr.tabindex]="flotanteOculto() ? -1 : null"
   [href]="whatsappContacto"
   target="_blank"
   rel="noopener"
   aria-label="Escríbenos por WhatsApp"
 >
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-    <path
-      d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 0 1 8.413 3.488 11.824 11.824 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"
-    />
-  </svg>
+  <svg aria-hidden="true" focusable="false"><use href="#wa" /></svg>
 </a>
 
 <!-- ═══════════════════════════ LA PRUEBA ═══════════════════════════
@@ -775,7 +1288,11 @@
           <h2 class="capa__titulo" id="prueba-titulo">Prueba EscalApp 30 días</h2>
           <p class="capa__bajada">Sin tarjeta de crédito. Te mandamos un código al correo.</p>
 
-          <form class="formulario" (submit)="$event.preventDefault(); prueba.enviarCodigo()" novalidate>
+          <form
+            class="formulario"
+            (submit)="$event.preventDefault(); prueba.enviarCodigo()"
+            novalidate
+          >
             <div class="campo">
               <label for="p-nombre">Nombre completo</label>
               <input
@@ -869,7 +1386,9 @@
         @case ('otp') {
           @if (prueba.editandoCorreo()) {
             <h2 class="capa__titulo" id="prueba-titulo">Corrige tu correo</h2>
-            <p class="capa__bajada">Te mandamos un código nuevo. El resto de tus datos se conserva.</p>
+            <p class="capa__bajada">
+              Te mandamos un código nuevo. El resto de tus datos se conserva.
+            </p>
             <div class="campo">
               <label for="p-email-2">Correo electrónico</label>
               <input
@@ -886,7 +1405,12 @@
               <p class="capa__error" role="alert">{{ prueba.error() }}</p>
             }
             <div class="capa__botones">
-              <button type="button" class="boton" [disabled]="prueba.cargando()" (click)="prueba.confirmarCambioCorreo()">
+              <button
+                type="button"
+                class="boton"
+                [disabled]="prueba.cargando()"
+                (click)="prueba.confirmarCambioCorreo()"
+              >
                 Mandar el código
               </button>
               <button type="button" class="enlace" (click)="prueba.cancelarCambioCorreo()">
@@ -899,7 +1423,11 @@
               Mandamos un código de 6 dígitos a <strong>{{ prueba.email() }}</strong>
             </p>
 
-            <form class="formulario" (submit)="$event.preventDefault(); prueba.verificarCodigo()" novalidate>
+            <form
+              class="formulario"
+              (submit)="$event.preventDefault(); prueba.verificarCodigo()"
+              novalidate
+            >
               <div class="campo">
                 <label for="p-codigo">Código</label>
                 <input
@@ -946,11 +1474,11 @@
         @case ('success') {
           <h2 class="capa__titulo" id="prueba-titulo">Tu cuenta está lista</h2>
           <p class="capa__bajada">
-            Hola, <strong>{{ prueba.nombreCreado() }}</strong>. Tu prueba de 30 días ya está activa.
-            Entra con tu número de cédula
+            Hola, <strong>{{ prueba.nombreCreado() }}</strong
+            >. Tu prueba de 30 días ya está activa. Entra con tu número de cédula
             @if (prueba.passwordCreada()) {
-              y esta contraseña temporal: <strong>{{ prueba.passwordCreada() }}</strong>. También
-              te la enviamos al correo, y te pediremos cambiarla al entrar.
+              y esta contraseña temporal: <strong>{{ prueba.passwordCreada() }}</strong
+              >. También te la enviamos al correo, y te pediremos cambiarla al entrar.
             } @else {
               y la contraseña temporal que te enviamos al correo.
             }
