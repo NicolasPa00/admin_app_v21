@@ -572,6 +572,30 @@ export class CelularesComponent {
     return `${environment.whatsappUrl}?text=${encodeURIComponent(texto)}`;
   });
 
+  /**
+   * La pestaña de esta página lleva el isotipo de EscalApp Tiendas (índigo sobre negro OLED), no la
+   * marca Magma de la portada: es el mismo ícono de la app `catalogo_app`. Se cambia en el
+   * constructor para que el prerender lo deje horneado en el HTML de `/celulares`, y al salir de
+   * la página se devuelven los de Magma (la navegación entre landings no recarga el documento).
+   */
+  private ponerIconosTiendas(): void {
+    const iconos: [string, string][] = [
+      ['link[rel="icon"][type="image/svg+xml"]', 'images/marca/tiendas/favicon-tiendas.svg?v=1'],
+      ['link[rel="icon"][sizes="32x32"]', 'images/marca/tiendas/favicon-tiendas-32.png?v=1'],
+      ['link[rel="apple-touch-icon"]', 'images/marca/tiendas/apple-touch-icon-tiendas-180.png?v=1'],
+    ];
+    const antes: [Element, string][] = [];
+    for (const [selector, href] of iconos) {
+      const enlace = this.documento.head?.querySelector(selector);
+      if (!enlace) continue;
+      antes.push([enlace, enlace.getAttribute('href') ?? '']);
+      enlace.setAttribute('href', href);
+    }
+    this.destroyRef.onDestroy(() => {
+      for (const [enlace, href] of antes) enlace.setAttribute('href', href);
+    });
+  }
+
   constructor() {
     // En el constructor y no en `afterNextRender`: la ruta es `Prerender`, así que esto corre
     // durante el build y las etiquetas quedan horneadas en el HTML. Los rastreadores de WhatsApp
@@ -582,6 +606,7 @@ export class CelularesComponent {
         'Inventario por IMEI o serial con costo promedio, ventas y caja, separados, servicio técnico, factura electrónica y un asistente de WhatsApp para tiendas de celulares, tecnología y repuestos en Colombia.',
       ruta: '/celulares',
     });
+    this.ponerIconosTiendas();
     // Mismo bloque que `/restaurantes`, y por las mismas razones: ver el comentario de allí.
     this.seo.datosEstructurados('celulares', {
       '@context': 'https://schema.org',
