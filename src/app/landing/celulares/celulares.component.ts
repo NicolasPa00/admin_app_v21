@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  WritableSignal,
   Component,
   DestroyRef,
   ElementRef,
@@ -27,6 +28,7 @@ import {
 import { CicloSelectorComponent } from '../shared/ciclo-selector.component';
 import { PreciosCondicionesComponent } from '../shared/precios-condiciones.component';
 import { TemaSelectorComponent } from '../shared/tema-selector.component';
+import { VitrinaCelularComponent } from './vitrina-celular.component';
 import { PruebaGratisStore } from '../shared/prueba-gratis.store';
 import { environment } from '../../../environments/environment';
 
@@ -59,13 +61,20 @@ import { environment } from '../../../environments/environment';
 interface Regla {
   titulo: string;
   texto: string;
+  /** Cómo se ve en la app, en una línea: la prueba de que el sistema lo hace. */
+  muestra: string;
 }
 
 /** Un oficio que atiende el sistema, con lo que lo hace distinto. */
 interface Oficio {
+  clave: 'celulares' | 'tecnologia' | 'repuestos';
   nombre: string;
   frase: string;
   puntos: string[];
+  /** La etiqueta de la pieza: con qué número se lleva cada cosa en ese oficio. */
+  etiqueta: string;
+  codigo: string;
+  datos: string[];
 }
 
 /** Un paso del recorrido: qué pantalla se ve y qué se lee al lado. */
@@ -126,11 +135,16 @@ interface Burbuja {
 
 const OFICIOS: Oficio[] = [
   {
+    clave: 'celulares',
     nombre: 'Celulares',
     frase: 'Equipos nuevos, usados y reacondicionados, con su servicio técnico.',
     puntos: ['Cada equipo con su IMEI', 'Usados por serial y en permuta', 'Garantía en cada venta'],
+    etiqueta: 'IMEI',
+    codigo: '350000000010138',
+    datos: ['iPhone 15 128 GB Negro', 'Nuevo · garantía de 12 meses'],
   },
   {
+    clave: 'tecnologia',
     nombre: 'Tecnología y videojuegos',
     frase: 'Consolas, juegos, controles y accesorios en el mismo inventario.',
     puntos: [
@@ -138,11 +152,18 @@ const OFICIOS: Oficio[] = [
       'Juegos y accesorios por cantidad',
       'Preventas de lanzamientos',
     ],
+    etiqueta: 'Serial',
+    codigo: 'E01-4471-2096',
+    datos: ['Consola PS5 Slim 1 TB', 'Juegos y controles, por cantidad'],
   },
   {
+    clave: 'repuestos',
     nombre: 'Repuestos de moto',
     frase: 'Miles de referencias, buscadas como las pide el cliente.',
     puntos: ['Búsqueda por moto y por referencia', 'Ubicación en la bodega', 'Carga desde Excel'],
+    etiqueta: 'Referencia',
+    codigo: '13101-KWW-640',
+    datos: ['Pistón estándar · CB 110', 'Bodega A3, estante 2'],
   },
 ];
 
@@ -236,21 +257,25 @@ const REGLAS: Regla[] = [
   {
     titulo: 'Factura con IMEI',
     texto: 'El IMEI de cada equipo vendido queda en la factura y en el certificado de la venta.',
+    muestra: 'iPhone 15 128 GB Negro · IMEI 350000000010138',
   },
   {
     titulo: 'Garantía legal',
     texto:
       'Defines la garantía de equipos nuevos y usados una vez; cada venta la calcula sola y la imprime en el certificado.',
+    muestra: 'Garantía: 12 meses, hasta el 19 dic 2027',
   },
   {
     titulo: 'Retracto en ventas a distancia',
     texto:
       'Si vendes por WhatsApp o con envío, el sistema marca hasta cuándo el cliente puede retractarse (5 días hábiles).',
+    muestra: 'Venta a distancia · retracto de 5 días hábiles',
   },
   {
     titulo: 'Aviso de tu autorización AVETM',
     texto:
       'Registras el número y la fecha de vencimiento de tu autorización del MinTIC y el panel te avisa con tiempo para renovarla.',
+    muestra: 'Autorización AVETM · vence en 45 días',
   },
 ];
 
@@ -404,13 +429,63 @@ const OFICIOS_CELULARES: { nombre: string; label: string }[] = [
   { nombre: 'REPUESTOS DE MOTO', label: 'Repuestos de moto' },
 ];
 
+/**
+ * La historia de «Las transferencias se confirman solas», en el orden en que la cuenta la maqueta.
+ * El paso i se marca cuando la maqueta llega a su estado i + 1 (ver `ESCENA_TRANSFER_MS`).
+ */
+const PASOS_TRANSFER: { titulo: string; texto: string }[] = [
+  {
+    titulo: 'Entra la transferencia',
+    texto:
+      'El cliente paga a tu cuenta por Nequi, Bre-B o transferencia, y el aviso del banco llega al sistema en segundos.',
+  },
+  {
+    titulo: 'Aparece en la caja',
+    texto:
+      'Al cobrar salen solo las del mismo valor que nadie ha tomado. Si hay dos iguales, le preguntas el nombre al cliente.',
+  },
+  {
+    titulo: 'La eliges y queda cobrada',
+    texto: 'Un toque y la venta queda pagada, con el aviso del banco detrás.',
+  },
+];
+
+/**
+ * Las dos escenas que se representan solas al verse: cuándo (ms desde que arrancan) pasa cada
+ * estado. Estado 0 = el principio; el último = la escena completa.
+ *
+ * Transferencias: 1 llega el aviso · 2 aparece en la caja · 3 se elige · 4 cobrado.
+ * Vitrina: 1 baja por la vitrina · 2 el Galaxy entra al pedido · 3 toca «Pedir por WhatsApp» ·
+ * 4 se abre WhatsApp · 5 el mensaje sale escrito.
+ */
+const ESCENA_TRANSFER_MS = [700, 2000, 3500, 4700];
+const ESCENA_VITRINA_MS = [900, 3000, 4500, 5100, 5900];
+
+/** Lo que dice el pie del celular de la vitrina en cada estado. */
+const TEXTOS_VITRINA = [
+  'El cliente entra a tu vitrina.',
+  'Recorre lo que tienes, con precio.',
+  'Agrega el Galaxy A56 a su pedido.',
+  'Toca «Pedir por WhatsApp».',
+  'El pedido te llega por WhatsApp…',
+  '…ya escrito, con producto, condición y precio.',
+];
+
+type NombreEscena = 'transfer' | 'vitrina';
+
 /** Los pasos de la escena del héroe. El último deja la tarjeta del pedido dentro del panel. */
 const PASOS_ESCENA = CONVERSACION.length + 1;
 
 @Component({
   selector: 'app-celulares',
   standalone: true,
-  imports: [RouterLink, TemaSelectorComponent, CicloSelectorComponent, PreciosCondicionesComponent],
+  imports: [
+    RouterLink,
+    TemaSelectorComponent,
+    CicloSelectorComponent,
+    PreciosCondicionesComponent,
+    VitrinaCelularComponent,
+  ],
   providers: [PruebaGratisStore],
   templateUrl: './celulares.component.html',
   styleUrl: './celulares.component.scss',
@@ -441,6 +516,45 @@ export class CelularesComponent {
   protected readonly pasosEquipo = PASOS_EQUIPO;
   protected readonly pasosPrueba = PASOS_PRUEBA;
   protected readonly conversacion = CONVERSACION;
+  protected readonly pasosTransfer = PASOS_TRANSFER;
+
+  // ── Las escenas que se representan solas (transferencias y vitrina) ──
+  //
+  // Del servidor salen en un estado COMPLETO (la de transferencias, cobrada; la vitrina, en su
+  // captura), así que sin JavaScript no falta nada. En el navegador, con movimiento, vuelven al
+  // principio y se representan UNA vez cuando la mitad entra en pantalla; si salen antes de
+  // terminar, vuelven a empezar al regresar. Terminan quietas, con «Ver otra vez».
+
+  /** Se enciende en el navegador si el sistema no pide quietud: muestra los «Ver otra vez». */
+  protected readonly hayMovimiento = signal(false);
+  protected readonly pasoTransfer = signal(ESCENA_TRANSFER_MS.length);
+  protected readonly pasoVitrina = signal(0);
+  protected readonly textoVitrina = computed(() => TEXTOS_VITRINA[this.pasoVitrina()]);
+  private readonly escenas: Record<
+    NombreEscena,
+    {
+      selector: string;
+      tiempos: number[];
+      paso: WritableSignal<number>;
+      estado: 'espera' | 'corriendo' | 'hecha';
+      timers: ReturnType<typeof setTimeout>[];
+    }
+  > = {
+    transfer: {
+      selector: '.cobrar',
+      tiempos: ESCENA_TRANSFER_MS,
+      paso: this.pasoTransfer,
+      estado: 'hecha',
+      timers: [],
+    },
+    vitrina: {
+      selector: '.celular',
+      tiempos: ESCENA_VITRINA_MS,
+      paso: this.pasoVitrina,
+      estado: 'hecha',
+      timers: [],
+    },
+  };
 
   /** El paso del recorrido que se está viendo. Avanza solo hasta que el visitante elige uno. */
   protected readonly pasoActivo = signal(0);
@@ -645,7 +759,10 @@ export class CelularesComponent {
     afterNextRender(() => {
       montarEntradas(this.destroyRef);
       this.prueba.cargarOficios(OFICIOS_CELULARES.map((o) => o.nombre));
-      if (!this.sinMovimiento) this.avanceSolo.set(true);
+      if (!this.sinMovimiento) {
+        this.avanceSolo.set(true);
+        this.armarEscenas();
+      }
       this.montarObservadores();
       this.montarFlotante();
       abrirPruebaSiLaPiden(this.route, () => this.abrirPrueba());
@@ -654,6 +771,7 @@ export class CelularesComponent {
     this.destroyRef.onDestroy(() => {
       this.limpiarTemporizadores();
       if (this.soltarToque) clearTimeout(this.soltarToque);
+      for (const e of Object.values(this.escenas)) e.timers.forEach(clearTimeout);
     });
   }
 
@@ -771,12 +889,10 @@ export class CelularesComponent {
       }
       const alto = window.innerHeight;
       const zonaArriba = alto - 96;
-      const tapa = ['.escenario__reja', '.recorrido__panel', '.transferencias__pantalla'].some(
-        (sel) => {
-          const caja = this.buscar(sel)?.getBoundingClientRect();
-          return !!caja && caja.top < alto && caja.bottom > zonaArriba;
-        },
-      );
+      const tapa = ['.escena', '.recorrido__panel', '.cobrar', '.celular'].some((sel) => {
+        const caja = this.buscar(sel)?.getBoundingClientRect();
+        return !!caja && caja.top < alto && caja.bottom > zonaArriba;
+      });
       this.flotanteOculto.set(tapa);
     };
     const planificar = () => {
@@ -889,6 +1005,7 @@ export class CelularesComponent {
       try {
         this.repasarEscena();
         this.repasarRecorrido();
+        this.repasarEscenas();
       } catch (err) {
         console.error('[celulares] fallo al repasar el scroll', err);
       }
@@ -948,6 +1065,60 @@ export class CelularesComponent {
    */
   private get sinMovimiento(): boolean {
     return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  }
+
+  /** Con movimiento: las escenas vuelven al principio y esperan a verse. */
+  private armarEscenas(): void {
+    this.hayMovimiento.set(true);
+    for (const e of Object.values(this.escenas)) {
+      e.paso.set(0);
+      e.estado = 'espera';
+    }
+  }
+
+  /** Cuánto de un elemento se ve (0 a 1, sobre su alto o el de la ventana si es más alto). */
+  private fraccionVisible(selector: string): number {
+    const caja = this.buscar(selector)?.getBoundingClientRect();
+    if (!caja || caja.height === 0) return 0;
+    const alto = window.innerHeight;
+    const visible = Math.min(caja.bottom, alto) - Math.max(caja.top, 0);
+    return Math.max(0, visible) / Math.min(caja.height, alto);
+  }
+
+  /** Arranca las escenas que entran en pantalla; reinicia las que salen sin terminar. */
+  private repasarEscenas(): void {
+    if (!this.hayMovimiento()) return;
+    for (const nombre of Object.keys(this.escenas) as NombreEscena[]) {
+      const e = this.escenas[nombre];
+      const fraccion = this.fraccionVisible(e.selector);
+      if (e.estado === 'espera' && fraccion >= 0.5) {
+        this.correrEscena(nombre);
+      } else if (e.estado === 'corriendo' && fraccion < 0.1) {
+        e.timers.forEach(clearTimeout);
+        e.timers = [];
+        e.paso.set(0);
+        e.estado = 'espera';
+      }
+    }
+  }
+
+  private correrEscena(nombre: NombreEscena): void {
+    const e = this.escenas[nombre];
+    e.timers.forEach(clearTimeout);
+    e.paso.set(0);
+    e.estado = 'corriendo';
+    e.timers = e.tiempos.map((ms, i) =>
+      setTimeout(() => {
+        e.paso.set(i + 1);
+        if (i === e.tiempos.length - 1) e.estado = 'hecha';
+      }, ms),
+    );
+  }
+
+  /** «Ver otra vez» de una escena: desde el principio, ya. */
+  protected volverAVerEscena(nombre: NombreEscena): void {
+    if (this.sinMovimiento) return;
+    this.correrEscena(nombre);
   }
 
   /** Vuelve a representarla desde el principio. Es la única forma de verla dos veces. */

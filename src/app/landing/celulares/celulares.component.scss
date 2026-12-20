@@ -113,9 +113,17 @@
   --ciclo-regalo: #9fd65a;
 }
 
-/* En oscuro el escenario negro queda sobre la noche: un canto de 1 px le devuelve la forma. */
-:host-context(html[data-tema='oscuro']) .escenario__reja::before {
+/* En oscuro los campos OLED quedan sobre la noche: un canto de 1 px les devuelve la forma. */
+:host-context(html[data-tema='oscuro']) .escenario,
+:host-context(html[data-tema='oscuro']) .oficio--celulares {
   box-shadow: inset 0 0 0 1px var(--t-oled-borde); /* taste-skill-ignore: canto del campo OLED en oscuro */
+}
+
+/* En oscuro la franja de transferencias se separa de la noche con el mismo canto, arriba y abajo. */
+:host-context(html[data-tema='oscuro']) .transferencias {
+  box-shadow:
+    inset 0 1px 0 var(--t-oled-borde),
+    inset 0 -1px 0 var(--t-oled-borde); /* taste-skill-ignore: canto del campo OLED en oscuro */
 }
 
 :host-context(html[data-tema='oscuro']) .boton:not(.boton--contorno) {
@@ -189,12 +197,14 @@
   color: var(--r-tinta-suave);
 }
 
+/* Comentario 3 del dueño: el texto de apoyo se perdía junto a las capturas. Sube un escalón y
+   pasa de gris mudo a tinta suave (11:1 sobre blanco, 13:1 sobre la noche). */
 .bajada {
   margin: 1rem 0 0;
   max-width: 56ch;
-  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  font-size: clamp(1.125rem, 1.04rem + 0.35vw, 1.3125rem);
   line-height: 1.55;
-  color: var(--r-mudo);
+  color: var(--r-tinta-suave);
 }
 
 /* ── Botones y enlaces ────────────────────────────────────────────────────── */
@@ -237,8 +247,7 @@
 .enlace:focus-visible,
 .paso:focus-visible,
 .pie__nav a:focus-visible,
-.pie__nav button:focus-visible,
-.escenario__boton:focus-visible {
+.pie__nav button:focus-visible {
   outline: none;
   box-shadow:
     0 0 0 2px var(--r-papel),
@@ -404,47 +413,195 @@
   }
 }
 
-/* ── 1 · La portada ──────────────────────────────────────────────────────── */
+/* ── 1 · La portada ──────────────────────────────────────────────────────────
+   Cuarta vuelta (2026-12-20, comentario 1 del dueño): la primera pantalla es UNA composición. El
+   campo OLED lleva el dicho a la izquierda y la escena a la derecha, y mide lo que queda de la
+   ventana menos la cabecera y la franja de Meta (7,75rem): en 768, 800, 900, 960 y 1080 px de alto
+   se ve entero y debajo asoma solo la franja. Debajo de 1024 px va apilado (texto, chat, ficha). */
 
 .portada {
-  padding-top: clamp(2.5rem, 1.5rem + 4vw, 5.5rem);
+  padding-top: clamp(0.75rem, 0.5rem + 1vw, 1.25rem);
 }
 
-.portada__reja {
+.escenario {
+  --s-titulo: #ffffff;
+  position: relative;
   display: grid;
-  gap: 2rem;
+  gap: clamp(2rem, 1.5rem + 2vw, 3rem);
+  padding: clamp(1.75rem, 1rem + 3vw, 3.75rem) clamp(1.25rem, 0.5rem + 3vw, 4rem);
+  border-radius: clamp(20px, 0.9rem + 1vw, 28px);
+  background: var(--t-oled);
+  color: var(--t-oled-texto);
 }
 
-@media (min-width: 1200px) {
-  .portada__reja {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
-    align-items: end;
-    column-gap: 4rem;
+@media (min-width: 1024px) {
+  .escenario {
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+    align-items: center;
+    column-gap: clamp(2rem, 3.5vw, 4rem);
+    padding-inline: clamp(2.5rem, 1rem + 2.5vw, 3.5rem);
+    min-height: clamp(32rem, calc(100svh - var(--r-cabecera) - 7.75rem), 52rem);
   }
 }
 
+.portada__dicho {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .escenario .titular {
+    font-size: clamp(2.5rem, 1rem + 2.45vw, 3.375rem);
+  }
+}
+
+.escenario .entrada {
+  color: var(--t-oled-texto);
+}
+
 .portada__accion {
-  display: grid;
-  justify-items: start;
-  gap: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
 }
 
 .portada__letra {
   margin: 0;
-  font-size: 0.9375rem;
-  color: var(--r-mudo);
+  font-size: 1rem;
+  color: var(--t-oled-texto);
 }
 
-.portada__seguir {
+/* En alturas cortas de escritorio (768–820 px) el titular baja un escalón para que quepa todo. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .escenario .titular {
+    font-size: clamp(2.25rem, 1rem + 2.2vw, 3.125rem);
+  }
+
+  .escenario .entrada {
+    margin-top: 1.1rem;
+    font-size: 1.0625rem;
+  }
+}
+
+.escena {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.escena__piezas {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .escena__piezas {
+    grid-template-columns: minmax(0, 0.74fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1rem, 2vw, 1.5rem);
+  }
+}
+
+.escena__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.otra-vez {
+  min-height: 36px;
+  padding: 0.4rem 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--t-oled-alto);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    transform 160ms var(--r-paso);
+}
+
+.otra-vez:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .otra-vez:hover {
+    background: #161c4d;
+  }
+}
+
+.otra-vez:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--t-oled),
+    0 0 0 4px #ffffff; /* taste-skill-ignore: el aro de foco sobre OLED */
+}
+
+/* La ficha real del inventario (vista de celular de la app) y su estado, que cambia con el chat.
+   El parche «Separado» se pone justo encima de la pastilla «Disponible» de la captura: la ficha
+   del IMEI …138 es la primera. Medidas en % de la captura (640 × 684) y letra en cqw. */
+.ficha-real {
+  position: relative;
+  container-type: inline-size;
+}
+
+.ficha-real__estado {
+  position: absolute;
+  left: 7.9%;
+  top: 29.6%;
+  width: 21.4%;
+  height: 6.3%;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--t-tostado-fondo);
+  color: var(--t-tostado);
+  box-shadow: 0 0 0 0.8cqw #ffffff; /* taste-skill-ignore: tapa la pastilla de debajo */
+  font-size: 3.2cqw;
+  font-weight: 700;
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity 220ms ease,
+    transform 360ms var(--r-paso);
+}
+
+.ficha-real__estado--separado {
+  opacity: 1;
+  transform: none;
+}
+
+/* La franja de debajo de la portada: el sello de Meta y la invitación a bajar. */
+.franja {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: 1.1rem clamp(0.25rem, 2vw, 1.75rem) 0;
+}
+
+.franja__seguir {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  margin-top: 0.5rem;
+  min-height: 44px;
   font-weight: 600;
+  font-size: 1.0625rem;
   color: var(--r-violeta);
 }
 
-.portada__seguir svg {
+.franja__seguir svg {
   width: 18px;
   height: 18px;
   fill: none;
@@ -454,113 +611,31 @@
   stroke-linejoin: round;
 }
 
-/* El escenario: un campo de negro OLED dentro del marco (los dos márgenes iguales), con la
-   pantalla del inventario y el chat. Lo dibuja un `::before` para que respete el margen. */
-.escenario {
-  margin-top: clamp(2.5rem, 1.5rem + 3vw, 4rem);
-}
-
-.escenario__reja {
-  position: relative;
-  display: grid;
-  gap: 1.75rem;
-  padding-block: clamp(1.5rem, 1rem + 2.5vw, 3.5rem);
-  padding-inline: calc(var(--r-gutter) + clamp(1rem, 0.5rem + 2.5vw, 3.5rem));
-  color: var(--t-oled-texto);
-}
-
-.escenario__reja::before {
-  content: '';
-  position: absolute;
-  z-index: 0;
-  inset: 0 var(--r-gutter);
-  border-radius: 24px;
-  background: var(--t-oled);
-}
-
-.escenario__reja > * {
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-}
-
-@media (min-width: 1024px) {
-  .escenario__reja {
-    grid-template-columns: minmax(0, 18.5rem) minmax(0, 1fr);
-    column-gap: clamp(2rem, 1rem + 2vw, 3.5rem);
-    align-items: end;
-  }
-
-  .escenario__pantalla {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .telefono {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .escenario__pie {
-    grid-column: 1 / -1;
+@media (prefers-reduced-motion: no-preference) {
+  .franja__seguir svg {
+    animation: invita 2.4s var(--r-paso) 1.2s 3;
   }
 }
 
-.escenario__pie {
-  display: grid;
-  gap: 1.25rem;
-  align-items: center;
-}
-
-@media (min-width: 900px) {
-  .escenario__pie {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 2rem;
+@keyframes invita {
+  0%,
+  60%,
+  100% {
+    transform: none;
   }
-}
-
-.escenario__repetir {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-
-.escenario__boton {
-  min-height: 36px;
-  padding: 0.4rem 0.9rem;
-  border: 0;
-  border-radius: 999px;
-  background: var(--t-oled-alto);
-  color: #ffffff;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 160ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .escenario__boton:hover {
-    background: #161c4d;
+  30% {
+    transform: translateY(4px);
   }
-}
-
-.escenario__boton:focus-visible {
-  box-shadow:
-    0 0 0 2px var(--t-oled),
-    0 0 0 4px #ffffff; /* taste-skill-ignore: el aro de foco sobre OLED */
 }
 
 /* El sello de la alianza con Meta: el glifo oficial de WhatsApp sin recolorear y Meta solo en
    texto (el logotipo corporativo y la insignia de socio tienen condiciones que no se cumplen). */
 .alianza {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.85rem;
   margin: 0;
+  min-width: 0;
 }
 
 .alianza__glifo {
@@ -572,6 +647,7 @@
   border-radius: 50%;
   background: #ffffff;
   color: var(--wa-verde);
+  box-shadow: 0 0 0 1px var(--r-borde); /* taste-skill-ignore: el canto del glifo sobre el vidrio */
 }
 
 .alianza__glifo svg {
@@ -581,17 +657,19 @@
 
 .alianza__texto {
   display: grid;
-  gap: 0.2rem;
+  gap: 0.15rem;
+  min-width: 0;
 }
 
 .alianza__titulo {
-  font-size: 0.9375rem;
-  color: #ffffff;
+  font-size: 1rem;
+  color: var(--r-tinta);
 }
 
 .alianza__detalle {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
+  color: var(--r-mudo);
 }
 
 /* El marco de navegador. Claro aun sobre el negro: es la app, y la app es clara. */
@@ -639,85 +717,9 @@
   height: auto;
 }
 
-/* En el escenario la captura no se recorta: la tarjeta «Separado» cuelga por debajo de ella, sobre
-   el negro, y no tapa ninguna fila del inventario. */
-.escenario__pantalla {
-  overflow: visible;
-}
-
-.escenario__pantalla .pantalla__barra {
-  border-radius: 12px 12px 0 0;
-}
-
+/* La ficha del escenario es una ventana como las demás, con su barra. */
 .escenario__pantalla .pantalla__img {
-  border-radius: 0 0 12px 12px;
-}
-
-/* El equipo que queda separado cuando termina la conversación. Flota: lleva sombra. */
-.entrante {
-  position: absolute;
-  right: clamp(0.75rem, 3%, 1.75rem);
-  top: calc(100% - 1.5rem);
-  display: grid;
-  gap: 0.15rem;
-  min-width: 15rem;
-  padding: 0.9rem 1.1rem;
-  border-radius: 12px;
-  background: #ffffff;
-  color: var(--a-tinta);
-  box-shadow:
-    0 0 0 1px rgb(12 7 72 / 8%),
-    0 18px 40px -16px rgb(12 7 72 / 45%); /* taste-skill-ignore: tarjeta que flota sobre la captura */
-  opacity: 0;
-  transform: translateY(12px) scale(0.98);
-  transition:
-    opacity 320ms var(--r-paso),
-    transform 320ms var(--r-paso);
-}
-
-.entrante--dentro {
-  opacity: 1;
-  transform: none;
-}
-
-.entrante__estado {
-  justify-self: start;
-  margin-bottom: 0.3rem;
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-  background: var(--t-tostado-fondo);
-  color: var(--t-tostado);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.entrante__equipo {
-  font-weight: 700;
-  font-size: 0.9375rem;
-}
-
-.entrante__imei {
-  font-size: 0.8125rem;
-  color: var(--a-mudo);
-  font-variant-numeric: tabular-nums;
-}
-
-@media (min-width: 768px) {
-  .escenario__pantalla {
-    margin-bottom: 4.5rem;
-  }
-}
-
-/* En el celular la tarjeta va debajo de la captura, en su sitio: así no tapa las filas. */
-@media (max-width: 767px) {
-  .entrante {
-    position: relative;
-    top: auto;
-    right: auto;
-    min-width: 0;
-    margin: 0.75rem 0 0;
-    padding: 0.7rem 0.9rem;
-  }
+  border-radius: 0;
 }
 
 /* El teléfono. Debajo de 768 va en su sitio, sin solaparse: con 390 px de ancho el solape tapa
@@ -924,46 +926,82 @@
   list-style: none;
 }
 
-@media (min-width: 860px) {
+/* Comentario 2 del dueño: tres tarjetas planas e iguales no decían nada. Ahora cada oficio lleva
+   su pieza —el celular con su IMEI, la consola con su serial, el repuesto con su referencia y su
+   sitio en la bodega— y Celulares, el oficio principal, va grande en negro OLED. */
+@media (min-width: 1024px) {
   .oficios__lista {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+
+  .oficio--celulares {
+    grid-row: span 2;
   }
 }
 
 .oficio {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+  display: grid;
+  gap: 1.5rem;
   min-width: 0;
-  padding: clamp(1.5rem, 1.2rem + 1vw, 2rem);
-  border-radius: 16px;
+  padding: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+  border-radius: 20px;
   background: var(--r-blanco);
+  overflow: clip;
+}
+
+.oficio--celulares {
+  --s-titulo: #ffffff;
+  --r-tinta: #ffffff;
+  --r-tinta-suave: #d4d6ea;
+  --r-mudo: var(--t-oled-texto);
+  align-content: space-between;
+  background: var(--t-oled);
+  color: var(--t-oled-texto);
+}
+
+@media (min-width: 640px) {
+  .oficio--tecnologia,
+  .oficio--repuestos {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 14rem);
+    align-items: center;
+  }
+}
+
+.oficio__texto {
+  min-width: 0;
 }
 
 .oficio__nombre {
   margin: 0;
   font-family: var(--f-titulo);
-  font-size: 1.375rem;
+  font-size: clamp(1.5rem, 1.25rem + 0.8vw, 1.875rem);
   font-weight: 700;
-  letter-spacing: -0.015em;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   color: var(--s-titulo);
 }
 
+.oficio--celulares .oficio__nombre {
+  font-size: clamp(1.875rem, 1.4rem + 1.4vw, 2.625rem);
+}
+
 .oficio__frase {
-  margin: 0;
-  font-size: 1rem;
+  margin: 0.6rem 0 0;
+  max-width: 40ch;
+  font-size: 1.125rem;
   line-height: 1.55;
-  color: var(--r-mudo);
+  color: var(--r-tinta-suave);
 }
 
 .oficio__puntos {
   display: grid;
-  gap: 0.5rem;
-  margin: 0.75rem 0 0;
+  gap: 0.55rem;
+  margin: 1.1rem 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.9375rem;
+  font-size: 1.0625rem;
   font-weight: 600;
+  color: var(--r-tinta);
 }
 
 .oficio__puntos li,
@@ -972,19 +1010,140 @@
   padding-left: 1.4rem;
 }
 
-/* La viñeta es un píxel encendido: un cuadrito índigo (luz en el tema oscuro). */
+/* La viñeta es un píxel: un cuadrito gris (el índigo es solo acción, foco y lo elegido). */
 .oficio__puntos li::before,
 .detalles li::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 0.5em;
+  top: 0.55em;
   width: 7px;
   height: 7px;
   border-radius: 2px;
-  /* Gris y no índigo: el índigo es solo acción, foco y lo elegido. */
   background: var(--r-mudo);
   opacity: 0.7;
+}
+
+/* La pieza: un dibujo plano del objeto y, encima, la etiqueta con su número. */
+.oficio__pieza {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-width: 0;
+}
+
+.silueta {
+  display: block;
+}
+
+.silueta--svg {
+  width: min(100%, 9.5rem);
+  height: auto;
+}
+
+.silueta__cuerpo {
+  fill: var(--r-superficie);
+  stroke: var(--r-borde-marcado);
+  stroke-width: 2;
+}
+
+.silueta__trazo {
+  fill: none;
+  stroke: var(--r-mudo);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.silueta__boton {
+  fill: var(--r-borde-marcado);
+}
+
+/* El celular, de espaldas, con su cámara: como las siluetas de la vitrina de la app. */
+.silueta--celular {
+  position: relative;
+  width: clamp(7.5rem, 5rem + 6vw, 10rem);
+  aspect-ratio: 9 / 18.5;
+  border-radius: 1.75rem;
+  background: #161c4d;
+  box-shadow: inset 0 0 0 2px rgb(180 192 255 / 18%); /* taste-skill-ignore: el canto del equipo */
+  transform: rotate(-8deg);
+}
+
+.silueta--celular i {
+  position: absolute;
+  left: 14%;
+  width: 20%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--t-oled);
+  box-shadow: inset 0 0 0 3px #232a5c; /* taste-skill-ignore: el aro de la cámara */
+}
+
+.silueta--celular i:first-child {
+  top: 6%;
+}
+
+.silueta--celular i:last-child {
+  top: 17%;
+}
+
+.etiqueta {
+  position: relative;
+  display: grid;
+  gap: 0.1rem;
+  min-width: min(100%, 13.5rem);
+  margin-top: -1.75rem;
+  padding: 0.85rem 1.05rem;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--a-tinta);
+  box-shadow:
+    0 0 0 1px rgb(12 7 72 / 8%),
+    0 16px 32px -16px rgb(12 7 72 / 45%); /* taste-skill-ignore: la etiqueta flota sobre el objeto */
+  transform: rotate(-1.5deg);
+}
+
+.oficio--celulares .etiqueta {
+  margin-top: -4.5rem;
+  transform: translateX(18%) rotate(-1.5deg);
+}
+
+.etiqueta__que {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--a-mudo);
+}
+
+.etiqueta__codigo {
+  font-family: var(--f-titulo);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--a-tinta);
+  overflow-wrap: anywhere;
+}
+
+.oficio--celulares .etiqueta__codigo {
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem);
+}
+
+.etiqueta__dato {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--a-mudo);
+}
+
+.etiqueta__codigo + .etiqueta__dato {
+  margin-top: 0.3rem;
+  font-weight: 650;
+  color: var(--a-tinta);
+}
+
+@media (max-width: 639px) {
+  .oficio--celulares .etiqueta {
+    transform: translateX(8%) rotate(-1.5deg);
+  }
 }
 
 /* ── 3 · Un día de la tienda ─────────────────────────────────────────────── */
@@ -1188,7 +1347,7 @@
 .recorrido__titulo {
   margin: 0;
   font-family: var(--f-titulo);
-  font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
+  font-size: clamp(1.625rem, 1.3rem + 1vw, 2.25rem);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -1197,25 +1356,25 @@
 }
 
 .recorrido__frase {
-  margin: 0.85rem 0 0;
-  font-size: 1.0625rem;
+  margin: 1rem 0 0;
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
   line-height: 1.6;
   color: var(--r-tinta-suave);
 }
 
 .detalles {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.75rem;
   margin: 1.5rem 0 0;
   padding: 0;
   list-style: none;
-  font-size: 1rem;
+  font-size: 1.125rem;
   line-height: 1.5;
 }
 
 .recorrido__nota {
   margin: 1.5rem 0 0;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--r-mudo);
 }
 
@@ -1394,17 +1553,6 @@
   font-weight: 600;
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.chip--info {
-  background: #eaf0f6;
-  color: var(--t-info, #48658b);
-}
-
 .chip {
   flex: none;
   padding: 0.2rem 0.6rem;
@@ -1520,6 +1668,11 @@
   color: var(--t-exito);
 }
 
+/* Sobre el campo OLED de las transferencias el riel se aclara un paso, o la maqueta se ve corrida. */
+.transferencias .app__riel {
+  background-color: var(--t-oled-alto);
+}
+
 @media (max-width: 599px) {
   .app {
     grid-template-columns: minmax(0, 1fr);
@@ -1530,89 +1683,253 @@
   }
 }
 
-/* ── 3b · Las transferencias se confirman solas ──────────────────────────── */
+/* ── 3b · Las transferencias se confirman solas ────────────────────────────────
+   Comentario 4 del dueño: «muy simple». Ahora es un campo OLED donde la maqueta cuenta la historia
+   sola cuando se ve (llega el aviso → aparece en la caja → se elige → cobrada) y los pasos de la
+   izquierda la siguen. Del servidor y con movimiento reducido sale en el estado final, completa. */
 
 .transferencias {
+  --s-titulo: #ffffff;
+  --r-tinta: #ffffff;
+  --r-tinta-suave: #d4d6ea;
+  --r-mudo: var(--t-oled-texto);
   scroll-margin-top: calc(var(--r-cabecera) + 1rem);
+  background: var(--t-oled);
+  color: var(--t-oled-texto);
 }
 
 .transferencias__reja {
   display: grid;
-  gap: clamp(2rem, 1rem + 3vw, 4rem);
+  gap: clamp(2.5rem, 1rem + 3vw, 4.5rem);
   align-items: center;
 }
 
 @media (min-width: 1024px) {
   .transferencias__reja {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   }
 }
 
-.confirmacion {
+/* Los pasos: un riel con un punto por paso que se enciende (luz) cuando la maqueta llega ahí. */
+.historia {
   display: grid;
-  gap: 1.25rem;
   margin: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem) 0 0;
   padding: 0;
   list-style: none;
-  counter-reset: confirmacion;
 }
 
-.confirmacion__paso {
-  display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr);
-  column-gap: 0.75rem;
-  counter-increment: confirmacion;
+.historia__paso {
+  position: relative;
+  padding: 0 0 1.5rem 2.25rem;
+  transition: opacity 300ms ease;
 }
 
-.confirmacion__paso::before {
-  content: counter(confirmacion);
-  grid-row: span 2;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
+.historia__paso:not(.historia__paso--hecho) {
+  opacity: 0.72;
+}
+
+.historia__paso::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.3rem;
+  width: 0.875rem;
+  height: 0.875rem;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--r-borde-marcado); /* taste-skill-ignore: el número del paso */
-  color: var(--r-tinta);
-  font-family: var(--f-titulo);
-  font-size: 0.875rem;
-  font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--t-oled-texto); /* taste-skill-ignore: el punto del paso */
+  transition:
+    background-color 240ms ease,
+    box-shadow 240ms ease,
+    transform 360ms var(--r-paso);
 }
 
-.confirmacion__titulo {
-  margin: 0.2rem 0 0;
+.historia__paso::after {
+  content: '';
+  position: absolute;
+  left: calc(0.4375rem - 1px);
+  top: 1.45rem;
+  bottom: 0.2rem;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--t-oled-borde);
+}
+
+.historia__paso:last-child {
+  padding-bottom: 0;
+}
+
+.historia__paso:last-child::after {
+  display: none;
+}
+
+.historia__paso--hecho::before {
+  background: var(--t-luz);
+  box-shadow: inset 0 0 0 2px var(--t-luz); /* taste-skill-ignore: el punto encendido */
+}
+
+.historia__paso--ahora::before {
+  transform: scale(1.3);
+}
+
+.historia__titulo {
+  margin: 0;
   font-family: var(--f-titulo);
+  font-size: 1.3125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.historia__texto {
+  margin: 0.35rem 0 0;
+  max-width: 52ch;
   font-size: 1.0625rem;
-  font-weight: 700;
-  color: var(--s-titulo);
+  line-height: 1.55;
+  color: var(--t-oled-texto);
 }
 
-.confirmacion__texto {
-  margin: 0.3rem 0 0;
-  color: var(--r-mudo);
+.falso {
+  margin-top: 1.75rem;
+  padding: 1.25rem 1.4rem;
+  border-radius: 16px;
+  background: var(--t-oled-alto);
+}
+
+.falso__titulo {
+  margin: 0;
+  font-family: var(--f-titulo);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.falso__texto {
+  margin: 0.4rem 0 0;
+  font-size: 1.0625rem;
   line-height: 1.55;
+  color: var(--t-oled-texto);
 }
 
 .transferencias__nota {
-  margin: 1.75rem 0 0;
-  padding-top: 1.25rem;
-  box-shadow: inset 0 1px 0 var(--r-borde); /* taste-skill-ignore: separa la letra pequeña */
+  margin: 1.5rem 0 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--t-oled-texto);
+}
+
+.transferencias__nota b {
+  font-weight: 650;
+  color: #ffffff;
+}
+
+/* La escena: el aviso del banco, su viaje a la caja y la maqueta del cobro. */
+.cobrar {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.aviso {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: min(100%, 25rem);
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: #ffffff;
+  color: var(--a-tinta);
+  box-shadow: 0 18px 40px -18px rgb(0 0 0 / 70%); /* taste-skill-ignore: el aviso flota */
+  opacity: 0;
+  transform: translateY(-14px) scale(0.98);
+  transition:
+    opacity 300ms ease,
+    transform 420ms var(--r-paso);
+}
+
+.aviso--dentro {
+  opacity: 1;
+  transform: none;
+}
+
+.aviso__icono {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  background: var(--t-oled);
+  color: var(--t-luz);
+  font-family: var(--f-titulo);
+  font-weight: 700;
+}
+
+.aviso__texto {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.aviso__de {
+  font-size: 0.8125rem;
+  color: var(--a-mudo);
+}
+
+.aviso__que {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.viaje {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
   font-size: 0.9375rem;
-  line-height: 1.55;
-  color: var(--r-mudo);
+  color: var(--t-oled-texto);
+}
+
+.viaje__riel {
+  position: relative;
+  width: 2px;
+  height: 2.25rem;
+  border-radius: 1px;
+  background: var(--t-oled-borde);
+}
+
+.viaje__punto {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: -0.25rem;
+  border-radius: 50%;
+  background: var(--t-luz);
+  opacity: 0;
+}
+
+.viaje__punto--va {
+  animation: viaje 650ms cubic-bezier(0.77, 0, 0.175, 1) both;
+}
+
+@keyframes viaje {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(1.9rem);
+  }
 }
 
 .transferencias__pantalla {
   margin: 0;
-  box-shadow: 0 0 0 1px var(--a-borde); /* taste-skill-ignore: el canto de la maqueta sobre el fondo */
-}
-
-.transferencias__pie {
-  padding: 0.6rem 1rem;
-  background: var(--a-fondo);
-  font-size: 0.8125rem;
-  color: var(--a-mudo);
-  box-shadow: inset 0 1px 0 var(--a-borde); /* taste-skill-ignore: separa el pie de la maqueta */
 }
 
 .cobro--arriba strong {
@@ -1633,7 +1950,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.25rem 1rem;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 
 .entraron__titulo {
@@ -1654,6 +1971,7 @@
 }
 
 .entraron__op {
+  position: relative;
   display: grid;
   grid-template-columns: 1.25rem minmax(0, 1fr) auto;
   align-items: center;
@@ -1663,6 +1981,43 @@
   border-radius: 8px;
   background: var(--a-superficie);
   box-shadow: inset 0 0 0 1px var(--a-borde); /* taste-skill-ignore: cada aviso del banco */
+  transition:
+    background-color 240ms ease,
+    box-shadow 200ms ease;
+}
+
+/* La que llega: antes de llegar es un hueco que espera; al llegar, sus datos bajan a su sitio. */
+.entraron__op--nueva:not(.entraron__op--llego) {
+  background: var(--a-fondo);
+  box-shadow: none;
+}
+
+.entraron__op--nueva > :not(.entraron__espera) {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 260ms ease,
+    transform 360ms var(--r-paso);
+}
+
+.entraron__op--llego > :not(.entraron__espera) {
+  opacity: 1;
+  transform: none;
+}
+
+.entraron__espera {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-inline: 0.85rem;
+  font-size: 0.875rem;
+  color: var(--a-mudo);
+  transition: opacity 200ms ease;
+}
+
+.entraron__op--llego .entraron__espera {
+  opacity: 0;
 }
 
 .entraron__op--elegido {
@@ -1675,6 +2030,9 @@
   height: 1.1rem;
   border-radius: 50%;
   box-shadow: inset 0 0 0 2px var(--a-mudo); /* taste-skill-ignore: el botón de opción */
+  transition:
+    box-shadow 200ms ease,
+    background-color 200ms ease;
 }
 
 .entraron__op--elegido .entraron__radio {
@@ -1697,17 +2055,82 @@
 
 .entraron__cuando {
   grid-column: 2 / -1;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--a-mudo);
 }
 
 .entraron__pista {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--a-mudo);
+  opacity: 0;
+  transition: opacity 260ms ease;
 }
 
-/* ── 4 · La vitrina ──────────────────────────────────────────────────────── */
+.entraron__pista--ve {
+  opacity: 1;
+}
+
+/* El final: el botón de cobrar y, en su sitio, el sello de cobrado. */
+.cobrar__final {
+  display: grid;
+}
+
+.cobrar__final > * {
+  grid-area: 1 / 1;
+  justify-self: start;
+}
+
+.cobrar .app__boton {
+  opacity: 0.45;
+  transition:
+    opacity 220ms ease,
+    transform 160ms var(--r-paso);
+}
+
+.cobrar .app__boton--listo {
+  opacity: 1;
+}
+
+.cobrar[data-paso='4'] .app__boton {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+.cobrado {
+  align-self: center;
+  padding: 0.6rem 0.95rem;
+  border-radius: 8px;
+  background: var(--t-exito-fondo);
+  color: var(--t-exito);
+  font-weight: 700;
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 240ms ease,
+    transform 360ms var(--r-paso);
+}
+
+.cobrado--ve {
+  opacity: 1;
+  transform: none;
+}
+
+.cobrar__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--t-oled-texto);
+}
+
+/* ── 4 · La vitrina ──────────────────────────────────────────────────────────
+   Comentario 5 del dueño: el celular le gusta y puede moverse. Baja por la vitrina, el Galaxy A56
+   entra al pedido y el pedido sale a WhatsApp ya escrito. El celular es su propio componente
+   (`vitrina-celular.component`); aquí solo va lo que lo rodea. */
 
 .vitrina__reja {
   display: grid;
@@ -1721,25 +2144,46 @@
   }
 }
 
-.celular {
-  justify-self: center;
-  width: min(100%, 320px);
-  margin: 0;
-  padding: 10px;
-  border-radius: 44px;
-  background: var(--t-oled);
+.vitrina__celular {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  min-width: 0;
 }
 
-.celular img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 34px;
+.vitrina__paso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  min-height: 2.5rem;
+  margin: 0;
+  font-size: 1.0625rem;
+  color: var(--r-tinta-suave);
+  text-align: center;
+}
+
+.vitrina .otra-vez {
+  background: var(--r-superficie);
+  color: var(--r-tinta);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vitrina .otra-vez:hover {
+    background: var(--r-borde-marcado);
+  }
+}
+
+.vitrina .otra-vez:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--r-papel),
+    0 0 0 4px var(--r-violeta); /* taste-skill-ignore: el aro de foco */
 }
 
 .detalles--grandes {
   gap: 1rem;
-  font-size: 1.0625rem;
+  font-size: 1.1875rem;
   line-height: 1.55;
   color: var(--r-tinta-suave);
 }
@@ -1771,7 +2215,7 @@
 .ley__nota {
   margin: 1.5rem 0 0;
   max-width: 48ch;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.55;
   color: var(--r-mudo);
 }
@@ -1791,9 +2235,12 @@
 }
 
 .regla {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
-  padding: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
-  border-radius: 16px;
+  padding: clamp(1.4rem, 1rem + 1vw, 2rem);
+  border-radius: 18px;
   background: var(--r-papel);
 }
 
@@ -1801,16 +2248,28 @@
   margin: 0;
   line-height: 1.25;
   font-family: var(--f-titulo);
-  font-size: 1.1875rem;
+  font-size: 1.3125rem;
   font-weight: 700;
   color: var(--s-titulo);
 }
 
 .regla__texto {
-  margin: 0.5rem 0 0;
-  font-size: 0.9375rem;
+  margin: 0.55rem 0 0;
+  font-size: 1.0625rem;
   line-height: 1.55;
-  color: var(--r-mudo);
+  color: var(--r-tinta-suave);
+}
+
+/* Cómo se ve en la app: una línea con el aspecto de un dato del sistema. */
+.regla__muestra {
+  margin: 1.1rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--r-blanco);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--r-tinta);
 }
 
 /* ── 6 · El precio ───────────────────────────────────────────────────────── */
@@ -1942,126 +2401,117 @@
 
 .precio__nota {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.55;
   color: var(--r-mudo);
   max-width: 46ch;
 }
 
-/* La facturación electrónica, plegada y con aspecto de acción.
-   Antes era una línea de texto en violeta y nadie veía que se podía pulsar; pero tampoco puede
-   gritar: a un restaurante pequeño este trámite no le hace ninguna gracia, y ponerlo en el centro
-   de la sección de precios lo convertiría en el tema. Un panel sobrio con su chevron. */
-.plegable {
-  margin-top: 2rem;
-  border-radius: var(--r-radio);
-  background: var(--r-blanco);
-  /* Un borde de verdad, y visible sobre el papel: es lo que dice que esto se abre. Con el
-     `inset 0 0 0 1px` de las tarjetas no se distinguía nada y, al abrirlo, la cabecera parecía
-     quedarse fuera de la caja. */
-  border: 1px solid var(--r-borde-marcado); /* taste-skill-ignore: el borde es lo que lo hace parecer pulsable */
-  overflow: hidden;
-}
-
-.plegable__tirador {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  width: 100%;
-  border: 0;
-  background: none;
-  padding: 1.1rem clamp(1rem, 0.5rem + 1.5vw, 1.75rem);
-  font: inherit;
-  cursor: pointer;
-  text-align: left;
-  color: var(--r-tinta);
-  transition: background 160ms var(--r-paso);
-}
-
-.plegable__tirador:hover {
-  background: var(--r-papel);
-}
-
-.plegable__tirador:focus-visible {
-  outline: 3px solid var(--r-tinta);
-  outline-offset: -3px;
-}
-
-.plegable__texto {
-  flex: 1;
-  font-weight: 650;
-}
-
-.plegable__pista {
-  font-size: 0.9375rem;
-  color: var(--r-violeta-hondo);
-  font-weight: 650;
-}
-
-.plegable__chevron {
-  width: 1.1rem;
-  height: 1.1rem;
-  flex: none;
-  color: var(--r-violeta-hondo);
-  transition: transform 200ms var(--r-paso);
-}
-
-.plegable--abierto .plegable__chevron {
-  transform: rotate(180deg);
-}
-
-/* Dos columnas: el texto a la izquierda, la tabla a la derecha. En una sola, la tabla dejaba
-   media sección en blanco a su derecha.
-   La línea de arriba separa la cabecera del cuerpo: sin ella las dos partes se funden en un
-   bloque blanco y no se ve dónde empieza lo que se acaba de abrir. */
-.plegable__cuerpo {
+/* ── La calculadora de la ventana de facturación ─────────────────────────────
+   «¿Qué paquete te alcanza?» (comentario del dueño, 2026-12-20): la página no traía estilos para
+   `.calculadora*` y salía como texto corrido. Tarjeta del tono de superficie, el número grande en
+   índigo, la barra a todo el ancho y el total en una franja índigo que se lee de un vistazo. */
+.calculadora {
   display: grid;
-  gap: clamp(1.5rem, 1rem + 2vw, 3rem);
-  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem) clamp(1rem, 0.5rem + 1.5vw, 1.75rem)
-    clamp(1.5rem, 1rem + 1.5vw, 2rem);
-  border-top: 1px solid var(--r-borde); /* taste-skill-ignore: separa cabecera y cuerpo del acordeón */
+  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  border-radius: 18px;
+  background: var(--r-superficie);
+  color: var(--r-tinta);
 }
 
-@media (min-width: 860px) {
-  .plegable__cuerpo {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    align-items: start;
-  }
-}
-
-.plegable__texto-cuerpo {
-  margin: 0 0 1rem;
+.calculadora__pregunta {
   font-size: 1rem;
-  line-height: 1.6;
-  color: var(--r-mudo);
-}
-
-.plegable__texto-cuerpo:last-child {
-  margin-bottom: 0;
-}
-
-.tabla-fe {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-.tabla-fe th,
-.tabla-fe td {
-  padding: 0.6rem 0.75rem;
-  text-align: right;
-  font-size: 0.9375rem;
-}
-
-.tabla-fe thead th,
-.tabla-fe tbody th {
-  text-align: left;
   font-weight: 650;
   color: var(--r-tinta);
 }
 
-.tabla-fe tbody tr:nth-child(odd) {
-  background: var(--r-superficie);
+.calculadora__cuantos {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--f-titulo);
+  font-size: clamp(2.25rem, 1.75rem + 1.6vw, 2.875rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: var(--r-violeta);
+}
+
+.calculadora__barra {
+  width: 100%;
+  height: 1.75rem;
+  margin: 1rem 0 0;
+  accent-color: var(--r-violeta);
+  cursor: pointer;
+}
+
+.calculadora__barra:focus-visible {
+  outline: 3px solid var(--r-violeta);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.calculadora__cuenta {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  font-size: 1rem;
+}
+
+.calculadora__cuenta > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--r-blanco);
+}
+
+.calculadora__cuenta dt {
+  color: var(--r-tinta-suave);
+}
+
+.calculadora__cuenta dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--r-tinta);
+}
+
+.calculadora__cuenta .calculadora__total {
+  background: var(--t-indigo);
+}
+
+.calculadora__total dt {
+  font-weight: 600;
+  color: #dfe3ff;
+}
+
+.calculadora__cuenta .calculadora__total dd {
+  font-family: var(--f-titulo);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.calculadora__aviso {
+  margin: 1rem 0 0;
+  min-height: 3rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--r-tinta-suave);
+}
+
+:host-context(html[data-tema='oscuro']) .calculadora__cuenta .calculadora__total {
+  background: var(--t-luz);
+}
+
+:host-context(html[data-tema='oscuro']) .calculadora__total dt,
+:host-context(html[data-tema='oscuro']) .calculadora__cuenta .calculadora__total dd {
+  color: var(--t-sobre-luz);
 }
 
 /* ── 7 · El cierre ───────────────────────────────────────────────────────── */
@@ -2108,7 +2558,7 @@
 .cierre__texto {
   margin: 0;
   max-width: 44ch;
-  font-size: 1.0625rem;
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
   line-height: 1.6;
 }
 
@@ -2159,13 +2609,13 @@
 }
 
 .calendario__cuando {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--t-luz);
 }
 
 .calendario__que {
-  font-size: 1rem;
+  font-size: 1.0625rem;
   line-height: 1.45;
   color: #ffffff;
 }
@@ -2525,10 +2975,6 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-
-  .relevo__pegado {
-    position: static;
-  }
 }
 
 /* ── Quietud ──────────────────────────────────────────────────────────────── */
@@ -2539,6 +2985,9 @@
 
   .burbuja,
   .punto,
+  .viaje__punto,
+  .sigue__boton--hecho,
+  .franja__seguir svg,
   .recorrido__pantalla > :not(.pantalla__barra),
   .capa__caja {
     animation: none !important;

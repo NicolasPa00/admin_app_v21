@@ -1,0 +1,61 @@
+<figure class="celular" data-ui [attr.data-paso]="paso()">
+  <div class="celular__pantalla">
+    <div class="celular__pista" [class.celular__pista--abajo]="paso() >= 1">
+      <img
+        [src]="imagen()"
+        width="390"
+        height="844"
+        alt="La página pública de la tienda de prueba en un celular: su nombre, los botones Escríbenos, Llamar y Cómo llegar, 12 meses de garantía, 5 días hábiles de retracto y los recién llegados."
+        loading="lazy"
+        decoding="async"
+      />
+      <div class="sigue" aria-hidden="true">
+        <div class="sigue__fila">
+          <span class="sigue__prod">
+            <b class="sigue__precio">$1.299.000</b>
+            <span class="sigue__boton">Agregar al pedido</span>
+          </span>
+          <span class="sigue__prod">
+            <b class="sigue__precio">$1.599.000</b>
+            <span class="sigue__boton" [class.sigue__boton--hecho]="paso() >= 2">{{
+              paso() >= 2 ? '✓ En el pedido' : 'Agregar al pedido'
+            }}</span>
+          </span>
+          <span class="sigue__prod">
+            <b class="sigue__precio">$2.199.000</b>
+            <span class="sigue__boton">Agregar al pedido</span>
+          </span>
+        </div>
+        <span class="sigue__titulo">Consolas y juegos</span>
+        <div class="sigue__fila">
+          <span class="sigue__caja"><i class="sigue__consola"></i></span>
+          <span class="sigue__caja"><i class="sigue__consola sigue__consola--blanca"></i></span>
+          <span class="sigue__caja"><i class="sigue__consola"></i></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hoja" [class.hoja--dentro]="paso() >= 2" aria-hidden="true">
+      <span class="hoja__cuenta"><b>Tu pedido</b> · 1 producto · $1.599.000</span>
+      <span class="hoja__boton" [class.hoja__boton--toque]="paso() === 3">
+        <svg focusable="false"><use href="#wa" /></svg> Pedir por WhatsApp
+      </span>
+    </div>
+
+    <div class="wa" [class.wa--dentro]="paso() >= 4" aria-hidden="true">
+      <span class="wa__cabeza">
+        <span class="wa__avatar">N</span>
+        <span class="wa__nombre">Nivel 99 · Celulares y Videojuegos</span>
+      </span>
+      <span class="wa__chat">
+        <span class="wa__burbuja" [class.wa__burbuja--ve]="paso() >= 5">
+          Hola Nivel 99 · Celulares y Videojuegos, quiero pedir:<br />
+          - 1 x Samsung Galaxy A56 5G (Nuevo) $1.599.000<br />
+          Total aproximado: $1.599.000<br /><br />
+          #C6697-v41.NUEVOx1
+          <span class="wa__hora">8:15 p. m. ✓✓</span>
+        </span>
+      </span>
+    </div>
+  </div>
+</figure>
