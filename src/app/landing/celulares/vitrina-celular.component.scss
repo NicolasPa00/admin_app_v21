@@ -220,20 +220,47 @@
   white-space: nowrap;
 }
 
+/* El chat empieza con el día y el aviso de Meta, como un chat nuevo de WhatsApp Business; abajo,
+   el pedido y la respuesta de la tienda. */
 .wa__chat {
   display: grid;
-  align-content: end;
-  padding: 4cqw 3.5cqw 9cqw;
+  grid-template-rows: auto auto 1fr auto;
+  align-content: stretch;
+  gap: 2.4cqw;
+  padding: 4cqw 3.5cqw 7cqw;
+}
+
+.wa__dia {
+  justify-self: center;
+  padding: 1.2cqw 3cqw;
+  border-radius: 2cqw;
+  background: #ffffff;
+  color: #54656f;
+  font-size: 3.4cqw;
+  font-weight: 600;
+}
+
+.wa__sistema {
+  justify-self: center;
+  max-width: 86%;
+  padding: 2cqw 3cqw;
+  border-radius: 2cqw;
+  background: #fff5c4;
+  color: #54656f;
+  font-size: 3.4cqw;
+  line-height: 1.4;
+  text-align: center;
 }
 
 .wa__burbuja {
+  align-self: end;
   justify-self: end;
-  max-width: 88%;
+  max-width: 90%;
   padding: 2.4cqw 3cqw 1.6cqw;
   border-radius: 3cqw 0 3cqw 3cqw;
   background: var(--wa-saliente);
   color: #111b21;
-  font-size: 3.7cqw;
+  font-size: 4.3cqw;
   line-height: 1.4;
   box-shadow: 0 1px 1px rgb(11 20 26 / 13%); /* taste-skill-ignore: es la sombra real de WhatsApp */
   opacity: 0;
@@ -241,6 +268,13 @@
   transition:
     opacity 260ms ease,
     transform 360ms var(--r-paso);
+}
+
+/* La respuesta de la tienda entra por la izquierda, en blanco, como en WhatsApp. */
+.wa__burbuja--tienda {
+  justify-self: start;
+  border-radius: 0 3cqw 3cqw 3cqw;
+  background: #ffffff;
 }
 
 .wa__burbuja--ve {
@@ -251,7 +285,7 @@
 .wa__hora {
   display: block;
   margin-top: 1cqw;
-  font-size: 2.9cqw;
+  font-size: 3.3cqw;
   color: rgb(17 27 33 / 66%);
   text-align: right;
 }

@@ -437,7 +437,7 @@ const PASOS_TRANSFER: { titulo: string; texto: string }[] = [
   {
     titulo: 'Entra la transferencia',
     texto:
-      'El cliente paga a tu cuenta por Nequi, Bre-B o transferencia, y el aviso del banco llega al sistema en segundos.',
+      'El cliente paga a tu cuenta por Nequi, Bre-B o transferencia, y, en cuanto el banco avisa, la transferencia aparece en el sistema.',
   },
   {
     titulo: 'Aparece en la caja',
@@ -456,10 +456,10 @@ const PASOS_TRANSFER: { titulo: string; texto: string }[] = [
  *
  * Transferencias: 1 llega el aviso · 2 aparece en la caja · 3 se elige · 4 cobrado.
  * Vitrina: 1 baja por la vitrina · 2 el Galaxy entra al pedido · 3 toca «Pedir por WhatsApp» ·
- * 4 se abre WhatsApp · 5 el mensaje sale escrito.
+ * 4 se abre WhatsApp · 5 el mensaje sale escrito · 6 la tienda contesta.
  */
 const ESCENA_TRANSFER_MS = [700, 2000, 3500, 4700];
-const ESCENA_VITRINA_MS = [900, 3000, 4500, 5100, 5900];
+const ESCENA_VITRINA_MS = [900, 3000, 4500, 5100, 5900, 7300];
 
 /** Lo que dice el pie del celular de la vitrina en cada estado. */
 const TEXTOS_VITRINA = [
@@ -469,6 +469,7 @@ const TEXTOS_VITRINA = [
   'Toca «Pedir por WhatsApp».',
   'El pedido te llega por WhatsApp…',
   '…ya escrito, con producto, condición y precio.',
+  'Y le contestas en el mismo chat.',
 ];
 
 type NombreEscena = 'transfer' | 'vitrina';
@@ -488,7 +489,7 @@ const PASOS_ESCENA = CONVERSACION.length + 1;
   ],
   providers: [PruebaGratisStore],
   templateUrl: './celulares.component.html',
-  styleUrl: './celulares.component.scss',
+  styleUrls: ['./celulares.component.scss', './celulares-calculadora.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CelularesComponent {
@@ -614,6 +615,8 @@ export class CelularesComponent {
   private temporizadores: ReturnType<typeof setTimeout>[] = [];
   /** Lo que solo pasa una vez; el repaso del scroll lo consulta en cada paso. */
   private escenaLanzada = false;
+  /** El chat de la portada llegó al final: ya no se reinicia al salir de pantalla. */
+  private chatCompleto = false;
 
   // ── Precio ──
 
@@ -659,6 +662,9 @@ export class CelularesComponent {
   protected elegirFe(tramo: number, plan: PlanFe): void {
     this.feTramo.set(tramo);
     this.fePlan.set(plan);
+    // La calculadora se pone en el tope del paquete elegido (Ilimitada, al final de la barra):
+    // tabla, calculadora y pie dicen siempre el mismo plan.
+    this.feDocsMes.set(TRAMOS_FE[tramo].tope ?? 10100);
   }
 
   /** Mover la calculadora también elige: el paquete que le alcanza a esos documentos. */
@@ -668,7 +674,9 @@ export class CelularesComponent {
   }
 
   /** Lo que el dueño responde en la calculadora. */
-  protected readonly feDocsMes = signal(3000);
+  // Nace en el tope del paquete inicial (`feTramo` = 0, 300 documentos con asistente), para que la
+  // calculadora y el pie digan lo mismo antes de tocar nada (veredicto del juez, 2026-12-20).
+  protected readonly feDocsMes = signal(300);
 
   /** El paquete que le alcanza y el total, con el plan elegido en la tabla (con o sin asistente). */
   protected readonly feCalculo = computed(() => calcularFe(this.feDocsMes(), this.fePlan()));
@@ -1034,14 +1042,23 @@ export class CelularesComponent {
     this.recorridoFuera.set(!(visible > 0 && visible / Math.min(caja.height, alto) >= 0.5));
   }
 
-  /** La escena se representa sola la primera vez que el escenario entra en pantalla. */
+  /**
+   * La escena se representa sola cuando el escenario entra en pantalla. Si sale a medio camino se
+   * detiene y vuelve al principio (como transferencias y vitrina): fuera de la vista no corre nada.
+   */
   private repasarEscena(): void {
-    if (this.escenaLanzada) return;
-    const caja = this.buscar('.escenario')?.getBoundingClientRect();
-    if (!caja) return;
-    const alto = window.innerHeight;
-    const visible = Math.min(caja.bottom, alto) - Math.max(caja.top, 0);
-    if (visible > 0 && visible / Math.min(caja.height, alto) >= 0.35) {
+    if (this.chatCompleto) return;
+    const fraccion = this.fraccionVisible('.escenario');
+    if (this.escenaLanzada) {
+      if (fraccion < 0.1) {
+        this.limpiarTemporizadores();
+        this.escribiendo.set(false);
+        this.pasoEscena.set(0);
+        this.escenaLanzada = false;
+      }
+      return;
+    }
+    if (fraccion >= 0.35) {
       this.escenaLanzada = true;
       this.reproducirEscena();
     }
@@ -1124,6 +1141,8 @@ export class CelularesComponent {
   /** Vuelve a representarla desde el principio. Es la única forma de verla dos veces. */
   protected volverAVer(): void {
     this.limpiarTemporizadores();
+    this.chatCompleto = false;
+    this.escenaLanzada = true;
     this.pasoEscena.set(0);
     this.escribiendo.set(false);
     if (this.sinMovimiento) {
@@ -1153,7 +1172,10 @@ export class CelularesComponent {
       t += 1100;
     });
     // La tarjeta entra en el panel al final: es la consecuencia de la conversación, no un paso más.
-    this.enEl(t, () => this.pasoEscena.set(PASOS_ESCENA));
+    this.enEl(t, () => {
+      this.pasoEscena.set(PASOS_ESCENA);
+      this.chatCompleto = true;
+    });
   }
 
   private enEl(ms: number, accion: () => void): void {

@@ -48,12 +48,20 @@
         <span class="wa__nombre">Nivel 99 · Celulares y Videojuegos</span>
       </span>
       <span class="wa__chat">
+        <span class="wa__dia">Hoy</span>
+        <span class="wa__sistema">
+          Esta empresa usa un servicio seguro de Meta para administrar este chat.
+        </span>
         <span class="wa__burbuja" [class.wa__burbuja--ve]="paso() >= 5">
           Hola Nivel 99 · Celulares y Videojuegos, quiero pedir:<br />
           - 1 x Samsung Galaxy A56 5G (Nuevo) $1.599.000<br />
           Total aproximado: $1.599.000<br /><br />
           #C6697-v41.NUEVOx1
           <span class="wa__hora">8:15 p. m. ✓✓</span>
+        </span>
+        <span class="wa__burbuja wa__burbuja--tienda" [class.wa__burbuja--ve]="paso() >= 6">
+          ¡Hola! Sí lo tenemos, nuevo y con 12 meses de garantía. ¿Te lo separo o te lo enviamos?
+          <span class="wa__hora">8:16 p. m.</span>
         </span>
       </span>
     </div>

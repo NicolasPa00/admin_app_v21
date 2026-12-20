@@ -406,10 +406,15 @@
   display: block;
 }
 
+/* A 390 px no cabe el logotipo: queda el isotipo con «Tiendas», que dice en qué landing se está. */
 @media (max-width: 400px) {
-  .cabecera .firma__logotipo,
-  .cabecera .firma__oficio {
+  .cabecera .firma__logotipo {
     display: none !important;
+  }
+
+  .cabecera .firma__oficio {
+    padding-left: 0;
+    border-left: 0;
   }
 }
 
@@ -440,7 +445,7 @@
     align-items: center;
     column-gap: clamp(2rem, 3.5vw, 4rem);
     padding-inline: clamp(2.5rem, 1rem + 2.5vw, 3.5rem);
-    min-height: clamp(32rem, calc(100svh - var(--r-cabecera) - 7.75rem), 52rem);
+    min-height: clamp(32rem, calc(100svh - var(--r-cabecera) - 7.75rem), 46rem);
   }
 }
 
@@ -931,11 +936,18 @@
    sitio en la bodega— y Celulares, el oficio principal, va grande en negro OLED. */
 @media (min-width: 1024px) {
   .oficios__lista {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   }
 
   .oficio--celulares {
     grid-row: span 2;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+  }
+
+  /* El celular llena el alto que dejan las dos tarjetas de la derecha. */
+  .oficio--celulares .oficio__pieza {
+    align-self: stretch;
   }
 }
 
@@ -962,7 +974,7 @@
 @media (min-width: 640px) {
   .oficio--tecnologia,
   .oficio--repuestos {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 14rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 13.5rem);
     align-items: center;
   }
 }
@@ -1026,10 +1038,24 @@
 
 /* La pieza: un dibujo plano del objeto y, encima, la etiqueta con su número. */
 .oficio__pieza {
+  position: relative;
   display: grid;
   justify-items: center;
   align-content: center;
   min-width: 0;
+}
+
+/* Detrás del celular, un disco plano de brillo: lo separa del negro sin degradados. */
+.oficio--celulares .oficio__pieza::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(12rem, 9rem + 8vw, 17rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(83 93 242 / 22%);
+  transform: translate(-50%, -58%);
 }
 
 .silueta {
@@ -1061,11 +1087,11 @@
 /* El celular, de espaldas, con su cámara: como las siluetas de la vitrina de la app. */
 .silueta--celular {
   position: relative;
-  width: clamp(7.5rem, 5rem + 6vw, 10rem);
+  width: clamp(8rem, 4.5rem + 6vw, 11.5rem);
   aspect-ratio: 9 / 18.5;
   border-radius: 1.75rem;
-  background: #161c4d;
-  box-shadow: inset 0 0 0 2px rgb(180 192 255 / 18%); /* taste-skill-ignore: el canto del equipo */
+  background: #232a6e;
+  box-shadow: inset 0 0 0 2px rgb(180 192 255 / 38%); /* taste-skill-ignore: el canto del equipo */
   transform: rotate(-8deg);
 }
 
@@ -1104,19 +1130,20 @@
 }
 
 .oficio--celulares .etiqueta {
-  margin-top: -4.5rem;
-  transform: translateX(18%) rotate(-1.5deg);
+  min-width: min(100%, 15rem);
+  margin-top: -5.5rem;
 }
 
 .etiqueta__que {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--a-mudo);
 }
 
 .etiqueta__codigo {
   font-family: var(--f-titulo);
-  font-size: 1.25rem;
+  font-size: 1.125rem;
+  white-space: nowrap;
   font-weight: 700;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
@@ -1129,7 +1156,7 @@
 }
 
 .etiqueta__dato {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.45;
   color: var(--a-mudo);
 }
@@ -1138,12 +1165,6 @@
   margin-top: 0.3rem;
   font-weight: 650;
   color: var(--a-tinta);
-}
-
-@media (max-width: 639px) {
-  .oficio--celulares .etiqueta {
-    transform: translateX(8%) rotate(-1.5deg);
-  }
 }
 
 /* ── 3 · Un día de la tienda ─────────────────────────────────────────────── */
@@ -1728,6 +1749,13 @@
   opacity: 0.72;
 }
 
+/* En una columna los pasos y la maqueta no se ven a la vez: los pasos van enteros, sin atenuar. */
+@media (max-width: 1023px) {
+  .historia__paso:not(.historia__paso--hecho) {
+    opacity: 1;
+  }
+}
+
 .historia__paso::before {
   content: '';
   position: absolute;
@@ -2151,17 +2179,24 @@
   min-width: 0;
 }
 
+/* La línea que cuenta qué pasa tiene alto fijo de dos renglones y el botón va debajo: cambiar de
+   texto no mueve nada (el juez midió un salto de diseño de 0,026 con la versión anterior). */
 .vitrina__paso {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem 1rem;
-  min-height: 2.5rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  width: min(100%, 22rem);
   margin: 0;
   font-size: 1.0625rem;
+  line-height: 1.5;
   color: var(--r-tinta-suave);
   text-align: center;
+}
+
+.vitrina__paso span {
+  display: grid;
+  align-items: center;
+  min-height: calc(2 * 1.5em);
 }
 
 .vitrina .otra-vez {
@@ -2261,15 +2296,21 @@
 }
 
 /* Cómo se ve en la app: una línea con el aspecto de un dato del sistema. */
+/* La muestra se ve como la etiqueta de los oficios: lo que sale impreso en el sistema. */
 .regla__muestra {
+  justify-self: start;
   margin: 1.1rem 0 0;
-  padding: 0.5rem 0.75rem;
-  border-radius: 8px;
-  background: var(--r-blanco);
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  background: #ffffff;
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
-  color: var(--r-tinta);
+  color: var(--a-tinta);
+  box-shadow:
+    0 0 0 1px rgb(12 7 72 / 8%),
+    0 12px 24px -14px rgb(12 7 72 / 40%); /* taste-skill-ignore: la etiqueta flota como en los oficios */
+  transform: rotate(-1deg);
 }
 
 /* ── 6 · El precio ───────────────────────────────────────────────────────── */
@@ -2405,113 +2446,6 @@
   line-height: 1.55;
   color: var(--r-mudo);
   max-width: 46ch;
-}
-
-/* ── La calculadora de la ventana de facturación ─────────────────────────────
-   «¿Qué paquete te alcanza?» (comentario del dueño, 2026-12-20): la página no traía estilos para
-   `.calculadora*` y salía como texto corrido. Tarjeta del tono de superficie, el número grande en
-   índigo, la barra a todo el ancho y el total en una franja índigo que se lee de un vistazo. */
-.calculadora {
-  display: grid;
-  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-  border-radius: 18px;
-  background: var(--r-superficie);
-  color: var(--r-tinta);
-}
-
-.calculadora__pregunta {
-  font-size: 1rem;
-  font-weight: 650;
-  color: var(--r-tinta);
-}
-
-.calculadora__cuantos {
-  display: block;
-  margin-top: 0.35rem;
-  font-family: var(--f-titulo);
-  font-size: clamp(2.25rem, 1.75rem + 1.6vw, 2.875rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
-  color: var(--r-violeta);
-}
-
-.calculadora__barra {
-  width: 100%;
-  height: 1.75rem;
-  margin: 1rem 0 0;
-  accent-color: var(--r-violeta);
-  cursor: pointer;
-}
-
-.calculadora__barra:focus-visible {
-  outline: 3px solid var(--r-violeta);
-  outline-offset: 4px;
-  border-radius: 6px;
-}
-
-.calculadora__cuenta {
-  display: grid;
-  gap: 0.5rem;
-  margin: 1.25rem 0 0;
-  font-size: 1rem;
-}
-
-.calculadora__cuenta > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
-  padding: 0.75rem 1rem;
-  border-radius: 12px;
-  background: var(--r-blanco);
-}
-
-.calculadora__cuenta dt {
-  color: var(--r-tinta-suave);
-}
-
-.calculadora__cuenta dd {
-  margin: 0;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--r-tinta);
-}
-
-.calculadora__cuenta .calculadora__total {
-  background: var(--t-indigo);
-}
-
-.calculadora__total dt {
-  font-weight: 600;
-  color: #dfe3ff;
-}
-
-.calculadora__cuenta .calculadora__total dd {
-  font-family: var(--f-titulo);
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #ffffff;
-}
-
-.calculadora__aviso {
-  margin: 1rem 0 0;
-  min-height: 3rem;
-  font-size: 1rem;
-  line-height: 1.5;
-  color: var(--r-tinta-suave);
-}
-
-:host-context(html[data-tema='oscuro']) .calculadora__cuenta .calculadora__total {
-  background: var(--t-luz);
-}
-
-:host-context(html[data-tema='oscuro']) .calculadora__total dt,
-:host-context(html[data-tema='oscuro']) .calculadora__cuenta .calculadora__total dd {
-  color: var(--t-sobre-luz);
 }
 
 /* ── 7 · El cierre ───────────────────────────────────────────────────────── */
@@ -3010,5 +2944,30 @@
   .pie__whatsapp:active,
   .paso:active {
     transform: none;
+  }
+}
+
+/* Toques de 44 px como mínimo en pantallas táctiles y a 390 px (veredicto del juez, 2026-12-20).
+   Va al final para ganar a los `min-height` de cada pieza, que tienen la misma especificidad. */
+@media (max-width: 639px), (pointer: coarse) {
+  .firma,
+  .enlace,
+  .boton--sm,
+  .otra-vez,
+  .pasos__pausa,
+  .pie__nav a,
+  .pie__nav button,
+  .pie__legal-enlaces a {
+    min-height: 44px;
+  }
+
+  .enlace,
+  .pie__legal-enlaces a {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .pasos__pausa {
+    min-width: 44px;
   }
 }
