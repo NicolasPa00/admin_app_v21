@@ -6,8 +6,8 @@ import { evaluarVencimiento, PlanConVencimiento } from '../../core/utils/estado-
  *
  *   super admin ────────────► /admin (siempre, aunque también sea dueño: usa los de ejemplo)
  *   solo contador ──────────► /admin/contador
- *   un módulo (1 o N) ──────► directo a su app (código de 30 s)
- *   varios módulos ─────────► /entrar («¿A qué negocio entras?»)
+ *   un solo negocio ────────► directo a su app (código de 30 s)
+ *   varios negocios ────────► /entrar («¿A qué negocio entras?»), aunque sean del mismo oficio
  */
 
 /** La pantalla «¿A qué negocio entras?». */
@@ -64,10 +64,9 @@ export function puedeEntrar(n: NegocioEntrada): boolean {
 /**
  * Qué hacer con los negocios de alguien que NO es super admin ni solo contador.
  *
- * - Un solo destino (todos sus negocios en la misma app) → saltar, al último elegido si es de
- *   esa app, si no al primero que pueda entrar. Si ninguno puede (vencido, sin plan) → al panel,
+ * - Un solo negocio con app → saltar; si su plan no deja entrar (vencido, sin plan) → al panel,
  *   que es donde están el aviso y «Elegir plan».
- * - Varios destinos → elegir, con el último elegido primero.
+ * - Varios negocios (del mismo oficio o no) → elegir, con el último elegido primero.
  * - Ningún negocio con app (o ninguno) → panel.
  *
  * Un negocio de un módulo sin app (parqueadero, tienda…) cuenta como el destino «panel».
@@ -84,10 +83,13 @@ export function decidirEntrada(
   const [destino] = [...destinos];
   if (destino === 'panel') return { tipo: 'panel' };
 
-  const ordenados = ordenarPorUltimo(negocios, ultimo);
-  const elegido = ordenados.find(puedeEntrar);
-  if (!elegido) return { tipo: 'panel' };
-  return { tipo: 'saltar', negocio: elegido, modulo: destino };
+  // Varias sedes del mismo oficio (p. ej. dos restaurantes): también elige cada vez que entra
+  // (dueño, 2026-12-20). Antes saltaba a la última elegida.
+  if (negocios.length > 1) return { tipo: 'elegir', negocios: ordenarPorUltimo(negocios, ultimo) };
+
+  const [unico] = negocios;
+  if (!puedeEntrar(unico)) return { tipo: 'panel' };
+  return { tipo: 'saltar', negocio: unico, modulo: destino };
 }
 
 /** El último elegido primero; el resto en el orden en que llegaron (el backend ordena por nombre). */

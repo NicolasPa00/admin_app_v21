@@ -44,20 +44,20 @@ describe('decidirEntrada', () => {
     expect(d).toMatchObject({ tipo: 'saltar', modulo: 'restaurante', negocio: { id_negocio: 12 } });
   });
 
-  it('varios negocios del MISMO módulo: salta, al último elegido si es de ahí', () => {
+  it('varias sedes del MISMO módulo: también pregunta, con la última elegida primero (2026-12-20)', () => {
     const lista = [negocio(10, 'RESTAURANTE'), negocio(12, 'RESTAURANTE')];
-    expect(decidirEntrada(lista, null)).toMatchObject({ negocio: { id_negocio: 10 } });
-    expect(decidirEntrada(lista, 12)).toMatchObject({
-      tipo: 'saltar',
-      negocio: { id_negocio: 12 },
-    });
+    const d = decidirEntrada(lista, 12);
+    expect(d.tipo).toBe('elegir');
+    if (d.tipo === 'elegir') expect(d.negocios.map((n) => n.id_negocio)).toEqual([12, 10]);
     // Un «último» que ya no es suyo no estorba.
-    expect(decidirEntrada(lista, 999)).toMatchObject({ negocio: { id_negocio: 10 } });
+    const e = decidirEntrada(lista, 999);
+    if (e.tipo === 'elegir') expect(e.negocios.map((n) => n.id_negocio)).toEqual([10, 12]);
   });
 
-  it('salta al primero que puede entrar; si ninguno puede, al panel (donde está «Elegir plan»)', () => {
-    const lista = [negocio(10, 'RESTAURANTE', { plan: VENCIDO }), negocio(12, 'RESTAURANTE')];
-    expect(decidirEntrada(lista, 10)).toMatchObject({ negocio: { id_negocio: 12 } });
+  it('un solo negocio que no puede entrar (vencido o sin plan): al panel, donde está «Elegir plan»', () => {
+    expect(decidirEntrada([negocio(10, 'RESTAURANTE', { plan: VENCIDO })], null)).toEqual({
+      tipo: 'panel',
+    });
     expect(decidirEntrada([negocio(10, 'RESTAURANTE', { plan: null })], null)).toEqual({
       tipo: 'panel',
     });
