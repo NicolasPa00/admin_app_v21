@@ -869,11 +869,82 @@
     gap: 20px;
   }
 
-  &__sk {
+  /* Esqueleto (2026-12-21): antes eran dos bloques en --color-surface-sunken, casi del mismo
+     gris que el fondo, y no se veían. Ahora tiene la forma de la pantalla y un tono que se nota. */
+  &__sk-tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 22px 24px;
     border-radius: var(--radius-tarjeta);
-    background: var(--color-surface-sunken);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+
+    &--metrica {
+      gap: 12px;
+      padding: 18px 20px;
+    }
+  }
+
+  &__sk-fila {
+    display: flex;
+    gap: 24px;
+
+    &--pestanas {
+      gap: 20px;
+      padding: 4px 0 6px;
+      border-bottom: 1px solid var(--color-border);
+    }
+  }
+
+  &__sk-metricas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 16px;
+  }
+
+  &__sk-barras {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 200px;
+  }
+
+  &__contenido {
+    display: contents;
+  }
+
+  &__contenido--recargando > * {
+    opacity: 0.55;
+    transition: opacity 0.2s;
+  }
+
+  &__sk {
+    display: block;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--color-text-primary) 9%, transparent);
     animation: cia-pulse 1.4s ease-in-out infinite;
 
+    &--linea {
+      height: 12px;
+    }
+    &--cifra {
+      height: 40px;
+      width: 46%;
+      border-radius: 8px;
+    }
+    &--pestana {
+      height: 16px;
+      width: 96px;
+    }
+    &--valor {
+      height: 26px;
+      width: 70%;
+    }
+    &--barra {
+      flex: 1;
+      border-radius: 6px 6px 2px 2px;
+    }
     &--hero {
       height: 150px;
     }

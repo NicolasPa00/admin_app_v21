@@ -49,8 +49,37 @@
   <!-- ── Cargando (solo la primera vez: al actualizar se queda lo que había) ── -->
   @if ((estado() === 'loading' || estado() === 'idle') && !datos()) {
     <div class="cia__skeleton" aria-busy="true" aria-label="Cargando consumo">
-      <div class="cia__sk cia__sk--hero"></div>
-      <div class="cia__sk cia__sk--chart"></div>
+      <!-- Con la forma de la pantalla: total del mes, pestañas, métricas y gráfica. -->
+      <div class="cia__sk-tarjeta">
+        <span class="cia__sk cia__sk--linea" style="width: 38%"></span>
+        <span class="cia__sk cia__sk--cifra"></span>
+        <div class="cia__sk-fila">
+          <span class="cia__sk cia__sk--linea" style="width: 22%"></span>
+          <span class="cia__sk cia__sk--linea" style="width: 22%"></span>
+        </div>
+        <span class="cia__sk cia__sk--linea" style="width: 64%"></span>
+      </div>
+      <div class="cia__sk-fila cia__sk-fila--pestanas">
+        <span class="cia__sk cia__sk--pestana"></span>
+        <span class="cia__sk cia__sk--pestana"></span>
+      </div>
+      <div class="cia__sk-metricas">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="cia__sk-tarjeta cia__sk-tarjeta--metrica">
+            <span class="cia__sk cia__sk--linea" style="width: 55%"></span>
+            <span class="cia__sk cia__sk--valor"></span>
+          </div>
+        }
+      </div>
+      <div class="cia__sk-tarjeta">
+        <span class="cia__sk cia__sk--linea" style="width: 30%"></span>
+        <div class="cia__sk-barras">
+          @for (h of [40, 65, 30, 80, 55, 70, 45, 90, 60, 35, 75, 50]; track $index) {
+            <span class="cia__sk cia__sk--barra" [style.height.%]="h"></span>
+          }
+        </div>
+      </div>
+      <span class="sr-only">Cargando lo pagado a terceros…</span>
     </div>
   }
 
@@ -68,6 +97,8 @@
   }
 
   @if (estado() !== 'error' && datos(); as d) {
+    <!-- Al actualizar o cambiar el periodo se queda lo que había, atenuado, mientras llega lo nuevo. -->
+    <div class="cia__contenido" [class.cia__contenido--recargando]="estado() === 'loading'" [attr.aria-busy]="estado() === 'loading'">
     <!-- ── Total del mes: la cifra de la pantalla (lo único que mezcla monedas, por eso en pesos) ── -->
     <section class="cia__total es-card es-card--destacada" aria-label="Pagado a terceros este mes">
       <header class="es-card__cab">
@@ -904,5 +935,6 @@
         }
       </div>
     }
+    </div>
   }
 </div>
