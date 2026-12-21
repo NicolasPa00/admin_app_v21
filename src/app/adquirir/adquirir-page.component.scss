@@ -1,12 +1,32 @@
+@use '../landing/shared/magma';
+
 /* ============================================================
    EscalApp — Adquirir plan
-   Misma identidad que la landing: tokens --es-*, índigo #312e81 de marca.
+   Identidad Magma (2026-12-16), registro claro, como la portada: `@include magma.tokens` en el
+   `:host` y el color de marca de la página (`--es-secondary-dark`, antes índigo #312e81) pasa a
+   basalto. El magma solo marca; el botón principal es basalto. Nada va a `:root`.
 
    Los estilos de `.es-btn` se repiten aquí, cortos, en vez de importarse de la landing: sus
    estilos son de componente (scoped), así que no cruzan de un componente a otro. Duplicar
    cuarenta líneas de botón es más barato que sacar medio sistema a un parcial global y arriesgar
    la landing, que ya está en producción.
    ============================================================ */
+
+:host {
+  @include magma.tokens;
+  /* Lo que esta página llama «color de marca»: títulos, bordes activos, pasos hechos. */
+  --es-secondary-dark: var(--es-basalto);
+  --es-surface-alt: var(--es-ceniza);
+  /* Foco sólido: 2 px del fondo de la tarjeta y 2 px de magma-600 (6,5:1 sobre blanco). */
+  --es-focus-ring: 0 0 0 2px var(--es-bg-card), 0 0 0 4px var(--es-magma-600);
+  /* Verde y gris de texto de esta página, a ≥4,5:1 sobre blanco y ceniza (frailejón 700, roca). */
+  --es-accent-green: var(--es-frailejon-700);
+  --es-success: var(--es-frailejon-700);
+  --es-text-muted: var(--es-text-secondary);
+  --es-shadow-featured: 0 4px 20px rgb(15 17 19 / 0.08);
+  accent-color: var(--es-basalto);
+  display: block;
+}
 
 lucide-icon {
   display: inline-flex;
@@ -38,13 +58,15 @@ lucide-icon {
   }
 
   &--primary {
-    background-color: var(--lp-blue, #4f46e5);
-    color: #ffffff;
-    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+    background-color: var(--es-primary);
+    color: var(--es-on-primary);
 
     &:hover:not(:disabled) {
-      background-color: var(--lp-blue-deep, #4338ca);
-      transform: translateY(-1px);
+      background-color: var(--es-primary-hover);
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.98);
     }
 
     &:disabled {
@@ -81,14 +103,8 @@ lucide-icon {
     text-decoration: none;
   }
 
-  &__icono { height: 30px; width: auto; }
-
-  &__nombre {
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--es-secondary-dark);
-  }
+  /* El logo horizontal Magma (isotipo + nombre), el mismo de la cabecera de la portada. */
+  &__logo { display: block; height: 30px; width: auto; }
 
   &__seguro {
     display: inline-flex;
@@ -232,6 +248,7 @@ lucide-icon {
 /* ── Textos ── */
 .cp-title {
   margin: 0 0 var(--es-spacing-2);
+  font-family: var(--es-font-display);
   font-size: clamp(1.375rem, 3vw, 1.75rem);
   font-weight: 800;
   line-height: 1.2;
@@ -677,6 +694,17 @@ lucide-icon {
     display: flex;
     width: 100%;
     margin: 0 0 var(--es-spacing-4);
+  }
+
+  /* La tarifa de 2026 mientras dure (hasta el 1 de enero de 2027): escalón de tono, sin borde. */
+  &__tarifa {
+    margin: calc(var(--es-spacing-2) * -1) 0 var(--es-spacing-4);
+    padding: var(--es-spacing-3);
+    border-radius: var(--es-radius-md);
+    background: var(--es-ceniza);
+    font-size: var(--es-font-size-sm);
+    line-height: 1.5;
+    color: var(--es-text-primary);
   }
 
   /* Con anual, lo que equivale al mes y lo que no entra en los meses gratis. */

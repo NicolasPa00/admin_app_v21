@@ -27,7 +27,7 @@ import {
   sufijoCiclo,
 } from '../shared/ciclo';
 import { CicloSelectorComponent } from '../shared/ciclo-selector.component';
-import { PRIMER_TRAMO_BASE, TRAMOS_FE } from '../shared/facturacion';
+import { PRECIO_EMPRENDEDOR, PRIMER_TRAMO_BASE, TRAMOS_FE } from '../shared/facturacion';
 import { TemaSelectorComponent } from '../shared/tema-selector.component';
 import { DescargasAppsComponent } from '../shared/descargas-apps.component';
 import { PruebaGratisStore } from '../shared/prueba-gratis.store';
@@ -84,8 +84,12 @@ interface Oficio {
   nota: string;
   pulpo: { src: string; ancho: number; alto: number };
   isotipo: string;
-  /** La mini tarjeta del caso: la pieza de interfaz propia del oficio. */
-  caso: { estado?: string; titulo: string; detalle: string; cifra: string };
+  /**
+   * La mini tarjeta del caso: la pieza de interfaz propia del oficio. `cifra` es el RESULTADO
+   * («Enviado a cocina»), nunca un monto: en una píldora de color, un monto se lee como el precio
+   * del plan (dueño, 2026-12-16).
+   */
+  caso: { ejemplo: string; estado?: string; titulo: string; detalle: string; cifra: string };
   /** La frase que le habla a ese dueño. */
   gancho: string;
   quienes: string;
@@ -107,13 +111,14 @@ const OFICIOS: Oficio[] = [
     marca: 'vino',
     seccion: 'Restaurante',
     titulo: 'Restaurantes',
-    nota: 'Vino y uchuva · el restaurante. Luz cálida de mesa.',
+    nota: 'Los pedidos · restaurantes, cafeterías y bares.',
     pulpo: { src: '/images/familia/pulpo-vino.webp', ancho: 280, alto: 330 },
     isotipo: '/images/familia/isotipo-vino.svg',
     caso: {
+      ejemplo: 'Pedido de ejemplo',
       titulo: 'Mesa 4 · 3 personas',
       detalle: '2 × Bandeja paisa, 1 × Jugo de mora',
-      cifra: '$ 48.000',
+      cifra: 'Enviado a cocina',
     },
     gancho: 'El pedido llega solo a tu caja.',
     quienes: 'Restaurantes, comidas rápidas, cafeterías y bares',
@@ -134,6 +139,7 @@ const OFICIOS: Oficio[] = [
     pulpo: { src: '/images/marca/pulpo-sentado-480.webp', ancho: 480, alto: 341 },
     isotipo: '/images/marca/isotipo-blanco.svg',
     caso: {
+      ejemplo: 'Cita de ejemplo',
       estado: 'Agendada por WhatsApp',
       titulo: 'Martes 11:15 · Diego',
       detalle: 'Corte y barba con Camila',
@@ -158,6 +164,7 @@ const OFICIOS: Oficio[] = [
     pulpo: { src: '/images/marca/pulpo-laptop-480.webp', ancho: 480, alto: 417 },
     isotipo: '/images/marca/isotipo-blanco.svg',
     caso: {
+      ejemplo: 'Venta de ejemplo',
       estado: 'Nuevo',
       titulo: 'iPhone 13 · 128 GB',
       detalle: 'IMEI ••• 214 · garantía hasta dic. 2027',
@@ -266,7 +273,8 @@ const pesos = (v: number) => `$${new Intl.NumberFormat('es-CO').format(v)}`;
 
 /**
  * «Un sistema, todo conectado»: UN cobro recorriendo el sistema. Cada paso dice qué pasa y el dato
- * que le llega del anterior (la misma mesa 4 de principio a fin), para que se vea la conexión.
+ * que le llega del anterior (el mismo pedido #0113 de la portada), para que se vea la conexión.
+ * Sin montos: una cifra suelta en una página de precios se lee como lo que cuesta EscalApp.
  */
 interface Paso {
   modulo: string;
@@ -277,12 +285,12 @@ interface Paso {
 const RECORRIDO: Paso[] = [
   {
     modulo: 'Caja',
-    dato: 'Mesa 4 · $48.000',
+    dato: 'Pedido #0113 · Cobrado',
     texto: 'Cobras en efectivo, tarjeta o transferencia y cierras la caja con el arqueo hecho.',
   },
   {
     modulo: 'Inventario',
-    dato: '−2 panes · −300 g de carne',
+    dato: '−1 pan · −300 g de carne',
     texto: 'La venta descuenta lo que gastó. Ves qué se acaba y cuánto ganas en cada plato.',
   },
   {
@@ -316,7 +324,7 @@ const PLANES_INICIO: PlanInicio[] = [
   {
     id: 'base',
     nombre: 'Emprendedor',
-    mensual: 19999,
+    mensual: PRECIO_EMPRENDEDOR,
     que: 'El sistema completo para operar tu negocio desde el primer día.',
     incluye: [
       '15 usuarios y 1 caja',
@@ -329,7 +337,7 @@ const PLANES_INICIO: PlanInicio[] = [
   {
     id: 'asistente',
     nombre: 'Emprendedor con asistente',
-    mensual: 49999,
+    mensual: TRAMOS_FE[0].asistente,
     que: 'Todo lo del Emprendedor y un asistente de IA que atiende tu WhatsApp.',
     incluye: [
       'Usuarios ilimitados y 2 cajas',
@@ -671,7 +679,7 @@ export class InicioComponent {
           name: 'EscalApp',
           url: sitio,
           logo: this.seo.urlAbsoluta('/logo-escalapp-512.png'),
-          image: this.seo.urlAbsoluta('/images/og-escalapp-marca.png'),
+          image: this.seo.urlAbsoluta('/images/og-escalapp-magma.png'),
           description:
             'Software de gestión hecho en Pasto para restaurantes, negocios de citas y tiendas de ' +
             'tecnología en Colombia, con un asistente de IA que atiende el WhatsApp del negocio.',
@@ -687,7 +695,7 @@ export class InicioComponent {
           operatingSystem: 'Web, Android',
           url: sitio,
           inLanguage: 'es-CO',
-          image: this.seo.urlAbsoluta('/images/og-escalapp-marca.png'),
+          image: this.seo.urlAbsoluta('/images/og-escalapp-magma.png'),
           description:
             'Sistema POS para restaurantes, negocios de citas y tiendas de tecnología en ' +
             'Colombia: caja, inventario, factura electrónica ante la DIAN y un asistente que ' +

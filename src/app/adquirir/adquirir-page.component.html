@@ -1,20 +1,21 @@
 <!-- ============================================================
      EscalApp — Adquirir plan
-     Misma identidad que la landing: tokens --es-*, botones es-btn.
+     Identidad Magma, como la portada: tokens --es-* con valores Magma, botones es-btn.
      ============================================================ -->
 
 <div class="cp-page">
   <!-- Cabecera mínima: la marca y la salida. Nada de navegación: quien llega aquí viene a
        comprar, y cada enlace de más es una puerta para irse. -->
   <header class="cp-header">
-    <a routerLink="/" class="cp-header__brand">
+    <a routerLink="/" class="cp-header__brand" aria-label="EscalApp, inicio">
+      <!-- Logo Magma (2026-12-16). Antes iba `icono-escalapp.png`, el hexágono índigo anterior. -->
       <img
-        [src]="assetService.getAssetPath('icono-escalapp.png')"
+        [src]="assetService.getAssetPath('marca/magma/logo-horizontal-magma-claro.svg')"
         alt=""
-        aria-hidden="true"
-        class="cp-header__icono"
+        width="108"
+        height="30"
+        class="cp-header__logo"
       />
-      <span class="cp-header__nombre">EscalApp</span>
     </a>
 
     <span class="cp-header__seguro">
@@ -79,7 +80,7 @@
             </div>
 
             <div class="cp-campo">
-              <label for="cp-negocio">¿Cómo se llama tú negocio?</label>
+              <label for="cp-negocio">¿Cómo se llama tu negocio?</label>
               <input
                 id="cp-negocio"
                 class="cp-input"
@@ -499,6 +500,12 @@
                 <span>al mes</span>
               }
             </p>
+            @if (avisoTarifa2027(); as nuevo) {
+              <p class="cp-resumen__tarifa">
+                Hoy pagas la tarifa de 2026. Desde el 1 de enero, {{ nuevo }}. Si prefieres, prueba
+                30 días gratis y tu primer pago ya es con el precio nuevo.
+              </p>
+            }
             @if (ciclo() === 'anual') {
               <p class="cp-resumen__equivale">
                 Equivale a {{ formatPrice(equivalenteAlMes()) }} al mes. El certificado digital y los

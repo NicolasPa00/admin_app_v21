@@ -59,10 +59,14 @@
   <!-- La mini tarjeta del caso: sube a la mitad oscura cuando la tarjeta no lleva pulpo. -->
   <ng-template #casoTpl let-o>
     <div class="fam__caso" data-ui>
-      <span class="ejemplo">Ejemplo</span>
-      @if (o.caso.estado) {
-        <span class="fam__estado">{{ o.caso.estado }}</span>
-      }
+      <!-- Primera fila: el estado (si lo hay) a la izquierda y el rótulo del ejemplo a la derecha.
+           En la fila y no flotando encima: a 390 px se montaba sobre el título. -->
+      <p class="fam__arriba">
+        @if (o.caso.estado) {
+          <span class="fam__estado">{{ o.caso.estado }}</span>
+        }
+        <span class="ejemplo ejemplo--escena">{{ o.caso.ejemplo }}</span>
+      </p>
       <b>{{ o.caso.titulo }}</b>
       <span>{{ o.caso.detalle }}</span>
       <span class="fam__cifra">{{ o.caso.cifra }}</span>
@@ -85,7 +89,7 @@
         <p class="portada__entrada">
           EscalApp es el software para restaurantes, negocios de citas y tiendas de tecnología en
           Colombia: caja, inventario, facturación electrónica ante la DIAN y un asistente que
-          atiende tu WhatsApp. Desde {{ precioBase }} al mes.
+          atiende tu WhatsApp. Desde {{ precioBase }} al mes a partir del 1 de enero de 2027.
         </p>
         <div class="portada__acciones">
           <button type="button" class="boton boton--lg" (click)="abrirPrueba()">
@@ -122,9 +126,9 @@
           <p class="eslabon__canal"><span class="eslabon__n">1</span> Pedido por WhatsApp</p>
           <div class="eslabon__cuerpo">
             <p class="burbuja burbuja--cliente">
-              Dos hamburguesas dobles y una limonada, para recoger
+              Una hamburguesa doble y una limonada, para recoger
             </p>
-            <p class="burbuja burbuja--asistente">Listo: son $48.000. ¿Te lo confirmo?</p>
+            <p class="burbuja burbuja--asistente">Listo: son $32.000. ¿Te lo confirmo?</p>
             <p class="burbuja burbuja--cliente">Sí, dale</p>
           </div>
           <p class="eslabon__vivo">
@@ -138,17 +142,19 @@
         <li class="eslabon" data-ui>
           <p class="eslabon__canal"><span class="eslabon__n">2</span> Pago confirmado solo</p>
           <div class="eslabon__cuerpo">
-            <p class="eslabon__cifra">$48.000</p>
+            <!-- El dato grande es el ESTADO, no el monto: una cifra grande en la portada, justo
+                 debajo de «Desde $19.999 al mes», se leía como un precio de EscalApp. -->
+            <p class="eslabon__cifra">Pagado</p>
             <ul class="eslabon__filas">
+              <li><span>Valor del pedido</span><span>$32.000</span></li>
               <li><span>Medio</span><span>Bre-B · Nequi</span></li>
-              <li><span>Pedido</span><span>#0113</span></li>
               <li><span>Revisó el celular</span><span>Nadie</span></li>
             </ul>
           </div>
           <p class="eslabon__vivo">
             <i class="eslabon__pulso" aria-hidden="true"></i>
             <span>Recibido por Bre-B</span>
-            <b>Confirmado</b>
+            <b>Pedido #0113</b>
           </p>
         </li>
 
@@ -158,7 +164,7 @@
           <div class="eslabon__cuerpo">
             <p class="eslabon__cifra eslabon__cifra--doc">FE 1043</p>
             <ul class="eslabon__filas">
-              <li><span>Total</span><span>$48.000</span></li>
+              <li><span>Total de la factura</span><span>$32.000</span></li>
               <li><span>CUFE</span><span>9f3a…c21e</span></li>
               <li><span>Enviada a</span><span>el correo del cliente</span></li>
             </ul>
@@ -320,7 +326,8 @@
   <!-- ═══════════════════════════ 5 · EL PAGO SE CONFIRMA SOLO ═══════════════════════════
        Un campo de magma entero (nada de grises). A la derecha el proceso en tres piezas: el celular
        con el aviso del banco y el de EscalApp Cobros, la flecha, y el pedido con «Pago confirmado»
-       en grande. Montos y nombres de ejemplo.
+       en grande. Montos y nombres de ejemplo, con su rótulo pegado («Total de la mesa», «Valor del
+       pedido») y lejos de los precios de los planes, que terminan en 999.
   -->
   <section class="pagos" id="pagos" aria-labelledby="pagos-titulo">
     <div class="marco pagos__marco">
@@ -343,19 +350,19 @@
       <div
         class="pagos__escena"
         role="img"
-        aria-label="Ejemplo: llega el aviso del banco al celular y el pedido de la mesa 4 queda con el pago confirmado"
+        aria-label="Ejemplo: llega el aviso del banco al celular y la cuenta de la mesa 4, de 36.500 pesos, queda con el pago confirmado"
       >
-        <span class="ejemplo">Ejemplo</span>
+        <span class="ejemplo ejemplo--escena">Pedido de ejemplo</span>
         <div class="celular" aria-hidden="true">
           <span class="celular__ranura"></span>
           <p class="celular__hora"><b>9:41</b><span>Martes</span></p>
           <div class="notif" data-ui>
             <p class="notif__app"><i class="notif__icono notif__icono--banco"></i>Banco · ahora</p>
-            <p class="notif__texto">Recibiste <b>$48.000</b> por Bre-B de Laura M.</p>
+            <p class="notif__texto">Recibiste <b>$36.500</b> por Bre-B de Laura M.</p>
           </div>
           <div class="notif notif--cobros" data-ui>
             <p class="notif__app"><i class="notif__icono"></i>EscalApp Cobros · ahora</p>
-            <p class="notif__texto">Pago leído: <b>$48.000</b>. Buscando el pedido.</p>
+            <p class="notif__texto">Pago leído: <b>$36.500</b>. Buscando la cuenta.</p>
           </div>
         </div>
 
@@ -375,11 +382,11 @@
         <div class="caja-pago" data-ui aria-hidden="true">
           <p class="caja-pago__cabeza"><b>Mesa 4</b><span>3 personas</span></p>
           <ul class="caja-pago__lineas">
-            <li><span>2 × Bandeja paisa</span><span>$38.000</span></li>
-            <li><span>1 × Jugo de mora</span><span>$7.000</span></li>
-            <li><span>Servicio</span><span>$3.000</span></li>
+            <li><span>2 × Bandeja paisa</span><span>$28.000</span></li>
+            <li><span>1 × Jugo de mora</span><span>$5.500</span></li>
+            <li><span>1 × Arepa de chócolo</span><span>$3.000</span></li>
           </ul>
-          <p class="caja-pago__total"><span>Total</span><b>$48.000</b></p>
+          <p class="caja-pago__total"><span>Total de la mesa</span><b>$36.500</b></p>
           <p class="caja-pago__sello">
             <svg viewBox="0 0 20 20" focusable="false">
               <path
@@ -427,7 +434,7 @@
         role="img"
         aria-label="Ejemplo: un tótem muestra la carta y el QR Bre-B de un pedido de 32.000 pesos y el pedido aparece en Despacho como pagado"
       >
-        <span class="ejemplo">Ejemplo</span>
+        <span class="ejemplo ejemplo--escena">Pedido de ejemplo</span>
         <div class="tot" aria-hidden="true">
           <div class="tot__cuerpo">
             <div class="tot__cabezal">
@@ -488,7 +495,7 @@
                   <path [attr.d]="trazoQr" fill="#30102a" />
                 </svg>
                 <p>
-                  <span>2 productos · Bre-B</span>
+                  <span>Total a pagar</span>
                   <b>$32.000</b>
                   <span>Escanea con tu app del banco</span>
                 </p>
@@ -594,7 +601,8 @@
           <h2 class="titulo-seccion" id="planes-titulo">Cambia el oficio, no el precio.</h2>
           <p class="bajada">
             Tengas un restaurante, una barbería o una tienda, los planes son los mismos. Los pruebas
-            30 días sin pagar. Precios desde el 1 de enero de 2027.
+            30 días sin pagar. Estos precios rigen desde el 1 de enero de 2027: si empiezas hoy la
+            prueba, tu primer pago ya es con ellos.
           </p>
         </div>
         <es-ciclo-selector

@@ -7,8 +7,13 @@
     <div class="pg__hero-inner">
       <nav class="pg__nav">
         <a routerLink="/" class="pg__marca" aria-label="Ir al inicio de EscalApp">
-          <img [src]="assetService.getAssetPath('icono-escalapp.png')" alt="" aria-hidden="true" class="pg__icono" />
-          <span class="pg__nombre">EscalApp</span>
+          <img
+            [src]="assetService.getAssetPath('marca/magma/logo-horizontal-magma-claro.svg')"
+            alt=""
+            width="108"
+            height="30"
+            class="pg__logo"
+          />
         </a>
         <a routerLink="/login" class="pg__nav-cta">Iniciar sesión</a>
       </nav>

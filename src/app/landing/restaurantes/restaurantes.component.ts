@@ -14,7 +14,14 @@ import { AssetService } from '../../core/services/asset.service';
 import { SeoService } from '../../core/services/seo.service';
 import { montarEntradas } from '../shared/entradas';
 import { abrirPruebaSiLaPiden } from '../shared/abrir-prueba';
-import { PlanFe, TRAMOS_FE, calcularFe, eleccionFe, indiceTramoFe } from '../shared/facturacion';
+import {
+  PRECIO_EMPRENDEDOR,
+  PlanFe,
+  TRAMOS_FE,
+  calcularFe,
+  eleccionFe,
+  indiceTramoFe,
+} from '../shared/facturacion';
 import {
   Ciclo,
   ahorroAnual,
@@ -313,7 +320,7 @@ const PLANES: Plan[] = [
   {
     id: 'base',
     nombre: 'Emprendedor',
-    mensual: 19999,
+    mensual: PRECIO_EMPRENDEDOR,
     que: 'El sistema completo para operar el restaurante desde el primer día.',
     destacados: [
       '15 usuarios y 1 caja incluidos',
@@ -328,7 +335,7 @@ const PLANES: Plan[] = [
   {
     id: 'asistente',
     nombre: 'Emprendedor con asistente',
-    mensual: 49999,
+    mensual: TRAMOS_FE[0].asistente,
     que: 'Un asistente de IA que atiende tu WhatsApp por ti.',
     antesDeLista: 'Todo lo del Emprendedor, más:',
     destacados: [
@@ -595,7 +602,7 @@ export class RestaurantesComponent {
       operatingSystem: 'Web',
       url: this.seo.urlAbsoluta('/restaurantes'),
       inLanguage: 'es-CO',
-      image: this.seo.urlAbsoluta('/images/og-escalapp-marca.png'),
+      image: this.seo.urlAbsoluta('/images/og-escalapp-magma.png'),
       description:
         'Sistema de restaurante con asistente de IA en WhatsApp: pedidos, mesas, cocina, caja, inventario y reportes.',
       offers: PLANES.flatMap((p) =>
