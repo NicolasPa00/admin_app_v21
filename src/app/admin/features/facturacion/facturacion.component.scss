@@ -226,7 +226,7 @@
     padding: 0.5rem 0.7rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-pieza);
-    background: var(--color-bg);
+    background: var(--color-surface);
     color: var(--color-text-primary);
     font-family: var(--font-family);
     font-size: var(--font-size-sm);
@@ -470,6 +470,306 @@
     padding: 3rem 1rem;
     color: var(--color-text-muted);
     font-size: 0.9375rem;
+  }
+
+  // ── Pestañas y cabecera de cada pestaña ─────────────────────
+  // El estándar `.ui-pestanas` del panel; aquí solo se le pega a lo de arriba (el selector).
+  &__pestanas {
+    margin-top: -8px;
+  }
+
+  // «Pendiente» al lado del nombre: un sello ámbar, no un contador.
+  &__marca {
+    min-height: 20px;
+    padding: 0 7px;
+    font-size: 0.6875rem;
+  }
+
+  &__subsecciones {
+    align-self: flex-start;
+  }
+
+  // La respuesta a «¿está constituido?», plegada en una línea con «Cambiar».
+  &__declarado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+
+    lucide-icon {
+      flex: none;
+      color: var(--color-success);
+    }
+
+    p {
+      flex: 1 1 14rem;
+      margin: 0;
+      font-size: var(--font-size-sm);
+      color: var(--color-text-primary);
+    }
+  }
+
+  &__cab {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: -8px;
+  }
+
+  &__cab-titulo {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--color-text-primary);
+  }
+
+  &__cab-sub {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  &__rotulo {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  // ── Resumen: la ficha legal en una tira ─────────────────────
+  &__tira {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: -8px;
+
+    .fac__ayuda {
+      margin: 0;
+    }
+  }
+
+  &__tira-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__tira-dato {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  &__ver {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-link);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-link-hover, var(--color-link));
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+      border-radius: var(--radius-sm);
+    }
+  }
+
+  // ── Ficha legal (facturador encendido) ──────────────────────
+  &__ficha {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__ficha-cab {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+  }
+
+  &__ficha-quien {
+    min-width: 0;
+  }
+
+  &__ficha-nombre {
+    margin: 2px 0 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  &__ficha-comercial {
+    margin: 2px 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  // Dos columnas; una sola debajo de 640 px.
+  &__ficha-grupos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+
+    @media (max-width: 640px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  // Cada grupo, una capa hundida dentro de la tarjeta (no tarjetas dentro de tarjetas).
+  &__grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 14px 16px;
+    border-radius: var(--radius-capa);
+    background: var(--color-bg);
+
+    &--ancho {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &__grupo-titulo {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  &__datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    gap: 10px 20px;
+    margin: 0;
+
+    dt {
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    dd {
+      margin: 2px 0 0;
+      font-size: var(--font-size-sm);
+      font-weight: 500;
+      color: var(--color-text-primary);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__datos-ancho {
+    grid-column: 1 / -1;
+  }
+
+  &__dato-nota {
+    font-weight: 400;
+    color: var(--color-text-secondary);
+
+    &--bloque {
+      display: block;
+      font-size: var(--font-size-xs);
+    }
+  }
+
+  &__resp-titulo {
+    margin: 0.25rem 0 0;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  &__resp {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: var(--font-size-sm);
+      line-height: 1.45;
+      color: var(--color-text-primary);
+    }
+  }
+
+  &__resp-codigo {
+    flex: none;
+    min-width: 4.5rem;
+    padding: 1px 8px;
+    border-radius: var(--radius-pieza);
+    background: var(--color-surface);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  // Un dato que falta (el CIIU): aviso ámbar con su botón para completarlo.
+  &__aviso-dato {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--color-warning) 50%, var(--color-border));
+    border-radius: var(--radius-capa);
+    background: color-mix(in srgb, var(--color-warning) 10%, var(--color-surface));
+
+    lucide-icon {
+      flex: none;
+      color: var(--color-warning);
+    }
+
+    p {
+      flex: 1 1 16rem;
+      margin: 0;
+      font-size: var(--font-size-sm);
+      line-height: 1.45;
+      color: var(--color-text-primary);
+    }
+  }
+
+  &__aviso-texto {
+    flex: 1 1 16rem;
+    min-width: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+
+    ul {
+      margin: 4px 0 0;
+      padding-left: 1.1rem;
+      line-height: 1.5;
+    }
   }
 
   &__spin {

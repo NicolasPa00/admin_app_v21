@@ -1,10 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   effect,
   inject,
   input,
+  output,
   signal,
   untracked,
 } from '@angular/core';
@@ -15,18 +17,20 @@ import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-an
 import {
   AlertCircle,
   Check,
-  KeyRound,
   Loader2,
-  Plug,
   RefreshCw,
   Save,
-  ShieldCheck,
   TriangleAlert,
   ImageIcon,
   Trash2,
-  Lock,
   ChevronDown,
   Upload,
+  Eye,
+  EyeOff,
+  CircleCheck,
+  Info,
+  ArrowRight,
+  CirclePlay,
 } from '../../../../core/icons/phosphor';
 
 import { FacturacionService } from '../../../data-access/facturacion.service';
@@ -34,16 +38,29 @@ import { environment } from '../../../../../environments/environment';
 import {
   AmbienteFe,
   EstadoFe,
+  FeCertificadoInfo,
   FeConfiguracion,
   FeCredencialesPropio,
-  FePrueba,
   FeRango,
   FeVista,
   ImpuestoCatalogo,
   MotivoNoFactura,
   PROVEEDOR_FE,
   TipoRangoFe,
+  TipoRangoListado,
 } from '../../../models/facturacion.models';
+import { conPuntos, fechaCorta, miles, textoDias } from '../facturacion-textos';
+import { FeRangoComponent } from '../fe-rango/fe-rango.component';
+import {
+  PLURAL_RANGO,
+  RangoVista,
+  nombreRango,
+  textoAlerta,
+  vistaDeRango,
+  vistasDe,
+} from '../fe-rango/fe-rangos';
+
+export type { RangoVista } from '../fe-rango/fe-rangos';
 
 const PROPIO_VACIO: FeCredencialesPropio = {
   certificado_p12: '',
@@ -64,21 +81,26 @@ const REGISTRO_VACIO = {
 };
 type RegistroRango = typeof REGISTRO_VACIO;
 
-/** Cada tipo de rango, dicho para una persona (tabla de rangos y avisos). */
-const NOMBRE_RANGO: Record<TipoRangoFe, string> = {
-  FV: 'Factura',
-  NC: 'Nota crédito',
-  ND: 'Nota débito',
-  POS: 'Tiquete POS',
-  NAP: 'Nota de ajuste POS',
-};
-const PLURAL_RANGO: Record<TipoRangoFe, string> = {
-  FV: 'las facturas',
-  NC: 'las notas crédito',
-  ND: 'las notas débito',
-  POS: 'los tiquetes POS',
-  NAP: 'las notas de ajuste al POS',
-};
+/** Las familias en que se agrupan los rangos, en el orden en que se enseñan. */
+const FAMILIAS: { id: string; titulo: string; ayuda: string; tipos: TipoRangoListado[] }[] = [
+  {
+    id: 'factura',
+    titulo: 'Factura de venta y sus notas',
+    ayuda:
+      'La factura usa el rango que autorizó la DIAN. Para anular o corregir una factura hacen falta las notas crédito y débito, cuya numeración elige el negocio.',
+    tipos: ['FV', 'NC', 'ND'],
+  },
+  {
+    id: 'pos',
+    titulo: 'Tiquete POS electrónico',
+    ayuda:
+      'El tiquete POS lleva su propia resolución de la DIAN. Su nota de ajuste (para anular o devolver) la numera el negocio.',
+    tipos: ['POS', 'NAP'],
+  },
+];
+
+/** Las secciones de la emisión que la pantalla de Facturación enseña por pestaña. */
+export type SeccionEmision = 'resumen' | 'habilitacion' | 'certificado' | 'numeracion' | 'factura';
 
 const CAJA_VACIA = { placa: '', ubicacion: '', tipo: '' };
 type CajaPos = typeof CAJA_VACIA;
@@ -95,6 +117,9 @@ const MOTIVOS: Record<Exclude<MotivoNoFactura, null>, string> = {
  * Emisión de facturación electrónica de UN negocio (FE-2). **Solo la ve el super admin**: quien
  * decide si se pinta es la pantalla que la contiene, y el backend responde 403 a cualquier otro.
  *
+ * La pantalla de Facturación la reparte en pestañas: aquí se pinta solo la `seccion` elegida, con
+ * una sola carga de la emisión compartida por todas (y `cambio` le avisa a la pantalla).
+ *
  * Emite el emisor propio de EscalApp (ADR-032): firma con el certificado del negocio y transmite
  * directo a la DIAN. Es el alta de un cliente, en el orden en que ocurre en la vida real:
  *   1. Subir el certificado del negocio y el software que le asignó la DIAN.
@@ -108,7 +133,7 @@ const MOTIVOS: Record<Exclude<MotivoNoFactura, null>, string> = {
 @Component({
   selector: 'app-fe-operacion',
   standalone: true,
-  imports: [FormsModule, LucideAngularModule],
+  imports: [FormsModule, LucideAngularModule, FeRangoComponent],
   templateUrl: './fe-operacion.component.html',
   styleUrl: './fe-operacion.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -119,18 +144,20 @@ const MOTIVOS: Record<Exclude<MotivoNoFactura, null>, string> = {
       useValue: new LucideIconProvider({
         AlertCircle,
         Check,
-        KeyRound,
         Loader2,
-        Plug,
         RefreshCw,
         Save,
-        ShieldCheck,
         TriangleAlert,
         ImageIcon,
         Trash2,
-        Lock,
         ChevronDown,
         Upload,
+        Eye,
+        EyeOff,
+        CircleCheck,
+        Info,
+        ArrowRight,
+        CirclePlay,
       }),
     },
   ],
@@ -141,6 +168,30 @@ export class FeOperacionComponent {
   readonly idNegocio = input.required<number>();
   /** El catálogo de impuestos ya lo cargó la pantalla que la contiene. */
   readonly impuestos = input<ImpuestoCatalogo[]>([]);
+  /** Qué pestaña de Facturación se está viendo: de esta emisión solo se pinta esa parte. */
+  readonly seccion = input<SeccionEmision>('resumen');
+  /** El negocio es EscalApp (emisor de las mensualidades): cambia algún texto, nada más. */
+  readonly esEmpresa = input(false);
+  readonly nombreNegocio = input('');
+  /**
+   * La emisión que ya cargó la pantalla que la contiene, para no pedirla dos veces. Sin ella (o si
+   * falló), se pide aquí.
+   */
+  readonly precargada = input<FeVista | null>(null);
+  /** Cómo factura el negocio según sus datos legales (`POS` exige un rango de tiquete POS). */
+  readonly modoFacturacion = input<string | null>(null);
+  /** «NIT», «Cédula»…: el documento de los datos legales, para los avisos del certificado. */
+  readonly tipoDocumentoLegal = input('NIT');
+  /** Pide a la pantalla que la contiene cambiar de pestaña (los «Ver» del resumen). */
+  readonly irA = output<string>();
+  /** Cada vez que cambia la emisión (estado, ambiente, rangos…), para que la pantalla se entere. */
+  readonly cambio = output<FeVista>();
+
+  /** Formatos para la plantilla. */
+  protected readonly conPuntos = conPuntos;
+  protected readonly fechaCorta = fechaCorta;
+  protected readonly textoDias = textoDias;
+  protected readonly miles = miles;
 
   readonly cargando = signal(true);
   /** Qué acción está en curso, para deshabilitar solo lo que toca. */
@@ -149,7 +200,18 @@ export class FeOperacionComponent {
   readonly aviso = signal<string | null>(null);
 
   readonly vista = signal<FeVista | null>(null);
-  readonly prueba = signal<FePrueba | null>(null);
+
+  // ── Certificado ───────────────────────────────────────────────
+  /** La ficha del certificado guardado, sin la clave. */
+  readonly certificado = signal<FeCertificadoInfo | null>(null);
+  readonly cargandoCertificado = signal(false);
+  /**
+   * La clave del certificado, SOLO mientras se ve (30 s). Se borra al ocultarla, al cambiar de
+   * negocio y al salir de la pantalla. Cada vez que se pide, el servidor lo deja en la auditoría.
+   */
+  readonly contrasena = signal<string | null>(null);
+  readonly segundosContrasena = signal(0);
+  private temporizador: ReturnType<typeof setInterval> | null = null;
 
   readonly credencialesPropio = signal<FeCredencialesPropio>({ ...PROPIO_VACIO });
   /** Nombre del .p12 elegido, para enseñarlo (el contenido va en `credencialesPropio`). */
@@ -165,17 +227,14 @@ export class FeOperacionComponent {
   readonly softwarePosPin = signal('');
   /** La DIAN le da al POS su propio Software ID: sin él cada tiquete sale rechazado. */
   readonly haySoftwarePos = computed(() => !!this.vista()?.config?.software_pos?.software_id);
-  /** Lo que falta para encender el tiquete POS, dicho en una frase («a, b y c»). */
-  readonly faltaParaPos = computed(() => {
-    const faltan = [
-      !this.hayRangoPos() ? 'un rango «Tiquete POS» en uso' : null,
-      !this.haySoftwarePos() ? 'el Software ID del tiquete POS' : null,
-      !this.cajaCompleta() ? 'completar los datos de la caja' : null,
-    ].filter((x): x is string => !!x);
-    return faltan.length > 1
-      ? `${faltan.slice(0, -1).join(', ')} y ${faltan[faltan.length - 1]}`
-      : (faltan[0] ?? '');
-  });
+  /** Lo que pide el tiquete POS para encenderse, cada cosa con si ya está. */
+  readonly requisitosPos = computed(() => [
+    { texto: 'Un rango «Tiquete POS» en uso', hecho: this.hayRangoPos() },
+    { texto: 'El Software ID del tiquete POS', hecho: this.haySoftwarePos() },
+    { texto: 'Los datos de la caja completos', hecho: this.cajaCompleta() },
+  ]);
+  /** Lo que falta para encender el tiquete POS (vacío = nada). */
+  readonly faltaParaPos = computed(() => this.requisitosPos().filter((r) => !r.hecho));
   readonly hayRangoPos = computed(() =>
     this.rangos().some((r) => r.tipo_documento === 'POS' && r.en_uso),
   );
@@ -212,10 +271,15 @@ export class FeOperacionComponent {
     if (r.tipo === 'POS') return r.resolucion.trim().length >= 5;
     return true;
   });
+  /** Ya emite de verdad: activo y en producción. Desde ahí las pruebas dejan de ser protagonistas. */
+  readonly enProduccion = computed(
+    () => this.estado() === 'ACTIVO' && this.config()?.ambiente === 'PRODUCCION',
+  );
   readonly impuestoDefecto = computed(() => this.claveImpuesto('defecto'));
   readonly impuestoDomicilio = computed(() => this.claveImpuesto('domicilio'));
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.ocultarContrasena());
     // Cambiar de negocio en el selector de arriba recarga todo y olvida lo escrito: unas
     // credenciales a medio pegar no pueden acabar guardadas en el negocio de al lado.
     effect(() => {
@@ -229,19 +293,30 @@ export class FeOperacionComponent {
     this.error.set(null);
     this.aviso.set(null);
     this.vista.set(null);
-    this.prueba.set(null);
+    this.certificado.set(null);
+    this.ocultarContrasena();
     this.porConfirmar.set(null);
     this.credencialesPropio.set({ ...PROPIO_VACIO });
     this.archivoCertificado.set(null);
     this.registro.set({ ...REGISTRO_VACIO });
     this.caja.set({ ...CAJA_VACIA });
+    this.mostrarRegistro.set(false);
+    const yaCargada = untracked(() => this.precargada());
+    if (yaCargada) {
+      this.aplicar(yaCargada);
+      this.cargando.set(false);
+      if (yaCargada.config?.tiene_credenciales) this.cargarCertificado();
+      return;
+    }
     this.api.getEmision(id).subscribe({
       next: (v) => {
         if (id !== this.idNegocio()) return; // llegó tarde: ya se cambió de negocio
         this.aplicar(v);
         this.cargando.set(false);
+        if (v.config?.tiene_credenciales) this.cargarCertificado();
       },
       error: (e) => {
+        if (id !== this.idNegocio()) return;
         this.error.set(this.mensaje(e));
         this.cargando.set(false);
       },
@@ -250,6 +325,7 @@ export class FeOperacionComponent {
 
   private aplicar(v: FeVista): void {
     this.vista.set(v);
+    this.cambio.emit(v);
     this.ambiente.set(v.config?.ambiente ?? 'PRUEBAS');
     const c = v.config?.pos_caja;
     this.caja.set({ placa: c?.placa ?? '', ubicacion: c?.ubicacion ?? '', tipo: c?.tipo ?? '' });
@@ -348,6 +424,7 @@ export class FeOperacionComponent {
       (rangos) => {
         this.ponerRangos(rangos);
         this.registro.set({ ...REGISTRO_VACIO });
+        this.mostrarRegistro.set(false);
         return 'Rango registrado. Elige «Usar» para facturar con él.';
       },
     );
@@ -367,8 +444,9 @@ export class FeOperacionComponent {
         // Se borran de la pantalla en cuanto llegan al servidor: aquí no se quedan.
         this.credencialesPropio.set({ ...PROPIO_VACIO });
         this.archivoCertificado.set(null);
-        this.prueba.set(null);
-        return 'Certificado guardado: abre y está vigente. Ahora registra el rango de numeración.';
+        this.ocultarContrasena();
+        this.cargarCertificado();
+        return 'Certificado guardado. Revisa su ficha y luego registra el rango de numeración.';
       },
     );
   }
@@ -378,16 +456,88 @@ export class FeOperacionComponent {
     if (!this.config()) return; // todavía no hay nada guardado: irá con las credenciales
     this.ejecutar('ambiente', this.api.guardarEmision(this.idNegocio(), { ambiente }), (v) => {
       this.aplicar(v);
-      this.prueba.set(null);
       return `Ambiente cambiado a ${ambiente === 'PRODUCCION' ? 'producción' : 'pruebas'}.`;
     });
   }
 
-  probar(): void {
-    this.ejecutar('probar', this.api.probarConexion(this.idNegocio()), (p) => {
-      this.prueba.set(p);
+  /** Lee la ficha del certificado guardado (titular, certificadora, vigencia, NIT). */
+  cargarCertificado(): void {
+    const id = this.idNegocio();
+    this.cargandoCertificado.set(true);
+    this.api.getCertificado(id).subscribe({
+      next: (c) => {
+        if (id !== this.idNegocio()) return;
+        this.certificado.set(c);
+        this.cargandoCertificado.set(false);
+      },
+      error: (e) => {
+        if (id !== this.idNegocio()) return; // llegó tarde: ya se cambió de negocio
+        this.certificado.set({ tiene: true, legible: false, error: this.mensaje(e) });
+        this.cargandoCertificado.set(false);
+      },
+    });
+  }
+
+  /**
+   * Pide la clave al servidor (que deja la huella en la auditoría) y la enseña 30 s. No se guarda
+   * en ningún otro sitio: al ocultarse, se borra.
+   */
+  verContrasena(): void {
+    const id = this.idNegocio();
+    this.ejecutar('contrasena', this.api.verContrasenaCertificado(id), (r) => {
+      if (id !== this.idNegocio()) return null;
+      this.contrasena.set(r.contrasena);
+      this.segundosContrasena.set(r.ocultar_en_segundos || 30);
+      if (this.temporizador) clearInterval(this.temporizador);
+      this.temporizador = setInterval(() => {
+        const quedan = this.segundosContrasena() - 1;
+        if (quedan <= 0) this.ocultarContrasena();
+        else this.segundosContrasena.set(quedan);
+      }, 1000);
       return null;
     });
+  }
+
+  ocultarContrasena(): void {
+    if (this.temporizador) clearInterval(this.temporizador);
+    this.temporizador = null;
+    this.contrasena.set(null);
+    this.segundosContrasena.set(0);
+  }
+
+  // ── Numeración ────────────────────────────────────────────────
+
+  /** Los rangos con lo que se ha usado, lo que queda y cuándo vencen, agrupados por familia. */
+  readonly familias = computed(() => {
+    const rangos = this.rangos();
+    return FAMILIAS.map((f) => ({ ...f, rangos: vistasDe(rangos, f.tipos) })).filter(
+      (f) => f.id === 'factura' || f.rangos.length > 0,
+    );
+  });
+
+  /** El rango en uso de un tipo, ya calculado (para el resumen). */
+  enUso(tipo: TipoRangoListado): RangoVista | null {
+    const r = this.rangos().find((x) => x.tipo_documento === tipo && x.en_uso);
+    return r ? vistaDeRango(r) : null;
+  }
+
+  /**
+   * Activa pero sin el rango con que sale su documento principal (la factura; el tiquete POS si el
+   * negocio factura en modo POS): cada cobro intentaría emitir y fallaría. Se avisa en ámbar.
+   */
+  readonly activoSinNumeracion = computed(() => {
+    if (this.estado() !== 'ACTIVO') return false;
+    const tipo: TipoRangoListado = this.modoFacturacion() === 'POS' ? 'POS' : 'FV';
+    return !this.rangos().some((r) => r.tipo_documento === tipo && r.en_uso);
+  });
+
+  /** «Registrar un rango» abre el formulario en su columna (abierto si no hay ninguno). */
+  readonly mostrarRegistro = signal(false);
+
+  /** Puede «Usar» este rango desde aquí (los de DS y nómina se manejan en su pestaña). */
+  usable(v: RangoVista): boolean {
+    const deAqui = FAMILIAS.flatMap((f) => f.tipos);
+    return !v.rango.en_uso && v.alerta !== 'vencido' && deAqui.includes(v.rango.tipo_documento);
   }
 
   sincronizar(): void {
@@ -403,7 +553,7 @@ export class FeOperacionComponent {
       this.api.usarRango(this.idNegocio(), r.id_resolucion),
       (rangos) => {
         this.ponerRangos(rangos);
-        return `Se usará ${r.prefijo ?? 'el rango'} para ${PLURAL_RANGO[r.tipo_documento] ?? 'las facturas'}.`;
+        return `Se usará ${r.prefijo ?? 'el rango'} para ${PLURAL_RANGO[r.tipo_documento] ?? 'ese documento'}.`;
       },
     );
   }
@@ -440,8 +590,8 @@ export class FeOperacionComponent {
     );
   }
 
-  nombreRango(tipo: TipoRangoFe): string {
-    return NOMBRE_RANGO[tipo] ?? 'Factura';
+  nombreRango(tipo: TipoRangoListado): string {
+    return nombreRango(tipo);
   }
 
   campoCaja(campo: keyof CajaPos, valor: string): void {
@@ -569,6 +719,28 @@ export class FeOperacionComponent {
       ACTIVO: 'Activo',
       SUSPENDIDO: 'Suspendido',
     }[e];
+  }
+
+  tonoCertificado(c: FeCertificadoInfo): 'success' | 'warning' | 'error' {
+    return c.estado === 'VENCIDO' ? 'error' : c.estado === 'POR_VENCER' ? 'warning' : 'success';
+  }
+
+  textoCertificado(c: FeCertificadoInfo): string {
+    return c.estado === 'VENCIDO'
+      ? 'Vencido'
+      : c.estado === 'POR_VENCER'
+        ? 'Vence pronto'
+        : 'Vigente';
+  }
+
+  /** El aviso de un rango, en una frase. */
+  textoAlerta(r: RangoVista): string {
+    return textoAlerta(r);
+  }
+
+  /** El botón de activar dice dónde se activa. */
+  textoActivar(): string {
+    return this.ambiente() === 'PRODUCCION' ? 'Activar en producción' : 'Activar en pruebas';
   }
 
   textoConfirmar(e: EstadoFe): string {

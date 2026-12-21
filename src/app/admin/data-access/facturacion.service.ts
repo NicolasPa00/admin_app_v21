@@ -11,7 +11,8 @@ import {
   EstadoFe,
   FeConfiguracion,
   FeCredencialesPropio,
-  FePrueba,
+  FeCertificadoInfo,
+  FeContrasenaCertificado,
   FeRango,
   FeRegistroRango,
   FeVista,
@@ -53,9 +54,7 @@ export class FacturacionService {
 
   getDatosFiscales(idNegocio: number): Observable<DatosFiscalesRespuesta> {
     return this.http
-      .get<ApiResponse<DatosFiscalesRespuesta>>(
-        `${this.API}/negocios/${idNegocio}/datos-fiscales`,
-      )
+      .get<ApiResponse<DatosFiscalesRespuesta>>(`${this.API}/negocios/${idNegocio}/datos-fiscales`)
       .pipe(map((res) => res.data as DatosFiscalesRespuesta));
   }
 
@@ -65,10 +64,9 @@ export class FacturacionService {
    */
   guardar(idNegocio: number, campos: Partial<FichaFiscal>): Observable<DatosFiscalesRespuesta> {
     return this.http
-      .put<ApiResponse<DatosFiscalesRespuesta>>(
-        `${this.API}/negocios/${idNegocio}/datos-fiscales`,
-        campos,
-      )
+      .put<
+        ApiResponse<DatosFiscalesRespuesta>
+      >(`${this.API}/negocios/${idNegocio}/datos-fiscales`, campos)
       .pipe(map((res) => res.data as DatosFiscalesRespuesta));
   }
 
@@ -79,10 +77,9 @@ export class FacturacionService {
    */
   declarar(idNegocio: number, declaracion: Declaracion): Observable<DatosFiscalesRespuesta> {
     return this.http
-      .put<ApiResponse<DatosFiscalesRespuesta>>(
-        `${this.API}/negocios/${idNegocio}/datos-fiscales/declaracion`,
-        declaracion,
-      )
+      .put<
+        ApiResponse<DatosFiscalesRespuesta>
+      >(`${this.API}/negocios/${idNegocio}/datos-fiscales/declaracion`, declaracion)
       .pipe(map((res) => res.data as DatosFiscalesRespuesta));
   }
 
@@ -90,7 +87,8 @@ export class FacturacionService {
   //
   //   GET    /admin/negocios/:id_negocio/facturacion-electronica
   //   PUT    …                                  certificado y software, ambiente, impuestos por defecto
-  //   POST   …/probar                           ¿el certificado es de este negocio?
+  //   GET    …/certificado                      ficha del certificado (sin la clave)
+  //   POST   …/certificado/contrasena           la clave, con huella en la auditoría
   //   POST   …/rangos/sincronizar               solo producción: los rangos que autorizó la DIAN
   //   POST   …/rangos/registrar                 el rango que autorizó la DIAN, a mano
   //   PUT    …/rangos/:id_resolucion/usar
@@ -103,7 +101,9 @@ export class FacturacionService {
   }
 
   getEmision(idNegocio: number): Observable<FeVista> {
-    return this.http.get<ApiResponse<FeVista>>(this.fe(idNegocio)).pipe(map((r) => r.data as FeVista));
+    return this.http
+      .get<ApiResponse<FeVista>>(this.fe(idNegocio))
+      .pipe(map((r) => r.data as FeVista));
   }
 
   guardarEmision(
@@ -135,10 +135,23 @@ export class FacturacionService {
       .pipe(map((r) => r.data as FeVista));
   }
 
-  probarConexion(idNegocio: number): Observable<FePrueba> {
+  /** La ficha del certificado guardado (titular, certificadora, vigencia…), sin la clave. */
+  getCertificado(idNegocio: number): Observable<FeCertificadoInfo> {
     return this.http
-      .post<ApiResponse<FePrueba>>(`${this.fe(idNegocio)}/probar`, {})
-      .pipe(map((r) => r.data as FePrueba));
+      .get<ApiResponse<FeCertificadoInfo>>(`${this.fe(idNegocio)}/certificado`)
+      .pipe(map((r) => r.data as FeCertificadoInfo));
+  }
+
+  /**
+   * La clave del certificado. Solo se pide cuando el super admin pulsa el ojo: el servidor deja la
+   * huella en la auditoría antes de contestar. No se guarda en ningún servicio ni caché.
+   */
+  verContrasenaCertificado(idNegocio: number): Observable<FeContrasenaCertificado> {
+    return this.http
+      .post<
+        ApiResponse<FeContrasenaCertificado>
+      >(`${this.fe(idNegocio)}/certificado/contrasena`, {})
+      .pipe(map((r) => r.data as FeContrasenaCertificado));
   }
 
   sincronizarRangos(idNegocio: number): Observable<FeRango[]> {
@@ -156,7 +169,9 @@ export class FacturacionService {
 
   usarRango(idNegocio: number, idResolucion: string): Observable<FeRango[]> {
     return this.http
-      .put<ApiResponse<{ rangos: FeRango[] }>>(`${this.fe(idNegocio)}/rangos/${idResolucion}/usar`, {})
+      .put<
+        ApiResponse<{ rangos: FeRango[] }>
+      >(`${this.fe(idNegocio)}/rangos/${idResolucion}/usar`, {})
       .pipe(map((r) => r.data?.rangos ?? []));
   }
 

@@ -1,125 +1,10 @@
-// Emisión de facturación electrónica (solo super admin). Piel B (rediseño 2026-12): tarjetas
-// `.es-card`, sellos `.es-sello`, botones y tabla del tema. Las secciones se separan con aire,
-// no con rayas.
+// Emisión de facturación electrónica (solo super admin), una pestaña a la vez. Tarjetas
+// `.es-card`, sellos `.es-sello` y botones del tema; solo tokens `--color-*` (Magma) y
+// color-mix. Las secciones se separan con aire, no con rayas.
 .feo {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-
-  // ── Estado de emisión (la cabecera de la sección) ──────────
-  // Título 18/700 con el sello del estado al lado y «Solo super admin» a la derecha: la misma
-  // cabecera que «Habilitación DS / Nómina».
-  &__seccion-cab {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 10px;
-    margin-top: 8px; /* + los 24 px de la página = 32 */
-  }
-
-  // Qué es la sección, justo bajo su título (antes quedaba al pie, describiendo lo de abajo).
-  &__seccion-sub {
-    margin: -8px 0 0;
-    font-size: var(--font-size-sm);
-    line-height: 1.5;
-    color: var(--color-text-secondary);
-  }
-
-  &__seccion-titulo {
-    margin: 0;
-    font-size: 1.125rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--color-text-primary);
-  }
-
-  // Una marca, no un botón: texto gris con candado, sin borde ni relleno que inviten a pulsarlo.
-  &__solo {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin-left: auto;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    color: var(--color-text-muted);
-
-    lucide-icon {
-      display: flex;
-    }
-  }
-
-  // Cómo está hoy: capa en el tono del estado (ámbar si todavía no factura, verde si sí).
-  &__estado {
-    padding: 14px 16px;
-
-    &--pendiente {
-      background-color: color-mix(in srgb, var(--color-warning) 8%, var(--color-surface));
-    }
-
-    &--ok {
-      background-color: color-mix(in srgb, var(--color-success) 8%, var(--color-surface));
-    }
-  }
-
-  &__estado-cuerpo {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  &__estado-ambiente {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
-  }
-
-  &__estado-linea {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
-  }
-
-  &__estado-titulo {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--color-text-primary);
-
-    lucide-icon {
-      display: flex;
-      color: var(--color-warning);
-    }
-
-    &--ok lucide-icon {
-      color: var(--color-success);
-    }
-  }
-
-  &__estado-texto {
-    margin: 0;
-    font-size: 0.875rem;
-    line-height: 1.5;
-    color: var(--color-text-secondary);
-  }
-
-  &__estado-alerta {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    margin: 0;
-    font-size: 0.875rem;
-    line-height: 1.45;
-    color: var(--color-text-primary);
-
-    lucide-icon {
-      flex: none;
-      margin-top: 2px;
-      color: var(--color-warning);
-    }
-  }
 
   &__sub,
   &__ayuda,
@@ -238,7 +123,7 @@
     padding: 0.5rem 0.7rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-pieza);
-    background: var(--color-bg);
+    background: var(--color-surface);
     color: var(--color-text-primary);
     font-family: var(--font-family);
     font-size: var(--font-size-sm);
@@ -409,46 +294,450 @@
     animation: feo-giro 0.9s linear infinite;
   }
 
-  // La tabla se desplaza dentro de su caja: en un teléfono no puede ensanchar la página.
-  &__tabla-wrap {
-    overflow-x: auto;
+  // ── Cabecera de cada pestaña: h2 18/700 + qué es, en 14 gris ──
+  &__cab {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__cab-titulo {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--color-text-primary);
+  }
+
+  &__cab-sub {
+    margin: 0;
+    max-width: 72ch;
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  // ── Resumen: una rejilla de tarjetas, cada una con su dato y su «Ver» ──
+  &__resumen {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: 1rem;
+  }
+
+  &__tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 18px 20px;
+  }
+
+  &__tarjeta-cab {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 10px;
+  }
+
+  &__tarjeta-titulo {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  &__tarjeta-dato {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+
+    lucide-icon {
+      display: flex;
+      color: var(--color-warning);
+    }
+
+    &--ok lucide-icon {
+      color: var(--color-success);
+    }
+  }
+
+  &__tarjeta-texto {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  &__tarjeta-alerta {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+    color: var(--color-text-primary);
+
+    lucide-icon {
+      flex: none;
+      margin-top: 2px;
+      color: var(--color-warning);
+    }
+  }
+
+  // «Ver …»: un enlace con flecha, abajo de la tarjeta.
+  &__ver,
+  &__enlace {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-link, var(--color-text-primary));
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+      border-radius: var(--radius-sm);
+    }
+  }
+
+  &__ver {
+    margin-top: auto;
+    align-self: flex-start;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__lista--alertas {
+    margin: 0;
+  }
+
+  // ── Pruebas ante la DIAN: los pasos, con su marca de hecho ──
+  &__pasos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__paso-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  &__paso-marca {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--radius-full);
+    background: var(--color-bg);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+
+    .is-hecho & {
+      background: color-mix(in srgb, var(--color-success) 14%, var(--color-surface));
+      color: var(--color-success);
+    }
+  }
+
+  &__paso-texto {
+    display: flex;
+    flex: 1 1 14rem;
+    flex-direction: column;
+    min-width: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+
+    strong {
+      color: var(--color-text-primary);
+    }
+  }
+
+  &__guia {
+    align-self: flex-start;
+  }
+
+  // ── Certificado ──
+  &__cert-cab {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+
+  &__cert-rotulo {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  &__cert-titular {
+    margin: 2px 0 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  // Pares etiqueta / valor en columnas que bajan a una en el celular.
+  &__datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+    gap: 12px 20px;
+    margin: 0;
+
+    dt {
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    dd {
+      margin: 2px 0 0;
+      font-size: var(--font-size-sm);
+      font-weight: 500;
+      color: var(--color-text-primary);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__datos-ancho {
+    grid-column: 1 / -1;
+  }
+
+  &__mono {
+    font-family: var(--font-mono, ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+    font-size: 0.8125rem;
+  }
+
+  &__dias {
+    margin-left: 4px;
+    color: var(--color-text-secondary);
+    font-weight: 400;
+
+    &--alerta {
+      color: var(--color-error);
+      font-weight: 600;
+    }
+  }
+
+  &__clave {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  &__clave-valor {
+    padding: 4px 10px;
+    border-radius: var(--radius-pieza);
+    background: var(--color-bg);
+    letter-spacing: 0.04em;
+    user-select: all;
+  }
+
+  &__clave-nota {
+    flex-basis: 100%;
+    font-size: var(--font-size-xs);
+    font-weight: 400;
+    color: var(--color-text-secondary);
+  }
+
+  &__nit {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+
+    lucide-icon {
+      flex: none;
+      margin-top: 1px;
+    }
+
+    &--ok {
+      color: var(--color-text-primary);
+
+      lucide-icon {
+        color: var(--color-success);
+      }
+    }
+  }
+
+  // ── Numeración: una tarjeta por rango, agrupadas por familia ──
+  &__familia {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  &__familia-titulo {
+    margin: 0.5rem 0 0;
+    font-size: var(--font-size-base);
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  &__rangos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+    gap: 1rem;
+  }
+
+  &__barra {
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--color-bg);
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      min-width: 2px;
+      border-radius: inherit;
+      background: var(--color-text-primary);
+    }
+  }
+
+  &__opciones-rango {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: 0.75rem 1.5rem;
+
+    > div {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+  }
+
+  // ── Logo: el marco imita la cabecera de la factura ──
+  &__logo-muestra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    padding: 14px 16px;
     border-radius: var(--radius-capa);
+    background: var(--color-surface);
     box-shadow: inset 0 0 0 1px var(--color-border);
   }
 
-  &__tabla {
-    td {
-      white-space: nowrap;
-    }
-
-    tr.is-vencida td {
-      color: var(--color-text-muted);
-    }
+  &__logo-pie {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
-  &__celda-accion {
-    text-align: right;
+  &__logo-rotulo {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+  }
+
+  &__logo-num {
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  // «Registrar un rango»: el botón abre el formulario debajo, en su misma columna.
+  &__registrar {
+    min-width: 0;
   }
 
   &__crear {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+    width: 100%;
     padding-top: 0.25rem;
+  }
 
-    summary {
-      color: var(--color-primary);
-      font-size: 0.8125rem;
-      font-weight: 600;
-      cursor: pointer;
+  // Cada documento que trae el certificado, en su línea.
+  &__doc {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+
+    & + & {
+      margin-top: 4px;
+    }
+  }
+
+  // Días que le quedan al certificado: etiqueta propia, al lado de la fecha.
+  &__etiqueta-dias {
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  // Lo que pide el tiquete POS, una casilla por cosa.
+  &__requisitos {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    &[open] summary {
-      margin-bottom: 0.75rem;
+    li.is-hecho {
+      color: var(--color-text-primary);
     }
+  }
 
-    > * + * {
-      margin-top: 0.75rem;
+  &__casilla {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--color-border-strong, var(--color-border));
+    border-radius: 4px;
+    background: var(--color-surface);
+
+    .is-hecho & {
+      border-color: var(--color-success);
+      background: var(--color-success);
+      color: var(--color-on-primary, #fff);
     }
   }
 }

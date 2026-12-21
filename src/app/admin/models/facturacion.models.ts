@@ -56,6 +56,8 @@ export interface FichaFiscal {
   direccion_fiscal: string | null;
   /** Código DANE de 5 dígitos. «Medellín» no es un dato válido; `05001` sí. */
   municipio_dane: string | null;
+  /** Solo lectura: el nombre del municipio según su código DANE («Pasto»). No se guarda. */
+  municipio_nombre?: string | null;
   departamento_dane: string | null;
   pais: string;
   codigo_postal: string | null;
@@ -116,6 +118,11 @@ export type EstadoFe = 'SIN_CONFIGURAR' | 'EN_PRUEBAS' | 'ACTIVO' | 'SUSPENDIDO'
 /** POS = tiquete POS electrónico (documento equivalente); NAP = su nota de ajuste crédito. */
 export type TipoRangoFe = 'FV' | 'NC' | 'ND' | 'POS' | 'NAP';
 /**
+ * Todo lo que puede aparecer en la lista de rangos del negocio: los de factura y POS (`TipoRangoFe`)
+ * y los que se registran desde «Documento soporte» (DS, NAS) y «Nómina» (NI, NA).
+ */
+export type TipoRangoListado = TipoRangoFe | 'DS' | 'NAS' | 'NI' | 'NA';
+/**
  * Quién emite. Hoy solo DIAN_DIRECTO = el emisor propio de EscalApp (ADR-032): firma con el
  * certificado del negocio y transmite directo a la DIAN; el consecutivo lo lleva EscalApp.
  */
@@ -157,9 +164,10 @@ export interface FeRango {
   id_resolucion: string;
   /** Columna heredada: siempre null (los rangos los numera EscalApp). */
   id_rango_proveedor: number | null;
-  tipo_documento: TipoRangoFe;
+  tipo_documento: TipoRangoListado;
   prefijo: string | null;
   numero_resolucion: string | null;
+  vigencia_desde?: string | null;
   rango_desde: string | number | null;
   rango_hasta: string | number | null;
   consecutivo_actual: string | number | null;
@@ -171,7 +179,12 @@ export interface FeRango {
 }
 
 /** Por qué un negocio no factura todavía. `null` = factura. */
-export type MotivoNoFactura = 'SIN_FEATURE' | 'MODO_NINGUNO' | 'DATOS_INCOMPLETOS' | 'NO_ACTIVO' | null;
+export type MotivoNoFactura =
+  | 'SIN_FEATURE'
+  | 'MODO_NINGUNO'
+  | 'DATOS_INCOMPLETOS'
+  | 'NO_ACTIVO'
+  | null;
 
 export interface FeVista {
   /** `null` mientras nadie haya guardado nada para este negocio. */
@@ -206,10 +219,43 @@ export interface FeRegistroRango {
   vigencia_hasta?: string | null;
 }
 
-export interface FePrueba {
-  /** El titular del certificado y su vencimiento (`vence`). */
-  empresa: { nit: string | null; dv: string | number | null; razon_social: string | null; vence?: string };
-  coincide_nit: boolean;
-  nit_del_negocio: string | null;
+/**
+ * La ficha del certificado guardado (`GET …/certificado`). Nunca trae la clave: verla es
+ * `POST …/certificado/contrasena`, que deja huella en la auditoría.
+ */
+export interface FeCertificadoInfo {
+  tiene: boolean;
+  /** false: el .p12 no abre con la clave guardada (`error` dice por qué). */
+  legible?: boolean;
+  error?: string;
+  titular?: string | null;
+  organizacion?: string | null;
+  /** NIT o cédula del titular: el candidato que coincide con la ficha o, si ninguno, el primero. */
+  documento?: string | null;
+  /** `documento` para leer: «900.123.456-8», «1.085.290.123». */
+  documento_formateado?: string | null;
+  /**
+   * Todos los documentos que trae el certificado (una persona jurídica suele traer la cédula del
+   * representante en serialNumber y el NIT de la empresa en O/OU).
+   */
+  documentos?: { valor: string; campo: string; formateado: string; coincide: boolean }[];
+  nit_del_negocio_formateado?: string | null;
+  /** La entidad de certificación que lo emitió (Camerfirma, GSE, Andes…). */
+  emisor?: string | null;
+  emisor_nombre?: string | null;
+  serie?: string | null;
+  desde?: string;
+  hasta?: string;
+  dias_restantes?: number;
+  estado?: 'VIGENTE' | 'POR_VENCER' | 'VENCIDO';
+  /** Hay NIT en la ficha y documento en el certificado: se puede comparar. */
+  comparable?: boolean;
+  coincide_nit?: boolean;
+  nit_del_negocio?: string | null;
+  contrasena_guardada?: boolean;
 }
 
+export interface FeContrasenaCertificado {
+  contrasena: string;
+  ocultar_en_segundos: number;
+}
