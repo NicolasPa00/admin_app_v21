@@ -14,6 +14,8 @@ export interface ConversacionBandeja {
   id_conversacion: string;
   id_negocio: number;
   estado: string;
+  /** «Este contacto lo atiendo yo»: el asistente nunca le contesta (salud de clientes, 4.3). */
+  solo_persona?: boolean;
   canal: string;
   /** El teléfono en el canal. Es el respaldo cuando la persona no está identificada. */
   id_externo: string;
@@ -193,6 +195,12 @@ export interface ConfiguracionReactivacion {
   asistente_pausado?: boolean;
   /** Desde cuándo está en pausa (hora Bogotá). null si no lo está. */
   asistente_pausado_en?: string | null;
+  /** Cuándo vuelve solo («modo viaje», ADR-023 Enmienda 4). null = hasta que lo reanuden. */
+  asistente_pausa_hasta?: string | null;
+  /** Modo ensayo: en pausa, el asistente deja sugerencias en cada chat sin enviarlas. */
+  asistente_ensayo?: boolean;
+  /** Lo que recibe el cliente con el asistente en pausa o fuera de horario. null = nada. */
+  mensaje_ausencia?: string | null;
   /** El asistente no ofrece lo que no tenga insumos. Decisión aparte del control de caja. */
   asistente_mira_stock?: boolean;
   /** El control de inventario de caja: solo para avisar en pantalla de cómo se combinan. */
@@ -204,6 +212,14 @@ export interface ConfiguracionReactivacion {
    * el administrador (2026-10-27). Ausente en un backend anterior; sin él manda `puede_editar`.
    */
   puede_activar?: boolean;
+}
+
+/** Lo que contesta `POST /asistente-pausa`. */
+export interface EstadoPausa {
+  asistente_pausado: boolean;
+  asistente_pausado_en: string | null;
+  asistente_pausa_hasta?: string | null;
+  asistente_ensayo?: boolean;
 }
 
 export interface ConversacionBandejaDetalle {

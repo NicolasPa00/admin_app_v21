@@ -17,6 +17,7 @@ import {
   RespuestaEncolada,
   MensajeBandeja,
   RespuestaRapida,
+  EstadoPausa,
 } from '../models/bandeja.models';
 
 /**
@@ -248,6 +249,19 @@ export class BandejaService {
   }
 
   /**
+   * «Lo atiendo yo siempre» (salud de clientes, 4.3): el asistente nunca le contesta a este
+   * contacto. `activo = false` lo devuelve al asistente.
+   */
+  marcarSoloPersona(id: string, activo: boolean): Observable<void> {
+    return this.http
+      .post<ApiResponse<unknown>>(
+        `${this.API}/intelligence/bandeja/conversaciones/${id}/solo-persona`,
+        { activo },
+      )
+      .pipe(map(() => undefined));
+  }
+
+  /**
    * «Este número abusa del sistema»: le cierra la puerta al asistente sin que el cliente haya
    * escrito STOP. Distinto de una baja legal — por eso el propio negocio puede deshacerla con
    * `desbloquear`, cosa que no puede hacer con un STOP real.
@@ -288,12 +302,31 @@ export class BandejaService {
   pausarAsistente(
     idNegocio: number,
     pausado: boolean,
-  ): Observable<{ asistente_pausado: boolean; asistente_pausado_en: string | null } | null> {
+    hasta: string | null = null,
+    ensayo = false,
+  ): Observable<EstadoPausa | null> {
     return this.http
-      .post<ApiResponse<{ asistente_pausado: boolean; asistente_pausado_en: string | null }>>(
-        `${this.API}/intelligence/bandeja/asistente-pausa`,
-        { id_negocio: idNegocio, pausado },
-      )
+      .post<ApiResponse<EstadoPausa>>(`${this.API}/intelligence/bandeja/asistente-pausa`, {
+        id_negocio: idNegocio,
+        pausado,
+        // Fecha de regreso («modo viaje», ADR-023 Enmienda 4): la pausa se levanta sola.
+        hasta,
+        // Modo ensayo: el asistente sugiere respuestas en cada chat sin enviarlas.
+        ensayo,
+      })
+      .pipe(map((res) => res.data ?? null));
+  }
+
+  /**
+   * Mensaje de ausencia (ADR-023 Enmienda 4): lo recibe el cliente que escribe con el asistente en
+   * pausa o fuera de horario, una vez por conversación. `null` lo apaga. Solo un administrador.
+   */
+  guardarMensajeAusencia(idNegocio: number, texto: string | null): Observable<unknown> {
+    return this.http
+      .put<ApiResponse<unknown>>(`${this.API}/intelligence/bandeja/configuracion`, {
+        id_negocio: idNegocio,
+        mensaje_ausencia: texto,
+      })
       .pipe(map((res) => res.data ?? null));
   }
 
