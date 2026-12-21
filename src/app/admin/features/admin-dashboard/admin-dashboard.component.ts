@@ -169,7 +169,7 @@ export class AdminDashboardComponent implements OnInit {
   private readonly _tipos = signal<TipoNegocio[]>([]);
 
   /**
-   * Recién iniciada la sesión puede tocar saltar al restaurante (ver `saltarAlRestauranteSiToca`).
+   * Recién iniciada la sesión puede tocar saltar al restaurante (ver `saltarASuAppSiToca`).
    * Mientras se decide, una cortina tapa la consola: sin ella «Mis negocios» se asomaba un
    * instante antes de irse (dueño, 2026-12-15). Se lee al crear el componente, antes del primer
    * pintado; si al final no se salta, se quita y la consola se ve como siempre.
@@ -322,7 +322,7 @@ export class AdminDashboardComponent implements OnInit {
     if (esSoloContador(this.authService.currentUser())) {
       // Recién iniciada la sesión y con un restaurante, su entrada es el Portal contable DENTRO
       // del restaurante (dueño, 2026-12-14); en cualquier otro caso, «Mis empresas» como siempre.
-      if (consumirMarcaSalto()) this.saltarContadorAlRestaurante();
+      if (consumirMarcaSalto()) this.saltarContadorASuApp();
       else this.router.navigateByUrl('/admin/contador', { replaceUrl: true });
       return;
     }
@@ -533,7 +533,8 @@ export class AdminDashboardComponent implements OnInit {
     negocio: Pick<NegocioVista, 'id_negocio' | 'tipoNombre'> & { id_tipo_negocio?: number },
     opciones: { destino?: string; alFallar?: () => void } = {},
   ): void {
-    const fallar = (): void => (opciones.alFallar ? opciones.alFallar() : this.authService.logout());
+    const fallar = (): void =>
+      opciones.alFallar ? opciones.alFallar() : this.authService.logout();
     const appUrl = this.resolveAppUrl(negocio.tipoNombre);
 
     // Tipo sin app dedicada aún: ruta interna de placeholder.
@@ -591,7 +592,9 @@ export class AdminDashboardComponent implements OnInit {
           }
           // `destino` lo canjea el callback de la app y entra directo a esa pantalla interna.
           const destino =
-            opciones.destino && opciones.destino.startsWith('/') && !opciones.destino.startsWith('//')
+            opciones.destino &&
+            opciones.destino.startsWith('/') &&
+            !opciones.destino.startsWith('//')
               ? `&destino=${encodeURIComponent(opciones.destino)}`
               : '';
           window.location.href = `${appUrl}/auth/callback?code=${encodeURIComponent(code)}${destino}`;
@@ -611,11 +614,12 @@ export class AdminDashboardComponent implements OnInit {
 
   /**
    * Recién iniciada la sesión (dueño, 2026-12-15): quien no es super admin y tiene UN solo
-   * negocio, y ese negocio es un restaurante, entra directo a él. Ahí lo recibe el panel «Mi
-   * cuenta» del restaurante, así que «Mis negocios» de la consola solo estorbaba. Pasa por
-   * `administrar()`, así que el aviso de un plan vencido sale igual que con el botón «Entrar».
+   * negocio, y ese negocio vive en una app con el panel «Mi cuenta» (restaurante; catálogo y citas
+   * desde 2026-12-16, `MODULOS_CON_PANEL`), entra directo a él. Ahí lo recibe el panel de su app,
+   * así que «Mis negocios» de la consola solo estorbaba. Pasa por `administrar()`, así que el
+   * aviso de un plan vencido sale igual que con el botón «Entrar».
    */
-  private saltarAlRestauranteSiToca(): void {
+  private saltarASuAppSiToca(): void {
     let marcado = false;
     try {
       marcado = sessionStorage.getItem(SALTO_TRAS_LOGIN) === '1';
@@ -629,7 +633,7 @@ export class AdminDashboardComponent implements OnInit {
       marcado &&
       !this.isSuperAdmin() &&
       !!unico &&
-      (unico.tipoNombre ?? '').toUpperCase() === 'RESTAURANTE' &&
+      tienePanelEnSuApp(unico.tipoNombre) &&
       !this.sinPlan(unico);
     if (!toca || !unico) {
       this.saltando.set(false);
@@ -642,12 +646,13 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   /**
-   * Quien es SOLO contador entra, recién iniciada la sesión, al Portal contable del restaurante
-   * (`/cuenta/contable`). Con varios restaurantes, al primero: el portal deja cambiar de empresa.
-   * Sin restaurante, o si el salto falla, cae en «Mis empresas» (`/admin/contador`): la marca ya
-   * está consumida, así que no hay bucle.
+   * Quien es SOLO contador entra, recién iniciada la sesión, al Portal contable de la app de su
+   * empresa (`/cuenta/contable`): el restaurante si lleva alguno y, si no, la tienda (2026-12-16;
+   * citas no tiene portal contable, ver `MODULOS_CON_PORTAL_CONTABLE`). Con varias, a la primera: el portal deja cambiar de empresa. Sin
+   * ninguna, o si el salto falla, cae en «Mis empresas» (`/admin/contador`): la marca ya está
+   * consumida, así que no hay bucle.
    */
-  private saltarContadorAlRestaurante(): void {
+  private saltarContadorASuApp(): void {
     const alPortal = (): void => {
       this.saltando.set(false);
       void this.router.navigateByUrl('/admin/contador', { replaceUrl: true });
@@ -658,7 +663,7 @@ export class AdminDashboardComponent implements OnInit {
     }).subscribe({
       next: ({ negocios, tipos }) => {
         const nombres = new Map(tipos.map((t) => [t.id_tipo_negocio, t.nombre]));
-        const restaurante = restauranteDelContador(
+        const destino = negocioDelContador(
           negocios.map((n) => ({
             id_negocio: n.id_negocio,
             // `modulo` lo manda `/mis-negocios` (ADR-037); si no, el nombre del tipo.
@@ -666,11 +671,11 @@ export class AdminDashboardComponent implements OnInit {
               (n as { modulo?: string | null }).modulo ?? nombres.get(n.id_tipo_negocio) ?? '',
           })),
         );
-        if (!restaurante) {
+        if (!destino) {
           alPortal();
           return;
         }
-        this.entrarAlNegocio(restaurante, { destino: DESTINO_CONTADOR, alFallar: alPortal });
+        this.entrarAlNegocio(destino, { destino: DESTINO_CONTADOR, alFallar: alPortal });
       },
       error: alPortal,
     });
@@ -686,7 +691,7 @@ export class AdminDashboardComponent implements OnInit {
         this._negocios.set(negocios);
         this._tipos.set(tipos);
         this.loadingState.set('success');
-        this.saltarAlRestauranteSiToca();
+        this.saltarASuAppSiToca();
       },
       error: () => {
         this.saltando.set(false);
@@ -698,20 +703,58 @@ export class AdminDashboardComponent implements OnInit {
 
 function leerMarcaSalto(): boolean {
   try {
-    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(SALTO_TRAS_LOGIN) === '1';
+    return (
+      typeof sessionStorage !== 'undefined' && sessionStorage.getItem(SALTO_TRAS_LOGIN) === '1'
+    );
   } catch {
     return false;
   }
 }
 
-/** Pantalla del restaurante donde aterriza quien es solo contador. */
+/** Pantalla de la app del oficio donde aterriza quien es solo contador. */
 export const DESTINO_CONTADOR = '/cuenta/contable';
+
+/**
+ * Los módulos cuya app trae el panel «Mi cuenta» (`@escalapp/cuenta`, ADR-037): a ellos se salta
+ * tras el login. Catálogo (CELULARES) y citas (RESERVA) entran el 2026-12-16; añadir uno aquí
+ * SOLO cuando su app con `/cuenta` esté en producción, o el salto deja a la persona en una ruta
+ * que no existe.
+ */
+export const MODULOS_CON_PANEL: readonly string[] = ['RESTAURANTE', 'CELULARES', 'RESERVA'];
+
+/** ¿La app de este módulo tiene el panel «Mi cuenta»? */
+export function tienePanelEnSuApp(tipoNombre: string | null | undefined): boolean {
+  return MODULOS_CON_PANEL.includes((tipoNombre ?? '').trim().toUpperCase());
+}
 
 /** El primer negocio de tipo RESTAURANTE de la lista, o `null` si no tiene ninguno. */
 export function restauranteDelContador<T extends { tipoNombre?: string | null }>(
   lista: readonly T[],
 ): T | null {
   return lista.find((n) => (n.tipoNombre ?? '').toUpperCase() === 'RESTAURANTE') ?? null;
+}
+
+/**
+ * Los módulos cuya app trae el PORTAL CONTABLE (`/cuenta/contable`): adonde puede saltar el
+ * contador. Citas (RESERVA) tiene panel pero NO portal contable: el contador caería en «Mi perfil»
+ * sin salida en cada login (juez de cierre, 2026-12-16). Con solo citas, va a «Mis empresas».
+ */
+export const MODULOS_CON_PORTAL_CONTABLE: readonly string[] = ['RESTAURANTE', 'CELULARES'];
+
+/**
+ * A qué empresa entra el contador tras el login: el primer restaurante (lo de siempre) y, sin
+ * ninguno, la primera tienda (catálogo). `null` si no lleva ninguna de las dos.
+ */
+export function negocioDelContador<T extends { tipoNombre?: string | null }>(
+  lista: readonly T[],
+): T | null {
+  return (
+    restauranteDelContador(lista) ??
+    lista.find((n) =>
+      MODULOS_CON_PORTAL_CONTABLE.includes((n.tipoNombre ?? '').trim().toUpperCase()),
+    ) ??
+    null
+  );
 }
 
 /** Lee y borra la marca de «recién inició sesión»; `true` si estaba puesta. */

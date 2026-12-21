@@ -5,7 +5,12 @@ import { signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 
-import { AdminDashboardComponent, restauranteDelContador } from './admin-dashboard.component';
+import {
+  AdminDashboardComponent,
+  negocioDelContador,
+  restauranteDelContador,
+  tienePanelEnSuApp,
+} from './admin-dashboard.component';
 import { Router } from '@angular/router';
 import { AuthService, SALTO_TRAS_LOGIN } from '../../../auth/data-access/auth.service';
 import { User } from '../../../auth/models/auth.models';
@@ -276,7 +281,11 @@ describe('AdminDashboardComponent', () => {
     const contador = (): User =>
       buildUser({
         negocios: [
-          { id_negocio: 10, nombre: 'La Parrilla', roles: [{ id_rol: 49, descripcion: 'CONTADOR' }] },
+          {
+            id_negocio: 10,
+            nombre: 'La Parrilla',
+            roles: [{ id_rol: 49, descripcion: 'CONTADOR' }],
+          },
         ],
       });
     const raiz = environment.apiUrl.replace(/\/admin\/?$/, '');
@@ -336,9 +345,47 @@ describe('AdminDashboardComponent', () => {
         }),
       );
       flushData([], TIPOS_MOCK);
-      httpMock.match(`${environment.apiUrl}/metricas/resumen`).forEach((r) => r.flush({ data: {} }));
+      httpMock
+        .match(`${environment.apiUrl}/metricas/resumen`)
+        .forEach((r) => r.flush({ data: {} }));
       expect(ir).not.toHaveBeenCalled();
       httpMock.expectNone(`${raiz}/restaurante/auth/generar-codigo`);
+    });
+
+    it('2026-12-16: sin restaurante pero con una tienda (CELULARES), entra al portal contable de catálogo', async () => {
+      sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+      const { ir } = await crear(contador());
+      flushContadorCon(
+        [{ ...NEGOCIOS_MOCK[0], id_negocio: 39, id_tipo_negocio: 55 }],
+        [...TIPOS_MOCK, { ...TIPOS_MOCK[0], id_tipo_negocio: 55, nombre: 'CELULARES' }],
+      );
+      const gen = httpMock.expectOne(`${raiz}/celulares/auth/generar-codigo`);
+      expect(gen.request.body).toEqual({ token: 'tok', id_negocio: 39 });
+      gen.flush({ success: false }, { status: 500, statusText: 'x' });
+      expect(ir).toHaveBeenCalledWith('/admin/contador', { replaceUrl: true });
+    });
+
+    function flushContadorCon(negocios: Negocio[], tipos: TipoNegocio[]) {
+      httpMock
+        .expectOne(`${environment.apiUrl}/mis-negocios`)
+        .flush({ success: true, data: negocios });
+      httpMock
+        .expectOne(`${environment.apiUrl}/tipos-negocio`)
+        .flush({ success: true, data: tipos });
+    }
+
+    it('negocioDelContador prefiere el restaurante y, sin él, la primera app con panel', () => {
+      const p = { id_negocio: 1, tipoNombre: 'PARQUEADERO' };
+      const t = { id_negocio: 2, tipoNombre: 'CELULARES' };
+      const r = { id_negocio: 3, tipoNombre: 'RESERVA' };
+      const x = { id_negocio: 4, tipoNombre: 'RESTAURANTE' };
+      expect(negocioDelContador([p, t, r, x])).toBe(x);
+      // Citas no tiene portal contable: el contador va a la tienda, o a ningún lado.
+      expect(negocioDelContador([p, r, t])).toBe(t);
+      expect(negocioDelContador([p, r])).toBeNull();
+      expect(negocioDelContador([p])).toBeNull();
+      expect(tienePanelEnSuApp('reserva')).toBe(true);
+      expect(tienePanelEnSuApp('GIMNASIO')).toBe(false);
     });
 
     it('restauranteDelContador elige el primer restaurante y devuelve null sin ninguno', () => {
@@ -347,6 +394,151 @@ describe('AdminDashboardComponent', () => {
       const c = { id_negocio: 3, tipoNombre: 'RESTAURANTE' };
       expect(restauranteDelContador([a, b, c])).toBe(b);
       expect(restauranteDelContador([a])).toBeNull();
+    });
+  });
+  describe('el salto tras el login a la app del oficio (2026-12-16)', () => {
+    const raiz = environment.apiUrl.replace(/\/admin\/?$/, '');
+    const plan = {
+      id_plan: 2,
+      nombre: 'Plan Avanzado',
+      precio: 67999,
+      moneda: 'COP',
+      fecha_inicio: '2026-11-01',
+      fecha_fin: '2099-12-07',
+      vigente: true,
+      dias_restantes: 300,
+      estado: 'ACTIVO' as const,
+      activo: true,
+    };
+    const tipos: TipoNegocio[] = [
+      ...TIPOS_MOCK,
+      { ...TIPOS_MOCK[0], id_tipo_negocio: 8, nombre: 'RESERVA' },
+      { ...TIPOS_MOCK[0], id_tipo_negocio: 55, nombre: 'CELULARES' },
+    ];
+    const admin = (id: number): User =>
+      buildUser({
+        negocios: [
+          { id_negocio: id, nombre: 'X', roles: [{ id_rol: 2, descripcion: 'ADMINISTRADOR' }] },
+        ],
+      });
+
+    afterEach(() => sessionStorage.removeItem(SALTO_TRAS_LOGIN));
+
+    for (const [modulo, idTipo, ruta] of [
+      ['RESERVA', 8, 'reserva'],
+      ['CELULARES', 55, 'celulares'],
+      ['RESTAURANTE', 1, 'restaurante'],
+    ] as const) {
+      it(`el ADMINISTRADOR de un solo negocio ${modulo} salta a su app`, async () => {
+        sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+        await createComponent(admin(20));
+        flushData([{ ...NEGOCIOS_MOCK[0], id_negocio: 20, id_tipo_negocio: idTipo, plan }], tipos);
+        const gen = httpMock.expectOne(`${raiz}/${ruta}/auth/generar-codigo`);
+        expect(gen.request.body).toEqual({ token: 'tok', id_negocio: 20 });
+        gen.flush({ success: false }, { status: 500, statusText: 'x' });
+      });
+    }
+
+    it('con dos negocios no salta (criterio de siempre)', async () => {
+      sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+      await createComponent(admin(20));
+      flushData(
+        [
+          { ...NEGOCIOS_MOCK[0], id_negocio: 20, id_tipo_negocio: 8, plan },
+          { ...NEGOCIOS_MOCK[0], id_negocio: 21, id_tipo_negocio: 55, plan },
+        ],
+        tipos,
+      );
+      httpMock.expectNone(`${raiz}/reserva/auth/generar-codigo`);
+      httpMock.expectNone(`${raiz}/celulares/auth/generar-codigo`);
+    });
+
+    for (const [modulo, idTipo, ruta] of [
+      ['CELULARES', 55, 'celulares'],
+      ['RESERVA', 8, 'reserva'],
+    ] as const) {
+      it(`un super admin con un solo negocio ${modulo} no salta`, async () => {
+        sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+        await createComponent(
+          buildUser({
+            roles_globales: [{ id_rol: 1, descripcion: 'SUPER ADMINISTRADOR' }],
+            negocios: admin(20).negocios,
+          }),
+        );
+        flushData([{ ...NEGOCIOS_MOCK[0], id_negocio: 20, id_tipo_negocio: idTipo, plan }], tipos);
+        httpMock
+          .match(`${environment.apiUrl}/metricas/resumen`)
+          .forEach((r) => r.flush({ data: {} }));
+        httpMock.match(() => true).forEach((r) => r.flush({ success: true, data: null }));
+        httpMock.expectNone(`${raiz}/${ruta}/auth/generar-codigo`);
+      });
+    }
+
+    it('RESERVA sin plan no salta (el administrador ve «Elegir plan» en la consola)', async () => {
+      sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+      const { fixture } = await createComponent(admin(20));
+      flushData([{ ...NEGOCIOS_MOCK[0], id_negocio: 20, id_tipo_negocio: 8, plan: null }], tipos);
+      httpMock.expectNone(`${raiz}/reserva/auth/generar-codigo`);
+      const comp = fixture.componentInstance as unknown as { saltando: () => boolean };
+      expect(comp.saltando()).toBe(false);
+    });
+
+    it('RESERVA con el plan vencido abre el aviso y no navega', async () => {
+      sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+      const { fixture } = await createComponent(admin(20));
+      const vencido = {
+        ...plan,
+        fecha_inicio: '2025-01-01',
+        fecha_fin: '2025-02-01',
+        vigente: false,
+        dias_restantes: 0,
+        estado: 'VENCIDO' as const,
+        activo: false,
+      };
+      flushData(
+        [{ ...NEGOCIOS_MOCK[0], id_negocio: 20, id_tipo_negocio: 8, plan: vencido }],
+        tipos,
+      );
+      httpMock.expectNone(`${raiz}/reserva/auth/generar-codigo`);
+      const comp = fixture.componentInstance as unknown as {
+        aviso: () => { id_negocio: number } | null;
+      };
+      expect(comp.aviso()?.id_negocio).toBe(20);
+    });
+
+    it('el contador que solo lleva una empresa de citas NO salta (citas no tiene portal contable): /admin/contador', async () => {
+      sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+      const { ir } = await createComponent(
+        buildUser({
+          negocios: [
+            { id_negocio: 30, nombre: 'D', roles: [{ id_rol: 49, descripcion: 'CONTADOR' }] },
+          ],
+        }),
+      );
+      flushData([{ ...NEGOCIOS_MOCK[0], id_negocio: 30, id_tipo_negocio: 8 }], tipos);
+      expect(ir).toHaveBeenCalledWith('/admin/contador', { replaceUrl: true });
+      httpMock.expectNone(`${raiz}/reserva/auth/generar-codigo`);
+    });
+
+    it('el contador sin ninguna empresa en una app con panel cae en /admin/contador', async () => {
+      sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+      const { ir } = await createComponent(
+        buildUser({
+          negocios: [
+            { id_negocio: 11, nombre: 'P', roles: [{ id_rol: 49, descripcion: 'CONTADOR' }] },
+          ],
+        }),
+      );
+      flushData([{ ...NEGOCIOS_MOCK[1] }], tipos);
+      expect(ir).toHaveBeenCalledWith('/admin/contador', { replaceUrl: true });
+      httpMock.expectNone(`${raiz}/parqueadero/auth/generar-codigo`);
+    });
+
+    it('un negocio de un módulo sin panel (PARQUEADERO) no salta', async () => {
+      sessionStorage.setItem(SALTO_TRAS_LOGIN, '1');
+      await createComponent(admin(11));
+      flushData([{ ...NEGOCIOS_MOCK[1], plan }], tipos);
+      httpMock.expectNone(`${raiz}/parqueadero/auth/generar-codigo`);
     });
   });
 });
