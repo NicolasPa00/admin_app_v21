@@ -1,20 +1,29 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /**
- * «Descarga nuestra app» de la landing de Tiendas (2026-12-20), en «Próximamente».
+ * «Descarga EscalApp Tiendas» de la landing de Tiendas (2026-12-20; descargas desde 2026-12-21).
  *
- * Las apps de Tiendas existen (EscalApp Tiendas de escritorio en `escalapp_escritorio`, producto
- * `tiendas`; la de Android en `escalapp_movil`, flavor `tiendas`) pero aún no están publicadas: no
- * hay ficha en Google Play ni instaladores en el servidor. Por eso las tarjetas cuentan qué harán y
- * no llevan botón de descarga. No se usa `shared/descargas-apps`: esa trae la app del RESTAURANTE
- * (Play Store `cloud.escalapp.movil` y EscalApp Caja), que dentro abre el restaurante, no la tienda.
- *
- * Al publicarlas: cambiar `.app__pronto` por los botones (Google Play y el .exe / .tar.gz que sirve
- * el backend desde `/movil/escritorio-tiendas/`).
+ * Las apps de Tiendas: la de escritorio (`escalapp_escritorio`, producto `tiendas`) y la de Android
+ * (`escalapp_movil`, flavor `tiendas`, paquete `cloud.escalapp.tiendas`). Los instaladores los
+ * sirve el backend desde `/var/www/admin_ws/movil/escritorio-tiendas/` y `/movil/tiendas/` (la
+ * carpeta `movil/` está fuera de git). Android se baja como APK mientras Google Play revisa la ficha;
+ * al aprobarse, poner su enlace en `PLAY_TIENDAS` y la tarjeta lo ofrece primero.
+ * No se usa `shared/descargas-apps`: esa trae la app del RESTAURANTE.
  *
  * Toma los colores de la página (`--r-*`, `--s-titulo`, `--t-*`, `--f-titulo`), que se heredan,
  * así que sigue al tema claro y oscuro sin reglas propias.
  */
+
+/** Ficha de Google Play de EscalApp Tiendas. `null` mientras Google la revisa. */
+export const PLAY_TIENDAS: string | null = null;
+
+export const DESCARGAS_TIENDAS = {
+  apk: 'https://api.escalapp.cloud/movil/tiendas/EscalApp-Tiendas.apk',
+  windows: 'https://api.escalapp.cloud/movil/escritorio-tiendas/EscalApp-Tiendas-Setup-1.0.0.exe',
+  linux: 'https://api.escalapp.cloud/movil/escritorio-tiendas/escalapp-tiendas-1.0.0-linux-x64.tar.gz',
+  version: '1.0',
+} as const;
+
 @Component({
   selector: 'es-apps-tiendas',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,12 +31,10 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     <section class="apps" id="apps" aria-labelledby="apps-titulo">
       <div class="apps__marco">
         <div class="apps__texto">
-          <h2 class="apps__titulo" id="apps-titulo">
-            Muy pronto, en tu celular y en tu computador.
-          </h2>
+          <h2 class="apps__titulo" id="apps-titulo">Descarga EscalApp Tiendas.</h2>
           <p class="apps__bajada">
-            Estamos terminando las apps de EscalApp Tiendas: las mismas pantallas de la web, con la
-            cámara para leer IMEI y la impresora del mostrador conectada directo.
+            Las mismas pantallas de la web, en el celular y en el computador del mostrador: con la
+            cámara para leer IMEI y la impresora conectada directo.
           </p>
         </div>
 
@@ -38,12 +45,22 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
               <path d="M10.5 18.5h3" />
             </svg>
             <h3 class="app__nombre">
-              Celular Android <span class="app__pronto">Próximamente</span>
+              Celular Android
             </h3>
             <p class="app__texto">
               Lee los IMEI de una caja tras otra con la cámara, avisa si uno ya está en el
               inventario e imprime por Bluetooth.
             </p>
+            @if (play) {
+              <a class="app__boton" [href]="play" target="_blank" rel="noopener">
+                Descargar en Google Play
+              </a>
+            } @else {
+              <a class="app__boton" [href]="descargas.apk" download>Descargar para Android</a>
+              <p class="app__nota">
+                Versión {{ descargas.version }}. Muy pronto también en Google Play.
+              </p>
+            }
           </li>
 
           <li class="app">
@@ -52,11 +69,15 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
               <path d="M9 20h6M12 16.5V20" />
             </svg>
             <h3 class="app__nombre">
-              Computador de la tienda <span class="app__pronto">Próximamente</span>
+              Computador de la tienda
             </h3>
             <p class="app__texto">
               Para Windows y Linux. Imprime el tiquete y la garantía sin ventanas, abre el cajón y
               recibe el lector de códigos aunque estés en otra pantalla.
+            </p>
+            <a class="app__boton" [href]="descargas.windows" download>Descargar para Windows</a>
+            <p class="app__nota">
+              ¿Usas Ubuntu? <a [href]="descargas.linux" download>Descárgala para Linux</a>.
             </p>
           </li>
 
@@ -74,7 +95,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
         </ul>
 
         <p class="apps__aviso">
-          ¿Quieres que te avisemos cuando salgan?
+          ¿Te ayudamos a instalarla?
           <a [href]="whatsapp()" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>.
         </p>
       </div>
@@ -186,6 +207,45 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       overflow-wrap: anywhere;
     }
 
+    .app__boton {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-top: auto;
+      padding: 0.7rem 1.2rem;
+      border-radius: var(--r-radio, 12px);
+      background: var(--r-violeta);
+      color: var(--r-papel);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      text-decoration: none;
+      touch-action: manipulation;
+      transition: transform 160ms var(--r-paso, ease-out);
+    }
+
+    .app__boton:active {
+      transform: scale(0.97);
+    }
+
+    .app__boton:focus-visible {
+      outline: 3px solid var(--r-violeta);
+      outline-offset: 3px;
+    }
+
+    .app__nota {
+      margin: 0;
+      font-size: 0.875rem;
+      line-height: 1.45;
+      color: var(--r-mudo);
+    }
+
+    .app__nota a {
+      color: var(--r-violeta);
+      font-weight: 600;
+      text-underline-offset: 2px;
+    }
+
     .apps__aviso {
       margin: 0;
       font-size: 1.0625rem;
@@ -210,4 +270,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export class AppsTiendasComponent {
   /** Enlace de WhatsApp de EscalApp, el mismo del cierre. */
   readonly whatsapp = input.required<string>();
+
+  protected readonly play = PLAY_TIENDAS;
+  protected readonly descargas = DESCARGAS_TIENDAS;
 }
