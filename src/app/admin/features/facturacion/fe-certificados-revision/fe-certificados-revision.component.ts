@@ -59,6 +59,8 @@ export class FeCertificadosRevisionComponent implements OnInit {
   readonly soloPruebas = signal(true);
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(null);
+  /** Se aprobó pero el proveedor no la tomó: no es un error de la cola, es lo que le pasó a una. */
+  readonly noSalio = signal<string | null>(null);
 
   ngOnInit(): void {
     if (this.navegador) this.cargar();
@@ -83,7 +85,7 @@ export class FeCertificadosRevisionComponent implements OnInit {
   resuelta(s: SolicitudEnRevision, r: ResultadoRevision): void {
     if (r.accion === 'no_salio') {
       this.aviso.set(null);
-      this.error.set(
+      this.noSalio.set(
         `La solicitud de ${s.negocio_nombre} no salió: ${r.mensaje} El negocio la ve como «No se pudo emitir» y puede enviarla de nuevo.`,
       );
       this.solicitudes.update((l) => l.filter((x) => x.id_solicitud !== s.id_solicitud));
@@ -92,6 +94,7 @@ export class FeCertificadosRevisionComponent implements OnInit {
       return;
     }
     this.error.set(null);
+    this.noSalio.set(null);
     this.aviso.set(
       r.accion === 'aprobada'
         ? `La solicitud de ${s.negocio_nombre} salió para la entidad de certificación${r.solicitud.es_prueba ? ' (de prueba)' : ''}.`

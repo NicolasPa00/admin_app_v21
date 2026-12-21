@@ -235,9 +235,13 @@ describe('FeCertificadosRevisionComponent (cola de certificados por revisar)', (
       .flush({ success: true, message: '', data: { solicitudes: [], solo_pruebas: false } });
     f.detectChanges();
     expect(boton('Enviar de prueba')).toBeUndefined();
-    expect(el.querySelector('[role="alert"]')?.textContent).toContain(
+    const alerta = el.querySelector('[role="alert"]')?.textContent ?? '';
+    expect(alerta).toContain(
       'La solicitud de El Faro no salió: No se pudieron leer todos los datos de los PDF.',
     );
+    // No es un fallo de la cola: ni «No se pudo leer la cola» ni «Reintentar».
+    expect(alerta).not.toContain('No se pudo leer la cola');
+    expect(boton('Reintentar')).toBeUndefined();
   });
 
   it('devolver exige un motivo de 10 a 500 caracteres', () => {
