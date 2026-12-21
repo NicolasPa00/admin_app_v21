@@ -597,7 +597,8 @@ export class ReservasComponent {
 
   /** Una pose de la mascota oficial (WebP con fondo transparente, a 480 o 960 px de ancho). */
   protected mascota(pose: 'laptop' | 'guino' | 'sentado' | 'descanso', ancho: 480 | 960): string {
-    return this.assets.getAssetPath(`marca/pulpo-${pose}-${ancho}.webp`);
+    // Magma (2026-12-21): las mismas poses y medidas, en los colores de la marca.
+    return this.assets.getAssetPath(`marca/magma/pulpo-${pose}-${ancho}-magma.webp`);
   }
 
   /** Sin oficio por defecto: la página habla de ocho, así que el visitante elige el suyo. */
