@@ -396,7 +396,7 @@ describe('Bandeja — Enter envía, Shift+Enter hace salto de línea', () => {
     const ev = teclear(caja, { key: 'Enter' });
     expect(ev.defaultPrevented).toBe(true);
     expect(v.responder).toHaveBeenCalledTimes(1);
-    expect(v.responder).toHaveBeenCalledWith('c1', 'Hola, ya te ayudo');
+    expect(v.responder).toHaveBeenCalledWith('c1', 'Hola, ya te ayudo', undefined);
   });
 
   it('Shift+Enter NO envía y deja el salto de línea', async () => {

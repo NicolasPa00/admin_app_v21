@@ -194,9 +194,13 @@
   <aside class="bdj__lista-panel">
     <div class="bdj__buscador">
       <lucide-icon name="search" [size]="15" aria-hidden="true" />
+      <!-- La búsqueda la hace el servidor sobre todo el chat (2026-11-20 en catalogo_app): encuentra
+           a quien habló de algo aunque no sea su último mensaje. -->
       <input
+        #campoBusqueda
         type="search"
-        placeholder="Buscar una conversación"
+        [placeholder]="angosta() ? 'Buscar' : 'Buscar nombre, teléfono o lo que se habló'"
+        aria-label="Buscar por nombre, teléfono o cualquier palabra de los chats"
         [ngModel]="busqueda()"
         (ngModelChange)="busqueda.set($event)"
       />
@@ -229,6 +233,24 @@
           <span class="bdj__contador bdj__contador--alerta">{{ escaladas() }}</span>
         }
       </button>
+      <!-- «Ventana cerrada» (2026-11-20): esperaban y pasaron las 24 h. Ya no se les puede
+           escribir, así que no cuentan como «Esperan respuesta»; quedan aquí hasta «Ya me ocupé»
+           o hasta que el cliente vuelva a escribir. Solo sale si hay alguna. -->
+      @if (vencidas() > 0 || soloVencidas()) {
+        <button
+          type="button"
+          class="ui-filtro"
+          [class.ui-filtro--on]="soloVencidas()"
+          [attr.aria-pressed]="soloVencidas()"
+          title="Esperaban respuesta y pasaron las 24 horas: WhatsApp ya no deja escribirles."
+          (click)="alternarVencidas()"
+        >
+          Ventana cerrada
+          @if (vencidas() > 0) {
+            <span class="bdj__contador">{{ vencidas() }}</span>
+          }
+        </button>
+      }
     </div>
 
     <div class="bdj__scroll">
@@ -251,7 +273,9 @@
               ? 'Nada coincide con esa búsqueda.'
               : soloEscaladas()
                 ? 'Nada esperando respuesta. Todo lo lleva el asistente.'
-                : 'Todavía no hay conversaciones.'
+                : soloVencidas()
+                  ? 'Ninguna quedó con la ventana cerrada sin respuesta.'
+                  : 'Todavía no hay conversaciones.'
           }}
         </p>
       } @else {
@@ -264,6 +288,7 @@
                 [class.bdj__item--activa]="abierta() === c.id_conversacion"
                 [class.bdj__item--espera]="recuadroEspera(c)"
                 [attr.aria-label]="c.escalada ? quien(c) + ' — espera respuesta' : null"
+                [attr.data-conversacion]="c.id_conversacion"
                 (click)="abrir(c)"
               >
                 <span class="bdj__avatar" [class.bdj__avatar--espera]="c.escalada">
@@ -281,7 +306,15 @@
                     </span>
                   </span>
                   <span class="bdj__item-fila">
-                    <span class="bdj__item-texto">{{ vistaPrevia(c) }}</span>
+                    <!-- Buscando (2026-11-20): el mensaje que tiene lo buscado, no el último. -->
+                    @if (fragmentoBusqueda(c); as frag) {
+                      <span
+                        class="bdj__item-texto bdj__item-texto--coincide"
+                        [innerHTML]="frag"
+                      ></span>
+                    } @else {
+                      <span class="bdj__item-texto">{{ vistaPrevia(c) }}</span>
+                    }
                     <!-- Cuántos mensajes seguidos mandó sin que nadie contestara. Con uno solo
                          no se pinta: «1» al lado de un mensaje sin responder no dice nada que
                          no diga ya el propio mensaje. Desde dos, sí: es alguien insistiendo. -->
@@ -297,6 +330,14 @@
                     }
                   </span>
                   <span class="bdj__item-pie">
+                    @if (c.ventana_vencida && c.estado !== 'bloqueada') {
+                      <span
+                        class="bdj__item-vencida"
+                        title="Esperaba respuesta y pasaron las 24 horas"
+                      >
+                        Ventana cerrada
+                      </span>
+                    }
                     <!-- Cuánto queda para contestar con texto libre (2026-11-10). Cerrada, no se
                          pinta nada: la mayoría de los chats viejos lo están y sería ruido. -->
                     @if (ventanaDeLista(c); as v) {
@@ -500,9 +541,10 @@
           </span>
         }
 
-        @if (d.conversacion.escalada) {
+        @if (d.conversacion.escalada || d.conversacion.ventana_vencida) {
           <!-- No devuelve la conversación al asistente (ADR-023): solo deja de contar como
-               pendiente. Hace falta porque no todo se resuelve por el chat. -->
+               pendiente. Hace falta porque no todo se resuelve por el chat. Con la ventana cerrada
+               también: es lo que la saca de «Ventana cerrada». -->
           <button
             type="button"
             class="bdj__accion-hilo"
@@ -624,7 +666,27 @@
               class="bdj__msg"
               [class.bdj__msg--suyo]="esDeLaPersona(m)"
               [attr.data-mensaje]="m.id_mensaje"
+              [bdjDeslizarResponder]="sePuedeResponder(m)"
+              (deslizarResponder)="responderA(m)"
+              (dblclick)="responderConDobleClic($event, m)"
             >
+              @if (sePuedeResponder(m)) {
+                <!-- Responder citando este mensaje (2026-11-20). Con el dedo: deslizar la burbuja a
+                     la derecha (el ícono aparece detrás). Con el ratón: este botón, que se ve al
+                     pasar por encima, o doble clic en la burbuja (2026-12-18). Con el teclado: Tab. -->
+                <span class="bdj__msg-deslizar" aria-hidden="true">
+                  <lucide-icon name="reply" [size]="16" />
+                </span>
+                <button
+                  type="button"
+                  class="bdj__msg-responder"
+                  (click)="responderA(m)"
+                  aria-label="Responder a este mensaje"
+                  title="Responder"
+                >
+                  <lucide-icon name="reply" [size]="15" aria-hidden="true" />
+                </button>
+              }
               @if (m.cita; as c) {
                 <!-- Respondió a un mensaje (2026-11-11): la cita va encima, como en WhatsApp. Tocarla
                      lleva al original si ya está cargado en el hilo. -->
@@ -725,7 +787,9 @@
                   }
                 </div>
                 @if (a.caption) {
-                  <p class="bdj__msg-texto">{{ a.caption }}</p>
+                  <!-- Con el formato de WhatsApp, como el texto (QA 2026-11-11, H15). La función
+                       escapa el HTML antes de poner las marcas. -->
+                  <p class="bdj__msg-texto" [innerHTML]="textoDelHilo(a.caption)"></p>
                 }
               } @else if (m.eliminado) {
                 <!-- Lo borró quien lo escribió: el contenido ya no se guarda. -->
@@ -763,7 +827,7 @@
                 } @else {
                   <p
                     class="bdj__msg-texto"
-                    [innerHTML]="formatoWhatsapp(m.texto_boton || m.contenido)"
+                    [innerHTML]="textoDelHilo(m.texto_boton || m.contenido)"
                   ></p>
                 }
               }
@@ -897,7 +961,32 @@
       </dialog>
 
       <footer class="bdj__responder">
-        @if (!d.ventana.abierta) {
+        @if (d.conversacion.estado === 'bloqueada') {
+          <!-- Bloqueada (QA 2026-11-11, H2): ni caja, ni adjuntar, ni emojis, ni rápidas. El STOP
+               es un mensaje entrante y abre la ventana de 24 h: sin esto la caja aparecía justo
+               después de que el cliente pidiera la baja. El servidor también lo rechaza (409). -->
+          <div class="bdj__cerrada bdj__cerrada--bloqueo" role="status">
+            <lucide-icon name="bell-off" [size]="16" aria-hidden="true" />
+            <div>
+              <strong>No puedes escribirle.</strong>
+              @if (d.conversacion.bloqueada_por === 'cliente') {
+                Esta persona pidió la baja (STOP).
+              } @else {
+                Bloqueaste este número.
+              }
+            </div>
+            @if (d.conversacion.bloqueada_por !== 'cliente') {
+              <button
+                type="button"
+                class="btn btn--secondary btn--sm"
+                (click)="desbloquear()"
+                [disabled]="bloqueando()"
+              >
+                Desbloquear
+              </button>
+            }
+          </div>
+        } @else if (!d.ventana.abierta) {
           <!--
             La ventana de 24 h. Se avisa aquí y no después de escribir: Meta rechaza el texto
             libre pasado ese plazo, y descubrirlo con el párrafo redactado es la peor forma.
@@ -1009,6 +1098,46 @@
                 (click)="quitarAdjunto()"
                 aria-label="Quitar archivo"
                 title="Quitar archivo"
+              >
+                <lucide-icon name="x" [size]="15" aria-hidden="true" />
+              </button>
+            </div>
+          }
+
+          @if (respondiendoA(); as r) {
+            <!-- A qué mensaje responde lo que se escriba: sale citado en WhatsApp. -->
+            @let rc = citaDe(r);
+            <div
+              class="bdj__respondiendo"
+              [class.bdj__respondiendo--cliente]="r.direccion === 'entrante'"
+              role="status"
+            >
+              <lucide-icon
+                name="reply"
+                [size]="16"
+                class="bdj__respondiendo-icono"
+                aria-hidden="true"
+              />
+              <button
+                type="button"
+                class="bdj__respondiendo-cita"
+                (click)="irACita(rc)"
+                title="Ver el mensaje en el chat"
+              >
+                <span class="bdj__cita-quien">{{
+                  r.direccion === 'entrante'
+                    ? 'Respondiendo al cliente'
+                    : 'Respondiendo a tu mensaje'
+                }}</span>
+                <span class="bdj__respondiendo-texto">{{ textoCita(rc) }}</span>
+              </button>
+              <button
+                type="button"
+                class="bdj__icono"
+                (mousedown)="$event.preventDefault()"
+                (click)="quitarRespuesta()"
+                aria-label="No responder a este mensaje"
+                title="Quitar la cita"
               >
                 <lucide-icon name="x" [size]="15" aria-hidden="true" />
               </button>
