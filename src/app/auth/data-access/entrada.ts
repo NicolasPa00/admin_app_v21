@@ -129,9 +129,9 @@ export function destinoCuenta(seccion: string | null | undefined): string {
 }
 
 /** Apps del oficio con «Mis pagos» propia (`@escalapp/cuenta`, ADR-037 F3). Lista cerrada. */
-export type AppVuelta = 'restaurante' | 'celulares';
+export type AppVuelta = 'restaurante' | 'celulares' | 'reserva';
 
-const APPS_VUELTA: readonly AppVuelta[] = ['restaurante', 'celulares'];
+const APPS_VUELTA: readonly AppVuelta[] = ['restaurante', 'celulares', 'reserva'];
 
 /**
  * `/cuenta/pagos/<app>`: la vuelta de la pasarela de pago (Wompi) cuando se pagó desde la «Mis

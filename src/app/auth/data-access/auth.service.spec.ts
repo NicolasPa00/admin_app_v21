@@ -251,14 +251,14 @@ describe('AuthService', () => {
     });
 
     // ADR-037 fase 1: a dónde va cada quien tras entrar.
-    it('el dueño de negocios pasa por el Inicio, que salta a su app (saltarASuAppSiToca)', () => {
+    it('el dueño de negocios pasa por /entrar (que salta a su app o pregunta)', () => {
       service.currentUser.set({
         ...mockUser,
         negocios: [
           { id_negocio: 12, nombre: 'Pregonchos', roles: [{ id_rol: 2, descripcion: 'ADMINISTRADOR' }] },
         ],
       });
-      expect(service.destinoTrasEntrar()).toBe('/admin/dashboard');
+      expect(service.destinoTrasEntrar()).toBe('/entrar');
       // Los guards siguen con la portada de siempre: volver al panel no rebota a la app.
       expect(service.inicioDelPanel()).toBe('/admin/dashboard');
     });
@@ -282,10 +282,10 @@ describe('AuthService', () => {
       });
       service.guardarDestinoPendiente('/admin/mis-pagos?negocio=12');
       expect(service.destinoTrasEntrar()).toBe('/admin/mis-pagos?negocio=12');
-      expect(service.destinoTrasEntrar()).toBe('/admin/dashboard');
+      expect(service.destinoTrasEntrar()).toBe('/entrar');
       // Un destino que sale del sitio no se guarda.
       service.guardarDestinoPendiente('//otro.com');
-      expect(service.destinoTrasEntrar()).toBe('/admin/dashboard');
+      expect(service.destinoTrasEntrar()).toBe('/entrar');
     });
 
     it('los pasos van en orden: contraseña y luego Términos', () => {

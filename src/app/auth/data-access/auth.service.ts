@@ -6,7 +6,7 @@ import { Observable, of, tap, map, catchError, throwError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { esSoloContador, esSuperAdmin } from '../models/roles';
-import { esRutaInterna } from './entrada';
+import { RUTA_SELECTOR, esRutaInterna } from './entrada';
 
 /** Destino pedido por un enlace `/cuenta/...` antes del login (ver `destinoTrasEntrar`). */
 const CLAVE_DESTINO_PENDIENTE = 'escalapp_cuenta_destino';
@@ -526,6 +526,12 @@ export class AuthService {
     if (paso) return paso;
     const pedido = this.tomarDestinoPendiente();
     if (pedido) return pedido;
+    const user = this.currentUser();
+    // ADR-037 §3: el dueño (ni super admin ni solo contador) pasa por `/entrar`: un solo módulo →
+    // salta a esa app (y ella lo deja en SU panel); módulos distintos → «¿A qué negocio entras?».
+    if (!esSuperAdmin(user) && !esSoloContador(user) && (user?.negocios ?? []).length > 0) {
+      return RUTA_SELECTOR;
+    }
     // Quien es SOLO contador y acaba de iniciar sesión pasa por el Inicio, que lo manda al Portal
     // contable de su restaurante (o, sin restaurante, a «Mis empresas»). Sin la marca, no rebota.
     if (esSoloContador(this.currentUser()) && (this.currentUser()?.negocios ?? []).length > 0) {
