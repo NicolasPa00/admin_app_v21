@@ -14,6 +14,8 @@ export interface ConversacionBandeja {
   id_conversacion: string;
   id_negocio: number;
   estado: string;
+  /** «Este contacto lo atiendo yo»: el asistente nunca le contesta (salud de clientes, 4.3). */
+  solo_persona?: boolean;
   canal: string;
   /** El teléfono en el canal. Es el respaldo cuando la persona no está identificada. */
   id_externo: string;
@@ -34,8 +36,17 @@ export interface ConversacionBandeja {
   ultimo_direccion?: 'entrante' | 'saliente' | null;
   ultimo_tipo?: string | null;
   telefono_e164: string | null;
-  /** El bot dejó de contestar aquí y espera a una persona. La única urgencia de esta pantalla. */
+  /**
+   * El bot dejó de contestar aquí y espera a una persona. La única urgencia de esta pantalla.
+   * Desde 2026-11-20 exige además la ventana de 24 h abierta: pasada, es `ventana_vencida`.
+   */
   escalada: boolean;
+  /** Quedó esperando y ya pasaron las 24 h: no se le puede contestar con texto libre. */
+  ventana_vencida?: boolean;
+  /** Espera respuesta y nadie del negocio la ha abierto desde el último mensaje del cliente. */
+  sin_ver?: boolean;
+  /** Buscando: el mensaje más reciente que tiene lo buscado (2026-11-20). */
+  coincidencia?: CoincidenciaBusqueda | null;
   ultimo_texto: string | null;
   /**
    * Solo tiene sentido cuando `estado === 'bloqueada'`. Distingue una baja legal por
@@ -105,6 +116,11 @@ export interface MensajeBandeja {
    * false` si es anterior a la conexión y no está guardado.
    */
   cita?: CitaMensaje | null;
+  /**
+   * Se le puede «Responder» desde la Bandeja: ya salió por WhatsApp (tiene su id) y no está
+   * borrado (2026-11-20). Opcional: un backend anterior no lo manda y entonces no se ofrece.
+   */
+  citable?: boolean;
   /** Solo en pantalla: un archivo que se está subiendo y todavía no existe en el servidor. */
   local?: { url: string | null; estado: 'subiendo' | 'error'; error?: string };
 }
@@ -179,6 +195,12 @@ export interface ConfiguracionReactivacion {
   asistente_pausado?: boolean;
   /** Desde cuándo está en pausa (hora Bogotá). null si no lo está. */
   asistente_pausado_en?: string | null;
+  /** Cuándo vuelve solo («modo viaje», ADR-023 Enmienda 4). null = hasta que lo reanuden. */
+  asistente_pausa_hasta?: string | null;
+  /** Modo ensayo: en pausa, el asistente deja sugerencias en cada chat sin enviarlas. */
+  asistente_ensayo?: boolean;
+  /** Lo que recibe el cliente con el asistente en pausa o fuera de horario. null = nada. */
+  mensaje_ausencia?: string | null;
   /** El asistente no ofrece lo que no tenga insumos. Decisión aparte del control de caja. */
   asistente_mira_stock?: boolean;
   /** El control de inventario de caja: solo para avisar en pantalla de cómo se combinan. */
@@ -190,6 +212,14 @@ export interface ConfiguracionReactivacion {
    * el administrador (2026-10-27). Ausente en un backend anterior; sin él manda `puede_editar`.
    */
   puede_activar?: boolean;
+}
+
+/** Lo que contesta `POST /asistente-pausa`. */
+export interface EstadoPausa {
+  asistente_pausado: boolean;
+  asistente_pausado_en: string | null;
+  asistente_pausa_hasta?: string | null;
+  asistente_ensayo?: boolean;
 }
 
 export interface ConversacionBandejaDetalle {
@@ -212,10 +242,28 @@ export interface NegocioConConversaciones {
   nombre: string | null;
 }
 
+export interface CoincidenciaBusqueda {
+  id_mensaje: string;
+  creado_en: string;
+  direccion: 'entrante' | 'saliente';
+  texto: string;
+}
+
+/** Las cifras de los filtros, contadas en el servidor (la lista viene con tope). */
+export interface ResumenBandeja {
+  esperan: number;
+  sin_ver: number;
+  ventana_cerrada: number;
+}
+
 export interface BandejaListado {
   disponible: boolean;
   conversaciones: ConversacionBandeja[];
   negocios: NegocioConConversaciones[];
+  /** Ausente en un backend anterior al 2026-11-20. */
+  resumen?: ResumenBandeja;
+  /** Las palabras que buscó el servidor, ya normalizadas («play 5» → ["ps5"]), o null. */
+  busqueda?: string[] | null;
 }
 
 export interface RespuestaEncolada {

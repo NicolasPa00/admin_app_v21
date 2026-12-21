@@ -20,8 +20,12 @@ import {
 } from './personalidad-asistente/personalidad-asistente';
 import { FormsModule } from '@angular/forms';
 import { DatePipe, isPlatformBrowser } from '@angular/common';
+import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { PROVEEDOR_ICONOS_BANDEJA } from './bandeja.iconos';
+import { DeslizarResponderDirective } from './deslizar-responder.directive';
+import { fragmentoResaltado, resaltarHtml } from './resaltado';
+import { atajoEscrito, respuestaDelAtajo } from './atajo';
 import { MenuAcciones } from '../../../shared/menu-acciones/menu-acciones';
 
 import { BandejaService } from '../../data-access/bandeja.service';
@@ -45,8 +49,23 @@ import {
   ReportesConversacion,
   PreparacionAsistente,
   RespuestaRapida,
+  ResumenBandeja,
+  EstadoPausa,
 } from '../../models/bandeja.models';
 import { LoadingState } from '../../models/admin.models';
+
+/** Minúsculas y sin tildes: «Andrés» se encuentra buscando «andres» (QA 2026-11-11). */
+export function sinTildes(texto: string): string {
+  return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
+/**
+ * El chat se abre a pantalla completa con la MISMA consulta que lo pinta (`@mixin inmersivo` de
+ * bandeja.component.scss). Solo ahí «Atrás» del sistema debe volver a la lista: en escritorio, con
+ * los dos paneles, abrir y cerrar chats no toca el historial.
+ */
+const CONSULTA_PANTALLA_COMPLETA =
+  '(max-width: 48rem), (hover: none) and (pointer: coarse) and (max-width: 85.4rem)';
 
 /** Las pestañas de la ventana «Tu asistente». */
 type PestanaAsistente = 'revision' | 'ajustes' | 'informe';
@@ -55,7 +74,8 @@ type PestanaAsistente = 'revision' | 'ajustes' | 'informe';
 type EstadoArchivo =
   | { estado: 'cargando' }
   | { estado: 'listo'; url: string }
-  | { estado: 'error'; mensaje: string };
+  /** `reintentable`: falló la red o el servidor, no caducó en WhatsApp (410). */
+  | { estado: 'error'; mensaje: string; reintentable: boolean };
 
 /** Una línea del hilo: un mensaje, o el aviso de que el asistente retomó la conversación. */
 type ItemHilo =
@@ -416,6 +436,7 @@ const SIN_TEXTO: Record<string, { icono: string; texto: string }> = {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DeslizarResponderDirective,
     FormsModule,
     DatePipe,
     LucideAngularModule,
@@ -430,7 +451,10 @@ const SIN_TEXTO: Record<string, { icono: string; texto: string }> = {
   host: {
     '(document:pointerdown)': 'alTocarFuera($event); menu.clicFuera($event)',
     '(window:resize)': 'menu.cerrar(false)',
-    '(document:keydown.escape)': 'emojisAbierto.set(false)',
+    // Escape quita UNA capa por vez (QA 2026-11-11, traído de catalogo_app el 2026-12-21).
+    '(document:keydown.escape)': 'alEscape($event)',
+    // «Atrás» del sistema con el chat a pantalla completa vuelve a la lista (QA 2026-11-11, H5).
+    '(window:popstate)': 'alAtras()',
   },
   templateUrl: './bandeja.component.html',
   // Dos hojas: la de siempre y la del compositor/ventana de 24 h (2026-11-10, traídas de
@@ -442,6 +466,7 @@ export class BandejaComponent implements OnInit, OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly pantallaAncha = inject(PantallaAnchaService);
   private readonly toast = inject(ToastService);
+  private readonly router = inject(Router, { optional: true });
   /** ¿Esta instancia tiene pedido el ancho completo al layout? Para soltarlo una sola vez. */
   private anchoPedido = false;
   /**
@@ -464,7 +489,34 @@ export class BandejaComponent implements OnInit, OnDestroy {
 
   readonly conversaciones = signal<ConversacionBandeja[]>([]);
   readonly soloEscaladas = signal(false);
+  /** «Ventana cerrada»: esperaban y pasaron las 24 h sin respuesta (2026-11-20). */
+  readonly soloVencidas = signal(false);
   readonly busqueda = signal('');
+  /**
+   * Lo que se le pidió al servidor (2026-11-20): la búsqueda ya no filtra solo lo cargado, busca
+   * en todos los mensajes del chat. Va con ~300 ms de espera para no pedir una lista por tecla.
+   */
+  readonly busquedaAplicada = signal('');
+  /** Las palabras que el servidor buscó, normalizadas («play 5» → ["ps5"]); para resaltar. */
+  readonly palabrasBuscadas = signal<string[]>([]);
+  /** Las cifras de los filtros, contadas en el servidor. `null` con un backend anterior. */
+  readonly resumen = signal<ResumenBandeja | null>(null);
+  /** Al abrir desde un resultado de búsqueda, el mensaje que coincidió: se lleva el hilo hasta él. */
+  private irAMensaje: string | null = null;
+  private esperaBusqueda: ReturnType<typeof setTimeout> | null = null;
+  private readonly lanzarBusqueda = effect(() => {
+    const q = this.busqueda().trim();
+    if (!isPlatformBrowser(this.platformId)) return;
+    if (this.esperaBusqueda) clearTimeout(this.esperaBusqueda);
+    this.esperaBusqueda = setTimeout(
+      () => {
+        if (untracked(this.busquedaAplicada) === q) return;
+        this.busquedaAplicada.set(q);
+        untracked(() => this.cargar(true));
+      },
+      q ? 300 : 0,
+    );
+  });
 
   /**
    * Negocio activo, o `null` para «todos».
@@ -589,6 +641,25 @@ export class BandejaComponent implements OnInit, OnDestroy {
   }
 
   /** La vista previa de la lista: «📷 Foto» en vez de «[image]», y «Tú: » si lo último fue nuestro. */
+  /**
+   * La hora de la fila como en WhatsApp (2026-12-18 en catalogo_app): «17:25» hoy, «Ayer», el día
+   * de la semana si fue esta semana y la fecha si es más vieja. La fecha completa va en el `title`.
+   */
+  fechaLista(c: ConversacionBandeja): string {
+    const iso = c.ultimo_mensaje_en || c.creado_en;
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const hoy = new Date(this.ahora());
+    const inicio = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const dias = Math.round((inicio(hoy) - inicio(d)) / 86400000);
+    const dos = (n: number) => String(n).padStart(2, '0');
+    if (dias <= 0) return `${dos(d.getHours())}:${dos(d.getMinutes())}`;
+    if (dias === 1) return 'Ayer';
+    if (dias < 7) return ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][d.getDay()];
+    return `${dos(d.getDate())}/${dos(d.getMonth() + 1)}`;
+  }
+
   vistaPrevia(c: ConversacionBandeja): string {
     const tipo = c.ultimo_tipo ?? '';
     const texto = (c.ultimo_texto ?? '').trim();
@@ -1268,21 +1339,174 @@ export class BandejaComponent implements OnInit, OnDestroy {
   // ── Pausa de emergencia (2026-10-04: Zona Burger sin papas) ─────────────────────────────
   readonly cambiandoPausa = signal(false);
   readonly pausado = computed(() => this.config()?.asistente_pausado === true);
+  /**
+   * Modo ensayo (salud de clientes, 4.1; en la consola desde 2026-12-21): con el asistente en
+   * pausa, deja en cada chat la respuesta que habría dado, punteada y sin enviar.
+   */
+  readonly enEnsayo = computed(() => this.pausado() && this.config()?.asistente_ensayo === true);
+
+  /**
+   * ¿Puede esta persona pausar y reanudar el asistente? Basta con tener el módulo de WhatsApp
+   * (2026-10-27); los ajustes siguen pidiendo `puede_editar`. Un backend anterior no manda el
+   * campo, y entonces se cae al permiso de antes para no abrir nada por accidente.
+   */
+  readonly puedeActivar = computed(() => {
+    const c = this.config();
+    if (!c) return false;
+    return c.puede_activar ?? c.puede_editar === true;
+  });
+
+  /** «¿Cuándo vuelve solo?» (ADR-023 Enmienda 4): la pausa se levanta sola a esa hora. */
+  readonly opcionesRegreso: ReadonlyArray<{ valor: string; label: string }> = [
+    { valor: '1h', label: 'En 1 hora' },
+    { valor: '3h', label: 'En 3 horas' },
+    { valor: 'manana', label: 'Mañana a las 8 a. m.' },
+    { valor: '3d', label: 'En 3 días' },
+    { valor: '7d', label: 'En una semana' },
+  ];
+  readonly regresoElegido = signal('');
+
+  private horaDeRegreso(valor: string): string | null {
+    const d = new Date();
+    switch (valor) {
+      case '1h':
+        d.setHours(d.getHours() + 1);
+        break;
+      case '3h':
+        d.setHours(d.getHours() + 3);
+        break;
+      case 'manana':
+        d.setDate(d.getDate() + 1);
+        d.setHours(8, 0, 0, 0);
+        break;
+      case '3d':
+        d.setDate(d.getDate() + 3);
+        break;
+      case '7d':
+        d.setDate(d.getDate() + 7);
+        break;
+      default:
+        return null;
+    }
+    return d.toISOString();
+  }
+
+  /** Guarda lo que devolvió el servidor sobre la pausa, sin perder lo demás de la configuración. */
+  private aplicarPausa(
+    c: ConfiguracionReactivacion,
+    r: EstadoPausa | null,
+    pausado: boolean,
+    ensayo: boolean,
+  ): void {
+    this.config.set({
+      ...c,
+      asistente_pausado: r?.asistente_pausado ?? pausado,
+      asistente_pausado_en:
+        r?.asistente_pausado_en ?? (pausado ? (c.asistente_pausado_en ?? null) : null),
+      asistente_pausa_hasta: r?.asistente_pausa_hasta ?? null,
+      asistente_ensayo: r?.asistente_ensayo ?? ensayo,
+    });
+  }
+
+  /** Enciende o apaga el modo ensayo sin levantar la pausa ni tocar la hora de regreso. */
+  alternarEnsayo(ensayo: boolean): void {
+    const c = this.config();
+    if (!c || !this.pausado() || !this.puedeActivar() || this.cambiandoPausa()) return;
+    this.cambiandoPausa.set(true);
+    this.service
+      .pausarAsistente(c.id_negocio, true, c.asistente_pausa_hasta ?? null, ensayo)
+      .subscribe({
+        next: (r) => {
+          this.cambiandoPausa.set(false);
+          this.aplicarPausa(c, r, true, ensayo);
+          this.toast.exito(
+            ensayo
+              ? 'Modo ensayo: les contestas tú y el asistente te deja sugerencias en cada chat.'
+              : 'Modo ensayo apagado: el asistente sigue en pausa, sin sugerencias.',
+          );
+        },
+        error: (err) => {
+          this.cambiandoPausa.set(false);
+          this.toast.errorHttp(err, 'No se pudo cambiar el modo ensayo.');
+        },
+      });
+  }
+
+  /** Pone (o quita, con «nunca») la hora a la que el asistente vuelve solo. Conserva el ensayo. */
+  ponerRegreso(valor: string): void {
+    const c = this.config();
+    if (!c || !this.pausado() || !this.puedeActivar() || this.cambiandoPausa()) return;
+    this.regresoElegido.set(valor);
+    const hasta = this.horaDeRegreso(valor);
+    this.cambiandoPausa.set(true);
+    this.service.pausarAsistente(c.id_negocio, true, hasta, this.enEnsayo()).subscribe({
+      next: (r) => {
+        this.cambiandoPausa.set(false);
+        this.regresoElegido.set('');
+        this.aplicarPausa(c, r, true, this.enEnsayo());
+        this.toast.exito(
+          hasta
+            ? 'Listo: el asistente vuelve a contestar solo a esa hora.'
+            : 'El asistente sigue en pausa hasta que lo reanudes.',
+        );
+      },
+      error: (err) => {
+        this.cambiandoPausa.set(false);
+        this.regresoElegido.set('');
+        this.toast.errorHttp(err, 'No se pudo cambiar la hora de regreso del asistente.');
+      },
+    });
+  }
+
+  /** «Usar» en una sugerencia del ensayo: la pone en la caja para revisarla y enviarla. */
+  usarSugerencia(m: MensajeBandeja): void {
+    if (m.origen !== 'ensayo' || !m.contenido) return;
+    this.borrador.set(m.contenido);
+    queueMicrotask(() => this.cajaTexto()?.nativeElement.focus());
+  }
+
+  // ── Mensaje de ausencia (ADR-023 Enmienda 4) ──
+  readonly ausenciaTexto = signal('');
+  readonly guardandoAusencia = signal(false);
+  readonly ausenciaSucia = computed(() => {
+    const c = this.config();
+    if (!c) return false;
+    return this.ausenciaTexto().trim() !== (c.mensaje_ausencia ?? '').trim();
+  });
+
+  guardarAusencia(): void {
+    const c = this.config();
+    if (!c || !this.ausenciaSucia() || this.guardandoAusencia()) return;
+    const texto = this.ausenciaTexto().trim();
+    this.guardandoAusencia.set(true);
+    this.service.guardarMensajeAusencia(c.id_negocio, texto || null).subscribe({
+      next: () => {
+        this.guardandoAusencia.set(false);
+        this.config.set({ ...c, mensaje_ausencia: texto || null });
+        this.ausenciaTexto.set(texto);
+        this.toast.exito(
+          texto
+            ? 'Listo: tus clientes recibirán este mensaje cuando el asistente no esté.'
+            : 'Mensaje de ausencia apagado.',
+        );
+      },
+      error: (err) => {
+        this.guardandoAusencia.set(false);
+        this.toast.errorHttp(err, 'No se pudo guardar el mensaje de ausencia.');
+      },
+    });
+  }
 
   /** Pausa o reanuda el asistente de este negocio. Un clic: es para emergencias. */
   alternarPausa(): void {
     const c = this.config();
-    if (!c || !c.puede_editar || this.cambiandoPausa()) return;
+    if (!c || !this.puedeActivar() || this.cambiandoPausa()) return;
     const pausar = !this.pausado();
     this.cambiandoPausa.set(true);
     this.service.pausarAsistente(c.id_negocio, pausar).subscribe({
       next: (r) => {
         this.cambiandoPausa.set(false);
-        this.config.set({
-          ...c,
-          asistente_pausado: r?.asistente_pausado ?? pausar,
-          asistente_pausado_en: r?.asistente_pausado_en ?? null,
-        });
+        this.aplicarPausa(c, r, pausar, false);
         this.toast.exito(
           pausar
             ? 'Asistente en pausa: no le contesta a nadie. Los mensajes te llegan aquí.'
@@ -1376,7 +1600,18 @@ export class BandejaComponent implements OnInit, OnDestroy {
     () => this.negocioFijo() === null && this.negocios().length > 1,
   );
 
-  readonly escaladas = computed(() => this.conversaciones().filter((c) => c.escalada).length);
+  readonly escaladas = computed(
+    () => this.resumen()?.esperan ?? this.conversaciones().filter((c) => c.escalada).length,
+  );
+  /** Cuántas quedaron con la ventana cerrada sin respuesta (contado en el servidor). */
+  readonly vencidas = computed(() => this.resumen()?.ventana_cerrada ?? 0);
+
+  /**
+   * Una conversación bloqueada (STOP del cliente o bloqueo del negocio) no tiene ventana a la que
+   * escribir (QA 2026-11-11, H2): el pie no enseña la caja, y el servidor contesta 409 aunque
+   * llegara un envío.
+   */
+  readonly bloqueada = computed(() => this.detalle()?.conversacion.estado === 'bloqueada');
 
   // ── El panel sin conversación abierta (2026-12-06) ─────────────────────────────────────────
   // Era un vacío blanco con «Elige una conversación». Ahora lleva el papel del chat, el isotipo
@@ -1444,6 +1679,9 @@ export class BandejaComponent implements OnInit, OnDestroy {
   /** ¿Lleva el recuadro? Espera respuesta, estamos en «Todos» y no se ha abierto desde su último mensaje. */
   recuadroEspera(c: ConversacionBandeja): boolean {
     if (!c.escalada || this.soloEscaladas()) return false;
+    // Desde 2026-11-20 «visto» lo guarda el servidor al abrir el chat (`vista_en`), para todo el
+    // negocio y no solo en este navegador. Lo local queda de respaldo con un backend anterior.
+    if (c.sin_ver !== undefined) return c.sin_ver;
     const visto = this.vistas()[c.id_conversacion];
     return !visto || visto !== String(c.ultimo_mensaje_en ?? c.creado_en);
   }
@@ -1476,14 +1714,20 @@ export class BandejaComponent implements OnInit, OnDestroy {
   }
 
   readonly visibles = computed(() => {
-    const q = this.busqueda().trim().toLowerCase();
-    const lista = q
-      ? this.conversaciones().filter((c) =>
-          `${this.quien(c)} ${c.perfil_nombre ?? ''} ${c.id_externo} ${c.ultimo_texto ?? ''}`
-            .toLowerCase()
-            .includes(q),
-        )
-      : this.conversaciones();
+    const q = sinTildes(this.busqueda().trim());
+    // Si el servidor ya buscó ESTO, la lista llega filtrada (por cualquier mensaje del chat): no
+    // se vuelve a filtrar aquí, o desaparecería quien solo coincide en un mensaje viejo. Mientras
+    // se escribe (los ~300 ms de espera) se filtra lo que hay, para que responda al instante.
+    const servidor =
+      this.busquedaAplicada() === this.busqueda().trim() && this.palabrasBuscadas().length > 0;
+    const lista =
+      q && !servidor
+        ? this.conversaciones().filter((c) =>
+            sinTildes(
+              `${this.quien(c)} ${c.perfil_nombre ?? ''} ${c.id_externo} ${c.ultimo_texto ?? ''}`,
+            ).includes(q),
+          )
+        : this.conversaciones();
     // Por fecha, como siempre: anclar arriba las que esperan respuesta se probó y se retiró el
     // mismo día (2026-10-02) — muchas «esperaban» solo un «gracias». Se distinguen por el recuadro.
     return lista;
@@ -1492,6 +1736,7 @@ export class BandejaComponent implements OnInit, OnDestroy {
   readonly puedeEnviar = computed(
     () =>
       !this.enviando() &&
+      !this.bloqueada() &&
       (this.borrador().trim().length > 0 || this.adjunto() !== null) &&
       this.ventanaViva().abierta,
   );
@@ -1527,6 +1772,7 @@ export class BandejaComponent implements OnInit, OnDestroy {
           this.recogerMin.set(c.tiempo_recoger_min ?? null);
           this.recogerMax.set(c.tiempo_recoger_max ?? null);
           this.infoTexto.set(c.info_asistente ?? '');
+          this.ausenciaTexto.set(c.mensaje_ausencia ?? '');
           this.domicilioMin.set(c.domicilio_valor_min ?? null);
           this.domicilioMax.set(c.domicilio_valor_max ?? null);
           this.domicilioNota.set(c.domicilio_nota ?? '');
@@ -1843,6 +2089,8 @@ export class BandejaComponent implements OnInit, OnDestroy {
     this.liberarArchivos();
     if (this.temporizador) clearInterval(this.temporizador);
     if (this.reloj) clearInterval(this.reloj);
+    if (this.esperaBusqueda) clearTimeout(this.esperaBusqueda);
+    this.quitarEntradaAlSalir();
     if (isPlatformBrowser(this.platformId)) {
       document.removeEventListener('visibilitychange', this.alVolverALaPestana);
       this.consultaAngosta?.removeEventListener?.('change', this.alCambiarAncho);
@@ -1875,23 +2123,34 @@ export class BandejaComponent implements OnInit, OnDestroy {
 
   cargar(silencioso = false): void {
     if (!silencioso) this.estado.set('loading');
-    this.error.set(null);
+    // Un refresco silencioso que falla no toca el estado: si borrara el mensaje, quedaría el
+    // botón «Reintentar» solo, sin decir qué pasó (visto en catalogo_app con la red caída).
+    if (!silencioso) this.error.set(null);
 
     this.service
       .getConversaciones({
         solo_escaladas: this.soloEscaladas(),
+        solo_vencidas: this.soloVencidas(),
         id_negocio: this.negocioActivo() ?? undefined,
-        // 60 y no 30: la búsqueda filtra lo que llegó, y con 30 un chat de ayer ya no aparecía.
         limite: LIMITE_LISTA,
+        // La búsqueda la hace el servidor sobre todo el chat (2026-11-20).
+        q: this.busquedaAplicada() || undefined,
       })
       .subscribe({
         next: (data) => {
           this.sinModulo.set(!data.disponible);
+          this.palabrasBuscadas.set(data.busqueda ?? []);
+          this.resumen.set(data.resumen ?? null);
           this.conversaciones.set(data.conversaciones);
           this.abrirLaInicial(data.conversaciones);
           // Solo cuando se ven todos: filtrando por uno, la consulta ya viene acotada y
           // quedaría una sola pastilla, sin forma de volver.
-          if (this.negocioActivo() === null && !this.soloEscaladas()) {
+          if (
+            this.negocioActivo() === null &&
+            !this.soloEscaladas() &&
+            !this.soloVencidas() &&
+            !this.busquedaAplicada()
+          ) {
             this.negocios.set(data.negocios ?? []);
           }
           this.estado.set('success');
@@ -1929,17 +2188,230 @@ export class BandejaComponent implements OnInit, OnDestroy {
 
   alternarEscaladas(): void {
     this.soloEscaladas.update((v) => !v);
+    this.soloVencidas.set(false);
     this.cerrar();
     this.cargar();
   }
 
+  /** «Ventana cerrada»: las que esperaban y ya no se les puede escribir. Excluye a «Esperan». */
+  alternarVencidas(): void {
+    this.soloVencidas.update((v) => !v);
+    this.soloEscaladas.set(false);
+    this.cerrar();
+    this.cargar();
+  }
+
+  /** El trozo del mensaje que coincidió con la búsqueda, con lo buscado resaltado (HTML seguro). */
+  fragmentoBusqueda(c: ConversacionBandeja): string | null {
+    const co = c.coincidencia;
+    if (!co?.texto || !this.palabrasBuscadas().length) return null;
+    const f = fragmentoResaltado(this.sinMarcas(co.texto), this.palabrasBuscadas());
+    return co.direccion === 'saliente' ? `Tú: ${f}` : f;
+  }
+
+  /** El texto del hilo con lo buscado resaltado, mientras haya una búsqueda puesta. */
+  textoDelHilo(texto: string | null | undefined): string {
+    const html = this.formatoWhatsapp(texto);
+    return this.palabrasBuscadas().length ? resaltarHtml(html, this.palabrasBuscadas()) : html;
+  }
+
+  /**
+   * Abierto desde un resultado de búsqueda: lleva el hilo al mensaje que coincidió. Si está más
+   * arriba de lo cargado, trae páginas anteriores (hasta 5, para no vaciar un chat enorme).
+   */
+  private llevarAMensaje(idMensaje: string, intentos = 5): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    setTimeout(() => {
+      if (this.irAMensaje !== idMensaje) return;
+      const el = document.querySelector<HTMLElement>(`[data-mensaje="${CSS.escape(idMensaje)}"]`);
+      if (el) {
+        this.irAMensaje = null;
+        el.scrollIntoView({ block: 'center' });
+        el.classList.add('bdj__msg--resaltado');
+        setTimeout(() => el.classList.remove('bdj__msg--resaltado'), 2400);
+        return;
+      }
+      if (intentos > 0 && this.hayAnteriores() && !this.cargandoAnteriores()) {
+        this.cargarAnteriores();
+        this.esperarAnteriores(() => this.llevarAMensaje(idMensaje, intentos - 1));
+      } else {
+        this.irAMensaje = null;
+      }
+    });
+  }
+
+  /** Llama a `listo` cuando termina de traer la página anterior (o falla). */
+  private esperarAnteriores(listo: () => void, vueltas = 50): void {
+    setTimeout(() => {
+      if (this.cargandoAnteriores() && vueltas > 0) this.esperarAnteriores(listo, vueltas - 1);
+      else listo();
+    }, 100);
+  }
+
+  // ── Lo escrito y no enviado, por conversación (QA 2026-11-11, J3) ──
+  // Antes abrir otra conversación o cerrar el chat lo tiraba; con Escape cerrando el chat se
+  // perdería a menudo. Vive SOLO en memoria: puede tener datos personales, y en un equipo que
+  // comparten varios no debe quedar en el navegador. Se pierde al recargar la página.
+  private readonly borradores = signal<Record<string, string>>({});
+
+  /** Guarda el borrador de la conversación abierta (o lo olvida si está vacío). */
+  private guardarBorrador(): void {
+    const id = this.abierta();
+    if (!id) return;
+    const texto = this.borrador();
+    this.borradores.update((b) => {
+      const { [id]: _previo, ...resto } = b;
+      return texto.trim() ? { ...resto, [id]: texto } : resto;
+    });
+  }
+
+  /** El borrador guardado de una conversación, o vacío. */
+  borradorDe(id: string): string {
+    return this.borradores()[id] ?? '';
+  }
+
+  // ── «Atrás» del sistema con el chat a pantalla completa (QA 2026-11-11, H5) ──
+  // En el celular y la tableta el chat tapa la lista, y «Atrás» sacaba del panel. Al abrir se
+  // añade una entrada al historial con la MISMA URL (el router no la ve: guarda su estado en
+  // `history.state`, que se conserva) y «Atrás» la quita y vuelve a la lista. En escritorio, con
+  // los dos paneles, no se toca el historial.
+
+  /** Hay una entrada nuestra en el historial por el chat abierto. */
+  private entradaHistorial = false;
+
+  private pantallaCompleta(): boolean {
+    if (!isPlatformBrowser(this.platformId) || typeof window.matchMedia !== 'function')
+      return false;
+    return window.matchMedia(CONSULTA_PANTALLA_COMPLETA).matches;
+  }
+
+  private anotarEnHistorial(id: string): void {
+    if (!this.pantallaCompleta()) return;
+    const estado = { ...(history.state ?? {}), bdjChat: id };
+    // Si la entrada actual ya es de un chat, se reutiliza: apilar otra obligaría a pulsar «Atrás»
+    // dos veces (QA 2026-11-11, N1).
+    if (this.entradaHistorial || (history.state as { bdjChat?: string } | null)?.bdjChat) {
+      this.entradaHistorial = true;
+      history.replaceState(estado, '');
+    } else {
+      history.pushState(estado, '');
+      this.entradaHistorial = true;
+    }
+  }
+
+  /**
+   * Al desaparecer la Bandeja con un chat abierto a pantalla completa, su entrada del historial
+   * quedaba huérfana y hacían falta dos «Atrás». Se quita con `history.back()` SOLO si no hay una
+   * navegación del router en curso y la entrada actual sigue siendo la nuestra: si el usuario se va
+   * a otra pantalla, un `back()` aquí le desharía la navegación.
+   */
+  private quitarEntradaAlSalir(): void {
+    if (!this.entradaHistorial || !isPlatformBrowser(this.platformId)) return;
+    this.entradaHistorial = false;
+    if (this.router?.currentNavigation()) return;
+    if ((history.state as { bdjChat?: string } | null)?.bdjChat) history.back();
+  }
+
+  /** `popstate`: si se quitó nuestra entrada con el chat abierto, se cierra sin tocar el historial. */
+  alAtras(): void {
+    if (!this.entradaHistorial) return;
+    if ((history.state as { bdjChat?: string } | null)?.bdjChat) return;
+    this.entradaHistorial = false;
+    if (this.abierta()) this.cerrar();
+  }
+
+  /** El campo de búsqueda de la lista: Escape lo vacía antes de cerrar nada. */
+  private readonly campoBusqueda = viewChild<ElementRef<HTMLInputElement>>('campoBusqueda');
+
+  /**
+   * Escape, con UN orden (QA 2026-11-11, H3/H4/J4; traído de catalogo_app el 2026-12-21): cierra
+   * lo que esté más arriba y nada más. Cada Escape quita una capa; el último cierra el chat sin
+   * perder lo escrito (queda en `borradores`).
+   *
+   *   0. No hace nada si otro ya lo usó (la caja cierra así las respuestas rápidas), si se está
+   *      componiendo con un IME, si el visor está abierto (lo cierra su `<dialog>`) o si la tecla
+   *      salió de una ventana o un menú: esos se cierran solos con su propio `keydown.escape`.
+   *   1. Lo que flota sobre el chat: emojis, respuestas rápidas.
+   *   2. La búsqueda con texto, si el foco está en ella.
+   *   3. La cita elegida para responder.
+   *   4. El chat. No con un archivo adjunto a medio mandar ni mientras se envía.
+   */
+  alEscape(evento: Event): void {
+    const ev = evento as KeyboardEvent;
+    if (ev.defaultPrevented || ev.isComposing) return;
+    if (this.visorDialogo()?.nativeElement.open) return;
+    const origen = ev.target as Element | null;
+    if (origen?.closest?.('dialog, [role="dialog"], [role="menu"], .bdj-modal, .es-modal')) return;
+    if (this.gestionRapidas() || this.confirmandoBloqueo() || this.menu.abierto()) return;
+
+    if (this.emojisAbierto() || this.mostrandoRapidas()) {
+      ev.preventDefault();
+      this.emojisAbierto.set(false);
+      if (this.mostrandoRapidas()) {
+        this.rapidasAbierto.set(false);
+        this.rapidasDescartadas.set(this.borrador());
+      }
+      return;
+    }
+
+    const campo = this.campoBusqueda()?.nativeElement;
+    if (campo && document.activeElement === campo && this.busqueda()) {
+      ev.preventDefault();
+      this.busqueda.set('');
+      return;
+    }
+
+    // La cita elegida se quita antes que el chat: es la capa que está encima de la caja.
+    if (this.respondiendoA()) {
+      ev.preventDefault();
+      this.respondiendoA.set(null);
+      return;
+    }
+
+    const id = this.abierta();
+    if (id && !this.enviando() && !this.adjunto()) {
+      ev.preventDefault();
+      this.cerrar();
+      this.enfocarFila(id);
+    }
+  }
+
+  /** Tras cerrar el chat con el teclado, el foco vuelve a su fila (o al buscador si no se ve). */
+  private enfocarFila(id: string): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    setTimeout(() => {
+      const fila = document.querySelector<HTMLElement>(`[data-conversacion="${CSS.escape(id)}"]`);
+      (fila ?? this.campoBusqueda()?.nativeElement)?.focus();
+    });
+  }
+
   abrir(conversacion: ConversacionBandeja): void {
     this.cerrarVisor();
-    if (this.abierta() !== conversacion.id_conversacion) this.liberarArchivos();
+    const cambia = this.abierta() !== conversacion.id_conversacion;
+    if (cambia) {
+      this.liberarArchivos();
+      this.guardarBorrador();
+      this.borrador.set(this.borradorDe(conversacion.id_conversacion));
+      // La cita es de ESA conversación: no viaja a otra.
+      this.respondiendoA.set(null);
+    }
     this.marcarVista(conversacion);
+    // Abrir la deja vista y atendida para todo el negocio (lo guarda el servidor al pedir el
+    // detalle; decisión del dueño 2026-11-20): sale ya de «Esperan respuesta» en la fila. El
+    // siguiente sondeo trae la cifra real.
+    if (conversacion.sin_ver || conversacion.escalada) {
+      this.conversaciones.update((l) =>
+        l.map((c) =>
+          c.id_conversacion === conversacion.id_conversacion
+            ? { ...c, sin_ver: false, escalada: false }
+            : c,
+        ),
+      );
+    }
+    this.irAMensaje = conversacion.coincidencia?.id_mensaje ?? null;
     this.abierta.set(conversacion.id_conversacion);
+    this.anotarEnHistorial(conversacion.id_conversacion);
     this.errorEnvio.set(null);
-    this.borrador.set('');
     this.quitarAdjunto();
     this.locales.set([]);
     this.hayAnteriores.set(false);
@@ -1950,7 +2422,10 @@ export class BandejaComponent implements OnInit, OnDestroy {
     this.confirmandoBloqueo.set(false);
     this.motivoBloqueo.set('');
     this.errorBloqueo.set(null);
-    this.cargarHilo(conversacion.id_conversacion);
+    const objetivo = this.irAMensaje;
+    this.cargarHilo(conversacion.id_conversacion, false, () => {
+      if (objetivo) this.llevarAMensaje(objetivo);
+    });
   }
 
   private cargarHilo(id: string, silencioso = false, alTerminar?: () => void): void {
@@ -2028,7 +2503,13 @@ export class BandejaComponent implements OnInit, OnDestroy {
             : err?.status === 413
               ? 'Es demasiado grande para mostrarlo aquí.'
               : 'No se pudo cargar el archivo.';
-        this.archivos.update((a) => ({ ...a, [idMensaje]: { estado: 'error', mensaje } }));
+        // Caducado (410) o demasiado grande (413) no se arreglan reintentando; lo demás (red,
+        // servidor, Meta lento) sí.
+        const reintentable = err?.status !== 410 && err?.status !== 413;
+        this.archivos.update((a) => ({
+          ...a,
+          [idMensaje]: { estado: 'error', mensaje, reintentable },
+        }));
       },
     });
   }
@@ -2043,6 +2524,19 @@ export class BandejaComponent implements OnInit, OnDestroy {
   errorArchivo(m: MensajeBandeja): string | null {
     const a = this.archivos()[m.id_mensaje];
     return a?.estado === 'error' ? a.mensaje : null;
+  }
+
+  /** «Reintentar» solo cuando tiene arreglo: un archivo caducado o enorme no lo tiene. */
+  puedeReintentarArchivo(m: MensajeBandeja): boolean {
+    const a = this.archivos()[m.id_mensaje];
+    return a?.estado === 'error' && a.reintentable;
+  }
+
+  /** Vuelve a pedir un archivo que falló por la red o el servidor (QA 2026-11-11). */
+  reintentarArchivo(m: MensajeBandeja): void {
+    const id = this.abierta();
+    if (!id || !this.puedeReintentarArchivo(m)) return;
+    this.cargarArchivo(id, m.id_mensaje);
   }
 
   cargandoArchivo(m: MensajeBandeja): boolean {
@@ -2186,7 +2680,7 @@ export class BandejaComponent implements OnInit, OnDestroy {
       next: () => {
         this.detalle.set({
           ...actual,
-          conversacion: { ...actual.conversacion, escalada: false },
+          conversacion: { ...actual.conversacion, escalada: false, ventana_vencida: false },
         });
         this.cargar(true);
       },
@@ -2218,6 +2712,30 @@ export class BandejaComponent implements OnInit, OnDestroy {
    * Abre (o cierra) el modal «Reportar usuario». Reportar bloquea al usuario —el asistente deja
    * de contestarle—, así que no debe salir de un solo clic: pasa por este modal.
    */
+  /**
+   * «Lo atiendo yo siempre» (salud de clientes, 4.3; en la consola desde 2026-12-21): familia,
+   * proveedores, amigos. El asistente nunca le contesta a ese contacto, y se deshace igual.
+   */
+  marcarSoloPersona(activo: boolean): void {
+    const actual = this.detalle();
+    if (!actual) return;
+    this.service.marcarSoloPersona(actual.conversacion.id_conversacion, activo).subscribe({
+      next: () => {
+        this.cargarHilo(actual.conversacion.id_conversacion, true);
+        this.cargar(true);
+        this.toast.exito(
+          activo
+            ? 'Listo: el asistente no le contestará a este contacto.'
+            : 'El asistente puede volver a atender este contacto.',
+        );
+      },
+      error: (err) =>
+        this.errorEnvio.set(
+          err?.error?.message ?? 'No se pudo cambiar quién atiende este contacto.',
+        ),
+    });
+  }
+
   alternarConfirmarBloqueo(): void {
     this.confirmandoBloqueo.update((v) => !v);
     this.motivoBloqueo.set('');
@@ -2286,6 +2804,11 @@ export class BandejaComponent implements OnInit, OnDestroy {
   }
 
   cerrar(): void {
+    this.guardarBorrador();
+    if (this.entradaHistorial && isPlatformBrowser(this.platformId)) {
+      this.entradaHistorial = false;
+      if ((history.state as { bdjChat?: string } | null)?.bdjChat) history.back();
+    }
     this.cerrarVisor();
     this.liberarArchivos();
     this.quitarAdjunto();
@@ -2294,6 +2817,7 @@ export class BandejaComponent implements OnInit, OnDestroy {
     this.abierta.set(null);
     this.estadoDetalle.set('idle');
     this.borrador.set('');
+    this.respondiendoA.set(null);
     this.errorEnvio.set(null);
     this.confirmandoBloqueo.set(false);
     this.motivoBloqueo.set('');
@@ -2306,6 +2830,20 @@ export class BandejaComponent implements OnInit, OnDestroy {
     const id = actual.conversacion.id_conversacion;
     const texto = this.borrador().trim();
     const adjunto = this.adjunto();
+    // Un «/atajo» suelto no se manda nunca (C-06, 2026-12-04): si es una respuesta rápida, se pone
+    // su texto en la caja para revisarlo; si no existe, se avisa y no sale nada.
+    const atajo = atajoEscrito(texto);
+    if (atajo !== null) {
+      const r = respuestaDelAtajo(atajo, this.respuestasRapidas());
+      if (r) {
+        this.usarRapida(r);
+        return;
+      }
+      this.errorEnvio.set(`No existe la respuesta rápida /${atajo}.`);
+      this.cajaTexto()?.nativeElement.focus();
+      return;
+    }
+    const citado = this.respondiendoA();
 
     this.enviando.set(true);
     this.errorEnvio.set(null);
@@ -2334,17 +2872,19 @@ export class BandejaComponent implements OnInit, OnDestroy {
           }
         : null,
       local: adjunto ? { url: adjunto.url, estado: 'subiendo' } : undefined,
+      cita: citado ? this.citaDe(citado) : null,
     };
     this.locales.update((l) => [...l, local]);
     this.borrador.set('');
+    this.respondiendoA.set(null);
     // La URL de la vista previa la sigue usando la burbuja local: no se libera aquí.
     this.adjunto.set(null);
     this.alFinal();
     this.enfocarCaja();
 
     const peticion = adjunto
-      ? this.service.enviarArchivo(id, adjunto.archivo, texto)
-      : this.service.responder(id, texto);
+      ? this.service.enviarArchivo(id, adjunto.archivo, texto, citado?.id_mensaje)
+      : this.service.responder(id, texto, citado?.id_mensaje);
 
     peticion.subscribe({
       next: () => {
@@ -2359,21 +2899,35 @@ export class BandejaComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.enviando.set(false);
-        this.soltarLocal(clave);
-        // Lo escrito vuelve a la caja: no se pierde un mensaje que no salió.
-        if (!this.borrador()) this.borrador.set(texto);
-        if (adjunto) this.adjunto.set(adjunto);
-        // El 409 es el caso previsto —la ventana se cerró mientras escribía— y merece el
-        // mensaje del backend, que dice exactamente qué pasó.
+        // Lo escrito vuelve a la caja: no se pierde un mensaje que no salió. Si entretanto se
+        // cambió de conversación, vuelve a SU borrador, no a la caja de la otra. El adjunto vuelve
+        // con su MISMA vista previa (QA 2026-11-11, N2): la URL `blob:` solo se libera si el
+        // adjunto se descarta.
+        const vuelve = this.abierta() === id && adjunto !== null && !this.adjunto();
+        this.soltarLocal(clave, !vuelve);
+        if (this.abierta() === id) {
+          if (!this.borrador()) this.borrador.set(texto);
+          if (vuelve) this.adjunto.set(adjunto);
+          // La cita vuelve también, salvo que el problema sea justamente la cita.
+          const codigo = err?.error?.errors?.[0]?.codigo as string | undefined;
+          if (citado && !this.respondiendoA() && !codigo?.startsWith('CITA_')) {
+            this.respondiendoA.set(citado);
+          }
+        } else if (texto && !this.borradorDe(id)) {
+          this.borradores.update((b) => ({ ...b, [id]: texto }));
+        }
+        if (this.abierta() !== id) return;
+        // Los 409 son los casos previstos —la ventana se cerró, el cliente pidió la baja o el
+        // número está bloqueado— y merecen el mensaje del backend, que dice exactamente qué pasó.
         this.errorEnvio.set(err?.error?.message ?? 'No se pudo enviar. Inténtalo de nuevo.');
         if (err?.status === 409) this.cargarHilo(id, true);
       },
     });
   }
 
-  private soltarLocal(clave: string): void {
+  private soltarLocal(clave: string, liberar = true): void {
     const m = this.locales().find((x) => x.id_mensaje === clave);
-    if (m?.local?.url && !this.adjunto()) URL.revokeObjectURL(m.local.url);
+    if (liberar && m?.local?.url && !this.adjunto()) URL.revokeObjectURL(m.local.url);
     this.locales.update((l) => l.filter((x) => x.id_mensaje !== clave));
   }
 
@@ -2498,6 +3052,62 @@ export class BandejaComponent implements OnInit, OnDestroy {
     setTimeout(() => el.classList.remove('bdj__msg--resaltado'), 1600);
   }
 
+  // ── Responder a un mensaje concreto (2026-11-20 en catalogo_app; consola 2026-12-21) ──
+  // Se elige con el botón «Responder» (ratón y teclado), con doble clic en la burbuja o deslizando
+  // la burbuja a la derecha (dedo, `DeslizarResponderDirective`). Sale en WhatsApp citándolo.
+
+  /** El mensaje al que va a responder lo que se escriba, o `null`. Vive solo en la caja abierta. */
+  readonly respondiendoA = signal<MensajeBandeja | null>(null);
+
+  /** Se ofrece «Responder» si el backend dice que ya salió por WhatsApp y no está borrado. */
+  sePuedeResponder(m: MensajeBandeja): boolean {
+    return (
+      m.citable === true &&
+      !m.local &&
+      m.origen !== 'ensayo' &&
+      this.ventanaViva().abierta &&
+      !this.bloqueada()
+    );
+  }
+
+  responderA(m: MensajeBandeja): void {
+    if (!this.sePuedeResponder(m)) return;
+    this.respondiendoA.set(m);
+    this.emojisAbierto.set(false);
+    this.enfocarCaja();
+  }
+
+  /**
+   * Doble clic en la burbuja = responder (2026-12-18, como en WhatsApp Web). El botón de al lado
+   * cuesta atinarle con el ratón. No cuenta si el doble clic fue sobre algo que ya hace otra cosa
+   * (un enlace, un botón, una foto o un video), y se quita la palabra que el doble clic seleccionó.
+   */
+  responderConDobleClic(evento: Event, m: MensajeBandeja): void {
+    if (!this.sePuedeResponder(m)) return;
+    const objetivo = evento.target as Element | null;
+    if (objetivo?.closest?.('a, button, input, textarea, video, audio, img')) return;
+    evento.preventDefault();
+    globalThis.getSelection?.()?.removeAllRanges();
+    this.responderA(m);
+  }
+
+  quitarRespuesta(): void {
+    this.respondiendoA.set(null);
+    this.enfocarCaja();
+  }
+
+  /** El mensaje elegido, con la forma de una cita: así se pinta igual encima de la caja y en la burbuja. */
+  citaDe(m: MensajeBandeja): CitaMensaje {
+    return {
+      encontrado: true,
+      id_mensaje: m.id_mensaje,
+      direccion: m.direccion,
+      contenido: m.texto_boton || m.media?.caption || this.sinTexto(m)?.texto || m.contenido,
+      tipo: m.media?.tipo ?? null,
+      eliminado: m.eliminado ?? false,
+    };
+  }
+
   /** Solo tres estados merecen pintarse: lo demás es ruido para quien no depura. */
   etiquetaEntrega(m: MensajeBandeja): string | null {
     if (m.direccion !== 'saliente') return null;
@@ -2559,6 +3169,13 @@ export class BandejaComponent implements OnInit, OnDestroy {
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+    // ```monoespaciado``` (QA 2026-11-11, H15): se aparta ANTES que todo lo demás, porque dentro
+    // no vale ninguna otra marca —ni negrita ni enlaces—, igual que en WhatsApp.
+    const codigos: string[] = [];
+    const sinCodigo = escapado.replace(/```([\s\S]+?)```/g, (_m, dentro: string) => {
+      codigos.push(`<code class="bdj__mono">${dentro}</code>`);
+      return `\u0001${codigos.length - 1}\u0001`;
+    });
     const marca = (s: string, signo: string, etiqueta: string): string =>
       s.replace(
         new RegExp(
@@ -2570,7 +3187,7 @@ export class BandejaComponent implements OnInit, OnDestroy {
     // Los enlaces se apartan ANTES de las marcas: un `_` o un `*` dentro de una dirección web no
     // es cursiva ni negrita. Se cortan antes de la puntuación final y de las comillas (escapadas).
     const enlaces: string[] = [];
-    const sinEnlaces = escapado.replace(
+    const sinEnlaces = sinCodigo.replace(
       /\b(?:https?:\/\/|www\.)[^\s]+?(?=[.,;:!?)»]*(?:\s|$|&quot;|&#39;|&lt;|&gt;))/gi,
       (url) => {
         const href = /^www\./i.test(url) ? `https://${url}` : url;
@@ -2579,9 +3196,8 @@ export class BandejaComponent implements OnInit, OnDestroy {
         return `\u0000${enlaces.length - 1}\u0000`;
       },
     );
-    return marca(marca(marca(sinEnlaces, '*', 'strong'), '_', 'em'), '~', 's').replace(
-      /\u0000(\d+)\u0000/g,
-      (_m, i: string) => enlaces[Number(i)],
-    );
+    return marca(marca(marca(sinEnlaces, '*', 'strong'), '_', 'em'), '~', 's')
+      .replace(/\u0000(\d+)\u0000/g, (_m, i: string) => enlaces[Number(i)])
+      .replace(/\u0001(\d+)\u0001/g, (_m, i: string) => codigos[Number(i)]);
   }
 }

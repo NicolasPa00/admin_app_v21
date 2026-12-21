@@ -97,14 +97,14 @@
           <button
             type="button"
             class="btn btn--secondary btn--sm bdj__pausar"
-            [disabled]="!cfg.puede_editar || cambiandoPausa()"
+            [disabled]="!puedeActivar() || cambiandoPausa()"
             [attr.aria-label]="
-              cfg.puede_editar
+              puedeActivar()
                 ? 'Pausar asistente'
                 : 'Pausar asistente (solo un administrador del negocio puede pausarlo)'
             "
             [title]="
-              cfg.puede_editar
+              puedeActivar()
                 ? 'Pausar asistente'
                 : 'Solo un administrador del negocio puede pausar el asistente'
             "
@@ -172,10 +172,13 @@
             @if (config()?.asistente_pausado_en; as desde) {
               Desde las {{ desde | date: 'h:mm a' }} ·
             }
-            No le contesta a nadie; lo nuevo queda en «Esperan respuesta».</span
-          >
+            No le contesta a nadie; lo nuevo queda en «Esperan respuesta».
+            @if (config()?.asistente_pausa_hasta; as hasta) {
+              Vuelve solo el {{ hasta | date: "d 'de' MMMM, h:mm a" }}.
+            }
+          </span>
         </span>
-        @if (config()?.puede_editar) {
+        @if (puedeActivar()) {
           <button
             type="button"
             class="bdj__pausa-boton"
@@ -187,6 +190,44 @@
           </button>
         }
       </div>
+      <!-- «¿Cuándo vuelve solo?» y el modo ensayo (ADR-023 Enmienda 4 y salud de clientes 4.1,
+           traídos de catalogo_app el 2026-12-21). Un renglón aparte y solo para quien puede
+           reanudarlo: la franja de arriba sigue siendo de un renglón. -->
+      @if (config(); as cfg) {
+        @if (puedeActivar()) {
+          <div class="bdj__pausa-opciones">
+            <label class="bdj__pausa-regreso">
+              <span>{{
+                cfg.asistente_pausa_hasta ? 'Cambiar regreso:' : '¿Cuándo vuelve solo?'
+              }}</span>
+              <select
+                class="bdj__pausa-select"
+                [ngModel]="regresoElegido()"
+                (ngModelChange)="ponerRegreso($event)"
+                [disabled]="cambiandoPausa()"
+                aria-label="Cuándo vuelve a contestar solo el asistente"
+              >
+                <option value="" disabled>Elegir…</option>
+                @for (o of opcionesRegreso; track o.valor) {
+                  <option [value]="o.valor">{{ o.label }}</option>
+                }
+                @if (cfg.asistente_pausa_hasta) {
+                  <option value="nunca">Cuando yo lo reanude</option>
+                }
+              </select>
+            </label>
+            <label class="bdj__pausa-ensayo">
+              <input
+                type="checkbox"
+                [checked]="enEnsayo()"
+                [disabled]="cambiandoPausa()"
+                (change)="alternarEnsayo($any($event.target).checked)"
+              />
+              <span>Modo ensayo: que me sugiera respuestas en cada chat, sin enviarlas</span>
+            </label>
+          </div>
+        }
+      }
     }
   </header>
 
@@ -194,9 +235,13 @@
   <aside class="bdj__lista-panel">
     <div class="bdj__buscador">
       <lucide-icon name="search" [size]="15" aria-hidden="true" />
+      <!-- La búsqueda la hace el servidor sobre todo el chat (2026-11-20 en catalogo_app): encuentra
+           a quien habló de algo aunque no sea su último mensaje. -->
       <input
+        #campoBusqueda
         type="search"
-        placeholder="Buscar una conversación"
+        [placeholder]="angosta() ? 'Buscar' : 'Buscar nombre, teléfono o lo que se habló'"
+        aria-label="Buscar por nombre, teléfono o cualquier palabra de los chats"
         [ngModel]="busqueda()"
         (ngModelChange)="busqueda.set($event)"
       />
@@ -264,6 +309,7 @@
                 [class.bdj__item--activa]="abierta() === c.id_conversacion"
                 [class.bdj__item--espera]="recuadroEspera(c)"
                 [attr.aria-label]="c.escalada ? quien(c) + ' — espera respuesta' : null"
+                [attr.data-conversacion]="c.id_conversacion"
                 (click)="abrir(c)"
               >
                 <span class="bdj__avatar" [class.bdj__avatar--espera]="c.escalada">
@@ -276,12 +322,24 @@
                 <span class="bdj__item-cuerpo">
                   <span class="bdj__item-fila">
                     <span class="bdj__item-quien">{{ quien(c) }}</span>
-                    <span class="bdj__item-fecha">
-                      {{ c.ultimo_mensaje_en || c.creado_en | date: 'dd/MM HH:mm' }}
+                    <span
+                      class="bdj__item-fecha"
+                      [class.bdj__item-fecha--espera]="c.escalada"
+                      [attr.title]="c.ultimo_mensaje_en || c.creado_en | date: 'dd/MM/yyyy HH:mm'"
+                    >
+                      {{ fechaLista(c) }}
                     </span>
                   </span>
                   <span class="bdj__item-fila">
-                    <span class="bdj__item-texto">{{ vistaPrevia(c) }}</span>
+                    <!-- Buscando (2026-11-20): el mensaje que tiene lo buscado, no el último. -->
+                    @if (fragmentoBusqueda(c); as frag) {
+                      <span
+                        class="bdj__item-texto bdj__item-texto--coincide"
+                        [innerHTML]="frag"
+                      ></span>
+                    } @else {
+                      <span class="bdj__item-texto">{{ vistaPrevia(c) }}</span>
+                    }
                     <!-- Cuántos mensajes seguidos mandó sin que nadie contestara. Con uno solo
                          no se pinta: «1» al lado de un mensaje sin responder no dice nada que
                          no diga ya el propio mensaje. Desde dos, sí: es alguien insistiendo. -->
@@ -297,6 +355,17 @@
                     }
                   </span>
                   <span class="bdj__item-pie">
+                    <!-- Quién la lleva (2026-12-18): solo se marca cuando es una PERSONA; lo normal
+                         es el asistente, y un robot en cada fila sería ruido. -->
+                    @if (c.estado === 'handoff_humano') {
+                      <span
+                        class="bdj__item-persona"
+                        title="El asistente no contesta aquí: la llevas tú"
+                      >
+                        <lucide-icon name="user" [size]="11" aria-hidden="true" />
+                        La llevas tú
+                      </span>
+                    }
                     <!-- Cuánto queda para contestar con texto libre (2026-11-10). Cerrada, no se
                          pinta nada: la mayoría de los chats viejos lo están y sería ruido. -->
                     @if (ventanaDeLista(c); as v) {
@@ -498,11 +567,21 @@
           >
             <span [style.width.%]="ventanaViva().fraccion * 100"></span>
           </span>
+        } @else if (!bloqueada()) {
+          <!-- Cerrada (2026-12-18, como en restaurante_app): el estado también arriba, no solo en el pie. -->
+          <span
+            class="bdj__ventana bdj__ventana--cerrada"
+            title="Pasaron más de 24 horas desde su último mensaje: podrás responder cuando vuelva a escribir"
+          >
+            <lucide-icon name="clock" [size]="14" aria-hidden="true" />
+            <span class="bdj__ventana-texto bdj__ventana-texto--fija">Ventana cerrada</span>
+          </span>
         }
 
-        @if (d.conversacion.escalada) {
+        @if (d.conversacion.escalada || d.conversacion.ventana_vencida) {
           <!-- No devuelve la conversación al asistente (ADR-023): solo deja de contar como
-               pendiente. Hace falta porque no todo se resuelve por el chat. -->
+               pendiente. Hace falta porque no todo se resuelve por el chat. Con la ventana cerrada
+               también: es lo que la saca de «Ventana cerrada». -->
           <button
             type="button"
             class="bdj__accion-hilo"
@@ -519,6 +598,29 @@
           eso el propio negocio lo puede deshacer. Una baja real (bloqueada_por = 'cliente') no
           muestra este botón: esa solo la deshace un super admin desde la Consola.
         -->
+        <!-- «Lo atiendo yo» (salud de clientes, 4.3): familia, proveedores, amigos. Solo si el
+             backend manda `solo_persona` (uno anterior no lo hace). -->
+        @if (d.conversacion.estado !== 'bloqueada' && d.conversacion.solo_persona !== undefined) {
+          <button
+            type="button"
+            class="bdj__accion-hilo"
+            (click)="marcarSoloPersona(!d.conversacion.solo_persona)"
+            [title]="
+              d.conversacion.solo_persona
+                ? 'Que el asistente pueda volver a atender este contacto'
+                : 'Familia, proveedores, amigos: el asistente no le contestará a este contacto'
+            "
+          >
+            <lucide-icon
+              [name]="d.conversacion.solo_persona ? 'bot' : 'user'"
+              [size]="15"
+              aria-hidden="true"
+            />
+            <span class="bdj__accion-rotulo">{{
+              d.conversacion.solo_persona ? 'Que lo atienda el asistente' : 'Lo atiendo yo siempre'
+            }}</span>
+          </button>
+        }
         @if (d.conversacion.estado !== 'bloqueada') {
           <button
             type="button"
@@ -623,8 +725,29 @@
             <div
               class="bdj__msg"
               [class.bdj__msg--suyo]="esDeLaPersona(m)"
+              [class.bdj__msg--sugerencia]="m.origen === 'ensayo'"
               [attr.data-mensaje]="m.id_mensaje"
+              [bdjDeslizarResponder]="sePuedeResponder(m)"
+              (deslizarResponder)="responderA(m)"
+              (dblclick)="responderConDobleClic($event, m)"
             >
+              @if (sePuedeResponder(m)) {
+                <!-- Responder citando este mensaje (2026-11-20). Con el dedo: deslizar la burbuja a
+                     la derecha (el ícono aparece detrás). Con el ratón: este botón, que se ve al
+                     pasar por encima, o doble clic en la burbuja (2026-12-18). Con el teclado: Tab. -->
+                <span class="bdj__msg-deslizar" aria-hidden="true">
+                  <lucide-icon name="reply" [size]="16" />
+                </span>
+                <button
+                  type="button"
+                  class="bdj__msg-responder"
+                  (click)="responderA(m)"
+                  aria-label="Responder a este mensaje"
+                  title="Responder"
+                >
+                  <lucide-icon name="reply" [size]="15" aria-hidden="true" />
+                </button>
+              }
               @if (m.cita; as c) {
                 <!-- Respondió a un mensaje (2026-11-11): la cita va encima, como en WhatsApp. Tocarla
                      lleva al original si ya está cargado en el hilo. -->
@@ -705,6 +828,15 @@
                     }
                   } @else if (errorArchivo(m); as aviso) {
                     <span class="bdj__archivo-aviso">{{ aviso }}</span>
+                    @if (puedeReintentarArchivo(m)) {
+                      <button
+                        type="button"
+                        class="bdj__archivo-reintentar"
+                        (click)="reintentarArchivo(m)"
+                      >
+                        Reintentar
+                      </button>
+                    }
                   } @else if (m.local) {
                     <span class="bdj__archivo-doc">
                       <lucide-icon name="file-text" [size]="15" aria-hidden="true" />
@@ -725,7 +857,9 @@
                   }
                 </div>
                 @if (a.caption) {
-                  <p class="bdj__msg-texto">{{ a.caption }}</p>
+                  <!-- Con el formato de WhatsApp, como el texto (QA 2026-11-11, H15). La función
+                       escapa el HTML antes de poner las marcas. -->
+                  <p class="bdj__msg-texto" [innerHTML]="textoDelHilo(a.caption)"></p>
                 }
               } @else if (m.eliminado) {
                 <!-- Lo borró quien lo escribió: el contenido ya no se guarda. -->
@@ -763,7 +897,7 @@
                 } @else {
                   <p
                     class="bdj__msg-texto"
-                    [innerHTML]="formatoWhatsapp(m.texto_boton || m.contenido)"
+                    [innerHTML]="textoDelHilo(m.texto_boton || m.contenido)"
                   ></p>
                 }
               }
@@ -784,6 +918,28 @@
                 </div>
               }
               <span class="bdj__msg-pie">
+                @if (m.origen === 'ensayo') {
+                  <!-- Modo ensayo: lo que el asistente habría contestado. El cliente NO lo vio. -->
+                  <span class="bdj__msg-autor">
+                    <lucide-icon name="bot" [size]="12" aria-hidden="true" />
+                    Sugerencia del asistente · no enviada
+                  </span>
+                  <button
+                    type="button"
+                    class="bdj__msg-usar"
+                    (click)="usarSugerencia(m)"
+                    title="Poner esta respuesta en la caja de texto para revisarla y enviarla"
+                  >
+                    Usar
+                  </button>
+                } @else if (!esDeLaPersona(m) && m.origen === 'app_negocio') {
+                  <!-- Lo escribió el dueño desde su celular (QA 2026-11-11, H16): explica por qué el
+                       asistente se calló. Lo de la Bandeja va sin etiqueta. -->
+                  <span class="bdj__msg-autor">
+                    <lucide-icon name="smartphone" [size]="12" aria-hidden="true" />
+                    Desde el celular
+                  </span>
+                }
                 @if (m.editado && !m.eliminado) {
                   <em class="bdj__msg-editado">Editado ·</em>
                 }
@@ -897,7 +1053,32 @@
       </dialog>
 
       <footer class="bdj__responder">
-        @if (!d.ventana.abierta) {
+        @if (d.conversacion.estado === 'bloqueada') {
+          <!-- Bloqueada (QA 2026-11-11, H2): ni caja, ni adjuntar, ni emojis, ni rápidas. El STOP
+               es un mensaje entrante y abre la ventana de 24 h: sin esto la caja aparecía justo
+               después de que el cliente pidiera la baja. El servidor también lo rechaza (409). -->
+          <div class="bdj__cerrada bdj__cerrada--bloqueo" role="status">
+            <lucide-icon name="bell-off" [size]="16" aria-hidden="true" />
+            <div>
+              <strong>No puedes escribirle.</strong>
+              @if (d.conversacion.bloqueada_por === 'cliente') {
+                Esta persona pidió la baja (STOP).
+              } @else {
+                Bloqueaste este número.
+              }
+            </div>
+            @if (d.conversacion.bloqueada_por !== 'cliente') {
+              <button
+                type="button"
+                class="btn btn--secondary btn--sm"
+                (click)="desbloquear()"
+                [disabled]="bloqueando()"
+              >
+                Desbloquear
+              </button>
+            }
+          </div>
+        } @else if (!d.ventana.abierta) {
           <!--
             La ventana de 24 h. Se avisa aquí y no después de escribir: Meta rechaza el texto
             libre pasado ese plazo, y descubrirlo con el párrafo redactado es la peor forma.
@@ -1009,6 +1190,46 @@
                 (click)="quitarAdjunto()"
                 aria-label="Quitar archivo"
                 title="Quitar archivo"
+              >
+                <lucide-icon name="x" [size]="15" aria-hidden="true" />
+              </button>
+            </div>
+          }
+
+          @if (respondiendoA(); as r) {
+            <!-- A qué mensaje responde lo que se escriba: sale citado en WhatsApp. -->
+            @let rc = citaDe(r);
+            <div
+              class="bdj__respondiendo"
+              [class.bdj__respondiendo--cliente]="r.direccion === 'entrante'"
+              role="status"
+            >
+              <lucide-icon
+                name="reply"
+                [size]="16"
+                class="bdj__respondiendo-icono"
+                aria-hidden="true"
+              />
+              <button
+                type="button"
+                class="bdj__respondiendo-cita"
+                (click)="irACita(rc)"
+                title="Ver el mensaje en el chat"
+              >
+                <span class="bdj__cita-quien">{{
+                  r.direccion === 'entrante'
+                    ? 'Respondiendo al cliente'
+                    : 'Respondiendo a tu mensaje'
+                }}</span>
+                <span class="bdj__respondiendo-texto">{{ textoCita(rc) }}</span>
+              </button>
+              <button
+                type="button"
+                class="bdj__icono"
+                (mousedown)="$event.preventDefault()"
+                (click)="quitarRespuesta()"
+                aria-label="No responder a este mensaje"
+                title="Quitar la cita"
               >
                 <lucide-icon name="x" [size]="15" aria-hidden="true" />
               </button>
@@ -1553,6 +1774,40 @@
                 }
               }
             </p>
+          </div>
+        }
+
+        <h3 class="bdj-cfg__titulo">Mensaje de ausencia</h3>
+        @if (config(); as cfg) {
+          <div class="bdj__info" role="group" aria-label="Mensaje de ausencia">
+            <label class="bdj__info-etq" for="bdj-mensaje-ausencia">
+              Lo recibe el cliente que escribe cuando el asistente está en pausa o fuera de su
+              horario, para que no se quede sin respuesta. Una sola vez por conversación, y nunca si
+              tú ya le estás contestando. Vacío = no se manda nada.
+            </label>
+            <textarea
+              id="bdj-mensaje-ausencia"
+              class="bdj__info-texto"
+              rows="3"
+              maxlength="500"
+              placeholder="Ej.: ¡Hola! Ahora no estamos atendiendo. Te respondemos mañana desde las 9 a. m."
+              [ngModel]="ausenciaTexto()"
+              (ngModelChange)="ausenciaTexto.set($event)"
+              [disabled]="!cfg.puede_editar"
+            ></textarea>
+            <div class="bdj__info-pie">
+              <span>{{ ausenciaTexto().length }}/500</span>
+              @if (ausenciaSucia()) {
+                <button
+                  type="button"
+                  class="bdj__auto-guardar"
+                  [disabled]="guardandoAusencia()"
+                  (click)="guardarAusencia()"
+                >
+                  Guardar
+                </button>
+              }
+            </div>
           </div>
         }
 

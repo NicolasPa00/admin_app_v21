@@ -950,3 +950,410 @@
   overflow-wrap: anywhere;
   cursor: pointer;
 }
+
+/* ── Responder a un mensaje concreto (2026-11-20, Azgamer; en la consola desde 2026-12-21) ─────────────────────────────────────
+   Con el dedo se desliza la burbuja a la derecha (`DeslizarResponderDirective`); con el ratón o el
+   teclado, el botón redondo junto a la burbuja. Encima de la caja, la cita elegida con su «×». */
+
+/* La burbuja que se desliza no debe abrir una barra horizontal en el hilo. */
+.bdj__mensajes {
+  overflow-x: hidden;
+}
+
+/* El navegador se queda el desplazamiento vertical; el horizontal nos llega para el gesto. */
+.bdj__msg--deslizable {
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* El ícono que aparece detrás de la burbuja mientras se desliza. La directiva lo deja quieto en
+   pantalla (contrarresta el movimiento de la burbuja) y le da opacidad y tamaño según el avance. */
+.bdj__msg-deslizar {
+  position: absolute;
+  top: 50%;
+  left: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-text-primary) 10%, var(--color-surface));
+  color: var(--color-text-secondary);
+  opacity: 0;
+  transform: translate(0, -50%) scale(0.6);
+  pointer-events: none;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+/* Pasó el umbral: soltar ahora responde. Mismo cuadro que la vibración. */
+.bdj__msg-deslizar--listo {
+  background: var(--bdj-verde-hondo, #128c7e);
+  color: #ffffff;
+}
+
+/* El botón «Responder» del ratón: fuera de la burbuja, del lado del centro del chat.
+   2026-12-18 (Azgamer: «es supremamente difícil hacer que aparezca en PC»): antes medía 28 px,
+   quedaba a 8 px de la burbuja y se escondía EN SECO al salir de ella, así que al ir hacia él el
+   ratón cruzaba el hueco y el botón desaparecía antes de llegar. Ahora (1) un puente invisible une
+   la burbuja con el botón, (2) tarda 0,4 s en esconderse —si se vuelve a tiempo no parpadea—,
+   (3) es más grande, y (4) doble clic en la burbuja también responde. */
+.bdj__msg-responder {
+  position: absolute;
+  top: 50%;
+  left: -2.625rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  box-shadow: 0 1px 3px rgba(11, 61, 44, 0.16);
+  cursor: pointer;
+  /* Encima del puente invisible (`::after` de la burbuja), que si no se traga el clic. */
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-50%) scale(0.9);
+  /* Al esconderse: espera 0,4 s. `visibility` (a diferencia de `pointer-events`) sí se anima, así
+     que el botón sigue recibiendo el clic mientras dura la espera. */
+  transition:
+    opacity 120ms ease-out 400ms,
+    transform 120ms ease-out 400ms,
+    visibility 0s linear 520ms;
+
+  &:hover {
+    color: var(--color-text-primary);
+    background: color-mix(in srgb, var(--color-text-primary) 6%, var(--color-surface));
+  }
+  &:active {
+    transform: translateY(-50%) scale(0.94);
+  }
+  &:focus-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%);
+    transition: none;
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+
+  /* Área de clic más grande que el círculo. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -0.375rem;
+    border-radius: 50%;
+  }
+}
+
+.bdj__msg--suyo > .bdj__msg-responder {
+  left: auto;
+  right: -2.625rem;
+}
+
+/* Solo donde hay ratón de verdad: en una pantalla táctil el «hover» se queda pegado tras tocar. */
+@media (hover: hover) and (pointer: fine) {
+  /* El puente: una franja invisible de la burbuja hasta más allá del botón. Es parte de la burbuja,
+     así que mientras el ratón esté encima el botón no se esconde. Solo en las burbujas que se
+     pueden responder (tienen el botón). */
+  .bdj__msg:has(> .bdj__msg-responder)::after {
+    content: '';
+    position: absolute;
+    top: -0.25rem;
+    bottom: -0.25rem;
+    left: -3.25rem;
+    width: 3.25rem;
+  }
+  .bdj__msg--suyo:has(> .bdj__msg-responder)::after {
+    left: auto;
+    right: -3.25rem;
+  }
+
+  .bdj__msg:hover > .bdj__msg-responder {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%);
+    transition:
+      opacity 120ms ease-out,
+      transform 120ms ease-out,
+      visibility 0s;
+  }
+}
+
+/* La cita elegida, encima de la caja de escribir. */
+.bdj__respondiendo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  margin-bottom: 0.5rem;
+  padding: 0.375rem 0.25rem 0.375rem 0.625rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-text-primary) 3%, var(--color-surface));
+  transition:
+    opacity 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.bdj__respondiendo-icono {
+  flex: 0 0 auto;
+  color: var(--bdj-verde-hondo, #128c7e);
+}
+
+.bdj__respondiendo-cita {
+  display: flex;
+  flex-direction: column;
+  gap: 0.0625rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-left: 3px solid var(--bdj-verde-hondo, #128c7e);
+  border-radius: 0.375rem;
+  background: rgba(11, 61, 44, 0.07);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--bdj-verde-hondo, #128c7e);
+    outline-offset: 1px;
+  }
+}
+
+.bdj__respondiendo--cliente {
+  .bdj__respondiendo-icono {
+    color: var(--color-info);
+  }
+  .bdj__respondiendo-cita {
+    border-left-color: var(--color-info);
+  }
+  .bdj__cita-quien {
+    color: var(--color-info);
+  }
+}
+
+.bdj__respondiendo-texto {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bdj__respondiendo {
+    transition: opacity 160ms ease-out;
+
+    @starting-style {
+      transform: none;
+    }
+  }
+}
+
+/* ── Búsqueda por lo que se habló y «Ventana cerrada» (2026-11-20, Azgamer) ─────────────────── */
+
+/* Lo buscado, resaltado en la fila y en el hilo. Llega por [innerHTML]: sin ::ng-deep no lo pinta. */
+.bdj__item-texto--coincide ::ng-deep .bdj__marca,
+.bdj__msg-texto ::ng-deep .bdj__marca {
+  background: color-mix(in srgb, #ffd43b 60%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+/* Esperaba respuesta y pasaron las 24 h: mismo patrón que «Bloqueado», en tono neutro (no es un
+   error, es que WhatsApp ya no deja escribir). */
+.bdj__item-vencida {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text-secondary) 12%, transparent);
+  color: var(--color-text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+/* ```monoespaciado``` de WhatsApp (QA 2026-11-11, H15). Llega por [innerHTML]: sin ::ng-deep no lo pinta. */
+.bdj__msg-texto ::ng-deep .bdj__mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+}
+
+/* Pie de una conversación bloqueada: el mismo patrón que «ventana cerrada», a 14 px. */
+.bdj__cerrada--bloqueo {
+  align-items: center;
+  font-size: 0.875rem;
+
+  > lucide-icon {
+    flex: 0 0 auto;
+    color: var(--color-error);
+  }
+
+  > div {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+/* «La llevas tú» en la fila (2026-12-18, de restaurante_app): neutro, es información y no una alarma. */
+.bdj__item-persona {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1875rem;
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+  color: var(--color-text-secondary);
+  font-size: 0.6875rem;
+  font-weight: 600;
+
+  lucide-icon {
+    display: inline-flex;
+  }
+}
+
+/* La hora de quien espera respuesta, gruesa y en el color del panel, como el «sin leer» de WhatsApp. */
+.bdj__item-fecha--espera {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* «Ventana cerrada» en la banda: apagada, es un estado sin acción posible. */
+.bdj__ventana--cerrada {
+  opacity: 0.85;
+}
+
+.bdj__ventana-texto--fija {
+  @media (max-width: 40rem) {
+    display: inline;
+  }
+}
+
+/* «Reintentar» bajo un archivo que no cargó. Texto, no botón con caja: es la acción del aviso. */
+.bdj__archivo-reintentar {
+  display: inline-block;
+  margin-top: 0.25rem;
+  padding: 0.25rem 0;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+/* «Desde el celular»: quién escribió lo nuestro, en el color de la hora. */
+.bdj__msg-autor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1875rem;
+  margin-right: 0.375rem;
+  font-weight: 600;
+  vertical-align: -0.0625rem;
+
+  lucide-icon {
+    display: inline-flex;
+  }
+}
+
+/* ── Pausa: «¿Cuándo vuelve solo?» y modo ensayo (2026-12-21, de catalogo_app) ──
+   Debajo de la franja de pausa, en un renglón que se parte si no cabe. */
+.bdj__pausa-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 1rem;
+  padding: 0.375rem 0.75rem 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.bdj__pausa-regreso {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.bdj__pausa-select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.bdj__pausa-ensayo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  cursor: pointer;
+
+  input {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    accent-color: var(--color-primary);
+  }
+}
+
+/* ── Sugerencia del modo ensayo (salud de clientes, 4.1) ──
+   Lo que el asistente habría contestado y el cliente NO vio: borde punteado y tono apagado, para
+   que nunca se confunda con un mensaje enviado. */
+.bdj__msg--sugerencia {
+  border: 1px dashed color-mix(in srgb, var(--color-primary) 55%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+  opacity: 0.92;
+}
+
+.bdj__msg-usar {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  }
+}
