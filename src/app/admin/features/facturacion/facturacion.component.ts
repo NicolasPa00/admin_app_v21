@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
@@ -24,6 +24,15 @@ import {
   Store,
   TriangleAlert,
   ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
+  LayoutDashboard,
+  ListOrdered,
+  Pencil,
+  Receipt,
+  ReceiptText,
+  ShieldCheck,
+  Users,
 } from '../../../core/icons/phosphor';
 
 import { forkJoin, of } from 'rxjs';
@@ -35,7 +44,7 @@ import { AdminService } from '../../data-access/admin.service';
 import { AuthService } from '../../../auth/data-access/auth.service';
 import { esSuperAdmin } from '../../guards/admin.guard';
 import { esSoloContador } from '../../../auth/models/roles';
-import { FeOperacionComponent } from './fe-operacion/fe-operacion.component';
+import { FeOperacionComponent, SeccionEmision } from './fe-operacion/fe-operacion.component';
 import { FeHabilitacionComponent } from './fe-habilitacion/fe-habilitacion.component'; // DOCUMENTO-SOPORTE
 import { FacturacionService } from '../../data-access/facturacion.service';
 import { Negocio } from '../../models/admin.models';
@@ -49,10 +58,39 @@ import {
   Declaracion,
   EstadoEmision,
   EstadoRegistro,
+  FeVista,
   FichaFiscal,
   ModoFacturacion,
   TipoPersona,
 } from '../../models/facturacion.models';
+import {
+  TEXTO_CONTRIBUYENTE,
+  TEXTO_MODO,
+  TEXTO_REGIMEN,
+  TEXTO_TRIBUTO,
+  conPuntos,
+  describirResponsabilidad,
+} from './facturacion-textos';
+
+/** Las pestañas de la pantalla. El id es el que va en la URL (`?seccion=`). */
+export type SeccionFacturacion = SeccionEmision | 'datos-legales' | 'soporte' | 'nomina';
+
+interface Pestana {
+  id: SeccionFacturacion;
+  nombre: string;
+  icono: string;
+  /** Marca pequeña al lado del nombre («Pendiente»). */
+  marca?: string;
+}
+
+const SECCIONES_EMISION: SeccionEmision[] = [
+  'resumen',
+  'habilitacion',
+  'certificado',
+  'numeracion',
+  'impuestos',
+  'cobros',
+];
 
 /**
  * FacturacionComponent — los datos fiscales del negocio (FE-1).
@@ -128,6 +166,15 @@ import {
         Store,
         TriangleAlert,
         ArrowLeft,
+        ArrowRight,
+        BadgeCheck,
+        LayoutDashboard,
+        ListOrdered,
+        Pencil,
+        Receipt,
+        ReceiptText,
+        ShieldCheck,
+        Users,
       }),
     },
   ],
@@ -137,6 +184,7 @@ export class FacturacionComponent implements OnInit {
   private readonly facturacion = inject(FacturacionService);
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly empresas = inject(EmpresaEscalappService);
 
@@ -241,6 +289,149 @@ export class FacturacionComponent implements OnInit {
   readonly puedeEmitir = computed(() => this.estado()?.puede === true);
   readonly faltantes = computed(() => this.estado()?.faltan ?? []);
 
+  // ── Pestañas ──────────────────────────────────────────────────
+
+  /**
+   * La emisión del negocio (solo super admin), para decidir el orden de las pestañas y si la
+   * pregunta «¿está constituido?» todavía tiene sentido. `FeOperacion` la avisa al cambiar.
+   */
+  readonly emision = signal<FeVista | null>(null);
+
+  /** Ya emite documentos reales: activo y en producción. */
+  readonly enProduccion = computed(() => {
+    const c = this.emision()?.config;
+    return c?.estado === 'ACTIVO' && c?.ambiente === 'PRODUCCION';
+  });
+
+  /**
+   * Con el facturador encendido la pregunta «¿Tu negocio está constituido?» sobra: ya contestó
+   * que sí y está facturando (o en pruebas). Entonces se enseñan sus datos legales.
+   */
+  readonly facturadorEncendido = computed(() => {
+    if (this.estadoRegistro() !== 'REGISTRADO') return false;
+    const estado = this.emision()?.config?.estado;
+    return (
+      (this.ficha()?.modo_facturacion ?? 'NINGUNO') !== 'NINGUNO' ||
+      estado === 'ACTIVO' ||
+      estado === 'EN_PRUEBAS'
+    );
+  });
+
+  /**
+   * Las pestañas. Quien no es super admin solo tiene sus datos legales (la emisión la configura
+   * EscalApp). Mientras el negocio no emite en producción, «Pruebas ante la DIAN» va de segunda y
+   * marcada; después baja al final como «Ambiente y estado».
+   */
+  readonly pestanas = computed<Pestana[]>(() => {
+    if (!this.esSuper()) return [];
+    const habilitacion: Pestana = this.enProduccion()
+      ? { id: 'habilitacion', nombre: 'Ambiente y estado', icono: 'badge-check' }
+      : {
+          id: 'habilitacion',
+          nombre: 'Pruebas ante la DIAN',
+          icono: 'badge-check',
+          marca: 'Pendiente',
+        };
+    return [
+      { id: 'resumen', nombre: 'Resumen', icono: 'layout-dashboard' },
+      ...(this.enProduccion() ? [] : [habilitacion]),
+      { id: 'datos-legales', nombre: 'Datos legales', icono: 'building-2' },
+      { id: 'certificado', nombre: 'Certificado', icono: 'shield-check' },
+      { id: 'numeracion', nombre: 'Numeración', icono: 'list-ordered' },
+      { id: 'impuestos', nombre: 'Impuestos y logo', icono: 'receipt' },
+      { id: 'cobros', nombre: 'Qué se factura', icono: 'file-text' },
+      { id: 'soporte', nombre: 'Documento soporte', icono: 'receipt-text' },
+      { id: 'nomina', nombre: 'Nómina', icono: 'users' },
+      ...(this.enProduccion() ? [habilitacion] : []),
+    ];
+  });
+
+  /** Lo que pide la URL (`?seccion=`); se valida contra las pestañas que existen. */
+  private readonly seccionPedida = signal<string | null>(null);
+
+  readonly seccion = computed<SeccionFacturacion>(() => {
+    const lista = this.pestanas();
+    if (lista.length === 0) return 'datos-legales';
+    const pedida = this.seccionPedida();
+    return lista.find((p) => p.id === pedida)?.id ?? 'resumen';
+  });
+
+  /** Si la pestaña es de la emisión, cuál; si no, null (y `FeOperacion` no se pinta). */
+  readonly seccionEmision = computed<SeccionEmision | null>(() => {
+    const s = this.seccion();
+    return (SECCIONES_EMISION as string[]).includes(s) ? (s as SeccionEmision) : null;
+  });
+
+  /** Cambia de pestaña dejándolo en la URL, para poder enlazarla. */
+  irA(id: string): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { seccion: id },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  // ── Datos legales, dichos para una persona ────────────────────
+
+  protected readonly conPuntos = conPuntos;
+
+  /** El nombre legal: la razón social o, en una persona natural, sus nombres y apellidos. */
+  readonly nombreLegal = computed(() => {
+    const f = this.ficha();
+    if (!f) return '';
+    const persona = [f.primer_nombre, f.otros_nombres, f.primer_apellido, f.segundo_apellido]
+      .filter((x) => !!x && String(x).trim())
+      .join(' ');
+    return f.razon_social || persona || '';
+  });
+
+  readonly documentoLegal = computed(() => {
+    const f = this.ficha();
+    if (!f?.numero_documento) return null;
+    const tipo =
+      { '31': 'NIT', '13': 'Cédula', '22': 'Cédula de extranjería', '41': 'Pasaporte' }[
+        f.tipo_documento ?? ''
+      ] ?? 'Documento';
+    return `${tipo} ${conPuntos(f.numero_documento)}${f.dv ? '-' + f.dv : ''}`;
+  });
+
+  readonly tipoPersonaTexto = computed(() => {
+    const t = this.ficha()?.tipo_persona;
+    return t === '1' ? 'Empresa (persona jurídica)' : t === '2' ? 'Persona natural' : null;
+  });
+
+  readonly responsabilidades = computed(() =>
+    (this.ficha()?.responsabilidades_fiscales ?? []).map((codigo) => ({
+      codigo,
+      texto: describirResponsabilidad(codigo),
+    })),
+  );
+
+  readonly impuestosQueCobra = computed(() =>
+    (this.ficha()?.tributos ?? []).map((t) => TEXTO_TRIBUTO[t] ?? t).join(', '),
+  );
+
+  readonly ciudad = computed(() => {
+    const f = this.ficha();
+    if (!f?.municipio_dane && !f?.departamento_dane) return null;
+    const depto = this.catalogos().departamentos.find((d) => d.codigo === f.departamento_dane);
+    return [f.municipio_dane ? `Municipio DANE ${f.municipio_dane}` : null, depto?.nombre ?? null]
+      .filter(Boolean)
+      .join(' · ');
+  });
+
+  readonly textoRegimen = (r: string | null | undefined) => (r ? (TEXTO_REGIMEN[r] ?? r) : null);
+  readonly textoContribuyente = (t: string | null | undefined) =>
+    t ? (TEXTO_CONTRIBUYENTE[t] ?? t) : null;
+  readonly textoModo = (m: string | null | undefined) => TEXTO_MODO[m ?? 'NINGUNO'] ?? m;
+
+  /** `2026-11-14T…` → «14/11/2026». */
+  readonly fechaDeclaracion = computed(() => {
+    const d = this.ficha()?.declarado_en;
+    const m = d ? /^(\d{4})-(\d{2})-(\d{2})/.exec(d) : null;
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : null;
+  });
+
   ngOnInit(): void {
     // Al super admin se le suma el negocio de EscalApp (puede no estar asignado a él) y abre ahí.
     const empresa$ = this.esSuper() ? this.empresas.empresa() : of(null);
@@ -258,6 +449,7 @@ export class FacturacionComponent implements OnInit {
           // lista, la primera (para el super admin, EscalApp). Se escucha la URL y no solo la
           // primera lectura: del cliente al menú «Facturación» Angular reusa el componente.
           this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((q) => {
+            this.seccionPedida.set(q.get('seccion'));
             const pedido = Number(q.get('negocio'));
             const id = ids.includes(pedido) ? pedido : ids[0];
             if (id !== this.idNegocio()) this.seleccionar(id);
@@ -280,8 +472,9 @@ export class FacturacionComponent implements OnInit {
     });
   }
 
-  abrirAsistente(): void {
-    this.paso.set(0);
+  /** Abre el asistente de los datos legales, en el paso pedido (0 = el primero). */
+  abrirAsistente(paso = 0): void {
+    this.paso.set(paso);
     this.error.set(null);
     this.aviso.set(null);
     this.enAsistente.set(true);
@@ -308,6 +501,16 @@ export class FacturacionComponent implements OnInit {
   seleccionar(idNegocio: number): void {
     this.enAsistente.set(false);
     this.idNegocio.set(idNegocio);
+    this.emision.set(null);
+    if (this.esSuper()) {
+      this.facturacion.getEmision(idNegocio).subscribe({
+        next: (v) => {
+          if (idNegocio === this.idNegocio()) this.emision.set(v);
+        },
+        // Sin la emisión la pantalla sigue: solo no sabe aún si el facturador está encendido.
+        error: () => this.emision.set(null),
+      });
+    }
     this.cargando.set(true);
     this.error.set(null);
     this.aviso.set(null);
