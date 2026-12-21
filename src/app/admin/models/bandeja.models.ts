@@ -183,6 +183,10 @@ export interface ConfiguracionReactivacion {
   /** Tiempo de un pedido PARA RECOGER, aparte del de entrega. null = vale el de entrega. */
   tiempo_recoger_min?: number | null;
   tiempo_recoger_max?: number | null;
+  /** Con mucho trabajo: con N o más pedidos en espera, de min a max minutos. null = apagado. */
+  tiempo_pico_pedidos?: number | null;
+  tiempo_pico_min?: number | null;
+  tiempo_pico_max?: number | null;
   /** Notas libres para el asistente (Nequi, formas de pago…). null = nada. */
   info_asistente?: string | null;
   /** Valor del domicilio como rango, en pesos («entre $7.000 y $9.000»). null = sin configurar. */

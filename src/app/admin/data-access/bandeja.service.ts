@@ -426,6 +426,26 @@ export class BandejaService {
   }
 
   /**
+   * Con mucho trabajo (hora pico): con `pedidos` o más pedidos en espera, el asistente dice de
+   * `min` a `max` minutos, para domicilio y para recoger. Los tres en null lo apagan.
+   */
+  guardarTiempoPico(
+    idNegocio: number,
+    pedidos: number | null,
+    min: number | null,
+    max: number | null,
+  ): Observable<ConfiguracionReactivacion | null> {
+    return this.http
+      .put<ApiResponse<ConfiguracionReactivacion>>(`${this.API}/intelligence/bandeja/configuracion`, {
+        id_negocio: idNegocio,
+        tiempo_pico_pedidos: pedidos,
+        tiempo_pico_min: min,
+        tiempo_pico_max: max,
+      })
+      .pipe(map((res) => res.data ?? null));
+  }
+
+  /**
    * ¿El asistente deja de ofrecer lo que no tiene insumos? Aparte del control de inventario
    * de caja. Exige ser administrador de ESE negocio.
    */

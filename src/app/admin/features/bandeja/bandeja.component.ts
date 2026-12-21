@@ -1031,6 +1031,12 @@ export class BandejaComponent implements OnInit, OnDestroy {
   readonly recogerMin = signal<number | null>(null);
   readonly recogerMax = signal<number | null>(null);
   readonly guardandoRecoger = signal(false);
+  // Con mucho trabajo (hora pico): «con N o más pedidos en espera, de X a Y minutos». Los tres o
+  // ninguno; vacío = el asistente dice siempre los tiempos de arriba.
+  readonly picoPedidos = signal<number | null>(null);
+  readonly picoMin = signal<number | null>(null);
+  readonly picoMax = signal<number | null>(null);
+  readonly guardandoPico = signal(false);
 
   // ── Valor del domicilio ──
   // Un rango («entre $7.000 y $9.000») y una nota corta («Fuera de la ciudad, desde $10.000»).
@@ -1541,6 +1547,24 @@ export class BandejaComponent implements OnInit, OnDestroy {
       this.recogerMax() !== (c.tiempo_recoger_max ?? null)
     );
   });
+  readonly picoSucio = computed(() => {
+    const c = this.config();
+    if (!c) return false;
+    return (
+      this.picoPedidos() !== (c.tiempo_pico_pedidos ?? null) ||
+      this.picoMin() !== (c.tiempo_pico_min ?? null) ||
+      this.picoMax() !== (c.tiempo_pico_max ?? null)
+    );
+  });
+  readonly picoValido = computed(() => {
+    const pedidos = this.picoPedidos();
+    const min = this.picoMin();
+    const max = this.picoMax();
+    if (pedidos === null && min === null && max === null) return true; // apagado
+    if (pedidos === null || min === null || max === null) return false; // los tres o ninguno
+    const entero = (n: number, tope: number) => Number.isInteger(n) && n >= 1 && n <= tope;
+    return entero(pedidos, 500) && entero(min, 600) && entero(max, 600) && max >= min;
+  });
   readonly recogerValido = computed(() => {
     const min = this.recogerMin();
     const max = this.recogerMax();
@@ -1771,6 +1795,9 @@ export class BandejaComponent implements OnInit, OnDestroy {
           this.tiempoMax.set(c.tiempo_estimado_max ?? null);
           this.recogerMin.set(c.tiempo_recoger_min ?? null);
           this.recogerMax.set(c.tiempo_recoger_max ?? null);
+          this.picoPedidos.set(c.tiempo_pico_pedidos ?? null);
+          this.picoMin.set(c.tiempo_pico_min ?? null);
+          this.picoMax.set(c.tiempo_pico_max ?? null);
           this.infoTexto.set(c.info_asistente ?? '');
           this.ausenciaTexto.set(c.mensaje_ausencia ?? '');
           this.domicilioMin.set(c.domicilio_valor_min ?? null);
@@ -1914,6 +1941,36 @@ export class BandejaComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.guardandoRecoger.set(false);
         this.toast.errorHttp(err, 'No se pudo guardar el tiempo para recoger.');
+      },
+    });
+  }
+
+  guardarPico(): void {
+    const c = this.config();
+    if (!c || !this.picoSucio() || !this.picoValido() || this.guardandoPico()) return;
+
+    const pedidos = this.picoPedidos();
+    const min = this.picoMin();
+    const max = this.picoMax();
+    this.guardandoPico.set(true);
+    this.service.guardarTiempoPico(c.id_negocio, pedidos, min, max).subscribe({
+      next: () => {
+        this.guardandoPico.set(false);
+        this.config.set({
+          ...c,
+          tiempo_pico_pedidos: pedidos,
+          tiempo_pico_min: min,
+          tiempo_pico_max: max,
+        });
+        this.toast.exito(
+          pedidos === null
+            ? 'El asistente dirá los mismos tiempos aunque haya mucho trabajo.'
+            : `Con ${pedidos} o más pedidos en espera, el asistente dirá de ${min} a ${max} minutos.`,
+        );
+      },
+      error: (err) => {
+        this.guardandoPico.set(false);
+        this.toast.errorHttp(err, 'No se pudo guardar el tiempo con mucho trabajo.');
       },
     });
   }

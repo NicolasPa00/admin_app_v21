@@ -1683,6 +1683,63 @@
               </button>
             }
           </div>
+          <!-- Hora pico: con N o más pedidos en espera, este tiempo vale para domicilio y para recoger. Opcional. -->
+          <div class="bdj__auto" role="group" aria-label="Tiempo cuando hay mucho trabajo">
+            <span class="bdj__auto-etq">Con mucho trabajo: con</span>
+            <input
+              type="number"
+              class="bdj__auto-min"
+              min="1"
+              max="500"
+              step="1"
+              placeholder="8"
+              aria-label="Pedidos en espera que lo activan"
+              [ngModel]="picoPedidos()"
+              (ngModelChange)="picoPedidos.set($event === '' ? null : $event)"
+              [disabled]="!cfg.puede_editar"
+            />
+            <span class="bdj__auto-etq">o más pedidos en espera,</span>
+            <input
+              type="number"
+              class="bdj__auto-min"
+              min="1"
+              max="600"
+              step="5"
+              placeholder="40"
+              aria-label="Minutos mínimos con mucho trabajo"
+              [ngModel]="picoMin()"
+              (ngModelChange)="picoMin.set($event === '' ? null : $event)"
+              [disabled]="!cfg.puede_editar"
+            />
+            <span class="bdj__auto-etq">a</span>
+            <input
+              type="number"
+              class="bdj__auto-min"
+              min="1"
+              max="600"
+              step="5"
+              placeholder="50"
+              aria-label="Minutos máximos con mucho trabajo"
+              [ngModel]="picoMax()"
+              (ngModelChange)="picoMax.set($event === '' ? null : $event)"
+              [disabled]="!cfg.puede_editar"
+            />
+            <span class="bdj__auto-etq">min</span>
+            @if (picoSucio()) {
+              <button
+                type="button"
+                class="bdj__auto-guardar"
+                [disabled]="!picoValido() || guardandoPico()"
+                (click)="guardarPico()"
+              >
+                Guardar
+              </button>
+            }
+          </div>
+          <p class="bdj-cfg__ayuda">
+            Opcional. Cuenta los pedidos de la última media hora que aún no están listos y, al llegar a
+            ese número, dice este tiempo para domicilio y para recoger. Vacío: siempre los de arriba.
+          </p>
         }
         <h3 class="bdj-cfg__titulo">Valor del domicilio</h3>
         <p class="bdj-cfg__ayuda">
