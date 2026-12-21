@@ -296,6 +296,60 @@ describe('borrador por conversación', () => {
   });
 });
 
+describe('lista y archivos', () => {
+  it('la hora de la fila como WhatsApp: hora hoy, «Ayer», día de la semana y fecha', () => {
+    const ahora = new Date(2026, 11, 21, 15, 0).getTime();
+    const ctx = { ahora: () => ahora };
+    const en = (d: Date) => conv({ ultimo_mensaje_en: d.toISOString() });
+    expect(proto.fechaLista.call(ctx, en(new Date(2026, 11, 21, 9, 5)))).toBe('09:05');
+    expect(proto.fechaLista.call(ctx, en(new Date(2026, 11, 20, 22, 0)))).toBe('Ayer');
+    expect(proto.fechaLista.call(ctx, en(new Date(2026, 11, 17, 10, 0)))).toBe('Jue');
+    expect(proto.fechaLista.call(ctx, en(new Date(2026, 10, 2, 10, 0)))).toBe('02/11');
+  });
+
+  it('«Reintentar» solo si el archivo falló por la red, no si caducó en WhatsApp', () => {
+    const ctx = {
+      archivos: () => ({
+        a: { estado: 'error', mensaje: 'x', reintentable: true },
+        b: { estado: 'error', mensaje: 'x', reintentable: false },
+      }),
+    };
+    expect(proto.puedeReintentarArchivo.call(ctx, msg({ id_mensaje: 'a' }))).toBe(true);
+    expect(proto.puedeReintentarArchivo.call(ctx, msg({ id_mensaje: 'b' }))).toBe(false);
+  });
+});
+
+describe('modo ensayo', () => {
+  it('una sugerencia no se puede citar y «Usar» la pone en la caja', () => {
+    expect(ctxResponder().sePuedeResponder(msg({ origen: 'ensayo', direccion: 'saliente' }))).toBe(
+      false,
+    );
+    const ctx = { borrador: signal(''), cajaTexto: () => undefined };
+    proto.usarSugerencia.call(ctx, msg({ origen: 'ensayo', contenido: 'Claro, te ayudo' }));
+    expect(ctx.borrador()).toBe('Claro, te ayudo');
+    proto.usarSugerencia.call(ctx, msg({ origen: 'asistente', contenido: 'otra' }));
+    expect(ctx.borrador()).toBe('Claro, te ayudo');
+  });
+
+  it('cambiar la hora de regreso conserva el ensayo', () => {
+    const pausarAsistente = vi.fn(() => ({ subscribe: () => undefined }));
+    const c = Object.assign(Object.create(proto), {
+      config: signal({ id_negocio: 30, asistente_pausado: true, asistente_ensayo: true }),
+      pausado: () => true,
+      puedeActivar: () => true,
+      enEnsayo: () => true,
+      cambiandoPausa: signal(false),
+      regresoElegido: signal(''),
+      service: { pausarAsistente },
+    }) as BandejaComponent;
+    c.ponerRegreso('1h');
+    expect(pausarAsistente).toHaveBeenCalledWith(30, true, expect.any(String), true);
+    c.cambiandoPausa.set(false);
+    c.ponerRegreso('nunca');
+    expect(pausarAsistente).toHaveBeenLastCalledWith(30, true, null, true);
+  });
+});
+
 describe('formato de WhatsApp', () => {
   it('```mono``` sale en monoespaciado y sin otras marcas dentro', () => {
     const html = proto.formatoWhatsapp('Código: ```*no negrita*``` y *sí*');

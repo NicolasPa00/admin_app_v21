@@ -50,6 +50,7 @@ import {
   PreparacionAsistente,
   RespuestaRapida,
   ResumenBandeja,
+  EstadoPausa,
 } from '../../models/bandeja.models';
 import { LoadingState } from '../../models/admin.models';
 
@@ -73,7 +74,8 @@ type PestanaAsistente = 'revision' | 'ajustes' | 'informe';
 type EstadoArchivo =
   | { estado: 'cargando' }
   | { estado: 'listo'; url: string }
-  | { estado: 'error'; mensaje: string };
+  /** `reintentable`: falló la red o el servidor, no caducó en WhatsApp (410). */
+  | { estado: 'error'; mensaje: string; reintentable: boolean };
 
 /** Una línea del hilo: un mensaje, o el aviso de que el asistente retomó la conversación. */
 type ItemHilo =
@@ -639,6 +641,25 @@ export class BandejaComponent implements OnInit, OnDestroy {
   }
 
   /** La vista previa de la lista: «📷 Foto» en vez de «[image]», y «Tú: » si lo último fue nuestro. */
+  /**
+   * La hora de la fila como en WhatsApp (2026-12-18 en catalogo_app): «17:25» hoy, «Ayer», el día
+   * de la semana si fue esta semana y la fecha si es más vieja. La fecha completa va en el `title`.
+   */
+  fechaLista(c: ConversacionBandeja): string {
+    const iso = c.ultimo_mensaje_en || c.creado_en;
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const hoy = new Date(this.ahora());
+    const inicio = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const dias = Math.round((inicio(hoy) - inicio(d)) / 86400000);
+    const dos = (n: number) => String(n).padStart(2, '0');
+    if (dias <= 0) return `${dos(d.getHours())}:${dos(d.getMinutes())}`;
+    if (dias === 1) return 'Ayer';
+    if (dias < 7) return ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][d.getDay()];
+    return `${dos(d.getDate())}/${dos(d.getMonth() + 1)}`;
+  }
+
   vistaPrevia(c: ConversacionBandeja): string {
     const tipo = c.ultimo_tipo ?? '';
     const texto = (c.ultimo_texto ?? '').trim();
@@ -1318,21 +1339,174 @@ export class BandejaComponent implements OnInit, OnDestroy {
   // ── Pausa de emergencia (2026-10-04: Zona Burger sin papas) ─────────────────────────────
   readonly cambiandoPausa = signal(false);
   readonly pausado = computed(() => this.config()?.asistente_pausado === true);
+  /**
+   * Modo ensayo (salud de clientes, 4.1; en la consola desde 2026-12-21): con el asistente en
+   * pausa, deja en cada chat la respuesta que habría dado, punteada y sin enviar.
+   */
+  readonly enEnsayo = computed(() => this.pausado() && this.config()?.asistente_ensayo === true);
+
+  /**
+   * ¿Puede esta persona pausar y reanudar el asistente? Basta con tener el módulo de WhatsApp
+   * (2026-10-27); los ajustes siguen pidiendo `puede_editar`. Un backend anterior no manda el
+   * campo, y entonces se cae al permiso de antes para no abrir nada por accidente.
+   */
+  readonly puedeActivar = computed(() => {
+    const c = this.config();
+    if (!c) return false;
+    return c.puede_activar ?? c.puede_editar === true;
+  });
+
+  /** «¿Cuándo vuelve solo?» (ADR-023 Enmienda 4): la pausa se levanta sola a esa hora. */
+  readonly opcionesRegreso: ReadonlyArray<{ valor: string; label: string }> = [
+    { valor: '1h', label: 'En 1 hora' },
+    { valor: '3h', label: 'En 3 horas' },
+    { valor: 'manana', label: 'Mañana a las 8 a. m.' },
+    { valor: '3d', label: 'En 3 días' },
+    { valor: '7d', label: 'En una semana' },
+  ];
+  readonly regresoElegido = signal('');
+
+  private horaDeRegreso(valor: string): string | null {
+    const d = new Date();
+    switch (valor) {
+      case '1h':
+        d.setHours(d.getHours() + 1);
+        break;
+      case '3h':
+        d.setHours(d.getHours() + 3);
+        break;
+      case 'manana':
+        d.setDate(d.getDate() + 1);
+        d.setHours(8, 0, 0, 0);
+        break;
+      case '3d':
+        d.setDate(d.getDate() + 3);
+        break;
+      case '7d':
+        d.setDate(d.getDate() + 7);
+        break;
+      default:
+        return null;
+    }
+    return d.toISOString();
+  }
+
+  /** Guarda lo que devolvió el servidor sobre la pausa, sin perder lo demás de la configuración. */
+  private aplicarPausa(
+    c: ConfiguracionReactivacion,
+    r: EstadoPausa | null,
+    pausado: boolean,
+    ensayo: boolean,
+  ): void {
+    this.config.set({
+      ...c,
+      asistente_pausado: r?.asistente_pausado ?? pausado,
+      asistente_pausado_en:
+        r?.asistente_pausado_en ?? (pausado ? (c.asistente_pausado_en ?? null) : null),
+      asistente_pausa_hasta: r?.asistente_pausa_hasta ?? null,
+      asistente_ensayo: r?.asistente_ensayo ?? ensayo,
+    });
+  }
+
+  /** Enciende o apaga el modo ensayo sin levantar la pausa ni tocar la hora de regreso. */
+  alternarEnsayo(ensayo: boolean): void {
+    const c = this.config();
+    if (!c || !this.pausado() || !this.puedeActivar() || this.cambiandoPausa()) return;
+    this.cambiandoPausa.set(true);
+    this.service
+      .pausarAsistente(c.id_negocio, true, c.asistente_pausa_hasta ?? null, ensayo)
+      .subscribe({
+        next: (r) => {
+          this.cambiandoPausa.set(false);
+          this.aplicarPausa(c, r, true, ensayo);
+          this.toast.exito(
+            ensayo
+              ? 'Modo ensayo: les contestas tú y el asistente te deja sugerencias en cada chat.'
+              : 'Modo ensayo apagado: el asistente sigue en pausa, sin sugerencias.',
+          );
+        },
+        error: (err) => {
+          this.cambiandoPausa.set(false);
+          this.toast.errorHttp(err, 'No se pudo cambiar el modo ensayo.');
+        },
+      });
+  }
+
+  /** Pone (o quita, con «nunca») la hora a la que el asistente vuelve solo. Conserva el ensayo. */
+  ponerRegreso(valor: string): void {
+    const c = this.config();
+    if (!c || !this.pausado() || !this.puedeActivar() || this.cambiandoPausa()) return;
+    this.regresoElegido.set(valor);
+    const hasta = this.horaDeRegreso(valor);
+    this.cambiandoPausa.set(true);
+    this.service.pausarAsistente(c.id_negocio, true, hasta, this.enEnsayo()).subscribe({
+      next: (r) => {
+        this.cambiandoPausa.set(false);
+        this.regresoElegido.set('');
+        this.aplicarPausa(c, r, true, this.enEnsayo());
+        this.toast.exito(
+          hasta
+            ? 'Listo: el asistente vuelve a contestar solo a esa hora.'
+            : 'El asistente sigue en pausa hasta que lo reanudes.',
+        );
+      },
+      error: (err) => {
+        this.cambiandoPausa.set(false);
+        this.regresoElegido.set('');
+        this.toast.errorHttp(err, 'No se pudo cambiar la hora de regreso del asistente.');
+      },
+    });
+  }
+
+  /** «Usar» en una sugerencia del ensayo: la pone en la caja para revisarla y enviarla. */
+  usarSugerencia(m: MensajeBandeja): void {
+    if (m.origen !== 'ensayo' || !m.contenido) return;
+    this.borrador.set(m.contenido);
+    queueMicrotask(() => this.cajaTexto()?.nativeElement.focus());
+  }
+
+  // ── Mensaje de ausencia (ADR-023 Enmienda 4) ──
+  readonly ausenciaTexto = signal('');
+  readonly guardandoAusencia = signal(false);
+  readonly ausenciaSucia = computed(() => {
+    const c = this.config();
+    if (!c) return false;
+    return this.ausenciaTexto().trim() !== (c.mensaje_ausencia ?? '').trim();
+  });
+
+  guardarAusencia(): void {
+    const c = this.config();
+    if (!c || !this.ausenciaSucia() || this.guardandoAusencia()) return;
+    const texto = this.ausenciaTexto().trim();
+    this.guardandoAusencia.set(true);
+    this.service.guardarMensajeAusencia(c.id_negocio, texto || null).subscribe({
+      next: () => {
+        this.guardandoAusencia.set(false);
+        this.config.set({ ...c, mensaje_ausencia: texto || null });
+        this.ausenciaTexto.set(texto);
+        this.toast.exito(
+          texto
+            ? 'Listo: tus clientes recibirán este mensaje cuando el asistente no esté.'
+            : 'Mensaje de ausencia apagado.',
+        );
+      },
+      error: (err) => {
+        this.guardandoAusencia.set(false);
+        this.toast.errorHttp(err, 'No se pudo guardar el mensaje de ausencia.');
+      },
+    });
+  }
 
   /** Pausa o reanuda el asistente de este negocio. Un clic: es para emergencias. */
   alternarPausa(): void {
     const c = this.config();
-    if (!c || !c.puede_editar || this.cambiandoPausa()) return;
+    if (!c || !this.puedeActivar() || this.cambiandoPausa()) return;
     const pausar = !this.pausado();
     this.cambiandoPausa.set(true);
     this.service.pausarAsistente(c.id_negocio, pausar).subscribe({
       next: (r) => {
         this.cambiandoPausa.set(false);
-        this.config.set({
-          ...c,
-          asistente_pausado: r?.asistente_pausado ?? pausar,
-          asistente_pausado_en: r?.asistente_pausado_en ?? null,
-        });
+        this.aplicarPausa(c, r, pausar, false);
         this.toast.exito(
           pausar
             ? 'Asistente en pausa: no le contesta a nadie. Los mensajes te llegan aquí.'
@@ -1598,6 +1772,7 @@ export class BandejaComponent implements OnInit, OnDestroy {
           this.recogerMin.set(c.tiempo_recoger_min ?? null);
           this.recogerMax.set(c.tiempo_recoger_max ?? null);
           this.infoTexto.set(c.info_asistente ?? '');
+          this.ausenciaTexto.set(c.mensaje_ausencia ?? '');
           this.domicilioMin.set(c.domicilio_valor_min ?? null);
           this.domicilioMax.set(c.domicilio_valor_max ?? null);
           this.domicilioNota.set(c.domicilio_nota ?? '');
@@ -2328,7 +2503,13 @@ export class BandejaComponent implements OnInit, OnDestroy {
             : err?.status === 413
               ? 'Es demasiado grande para mostrarlo aquí.'
               : 'No se pudo cargar el archivo.';
-        this.archivos.update((a) => ({ ...a, [idMensaje]: { estado: 'error', mensaje } }));
+        // Caducado (410) o demasiado grande (413) no se arreglan reintentando; lo demás (red,
+        // servidor, Meta lento) sí.
+        const reintentable = err?.status !== 410 && err?.status !== 413;
+        this.archivos.update((a) => ({
+          ...a,
+          [idMensaje]: { estado: 'error', mensaje, reintentable },
+        }));
       },
     });
   }
@@ -2343,6 +2524,19 @@ export class BandejaComponent implements OnInit, OnDestroy {
   errorArchivo(m: MensajeBandeja): string | null {
     const a = this.archivos()[m.id_mensaje];
     return a?.estado === 'error' ? a.mensaje : null;
+  }
+
+  /** «Reintentar» solo cuando tiene arreglo: un archivo caducado o enorme no lo tiene. */
+  puedeReintentarArchivo(m: MensajeBandeja): boolean {
+    const a = this.archivos()[m.id_mensaje];
+    return a?.estado === 'error' && a.reintentable;
+  }
+
+  /** Vuelve a pedir un archivo que falló por la red o el servidor (QA 2026-11-11). */
+  reintentarArchivo(m: MensajeBandeja): void {
+    const id = this.abierta();
+    if (!id || !this.puedeReintentarArchivo(m)) return;
+    this.cargarArchivo(id, m.id_mensaje);
   }
 
   cargandoArchivo(m: MensajeBandeja): boolean {
@@ -2518,6 +2712,30 @@ export class BandejaComponent implements OnInit, OnDestroy {
    * Abre (o cierra) el modal «Reportar usuario». Reportar bloquea al usuario —el asistente deja
    * de contestarle—, así que no debe salir de un solo clic: pasa por este modal.
    */
+  /**
+   * «Lo atiendo yo siempre» (salud de clientes, 4.3; en la consola desde 2026-12-21): familia,
+   * proveedores, amigos. El asistente nunca le contesta a ese contacto, y se deshace igual.
+   */
+  marcarSoloPersona(activo: boolean): void {
+    const actual = this.detalle();
+    if (!actual) return;
+    this.service.marcarSoloPersona(actual.conversacion.id_conversacion, activo).subscribe({
+      next: () => {
+        this.cargarHilo(actual.conversacion.id_conversacion, true);
+        this.cargar(true);
+        this.toast.exito(
+          activo
+            ? 'Listo: el asistente no le contestará a este contacto.'
+            : 'El asistente puede volver a atender este contacto.',
+        );
+      },
+      error: (err) =>
+        this.errorEnvio.set(
+          err?.error?.message ?? 'No se pudo cambiar quién atiende este contacto.',
+        ),
+    });
+  }
+
   alternarConfirmarBloqueo(): void {
     this.confirmandoBloqueo.update((v) => !v);
     this.motivoBloqueo.set('');
@@ -2843,7 +3061,13 @@ export class BandejaComponent implements OnInit, OnDestroy {
 
   /** Se ofrece «Responder» si el backend dice que ya salió por WhatsApp y no está borrado. */
   sePuedeResponder(m: MensajeBandeja): boolean {
-    return m.citable === true && !m.local && this.ventanaViva().abierta && !this.bloqueada();
+    return (
+      m.citable === true &&
+      !m.local &&
+      m.origen !== 'ensayo' &&
+      this.ventanaViva().abierta &&
+      !this.bloqueada()
+    );
   }
 
   responderA(m: MensajeBandeja): void {
