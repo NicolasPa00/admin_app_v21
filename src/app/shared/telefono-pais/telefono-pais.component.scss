@@ -35,7 +35,7 @@
   gap: 0.4rem;
   flex: none;
   padding: 0 0.65rem;
-  background: color-mix(in srgb, var(--color-primary) 4%, transparent);
+  background: color-mix(in srgb, var(--color-frailejon) 4%, transparent);
   border: none;
   border-right: 1px solid var(--color-border);
   border-radius: calc(var(--radius-md) - 1px) 0 0 calc(var(--radius-md) - 1px);
@@ -44,12 +44,12 @@
   font: inherit;
 
   &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+    background: color-mix(in srgb, var(--color-frailejon) 9%, transparent);
   }
 
   &:focus-visible {
     outline: none;
-    background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+    background: color-mix(in srgb, var(--color-frailejon) 14%, transparent);
   }
 
   &:disabled {
@@ -116,7 +116,7 @@
   }
 
   &--on {
-    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    background: color-mix(in srgb, var(--color-frailejon) 10%, transparent);
     font-weight: 600;
   }
 }

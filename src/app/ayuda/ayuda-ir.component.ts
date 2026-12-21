@@ -55,15 +55,18 @@ import { PROVEEDOR_ICONOS_AYUDA } from './ayuda-iconos';
     .ir-accion {
       margin-top: 6px;
       display: inline-flex;
+      align-items: center;
+      min-height: 44px;
       padding: 10px 18px;
-      border: 1px solid var(--es-border);
-      border-radius: var(--es-radius-md);
-      background: var(--es-bg-card);
+      border: 2px solid var(--es-border-strong);
+      border-radius: var(--es-radius-sm);
+      background: transparent;
       color: var(--es-text-primary);
       font-size: var(--es-font-size-sm);
-      font-weight: 600;
+      font-weight: 700;
       text-decoration: none;
     }
+    .ir-accion:focus-visible { outline: 3px solid var(--es-focus); outline-offset: 3px; }
     .ir-girando { animation: ir-girar 900ms linear infinite; }
     @keyframes ir-girar { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .ir-girando { animation: none; } }

@@ -28,6 +28,7 @@ import { AuditoriaService } from '../../data-access/auditoria.service';
 import { AuditCatalogo, AuditDato, AuditEvento, AuditFiltros } from '../../models/auditoria.models';
 import { LoadingState } from '../../models/admin.models';
 import { PaginadorComponent } from '../../../shared/paginador/paginador.component';
+import { AssetService } from '../../../core/services/asset.service';
 
 type Pestania = 'datos' | 'eventos';
 
@@ -120,6 +121,9 @@ const TABLAS: Record<string, string> = {
   styleUrl: './auditoria.component.scss',
 })
 export class AuditoriaComponent implements OnInit {
+  protected readonly pulpo = inject(AssetService).getAssetPath(
+    'marca/magma/pulpo-descanso-480-magma.webp',
+  );
   private readonly api = inject(AuditoriaService);
 
   // ── Estado ──────────────────────────────────────────────
@@ -141,6 +145,13 @@ export class AuditoriaComponent implements OnInit {
   protected readonly fNegocio = signal('');
   protected readonly fTabla = signal(''); // 'esquema.tabla'
   protected readonly fOperacion = signal('');
+  protected readonly operaciones = [
+    { v: '', t: 'Todas' },
+    { v: 'I', t: 'Creación' },
+    { v: 'U', t: 'Modificación' },
+    { v: 'D', t: 'Eliminación' },
+    { v: 'B', t: 'Baseline' },
+  ];
   protected readonly fModulo = signal('');
   protected readonly fAccion = signal('');
   protected readonly fDesde = signal('');

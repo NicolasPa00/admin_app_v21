@@ -96,6 +96,7 @@ export const MEDIOS_REGISTRO: { codigo: MedioRegistro; texto: string }[] = [
 
 export const CATEGORIAS_GASTO: { codigo: CategoriaGasto; texto: string }[] = [
   { codigo: 'ARRIENDO', texto: 'Arriendo' },
+  { codigo: 'NOMINA', texto: 'Nómina' },
   { codigo: 'SERVICIOS_PUBLICOS', texto: 'Servicios públicos' },
   { codigo: 'MANTENIMIENTO', texto: 'Mantenimiento' },
   { codigo: 'TRANSPORTE', texto: 'Transporte' },
@@ -113,4 +114,18 @@ export function textoCategoria(codigo: string | null | undefined): string {
   // Documentos soporte sueltos que aún no dicen si son compra o gasto (Reportes los pone en gastos).
   if (codigo === 'DS_SIN_CLASIFICAR') return 'Doc. soporte sin clasificar';
   return CATEGORIAS_GASTO.find((c) => c.codigo === codigo)?.texto ?? codigo;
+}
+
+/** Algo ya anotado que se parece a lo que se va a registrar (aviso, no bloqueo). */
+export interface PosibleDuplicado {
+  /** `negocio`: lo anotó el restaurante en Compras y gastos; `portal`: el libro del portal. */
+  origen: 'negocio' | 'portal';
+  tipo: 'COMPRA' | 'GASTO';
+  id: number;
+  fecha: string;
+  total: number;
+  nombre: string | null;
+  categoria: string | null;
+  referencia: string | null;
+  registrado_por_negocio: boolean;
 }

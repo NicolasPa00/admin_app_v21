@@ -5,15 +5,17 @@
   indicadores `.es-metric`, sellos `.es-sello`, tablas `.es-tabla` y el menú «Más acciones» del
   tema. Aquí solo lo propio de la pantalla: la gráfica, los rankings y el formulario.
 
-  Las dos series (lo que entra y lo que sale) son un par categórico verificado (ΔE CVD ≥ 30):
-  el violeta de la marca y el naranja de acento. Son identidad de serie, no estado: siempre van con
-  leyenda o rótulo. El panel es solo claro, así que no hay variante oscura.
+  Las dos series (lo que entra y lo que sale): frailejón (lo que entra, la serie base) y roca (lo
+  que sale), ronda 4. Antes lo que sale iba en magma y la gráfica era la mancha naranja más grande
+  del panel, sobre algo que no es la marca. Frailejón #4d8072 (verde) y roca #868c92 (gris
+  neutro) se separan por saturación más que por luz (1,3:1 entre ellos), así que dependen de la
+  leyenda o el rótulo, que siempre llevan. Son identidad de serie, no estado. El panel es solo claro, así que no hay variante oscura.
 */
 :host {
   display: block;
 
-  --car-in: var(--color-primary);
-  --car-out: var(--color-accent-orange);
+  --car-in: var(--color-serie-base);
+  --car-out: var(--color-serie-roca);
 }
 
 .car {
@@ -201,6 +203,7 @@
 
   &__resultado-valor {
     margin: 0;
+    font-family: var(--font-titulo);
     font-size: 2.5rem;
     font-weight: 750;
     line-height: 1.05;
@@ -1215,7 +1218,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: var(--color-primary);
+  color: var(--color-link);
   font: inherit;
   font-size: var(--font-size-sm);
   font-weight: 600;
@@ -1268,7 +1271,7 @@
   display: inline-flex;
   padding: 2px;
   gap: 2px;
-  background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+  background: color-mix(in srgb, var(--color-frailejon) 7%, transparent);
   border-radius: var(--radius-full);
   align-self: flex-start;
 }

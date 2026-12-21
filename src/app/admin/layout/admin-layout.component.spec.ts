@@ -5,7 +5,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
 
-import { AdminLayoutComponent, GRUPOS_MENU, RUTA_CONFIGURACION } from './admin-layout.component';
+import {
+  AdminLayoutComponent,
+  GRUPOS_MENU,
+  GRUPOS_MENU_SUPER,
+  RUTA_CONFIGURACION,
+} from './admin-layout.component';
 import { AuthService } from '../../auth/data-access/auth.service';
 import { User } from '../../auth/models/auth.models';
 
@@ -127,14 +132,7 @@ describe('AdminLayoutComponent — menú por grupos', () => {
     const titulos = [...el.querySelectorAll('.adm__grupo-titulo')].map((n) =>
       n.textContent?.trim(),
     );
-    expect(titulos).toEqual([
-      'Plataforma',
-      'Canales y contabilidad',
-      'Asistente IA',
-      'Mi cuenta',
-      'Cobros',
-      'Análisis',
-    ]);
+    expect(titulos).toEqual(['EscalApp', 'Clientes', 'Plataforma']);
     const items = (
       fixture.componentInstance as unknown as {
         visibleNavItems: () => { route: string; icon: string }[];
@@ -203,6 +201,28 @@ describe('AdminLayoutComponent — menú por grupos', () => {
       .filter((r) => r !== RUTA_CONFIGURACION && !agrupadas.has(r));
     expect(sueltas).toEqual([]);
     http.match(() => true);
+  });
+
+  it('el super admin ve el menú por dueño: «EscalApp», «Clientes» y «Plataforma»', async () => {
+    const { el, etiquetas, http } = await montar(usuario([], ['SUPER ADMINISTRADOR']));
+    const titulos = [...el.querySelectorAll('.adm__grupo-titulo')].map((n) =>
+      n.textContent?.trim(),
+    );
+    expect(titulos).toEqual(['EscalApp', 'Clientes', 'Plataforma']);
+    expect(etiquetas).toContain('Contabilidad');
+    expect(etiquetas).not.toContain('Portal del contador');
+    // La cuenta de UN negocio (su mensualidad, su contador) no es del super admin.
+    expect(etiquetas).not.toContain('Mis pagos');
+    expect(etiquetas).not.toContain('Mi contador');
+    http.match(() => true);
+  });
+
+  it('el menú del super admin no pierde ninguna pantalla suya (menos Mis pagos y Mi contador)', () => {
+    const super_ = new Set(GRUPOS_MENU_SUPER.flatMap((g) => g.rutas));
+    const faltan = GRUPOS_MENU.flatMap((g) => g.rutas).filter(
+      (r) => !super_.has(r) && r !== '/admin/mis-pagos' && r !== '/admin/mi-contador',
+    );
+    expect(faltan).toEqual([]);
   });
 
   it('el pie (Configuración y Cerrar sesión) es un <nav> con nombre', async () => {

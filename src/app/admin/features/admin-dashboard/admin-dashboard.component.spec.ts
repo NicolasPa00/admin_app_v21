@@ -219,8 +219,14 @@ describe('AdminDashboardComponent', () => {
       estado: 'ACTIVO' as const,
       activo: true,
     };
+    // El DUEÑO ve tarjetas con el plan; el super admin, una lista (prueba de abajo).
     const { fixture } = await createComponent(
-      buildUser({ roles_globales: [{ id_rol: 1, descripcion: 'SUPER ADMINISTRADOR' }] }),
+      buildUser({
+        negocios: [
+          { id_negocio: 10, nombre: 'x', roles: [{ id_rol: 2, descripcion: 'ADMINISTRADOR' }] },
+          { id_negocio: 11, nombre: 'y', roles: [{ id_rol: 2, descripcion: 'ADMINISTRADOR' }] },
+        ] as unknown as User['negocios'],
+      }),
     );
     flushData(
       [
@@ -251,6 +257,25 @@ describe('AdminDashboardComponent', () => {
       'No tiene un plan activo',
     );
     expect(sinPlan.querySelector('.es-negocio__principal')?.textContent).toContain('Elegir plan');
+  });
+
+  it('el super admin ve una lista con «Administrar», sin plan ni próximo pago', async () => {
+    const { fixture } = await createComponent(
+      buildUser({ roles_globales: [{ id_rol: 1, descripcion: 'SUPER ADMINISTRADOR' }] }),
+    );
+    flushData([NEGOCIOS_MOCK[0], NEGOCIOS_MOCK[1]], TIPOS_MOCK);
+    httpMock.match(() => true).forEach((r) => r.flush({ success: true, data: null }));
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelectorAll('.es-negocio').length).toBe(0);
+    const filas = [...el.querySelectorAll<HTMLElement>('.dash-lista__fila')];
+    expect(filas.length).toBe(2);
+    expect(filas.every((f) => f.querySelector('button')?.textContent?.includes('Administrar'))).toBe(
+      true,
+    );
+    expect(el.textContent).not.toContain('Próximo pago');
+    expect(el.textContent).not.toContain('Ver plan');
   });
 
   it('should show empty state when there are no businesses', async () => {

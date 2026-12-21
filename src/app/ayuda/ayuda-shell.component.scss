@@ -1,53 +1,43 @@
 @use './ayuda-ui' as ui;
+@use '../landing/shared/magma';
 
 :host {
-  // ── La identidad de la marca, solo dentro del centro de ayuda (2026-10-28) ──────────────────
+  // ── Identidad «Magma» (2026-12-11) ──────────────────────────────────────────────────────────
   //
-  // El centro de ayuda se pinta con los tokens `--es-*` de la landing, que traían el violeta
-  // eléctrico anterior y grises neutros. Aquí se les dan los valores del libro de marca,
-  // los mismos que ya usan el panel (`_theme.scss`) y las landings nuevas (`--r-*`): violeta
-  // profundo para lo que se pulsa, azul noche para el texto y las superficies oscuras, grises con
-  // un toque lavanda. Se redefinen en el `:host` del shell para que lleguen a las cuatro pantallas
-  // (todas cuelgan de él) sin tocar la landing vieja ni mezclar sistemas: siguen siendo `--es-*`.
-  // Solo claro, como el panel. Contrastes sobre blanco: azul noche 15,4:1 · violeta 6,6:1 ·
-  // #4f4c68 8,4:1 · #6c6987 5,2:1. Sobre el azul noche, el lavanda claro #a9a2d0 da 6,7:1.
-  --es-primary: #5d5497;
-  --es-primary-hover: #4b4482;
-  // Solo sobre las superficies oscuras (escenario del tutorial, cabecera oscura): un lavanda que
-  // se lea ahí. El #847bb4 del panel es relleno sobre claro y en texto oscuro se queda corto.
-  --es-primary-light: #a9a2d0;
-  --es-on-primary: #ffffff;
-  // La cabecera oscura y el escenario arrancan del mismo azul noche de la barra lateral del panel.
-  --es-secondary-darker: #212142;
-  --es-ink: #212142;
-  --es-text-primary: #212142;
-  --es-text-secondary: #4f4c68;
-  --es-text-muted: #6c6987;
-  --es-text-on-dark: #ffffff;
-  --es-text-on-dark-secondary: #cdc9e6;
-  --es-bg: #f4f3f8;
-  --es-bg-card: #ffffff;
-  --es-surface-alt: #efedf6;
-  --es-border: #dedaea;
-  --es-border-light: #e9e7f1;
-  --es-border-on-dark: rgba(255, 255, 255, 0.1);
-  --es-border-on-dark-strong: rgba(255, 255, 255, 0.2);
-  // Estados: los mismos del panel (medidos en admin_ws/docs/colores-de-estado.md).
-  --es-success: #17734f;
-  --es-warning: #9a4a00;
-  --es-warning-subtle: #fff3e0;
-  --es-error: #c62828;
-  // Sombras teñidas de azul noche: una gris pura sobre el fondo lavanda se ve sucia.
-  --es-shadow-sm: 0 1px 2px rgba(33, 33, 66, 0.06);
-  --es-shadow-md: 0 2px 8px rgba(33, 33, 66, 0.08);
-  --es-shadow-lg: 0 8px 24px rgba(33, 33, 66, 0.12);
-  --es-shadow-xl: 0 16px 40px rgba(33, 33, 66, 0.18);
+  // El centro de ayuda es una página PÚBLICA, así que va con el sistema de la landing (`--es-*`)
+  // y con los mismos valores que la portada (`landing/shared/_magma.scss`), no con los `--color-*`
+  // del panel. Registro claro (ceniza, blanco, basalto; el magma solo marca) y la noche en la
+  // cabecera, el escenario del tutorial y el pie — el mismo ritmo de `/`.
+  //
+  // Abajo, los nombres que la ayuda leía y la paleta Magma no define, ya en Magma. Contrastes:
+  // roca #5B6167 sobre ceniza 5,34:1 y sobre blanco 6,27:1; roca-noche #A2A8AD sobre noche
+  // 7,88:1; rescoldo #FFB4A3 sobre noche 11,09:1; magma-600 #B02D12 sobre blanco 6,50:1.
+  @include magma.tokens;
 
-  // Lo que pinta el navegador también lleva la marca: cursor de escritura y controles nativos.
-  caret-color: var(--es-primary);
-  // La curva de salida fuerte de todo el centro (hover de tarjetas, pulsar botones, la mascota).
-  --ay-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  accent-color: var(--es-primary);
+  --es-ink: var(--es-basalto);
+  --es-text-muted: var(--es-roca);
+  --es-border-light: color-mix(in srgb, var(--es-ceniza-2) 55%, var(--es-blanco));
+  // Las superficies oscuras: la cabecera, el escenario del tutorial y el pie.
+  --es-secondary-darker: var(--es-noche);
+  --es-primary-light: var(--es-rescoldo);
+  --es-text-on-dark: var(--es-ceniza-noche);
+  --es-text-on-dark-secondary: var(--es-roca-noche);
+  --es-border-on-dark: color-mix(in srgb, var(--es-blanco) 10%, transparent);
+  --es-border-on-dark-strong: color-mix(in srgb, var(--es-blanco) 24%, transparent);
+  // Lo que no es magma: el magma nunca es un estado. «Gracias» y los requisitos de plan van en
+  // frailejón; el error sigue siendo el rojo de los tokens globales.
+  --es-success: var(--es-frailejon-700);
+  --es-warning: var(--es-frailejon-700);
+  --es-warning-subtle: color-mix(in srgb, var(--es-frailejon) 14%, var(--es-blanco));
+  // Sombras teñidas de noche, y solo al levantar algo: en reposo nada flota (como la portada).
+  --es-shadow-sm: none;
+  --es-shadow-md: 0 6px 18px color-mix(in srgb, var(--es-noche) 10%, transparent);
+  --es-shadow-lg: 0 12px 32px color-mix(in srgb, var(--es-noche) 16%, transparent);
+  --es-shadow-xl: 0 24px 60px color-mix(in srgb, var(--es-noche) 40%, transparent);
+  --ay-ease-out: var(--es-paso);
+
+  caret-color: var(--es-magma-600);
+  accent-color: var(--es-magma-600);
 
   display: flex;
   flex-direction: column;
@@ -55,66 +45,36 @@
   background: var(--es-bg);
   font-family: var(--es-font-sans);
   color: var(--es-text-primary);
+  -webkit-font-smoothing: antialiased;
 }
 
-// La selección de texto con el lavanda de la marca, no el azul del sistema. `::ng-deep` para que
-// llegue a las pantallas que cuelgan del shell (tema, búsqueda, guía escrita).
+// La selección con el rescoldo, como en la portada. `::ng-deep` para que llegue a las pantallas
+// que cuelgan del shell (tema, búsqueda, guía escrita).
 :host ::ng-deep ::selection {
-  background: color-mix(in srgb, var(--es-primary) 24%, transparent);
+  background: var(--es-rescoldo);
+  color: var(--es-noche);
 }
 
 // ── Cabecera ────────────────────────────────────────────────────────────────────────────────
+//
+// La barra de la portada: plana, en noche, siempre. Sobre el escenario del tutorial (también
+// noche) pierde su raya de abajo y las dos superficies se leen como una sola.
 
 .ay-cabecera {
+  @include magma.noche;
+  --es-text-muted: var(--es-roca-noche);
+  --es-border-light: color-mix(in srgb, var(--es-blanco) 8%, transparent);
+  --es-surface-alt: var(--es-basalto-2);
+
   position: sticky;
   top: 0;
   // Por encima del escenario del tutorial, que tiene fondo propio y su propia capa.
   z-index: 30;
-  background: var(--es-bg-card);
-  border-bottom: 1px solid var(--es-border);
-  transition: background var(--es-transition), border-color var(--es-transition);
+  background: var(--es-noche);
+  color: var(--es-text-primary);
+  box-shadow: inset 0 -1px 0 var(--es-border); /* taste-skill-ignore: la raya de la barra */
 
-  // ── Sobre el escenario del tutorial ───────────────────────────────────────────────────────
-  //
-  // El resto del centro de ayuda es claro y así se queda: lo de abajo es texto largo, tarjetas y
-  // resultados de búsqueda, y ahí un fondo oscuro se lee peor y además rompería con el panel y
-  // la landing. Lo único que se oscurece es esta cabecera, y solo mientras hay escenario, porque
-  // una franja clara pegada a un escenario oscuro delata que son dos pantallas cosidas.
-  //
-  // El color es el MISMO con el que arranca el degradado del escenario (`--es-secondary-darker`),
-  // así que no hay costura visible entre los dos. Son los tokens de superficie oscura que la
-  // landing ya usa: esto no es modo oscuro ni toca `data-theme`.
-  &--oscura {
-    background: var(--es-secondary-darker);
-    border-bottom-color: transparent;
-    color: var(--es-text-on-dark);
-
-    .ay-marca__texto small { color: var(--es-text-on-dark-secondary); }
-
-    .ay-buscador__lupa { color: var(--es-text-on-dark-secondary); }
-
-    .ay-buscador input {
-      background: color-mix(in srgb, var(--es-text-on-dark) 10%, transparent);
-      border-color: var(--es-border-on-dark);
-      color: var(--es-text-on-dark);
-
-      &::placeholder { color: var(--es-text-on-dark-secondary); }
-      &:focus-visible { border-color: var(--es-primary-light); }
-    }
-
-    // El botón «Buscar» se queda violeta: sobre el oscuro es el único punto de color, y es
-    // exactamente donde se quiere que vaya el ojo.
-    .ay-volver {
-      background: color-mix(in srgb, var(--es-text-on-dark) 8%, transparent);
-      border-color: var(--es-border-on-dark-strong);
-      color: var(--es-text-on-dark);
-
-      &:hover {
-        background: color-mix(in srgb, var(--es-text-on-dark) 16%, transparent);
-        border-color: var(--es-text-on-dark);
-      }
-    }
-  }
+  &--escena { box-shadow: none; }
 
   // Tres columnas: la marca a la izquierda, el buscador CENTRADO en la pantalla y la vuelta al
   // panel a la derecha. Las laterales son iguales (1fr y 1fr) y por eso el buscador queda en el
@@ -122,11 +82,11 @@
   &__interior {
     @include ui.contenedor-escenario;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr);
     align-items: center;
     gap: 16px;
-    min-height: 68px;
-    padding-block: 12px;
+    min-height: 64px;
+    padding-block: 10px;
 
     > .ay-marca { justify-self: start; }
     > .ay-buscador { justify-self: stretch; max-width: none; }
@@ -135,27 +95,35 @@
 }
 
 .ay-marca {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  min-height: 44px;
+  border-radius: 4px;
   text-decoration: none;
   color: inherit;
   flex: 0 0 auto;
 
-  &__isotipo {
+  &:focus-visible { outline: 3px solid var(--es-focus); outline-offset: 4px; }
+
+  &__logo {
     display: block;
-    width: 26px;
-    height: 34px;
-    flex: 0 0 auto;
+    width: auto;
+    height: 27px;
   }
+  &__logo--iso { display: none; }
 
+  // «Centro de ayuda» con la letra de los títulos, separado del logo por una raya fina: dice
+  // dónde se está sin competir con la marca.
   &__texto {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.15;
-
-    strong { font-size: var(--es-font-size-base); font-weight: 700; }
-    small { font-size: var(--es-font-size-xs); color: var(--es-text-muted); }
+    padding-left: 12px;
+    box-shadow: inset 1px 0 0 var(--es-border-strong); /* taste-skill-ignore: separador */
+    font-family: var(--es-font-display);
+    font-size: 1rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    color: var(--es-text-primary);
   }
 }
 
@@ -190,24 +158,28 @@
     min-width: 0;
     height: 42px;
     padding: 0 12px 0 38px;
-    border: 1px solid var(--es-border);
-    border-radius: var(--es-radius-md);
-    background: var(--es-bg);
-    font-size: var(--es-font-size-sm);
+    border: 1px solid var(--es-border-strong);
+    border-radius: var(--es-radius-sm);
+    background: var(--es-bg-card);
+    // 16 px y no 14: por debajo, Safari del iPhone acerca la página al tocar el campo.
+    font-size: var(--es-font-size-base);
     font-family: inherit;
     color: inherit;
+    transition: border-color 160ms ease;
+
+    &::placeholder { color: var(--es-text-secondary); }
 
     &:focus-visible {
       outline: none;
-      border-color: var(--es-primary);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--es-primary) 18%, transparent);
+      border-color: var(--es-focus);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--es-focus) 28%, transparent);
     }
     // Quitar la X nativa del type=search: con el botón «Buscar» al lado son dos cosas que
     // parecen la misma y no lo son.
     &::-webkit-search-cancel-button { appearance: none; }
   }
 
-  button[type='submit'] { @include ui.boton-primario; height: 42px; flex: 0 0 auto; }
+  button[type='submit'] { @include ui.boton-primario; height: 42px; min-height: 42px; flex: 0 0 auto; }
 }
 
 .ay-sugerencias {
@@ -240,14 +212,14 @@
     border: 0;
     border-top: 1px solid var(--es-border-light);
     background: var(--es-surface-alt);
-    color: var(--es-primary);
+    color: var(--es-accent-text);
     font-family: inherit;
     font-size: var(--es-font-size-sm);
     font-weight: 600;
     text-align: left;
     cursor: pointer;
 
-    &:hover { background: color-mix(in srgb, var(--es-primary) 10%, transparent); }
+    &:hover { background: color-mix(in srgb, var(--es-blanco) 6%, var(--es-surface-alt)); }
   }
 
   &__vacio {
@@ -292,8 +264,8 @@
 
     // Un capítulo promete algo distinto de un tutorial: un minuto concreto dentro de uno.
     &--capitulo {
-      background: color-mix(in srgb, var(--es-primary) 12%, transparent);
-      color: var(--es-primary);
+      background: color-mix(in srgb, var(--es-magma) 18%, transparent);
+      color: var(--es-accent-text);
     }
   }
 
@@ -335,7 +307,7 @@
     // `::ng-deep` porque el <mark> lo inyecta `[innerHTML]` y Angular no le pone el atributo del
     // encapsulado.
     ::ng-deep mark {
-      background: color-mix(in srgb, var(--es-primary) 22%, transparent);
+      background: color-mix(in srgb, var(--es-magma) 30%, transparent);
       color: inherit;
       padding: 0 2px;
       border-radius: 3px;
@@ -346,17 +318,19 @@
   &__tiempo {
     flex: 0 0 auto;
     align-self: center;
-    font-family: var(--es-font-mono);
     font-size: var(--es-font-size-xs);
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--es-primary);
+    color: var(--es-accent-text);
   }
 }
+
 
 .ay-volver {
   @include ui.boton-suave;
   flex: 0 0 auto;
   height: 42px;
+  min-height: 42px;
 }
 
 .ay-girando { animation: ay-girar-shell 900ms linear infinite; }
@@ -380,43 +354,133 @@
   min-width: 0;
 }
 
-// ── Pie ─────────────────────────────────────────────────────────────────────────────────────
+// ── Soporte ─────────────────────────────────────────────────────────────────────────────────
+//
+// Una franja blanca entre el contenido (ceniza) y el pie (noche): la salida a una persona.
 
-.ay-pie {
+.ay-soporte {
   background: var(--es-bg-card);
-  border-top: 1px solid var(--es-border);
-  padding-block: 24px;
+  box-shadow: inset 0 1px 0 var(--es-border); /* taste-skill-ignore: separa del contenido */
+  padding-block: 28px;
 
   &__interior {
     @include ui.contenedor;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 16px 32px;
     flex-wrap: wrap;
   }
 
   &__texto {
     margin: 0;
-    font-size: var(--es-font-size-sm);
+    font-size: var(--es-font-size-base);
+    line-height: 1.5;
     color: var(--es-text-secondary);
 
-    strong { display: block; color: var(--es-text-primary); }
+    strong {
+      display: block;
+      margin-bottom: 2px;
+      font-family: var(--es-font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--es-text-primary);
+    }
   }
 
   &__accion { @include ui.boton-primario; }
+}
+
+// ── Pie ─────────────────────────────────────────────────────────────────────────────────────
+//
+// El de la portada: noche, logo y lema, enlaces en dos columnas y la barra legal.
+
+.ay-pie {
+  @include magma.noche;
+
+  padding-block: clamp(2.5rem, 2rem + 2vw, 3.5rem) 1.75rem;
+  background: var(--es-noche);
+  color: var(--es-text-secondary);
+
+  &__interior { @include ui.contenedor; }
+
+  &__fila {
+    display: grid;
+    gap: 2rem;
+    align-items: start;
+
+    @media (min-width: 900px) {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      column-gap: 3rem;
+    }
+  }
+
+  &__logo { display: block; width: auto; height: 34px; }
+
+  &__lema {
+    margin: 0.9rem 0 0;
+    max-width: 34ch;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  &__nav {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 0 2rem;
+
+    a {
+      justify-self: start;
+      color: var(--es-text-primary);
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+  }
+
+  &__nav a,
+  &__legal-enlaces a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+    text-underline-offset: 5px;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        text-decoration: underline;
+        text-decoration-color: var(--es-magma);
+        text-decoration-thickness: 2px;
+      }
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--es-focus);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+  }
 
   &__legal {
-    @include ui.contenedor;
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid var(--es-border-light);
     display: flex;
-    gap: 8px;
-    font-size: var(--es-font-size-xs);
-    color: var(--es-text-muted);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    margin-top: 2.25rem;
+    padding-top: 1.25rem;
+    box-shadow: inset 0 1px 0 var(--es-border); /* taste-skill-ignore: separa la barra legal */
+    font-size: 0.875rem;
 
-    a { color: inherit; text-decoration: none; &:hover { color: var(--es-primary); } }
+    p { margin: 0; }
+  }
+
+  &__legal-enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+
+    a { color: var(--es-text-secondary); }
   }
 }
 
@@ -441,5 +505,13 @@
     button[type='submit'] { display: none; }
   }
   .ay-volver span { display: none; }
-  .ay-pie__interior { flex-direction: column; align-items: flex-start; }
+  .ay-soporte__interior { flex-direction: column; align-items: flex-start; }
+  .ay-pie__nav { gap: 0 1.5rem; }
+}
+
+// En un celular angosto el logo completo y «Centro de ayuda» no caben junto al botón: queda el
+// isotipo, como en la portada.
+@media (max-width: 379px) {
+  .ay-marca__logo--completo { display: none; }
+  .ay-marca__logo--iso { display: block; }
 }

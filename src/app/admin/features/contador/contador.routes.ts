@@ -1,11 +1,17 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
+import { map, take } from 'rxjs';
+
+import { AuthService } from '../../../auth/data-access/auth.service';
+import { esSuperAdmin } from '../../../auth/models/roles';
+import { EmpresaEscalappService } from '../../data-access/empresa-escalapp.service';
 
 /**
  * Portal del contador (F0). Se monta en `/admin/contador` desde `admin-routing.ts`, que ya lo
  * protege con `adminGuard(['ADMINISTRADOR', 'CONTADOR'])`.
  *
- *   /admin/contador                                   → Mis empresas
+ *   /admin/contador                                   → Mis empresas (el super admin va directo a
+ *                                                       la ficha de EscalApp: `contabilidadDeEscalapp`)
  *   /admin/contador/empresa/:id_negocio               → Ficha (Resumen por defecto)
  *   /admin/contador/empresa/:id_negocio/ventas        → Ventas y caja
  *   /admin/contador/empresa/:id_negocio/documentos    → Documentos electrónicos
@@ -28,9 +34,34 @@ export const gastosACompras: CanActivateFn = (_route, state) => {
   return destino;
 };
 
+/**
+ * Para el super admin, «Contabilidad» es la de EscalApp (decisión del dueño, 2026-12-11): entra
+ * directo a la ficha del negocio de tipo ESCALAPP, sin la lista de clientes. Los libros de un
+ * cliente se abren desde «Negocios» → «Más acciones» → «Contabilidad». La contadora y quien
+ * administra su negocio siguen viendo «Mis empresas». Si no aparece el negocio ESCALAPP, la lista
+ * de siempre.
+ */
+export const contabilidadDeEscalapp: CanActivateFn = (route) => {
+  if (!esSuperAdmin(inject(AuthService).currentUser())) return true;
+  const router = inject(Router);
+  return inject(EmpresaEscalappService)
+    .empresa()
+    .pipe(
+      take(1),
+      map((emp) =>
+        emp
+          ? router.createUrlTree(['/admin/contador/empresa', emp.id_negocio], {
+              queryParams: route.queryParams,
+            })
+          : true,
+      ),
+    );
+};
+
 export const CONTADOR_ROUTES: Routes = [
   {
     path: '',
+    canActivate: [contabilidadDeEscalapp],
     loadComponent: () =>
       import('./mis-empresas/mis-empresas.component').then((m) => m.MisEmpresasComponent),
     title: 'Mis empresas',

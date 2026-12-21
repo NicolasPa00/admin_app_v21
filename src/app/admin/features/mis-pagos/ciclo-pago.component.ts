@@ -139,7 +139,7 @@ export function preciosDeCiclo(
       transform: scale(0.98);
     }
     .cp__opcion:focus-visible {
-      outline: 2px solid var(--color-primary);
+      outline: 2px solid var(--color-focus);
       outline-offset: 2px;
     }
     .cp__opcion:disabled {
@@ -149,7 +149,7 @@ export function preciosDeCiclo(
     .cp__opcion--on {
       border-color: var(--color-primary);
       box-shadow: inset 0 0 0 1px var(--color-primary);
-      background: color-mix(in oklab, var(--color-primary) 7%, var(--color-surface));
+      background: color-mix(in oklab, var(--color-frailejon) 7%, var(--color-surface));
       cursor: default;
     }
     /* El punto del radio, dibujado: anillo gris; elegido, violeta con el centro lleno. */
@@ -165,10 +165,11 @@ export function preciosDeCiclo(
         border-color 160ms ease,
         box-shadow 160ms ease;
     }
+    /* Radio elegido en frailejón, como las casillas (ronda 4). */
     .cp__opcion--on .cp__marca {
-      border-color: var(--color-primary);
+      border-color: var(--color-frailejon-600);
       box-shadow: inset 0 0 0 3px var(--color-surface);
-      background: var(--color-primary);
+      background: var(--color-frailejon-600);
     }
     .cp__opcion-texto {
       display: flex;

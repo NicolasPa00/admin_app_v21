@@ -1,10 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   OnInit,
   PLATFORM_ID,
-  afterRenderEffect,
   computed,
   inject,
   signal,
@@ -15,6 +13,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   AlertCircle,
+  ArrowLeft,
   BookOpen,
   CircleHelp,
   Loader2,
@@ -30,6 +29,7 @@ import { BandejaComponent } from '../bandeja/bandeja.component';
 import { WhatsappInquilinosComponent } from '../whatsapp-inquilinos/whatsapp-inquilinos.component';
 import { AsistenteConocimientoComponent } from './asistente-conocimiento.component';
 import { AsistenteConfigComponent } from './asistente-config.component';
+import { PausaAsistenteComponent } from './pausa-asistente.component';
 
 type Pestana = 'conversaciones' | 'conocimiento' | 'configuracion' | 'inquilinos';
 const PESTANAS: readonly Pestana[] = [
@@ -60,6 +60,14 @@ const PESTANAS: readonly Pestana[] = [
  * cobra. Una tercera copia de la tarifa sería una tercera cosa que se desfasa.
  *
  * La pestaña vive en la URL (`?tab=`), y el correo a los asesores trae `?conversacion=<id>`.
+ *
+ * ## Ronda 4 (2026-12-11): el chat a todo el alto
+ *
+ * Pedido del dueño: el título, el subtítulo y las cuatro pestañas le quitaban mucho espacio al
+ * chat. Como en el restaurante, «Conversaciones» es la Bandeja sola, a todo el alto, y su ruedita
+ * abre la configuración: Conocimiento, Configuración e Inquilinos (y «¿Cómo funciona?»), con
+ * «Volver a conversaciones». Las URL no cambian: sin `?tab=` es el chat; con `?tab=conocimiento`,
+ * `configuracion` o `inquilinos`, la configuración en esa pestaña.
  */
 @Component({
   selector: 'app-whatsapp',
@@ -71,6 +79,7 @@ const PESTANAS: readonly Pestana[] = [
     WhatsappInquilinosComponent,
     AsistenteConocimientoComponent,
     AsistenteConfigComponent,
+    PausaAsistenteComponent,
   ],
   providers: [
     {
@@ -78,6 +87,7 @@ const PESTANAS: readonly Pestana[] = [
       multi: true,
       useValue: new LucideIconProvider({
         AlertCircle,
+        ArrowLeft,
         BookOpen,
         CircleHelp,
         Loader2,
@@ -88,7 +98,6 @@ const PESTANAS: readonly Pestana[] = [
       }),
     },
   ],
-  host: { '(window:resize)': 'medirDesborde()' },
   templateUrl: './whatsapp.component.html',
   styleUrl: './whatsapp.component.scss',
 })
@@ -97,13 +106,14 @@ export class WhatsappComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly platformId = inject(PLATFORM_ID);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly _resumen = signal<ResumenAsistenteEscalapp | null>(null);
   readonly resumen = this._resumen.asReadonly();
   readonly estado = signal<'cargando' | 'listo' | 'sin-configurar' | 'error'>('cargando');
 
   readonly pestana = signal<Pestana>(this.pestanaDeLaUrl());
+  /** ¿Se ve la Bandeja (a todo el alto) o la configuración que va detrás de la ruedita? */
+  readonly enChat = computed(() => this.pestana() === 'conversaciones');
   /** «¿Cómo funciona?» de la cabecera: cerrado, el subtítulo cabe en una línea. */
   readonly comoAbierto = signal(false);
   readonly conversacionInicial = this.route.snapshot.queryParamMap.get('conversacion');
@@ -113,43 +123,6 @@ export class WhatsappComponent implements OnInit {
     const n = this._resumen()?.numero;
     return n && n.estado === 'A' ? n.numero_e164 || 'conectado' : null;
   });
-
-  constructor() {
-    // En el celular las cuatro pestañas no caben y la fila se desplaza: la activa (p. ej.
-    // «Inquilinos», a la que se salta sola sin configurar) se trae a la vista. Solo se mueve la
-    // fila, nunca la página.
-    afterRenderEffect(() => {
-      this.pestana();
-      this.traerPestanaActiva();
-      // La fuente llega después del primer pintado y ensancha las pestañas: se vuelve a medir.
-      void document.fonts?.ready.then(() => this.traerPestanaActiva());
-    });
-  }
-
-  /** ¿Queda pestaña escondida a la izquierda / a la derecha? Pinta el desvanecido de ese lado. */
-  readonly masIzquierda = signal(false);
-  readonly masDerecha = signal(false);
-
-  /** Lleva la activa a la vista lo justo (como `scrollIntoView({ inline: 'nearest' })`, pero
-   *  sin mover la página) y deja 24 px para que el desvanecido no la tape. */
-  private traerPestanaActiva(): void {
-    const fila = this.host.nativeElement.querySelector<HTMLElement>('.wae-pestanas');
-    const activa = fila?.querySelector<HTMLElement>('.ui-pestana--on');
-    if (fila && activa && fila.scrollWidth > fila.clientWidth) {
-      const f = fila.getBoundingClientRect();
-      const a = activa.getBoundingClientRect();
-      if (a.right > f.right - 24) fila.scrollLeft += a.right - f.right + 24;
-      else if (a.left < f.left + 24) fila.scrollLeft -= f.left - a.left + 24;
-    }
-    this.medirDesborde();
-  }
-
-  medirDesborde(): void {
-    const fila = this.host.nativeElement.querySelector<HTMLElement>('.wae-pestanas');
-    if (!fila) return;
-    this.masIzquierda.set(fila.scrollLeft > 1);
-    this.masDerecha.set(fila.scrollLeft + fila.clientWidth < fila.scrollWidth - 1);
-  }
 
   ngOnInit(): void {
     if (this.route.snapshot.queryParamMap.get('tab') === 'promociones') {
@@ -186,7 +159,10 @@ export class WhatsappComponent implements OnInit {
   }
 
   verPestana(p: Pestana): void {
+    // Entre el chat y la configuración se cambia de vista entera: se empieza arriba.
+    const cambiaDeVista = (p === 'conversaciones') !== this.enChat();
     this.pestana.set(p);
+    if (cambiaDeVista && isPlatformBrowser(this.platformId)) window.scrollTo({ top: 0 });
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { tab: p === 'conversaciones' ? null : p, conversacion: null },

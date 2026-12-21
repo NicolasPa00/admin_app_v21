@@ -26,6 +26,7 @@ import { MarkdownPipe } from '../../../ayuda/markdown.pipe';
 import { NOMBRES_ICONOS, PROVEEDOR_ICONOS_AYUDA, iconoSeguro } from '../../../ayuda/ayuda-iconos';
 import { aSegundos, marcaTiempo } from '../../../ayuda/duracion';
 import { environment } from '../../../../environments/environment';
+import { AssetService } from '../../../core/services/asset.service';
 
 type Pestania = 'contenido' | 'pendientes';
 
@@ -63,6 +64,9 @@ type Pestania = 'contenido' | 'pendientes';
   styleUrl: './ayuda-admin.component.scss',
 })
 export class AyudaAdminComponent {
+  protected readonly pulpo = inject(AssetService).getAssetPath(
+    'marca/magma/pulpo-descanso-480-magma.webp',
+  );
   private readonly api = inject(AyudaAdminService);
   private readonly ayudaPublica = inject(AyudaService);
 

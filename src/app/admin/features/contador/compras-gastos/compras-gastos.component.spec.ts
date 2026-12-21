@@ -113,7 +113,8 @@ describe('ComprasGastosEmpresaComponent — una sola pestaña', () => {
     {
       efectivo = informe(),
       rol = 'CONTADOR',
-    }: { efectivo?: InformeEfectivo | null; rol?: string } = {},
+      alertas = [],
+    }: { efectivo?: InformeEfectivo | null; rol?: string; alertas?: unknown[] } = {},
   ) {
     const params = convertToParamMap(query);
     TestBed.configureTestingModule({
@@ -132,7 +133,7 @@ describe('ComprasGastosEmpresaComponent — una sola pestaña', () => {
     http = TestBed.inject(HttpTestingController);
     const estado = TestBed.inject(FichaEstado);
     estado.fijar(41, '2026-11');
-    estado.ponerResumen({ rol } as never);
+    estado.ponerResumen({ rol, alertas } as never);
     const f = TestBed.createComponent(ComprasGastosEmpresaComponent);
     f.detectChanges();
     await f.whenStable();
@@ -184,6 +185,35 @@ describe('ComprasGastosEmpresaComponent — una sola pestaña', () => {
     expect(filas[1].textContent).not.toContain('Falta');
     expect(filas[1].textContent).toContain('Transporte');
     expect(filas[1].textContent).toContain('Consumidor final / Otros');
+  });
+
+  it('lo que anotó el negocio sale marcado «Registrado por el negocio», sin documento soporte (fase 4)', async () => {
+    const delNegocio = gasto(9, {
+      origen: 'negocio',
+      concepto: 'Recibo de luz',
+      tercero: 'Cedenar',
+      categoria: 'SERVICIOS_PUBLICOS',
+      con_factura_electronica: true,
+      registrado_por_negocio: true,
+      estado: 'REGISTRADA',
+    });
+    const lista = datos({
+      origenes_disponibles: ['negocio', 'portal'],
+      items: [delNegocio, compra(1, { registrado_por_negocio: true })] as never,
+      total: 2,
+    });
+    const { f, el } = await montar({}, lista);
+    const filas = [...el.querySelectorAll('tbody tr')];
+    expect(filas[0].textContent).toContain('Registrado por el negocio');
+    expect(filas[0].textContent).toContain('Servicios públicos');
+    expect(filas[1].textContent).toContain('Registrado por el negocio');
+    expect(el.textContent).toContain('ya lo anotó el restaurante');
+    const c = f.componentInstance as unknown as {
+      puedeSoportar(x: unknown): boolean;
+      conFacturaElectronica(x: unknown): boolean;
+    };
+    expect(c.puedeSoportar(delNegocio)).toBe(false);
+    expect(c.conFacturaElectronica(delNegocio)).toBe(true);
   });
 
   it('pinta el medio de cada fila con su palabra', async () => {
@@ -324,6 +354,18 @@ describe('ComprasGastosEmpresaComponent — una sola pestaña', () => {
     expect(texto).toContain('¿Qué pagó el negocio?');
     expect(texto).toContain('Algo para vender o preparar');
     expect(texto).toContain('Algo para funcionar');
+  });
+
+  it('con gastos «Nómina» y nómina electrónica en el periodo, un aviso discreto (no viendo solo compras)', async () => {
+    const alertas = [{ codigo: 'NOMINA_DOBLE_CONTEO', nivel: 'INFO', cantidad: 1, texto: 'x' }];
+    let { el } = await montar({}, datos(), { alertas });
+    expect(el.querySelector('.cg__nota-nomina')?.textContent).toContain('cuéntalo una sola vez');
+    TestBed.resetTestingModule();
+    ({ el } = await montar({ ver: 'compras' }, datos(), { alertas }));
+    expect(el.querySelector('.cg__nota-nomina')).toBeNull();
+    TestBed.resetTestingModule();
+    ({ el } = await montar({}, datos()));
+    expect(el.querySelector('.cg__nota-nomina')).toBeNull();
   });
 
   it('quien no puede registrar (solo lectura) no ve el botón', async () => {

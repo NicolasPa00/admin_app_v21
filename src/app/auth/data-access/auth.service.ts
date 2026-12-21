@@ -5,7 +5,11 @@ import { Router } from '@angular/router';
 import { Observable, of, tap, map, catchError, throwError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { esSoloContador } from '../models/roles';
+import { esSoloContador, esSuperAdmin } from '../models/roles';
+import { esRutaInterna } from './entrada';
+
+/** Destino pedido por un enlace `/cuenta/...` antes del login (ver `destinoTrasEntrar`). */
+const CLAVE_DESTINO_PENDIENTE = 'escalapp_cuenta_destino';
 import {
   ApiResponse,
   RubroPublico,
@@ -513,11 +517,15 @@ export class AuthService {
 
   /**
    * Adónde va quien acaba de entrar (login, cambio de contraseña, Términos aceptados): el paso
-   * obligatorio si queda alguno y, si no, su portada.
+   * obligatorio si queda alguno; si no, la pantalla que pidió un enlace `/cuenta/...` antes del
+   * login; si no, su portada. El salto a la app de cada negocio lo hace el Inicio
+   * (`saltarASuAppSiToca`), con la marca `SALTO_TRAS_LOGIN`.
    */
   destinoTrasEntrar(): string {
     const paso = this.pasoObligatorio();
     if (paso) return paso;
+    const pedido = this.tomarDestinoPendiente();
+    if (pedido) return pedido;
     // Quien es SOLO contador y acaba de iniciar sesión pasa por el Inicio, que lo manda al Portal
     // contable de su restaurante (o, sin restaurante, a «Mis empresas»). Sin la marca, no rebota.
     if (esSoloContador(this.currentUser()) && (this.currentUser()?.negocios ?? []).length > 0) {
@@ -528,6 +536,24 @@ export class AuthService {
       }
     }
     return this.inicioDelPanel();
+  }
+
+  /**
+   * Un enlace `/cuenta/...` abierto sin sesión guarda aquí su destino; el login lo cumple después.
+   * Vive en `sessionStorage`: se olvida al cerrar la pestaña y no viaja a otra.
+   */
+  guardarDestinoPendiente(ruta: string): void {
+    if (isPlatformBrowser(this.platformId) && esRutaInterna(ruta)) {
+      sessionStorage.setItem(CLAVE_DESTINO_PENDIENTE, ruta);
+    }
+  }
+
+  /** Lee y borra el destino pendiente (se usa una sola vez). */
+  private tomarDestinoPendiente(): string | null {
+    if (!isPlatformBrowser(this.platformId)) return null;
+    const ruta = sessionStorage.getItem(CLAVE_DESTINO_PENDIENTE);
+    sessionStorage.removeItem(CLAVE_DESTINO_PENDIENTE);
+    return esRutaInterna(ruta) ? ruta : null;
   }
 
   /**

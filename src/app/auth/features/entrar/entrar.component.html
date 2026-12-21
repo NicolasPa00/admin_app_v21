@@ -1,0 +1,62 @@
+<main class="entrar">
+  @if (estado() === 'elegir') {
+    <section class="entrar__caja" aria-labelledby="entrar-titulo">
+      <header class="entrar__cabecera">
+        <h1 id="entrar-titulo">¿A qué negocio entras?</h1>
+        <p class="entrar__sub">
+          @if (nombreUsuario()) {
+            Hola, {{ nombreUsuario() }}.
+          }
+          Tienes negocios en varias apps de EscalApp. Desde la cabecera de cada una puedes pasar a
+          otro sin volver a escribir la clave.
+        </p>
+      </header>
+
+      <ul class="entrar__lista" role="list">
+        @for (n of negocios(); track n.id_negocio) {
+          <li>
+            <button
+              type="button"
+              class="tarjeta"
+              [class.tarjeta--ultimo]="esUltimo(n)"
+              [disabled]="abriendo() !== null"
+              [attr.aria-busy]="abriendo() === n.id_negocio ? 'true' : null"
+              (click)="elegir(n)"
+            >
+              <span class="tarjeta__logo" aria-hidden="true">
+                @if (urlLogo(n); as logo) {
+                  <img [src]="logo" alt="" (error)="logoFallido(n)" />
+                } @else {
+                  {{ iniciales(n) }}
+                }
+              </span>
+              <span class="tarjeta__texto">
+                <span class="tarjeta__nombre">{{ n.nombre }}</span>
+                <span class="tarjeta__oficio">{{ oficio(n) }}</span>
+                @if (avisoPlan(n); as aviso) {
+                  <span class="tarjeta__aviso">{{ aviso }}</span>
+                }
+              </span>
+              @if (esUltimo(n)) {
+                <span class="tarjeta__ultimo">La última vez</span>
+              }
+              <span class="tarjeta__ir" aria-hidden="true">
+                {{ abriendo() === n.id_negocio ? '…' : '→' }}
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+
+      <footer class="entrar__pie">
+        <button type="button" class="enlace" (click)="irAlPanel()">Cuenta y pagos</button>
+        <button type="button" class="enlace enlace--suave" (click)="salir()">Cerrar sesión</button>
+      </footer>
+    </section>
+  } @else {
+    <div class="entrar__espera" role="status">
+      <div class="entrar__spinner" aria-hidden="true"></div>
+      <p>{{ estado() === 'saltando' ? 'Entrando a tu negocio…' : 'Preparando tu entrada…' }}</p>
+    </div>
+  }
+</main>

@@ -3,9 +3,11 @@
   «Descargar» y pestañas de sección. Las secciones que la empresa no tiene no se enseñan.
 -->
 <section class="fe">
-  <a class="fe__volver" routerLink="/admin/contador" [queryParams]="{ periodo: periodo() }">
-    <lucide-icon name="arrow-left" [size]="16" aria-hidden="true" /> Mis empresas
-  </a>
+  @if (volver(); as v) {
+    <a class="fe__volver" [routerLink]="v.ruta" [queryParams]="{ periodo: periodo() }">
+      <lucide-icon name="arrow-left" [size]="16" aria-hidden="true" /> {{ v.texto }}
+    </a>
+  }
 
   <header class="ct-head">
     <div class="fe__id">
@@ -138,7 +140,9 @@
       <p class="ct-estado-titulo">No se pudo abrir esta empresa</p>
       <p class="ct-estado-desc">{{ texto }}</p>
       <div class="fe__estado-acciones">
-        <a class="btn btn--secondary" routerLink="/admin/contador">Volver a Mis empresas</a>
+        <a class="btn btn--secondary" [routerLink]="volver()?.ruta ?? '/admin/dashboard'">
+          Volver a {{ volver()?.texto ?? 'Inicio' }}
+        </a>
         <button type="button" class="btn btn--primary" (click)="cargar()">
           <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" /> Reintentar
         </button>

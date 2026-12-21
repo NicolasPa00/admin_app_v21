@@ -32,6 +32,7 @@ import {
   CATEGORIAS_GASTO,
   MEDIOS_REGISTRO,
   MedioRegistro,
+  PosibleDuplicado,
   RegistroEditable,
   RegistroPeticion,
   RegistroPortal,
@@ -104,6 +105,8 @@ export class RegistroDialogoComponent {
   protected readonly error = signal<string | null>(null);
   /** Segundo paso: el resumen y «Sí, guardar». */
   protected readonly revisando = signal(false);
+  /** Lo ya anotado que se parece (se consulta al pasar a la confirmación). Avisa, no bloquea. */
+  protected readonly parecidos = signal<PosibleDuplicado[]>([]);
   /**
    * Primera pregunta, «¿Qué pagó el negocio?», cuando se abre sin saber si es compra o gasto (el botón
    * único «Registrar compra o gasto»). Con el tipo ya dicho —o al corregir— no se pregunta.
@@ -231,11 +234,50 @@ export class RegistroDialogoComponent {
     else if (this.medioPago() === 'ZZZ') this.medioPago.set('10');
   }
 
+  /** Pregunta si ya hay algo igual (del negocio o del portal). Si falla, no se muestra nada. */
+  private buscarParecidos(): void {
+    this.parecidos.set([]);
+    this.registros
+      .posiblesDuplicados(this.idNegocio(), {
+        total: this.total(),
+        fecha: this.fecha(),
+        referencia: this.referencia().trim() || null,
+        excepto: this.editando(),
+      })
+      .subscribe({
+        next: (lista) => this.parecidos.set(lista),
+        error: () => this.parecidos.set([]),
+      });
+  }
+
+  protected textoParecido(p: PosibleDuplicado): string {
+    const [a, m, d] = p.fecha.split('-').map(Number);
+    const mes = [
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'may',
+      'jun',
+      'jul',
+      'ago',
+      'sep',
+      'oct',
+      'nov',
+      'dic',
+    ][m - 1];
+    const quien = p.registrado_por_negocio ? 'registrado por el negocio' : 'anotado en el portal';
+    const que = p.tipo === 'GASTO' ? 'un gasto' : 'una compra';
+    const extra = [p.nombre, p.categoria].filter(Boolean).join(' · ');
+    return `${que[0].toUpperCase()}${que.slice(1)} del ${d}-${mes}-${a} de ${dinero(p.total)}${extra ? ` (${extra})` : ''}, ${quien}.`;
+  }
+
   protected guardar(): void {
     if (!this.valido() || this.enviando()) return;
     if (!this.revisando()) {
       this.error.set(null);
       this.revisando.set(true);
+      this.buscarParecidos();
       return;
     }
     const subtotal = aNumero(this.subtotal());

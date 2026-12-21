@@ -15,7 +15,7 @@
     <!-- 503: la fase no está desplegada en este entorno. No es una avería. -->
     <div class="es-card">
       <div class="es-vacio">
-        <lucide-icon name="bot" [size]="28" aria-hidden="true" />
+        <img class="es-vacio__pulpo" [src]="pulpo" alt="" width="120" height="120" />
         <p class="es-vacio__titulo">Sin migrar en este entorno</p>
         <p>EscalApp Intelligence todavía no está migrado aquí.</p>
         <code class="int__code">npm run migrate:intelligence-ledger</code>
@@ -192,7 +192,7 @@
     } @else if (conversaciones().length === 0) {
       <div class="es-card">
         <div class="es-vacio">
-          <lucide-icon name="bot" [size]="28" aria-hidden="true" />
+          <img class="es-vacio__pulpo" [src]="pulpo" alt="" width="120" height="120" />
           @if (soloErrores()) {
             <p class="es-vacio__titulo">Ninguna conversación con errores</p>
             <p>Buena señal.</p>

@@ -40,7 +40,7 @@
   &:hover,
   &:focus-visible {
     border-color: var(--color-primary);
-    background: color-mix(in oklab, var(--color-primary) 6%, var(--color-surface));
+    background: color-mix(in oklab, var(--color-frailejon) 6%, var(--color-surface));
   }
 
   &__titulo {
@@ -70,4 +70,17 @@
   border: 0;
   text-decoration: underline;
   cursor: pointer;
+}
+
+// «¿Ya está anotado?»: lo que se parece, antes de «Sí, guardar». Avisa, no bloquea.
+.rg-parecidos {
+  margin-top: 0.75rem;
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    margin: 0.35rem 0;
+  }
 }

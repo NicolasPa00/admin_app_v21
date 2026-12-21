@@ -499,6 +499,13 @@ export class BandejaComponent implements OnInit, OnDestroy {
    * el negocio); `null` = se sabe que no hay número conectado.
    */
   readonly numeroEnvio = input<string | null | undefined>(undefined);
+  /**
+   * La ruedita de configuración en la barra (ronda 4, 2026-12-11): la pantalla de WhatsApp de
+   * EscalApp guarda ahí Conocimiento, Configuración e Inquilinos para que el chat ocupe todo el
+   * alto. Al pulsarla avisa con `abrirAjustes`; qué se abre lo decide la anfitriona.
+   */
+  readonly mostrarRuedita = input(false);
+  readonly abrirAjustes = output<void>();
   private conversacionInicialAbierta = false;
   readonly gestionarNumero = output<void>();
 
@@ -1376,7 +1383,7 @@ export class BandejaComponent implements OnInit, OnDestroy {
   // en verde WhatsApp y las cifras del día que la lista ya tiene: no pide nada al servidor.
 
   /** El isotipo blanco de la marca, sobre el círculo verde. El mismo archivo que la barra. */
-  readonly isotipo = inject(AssetService).getAssetPath('marca/isotipo-blanco.svg');
+  readonly isotipo = inject(AssetService).getAssetPath('marca/magma/isotipo-magma-blanco.svg');
 
   /** Conversaciones de hoy que lleva el asistente: ni esperan a una persona ni las tomó una. */
   readonly atendidasHoy = computed(() => {

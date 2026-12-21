@@ -24,6 +24,7 @@ import {
   X,
 } from '../../../core/icons/phosphor';
 
+import { AssetService } from '../../../core/services/asset.service';
 import { AuthService } from '../../../auth/data-access/auth.service';
 import { ADMINISTRADOR_ROL, esSuperAdmin, normalizarRol } from '../../../auth/models/roles';
 import {
@@ -98,6 +99,7 @@ export const TEXTO_ENCARGO =
   styleUrl: './mi-contador.component.scss',
 })
 export class MiContadorComponent {
+  readonly pulpo = inject(AssetService).getAssetPath('marca/magma/pulpo-descanso-480-magma.webp');
   private readonly servicio = inject(VinculosContadorService);
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);

@@ -342,7 +342,7 @@ const DESTINO: Record<string, string> = {
       .notif-dropdown__close:focus-visible,
       .notif-item:focus-visible,
       .notif-mas:focus-visible {
-        outline: 2px solid var(--color-primary);
+        outline: 2px solid var(--color-focus);
         outline-offset: -2px;
       }
 
@@ -395,7 +395,7 @@ const DESTINO: Record<string, string> = {
         }
 
         &--unread {
-          background: color-mix(in srgb, var(--color-primary) 4%, transparent);
+          background: color-mix(in srgb, var(--color-frailejon) 4%, transparent);
         }
       }
 

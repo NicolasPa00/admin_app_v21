@@ -19,7 +19,10 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { AuthService } from '../../../../auth/data-access/auth.service';
+import { esSuperAdmin } from '../../../../auth/models/roles';
+import { EmpresaEscalappService } from '../../../data-access/empresa-escalapp.service';
 import { Observable, Subscription, combineLatest, distinctUntilChanged, filter, map } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
@@ -132,6 +135,23 @@ export class FichaEmpresaComponent {
   protected readonly etiquetaCorta = etiquetaCorta;
 
   protected readonly idNegocio = this.estado.idNegocio;
+
+  /**
+   * A dónde vuelve «←». Para el super admin «Contabilidad» es la de EscalApp (2026-12-11): en la
+   * ficha de EscalApp no hay a dónde volver, y la de un cliente se abrió desde «Negocios». Para
+   * los demás, «Mis empresas» como siempre.
+   */
+  private readonly esSuper = esSuperAdmin(inject(AuthService).currentUser());
+  private readonly empresaEscalapp = this.esSuper
+    ? toSignal(inject(EmpresaEscalappService).empresa(), { initialValue: null })
+    : signal(null).asReadonly();
+  protected readonly volver = computed<{ ruta: string; texto: string } | null>(() => {
+    if (!this.esSuper) return { ruta: '/admin/contador', texto: 'Mis empresas' };
+    const emp = this.empresaEscalapp();
+    if (emp && emp.id_negocio === Number(this.idNegocio())) return null;
+    return { ruta: '/admin/negocios', texto: 'Negocios' };
+  });
+
   protected readonly periodo = this.estado.periodo;
   protected readonly resumen = this.estado.resumen;
   protected readonly desde = this.estado.desde;

@@ -60,6 +60,11 @@
     gap: 10px 12px;
   }
 
+  /* Operación: segmentado estándar (5 opciones cortas), una fila propia con su rótulo. */
+  &__op {
+    grid-column: 1 / -1;
+  }
+
   &__select,
   &__date {
     width: 100%;

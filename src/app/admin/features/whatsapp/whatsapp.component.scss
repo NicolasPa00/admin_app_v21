@@ -52,7 +52,7 @@
   border: 0;
   border-radius: var(--radius-pieza, 6px);
   background: none;
-  color: var(--color-primary);
+  color: var(--color-link);
   font: inherit;
   font-size: var(--font-size-sm);
   font-weight: 600;
@@ -61,17 +61,17 @@
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+      background: var(--color-frailejon-tinte);
     }
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-frailejon-600);
     outline-offset: 2px;
   }
 
   &[aria-expanded='true'] {
-    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    background: var(--color-frailejon-bg);
   }
 }
 
@@ -95,7 +95,7 @@
   }
 
   li::marker {
-    color: var(--color-primary);
+    color: var(--color-frailejon);
   }
 }
 
@@ -121,38 +121,16 @@
   }
 }
 
-// En el celular las cuatro pestañas no caben y la fila se desliza: un desvanecido de 24 px en el
-// lado donde queda algo escondido dice «hay más» (una pestaña cortada en seco parecía un error).
+// Las tres pestañas de la configuración. A 390 caben sin desplazar: sin ícono, 14 px y el rótulo
+// corto «Ajustes» para «Configuración».
 .wae-pestanas {
-  --fade-izq: 0px;
-  --fade-der: 0px;
   margin-bottom: 20px;
-  scroll-padding-inline: 24px;
-  mask-image: linear-gradient(
-    90deg,
-    transparent 0,
-    black var(--fade-izq),
-    black calc(100% - var(--fade-der)),
-    transparent 100%
-  );
 
-  &--izq {
-    --fade-izq: 24px;
-  }
-
-  &--der {
-    --fade-der: 24px;
-  }
-
-  // Rótulo corto solo en el teléfono (ver abajo). `display: none` lo saca también del árbol de
-  // accesibilidad: el nombre de la pestaña es siempre el que se ve.
+  // `display: none` lo saca también del árbol de accesibilidad: el nombre es el que se ve.
   .wae-corto {
     display: none;
   }
 
-  // A 390 las cuatro pestañas caben sin desplazar (ronda 3): sin ícono, 14 px y rótulos cortos
-  // en las dos largas («Chats», «Ajustes»). Antes la fila se deslizaba y dejaba una pestaña
-  // partida a la izquierda («…cimiento»).
   @media (max-width: 480px) {
     .ui-pestana {
       gap: 0;
@@ -171,6 +149,44 @@
     .wae-corto {
       display: inline;
     }
+  }
+}
+
+// «Volver a conversaciones»: arriba del título, como la miga de una vista que va detrás de otra.
+// Frailejón (acción), con el área de toque de 36 px.
+.wae-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin: -6px 0 6px -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-pieza, 6px);
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out, ease),
+    transform 160ms var(--ease-out, ease);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--color-frailejon-tinte);
+      color: var(--color-link-hover);
+    }
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-frailejon-600);
+    outline-offset: 2px;
   }
 }
 
@@ -253,14 +269,14 @@
     animation: none;
   }
 
-  .wae-como {
+  .wae-como,
+  .wae-volver {
     transition: none;
   }
 }
 
-/* La Bandeja calcula su alto como «pantalla menos 8rem»; aquí, encima tiene el título, el
-   subtítulo y las pestañas (~9,5rem más), y sin descontarlos el campo para escribir quedaba
-   debajo del borde de la pantalla a 1440×900 (comentario 4.2 del dueño). */
+/* La Bandeja calcula su alto como «pantalla menos 8rem» (la barra de arriba y el margen del
+   layout). Desde la ronda 4 no tiene nada encima: ocupa todo el alto, sin `--bdj-extra`. */
 .wae-bandeja {
-  --bdj-extra: 9.5rem;
+  --bdj-extra: 0rem;
 }

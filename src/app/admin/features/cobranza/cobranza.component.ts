@@ -24,6 +24,7 @@ import {
   DotsThree,
 } from '../../../core/icons/phosphor';
 
+import { AssetService } from '../../../core/services/asset.service';
 import { CobranzaService } from '../../data-access/cobranza.service';
 import {
   EstadoFactura,
@@ -119,6 +120,7 @@ interface EstadoVisible {
   styleUrl: './cobranza.component.scss',
 })
 export class CobranzaComponent implements OnInit {
+  readonly pulpo = inject(AssetService).getAssetPath('marca/magma/pulpo-descanso-480-magma.webp');
   private readonly api = inject(CobranzaService);
   private readonly toast = inject(ToastService);
 

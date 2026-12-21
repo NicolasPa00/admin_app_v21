@@ -52,7 +52,13 @@ describe('RegistroDialogoComponent', () => {
     c = fixture.componentInstance;
     fixture.detectChanges();
   });
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // Al pasar a la confirmación se pregunta por posibles duplicados: sin parecidos en estas pruebas.
+    http
+      .match((r) => r.url.endsWith('/registros/posibles-duplicados'))
+      .forEach((r) => r.flush({ success: true, data: [] }));
+    http.verify();
+  });
 
   function abrir(tipo: 'COMPRA' | 'GASTO') {
     c.abrirNuevo(tipo);
@@ -139,6 +145,33 @@ describe('RegistroDialogoComponent', () => {
       categoria: null,
     });
     req.flush({ success: true, data: GUARDADO }, { status: 201, statusText: 'Created' });
+    expect(guardados).toEqual([GUARDADO]);
+  });
+
+  it('antes de «Sí, guardar» avisa si el negocio ya anotó algo parecido (no bloquea)', () => {
+    abrir('GASTO');
+    c.concepto.set('Luz de noviembre');
+    c.categoria.set('SERVICIOS_PUBLICOS');
+    c.subtotal.set('85000');
+    c.guardar();
+    const req = http.expectOne((r) => r.url.endsWith('/registros/posibles-duplicados'));
+    expect(req.request.params.get('total')).toBe('85000');
+    req.flush({
+      success: true,
+      data: [
+        {
+          origen: 'negocio', tipo: 'GASTO', id: 7, fecha: '2026-12-03', total: 85000,
+          nombre: 'Cedenar', categoria: 'Servicios públicos', referencia: null,
+          registrado_por_negocio: true,
+        },
+      ],
+    });
+    fixture.detectChanges();
+    const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(texto).toContain('¿Ya está anotado?');
+    expect(texto).toContain('registrado por el negocio');
+    c.guardar();
+    http.expectOne(`${API}/registros`).flush({ success: true, data: GUARDADO });
     expect(guardados).toEqual([GUARDADO]);
   });
 

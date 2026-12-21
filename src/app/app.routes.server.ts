@@ -16,6 +16,21 @@ export const serverRoutes: ServerRoute[] = [
     path: 'auth/callback',
     renderMode: RenderMode.Client,
   },
+  // ADR-037 fase 1: las dos dependen de la sesión, que el servidor no tiene. Prerenderizadas
+  // enseñarían un «Preparando…» horneado antes de hidratar y, en `/cuenta/:seccion`, pedirían
+  // `getPrerenderParams`.
+  {
+    path: 'entrar',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'cuenta',
+    renderMode: RenderMode.Client,
+  },
+  {
+    path: 'cuenta/**',
+    renderMode: RenderMode.Client,
+  },
   // La compra depende de los parámetros de la URL y de dos consultas al API: no hay HTML
   // estático que valga, y el que se prerenderizaba chocaba al hidratar.
   {

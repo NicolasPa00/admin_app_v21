@@ -17,7 +17,13 @@
   <section class="dashboard__section-header" aria-labelledby="section-title">
     <div>
       <h1 id="section-title" class="dashboard__title">Mis negocios</h1>
-      <p class="dashboard__subtitle">Selecciona un negocio para administrarlo</p>
+      <p class="dashboard__subtitle">
+        @if (isSuperAdmin()) {
+          Los negocios a los que perteneces. «Administrar» entra a su app.
+        } @else {
+          Selecciona un negocio para administrarlo
+        }
+      </p>
     </div>
   </section>
 
@@ -62,7 +68,48 @@
     plazo de gracia, por vencer, por iniciar) y después los que están al día. Un grupo vacío no
     pinta su rótulo.
   -->
-  @if (loadingState() === 'success' && negocios().length > 0) {
+  <!--
+    ── Super admin: una lista, no tarjetas ──
+    Nombre, oficio y logo, con «Administrar». Sin plan ni próximo pago: son del dueño.
+  -->
+  @if (loadingState() === 'success' && negocios().length > 0 && isSuperAdmin()) {
+    <section class="es-card dash-lista" aria-labelledby="dash-lista-rot">
+      <header class="dash-lista__cab">
+        <p class="dash-lista__rot" id="dash-lista-rot">Negocios</p>
+        <span class="dash-lista__n num">{{ listaSuper().length }}</span>
+      </header>
+      <ul class="dash-lista__filas">
+        @for (negocio of listaSuper(); track negocio.id_negocio) {
+          <li class="dash-lista__fila">
+            @if (urlLogo(negocio); as logo) {
+              <span class="dash-lista__logo dash-lista__logo--img">
+                <img [src]="logo" alt="" loading="lazy" (error)="logoFallido(negocio)" />
+              </span>
+            } @else {
+              <span class="dash-lista__logo" aria-hidden="true">{{
+                iniciales(negocio.nombre)
+              }}</span>
+            }
+            <div class="dash-lista__id">
+              <p class="dash-lista__nombre" [title]="negocio.nombre">{{ negocio.nombre }}</p>
+              <p class="dash-lista__oficio">{{ enFrase(negocio.oficioNombre) }}</p>
+            </div>
+            <button
+              type="button"
+              class="btn btn--secondary btn--sm dash-lista__btn"
+              (click)="administrarComoSoporte(negocio)"
+              [attr.aria-label]="'Administrar ' + negocio.nombre"
+            >
+              Administrar
+              <lucide-icon name="arrow-right" [size]="16" aria-hidden="true" />
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (loadingState() === 'success' && negocios().length > 0 && !isSuperAdmin()) {
     @for (g of grupos(); track g.id) {
       <section class="dashboard__grupo" [attr.aria-labelledby]="'grupo-' + g.id">
         <!-- Si es el único grupo, el rótulo sobra: queda solo para el lector de pantalla -->

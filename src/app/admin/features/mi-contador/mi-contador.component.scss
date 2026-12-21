@@ -71,7 +71,7 @@
   font-weight: 400;
   color: var(--color-text-primary);
   background-color: var(--color-surface);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border-campo);
   border-radius: var(--radius-md, 8px);
   resize: vertical;
 
@@ -269,7 +269,7 @@
 }
 
 // --- Vacío de «Contadores» con presencia (ronda 2) ---
-// Tarjeta del negocio elegido: arriba el negocio y su sello; luego el ícono (40 px, violeta, sin
+// Tarjeta del negocio elegido: arriba el negocio y su sello; luego el ícono (40 px, basalto, sin
 // recuadro) con el título 18/700; en una capa, qué hace y qué no hace un contador; y las acciones.
 .mc-vacio {
   display: flex;
@@ -445,7 +445,7 @@
     color: var(--color-text-primary);
     padding: 10px 12px;
     border-radius: var(--radius-md, 8px);
-    background-color: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
+    background-color: color-mix(in srgb, var(--color-frailejon) 7%, var(--color-surface));
   }
 }
 

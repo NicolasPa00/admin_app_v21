@@ -140,6 +140,13 @@ export class ResumenEmpresaComponent {
         return { ruta: ['..', 'documentos'], query: { ...base, estado: 'ERROR' } };
       case 'DOC_PENDIENTE_DATOS':
         return { ruta: ['..', 'documentos'], query: { ...base, estado: 'PENDIENTE_DATOS' } };
+      case 'FACTURA_PEDIDA_SIN_DOCUMENTO':
+        return this.estado.soportado()
+          ? {
+              ruta: ['..', 'ventas'],
+              query: { ...base, vista: 'sin_documento', factura: 'PEDIDA' },
+            }
+          : null;
       case 'CAJA_DIFERENCIA':
       case 'CAJA_ABIERTA_VIEJA':
         return this.estado.soportado()
@@ -149,6 +156,8 @@ export class ResumenEmpresaComponent {
         return this.estado.soportado()
           ? { ruta: ['..', 'compras'], query: { ...base, filtro: 'sin_adjunto' } }
           : null;
+      case 'NOMINA_DOBLE_CONTEO':
+        return { ruta: ['..', 'compras'], query: { ...base, ver: 'gastos', q: 'nomina' } };
       case 'FISCAL_INCOMPLETO':
         return {
           ruta: ['/admin/facturacion'],

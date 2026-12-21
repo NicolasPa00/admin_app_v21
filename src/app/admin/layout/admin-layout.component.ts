@@ -154,6 +154,60 @@ export const GRUPOS_MENU: {
     rutas: ['/admin/estadisticas', '/admin/embudo', '/admin/auditoria', '/admin/ayuda'],
   },
 ];
+/**
+ * El menú del SUPER ADMIN (2026-12-11, pedido del dueño): se lee por dueño de la cosa.
+ *
+ * - «EscalApp» es la EMPRESA: su WhatsApp comercial, sus promociones, su facturación (emite las
+ *   mensualidades como negocio de tipo ESCALAPP), su contabilidad, su cartera y lo que les paga a
+ *   terceros. Las pantallas que eligen negocio abren por defecto el de tipo ESCALAPP.
+ * - «Clientes» es lo que se hace con o por los negocios: alta, usuarios, tipos, cobro de su
+ *   mensualidad, sus pagos verificados, el embudo de pruebas y la auditoría.
+ * - «Plataforma»: lo que cruza a todos (números, el asistente, el centro de ayuda).
+ *
+ * «Mis pagos» y «Mi contador» no están: son la cuenta de UN negocio, la del dueño (plan
+ * `admin_ws-gastos/docs/plan-cuenta-en-verticales.md`). Sus rutas siguen abiertas. El menú de los
+ * demás roles no cambia: sigue en `GRUPOS_MENU`.
+ */
+export const GRUPOS_MENU_SUPER: typeof GRUPOS_MENU = [
+  { id: 'inicio', titulo: null, rutas: ['/admin/dashboard'] },
+  {
+    id: 'escalapp',
+    titulo: 'EscalApp',
+    rutas: [
+      '/admin/whatsapp',
+      '/admin/promociones',
+      '/admin/facturacion',
+      '/admin/contador',
+      '/admin/cartera',
+      '/admin/terceros',
+    ],
+  },
+  {
+    id: 'clientes',
+    titulo: 'Clientes',
+    rutas: [
+      '/admin/negocios',
+      '/admin/usuarios',
+      '/admin/registrar',
+      '/admin/cobranza',
+      '/admin/pagos-verificados',
+      '/admin/embudo',
+      '/admin/auditoria',
+    ],
+  },
+  {
+    id: 'plataforma',
+    titulo: 'Plataforma',
+    rutas: ['/admin/estadisticas', '/admin/intelligence', '/admin/ayuda'],
+  },
+];
+
+/** Cómo se llama cada entrada en el menú del super admin, cuando cambia (ver `GRUPOS_MENU_SUPER`). */
+const ROTULOS_SUPER: Record<string, { label: string; corto?: string }> = {
+  '/admin/contador': { label: 'Contabilidad', corto: 'Contab.' },
+  '/admin/registrar': { label: 'Tipos de negocio', corto: 'Tipos' },
+};
+
 export const RUTA_CONFIGURACION = '/admin/configuracion';
 
 /** Espera antes del primer rótulo del menú contraído (con ratón). Los siguientes salen sin espera. */
@@ -380,10 +434,12 @@ export class AdminLayoutComponent {
         },
       ];
     }
-    return GRUPOS_MENU.map((g) => {
+    const superAdmin = this.isSuperAdmin();
+    return (superAdmin ? GRUPOS_MENU_SUPER : GRUPOS_MENU).map((g) => {
       const items = g.rutas
         .map((r) => this.navItems.find((i) => i.route === r))
-        .filter((i): i is NavItem => !!i && this.puedeVer(i));
+        .filter((i): i is NavItem => !!i && this.puedeVer(i))
+        .map((i) => (superAdmin && ROTULOS_SUPER[i.route] ? { ...i, ...ROTULOS_SUPER[i.route] } : i));
       const conWhatsapp = items.some((i) => i.whatsapp);
       return {
         id: g.id,
@@ -640,8 +696,10 @@ export class AdminLayoutComponent {
   private readonly planAvisoCerrado = signal(this.readPlanAvisoCerrado());
   protected readonly negocioEnGracia = this.auth.negocioEnGracia;
   protected readonly diasGraciaPlan = this.auth.diasGraciaPlan;
+  // El super admin no paga planes: el aviso de «tu plan venció» es de la cuenta del dueño
+  // (2026-12-11, comentario 2 del dueño).
   protected readonly mostrarAvisoPlan = computed(
-    () => !!this.negocioEnGracia() && !this.planAvisoCerrado(),
+    () => !this.isSuperAdmin() && !!this.negocioEnGracia() && !this.planAvisoCerrado(),
   );
 
   protected ocultarAvisoPlan(): void {
@@ -759,6 +817,9 @@ export class AdminLayoutComponent {
    * tendría por qué acordarse de este archivo.
    */
   protected readonly mostrarWaFab = computed(() => {
+    // El super admin no pide ayuda a EscalApp: ES EscalApp (2026-12-11, pedido del dueño). A los
+    // clientes que entran a /admin se les deja.
+    if (this.isSuperAdmin()) return false;
     const url = this.currentUrl().split('?')[0].replace(/\/$/, '');
     return (
       url === '/admin' ||
@@ -830,7 +891,9 @@ export class AdminLayoutComponent {
     if (camino.includes('/admin/whatsapp/numero')) {
       return { ruta: '/admin/whatsapp', titulo: 'Tu número' };
     }
-    if (camino.includes('/admin/contador/empresa/')) {
+    // El super admin no tiene «Mis empresas» (2026-12-11): «Contabilidad» ES la ficha de EscalApp,
+    // y la de un cliente se abre desde Negocios, con su propio «←». Sin miga de padre.
+    if (camino.includes('/admin/contador/empresa/') && !this.isSuperAdmin()) {
       return { ruta: '/admin/contador', titulo: 'Ficha de la empresa' };
     }
     return null;

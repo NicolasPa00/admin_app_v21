@@ -34,6 +34,7 @@ import { ContadorService } from '../../../data-access/contador.service';
 import { InvitacionesContadorComponent } from './invitaciones/invitaciones.component';
 import { AuthService } from '../../../../auth/data-access/auth.service';
 import { esSuperAdmin } from '../../../../auth/models/roles';
+import { EmpresaEscalappService } from '../../../data-access/empresa-escalapp.service';
 import { LogoNegocioComponent } from '../logo-negocio/logo-negocio.component';
 import { AlertaEmpresa, Empresa, NivelAlerta } from '../../../models/contador.models';
 import {
@@ -118,6 +119,15 @@ export class MisEmpresasComponent {
 
   /** El super admin ve aquí solo su membresía: el estado vacío le dice cómo abrir otra ficha. */
   protected readonly esSuper = computed(() => esSuperAdmin(this.auth.currentUser()));
+
+  /**
+   * Para el super admin, «Contabilidad» del menú es la de EscalApp (2026-12-11): la empresa, el
+   * negocio de tipo ESCALAPP, va primero y destacada. Las de los clientes siguen debajo, como
+   * soporte. Se busca por TIPO, no por id. Para los demás roles no se pide nada.
+   */
+  protected readonly empresaEscalapp = esSuperAdmin(inject(AuthService).currentUser())
+    ? toSignal(inject(EmpresaEscalappService).empresa(), { initialValue: null })
+    : signal(null).asReadonly();
 
   protected readonly SEMAFORO = SEMAFORO;
   protected readonly NIVEL_ALERTA = NIVEL_ALERTA;

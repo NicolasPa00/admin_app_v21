@@ -16,7 +16,7 @@
     margin: 0;
     font-size: var(--font-size-xl);
     font-weight: 700;
-    color: var(--color-text);
+    color: var(--color-text-primary);
   }
 
   &__subtitle {
@@ -63,7 +63,7 @@
     cursor: pointer;
 
     &:hover {
-      color: var(--color-text);
+      color: var(--color-text-primary);
     }
   }
 
@@ -112,7 +112,7 @@
       font-weight: 600;
       font-size: 0.75rem;
       color: var(--color-text-secondary);
-      background: var(--color-surface-alt, rgba(0, 0, 0, 0.02));
+      background: var(--color-surface-sunken);
       border-bottom: 1px solid var(--color-border);
       white-space: nowrap;
     }
@@ -120,7 +120,7 @@
     td {
       padding: 0.75rem 1rem;
       border-bottom: 1px solid var(--color-border);
-      color: var(--color-text);
+      color: var(--color-text-primary);
     }
 
     tbody tr:last-child td {
@@ -140,7 +140,7 @@
 
     &:hover,
     &:focus-visible {
-      background: var(--color-surface-alt, rgba(0, 0, 0, 0.03));
+      background: var(--color-surface-sunken);
       outline: none;
     }
 
@@ -159,8 +159,8 @@
     border-radius: 999px;
     font-size: 0.6875rem;
     font-weight: 600;
-    color: var(--color-primary);
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    color: var(--color-frailejon-texto);
+    background: color-mix(in srgb, var(--color-frailejon) 12%, transparent);
   }
 
   &__mono {
@@ -209,7 +209,7 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    background: var(--color-surface, #fff);
+    background: var(--color-surface);
   }
 
   /* Solo el contenido se desplaza; la cabecera (nombre + cerrar) queda fija. `min-height: 0`
@@ -237,8 +237,8 @@
     cursor: pointer;
 
     &:hover {
-      color: var(--color-text);
-      background: var(--color-surface-alt, rgba(0, 0, 0, 0.05));
+      color: var(--color-text-primary);
+      background: var(--color-surface-sunken);
     }
   }
 
@@ -260,7 +260,7 @@
     margin: 0;
     font-size: 1.25rem;
     font-weight: 700;
-    color: var(--color-text);
+    color: var(--color-text-primary);
   }
 
   &__panel-sub {
@@ -298,7 +298,7 @@
   &__stat-val {
     font-size: 1.125rem;
     font-weight: 700;
-    color: var(--color-text);
+    color: var(--color-text-primary);
   }
 
   &__stat-lbl {
@@ -316,7 +316,7 @@
     margin: 0;
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--color-text);
+    color: var(--color-text-primary);
   }
 
   &__empty,
@@ -340,11 +340,11 @@
     font-size: 0.6875rem;
     font-weight: 600;
     color: var(--color-text-secondary);
-    background: var(--color-surface-alt, rgba(0, 0, 0, 0.05));
+    background: var(--color-surface-sunken);
 
     &.is-paid {
-      color: var(--color-success, #16a34a);
-      background: color-mix(in srgb, var(--color-success, #16a34a) 12%, transparent);
+      color: var(--color-success);
+      background: color-mix(in srgb, var(--color-success) 12%, transparent);
     }
   }
 }

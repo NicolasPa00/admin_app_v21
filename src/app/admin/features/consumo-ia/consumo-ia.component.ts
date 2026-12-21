@@ -476,6 +476,20 @@ export class ConsumoIaComponent implements OnInit {
     }).format(new Date(iso));
   }
 
+  /** Posición del día más caro: la barra que se señala en magma (las demás, basalto). */
+  protected readonly diaPico = computed(() => {
+    const filas = this.serie();
+    let mejor = -1;
+    let max = 0;
+    filas.forEach((f, i) => {
+      if (f.valor > max) {
+        max = f.valor;
+        mejor = i;
+      }
+    });
+    return mejor;
+  });
+
   protected altura(valor: number): number {
     return Math.max(0, (valor / this.ejeMax()) * 100);
   }

@@ -115,14 +115,19 @@
           </button>
         }
       }
-      <button
-        type="button"
-        class="es-accion-fila"
-        (click)="cargar()"
-        aria-label="Actualizar conversaciones"
-      >
-        <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" />
-      </button>
+      <!-- Con la ruedita no hay «Actualizar» (ronda 4, como en el restaurante): la lista se
+           refresca sola cada pocos segundos y al volver a la pestaña, y así la fila cabe en un
+           renglón. -->
+      @if (!mostrarRuedita()) {
+        <button
+          type="button"
+          class="es-accion-fila"
+          (click)="cargar()"
+          aria-label="Actualizar conversaciones"
+        >
+          <lucide-icon name="refresh-cw" [size]="16" aria-hidden="true" />
+        </button>
+      }
       <!-- «···»: solo si hay al menos una de las tres; ninguna función se pierde. -->
       @if (opcionesMas() > 0) {
         <button
@@ -137,6 +142,19 @@
           (keydown)="menu.teclaBoton(1, $event, opcionesMas())"
         >
           <lucide-icon name="dots-three" [size]="18" aria-hidden="true" />
+        </button>
+      }
+      <!-- La ruedita (ronda 4, 2026-12-11): la pantalla anfitriona guarda su configuración detrás
+           de ella para que el chat ocupe todo el alto, como en el restaurante. -->
+      @if (mostrarRuedita()) {
+        <button
+          type="button"
+          class="es-accion-fila bdj__ruedita"
+          aria-label="Configuración de WhatsApp"
+          title="Configuración de WhatsApp"
+          (click)="abrirAjustes.emit()"
+        >
+          <lucide-icon name="settings" [size]="18" aria-hidden="true" />
         </button>
       }
     </div>

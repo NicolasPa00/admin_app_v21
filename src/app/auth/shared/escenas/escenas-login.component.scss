@@ -75,7 +75,7 @@
   background: none;
   font: inherit;
   text-align: left;
-  color: var(--l-lavanda-niebla);
+  color: var(--l-niebla);
   cursor: pointer;
   transition: color 160ms ease;
 
@@ -86,7 +86,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--l-lavanda);
+    outline: 2px solid var(--l-foco);
     outline-offset: 4px;
     border-radius: 4px;
   }
@@ -107,7 +107,7 @@
 .pestana__relleno {
   position: absolute;
   inset: 0;
-  background: var(--l-blanco);
+  background: var(--l-magma);
   transform-origin: left;
 }
 
@@ -165,6 +165,7 @@
 
 .escena__titulo {
   margin: 0;
+  font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
   font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.625rem);
   font-weight: 800;
   line-height: 1.06;
@@ -172,10 +173,11 @@
   color: var(--l-blanco);
 }
 
-/* La segunda línea en lavanda: el titular se lee en dos tiempos. */
+/* La segunda línea en magma (4,6:1 sobre la noche, solo letra grande): el titular se lee en dos
+   tiempos y es la mancha de marca de la escena. */
 .escena__acento {
   display: block;
-  color: var(--l-lavanda);
+  color: var(--l-magma);
 }
 
 /* En el celular solo el titular: la bajada empujaría la pieza bajo la hoja. */
@@ -190,7 +192,7 @@
   max-width: 34ch;
   font-size: 1.0625rem;
   line-height: 1.55;
-  color: var(--l-lavanda-niebla);
+  color: var(--l-niebla);
   text-wrap: pretty;
 }
 
@@ -215,27 +217,30 @@
 
 /* Se apoya en el borde de abajo, con el escritorio cortado por el marco (en el celular, por la
    hoja de las credenciales). */
+/* El pulpo plano de Magma es casi cuadrado (1216 × 1261): en vez de centrado abajo (como el de la
+   oficina, que era apaisado) se asoma por la esquina inferior derecha y se corta contra el borde
+   del panel, lejos del titular y de la bajada. */
 .pulpo {
   position: absolute;
-  left: 50%;
-  bottom: 12px;
-  width: min(80%, 330px);
+  right: -18px;
+  bottom: 10px;
+  width: min(40%, 150px);
   height: auto;
-  transform: translateX(-50%);
   pointer-events: none;
   user-select: none;
   animation: pulpo-entra 700ms var(--l-paso) 120ms both;
 
   @media (min-width: 900px) {
-    bottom: -12px;
-    width: min(84%, 450px);
+    right: -28px;
+    bottom: -64px;
+    width: min(50%, 250px);
   }
 }
 
 @keyframes pulpo-entra {
   from {
     opacity: 0;
-    transform: translateX(-50%) translateY(24px);
+    transform: translateY(24px);
   }
 }
 
@@ -292,7 +297,7 @@
   flex-direction: column;
   overflow: hidden;
   border-radius: 26px 26px 0 0;
-  border: 6px solid #2c2752;
+  border: 6px solid var(--l-basalto-alzado);
   border-bottom: 0;
   background: #efeae2;
   color: #111b21;
@@ -518,7 +523,7 @@ div.globo--sale {
   background: var(--l-blanco);
   color: var(--l-tinta);
   font-size: 0.8125rem;
-  box-shadow: 0 10px 24px -8px rgb(26 22 53 / 45%);
+  box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--l-noche) 45%, transparent);
   animation: aviso-baja 460ms var(--l-paso) var(--d) both;
 
   img {
@@ -619,7 +624,7 @@ div.globo--sale {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: var(--l-lavanda-suave);
+    background: var(--l-papel);
     font-style: normal;
     font-size: 0.6875rem;
     font-weight: 800;
@@ -631,8 +636,8 @@ div.globo--sale {
     box-shadow: none;
 
     i {
-      background: var(--l-lavanda);
-      color: var(--l-blanco);
+      background: var(--l-magma);
+      color: var(--l-noche);
     }
   }
 }
@@ -828,7 +833,7 @@ div.globo--sale {
   small {
     display: block;
     font-size: 0.8125rem;
-    color: #b42318;
+    color: var(--l-error);
   }
 }
 
@@ -959,8 +964,8 @@ div.globo--sale {
   top: 0;
   height: 3px;
   border-radius: 2px;
-  background: var(--l-lavanda);
-  box-shadow: 0 0 0 6px rgb(132 123 180 / 22%);
+  background: var(--l-magma);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--l-magma) 22%, transparent);
   opacity: 0;
   animation: escanea 1400ms ease-in-out 700ms 2 both;
 }
@@ -1016,7 +1021,7 @@ div.globo--sale {
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: 10px;
   padding: 7px 0;
-  border-top: 1px solid var(--l-lavanda-suave);
+  border-top: 1px solid var(--l-linea);
   animation: fila-entra 420ms var(--l-paso) var(--d) both;
 
   span {

@@ -7,12 +7,13 @@ import {
   signal,
 } from '@angular/core';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
-import { AlertCircle, Phone, RefreshCw, Users } from '../../../core/icons/phosphor';
+import { AlertCircle, AlertTriangle, Phone, RefreshCw, Users } from '../../../core/icons/phosphor';
 
 import { EstadisticasService } from '../../data-access/estadisticas.service';
 import { Embudo, EstadoEmbudo, NegocioEmbudo } from '../../models/embudo.models';
 import { LoadingState } from '../../models/admin.models';
 import { PaginadorComponent, paginar } from '../../../shared/paginador/paginador.component';
+import { AssetService } from '../../../core/services/asset.service';
 
 type Rango = 'todo' | '90' | '30';
 
@@ -85,11 +86,14 @@ const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'o
     {
       provide: LUCIDE_ICONS,
       multi: true,
-      useValue: new LucideIconProvider({ AlertCircle, Phone, RefreshCw, Users }),
+      useValue: new LucideIconProvider({ AlertCircle, AlertTriangle, Phone, RefreshCw, Users }),
     },
   ],
 })
 export class EmbudoComponent implements OnInit {
+  protected readonly pulpo = inject(AssetService).getAssetPath(
+    'marca/magma/pulpo-descanso-480-magma.webp',
+  );
   private readonly service = inject(EstadisticasService);
 
   private readonly _estado = signal<LoadingState>('idle');
@@ -121,7 +125,7 @@ export class EmbudoComponent implements OnInit {
     return pasos.map((p, i) => ({
       ...p,
       pct: k.registrados ? Math.round((p.n / k.registrados) * 100) : 0,
-      // Con cero, sin barra: el ancho mínimo pintaba un punto violeta que parecía «algo».
+      // Con cero, sin barra: el ancho mínimo pintaba un punto de color que parecía «algo».
       ancho: k.registrados && p.n ? Math.max(4, (p.n / k.registrados) * 100) : 0,
       caida: i > 0 && pasos[i - 1].n ? Math.round((1 - p.n / pasos[i - 1].n) * 100) : null,
     }));

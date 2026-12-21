@@ -26,7 +26,7 @@
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    box-shadow: var(--shadow-card-hover);
     border-color: var(--color-primary);
   }
 
@@ -55,13 +55,13 @@
   width: 52px;
   height: 52px;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-frailejon) 12%, transparent);
+  color: var(--color-frailejon-texto);
   flex-shrink: 0;
   transition: background var(--transition-fast);
 
   .nc-card:hover & {
-    background: color-mix(in srgb, var(--color-primary) 20%, transparent);
+    background: color-mix(in srgb, var(--color-frailejon) 20%, transparent);
   }
 }
 

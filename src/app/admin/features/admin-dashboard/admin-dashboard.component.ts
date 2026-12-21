@@ -42,6 +42,7 @@ import { inicialesNegocio } from '../../../core/utils/iniciales-negocio';
 import { ModalCabeceraComponent } from '../../../shared/modal-cabecera/modal-cabecera.component';
 import { AuthService, SALTO_TRAS_LOGIN } from '../../../auth/data-access/auth.service';
 import { AdminService } from '../../data-access/admin.service';
+import { esModuloEscalapp } from '../../data-access/empresa-escalapp.service';
 import { Negocio, TipoNegocio, LoadingState, MetricasResumen } from '../../models/admin.models';
 import { SUPER_ADMIN_ROL, esSoloContador } from '../../guards/admin.guard';
 import { environment } from '../../../../environments/environment';
@@ -237,6 +238,23 @@ export class AdminDashboardComponent implements OnInit {
     ].filter((g) => g.negocios.length > 0);
   });
 
+  /**
+   * El super admin ve una LISTA, no tarjetas (2026-12-11, pedido del dueño): nombre, oficio y logo,
+   * con «Administrar». El plan, el próximo pago y «Ver plan» son de la cuenta del dueño, no suyos.
+   * El negocio de tipo ESCALAPP no sale: es la empresa, no un cliente al que se entre, y no tiene
+   * app de vertical (su facturación, WhatsApp y contabilidad están en el menú, bloque «EscalApp»).
+   */
+  protected readonly listaSuper = computed<NegocioVista[]>(() =>
+    this.negocios()
+      .filter((n) => !esModuloEscalapp(n.tipoNombre))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+  );
+
+  /** «Administrar» del super admin: entra igual que «Entrar», sin el aviso del plan (no paga él). */
+  protected administrarComoSoporte(negocio: NegocioVista): void {
+    this.entrarAlNegocio(negocio);
+  }
+
   // ── Métricas (solo Super Admin) ─────────────────────────────
   protected readonly metricas = signal<MetricasResumen | null>(null);
 
@@ -293,6 +311,11 @@ export class AdminDashboardComponent implements OnInit {
     EVENTOS: environment.eventosAppUrl,
   };
 
+  private resolveAppUrl(tipoNombre: string | undefined): string | undefined {
+    if (!tipoNombre) return undefined;
+    return this.MODULO_APPS[tipoNombre.toUpperCase().replace(/\s+/g, '_')];
+  }
+
   /** El ícono de la tarjeta según el módulo: se reconoce de un vistazo qué clase de negocio es. */
   private readonly ICONO_MODULO: Record<string, string> = {
     RESTAURANTE: 'utensils-crossed',
@@ -306,11 +329,6 @@ export class AdminDashboardComponent implements OnInit {
 
   protected iconoModulo(tipoNombre: string | undefined): string {
     return this.ICONO_MODULO[(tipoNombre ?? '').toUpperCase().replace(/\s+/g, '_')] ?? 'building-2';
-  }
-
-  private resolveAppUrl(tipoNombre: string | undefined): string | undefined {
-    if (!tipoNombre) return undefined;
-    return this.MODULO_APPS[tipoNombre.toUpperCase().replace(/\s+/g, '_')];
   }
 
   // ===================== Lifecycle =====================

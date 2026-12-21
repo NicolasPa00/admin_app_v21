@@ -4,7 +4,7 @@
   ## Los dos sistemas de color que conviven aquí, y por qué no se mezclan
 
   El panel entero usa `--color-*` (índigo corporativo, y paleta dinámica por inquilino). La
-  landing usa `--es-*` (violeta de marca). El proyecto tiene una regla fija: **no se puentean**.
+  landing usa `--es-*` (marca). El proyecto tiene una regla fija: **no se puentean**.
 
   Esta pantalla añade un tercero, local y acotado: `--bdj-*`, declarado en `:host` y en ningún
   sitio más — exactamente el mismo patrón que `--carta-*` en `negocio_app`. Son los verdes del
@@ -45,18 +45,20 @@ $bdj-curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 
 /* Los garabatos del papel del chat (ver `&__mensajes`). En variable porque el panel vacío usa
    el mismo papel: dos copias de ~5 KB se desfasarían a la primera. */
-$bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'%3E%3Cg fill='none' stroke='%230f7a63' stroke-opacity='.17' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(18 14) rotate(-12 15 15) scale(1.25)'%3E%3Cpath d='M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2'/%3E%3Cpath d='M7 2v20'/%3E%3Cpath d='M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7'/%3E%3C/g%3E%3Cg transform='translate(96 22) rotate(8 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Cpath d='M8 2v4'/%3E%3Cpath d='M16 2v4'/%3E%3Crect width='18' height='18' x='3' y='4' rx='2'/%3E%3Cpath d='M3 10h18'/%3E%3Cpath d='m9 16 2 2 4-4'/%3E%3C/g%3E%3Cg transform='translate(170 10) rotate(-6 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Cpath d='M8.12 8.12 12 12'/%3E%3Cpath d='M20 4 8.12 15.88'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='M14.8 14.8 20 20'/%3E%3C/g%3E%3Cg transform='translate(240 28) rotate(10 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Ccircle cx='8' cy='21' r='1'/%3E%3Ccircle cx='19' cy='21' r='1'/%3E%3Cpath d='M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12'/%3E%3C/g%3E%3Cg transform='translate(10 84) rotate(6 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M10 2v2'/%3E%3Cpath d='M14 2v2'/%3E%3Cpath d='M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1'/%3E%3Cpath d='M6 2v2'/%3E%3C/g%3E%3Cg transform='translate(78 96) rotate(-8 15 15) scale(1.25)'%3E%3Cpath d='M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2'/%3E%3Ccircle cx='7' cy='17' r='2'/%3E%3Cpath d='M9 17h6'/%3E%3Ccircle cx='17' cy='17' r='2'/%3E%3C/g%3E%3Cg transform='translate(152 84) rotate(5 13.200000000000001 13.200000000000001) scale(1.1)'%3E%3Crect width='5' height='5' x='3' y='3' rx='1'/%3E%3Crect width='5' height='5' x='16' y='3' rx='1'/%3E%3Crect width='5' height='5' x='3' y='16' rx='1'/%3E%3Cpath d='M21 16h-3a2 2 0 0 0-2 2v3'/%3E%3Cpath d='M21 21v.01'/%3E%3Cpath d='M12 7v3a2 2 0 0 1-2 2H7'/%3E%3Cpath d='M3 12h.01'/%3E%3Cpath d='M12 3h.01'/%3E%3Cpath d='M12 16v.01'/%3E%3Cpath d='M16 12h1'/%3E%3Cpath d='M21 12v.01'/%3E%3Cpath d='M12 21v-1'/%3E%3C/g%3E%3Cg transform='translate(228 98) rotate(-10 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z'/%3E%3Cpath d='m2.5 21.5 1.4-1.4'/%3E%3Cpath d='m20.1 3.9 1.4-1.4'/%3E%3Cpath d='M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z'/%3E%3Cpath d='m9.6 14.4 4.8-4.8'/%3E%3C/g%3E%3Cg transform='translate(24 160) rotate(7 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Cpath d='M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z'/%3E%3Cpath d='M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8'/%3E%3Cpath d='M12 17.5v-11'/%3E%3C/g%3E%3Cg transform='translate(92 168) rotate(-5 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719'/%3E%3C/g%3E%3Cg transform='translate(166 158) rotate(9 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Cpath d='M11 2v2'/%3E%3Cpath d='M5 2v2'/%3E%3Cpath d='M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1'/%3E%3Cpath d='M8 15a6 6 0 0 0 12 0v-3'/%3E%3Ccircle cx='20' cy='10' r='2'/%3E%3C/g%3E%3Cg transform='translate(236 170) rotate(-7 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='2'/%3E%3Cpath d='M2 14h2'/%3E%3Cpath d='M20 14h2'/%3E%3Cpath d='M15 13v2'/%3E%3Cpath d='M9 13v2'/%3E%3C/g%3E%3Cg transform='translate(16 236) rotate(10 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='m12 14-1 1'/%3E%3Cpath d='m13.75 18.25-1.25 1.42'/%3E%3Cpath d='M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12'/%3E%3Cpath d='M18.8 9.3a1 1 0 0 0 2.1 7.7'/%3E%3Cpath d='M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z'/%3E%3C/g%3E%3Cg transform='translate(86 240) rotate(-6 13.799999999999999 13.799999999999999) scale(1.15)'%3E%3Crect width='20' height='12' x='2' y='6' rx='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Cpath d='M6 12h.01M18 12h.01'/%3E%3C/g%3E%3Cg transform='translate(160 238) rotate(6 13.200000000000001 13.200000000000001) scale(1.1)'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/g%3E%3Cg transform='translate(226 242) rotate(-9 14.399999999999999 14.399999999999999) scale(1.2)'%3E%3Cpath d='M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2'/%3E%3Cpath d='M15 18H9'/%3E%3Cpath d='M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14'/%3E%3Ccircle cx='17' cy='18' r='2'/%3E%3Ccircle cx='7' cy='18' r='2'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%230f7a63' fill-opacity='.13'%3E%3Ccircle cx='62' cy='62' r='2.4'/%3E%3Ccircle cx='140' cy='54' r='1.9'/%3E%3Ccircle cx='212' cy='70' r='2.4'/%3E%3Ccircle cx='56' cy='142' r='1.9'/%3E%3Ccircle cx='136' cy='134' r='2.4'/%3E%3Ccircle cx='206' cy='142' r='1.9'/%3E%3Ccircle cx='58' cy='216' r='2.4'/%3E%3Ccircle cx='150' cy='208' r='1.9'/%3E%3Ccircle cx='276' cy='212' r='2.4'/%3E%3Ccircle cx='20' cy='122' r='1.9'/%3E%3Ccircle cx='284' cy='138' r='1.9'/%3E%3Ccircle cx='118' cy='288' r='2.2'/%3E%3C/g%3E%3C/svg%3E");
+$bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%23075e54' stroke-opacity='.085' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(14 10) rotate(-10 12 12) scale(1.15)'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3Cpath d='M8 9h8M8 12.5h5'/%3E%3C/g%3E%3Cg transform='translate(92 18) rotate(7 12 12) scale(1.1)'%3E%3Cpath d='M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z'/%3E%3Cpath d='M8 8h8M8 12h8M8 16h5'/%3E%3C/g%3E%3Cg transform='translate(168 8) rotate(-5 12 12) scale(1.15)'%3E%3Cpath d='M3 3v16a2 2 0 0 0 2 2h16'/%3E%3Cpath d='M18 17V9M13 17V5M8 17v-3'/%3E%3C/g%3E%3Cg transform='translate(10 84) rotate(6 12 12) scale(1.15)'%3E%3Cpath d='M6 12h4M8 10v4M15 13h.01M18 11h.01'/%3E%3Cpath d='M17.32 5H6.68a4 4 0 0 0-3.978 3.59C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258A4 4 0 0 0 17.32 5z'/%3E%3C/g%3E%3Cg transform='translate(90 92) rotate(-8 12 12) scale(1.1)'%3E%3Cpath d='M3 20.5l18-3.4v-3L3 17.5z'/%3E%3Cpath d='M3 14.5l18-5.6V5.800L3 11.500z'/%3E%3Cpath d='M3 8.500L21 3.500'/%3E%3C/g%3E%3Cg transform='translate(164 86) rotate(5 12 12) scale(1.1)'%3E%3Crect width='5' height='5' x='3' y='3' rx='1'/%3E%3Crect width='5' height='5' x='16' y='3' rx='1'/%3E%3Crect width='5' height='5' x='3' y='16' rx='1'/%3E%3Cpath d='M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1'/%3E%3C/g%3E%3Cg transform='translate(20 160) rotate(8 12 12) scale(1.1)'%3E%3Cpath d='M6 9H4.500a2.500 2.500 0 0 1 0-5H6M18 9h1.500a2.500 2.500 0 0 0 0-5H18M4 22h16M10 14.660V17c0 .550-.470.980-.970 1.210C7.850 18.750 7 20.240 7 22M14 14.660V17c0 .550.470.980.970 1.210C16.150 18.750 17 20.240 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z'/%3E%3C/g%3E%3Cg transform='translate(92 166) rotate(-6 12 12) scale(1.1)'%3E%3Cpath d='M8 2v4M16 2v4'/%3E%3Crect width='18' height='18' x='3' y='4' rx='2'/%3E%3Cpath d='M3 10h18m-12 6 2 2 4-4'/%3E%3C/g%3E%3Cg transform='translate(166 160) rotate(9 12 12) scale(1.1)'%3E%3Cpath d='M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.290a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719'/%3E%3C/g%3E%3C/g%3E%3Cg fill='%23075e54' fill-opacity='.07'%3E%3Ccircle cx='62' cy='62' r='2'/%3E%3Ccircle cx='140' cy='64' r='1.6'/%3E%3Ccircle cx='60' cy='138' r='2'/%3E%3Ccircle cx='136' cy='136' r='1.6'/%3E%3Ccircle cx='212' cy='128' r='2'/%3E%3Ccircle cx='62' cy='214' r='1.6'/%3E%3Ccircle cx='142' cy='210' r='2'/%3E%3Ccircle cx='214' cy='206' r='1.6'/%3E%3Ccircle cx='222' cy='60' r='2'/%3E%3C/g%3E%3C/svg%3E");
 
 :host {
   /* Los verdes del chat. Valores copiados de la landing, no referencias. */
-  --bdj-verde: #25d366;
-  --bdj-verde-hondo: #128c7e;
-  /* El texto dentro de la burbuja del negocio: verde muy oscuro, no negro. */
-  --bdj-verde-tinta: #0b3d2c;
-  /* Fondo de un botón con texto blanco: el verde hondo da 4,14:1 (no llega a AA). Un 15 % hacia
-     la tinta lo lleva a 4,8:1 sin dejar de ser el mismo verde. */
-  --bdj-verde-boton: color-mix(in srgb, var(--bdj-verde-hondo) 85%, var(--bdj-verde-tinta));
-  --bdj-papel: #f2f7f4;
+  /* Ronda 4 (2026-12-11): de los tokens `--wa-*` de `_theme.scss`, los mismos del restaurante
+     (banda #075e54, burbuja propia #d9fdd3, papel #efeae2). */
+  --bdj-verde: var(--wa-marca, #25d366);
+  --bdj-verde-hondo: var(--wa-banda, #075e54);
+  /* El texto dentro de la burbuja del negocio. */
+  --bdj-verde-tinta: var(--wa-burbuja-propia-texto, #111b21);
+  /* Fondo de un botón con texto blanco: la banda de WhatsApp ya da 7,6:1. */
+  --bdj-verde-boton: var(--bdj-verde-hondo);
+  --bdj-papel: var(--wa-papel, #efeae2);
+  --bdj-burbuja-propia: var(--wa-burbuja-propia, #d9fdd3);
 
   display: block;
 }
@@ -279,9 +281,15 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     display: flex;
     align-self: stretch;
     margin: 0 0.875rem 0.5rem;
+    /* Ancho explícito (ronda 4): con `max-width: 100%` del estándar y sus márgenes se salía 28 px
+       de la tarjeta en el teléfono. */
+    width: calc(100% - 1.75rem);
+    max-width: none;
+    box-sizing: border-box;
 
     .ui-filtro {
       flex: 1 1 auto;
+      min-width: 0;
       justify-content: center;
     }
   }
@@ -360,9 +368,9 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   }
 
   &__chip--on {
-    background: color-mix(in srgb, var(--color-primary) 16%, transparent);
-    border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
-    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-frailejon) 16%, transparent);
+    border-color: color-mix(in srgb, var(--color-frailejon) 45%, transparent);
+    color: var(--color-frailejon-texto);
   }
 
   /* Pausa de emergencia: el botón se ve, pero no grita (se pulsa pocas veces y a propósito). */
@@ -451,17 +459,18 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   }
 
   /* Alguien espera: que se vea desde el otro lado de la sala. El filtro sigue el estándar; lo
-     que avisa es el número, en ámbar y con un pulso suave. Con 0 no hay número. */
+     que avisa es el número, en el disco verde de WhatsApp («sin leer») con tinta oscura y un
+     pulso suave. Ronda 4: antes ámbar, que en la Bandeja se leía naranja. Con 0 no hay número. */
   &__chip--alerta .bdj__contador--alerta {
-    background: var(--color-warning);
-    color: var(--color-surface);
+    background: var(--wa-marca);
+    color: var(--wa-burbuja-propia-texto);
     animation: bdj-pulso 1.8s ease-in-out infinite;
   }
 
   &__contador--alerta {
     min-width: 1.5rem;
-    background: var(--color-warning);
-    color: var(--color-on-primary, #fff);
+    background: var(--wa-marca);
+    color: var(--wa-burbuja-propia-texto);
     font-size: 0.8125rem;
     font-weight: 800;
     line-height: 1.5rem;
@@ -533,21 +542,31 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     }
   }
 
+  /* La conversación abierta: verde muy claro con su raya en el verde de la banda, como la fila
+     elegida de WhatsApp (ronda 4: la raya era magma y el dueño la leía como «sección naranja»).
+     La Bandeja es territorio WhatsApp: aquí no entra el magma. */
   &__item--activa {
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    background: var(--wa-seleccion);
+    box-shadow: inset 3px 0 0 var(--wa-banda);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--wa-seleccion);
+      }
+    }
   }
 
   /* En «Todos», las que esperan respuesta y AÚN NO SE ABRIERON van recuadradas (se quita al
-     abrirlas). Con el color del sistema —el mismo del punto y del aro del avatar— y no con el
-     ámbar de advertencia: el ámbar sobre el fondo crema del panel no contrastaba (2026-10-02). */
+     abrirlas). En el verde de WhatsApp —el mismo del punto y del aro del avatar— (ronda 4: antes
+     magma). */
   &__item--espera {
-    box-shadow: inset 0 0 0 1.5px var(--color-primary);
-    background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+    box-shadow: inset 0 0 0 1.5px var(--wa-banda);
+    background: color-mix(in srgb, var(--wa-marca) 7%, transparent);
     margin-bottom: 0.25rem;
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
-        background: color-mix(in srgb, var(--color-primary) 11%, transparent);
+        background: color-mix(in srgb, var(--wa-marca) 12%, transparent);
       }
     }
   }
@@ -560,8 +579,8 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     width: 2.5rem;
     height: 2.5rem;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--color-primary) 18%, transparent);
-    color: var(--color-primary);
+    background: var(--color-frailejon-bg);
+    color: var(--color-frailejon-texto);
     font-size: 0.8125rem;
     font-weight: 700;
     letter-spacing: 0.01em;
@@ -574,7 +593,7 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   }
 
   &__avatar--espera {
-    box-shadow: 0 0 0 2px var(--color-primary);
+    box-shadow: 0 0 0 2px var(--wa-marca);
   }
 
   /* El de la cabecera del hilo vive sobre la banda verde: ahí el índigo no se lee. */
@@ -625,12 +644,36 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     white-space: nowrap;
   }
 
+  // Mensajes seguidos sin responder (desde 2): píldora frailejón-600 con número blanco, ~18 px,
+  // y el nombre de esa conversación en 700 (ronda 4). Frailejón y no el verde de WhatsApp: es un
+  // aviso del panel, no la marca de WhatsApp. Blanco sobre #3f6f62 = 5,7:1.
+  &__item-cuenta {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.125rem;
+    height: 1.125rem;
+    padding: 0 0.3125rem;
+    border-radius: 999px;
+    background: var(--color-frailejon-600);
+    color: #ffffff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__item:has(.bdj__item-cuenta) .bdj__item-quien {
+    font-weight: 700;
+  }
+
   &__punto {
     flex: 0 0 auto;
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 50%;
-    background: var(--color-primary);
+    background: var(--wa-marca);
   }
 
   &__item-pie {
@@ -822,28 +865,31 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     padding: 0 1.25rem;
     border: 0;
     border-radius: 999px;
-    background: var(--bdj-verde-boton);
-    color: var(--color-on-primary);
+    // Botón principal del panel (basalto), no el verde de WhatsApp: ese queda solo para «Enviar»
+    // dentro del chat (ronda 4).
+    background: var(--color-boton);
+    color: var(--color-on-boton);
     font: inherit;
     font-size: var(--font-size-sm);
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 0.375rem 1rem -0.5rem color-mix(in srgb, var(--bdj-verde-hondo) 70%, transparent);
     transition:
       background-color 150ms ease,
       transform 160ms var(--ease-out, ease);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
-        background: color-mix(in srgb, var(--bdj-verde-hondo) 70%, var(--bdj-verde-tinta));
+        background: var(--color-boton-hover);
       }
     }
     &:active {
       transform: scale(0.97);
+      background: var(--color-boton-press);
+      box-shadow: var(--boton-press-anillo);
     }
     &:focus-visible {
-      outline: 2px solid var(--bdj-verde-hondo);
-      outline-offset: 3px;
+      outline: none;
+      box-shadow: var(--foco-boton);
     }
   }
 
@@ -999,12 +1045,12 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   }
 
   &__aviso--bot {
-    background: color-mix(in srgb, var(--color-warning, #b45309) 12%, var(--color-surface));
+    background: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface));
     color: var(--color-text-primary);
 
     lucide-icon {
       flex: 0 0 auto;
-      color: var(--color-warning, #b45309);
+      color: var(--color-warning);
     }
   }
 
@@ -1058,20 +1104,46 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     cursor: pointer;
   }
 
+  // «Guardar» de cada ajuste: botón principal pequeño, mismos tokens que `.btn` (ronda 4).
   &__auto-guardar {
     padding: 0.1875rem 0.625rem;
     border: 0;
     border-radius: 999px;
-    background: var(--color-primary);
-    color: var(--color-on-primary, #fff);
+    background: var(--color-boton);
+    color: var(--color-on-boton);
     font: inherit;
     font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      box-shadow 150ms ease;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        background: var(--color-boton-hover);
+      }
+    }
+
+    &:active:not(:disabled) {
+      background: var(--color-boton-press);
+      box-shadow: var(--boton-press-anillo);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--foco-boton);
+    }
 
     &:disabled {
-      opacity: 0.5;
+      background: var(--color-boton-deshabilitado);
+      color: var(--color-on-boton-deshabilitado);
+      box-shadow: var(--boton-deshabilitado-borde);
       cursor: not-allowed;
+    }
+
+    @media (pointer: coarse) {
+      min-height: 44px;
     }
   }
 
@@ -1079,9 +1151,9 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   &__prep {
     flex: 1 1 100%;
     padding: 0.75rem 0.875rem;
-    border: 1px solid color-mix(in srgb, var(--color-warning, #d97706) 40%, var(--color-border));
+    border: 1px solid color-mix(in srgb, var(--color-warning) 40%, var(--color-border));
     border-radius: 0.75rem;
-    background: color-mix(in srgb, var(--color-warning, #d97706) 6%, var(--color-surface));
+    background: color-mix(in srgb, var(--color-warning) 6%, var(--color-surface));
   }
 
   &__prep-cabeza {
@@ -1112,7 +1184,7 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     padding: 0.5rem 0.625rem;
     border-radius: 0.5rem;
     background: var(--color-surface);
-    color: var(--color-warning, #d97706);
+    color: var(--color-warning);
   }
 
   &__prep-punto--falta {
@@ -1247,7 +1319,7 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     margin: 0.625rem 0;
     padding: 0.5rem 0.75rem;
     border-radius: 0.5rem;
-    background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+    background: color-mix(in srgb, var(--color-frailejon) 8%, var(--color-surface));
     font-size: 0.8125rem;
     color: var(--color-text-primary);
   }
@@ -1301,7 +1373,7 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     gap: 0.25rem;
     margin: 0.5rem 0 0;
     font-size: 0.75rem;
-    color: var(--color-success, #16a34a);
+    color: var(--color-success);
   }
 
   /* Información libre para el asistente: panel bajo la barra superior. */
@@ -1419,17 +1491,17 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
         transform 160ms ease-out;
       flex: 0 0 auto;
       padding: 0.25rem 0.625rem;
-      border: 1px solid color-mix(in srgb, var(--color-primary) 40%, transparent);
+      border: 1px solid color-mix(in srgb, var(--color-frailejon) 40%, transparent);
       border-radius: 999px;
       background: none;
-      color: var(--color-primary);
+      color: var(--color-frailejon-texto);
       font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
 
       @media (hover: hover) and (pointer: fine) {
         &:hover {
-          background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+          background: color-mix(in srgb, var(--color-frailejon) 12%, transparent);
         }
       }
 
@@ -1540,8 +1612,8 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   }
 
   /*
-    El papel del chat: verde muy claro y, detrás, garabatos de lo que pasa en los negocios que
-    usan esto —mesas, citas, cortes, compras, parqueo, gimnasio, pagos—. Es el equivalente del
+    El papel del chat: verde muy claro y, detrás, dibujos de línea de EscalApp (ronda 6,
+    2026-12-11) —chat, factura, gráfica, mando, isotipo, QR, calendario, trofeo— a ~8 % de contraste. Es el equivalente del
     punteado del chat de la landing, con un paso más de personalidad.
 
     Va como data-URI y no como archivo en `assets/`: el `baseHref` de esta app cambia entre
@@ -1562,7 +1634,7 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     gap: 0.375rem;
     background-color: var(--bdj-papel);
     background-image: $bdj-papel-garabatos;
-    background-size: 300px 300px;
+    background-size: 240px 240px;
   }
 
   /* La burbuja del negocio: verde, a la derecha. Igual que en la landing y que en cualquier
@@ -1573,7 +1645,7 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     align-self: flex-end;
     padding: 0.4375rem 0.625rem 0.3125rem;
     border-radius: 0.75rem 0.75rem 0.125rem 0.75rem;
-    background: color-mix(in srgb, var(--bdj-verde) 30%, #ffffff);
+    background: var(--bdj-burbuja-propia);
     color: var(--bdj-verde-tinta);
     box-shadow: 0 1px 1px rgba(11, 61, 44, 0.08);
   }
@@ -1589,7 +1661,7 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   }
 
   /* El mensaje al que responde (2026-11-11): una franja encima del texto, con la raya de color a
-     la izquierda, como en WhatsApp. Verde si citó lo nuestro, violeta si citó al cliente. */
+     la izquierda, como en WhatsApp. Verde si citó lo nuestro, azul si citó al cliente. */
   &__cita {
     display: flex;
     flex-direction: column;
@@ -1617,7 +1689,7 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   }
 
   &__cita--cliente {
-    border-left-color: #8a6fd1;
+    border-left-color: var(--color-info);
   }
 
   &__cita-quien {
@@ -1627,7 +1699,7 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   }
 
   &__cita--cliente &__cita-quien {
-    color: #6b4fc0;
+    color: var(--color-info);
   }
 
   &__cita-texto {
@@ -2039,10 +2111,10 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 @keyframes bdj-pulso {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-warning) 55%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wa-marca) 55%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 7px color-mix(in srgb, var(--color-warning) 0%, transparent);
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--wa-marca) 0%, transparent);
   }
 }
 
@@ -2393,8 +2465,8 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   margin-left: 0.375rem;
   padding: 0.0625rem 0.5rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-warning, #d97706) 14%, transparent);
-  color: var(--color-warning, #d97706);
+  background: color-mix(in srgb, var(--color-warning) 14%, transparent);
+  color: var(--color-warning);
   white-space: nowrap;
 }
 
@@ -2405,8 +2477,8 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 
 .bdj-rev .bdj__ia-linea .bdj__prep-nivel {
   margin-left: 0;
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-frailejon) 12%, transparent);
+  color: var(--color-frailejon-texto);
 }
 /* ── Historial de análisis y cupo de IA (2026-11-03) ──────────────────────────────────────
    La fecha va discreta bajo el título de la sección; cuando se mira uno ANTERIOR, la franja
@@ -2425,7 +2497,7 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   margin: 0.25rem 0 0.625rem;
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-frailejon) 10%, var(--color-surface));
   font-size: 0.8125rem;
   color: var(--color-text-primary);
 }
@@ -2439,16 +2511,16 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--color-primary);
+  color: var(--color-link);
   cursor: pointer;
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      background: color-mix(in srgb, var(--color-frailejon) 10%, transparent);
     }
   }
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 }
@@ -2475,7 +2547,7 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   text-align: left;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
     border-radius: 0.375rem;
   }
@@ -2528,8 +2600,8 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
-      border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
-      background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
+      border-color: color-mix(in srgb, var(--color-frailejon) 40%, var(--color-border));
+      background: color-mix(in srgb, var(--color-frailejon) 4%, var(--color-surface));
     }
   }
   &:active:not(:disabled) {
@@ -2540,7 +2612,7 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     opacity: 0.7;
   }
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 }
@@ -2584,14 +2656,14 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     margin-top: 0.375rem;
     height: 6px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+    background: color-mix(in srgb, var(--color-frailejon) 12%, var(--color-surface));
     overflow: hidden;
 
     span {
       display: block;
       height: 100%;
       border-radius: inherit;
-      background: var(--color-primary);
+      background: var(--color-frailejon-600);
       transition: width 300ms cubic-bezier(0.23, 1, 0.32, 1);
     }
   }
@@ -2603,7 +2675,7 @@ $bdj-papel-garabatos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
   }
 
   &--agotado .bdj-cupo__barra span {
-    background: var(--color-warning, #b45309);
+    background: var(--color-warning);
   }
 }
 

@@ -11,7 +11,7 @@
   <header class="feo__seccion-cab">
     <h2 id="feo-titulo" class="feo__seccion-titulo">Emisión</h2>
     @if (!cargando() && vista()) {
-      <span class="es-sello" [class]="'es-sello--' + tonoEstado(estado())">
+      <span class="es-sello es-sello--suave" [class]="'es-sello--' + tonoEstado(estado())">
         {{ textoEstado(estado()) }}
       </span>
     }

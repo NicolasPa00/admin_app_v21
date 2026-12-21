@@ -23,6 +23,7 @@ import {
 
 import { ContadorService } from '../../../data-access/contador.service';
 import {
+  CategoriaFactura,
   EstadoDocumentoFe,
   VentaSinDocumento,
   VentasContador,
@@ -33,13 +34,17 @@ import { nuevaLlave } from '../emitir/emision.service';
 import { PaginadorComponent } from '../../../../shared/paginador/paginador.component';
 import { FichaEstado } from '../ficha-empresa/ficha-estado';
 import {
+  CATEGORIAS_FACTURA,
+  CATEGORIA_FACTURA,
   ESTADO_DOCUMENTO,
+  categoriaValida,
   diaCorto,
   diaValido,
   dinero,
   fechaHora,
   mensajeDeError,
   numero,
+  selloFactura,
 } from '../contador-utils';
 
 export type VistaVentas = 'dia' | 'cierres' | 'egresos' | 'sin_documento';
@@ -58,7 +63,9 @@ const IMPUESTOS: Record<string, string> = { '01': 'IVA', '04': 'INC', ZZ: 'No ca
  * Ventas y caja (F0, restaurante). Plan §4.4.
  *
  * Cuatro filtros sobre la misma información del periodo (`.ui-filtros`: Por día · Cierres · Egresos ·
- * Sin documento: las ventas que no tienen factura ni tiquete POS válido, venta por venta),
+ * Sin documento: las ventas que no tienen factura ni tiquete POS válido, venta por venta, y dentro
+ * de ella otros botoncitos por lo que se decidió de la factura al cobrar: «Se pidió y no se creó»,
+ * «Se cobró sin factura», «Sin dato» — `?factura=`, seguro de las facturas pedidas),
  * con los totales fijos arriba. El filtro va en la URL (`?vista=cierres`) para que el «Ver» del
  * Resumen llegue directo. El impuesto de aquí es ESTIMADO con la regla de la factura electrónica:
  * la cifra fiscal es la de Documentos, y así se dice en pantalla.
@@ -119,6 +126,11 @@ export class VentasEmpresaComponent {
   /** Un solo día de «Sin documento» (viene del enlace de la tabla por día). */
   protected readonly dia = computed(() => diaValido(this.query().get('dia')));
   protected readonly pagina = computed(() => Math.max(1, Number(this.query().get('pagina')) || 1));
+  /** «Sin documento» por lo que se decidió de la factura (`?factura=PEDIDA`); null = todas. */
+  protected readonly categoria = computed(() => categoriaValida(this.query().get('factura')));
+  protected readonly CATEGORIAS_FACTURA = CATEGORIAS_FACTURA;
+  protected readonly CATEGORIA_FACTURA = CATEGORIA_FACTURA;
+  protected readonly selloFactura = selloFactura;
   protected readonly TIPO_PEDIDO = TIPO_PEDIDO;
 
   protected readonly mes = computed(() => this.estado.lapso());
@@ -169,8 +181,16 @@ export class VentasEmpresaComponent {
     ...this.clave(),
     activa: this.vista() === 'sin_documento',
     dia: this.dia(),
+    categoria: this.categoria(),
     pagina: this.pagina(),
   }));
+
+  /** Facturas pedidas en caja sin ningún documento (del filtro de día, si hay uno). */
+  protected readonly pedidasSinDocumento = computed(
+    () => this.sinDoc()?.por_categoria?.PEDIDA?.sin_ningun_documento ?? 0,
+  );
+  /** ¿El backend ya separa por categoría? (uno anterior al seguro no trae `por_categoria`). */
+  protected readonly conCategorias = computed(() => !!this.sinDoc()?.por_categoria);
 
   protected readonly dias = computed(() => this.datos()?.dias ?? []);
   protected readonly cierres = computed(() => this.datos()?.cierres ?? []);
@@ -285,6 +305,7 @@ export class VentasEmpresaComponent {
               desde: k.rango?.desde,
               hasta: k.rango?.hasta,
               dia: k.dia ?? undefined,
+              categoria: k.categoria ?? undefined,
               pagina: k.pagina,
               por_pagina: POR_PAGINA,
             })
@@ -326,6 +347,16 @@ export class VentasEmpresaComponent {
     });
   }
 
+  /** Botoncitos de «Sin documento»: todas, o solo una categoría de factura. */
+  protected elegirCategoria(categoria: CategoriaFactura | null): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { factura: categoria, pagina: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
   protected irAPagina(pagina: number): void {
     this.router.navigate([], {
       relativeTo: this.route,
@@ -344,7 +375,12 @@ export class VentasEmpresaComponent {
   protected elegirVista(vista: VistaVentas): void {
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { vista: vista === 'dia' ? null : vista, dia: null, pagina: null },
+      queryParams: {
+        vista: vista === 'dia' ? null : vista,
+        dia: null,
+        factura: null,
+        pagina: null,
+      },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });

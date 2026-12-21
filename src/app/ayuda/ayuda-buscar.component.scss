@@ -5,7 +5,7 @@
   // se lee peor cuanto más ancha, y aquí no hay rejilla que llenar.
   @include ui.contenedor(1120px, 1320px, 1420px);
   display: block;
-  padding-block: 32px 56px;
+  padding-block: 32px 64px;
 }
 
 .ay-miga {
@@ -20,7 +20,13 @@
   a {
     color: var(--es-text-secondary);
     text-decoration: none;
-    &:hover { color: var(--es-primary); text-decoration: underline; }
+    text-underline-offset: 4px;
+    &:hover {
+      color: var(--es-text-primary);
+      text-decoration: underline;
+      text-decoration-color: var(--es-magma);
+      text-decoration-thickness: 2px;
+    }
   }
   span[aria-current] { color: var(--es-text-primary); font-weight: 600; }
 }
@@ -29,10 +35,9 @@
   margin-bottom: 20px;
 
   h1 {
+    @include ui.titulo;
     margin: 0;
-    font-size: var(--es-font-size-xl);
-    font-weight: 750;
-    letter-spacing: -0.01em;
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
   }
 }
 
@@ -56,14 +61,14 @@
 
   &__icono {
     @include ui.icono-redondo(38px);
-    background: var(--es-surface-alt);
-    color: var(--es-text-muted);
+    background: var(--es-ceniza);
+    color: var(--es-text-secondary);
 
     // Un resultado de capítulo se ve distinto porque promete algo distinto: no un tutorial, un
     // minuto concreto dentro de uno.
     &--capitulo {
-      background: color-mix(in srgb, var(--es-primary) 12%, transparent);
-      color: var(--es-primary);
+      background: var(--es-solido);
+      color: var(--es-rescoldo);
     }
   }
 
@@ -94,7 +99,7 @@
     // `::ng-deep` porque el <mark> lo inyecta `[innerHTML]` y Angular no le pone el atributo del
     // encapsulado.
     ::ng-deep mark {
-      background: color-mix(in srgb, var(--es-primary) 20%, transparent);
+      background: color-mix(in srgb, var(--es-rescoldo) 55%, transparent);
       color: inherit;
       padding: 0 2px;
       border-radius: 3px;
@@ -106,13 +111,13 @@
 
   &__salto {
     @include ui.etiqueta;
-    background: color-mix(in srgb, var(--es-primary) 12%, transparent);
-    color: var(--es-primary);
-    font-family: var(--es-font-mono);
+    background: var(--es-magma-50);
+    color: var(--es-magma-600);
+    font-variant-numeric: tabular-nums;
   }
 
   &__flecha { color: var(--es-text-muted); flex: 0 0 auto; align-self: center; }
-  &:hover &__flecha { color: var(--es-primary); }
+  &:hover &__flecha { color: var(--es-magma-600); }
 }
 
 .ay-etiqueta-requisito { @include ui.etiqueta-requisito; }
@@ -120,10 +125,12 @@
 .ay-vacio {
   @include ui.vacio;
 
+  &__pulpo { @include ui.pulpo-vacio(150px); }
+
   h2 {
-    margin: 12px 0 6px;
-    font-size: var(--es-font-size-lg);
-    font-weight: 700;
+    @include ui.titulo;
+    margin: 12px 0 8px;
+    font-size: 1.375rem;
     color: var(--es-text-primary);
   }
   p { margin: 0 auto; max-width: 56ch; font-size: var(--es-font-size-sm); line-height: 1.6; }

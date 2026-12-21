@@ -1,13 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   OnInit,
   computed,
   inject,
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   AlertCircle,
@@ -21,8 +23,14 @@ import {
   Save,
   Store,
   TriangleAlert,
+  ArrowLeft,
 } from '../../../core/icons/phosphor';
 
+import { forkJoin, of } from 'rxjs';
+import {
+  EmpresaEscalapp,
+  EmpresaEscalappService,
+} from '../../data-access/empresa-escalapp.service';
 import { AdminService } from '../../data-access/admin.service';
 import { AuthService } from '../../../auth/data-access/auth.service';
 import { esSuperAdmin } from '../../guards/admin.guard';
@@ -96,6 +104,7 @@ import {
     LucideAngularModule,
     TelefonoPaisComponent,
     SelectorNegocioComponent,
+    RouterLink,
     FeOperacionComponent,
     FeHabilitacionComponent,
   ],
@@ -118,6 +127,7 @@ import {
         Save,
         Store,
         TriangleAlert,
+        ArrowLeft,
       }),
     },
   ],
@@ -127,6 +137,8 @@ export class FacturacionComponent implements OnInit {
   private readonly facturacion = inject(FacturacionService);
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly empresas = inject(EmpresaEscalappService);
 
   /**
    * La emisión —credenciales del proveedor, rangos, activar— la configura EscalApp, no el
@@ -151,10 +163,38 @@ export class FacturacionComponent implements OnInit {
   readonly negocios = signal<Negocio[]>([]);
   readonly idNegocio = signal<number | null>(null);
 
-  /** Los chips de negocio. Sin estado por negocio: no hay dato barato de dónde sacarlo. */
-  readonly opcionesNegocio = computed<NegocioSelector[]>(() =>
-    this.negocios().map((n) => ({ id: n.id_negocio, nombre: n.nombre })),
+  /**
+   * El negocio de tipo ESCALAPP (la empresa), solo para el super admin. Su facturación es la de
+   * EscalApp —emite las mensualidades—, así que la pantalla abre ahí. Los negocios de los clientes
+   * siguen en el selector: desde aquí se les configura la «Emisión».
+   */
+  readonly empresa = signal<EmpresaEscalapp | null>(null);
+  readonly viendoEmpresa = computed(
+    () =>
+      this.esSuper() && this.empresa() !== null && this.idNegocio() === this.empresa()!.id_negocio,
   );
+
+  /**
+   * Para el super admin, «Facturación» del menú es SOLO la de EscalApp (decisión del dueño,
+   * 2026-12-11): sin selector de negocios. La emisión de un cliente se abre desde Negocios → «Más
+   * acciones» → «Facturación» (`?negocio=<id>`), igual que su contabilidad. Los demás roles
+   * conservan el selector entre sus negocios. Si no aparece el negocio ESCALAPP, el de siempre.
+   */
+  readonly verSelector = computed(() => !this.esSuper() || this.empresa() === null);
+
+  /** El super admin viendo la facturación de un cliente (abierta desde Negocios). */
+  readonly viendoCliente = computed(
+    () => this.esSuper() && this.empresa() !== null && !this.viendoEmpresa(),
+  );
+
+  /** Los chips de negocio. Sin estado por negocio: no hay dato barato de dónde sacarlo. */
+  readonly opcionesNegocio = computed<NegocioSelector[]>(() => {
+    const emp = this.empresa();
+    const lista = this.negocios()
+      .filter((n) => n.id_negocio !== emp?.id_negocio)
+      .map((n) => ({ id: n.id_negocio, nombre: n.nombre }));
+    return emp ? [{ id: emp.id_negocio, nombre: `${emp.nombre} (la empresa)` }, ...lista] : lista;
+  });
   readonly ficha = signal<FichaFiscal | null>(null);
   readonly estado = signal<EstadoEmision | null>(null);
   readonly catalogos = signal<CatalogosFiscales>({ departamentos: [], impuestos: [] });
@@ -202,15 +242,26 @@ export class FacturacionComponent implements OnInit {
   readonly faltantes = computed(() => this.estado()?.faltan ?? []);
 
   ngOnInit(): void {
-    this.adminService.getMisNegociosUsuario().subscribe({
-      next: (negocios) => {
+    // Al super admin se le suma el negocio de EscalApp (puede no estar asignado a él) y abre ahí.
+    const empresa$ = this.esSuper() ? this.empresas.empresa() : of(null);
+    forkJoin({ negocios: this.adminService.getMisNegociosUsuario(), empresa: empresa$ }).subscribe({
+      next: ({ negocios, empresa }) => {
         this.negocios.set(negocios);
-        if (negocios.length > 0) {
-          // El portal del contador abre aquí con `?negocio=<id>`: la ficha de UNA empresa no puede
-          // terminar mostrando (y dejando editar) el RUT de otra. Si no está en la lista, la primera.
-          const pedido = Number(this.route.snapshot.queryParamMap.get('negocio'));
-          const elegido = negocios.find((n) => n.id_negocio === pedido) ?? negocios[0];
-          this.seleccionar(elegido.id_negocio);
+        this.empresa.set(empresa);
+        const ids = [
+          ...(empresa ? [empresa.id_negocio] : []),
+          ...negocios.map((n) => n.id_negocio),
+        ];
+        if (ids.length > 0) {
+          // El portal del contador y Negocios abren aquí con `?negocio=<id>`: la ficha de UNA
+          // empresa no puede terminar mostrando (y dejando editar) el RUT de otra. Si no está en la
+          // lista, la primera (para el super admin, EscalApp). Se escucha la URL y no solo la
+          // primera lectura: del cliente al menú «Facturación» Angular reusa el componente.
+          this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((q) => {
+            const pedido = Number(q.get('negocio'));
+            const id = ids.includes(pedido) ? pedido : ids[0];
+            if (id !== this.idNegocio()) this.seleccionar(id);
+          });
         } else {
           this.cargando.set(false);
         }

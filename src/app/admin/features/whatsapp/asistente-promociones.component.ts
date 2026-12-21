@@ -1,3 +1,4 @@
+import { AssetService } from '../../../core/services/asset.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -28,6 +29,7 @@ import {
   Megaphone,
   Pause,
   Play,
+  Reply,
   Send,
   Smartphone,
   TriangleAlert,
@@ -64,7 +66,7 @@ const ESTADOS: Record<EstadoCampana, { texto: string; tono: string }> = {
   PENDIENTE_PLANTILLA: { texto: 'Esperando a WhatsApp', tono: 'warning' },
   LISTA: { texto: 'Lista', tono: 'info' },
   PROGRAMADA: { texto: 'Programada', tono: 'info' },
-  ENVIANDO: { texto: 'Enviando', tono: 'primary' },
+  ENVIANDO: { texto: 'Enviando', tono: 'info' },
   PAUSADA: { texto: 'En pausa', tono: 'warning' },
   ENVIADA: { texto: 'Enviada', tono: 'success' },
   CANCELADA: { texto: 'Cancelada', tono: 'neutral' },
@@ -144,6 +146,7 @@ const OMISIONES: Record<string, string> = {
         Megaphone,
         Pause,
         Play,
+        Reply,
         Send,
         Smartphone,
         TriangleAlert,
@@ -156,6 +159,9 @@ const OMISIONES: Record<string, string> = {
   styleUrl: './asistente-promociones.component.scss',
 })
 export class AsistentePromocionesComponent implements OnInit {
+  protected readonly pulpo = inject(AssetService).getAssetPath(
+    'marca/magma/pulpo-descanso-480-magma.webp',
+  );
   private readonly api = inject(PromocionesService);
   private readonly toast = inject(ToastService);
   private readonly platformId = inject(PLATFORM_ID);

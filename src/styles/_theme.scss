@@ -4,119 +4,233 @@
 // Importar en src/styles.scss: @use './styles/theme';
 // ============================================================
 
-// ---------- MODO CLARO (el único, desde 2026-10-27) ----------
+// ---------- MODO CLARO (el único) — identidad MAGMA, desde 2026-12-10 ----------
 //
-// La identidad del libro de marca (2026-10-26), la misma de las landings y del login: violeta
-// profundo para lo que se pulsa, azul noche para el texto y la barra lateral, lavanda solo como
-// relleno. Los grises llevan un toque lavanda para que el panel y la marca se lean como una familia.
-// Sigue siendo un sistema PROPIO del admin (--color-*): no se mezcla con los --es-* / --r-* de las
-// landings, solo comparte los valores.
+// Versión sobria de la identidad Magma (la de la portada). Plan:
+// entregables/maquetas/identidad-magma/PLAN-panel.md §3 y §9.
 //
-// Contrastes medidos sobre blanco: azul noche 15,4:1 · violeta 6,6:1 · #4f4c68 8,4:1 ·
-// #6c6987 5,2:1 (4,7:1 sobre el fondo #f4f3f8). El lavanda (#847bb4, 3,8:1) NUNCA va en texto.
+// JERARQUÍA DE COLOR (ronda 3, 2026-12-11; ronda 4, 2026-12-16 — el dueño eligió el botón
+// principal en BASALTO; lámina: entregables/maquetas/identidad-magma/boton-principal/):
+//
+//   BASALTO / NOCHE  (#0f1113 · #1e2124)  la ESTRUCTURA y el BOTÓN PRINCIPAL. Texto, barra
+//                    lateral, botón con borde, la cabecera oscura de la tarjeta de negocio y el
+//                    botón relleno (`--color-boton`, basalto con letra blanca 16,2:1).
+//                    Lo ELEGIDO de un grupo (filtro, segmento, página) NO va relleno de basalto:
+//                    es frailejón tenue con anillo frailejón-600 de 1,5 px, para que no se
+//                    confunda con un botón.
+//   FRAILEJÓN        (#4d8072 · relleno #3f6f62 · texto #2f5248 · fondo #e8f1ee)  la
+//                    INTERACCIÓN. Enlaces, foco, pestaña elegida, el paso del ratón y la selección
+//                    de filas, avatares de iniciales, insignias de conteo, casillas e interruptores,
+//                    la serie base de las gráficas. Verde frío y apagado: acompaña a la noche.
+//   MAGMA            (#e8401f)  la MARCA, escasa: el logo, la raya del ítem activo del menú, la
+//                    insignia «Nuevo», el dato que la pantalla quiere señalar (una serie de una
+//                    gráfica; la cabecera de la tarjeta destacada ya NO) y el filo de la tarjeta de EscalApp. Nunca un
+//                    botón, nunca un paso del ratón, nunca un fondo de fila. Dos manchas por
+//                    pantalla como mucho.
+//
+// Lo que NO es frailejón aunque sea verde: el ÉXITO (#17734f, siempre con su palabra) y el verde
+// propio de WhatsApp, que vive solo en la Bandeja.
+// Sigue siendo un sistema PROPIO del admin (--color-*): no se mezcla con los --es-* de la portada,
+// solo comparte los valores.
+//
+// Contrastes medidos sobre blanco: noche #0f1113 18,9:1 · basalto #1e2124 16,2:1 · #3f4449
+// 8,9:1 · roca #5b6167 6,3:1 (5,8:1 sobre el fondo #f4f4f2) · magma-600 #b02d12 6,5:1 (texto
+// naranja, solo el dato urgente) · borde de campo #868c92 3,4:1 · blanco sobre frailejón-600
+// #3f6f62 5,7:1 (casillas; el #4d8072 da 4,52) · blanco sobre basalto #1e2124 16,2:1 (botón) y sobre
+// #3a3f44 10,6:1 (botón al pasar el ratón) · frailejón-600 como texto
+// 5,7:1 (enlace) · frailejón-texto #2f5248 sobre su fondo #e8f1ee 7,5:1 (avatares, conteos). El MAGMA #e8401f da 4,05:1: sirve para contornos,
+// rayas y rellenos con texto NOCHE encima (4,67:1), NUNCA como texto blanco sobre magma ni como
+// texto naranja normal.
 :root {
   // --- Colores principales ---
-  --color-primary: #5d5497;
-  --color-primary-hover: #4b4482;
-  --color-primary-light: #847bb4; // solo relleno: barras, fondos tenues
+  // «Primary» es el BASALTO de la estructura (texto fuerte, bordes, marcas) y, desde la ronda 4, el
+  // color del botón principal (`--color-boton` lo toma de aquí). No es naranja ni frailejón.
+  --color-primary: #1e2124;
+  --color-primary-hover: #2a2e32;
+  --color-primary-light: #868c92; // roca clara: solo relleno (barras, fondos tenues), nunca texto
   --color-on-primary: #ffffff;
-  --color-primary-rgb: 93, 84, 151;
+  --color-primary-rgb: 30, 33, 36;
+
+  // --- Acento MAGMA (nuevo con la identidad) ---
+  // `--color-accent`: relleno o raya de MARCA (raya del activo del menú, insignia «nuevo», el dato
+  //   señalado). Nunca botón, foco ni paso del ratón (ronda 3: eso es frailejón). Si lleva
+  //   texto encima, el texto es `--color-on-accent` (noche), nunca blanco.
+  // `--color-link`: el enlace. Desde la ronda 3 es FRAILEJÓN-600 (5,7:1), no naranja: el naranja
+  //   como texto queda para la cifra urgente (`--color-accent-texto`, 6,5:1).
+  // `--color-accent-bg`: fondo tenue para una fila o capa «nueva» (no para errores: esos son carmesí).
+  --color-accent: #e8401f;
+  --color-accent-rgb: 232, 64, 31;
+  --color-on-accent: #0f1113;
+  --color-accent-bg: #fff0ec;
+  --color-accent-texto: #b02d12;
+  --color-link: #3f6f62;
+  --color-link-hover: #2f5248;
+  // Pestaña elegida (contrato de @escalapp/cuenta, 2026-12-11): raya de color, texto en noche.
+  // Ronda 3: la raya pasa de magma a frailejón-600 (5,7:1): elegir una pestaña es interacción.
+  --color-pestana-activa: var(--color-frailejon-600);
+  --color-pestana-activa-texto: var(--color-text-primary);
+  // Grosor de la raya de la pestaña elegida (2026-12-11, pedido del dueño: «un poco más gruesa»).
+  // Lo lee `_pestanas.scss` con respaldo; la librería `@escalapp/cuenta` adopta el mismo nombre.
+  --pestana-raya-grosor: 3px;
+
+  // --- Paleta cálida de la portada, como tokens PROPIOS del panel (2026-12-11, ronda 2) ---
+  // El dueño: «muy sombría… no veo nada del magma ni de la landing». Mismos valores que los
+  // `--es-*` de la portada, pero en el sistema `--color-*` (no se mezclan los dos).
+  //   rescoldo  #ffb4a3  relleno claro o texto SOBRE noche (11,1:1); nunca texto sobre blanco.
+  //   ladrillo  #8f2410  texto cálido sobre fondos rescoldo (7,7:1 sobre `--color-rescoldo-bg`).
+  //   frailejón #4d8072  el verde frío: relleno o ícono (4,52:1); su texto es `-texto` (8,7:1).
+  //   frailejón-600 #3f6f62  relleno del botón principal con texto blanco (5,7:1), enlace y foco.
+  //   frailejón-700 #345c51  el botón al pasar el ratón (7,5:1): se OSCURECE, el texto es blanco.
+  //   frailejón-tinte        el paso del ratón y la fila elegida: 8 % de frailejón sobre blanco.
+  --color-rescoldo: #ffb4a3;
+  --color-rescoldo-bg: #ffeee8;
+  --color-ladrillo: #8f2410;
+  --color-frailejon: #4d8072;
+  --color-frailejon-texto: #2f5248;
+  --color-frailejon-bg: #e8f1ee;
+  --color-frailejon-600: #3f6f62;
+  --color-frailejon-700: #345c51;
+  --color-frailejon-tinte: color-mix(in srgb, var(--color-frailejon) 8%, var(--color-surface));
+  // Ronda 3: el filo de los ESTRATOS (tres rayas rescoldo/magma/ladrillo) salió del panel —modales
+  // y barra lateral—: al dueño no le gustaron. Sigue en la portada, que tiene sus propios `--es-*`.
+
+  // --- Botón principal en BASALTO (ronda 4, 2026-12-16, decisión del dueño) ---
+  // Ronda 2 lo puso en magma con letra noche («contrasta mucho»); la ronda 3, en frailejón. El dueño
+  // eligió basalto: solo cambia el BOTÓN; enlaces, foco, pestaña, fila y casillas siguen frailejón.
+  //   normal     #1e2124 con blanco 16,2:1
+  //   hover      #3a3f44 con blanco 10,6:1 — se ACLARA para que se vea el cambio (oscurecer a la
+  //              noche #0f1113 casi no se nota: 1,17:1 contra el normal)
+  //   presionado #0f1113 + anillo interior claro: se distingue aunque se apague el `scale`
+  //              (movimiento reducido); 1,78:1 contra el hover
+  //   foco       la MISMA regla de todo el panel: anillo frailejón-600 con separación blanca de
+  //              2 px (`--foco-boton` = `--focus-ring`); sobre el basalto la franja blanca lo despega
+  //   deshabilitado  fondo #d5d7d9 con borde fino y texto #4f555a (5,2:1; el #5b6167 daba 4,3):
+  //              se lee «no disponible» sin opacidad
+  --color-boton: var(--color-primary);
+  --color-boton-hover: #3a3f44;
+  --color-boton-press: #0f1113;
+  --boton-press-anillo: inset 0 0 0 2px rgba(255, 255, 255, 0.16);
+  --color-on-boton: #ffffff;
+  --color-foco-boton: var(--color-focus);
+  --foco-boton: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-foco-boton);
+  --color-boton-deshabilitado: #d5d7d9;
+  --color-on-boton-deshabilitado: #4f555a;
+  --boton-deshabilitado-borde: inset 0 0 0 1px #bfc2c5; // se ve sobre el #d5d7d9 y sobre blanco
 
   // --- Fondo y superficies ---
-  --color-bg: #f4f3f8;
+  --color-bg: #f4f4f2;
   --color-surface: #ffffff;
-  --color-surface-hover: #efedf6;
+  --color-surface-hover: #efefec;
   --color-surface-elevated: #ffffff;
-  // Sombras teñidas de azul noche: una gris pura sobre el fondo lavanda se ve sucia.
-  --shadow-sm: 0 1px 2px rgba(33, 33, 66, 0.06);
-  --shadow-md: 0 2px 8px rgba(33, 33, 66, 0.08);
-  --shadow-lg: 0 8px 24px rgba(33, 33, 66, 0.12);
-  --shadow-elevated: 0 2px 8px rgba(33, 33, 66, 0.08);
-  --shadow-featured: 0 4px 20px rgba(var(--color-primary-rgb), 0.15);
+  // Sombras teñidas de un neutro cálido (antes azul noche/violeta): una gris pura sobre la ceniza
+  // se ve sucia; con un poco de calor la tarjeta se asienta sobre el fondo.
+  --shadow-rgb: 28, 24, 20;
+  --shadow-sm: 0 1px 2px rgba(var(--shadow-rgb), 0.06);
+  --shadow-md: 0 2px 8px rgba(var(--shadow-rgb), 0.08);
+  --shadow-lg: 0 8px 24px rgba(var(--shadow-rgb), 0.12);
+  --shadow-elevated: 0 2px 8px rgba(var(--shadow-rgb), 0.08);
+  --shadow-featured: 0 4px 20px rgba(var(--shadow-rgb), 0.14);
   // Rediseño 2026-12 (opción B «Capas con sello», elegida por el dueño): la tarjeta normal no lleva
-  // borde, flota con un anillo de 1 px y una sombra larga teñida de azul noche.
+  // borde, flota con un anillo de 1 px y una sombra larga teñida.
   --shadow-card:
-    0 0 0 1px rgba(33, 33, 66, 0.06), 0 1px 2px rgba(33, 33, 66, 0.05),
-    0 14px 30px -16px rgba(33, 33, 66, 0.3);
+    0 0 0 1px rgba(var(--shadow-rgb), 0.06), 0 1px 2px rgba(var(--shadow-rgb), 0.05),
+    0 14px 30px -16px rgba(var(--shadow-rgb), 0.28);
   // La misma tarjeta cuando se puede pulsar y el ratón está encima: sube un poco más.
   --shadow-card-hover:
-    0 0 0 1px rgba(33, 33, 66, 0.08), 0 2px 4px rgba(33, 33, 66, 0.06),
-    0 22px 40px -18px rgba(33, 33, 66, 0.38);
+    0 0 0 1px rgba(var(--shadow-rgb), 0.08), 0 2px 4px rgba(var(--shadow-rgb), 0.06),
+    0 22px 40px -18px rgba(var(--shadow-rgb), 0.36);
   // Pieza pequeña que se apoya sobre la tarjeta (el avatar del negocio): anillo de 1 px y una
   // sombra corta, para que tenga cuerpo sin flotar como una tarjeta.
-  --shadow-pieza: 0 0 0 1px rgba(33, 33, 66, 0.08), 0 4px 10px -4px rgba(33, 33, 66, 0.35);
+  --shadow-pieza:
+    0 0 0 1px rgba(var(--shadow-rgb), 0.08), 0 4px 10px -4px rgba(var(--shadow-rgb), 0.32);
   // Lo que de verdad flota sobre la página (un menú, una lista desplegable): anillo y sombra
   // larga, más marcada que la de una tarjeta para que se lea encima de ella.
-  --shadow-flotante: 0 0 0 1px rgba(33, 33, 66, 0.08), 0 16px 34px -12px rgba(33, 33, 66, 0.35);
+  --shadow-flotante:
+    0 0 0 1px rgba(var(--shadow-rgb), 0.08), 0 16px 34px -12px rgba(var(--shadow-rgb), 0.32);
   // Capa hundida: SOLO para agrupar cifras secundarias dentro de una tarjeta (y la pista del
   // segmentado). Ni mensajes (texto sin fondo) ni opciones elegibles (tarjeta blanca con borde).
-  // Tinte bajado del 7 % al 4 % en la tanda 2: con más se leía como una píldora para todo.
-  --color-surface-sunken: color-mix(in oklab, #5d5497 4%, #f6f5f9);
+  --color-surface-sunken: #f5f5f3;
 
   // --- Texto ---
-  --color-text-primary: #212142;
+  --color-text-primary: #0f1113;
   // Alias: 46 reglas de las pantallas escriben `--color-text`, que nunca existió. En un `color:`
   // no se notaba (hereda), pero dentro de un `color-mix()` anulaba la regla entera en silencio.
   --color-text: var(--color-text-primary);
-  --color-text-secondary: #4f4c68;
-  --color-text-muted: #6c6987;
+  --color-text-secondary: #3f4449;
+  --color-text-muted: #5b6167;
 
   // --- Bordes ---
-  --color-border: #dedaea;
-  --color-border-strong: #cbc4de;
+  // Roca al 18 % y al 30 % sobre blanco. Separan superficies; NO delimitan un campo.
+  --color-border: #e3e4e5;
+  --color-border-strong: #ced0d1;
+  // Borde de un CAMPO (texto, lista, área): 3,4:1 sobre blanco, cumple el 3:1 de WCAG 1.4.11.
+  --color-border-campo: #868c92;
 
-  // --- Barra lateral (azul noche) ---
-  // El ancla de la marca en el panel. Texto #cdc9e6 = 9,4:1 sobre el azul noche.
-  --color-sidebar-bg: #212142;
-  --color-sidebar-text: #cdc9e6;
+  // --- Barra lateral (noche) ---
+  // El ancla de la marca en el panel. Texto #c4c8cc = 11,3:1 sobre la noche. El ítem activo es
+  // basalto-2 con una raya magma de 3 px (`--color-sidebar-active-bar`): el magma marca dónde estás.
+  --color-sidebar-bg: #0f1113;
+  --color-sidebar-text: #c4c8cc;
   --color-sidebar-text-strong: #ffffff;
-  --color-sidebar-hover: rgba(255, 255, 255, 0.07);
-  --color-sidebar-active: rgba(132, 123, 180, 0.32);
+  --color-sidebar-hover: rgba(255, 255, 255, 0.06);
+  // Ronda 3: el fondo del activo deja de estar teñido de magma (al dueño no le gustó) y vuelve a
+  // una pieza neutra (blanco al 8 % sobre la noche). La RAYA magma de 3 px se queda: es la marca
+  // de «estás aquí», una de las pocas manchas magma del panel.
+  --color-sidebar-active: color-mix(in srgb, #ffffff 8%, #0f1113);
+  --color-sidebar-active-bar: #e8401f;
   --color-sidebar-border: rgba(255, 255, 255, 0.08);
-  --color-sidebar-focus: #a9a2d0;
+  // Foco sobre la noche: frailejón claro (8,0:1). El frailejón normal da 4,2 y el magma es marca.
+  --color-sidebar-focus: #7fb3a4;
 
-  // --- Estados (semánticos: no cambian con la marca) ---
-  // Medidos 2026-10-27 contra el fondo y su propia pastilla, y simulando los tres daltonismos
-  // (admin_ws/docs/colores-de-estado.md). El verde pasó de #2e7d32 (4,36:1 en su pastilla, y casi
-  // igual al rojo con deuteranopia: ΔE 6,8) a uno más azulado: 5,0:1 en la pastilla y ΔE 9,9.
-  // Rojo y ámbar siguen cerca con deuteranopia (ΔE 5,2) en toda variante que pase contraste: por eso
-  // una pastilla de estado SIEMPRE lleva su palabra, nunca solo el color.
+  // --- Estados (semánticos) ---
+  // Medidos 2026-12-10 sobre blanco y sobre su fondo. El error y el magma son vecinos: el error se
+  // oscurece a carmesí (#a1221a, 7,6:1) y va SIEMPRE con ícono y palabra. La advertencia deja el
+  // naranja quemado (chocaba con el magma) y pasa a ocre (#8a5a00, 5,9:1). Éxito sin cambio.
+  // Una pastilla de estado SIEMPRE lleva su palabra, nunca solo el color.
   --color-success: #17734f;
   --color-success-rgb: 23, 115, 79;
   --color-success-bg: #e6f1eb;
-  --color-error: #c62828;
-  --color-error-rgb: 198, 40, 40;
-  --color-error-bg: #ffebee;
-  --color-warning: #9a4a00;
-  --color-warning-rgb: 154, 74, 0;
-  --color-warning-bg: #fff3e0;
-  // Informativo («en prueba», «por iniciar») y neutro («pausado»): sin juicio. Medidos en el
-  // rediseño 2026-12: ΔE2000 ≥ 14 entre los cinco estados (los fondos pastel daban 2,9).
+  --color-error: #a1221a;
+  --color-error-rgb: 161, 34, 26;
+  --color-error-bg: #fbeceb;
+  --color-warning: #8a5a00;
+  --color-warning-rgb: 138, 90, 0;
+  --color-warning-bg: #fbf3e0;
+  // Informativo («en prueba», «por iniciar») y neutro («pausado»): sin juicio.
   --color-info: #35589a;
-  --color-neutral: #5b5874;
+  --color-neutral: #565c62;
 
-  // --- Acentos (para datos: gráficas y series) ---
-  --color-accent-blue: #4a6fb3;
-  --color-accent-blue-rgb: 74, 111, 179;
-  --color-accent-green: #38a169;
-  --color-accent-green-rgb: 56, 161, 105;
-  --color-accent-orange: #c05621;
-  --color-accent-orange-rgb: 192, 86, 33;
-  --color-accent-purple: #5d5497;
-  --color-accent-purple-rgb: 93, 84, 151;
+  // --- Series de gráficas ---
+  // Base basalto (o roca), la destacada magma, apoyo frailejón e info. Nunca dos naranjas juntos:
+  // en una gráfica el magma es UNA serie, la que se quiere señalar.
+  // La serie base es frailejón (antes basalto: las gráficas se leían negras); la destacada sigue
+  // magma. Cálido contra frío: se distinguen por tono, no solo por claridad.
+  --color-serie-base: #4d8072;
+  --color-serie-roca: #868c92;
+  --color-serie-destacada: #e8401f;
+  --color-serie-frailejon: #4d8072;
+  --color-serie-info: #35589a;
+  // Nombres viejos de las series, conservados para el marcado que ya los usa (se reasignan a la
+  // paleta Magma: «orange» es el magma y «purple» deja de ser violeta).
+  --color-accent-blue: #35589a;
+  --color-accent-blue-rgb: 53, 88, 154;
+  --color-accent-green: #4d8072;
+  --color-accent-green-rgb: 77, 128, 114;
+  --color-accent-orange: #e8401f;
+  --color-accent-orange-rgb: 232, 64, 31;
+  --color-accent-purple: #5b6167;
+  --color-accent-purple-rgb: 91, 97, 103;
 
   // --- Focus ---
-  --color-focus: #5d5497;
-  // Anillo sólido con separación (revisión 2026-12-04): el halo violeta al 35 % daba 1,6:1 contra
-  // el fondo y no se veía. La franja del color de la superficie lo despega del control.
-  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-primary);
+  // El foco es FRAILEJÓN-600 (ronda 3; 5,7:1 sobre blanco, 5,2:1 sobre el fondo: cumple de sobra
+  // el 3:1 de un contorno). Anillo sólido con separación: la franja de la superficie lo despega.
+  --color-focus: #3f6f62;
+  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
   --focus-ring-error: 0 0 0 3px rgba(var(--color-error-rgb), 0.15);
   // Foco de un CAMPO (texto, número, lista, área) — comentario 2.1 del dueño, 2026-12-06. El campo
-  // ya tiene borde: el anillo de arriba (2 px de hueco + 2 px violeta) le sumaba una segunda línea.
-  // En un campo el indicador es el propio borde, que pasa a violeta (6,6:1 sobre blanco, cumple el
-  // 3:1 de WCAG 1.4.11); el halo del 18 % solo lo acompaña. El anillo queda para botones,
-  // pestañas y enlaces, que no tienen borde propio.
-  --focus-campo: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  // ya tiene borde: en un campo el indicador es el propio borde, que pasa a frailejón; el halo del 18 %
+  // solo lo acompaña. El anillo queda para botones, pestañas y enlaces, que no tienen borde propio.
+  --focus-campo: 0 0 0 3px color-mix(in srgb, var(--color-focus) 18%, transparent);
   --focus-campo-error: 0 0 0 3px color-mix(in srgb, var(--color-error) 18%, transparent);
 
   // --- Alto de los controles en línea (comentarios 2.2 y 6.1) ---
@@ -125,12 +239,12 @@
   --control-h: 40px;
 
   // --- Modales (comentario 3.1) ---
-  // El fondo es azul noche al 40 % con un desenfoque corto; la tarjeta flota con la sombra más
+  // El fondo es la noche al 40 % con un desenfoque corto; la tarjeta flota con la sombra más
   // larga de la consola (es lo único que tapa la página entera).
   --modal-fondo: color-mix(in srgb, var(--color-sidebar-bg) 40%, transparent);
   --shadow-modal:
-    0 0 0 1px rgba(33, 33, 66, 0.08), 0 4px 10px -4px rgba(33, 33, 66, 0.2),
-    0 32px 64px -24px rgba(33, 33, 66, 0.45);
+    0 0 0 1px rgba(var(--shadow-rgb), 0.08), 0 4px 10px -4px rgba(var(--shadow-rgb), 0.2),
+    0 32px 64px -24px rgba(var(--shadow-rgb), 0.42);
 
   // --- Movimiento ---
   // Salida fuerte: arranca rápido y frena, así la respuesta se siente inmediata.
@@ -146,6 +260,9 @@
   --font-marca:
     'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,
     'Helvetica Neue', sans-serif;
+  // Títulos de la identidad Magma: el h1 de página (24/700) y las cifras grandes de indicadores.
+  // Bricolage Grotesque sin condensar (carga en index.html); el resto del texto sigue en Inter.
+  --font-titulo: 'Bricolage Grotesque', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
@@ -177,6 +294,24 @@
   // --- Transiciones ---
   --transition-fast: 150ms ease;
   --transition-normal: 250ms ease;
+
+  // --- WhatsApp (ronda 4, 2026-12-11) ---
+  // El verde PROPIO de WhatsApp, fuera de la jerarquía basalto / frailejón / magma: solo dentro de
+  // lo que es o simula WhatsApp (la Bandeja y la vista previa «Así le llega» de Promociones).
+  // Mismos valores que `restaurante_app` (GUIA-whatsapp-por-vertical.md §2): el chat es el canal,
+  // no la marca, y debe reconocerse igual en todas las verticales.
+  --wa-marca: #25d366; // disco de sin responder, puntos
+  --wa-banda: #075e54; // banda superior del chat
+  --wa-banda-texto: #ffffff;
+  --wa-papel: #efeae2; // fondo del hilo
+  --wa-burbuja-propia: #d9fdd3; // lo que manda el negocio
+  --wa-burbuja-propia-texto: #111b21;
+  --wa-burbuja-cliente: #ffffff;
+  --wa-burbuja-cliente-texto: #111b21;
+  --wa-texto: #075e54; // «WhatsApp» como texto o ícono sobre claro (8,9:1 sobre blanco)
+  --wa-enlace: #027eb5; // botones de respuesta y enlaces dentro del chat (4,6:1 sobre blanco)
+  --wa-seleccion: #e7f3ef; // la conversación abierta en la lista
+  --wa-gris: #667781; // hora, pie y separador de día dentro del chat (4,8:1 sobre blanco)
 }
 
 @media (pointer: coarse) {
@@ -212,13 +347,13 @@ body {
 // Lo que el navegador pinta por su cuenta también lleva la marca: la selección de texto, el
 // cursor de escritura, las casillas y las barras de desplazamiento.
 html {
-  accent-color: var(--color-primary);
+  accent-color: var(--color-frailejon-600);
   caret-color: var(--color-primary);
   scrollbar-color: var(--color-border-strong) transparent;
 }
 
 ::selection {
-  background-color: rgba(132, 123, 180, 0.3);
+  background-color: color-mix(in srgb, var(--color-frailejon) 24%, transparent);
   color: var(--color-text-primary);
 }
 
@@ -264,8 +399,8 @@ a.btn:not(.btn--link) {
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
+  background-color: var(--color-boton);
+  color: var(--color-on-boton);
   transition:
     background-color var(--transition-fast),
     color var(--transition-fast),
@@ -275,7 +410,7 @@ a.btn:not(.btn--link) {
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
-      background-color: var(--color-primary-hover);
+      background-color: var(--color-boton-hover);
     }
   }
 
@@ -291,32 +426,66 @@ a.btn:not(.btn--link) {
 
   // Se conserva aunque ya sea el comportamiento de la base: decirlo en el marcado es lo que
   // hace que un botón principal se lea como tal sin abrir la hoja de estilos.
+  // Basalto con letra blanca (ronda 4); al pasar el ratón se ACLARA a #3a3f44.
   &--primary {
-    background-color: var(--color-primary);
-    color: var(--color-on-primary);
+    background-color: var(--color-boton);
+    color: var(--color-on-boton);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
-        background-color: var(--color-primary-hover);
+        background-color: var(--color-boton-hover);
       }
     }
   }
 
+  // Todo botón RELLENO de basalto (sin modificador, `--primary`, `--sm`, `--lg`): presionado, foco
+  // y deshabilitado comunes. Quedan fuera `--outline`, `--secondary`, `--ghost`, `--link` y
+  // `--peligro`, que tienen los suyos.
+  $sin-relleno: '.btn--outline, .btn--secondary, .btn--ghost, .btn--link, .btn--peligro';
+
+  &:not([class*='btn--']),
+  &--primary:not(#{$sin-relleno}),
+  &--sm:not(#{$sin-relleno}),
+  &--lg:not(#{$sin-relleno}) {
+    // Presionado: la noche más un anillo interior claro. Se distingue del hover por color, así
+    // que sigue diciendo «oído» aunque el movimiento reducido apague el `scale`.
+    &:active:not(:disabled) {
+      background-color: var(--color-boton-press);
+      box-shadow: var(--boton-press-anillo);
+    }
+
+    // Foco: el anillo frailejón de todo el panel, con separación blanca (se ve sobre el basalto).
+    &:focus-visible {
+      box-shadow: var(--foco-boton);
+    }
+
+    // Deshabilitado con su propio color (no opacidad): gris #d5d7d9 con texto #4f555a (5,2:1).
+    &:disabled {
+      opacity: 1;
+      background-color: var(--color-boton-deshabilitado);
+      color: var(--color-on-boton-deshabilitado);
+      box-shadow: var(--boton-deshabilitado-borde);
+    }
+  }
+
+  // Con borde GRIS y texto noche (ronda 4): con el borde noche, «Cancelar» parecía la acción
+  // principal junto a un «Siguiente» deshabilitado. Al pasar el ratón NO se rellena de basalto,
+  // solo toma el gris del paso.
   &--outline {
     background-color: transparent;
-    color: var(--color-primary);
-    border: 1px solid var(--color-primary);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border-strong);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
-        background-color: var(--color-primary);
-        color: var(--color-on-primary);
+        background-color: var(--color-surface-hover);
+        color: var(--color-text-primary);
       }
     }
   }
 
   // Secundario: misma presencia que el principal pero sin relleno (superficie, anillo del borde
-  // fuerte y texto violeta). Para la segunda acción de una zona, o la que no conviene empujar.
+  // fuerte y texto basalto). Para la segunda acción de una zona, o la que no conviene empujar.
   &--secondary {
     background-color: var(--color-surface);
     color: var(--color-primary);
@@ -356,13 +525,13 @@ a.btn:not(.btn--link) {
     }
   }
 
-  // Con piel de enlace: texto violeta subrayado, sin caja. Para una oferta que acompaña sin
+  // Con piel de enlace: texto frailejón-600 subrayado, sin caja. Para una oferta que acompaña sin
   // competir con la acción de la zona («Pasar a pago anual»). Conserva la altura táctil del botón.
   &--link {
     min-height: 0;
     padding: 4px 0;
     background-color: transparent;
-    color: var(--color-primary);
+    color: var(--color-link);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
@@ -370,7 +539,7 @@ a.btn:not(.btn--link) {
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
         background-color: transparent;
-        color: var(--color-primary-hover);
+        color: var(--color-link-hover);
         text-decoration-thickness: 2px;
       }
     }
@@ -390,6 +559,11 @@ a.btn:not(.btn--link) {
     padding: 6px var(--spacing-md);
     font-size: var(--font-size-sm);
     gap: 6px;
+
+    // Con el dedo, 44 px aunque sea el botón pequeño de una fila.
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
   }
 
   &:disabled {
@@ -404,6 +578,10 @@ a.btn:not(.btn--link) {
   min-height: 32px;
   padding: 6px var(--spacing-md);
   gap: 6px;
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
 }
 
 // --- Input base ---
@@ -415,8 +593,8 @@ a.btn:not(.btn--link) {
   font-family: var(--font-family);
   color: var(--color-text-primary);
   background-color: var(--color-surface);
-  // El borde del campo un escalón más fuerte que el de las tarjetas: así se ve dónde se escribe.
-  border: 1px solid var(--color-border-strong);
+  // El borde del campo es el de 3:1 (`--color-border-campo`): así se ve dónde se escribe.
+  border: 1px solid var(--color-border-campo);
   border-radius: var(--radius-md);
   transition:
     border-color var(--transition-fast),
@@ -426,13 +604,13 @@ a.btn:not(.btn--link) {
     color: var(--color-text-muted);
   }
 
-  // UNA línea: el borde pasa a violeta y lleva un halo suave (ver `--focus-campo`). Con `:focus`
+  // UNA línea: el borde pasa a frailejón y lleva un halo suave (ver `--focus-campo`). Con `:focus`
   // y no solo `:focus-visible`: un campo enfocado con el ratón también tiene que decir dónde se
   // escribe.
   &:focus,
   &:focus-visible {
     outline: none;
-    border-color: var(--color-primary);
+    border-color: var(--color-focus);
     box-shadow: var(--focus-campo);
   }
 
@@ -458,7 +636,7 @@ a.btn:not(.btn--link) {
     textarea
   ):focus-visible {
   outline: none;
-  border-color: var(--color-primary);
+  border-color: var(--color-focus);
   box-shadow: var(--focus-campo);
 }
 
@@ -568,13 +746,13 @@ a.btn:not(.btn--link) {
   }
 
   &--primary {
-    background-color: var(--color-primary);
-    color: var(--color-on-primary);
+    background-color: var(--color-boton);
+    color: var(--color-on-boton);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
-        background-color: var(--color-primary-hover);
-        color: var(--color-on-primary);
+        background-color: var(--color-boton-hover);
+        color: var(--color-on-boton);
       }
     }
   }
@@ -623,14 +801,50 @@ a.btn:not(.btn--link) {
   &--error {
     --estado: var(--color-error);
   }
+  // Magma: el carmesí del error es vecino del magma, así que un sello de error SIEMPRE lleva ícono.
+  // Si el marcado no trae uno, la pieza pinta el «círculo con !» (máscara en el color del texto).
+  &--error:not(:has(svg, lucide-icon, .es-sello__icono))::before {
+    content: '';
+    flex: none;
+    width: 13px;
+    height: 13px;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0m0 1.6a6.4 6.4 0 1 0 0 12.8A6.4 6.4 0 0 0 8 1.6M8 10.4a1 1 0 1 1 0 2a1 1 0 0 1 0-2M8 3.6a.9.9 0 0 1 .9.9v4a.9.9 0 0 1-1.8 0v-4A.9.9 0 0 1 8 3.6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
   &--info {
     --estado: var(--color-info);
   }
   &--neutral {
     --estado: var(--color-neutral);
   }
+  // Identidad (el plan de un negocio): frailejón tenue, como los avatares (ronda 4). Va siempre
+  // «suave» (sin anillo): con anillo parecía un botón.
   &--primary {
-    --estado: var(--color-primary);
+    --estado: var(--color-frailejon-texto);
+    background-color: var(--color-frailejon-bg);
+    border-radius: var(--radius-full);
+    box-shadow: none;
+    font-weight: 500;
+  }
+
+  // «Suave» (ronda 4): un dato que acompaña («1 factura por cobrar», «Sin configurar»), no un
+  // control. Sin anillo, fondo tenue de su tono, texto oscuro, píldora y peso 500. El anillo
+  // queda SOLO para lo elegido de un grupo.
+  &--suave {
+    color: color-mix(in oklab, var(--estado) 88%, black);
+    background-color: color-mix(in oklab, var(--estado) 12%, white);
+    border-radius: var(--radius-full);
+    box-shadow: none;
+    font-weight: 500;
+  }
+  // «Nuevo» (Magma): la insignia del dato nuevo es de las pocas manchas magma permitidas. Relleno
+  // magma con texto NOCHE (4,67:1); nunca texto blanco sobre magma.
+  &--nuevo {
+    --estado: var(--color-accent);
+    color: var(--color-on-accent);
+    background-color: var(--color-accent);
+    box-shadow: none;
   }
 
   &--accion {
@@ -644,7 +858,7 @@ a.btn:not(.btn--link) {
 //
 // Tres alturas, cada una para una jerarquía (nunca la misma tarjeta para todo):
 //   .es-card                 normal: blanca, flota, sin borde.
-//   .es-card--destacada      el dato principal de la pantalla: cabecera azul noche + cuerpo blanco
+//   .es-card--destacada      el dato principal de la pantalla: cabecera neutra (basalto tenue) + cuerpo blanco
 //                            (`__cab` y `__cuerpo`). Una, como mucho dos, por pantalla.
 //   .es-capa                 lo secundario DENTRO de una tarjeta: hundida, sin sombra.
 // Sin ícono en recuadro tintado arriba de cada tarjeta: si algo identifica la tarjeta es el logo
@@ -668,21 +882,27 @@ a.btn:not(.btn--link) {
     gap: 2px var(--spacing-md);
     flex-wrap: wrap;
     padding: 12px 20px;
-    background-color: var(--color-sidebar-bg);
-    color: var(--color-sidebar-text-strong);
+    // Ronda 5 (2026-12-11): NEUTRA. Antes salmón con raya magma y dato en ladrillo («no se mira
+    // bien»). Ahora basalto tenue (superficie hundida) con un filo fino gris; el magma no entra.
+    // La jerarquía la dan el peso del título y el cuerpo blanco con la cifra grande.
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text-primary);
+    border-bottom: 1px solid var(--color-border);
 
     h2,
     h3 {
       margin: 0;
       font-size: 0.9375rem;
-      font-weight: 650;
+      font-weight: 700;
       color: inherit;
     }
   }
 
+  // Dato de la derecha: gris secundario (#3f4449 sobre #f5f5f3 ≈ 8,4:1). Si hay que llamar la
+  // atención, frailejón-texto en una clase aparte; nunca magma.
   &__cab-extra {
     font-size: var(--font-size-sm);
-    color: var(--color-sidebar-text);
+    color: var(--color-text-secondary);
   }
 
   &__cuerpo {
@@ -719,6 +939,7 @@ a.btn:not(.btn--link) {
   }
 
   &__value {
+    font-family: var(--font-titulo);
     font-size: 2rem;
     font-weight: 750;
     letter-spacing: -0.025em;
@@ -803,10 +1024,10 @@ a.btn:not(.btn--link) {
       color: var(--color-text-secondary);
     }
 
-    // El foco del teclado se ve distinto del ratón: contorno violeta (3:1 sobre el blanco). El
+    // El foco del teclado se ve distinto del ratón: contorno frailejón (5,7:1 sobre el blanco). El
     // fondo hundido queda para el ratón y para la opción activa.
     &:focus-visible {
-      outline: 2px solid var(--color-primary);
+      outline: 2px solid var(--color-focus);
       outline-offset: -2px;
     }
 
@@ -1164,6 +1385,19 @@ html:has([aria-modal='true']) {
       color: var(--color-on-primary);
     }
   }
+
+  // Presionado: un paso más oscuro que el hover, para que se distinga sin el `scale`.
+  &:active:not(:disabled) {
+    background-color: color-mix(in oklab, var(--color-error) 75%, black);
+  }
+
+  // Deshabilitado como el principal: gris con texto roca, sin opacidad.
+  &:disabled {
+    opacity: 1;
+    background-color: var(--color-boton-deshabilitado);
+    color: var(--color-on-boton-deshabilitado);
+    box-shadow: var(--boton-deshabilitado-borde);
+  }
 }
 
 // --- Tabla ---
@@ -1185,7 +1419,8 @@ html:has([aria-modal='true']) {
 }
 
 .es-tabla {
-  --es-tabla-hover: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+  // Ronda 3: el paso del ratón es frailejón (8 %), como toda interacción del panel.
+  --es-tabla-hover: var(--color-frailejon-tinte);
   width: 100%;
   border-collapse: collapse;
   font-size: var(--font-size-sm);
@@ -1227,7 +1462,7 @@ html:has([aria-modal='true']) {
 
     > tbody > tr:hover > td.es-celda-nombre,
     &:not(:has(> tbody > tr > td.es-celda-nombre)) > tbody > tr:hover > td:first-child {
-      color: var(--color-primary);
+      color: var(--color-frailejon-texto);
     }
   }
 
@@ -1408,9 +1643,24 @@ html:has([aria-modal='true']) {
   }
 }
 
+// Elegido: frailejón tenue con anillo frailejón-600 de 1,5 px y texto frailejón oscuro (ronda 4).
+// Antes era relleno de noche, y con el botón principal en basalto parecía un botón más; en blanco
+// con anillo basalto se confundía con «Pausar» o «Exportar CSV». El mismo patrón llevan la página
+// actual del paginador, el modo de `neg-user-mode` y el chip elegido de la personalidad.
+// OJO: un `.ui-filtro` FUERA de `.ui-filtros` saldría con el `.ui-filtro--on` de `_pestanas.scss`
+// (relleno basalto). Ese archivo es copia del de restaurante_app y no se toca: envolver siempre en
+// `.ui-filtros`.
 .ui-filtros .ui-filtro.ui-filtro--on {
-  background: var(--color-sidebar-bg);
-  color: var(--color-sidebar-text-strong);
+  background: var(--color-frailejon-bg);
+  color: var(--color-frailejon-texto);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px var(--color-frailejon-600);
+
+  &:focus-visible {
+    box-shadow:
+      inset 0 0 0 1.5px var(--color-frailejon-600),
+      var(--focus-ring);
+  }
 }
 
 .ui-filtros .ui-filtro .ui-filtro__n.ui-filtro__n {
@@ -1426,7 +1676,15 @@ html:has([aria-modal='true']) {
 }
 
 .ui-filtros .ui-filtro.ui-filtro--on .ui-filtro__n.ui-filtro__n {
-  color: var(--color-sidebar-text);
+  color: var(--color-frailejon-texto);
+}
+
+// Conteo de la pestaña elegida («Activos 28»): frailejón tenue, como los avatares (ronda 4). Va
+// aquí con más peso porque `_pestanas.scss` (copia del de restaurante_app, no se toca) lo pinta de
+// noche y se carga después.
+.ui-pestana.ui-pestana--on .ui-pestana__n.ui-pestana__n {
+  background: var(--color-frailejon-bg);
+  color: var(--color-frailejon-texto);
 }
 
 // Celular: la bandeja ocupa el ancho y, si los botoncitos no caben, se desplaza de lado (lo que
@@ -1459,7 +1717,7 @@ app-admin-layout select:not([multiple]):not([size]) {
   // Los mismos valores que la lista de Negocios (tanda 1): caret de 16 px a 12 px del borde. El
   // radio lo pone cada campo (`.input` va con el del buscador de al lado).
   padding-right: 36px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%236c6987' d='m213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%235b6167' d='m213.66 101.66l-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
   background-size: 16px 16px;
@@ -1659,6 +1917,7 @@ app-admin-layout select:not([multiple]):not([size]) {
   }
 
   &__valor {
+    font-family: var(--font-titulo);
     font-size: 1.5rem;
     font-weight: 750;
     line-height: 1.1;
@@ -1728,7 +1987,7 @@ app-admin-layout select:not([multiple]):not([size]) {
 //                           desenfoque corto. Entra con opacidad.
 //   .es-modal__tarjeta      la tarjeta (o el `<dialog>` nativo): sin borde, radio de tarjeta y la
 //                           sombra más larga. Entra creciendo de 0,96 a 1 con opacidad, 180 ms.
-//   .es-modal__cab*         la franja azul noche de arriba (la pinta `<app-modal-cabecera>`).
+//   .es-modal__cab*         la cabecera clara con el filo de los estratos (`<app-modal-cabecera>`).
 //   .es-modal__grupo        un grupo de datos con su título («Contacto», «Cuenta»…) y su capa.
 //   .es-modal__pie          el pie: separador fino arriba y la acción principal a la derecha.
 //   .es-valor-vacio         un dato que falta («Sin correo»): gris e itálica, no compite.
@@ -1786,16 +2045,23 @@ app-admin-layout select:not([multiple]):not([size]) {
   }
 }
 
-// --- Cabecera con presencia ---
+// --- Cabecera del modal: CLARA (ronda 2, 2026-12-11; sin filo desde la ronda 3) ---
+// El dueño: «los encabezados de los modales no deben ser oscuros». Fondo de la superficie, título
+// en Bricolage (`--font-titulo`) noche y el ícono de la acción en frailejón. Abajo, una línea fina
+// la separa del cuerpo. Ronda 3: se quitó el filo de los ESTRATOS de arriba («estas líneas no son
+// de mi agrado») y el ícono pasó de magma a frailejón-600.
+// Contrastes: título noche 18,9:1 · subtítulo #3f4449 8,9:1 · ícono frailejón-600 5,7:1.
 .es-modal__cab {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-md);
-  padding: 16px 24px;
-  background-color: var(--color-sidebar-bg);
-  color: var(--color-sidebar-text-strong);
-  // La tarjeta casi siempre recorta con `overflow: hidden`; si no, la franja trae su propio radio.
+  padding: 20px 24px 16px;
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  border-bottom: 1px solid var(--color-border);
+  // La tarjeta casi siempre recorta con `overflow: hidden`; si no, la cabecera trae su radio.
   border-radius: var(--radius-tarjeta) var(--radius-tarjeta) 0 0;
 
   @media (max-width: 520px) {
@@ -1816,17 +2082,18 @@ app-admin-layout select:not([multiple]):not([size]) {
 
 .es-modal__cab-titulo {
   margin: 0;
+  font-family: var(--font-titulo);
   font-size: var(--font-size-lg);
   font-weight: 700;
   line-height: 1.3;
-  color: var(--color-sidebar-text-strong);
+  color: var(--color-text-primary);
   overflow-wrap: anywhere;
 }
 
 .es-modal__cab-sub {
   margin: 2px 0 0;
   font-size: 13px;
-  color: var(--color-sidebar-text);
+  color: var(--color-text-secondary);
   overflow-wrap: anywhere;
 }
 
@@ -1841,20 +2108,24 @@ app-admin-layout select:not([multiple]):not([size]) {
   }
 }
 
-// El ícono de la acción, SUELTO (ronda 2: el recuadro tintado era un tic): 20 px en el lavanda
-// claro de la barra sobre el azul noche. No es un botón: sin hover ni cursor.
+// El ícono de la acción, SUELTO: 20 px en frailejón-600. No es un botón: sin hover ni cursor.
 .es-modal__cab-icono {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  color: var(--color-sidebar-focus);
+  color: var(--color-frailejon-600);
   line-height: 0;
   cursor: default;
   user-select: none;
+
+  // Acción destructiva: el carmesí del botón de peligro del pie (`tono="peligro"`).
+  &--peligro {
+    color: var(--color-error);
+  }
 }
 
-// Avatar de una persona: 48 px, iniciales en blanco sobre el lavanda de la barra lateral.
+// Avatar de una persona: 48 px, iniciales en frailejón-texto sobre su fondo (7,5:1). Ronda 3.
 .es-modal__cab-avatar {
   display: inline-flex;
   align-items: center;
@@ -1863,9 +2134,9 @@ app-admin-layout select:not([multiple]):not([size]) {
   width: 48px;
   height: 48px;
   border-radius: var(--radius-full);
-  background-color: var(--color-sidebar-active);
-  box-shadow: inset 0 0 0 1px var(--color-sidebar-border);
-  color: var(--color-sidebar-text-strong);
+  background-color: var(--color-frailejon-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-frailejon) 30%, transparent);
+  color: var(--color-frailejon-texto);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -1884,7 +2155,7 @@ app-admin-layout select:not([multiple]):not([size]) {
   border: none;
   border-radius: var(--radius-pieza);
   background: transparent;
-  color: var(--color-sidebar-text);
+  color: var(--color-text-muted);
   cursor: pointer;
   transition:
     background-color 150ms ease,
@@ -1893,8 +2164,8 @@ app-admin-layout select:not([multiple]):not([size]) {
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
-      background-color: var(--color-sidebar-hover);
-      color: var(--color-sidebar-text-strong);
+      background-color: var(--color-surface-hover);
+      color: var(--color-text-primary);
     }
   }
 
@@ -1902,20 +2173,14 @@ app-admin-layout select:not([multiple]):not([size]) {
     transform: scale(0.94);
   }
 
-  // Sobre el azul noche el anillo violeta no se vería: va en el lavanda claro de la barra.
   &:focus-visible {
-    outline: 2px solid var(--color-sidebar-focus);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: var(--focus-ring);
   }
 
   &:disabled {
     opacity: 0.45;
     cursor: not-allowed;
-  }
-
-  @media (pointer: coarse) {
-    width: 44px;
-    height: 44px;
   }
 }
 
@@ -2037,8 +2302,9 @@ app-admin-layout select:not([multiple]):not([size]) {
   width: 52px;
   height: 52px;
   border-radius: var(--radius-capa);
-  background: color-mix(in oklab, var(--color-primary) 62%, var(--color-sidebar-bg));
-  color: var(--color-on-primary);
+  // Iniciales en frailejón-texto sobre su fondo (7,5:1). Ronda 3: antes ladrillo sobre rescoldo.
+  background: var(--color-frailejon-bg);
+  color: var(--color-frailejon-texto);
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -2260,7 +2526,6 @@ app-admin-layout select:not([multiple]):not([size]) {
   .btn.es-negocio__principal {
     flex: 1;
     min-width: 0;
-    background-color: color-mix(in oklab, var(--color-primary) 62%, var(--color-sidebar-bg));
   }
 
   lucide-icon {
@@ -2274,9 +2539,6 @@ app-admin-layout select:not([multiple]):not([size]) {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .es-negocio__pie .btn.es-negocio__principal:hover:not(:disabled) {
-    background-color: color-mix(in oklab, var(--color-primary) 52%, var(--color-sidebar-bg));
-  }
   .es-negocio__principal:hover .es-negocio__flecha {
     transform: translateX(3px);
   }
@@ -2288,5 +2550,75 @@ app-admin-layout select:not([multiple]):not([size]) {
   }
   .es-negocio__principal:hover .es-negocio__flecha {
     transform: none;
+  }
+}
+
+// ============================================================
+// ── Identidad Magma ── (2026-12-10)
+// ============================================================
+
+// --- Título de página ---
+// El h1 de cada pantalla del panel (24/700, lo pone cada pantalla) lleva la letra de títulos de
+// Magma. Solo la familia: tamaño y peso siguen siendo los del estándar. Sin peso propio más allá de
+// `app-admin-layout h1`, así que una pantalla que quiera otra letra la puede poner.
+app-admin-layout h1 {
+  font-family: var(--font-titulo);
+  letter-spacing: -0.015em;
+}
+
+// --- Bordes de campo por defecto ---
+// Los campos del panel que no traen borde propio toman el de 3:1. `:where()` no pesa: la hoja de
+// cada pantalla manda. Para un campo nuevo, escribir `border: 1px solid var(--color-border-campo)`.
+:where(
+    app-admin-layout
+      :is(
+        input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
+        select,
+        textarea
+      )
+  ) {
+  border-color: var(--color-border-campo);
+}
+
+// --- Enlace de texto ---
+// Un enlace dentro de un párrafo del panel: frailejón-600 (5,7:1; ronda 3). `.es-enlace` para los que no son
+// `<a>` (un botón con piel de enlace dentro de una línea).
+.es-enlace {
+  color: var(--color-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--color-link-hover);
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-radius: 2px;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+// --- Pulpo de los estados vacíos ---
+// `<img class="es-vacio__pulpo" src="images/marca/magma/pulpo-descanso-480-magma.webp" alt="">`
+// dentro de `.es-vacio`. Decorativo (alt vacío): el título del vacío ya dice qué pasa. Poses
+// permitidas: descanso, sentado, guiño. NUNCA la del portátil/oficina.
+.es-vacio__pulpo {
+  display: block;
+  width: 120px;
+  height: auto;
+  margin: 0 auto 4px;
+  user-select: none;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .es-vacio__pulpo {
+    width: 96px;
   }
 }

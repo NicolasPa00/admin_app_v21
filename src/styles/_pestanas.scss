@@ -1,9 +1,12 @@
 /*
  * Pestañas y filtros — el estándar de la consola de admin (2026-10-14).
  *
- * Es el MISMO estándar que `restaurante_app/src/styles/_pestanas.scss`: las dos apps usan el
- * sistema de color `--color-*` y deben verse como una sola familia. Si se cambia uno, se cambia el
- * otro.
+ * Nació como copia de `restaurante_app/src/styles/_pestanas.scss` (2026-10-14) y hasta el
+ * 2026-12-10 la regla era «si se cambia uno, se cambia el otro». **Desde la identidad Magma
+ * DIVERGEN A PROPÓSITO**: el panel va con Magma (raya del activo en magma, texto noche) y el
+ * restaurante con «Vino y uchuva». La ESTRUCTURA (alto, rellenos, cuándo raya y cuándo
+ * botoncitos) sigue siendo la misma en las dos; solo cambia la piel. Un cambio de estructura se
+ * sigue llevando a las dos hojas; uno de color, no.
  *
  *   · `.ui-pestanas` (raya debajo) → cambia DE SECCIÓN (Activos / Inactivos, Resumen / Movimientos).
  *   · `.ui-filtros` (botoncitos, el activo relleno) → FILTRA lo que ya se ve (7 / 30 / 90 días).
@@ -42,7 +45,8 @@
   padding: 0 0.875rem;
   margin-bottom: -1px;
   border: 0;
-  border-bottom: 2px solid transparent;
+  // Grosor del tema (3 px desde 2026-12-11, «un poco más gruesa»); 2 px si no hay token.
+  border-bottom: var(--pestana-raya-grosor, 2px) solid transparent;
   background: transparent;
   color: var(--color-text-secondary);
   font: inherit;
@@ -75,10 +79,12 @@
   }
 }
 
+// Magma: la raya del activo es el acento (una de las pocas manchas naranjas de la pantalla) y el
+// texto pasa a noche, no a naranja (el magma no llega a 4,5:1 como texto).
 .ui-pestana--on,
 .ui-pestana--on:hover:not(:disabled) {
-  border-bottom-color: var(--color-primary);
-  color: var(--color-primary);
+  border-bottom-color: var(--color-pestana-activa, var(--color-accent));
+  color: var(--color-pestana-activa-texto, var(--color-text-primary));
 }
 
 // El número al lado del nombre (Clientes 10, Terraza 4).
@@ -96,8 +102,8 @@
 }
 
 .ui-pestana--on .ui-pestana__n {
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-  color: var(--color-primary);
+  background: var(--color-text-primary);
+  color: var(--color-on-primary);
 }
 
 // ── Filtros ──────────────────────────────────────────────────────────────────

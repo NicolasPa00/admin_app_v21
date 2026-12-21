@@ -6,7 +6,7 @@
 <aside class="escena" aria-roledescription="carrusel" aria-label="Lo que hace EscalApp">
   <img
     class="escena__logo"
-    [src]="assetService.getAssetPath('marca/logo-horizontal-blanco.svg')"
+    [src]="assetService.getAssetPath('marca/magma/logo-horizontal-magma-oscuro.svg')"
     alt="EscalApp"
     width="116"
     height="32"
@@ -60,17 +60,14 @@
 
         @switch (e.id) {
           @case ('pulpo') {
+            <!-- Identidad Magma: el pulpo plano de la marca (ceniza, magma y rescoldo), hecho para
+                 fondo oscuro. Ya no la pose «oficina». -->
             <img
               class="pulpo"
-              [src]="assetService.getAssetPath('marca/pulpo-oficina-1080.webp')"
-              [attr.srcset]="
-                assetService.getAssetPath('marca/pulpo-oficina-640.webp') + ' 640w, ' +
-                assetService.getAssetPath('marca/pulpo-oficina-1080.webp') + ' 1080w'
-              "
-              sizes="(min-width: 900px) 470px, 220px"
-              alt="El pulpo de EscalApp atendiendo la caja, el teléfono y el computador a la vez"
-              width="1080"
-              height="687"
+              [src]="assetService.getAssetPath('marca/magma/pulpo-magma.svg')"
+              alt="El pulpo de EscalApp, la mascota de la marca"
+              width="1216"
+              height="1261"
             />
           }
 
@@ -118,7 +115,7 @@
                   </div>
                 </div>
                 <p class="tel__aviso" style="--d: 6300ms">
-                  <img [src]="assetService.getAssetPath('marca/isotipo-color.svg')" alt="" width="15" height="20" />
+                  <img [src]="assetService.getAssetPath('marca/magma/isotipo-magma-claro.svg')" alt="" width="15" height="20" />
                   <span><b>Pedido #128</b> llegó a tu caja</span>
                 </p>
               </div>

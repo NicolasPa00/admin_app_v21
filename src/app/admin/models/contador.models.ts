@@ -18,6 +18,9 @@ export type CodigoAlerta =
   | 'CAJA_ABIERTA_VIEJA'
   | 'FISCAL_INCOMPLETO'
   | 'COMPRAS_SIN_ADJUNTO'
+  /** Gastos «Nómina» y nómina electrónica en el mismo periodo (2026-12-10): solo informa. */
+  | 'NOMINA_DOBLE_CONTEO'
+  | 'FACTURA_PEDIDA_SIN_DOCUMENTO'
   | 'SIN_DATOS';
 
 export interface AlertaEmpresa {
@@ -298,6 +301,26 @@ export interface VentaSinDocumento {
   borrable?: boolean;
   /** Por qué no: tiene o tuvo factura electrónica de producción, o tocó fiado o tiquetera. */
   no_borrable?: 'DOCUMENTO' | 'CUENTA' | null;
+  /**
+   * ¿Pidió factura el cajero? (seguro de las facturas pedidas, 2026-12-09). `SIN_DATO` = cobrada
+   * antes del seguro o desde una app que no mandó la casilla. Opcional: backends anteriores no la traen.
+   */
+  categoria?: CategoriaFactura;
+  /** Se pidió y no existe NINGÚN documento: la alerta roja. */
+  pedida_sin_documento?: boolean;
+  motivo?: string | null;
+  /** Por qué no se creó, ya redactado por el servidor. */
+  motivo_texto?: string | null;
+  intentos?: number;
+}
+
+/** Lo que se decidió de la factura al cobrar. */
+export type CategoriaFactura = 'PEDIDA' | 'SIN_FACTURA' | 'SIN_DATO';
+
+export interface ConteoCategoriaFactura {
+  n: number;
+  total: number;
+  sin_ningun_documento: number;
 }
 
 /** Respuesta de POST …/ventas/:id_orden/borrar. */
@@ -334,6 +357,12 @@ export interface VentasSinDocumentoContador {
   en_cero?: { n: number };
   /** Esta persona ve el botón «Borrar» (CONTADOR o ADMINISTRADOR, en un negocio que EscalApp habilitó). */
   puede_borrar?: boolean;
+  /** El filtro de categoría aplicado (null = todas). */
+  categoria?: CategoriaFactura | null;
+  /** Cuántas de cada categoría (sin el filtro de categoría). */
+  por_categoria?: Record<CategoriaFactura, ConteoCategoriaFactura> | null;
+  /** Primer cobro con la decisión guardada: lo anterior es «sin dato». */
+  seguro_desde?: string | null;
 }
 
 export interface FiltrosVentasSinDocumento {
@@ -342,6 +371,8 @@ export interface FiltrosVentasSinDocumento {
   hasta?: string;
   /** Un solo día ('AAAA-MM-DD'). */
   dia?: string;
+  /** Solo una categoría de factura (seguro de las facturas pedidas). */
+  categoria?: CategoriaFactura;
   pagina?: number;
   por_pagina?: number;
 }
@@ -478,6 +509,8 @@ export interface CompraContador {
   motivo_anulacion?: string | null;
   /** El proveedor es «Consumidor final / Otros»: no lleva documento soporte. */
   tercero_generico?: boolean;
+  /** La registró el negocio en su pantalla de Compras (las de `caja`). */
+  registrado_por_negocio?: boolean;
 }
 
 export interface TotalesCompras {
@@ -560,6 +593,8 @@ export interface InformeEfectivo {
     efectivo_gastos?: number;
     /** Gastos que la contadora registró en el portal (aparte de los de caja). */
     gastos_portal?: number;
+    /** Gastos que el restaurante anotó en su pestaña «Gastos» (desde 2026-12-09). */
+    gastos_negocio?: number;
     bancarizado: number;
     sin_medio: number;
     n_sin_medio: number;
@@ -583,7 +618,12 @@ export interface InformeEfectivo {
 
 // ── Gastos (de caja del restaurante y de EscalApp) ─────────
 
-export type OrigenGasto = 'caja' | 'escalapp' | 'portal';
+/**
+ * De dónde sale un gasto: egreso de la `caja` del restaurante, lo que el restaurante anotó en su
+ * pestaña «Gastos» de Compras y gastos (`negocio`, desde 2026-12-09), la cartera de `escalapp`, o lo
+ * que la contadora registró en el `portal`.
+ */
+export type OrigenGasto = 'caja' | 'negocio' | 'escalapp' | 'portal';
 /** Lo que se pide a la lista de gastos: un origen o `todos` (el predeterminado). */
 export type FiltroOrigenGasto = OrigenGasto | 'todos';
 
@@ -593,6 +633,7 @@ export type FormaPagoRegistro = 'CONTADO' | 'CREDITO';
 /** Categorías de un gasto registrado en el portal (las fija el servidor). */
 export type CategoriaGasto =
   | 'ARRIENDO'
+  | 'NOMINA'
   | 'SERVICIOS_PUBLICOS'
   | 'MANTENIMIENTO'
   | 'TRANSPORTE'
@@ -638,6 +679,10 @@ export interface GastoContador {
   falta?: ('categoria' | 'proveedor')[];
   /** El proveedor es «Consumidor final / Otros»: no lleva documento soporte. */
   tercero_generico?: boolean;
+  /** Lo anotó el propio negocio en su pestaña «Gastos» (origen `negocio`). */
+  registrado_por_negocio?: boolean;
+  /** Origen `negocio`: ¿trae foto o PDF del recibo? */
+  adjunto?: 'CON_ADJUNTO' | 'SIN_ADJUNTO';
 }
 
 export interface GastosContador {

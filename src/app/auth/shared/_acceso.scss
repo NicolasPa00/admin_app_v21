@@ -1,48 +1,58 @@
 /* ============================================================================
-   Pantallas de acceso — login y «Olvidé mi contraseña» (Brand Book, 2026-10-27)
+   Pantallas de acceso — login y «Olvidé mi contraseña» (Brand Book 2026-10-27; identidad Magma
+   desde 2026-12-10)
 
-   Se importa con `@use '../../shared/acceso'` desde la hoja de cada pantalla. Una pieza blanca sobre papel, partida en dos como una tarjeta abierta: la escena (noche
-   profunda + el pulpo de la oficina, el de siempre) y las credenciales. Los colores son los de las
-   landings, pero viven aquí como `--l-*` y no se mezclan con los `--color-*` del panel: el login
-   es la puerta de la marca, no una pantalla del panel.
+   Se importa con `@use '../../shared/acceso'` desde la hoja de cada pantalla. Una pieza blanca sobre
+   ceniza, partida en dos como una tarjeta abierta: la escena (noche Magma + el carrusel) y las
+   credenciales. Los colores son los de la portada Magma, pero viven aquí como `--l-*` y no se
+   mezclan con los `--color-*` del panel: el login es la puerta de la marca, no una pantalla del
+   panel.
 
    Sin animación de entrada: el personal entra varias veces al día y una entrada animada solo
    haría esperar. El movimiento se queda en lo que responde a la mano (pulsar, enfocar).
 
-   El color de fondo de la escena y del botón es la «noche profunda» #1a1635, la que eligió el
-   dueño el 2026-10-27: más oscura que el azul noche #212142 y del mismo tono que el cuerpo del
-   pulpo, así que el pulpo se lee por sus brillos y su camisa, no por su silueta.
+   La escena va en NOCHE Magma #0f1113 (antes «noche profunda» #1a1635). El botón «Entrar» es
+   basalto con texto blanco, como el botón principal de la portada y del panel. El magma es acento:
+   la segunda línea del titular, la barra del carrusel, el foco. Los enlaces van en magma-600.
 
-   Contrastes: blanco sobre #1a1635 17,4:1 · #c9c4e3 sobre #1a1635 10,6:1 · lavanda #847bb4 sobre
-   #1a1635 4,6:1 (solo en el titular, letra grande) · #212142 sobre blanco 15,4:1 · #4f4c68 sobre
-   blanco 8,2:1 · marcador #6f6b88 sobre blanco 5,0:1.
+   Contrastes: blanco sobre noche 19,0:1 · #c4c8cc sobre noche 11,6:1 · magma #e8401f sobre noche
+   4,6:1 (solo letra grande y contornos) · blanco sobre basalto 16,2:1 · noche sobre blanco 19,0:1 ·
+   #3f4449 sobre blanco 8,9:1 · marcador #5b6167 sobre blanco 6,3:1 · magma-600 #b02d12 sobre
+   blanco 6,5:1 · borde de campo #868c92 sobre blanco 3,4:1.
    ============================================================================ */
 
 :host {
-  --l-noche: #1a1635;
-  --l-noche-alzada: #2c2752;
-  --l-tinta: #212142;
-  --l-violeta: #5d5497;
-  --l-lavanda: #847bb4;
-  --l-lavanda-suave: #e6e3f3;
-  --l-lavanda-niebla: #c9c4e3;
-  --l-papel: #f4f3f8;
+  --l-noche: #0f1113;
+  --l-basalto: #1e2124;
+  --l-basalto-alzado: #2a2e32;
+  --l-tinta: #0f1113;
+  --l-magma: #e8401f;
+  --l-magma-suave: #fff0ec;
+  // Enlaces en frailejón (ronda 4 del panel): el magma queda para la marca, no para la interacción.
+  // #3f6f62 sobre blanco 5,7:1 · #345c51 (hover) 7,5:1.
+  --l-enlace: #3f6f62;
+  --l-enlace-hover: #345c51;
+  --l-foco: #e8401f;
+  --l-niebla: #c4c8cc;
+  --l-linea: #dfe1e2;
+  --l-papel: #f4f4f2;
   --l-blanco: #ffffff;
-  --l-mudo: #4f4c68;
-  --l-marcador: #6f6b88;
-  --l-borde: #cbc4de;
-  --l-error: #b42318;
-  --l-error-fondo: #fdecea;
+  --l-mudo: #3f4449;
+  --l-marcador: #5b6167;
+  --l-borde: #868c92;
+  --l-error: #a1221a;
+  --l-error-fondo: #fbeceb;
+  --l-sombra: 28 24 20;
   --l-paso: cubic-bezier(0.23, 1, 0.32, 1);
 
   display: block;
   font-family: 'Inter', system-ui, sans-serif;
   color: var(--l-tinta);
-  caret-color: var(--l-violeta);
+  caret-color: var(--l-magma);
 }
 
 :host ::selection {
-  background: var(--l-lavanda-suave);
+  background: color-mix(in srgb, var(--l-magma) 22%, var(--l-blanco));
   color: var(--l-tinta);
 }
 
@@ -78,8 +88,8 @@
     border-radius: 28px;
     background: var(--l-blanco);
     box-shadow:
-      0 1px 2px rgb(33 33 66 / 6%),
-      0 24px 56px -28px rgb(33 33 66 / 28%);
+      0 1px 2px rgb(var(--l-sombra) / 6%),
+      0 24px 56px -28px rgb(var(--l-sombra) / 26%);
   }
 }
 
@@ -127,10 +137,11 @@
 .credenciales__titulo {
   margin: 0;
   text-align: center;
+  font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
   font-size: 1.75rem;
   font-weight: 800;
   line-height: 1.15;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   color: var(--l-tinta);
 }
 
@@ -201,7 +212,7 @@
 }
 
 .campo__caja:focus-within .campo__icono {
-  color: var(--l-violeta);
+  color: var(--l-tinta);
 }
 
 /* 16 px de letra: con menos, Safari en el iPhone hace zoom al tocar el campo. */
@@ -224,13 +235,13 @@
   }
 
   &:hover {
-    border-color: var(--l-lavanda);
+    border-color: var(--l-marcador);
   }
 
   &:focus {
     outline: none;
-    border-color: var(--l-violeta);
-    box-shadow: 0 0 0 3px rgb(93 84 151 / 22%);
+    border-color: var(--l-foco);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--l-foco) 18%, transparent);
   }
 
   &[aria-invalid='true'] {
@@ -238,7 +249,7 @@
   }
 
   &[aria-invalid='true']:focus {
-    box-shadow: 0 0 0 3px rgb(180 35 24 / 18%);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--l-error) 18%, transparent);
   }
 
   &--clave {
@@ -264,12 +275,12 @@
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      color: var(--l-violeta);
+      color: var(--l-enlace);
     }
   }
 
   &:focus-visible {
-    outline: 2px solid var(--l-violeta);
+    outline: 2px solid var(--l-foco);
     outline-offset: -2px;
   }
 }
@@ -287,23 +298,24 @@
 .credenciales__enlace {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--l-violeta);
+  color: var(--l-enlace);
   text-decoration: none;
   text-underline-offset: 3px;
 
   &:hover {
+    color: var(--l-enlace-hover);
     text-decoration: underline;
   }
 
   &:focus-visible {
-    outline: 2px solid var(--l-violeta);
+    outline: 2px solid var(--l-foco);
     outline-offset: 2px;
     border-radius: 4px;
   }
 }
 
-/* El botón es el violeta de la marca, como «Probar gratis» en las landings. Al pulsarlo se hunde
-   un poco: confirma que la mano llegó, sin hacer esperar. */
+/* El botón es basalto con texto blanco, como el botón principal de la portada Magma. Al pulsarlo
+   se hunde un poco: confirma que la mano llegó, sin hacer esperar. */
 .credenciales__entrar {
   display: flex;
   align-items: center;
@@ -313,7 +325,7 @@
   margin-top: 6px;
   border: 0;
   border-radius: 12px;
-  background: var(--l-noche);
+  background: var(--l-basalto);
   color: var(--l-blanco);
   font: inherit;
   font-size: 1rem;
@@ -325,7 +337,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
-      background: var(--l-noche-alzada);
+      background: var(--l-basalto-alzado);
     }
   }
 
@@ -334,7 +346,7 @@
   }
 
   &:focus-visible {
-    outline: 3px solid var(--l-lavanda);
+    outline: 3px solid var(--l-foco);
     outline-offset: 2px;
   }
 
@@ -362,18 +374,18 @@
   gap: 4px;
   margin-top: 28px;
   padding-top: 20px;
-  border-top: 1px solid var(--l-lavanda-suave);
+  border-top: 1px solid var(--l-linea);
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--l-mudo);
   text-decoration: none;
 
   &:hover {
-    color: var(--l-violeta);
+    color: var(--l-enlace);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--l-violeta);
+    outline: 2px solid var(--l-foco);
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -395,7 +407,7 @@
   height: 56px;
   margin-bottom: 18px;
   border-radius: 50%;
-  background: var(--l-lavanda-suave);
+  background: var(--l-magma-suave);
   color: var(--l-noche);
   animation: sello-entra 420ms var(--l-paso) both;
 }
@@ -443,7 +455,7 @@
   lucide-icon {
     flex: none;
     margin-top: 1px;
-    color: var(--l-violeta);
+    color: var(--l-enlace);
   }
 
   strong {
@@ -451,7 +463,7 @@
   }
 }
 
-/* La salida secundaria: texto, sin caja, para que no compita con el botón oscuro. */
+/* La salida secundaria: texto magma-600, sin caja, para que no compita con el botón basalto. */
 .credenciales__otra {
   height: 44px;
   margin-top: 6px;
@@ -461,7 +473,7 @@
   font: inherit;
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--l-violeta);
+  color: var(--l-enlace);
   cursor: pointer;
 
   @media (hover: hover) and (pointer: fine) {
@@ -471,7 +483,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--l-violeta);
+    outline: 2px solid var(--l-foco);
     outline-offset: 2px;
   }
 }

@@ -377,7 +377,11 @@
               class="est__col"
               [attr.title]="h.label + ' · ' + fmtEntero(h.valor) + ' operaciones'"
             >
-              <span class="est__col-bar" [style.height.%]="h.pct"></span>
+              <span
+                class="est__col-bar"
+                [class.est__col-bar--punta]="h.punta"
+                [style.height.%]="h.pct"
+              ></span>
               @if (h.hora % 3 === 0) {
                 <span class="est__col-tick">{{ h.hora }}</span>
               }

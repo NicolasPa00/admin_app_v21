@@ -30,6 +30,10 @@ export interface Buzon {
   es_demo: boolean;
   /** PRUEBAS: el tótem enseña un QR que aprueba el pago al escanearlo (solo `es_demo`). */
   simular_pagos: boolean;
+  /** El POS dice en voz alta los pagos que confirma el banco (2026-12-10). Solo la enciende EscalApp. */
+  anunciar_pagos_voz?: boolean;
+  /** Transferencias del POS verificadas con el aviso del banco (2026-12-10). Solo la enciende EscalApp. */
+  verificar_transferencias_pos?: boolean;
   /** Los correos del dueño, como el banco los firma en el `To`. */
   correos: string[];
   /** Últimos 4 dígitos de cada cuenta (Bancolombia). */
@@ -55,6 +59,8 @@ export interface Buzon {
 export interface CambiosBuzon {
   activo?: boolean;
   simular_pagos?: boolean;
+  anunciar_pagos_voz?: boolean;
+  verificar_transferencias_pos?: boolean;
   correos?: string[];
   cuentas?: string[];
   titulares?: string[];

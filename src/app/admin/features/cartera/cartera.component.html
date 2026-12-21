@@ -266,7 +266,7 @@
           <p class="car__metric-valor num">{{ dinero(r.por_cobrar.total) }}</p>
           @if (r.por_cobrar.total > 0) {
             <p class="car__metric-nota num">
-              <span class="es-sello es-sello--warning">
+              <span class="es-sello es-sello--warning es-sello--suave">
                 {{ r.por_cobrar.facturas }}
                 {{ r.por_cobrar.facturas === 1 ? 'factura' : 'facturas' }} por cobrar
               </span>

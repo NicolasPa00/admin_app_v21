@@ -92,7 +92,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--spacing-md);
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--modal-fondo);
 }
 
 .dash-modal__card {
@@ -265,5 +265,133 @@
 @media (prefers-reduced-motion: reduce) {
   .cortina-salto__giro {
     animation-duration: 2.4s;
+  }
+}
+
+// ── Lista del super admin (2026-12-11) ──────────────────────
+// Una tarjeta con filas: logo o iniciales, nombre, oficio y «Administrar». Sin plan ni pago.
+.dash-lista {
+  overflow: hidden;
+}
+
+.dash-lista__cab {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 14px 20px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dash-lista__rot {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+// El conteo en un sello frailejón (texto frailejón sobre su fondo, 7,5:1). Ronda 3: antes magma.
+.dash-lista__n.num {
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-frailejon-bg);
+  color: var(--color-frailejon-texto);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+.dash-lista__filas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-lista__fila {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 20px;
+  transition: background-color 150ms ease;
+
+  & + & {
+    border-top: 1px solid var(--color-border);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--color-frailejon-tinte);
+    }
+  }
+
+  @media (max-width: 520px) {
+    gap: 10px;
+    padding-inline: 14px;
+  }
+}
+
+// Iniciales en frailejón-texto sobre su fondo (7,5:1), como el cuadro de la tarjeta del dueño.
+.dash-lista__logo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-capa);
+  background: var(--color-frailejon-bg);
+  color: var(--color-frailejon-texto);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  user-select: none;
+
+  &--img {
+    overflow: hidden;
+    background: var(--color-surface);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+}
+
+.dash-lista__id {
+  min-width: 0;
+}
+
+.dash-lista__nombre {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 650;
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-lista__oficio {
+  margin: 2px 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.dash-lista__btn lucide-icon {
+  display: inline-flex;
+  transition: transform 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dash-lista__btn:hover lucide-icon {
+    transform: translateX(3px);
+  }
+}
+
+// En el celular el botón se queda solo con la flecha a la vista: el nombre necesita el ancho.
+@media (max-width: 420px) {
+  .dash-lista__btn {
+    padding-inline: 12px;
   }
 }

@@ -127,7 +127,7 @@ const NOMBRE_ICONO: Record<string, string> = {
   bike: 'Moto',
 };
 
-const COLOR_DEFAULT = '#5d5497';
+const COLOR_DEFAULT = '#1e2124';
 
 /**
  * RegistrarComponent — Registro de clientes (Super Admin).

@@ -90,7 +90,7 @@
   &:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-frailejon) 16%, transparent);
   }
   &:disabled { opacity: 0.6; }
 
@@ -131,19 +131,28 @@
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled):not(.pa__chip--on) {
-      border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+      border-color: color-mix(in srgb, var(--color-frailejon) 45%, var(--color-border));
     }
   }
   &:active:not(:disabled) { transform: scale(0.97); }
-  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  &:focus-visible { outline: none; box-shadow: var(--focus-ring); }
   &:disabled { cursor: default; opacity: 0.6; }
 
-  // Elegido: relleno con el color del negocio, para que se distinga sin esfuerzo.
+  // Elegido: frailejón tenue con anillo frailejón-600 de 1,5 px, como el filtro elegido (ronda 4).
+  // Relleno de basalto se confundía con el botón principal, que ahora es basalto.
   &--on {
-    border-color: var(--color-primary);
-    background: var(--color-primary);
-    color: var(--color-on-primary, #fff);
+    border-color: transparent;
+    background: var(--color-frailejon-bg);
+    color: var(--color-frailejon-texto);
+    box-shadow: inset 0 0 0 1.5px var(--color-frailejon-600);
     font-weight: 600;
+
+    // Con foco conserva el anillo de elegido y suma el de foco.
+    &:focus-visible {
+      box-shadow:
+        inset 0 0 0 1.5px var(--color-frailejon-600),
+        var(--focus-ring);
+    }
   }
 }
 
@@ -171,14 +180,14 @@
     cursor: pointer;
     transition: background-color 150ms ease, color 150ms ease;
 
-    &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+    &:focus-visible { outline: none; box-shadow: var(--focus-ring); }
     &:disabled { cursor: default; }
   }
 
   .pa__seg--on {
     background: var(--color-surface);
     color: var(--color-text-primary);
-    box-shadow: 0 1px 3px rgb(26 22 53 / 12%);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--color-text-primary) 12%, transparent);
   }
 }
 
@@ -218,9 +227,10 @@
       transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
-    &:checked { background: var(--color-primary); }
+    // Interruptor encendido en frailejón, como las casillas (`accent-color`): es interacción.
+    &:checked { background: var(--color-frailejon-600); }
     &:checked::after { transform: translateX(1.125rem); }
-    &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    &:focus-visible { outline: none; box-shadow: var(--focus-ring); }
     &:disabled { opacity: 0.5; cursor: not-allowed; }
   }
 }
@@ -248,18 +258,18 @@
 .pa__marca {
   height: 1.75rem;
   padding: 0 0.625rem;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+  border: 1px solid color-mix(in srgb, var(--color-frailejon) 30%, var(--color-border));
   border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
-  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-frailejon) 6%, var(--color-surface));
+  color: var(--color-frailejon-texto);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
 
-  &:hover:not(:disabled) { background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); }
+  &:hover:not(:disabled) { background: color-mix(in srgb, var(--color-frailejon) 12%, var(--color-surface)); }
   &:active:not(:disabled) { transform: scale(0.97); }
-  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 }
 
 // ── La vista previa ────────────────────────────────────────────────────────────────────
@@ -281,7 +291,7 @@
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: 1rem;
-  box-shadow: 0 8px 24px -12px rgb(26 22 53 / 25%);
+  box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--color-text-primary) 25%, transparent);
 }
 
 .pa__chat-cab {
@@ -428,25 +438,43 @@
     background: color-mix(in srgb, var(--color-text-primary) 6%, transparent);
     color: var(--color-text-primary);
   }
-  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 }
 
+// Botón principal suelto: mismos tokens que `.btn` (basalto, ronda 4).
 .pa__guardar {
-  height: 2.375rem;
+  min-height: 2.375rem;
   padding: 0 1.25rem;
   border: 0;
   border-radius: 0.625rem;
-  background: var(--color-primary);
-  color: var(--color-on-primary, #fff);
+  background: var(--color-boton);
+  color: var(--color-on-boton);
   font: inherit;
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 
-  &:active:not(:disabled) { transform: scale(0.97); }
-  &:disabled { opacity: 0.55; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) { background: var(--color-boton-hover); }
+  }
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+    background: var(--color-boton-press);
+    box-shadow: var(--boton-press-anillo);
+  }
+  &:disabled {
+    background: var(--color-boton-deshabilitado);
+    color: var(--color-on-boton-deshabilitado);
+    box-shadow: var(--boton-deshabilitado-borde);
+    cursor: not-allowed;
+  }
+  &:focus-visible { outline: none; box-shadow: var(--foco-boton); }
+
+  @media (pointer: coarse) { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

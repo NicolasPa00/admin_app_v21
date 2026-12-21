@@ -5,7 +5,7 @@
 <section class="me">
   <header class="ct-head">
     <div>
-      <h1 class="ct-title">Mis empresas</h1>
+      <h1 class="ct-title">{{ esSuper() ? 'Contabilidad' : 'Mis empresas' }}</h1>
       <p class="ct-subtitle">
         @if (cargado() && !error()) {
           {{ empresas().length }} {{ empresas().length === 1 ? 'empresa' : 'empresas' }} ·
@@ -28,6 +28,28 @@
       </label>
     </div>
   </header>
+
+  <!-- Super admin: la contabilidad de EscalApp (la empresa) primero. Debajo, los clientes. -->
+  @if (empresaEscalapp(); as emp) {
+    <a
+      class="me-escalapp"
+      [routerLink]="['/admin/contador/empresa', emp.id_negocio]"
+      [queryParams]="{ periodo: periodo() }"
+    >
+      <span class="me-escalapp__texto">
+        <span class="me-escalapp__rot">La empresa</span>
+        <span class="me-escalapp__nombre">Contabilidad de {{ emp.nombre }}</span>
+        <span class="me-escalapp__desc"
+          >Ventas, documentos electrónicos, compras y gastos de EscalApp en
+          {{ etiquetaMes() }}.</span
+        >
+      </span>
+      <span class="me-escalapp__ir">
+        Abrir <lucide-icon name="arrow-right" [size]="16" aria-hidden="true" />
+      </span>
+    </a>
+    <h2 class="me-escalapp__clientes">Empresas de clientes (soporte)</h2>
+  }
 
   <!-- CUENTAS-Y-MODOS (ADR-034 Enmienda 1): invitaciones, solicitudes y «Pedir acceso». -->
   <app-invitaciones-contador (cambio)="cargar()" />

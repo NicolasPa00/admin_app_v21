@@ -30,7 +30,8 @@
   </div>
 } @else if (noEncontrado()) {
   <div class="ay-estado">
-    <lucide-icon name="circle-help" [size]="28" />
+    <!-- El pulpo descansando: un enlace viejo no es un error grave, y no hay que pintarlo así. -->
+    <img class="ay-estado__pulpo" [src]="pulpoDescanso" width="480" height="284" alt="" decoding="async" />
     <p>Ese apartado ya no existe o cambió de nombre.</p>
     <a routerLink="/ayuda" class="ay-estado__accion">Volver al inicio de la ayuda</a>
   </div>
@@ -44,14 +45,14 @@
         También puedes buscar directamente arriba.
       </p>
     </div>
-    <!-- Decorativa: la mascota no dice nada que no diga el título. -->
+    <!-- Decorativa: la mascota (guiño, Magma) no dice nada que no diga el título. -->
     <img
       class="ay-portada__pulpo"
       [src]="pulpo.src"
       [srcset]="pulpo.srcset"
-      sizes="150px"
-      width="150"
-      height="180"
+      sizes="168px"
+      width="399"
+      height="480"
       alt=""
       aria-hidden="true"
       decoding="async"
@@ -61,7 +62,11 @@
   @if (aplicativos().length) {
     <div class="ay-rejilla">
       @for (app of aplicativos(); track app.id_aplicativo) {
-        <a class="ay-tarjeta ay-tarjeta--app" [routerLink]="['/ayuda', app.clave]">
+        <a
+          class="ay-tarjeta ay-tarjeta--app"
+          [attr.data-oficio]="app.clave"
+          [routerLink]="['/ayuda', app.clave]"
+        >
           <span class="ay-tarjeta__icono">
             <lucide-icon [name]="icono(app.icono)" [size]="22" />
           </span>
@@ -89,7 +94,7 @@
   } @else {
     <!-- El día 1 esto es lo que se ve, y tiene que leerse como «viene en camino», no como roto. -->
     <div class="ay-vacio">
-      <lucide-icon name="clapperboard" [size]="32" />
+      <img class="ay-vacio__pulpo" [src]="pulpoSentado" width="480" height="341" alt="" decoding="async" />
       <h2>Estamos grabando</h2>
       <p>
         Los primeros tutoriales están en producción. Mientras tanto, escríbenos por WhatsApp y
@@ -100,7 +105,7 @@
 } @else if (nivel() === 'modulos') {
   <!-- Nivel 2: los módulos de un aplicativo. -->
   @if (aplicativo(); as app) {
-    <header class="ay-encabezado">
+    <header class="ay-encabezado" [attr.data-oficio]="app.clave">
       <span class="ay-encabezado__icono">
         <lucide-icon [name]="icono(app.icono)" [size]="26" />
       </span>
@@ -113,7 +118,11 @@
     @if (app.modulos.length) {
       <div class="ay-rejilla">
         @for (mod of app.modulos; track mod.id_modulo) {
-          <a class="ay-tarjeta" [routerLink]="['/ayuda', app.clave, mod.clave]">
+          <a
+            class="ay-tarjeta"
+            [attr.data-oficio]="app.clave"
+            [routerLink]="['/ayuda', app.clave, mod.clave]"
+          >
             <span class="ay-tarjeta__icono">
               <lucide-icon [name]="icono(mod.icono)" [size]="20" />
             </span>
@@ -134,7 +143,7 @@
       </div>
     } @else {
       <div class="ay-vacio">
-        <lucide-icon name="clapperboard" [size]="32" />
+        <img class="ay-vacio__pulpo" [src]="pulpoSentado" width="480" height="341" alt="" decoding="async" />
         <h2>Todavía no hay tutoriales de {{ app.nombre }}</h2>
         <p>Los estamos preparando. Si necesitas algo ya, escríbenos y te ayudamos.</p>
       </div>
@@ -143,7 +152,7 @@
 } @else {
   <!-- Nivel 3: los temas de un módulo. -->
   @if (modulo(); as mod) {
-    <header class="ay-encabezado">
+    <header class="ay-encabezado" [attr.data-oficio]="aplicativo()?.clave">
       <span class="ay-encabezado__icono">
         <lucide-icon [name]="icono(mod.icono)" [size]="26" />
       </span>
@@ -191,7 +200,7 @@
       </ul>
     } @else {
       <div class="ay-vacio">
-        <lucide-icon name="clapperboard" [size]="32" />
+        <img class="ay-vacio__pulpo" [src]="pulpoSentado" width="480" height="341" alt="" decoding="async" />
         <h2>Aún no hay tutoriales de {{ mod.nombre }}</h2>
         <p>Está en la lista. Escríbenos y te explicamos mientras lo grabamos.</p>
       </div>
