@@ -12,9 +12,28 @@ export interface PersonalidadAsistente {
   trato: string | null;
   bienvenida: string | null;
   emojis: 'normal' | 'pocos' | 'ninguno';
+  /**
+   * Cómo trata al cliente (2026-12-21): 'tu' = siempre de tú (el de siempre); 'como_cliente' = de
+   * usted al que escribe formal y de tú al que habla con confianza. Sin él (un backend anterior),
+   * 'tu'.
+   */
+  registro?: 'tu' | 'como_cliente';
 }
 
-const VACIA: PersonalidadAsistente = { nombre: null, trato: null, bienvenida: null, emojis: 'normal' };
+const VACIA: PersonalidadAsistente = { nombre: null, trato: null, bienvenida: null, emojis: 'normal', registro: 'tu' };
+
+/** ¿Dicen lo mismo? Campo a campo y con los valores por defecto: el orden de las claves no cuenta. Pura. */
+export function mismaPersonalidad(a: PersonalidadAsistente | null, b: PersonalidadAsistente | null): boolean {
+  const x = a ?? VACIA;
+  const y = b ?? VACIA;
+  return (
+    (x.nombre ?? null) === (y.nombre ?? null) &&
+    (x.trato ?? null) === (y.trato ?? null) &&
+    (x.bienvenida ?? null) === (y.bienvenida ?? null) &&
+    (x.emojis ?? 'normal') === (y.emojis ?? 'normal') &&
+    (x.registro ?? 'tu') === (y.registro ?? 'tu')
+  );
+}
 
 /** Los tratos que más se oyen en Colombia; «Otro» deja escribir el del negocio. */
 export const TRATOS_COMUNES = ['veci', 'amigo', 'parce', 'sumercé', 'mi rey'];
@@ -100,6 +119,7 @@ export class PersonalidadAsistenteComponent {
   readonly trato = signal('');
   readonly tratoPropio = signal(false);
   readonly emojis = signal<PersonalidadAsistente['emojis']>('normal');
+  readonly registro = signal<NonNullable<PersonalidadAsistente['registro']>>('tu');
   readonly propia = signal(false);
   readonly bienvenida = signal('');
   readonly guardando = signal(false);
@@ -116,10 +136,11 @@ export class PersonalidadAsistenteComponent {
     trato: this.trato().trim() || null,
     bienvenida: this.propia() ? this.bienvenida().trim() || null : null,
     emojis: this.emojis(),
+    registro: this.registro(),
   }));
 
-  readonly sucio = computed(() => JSON.stringify(this.actual()) !== JSON.stringify(this.valor() ?? VACIA));
-  readonly esLaDeSiempre = computed(() => JSON.stringify(this.actual()) === JSON.stringify(VACIA));
+  readonly sucio = computed(() => !mismaPersonalidad(this.actual(), this.valor()));
+  readonly esLaDeSiempre = computed(() => mismaPersonalidad(this.actual(), VACIA));
 
   readonly tratoInvalido = computed(() => {
     const t = this.trato().trim();
@@ -210,6 +231,7 @@ export class PersonalidadAsistenteComponent {
     this.trato.set(p.trato ?? '');
     this.tratoPropio.set(!!p.trato && !TRATOS_COMUNES.includes(p.trato));
     this.emojis.set(p.emojis ?? 'normal');
+    this.registro.set(p.registro === 'como_cliente' ? 'como_cliente' : 'tu');
     this.propia.set(!!p.bienvenida);
     this.bienvenida.set(p.bienvenida ?? '');
   }

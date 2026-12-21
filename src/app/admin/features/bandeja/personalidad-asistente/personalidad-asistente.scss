@@ -161,6 +161,11 @@
 .pa__segmento {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  // Dos opciones («Cómo trata a los clientes»): sin una tercera columna vacía.
+  &.pa__segmento--dos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   align-self: stretch;
   padding: 0.1875rem;
   border-radius: 0.75rem;

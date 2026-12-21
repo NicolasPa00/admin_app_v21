@@ -173,6 +173,8 @@ export interface ConfiguracionReactivacion {
     trato: string | null;
     bienvenida: string | null;
     emojis: 'normal' | 'pocos' | 'ninguno';
+    /** 'tu' = siempre de tú; 'como_cliente' = de usted al formal, de tú al de confianza. */
+    registro?: 'tu' | 'como_cliente';
   } | null;
   /** 0 = nunca (el valor de fábrica). */
   reactivar_asistente_min: number;
