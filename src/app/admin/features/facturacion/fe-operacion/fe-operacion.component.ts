@@ -51,6 +51,7 @@ import {
 } from '../../../models/facturacion.models';
 import { conPuntos, fechaCorta, miles, textoDias } from '../facturacion-textos';
 import { FeRangoComponent } from '../fe-rango/fe-rango.component';
+import { FeCertificadoNubexComponent } from '../fe-certificado-nubex/fe-certificado-nubex.component';
 import {
   PLURAL_RANGO,
   RangoVista,
@@ -133,7 +134,7 @@ const MOTIVOS: Record<Exclude<MotivoNoFactura, null>, string> = {
 @Component({
   selector: 'app-fe-operacion',
   standalone: true,
-  imports: [FormsModule, LucideAngularModule, FeRangoComponent],
+  imports: [FormsModule, LucideAngularModule, FeRangoComponent, FeCertificadoNubexComponent],
   templateUrl: './fe-operacion.component.html',
   styleUrl: './fe-operacion.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -457,6 +458,19 @@ export class FeOperacionComponent {
     this.ejecutar('ambiente', this.api.guardarEmision(this.idNegocio(), { ambiente }), (v) => {
       this.aplicar(v);
       return `Ambiente cambiado a ${ambiente === 'PRODUCCION' ? 'producción' : 'pruebas'}.`;
+    });
+  }
+
+  /** Nubex entregó un certificado y quedó instalado: se relee la emisión y su ficha. */
+  alInstalarCertificado(): void {
+    const id = this.idNegocio();
+    this.api.getEmision(id).subscribe({
+      next: (v) => {
+        if (id !== this.idNegocio()) return;
+        this.aplicar(v);
+        this.cargarCertificado();
+      },
+      error: (e) => this.error.set(this.mensaje(e)),
     });
   }
 

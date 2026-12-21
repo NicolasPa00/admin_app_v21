@@ -699,6 +699,14 @@
             }
           </div>
         </details>
+
+        <!-- Pedirlo a Nubex: si el negocio aún no tiene certificado, o para renovarlo. -->
+        <app-fe-certificado-nubex
+          [idNegocio]="idNegocio()"
+          [esEmpresa]="esEmpresa()"
+          [tieneCredenciales]="!!v.config?.tiene_credenciales"
+          (instalado)="alInstalarCertificado()"
+        />
       }
 
       @default {

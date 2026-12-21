@@ -1,0 +1,214 @@
+// Pedir el certificado a Nubex. Tokens --color-* (consola), tarjeta .es-card y sellos del tema.
+.fcn {
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 20px;
+  }
+
+  &__cab {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  &__titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.25rem;
+    color: var(--color-text-primary);
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  &__ayuda,
+  &__nota {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  &__nota--aviso {
+    color: var(--color-warning);
+  }
+
+  &__nota--error {
+    color: var(--color-error);
+  }
+
+  &__msg {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius-pieza);
+    font-size: var(--font-size-sm);
+
+    &--error {
+      background: color-mix(in srgb, var(--color-error) 10%, transparent);
+      color: var(--color-error);
+    }
+
+    &--ok {
+      background: color-mix(in srgb, var(--color-success) 10%, transparent);
+      color: var(--color-success);
+    }
+
+    &--info {
+      background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+      color: var(--color-text-secondary);
+    }
+  }
+
+  &__form,
+  &__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  &__panel {
+    padding: 0.75rem;
+    border-radius: var(--radius-pieza);
+    background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
+  }
+
+  &__fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  &__campo {
+    display: flex;
+    flex: 1 1 180px;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+  }
+
+  &__input {
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pieza);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    font-family: var(--font-family);
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+
+    &:focus {
+      border-color: var(--color-primary);
+      outline: none;
+      box-shadow: var(--focus-campo);
+    }
+  }
+
+  &__archivos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 0.6rem;
+  }
+
+  &__archivo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.65rem 0.75rem;
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-pieza);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &:focus-within {
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  &__check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    color: var(--color-text-primary);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    cursor: pointer;
+
+    input {
+      margin-top: 0.15rem;
+    }
+  }
+
+  &__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.85rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-capa);
+  }
+
+  &__item-cab {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+  }
+
+  &__reemplazo {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: var(--font-size-sm);
+  }
+
+  &__spin {
+    animation: fcn-girar 0.9s linear infinite;
+  }
+}
+
+@keyframes fcn-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
