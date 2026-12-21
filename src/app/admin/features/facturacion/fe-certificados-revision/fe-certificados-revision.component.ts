@@ -81,6 +81,17 @@ export class FeCertificadosRevisionComponent implements OnInit {
   }
 
   resuelta(s: SolicitudEnRevision, r: ResultadoRevision): void {
+    if (r.accion === 'no_salio') {
+      this.aviso.set(null);
+      this.error.set(
+        `La solicitud de ${s.negocio_nombre} no salió: ${r.mensaje} El negocio la ve como «No se pudo emitir» y puede enviarla de nuevo.`,
+      );
+      this.solicitudes.update((l) => l.filter((x) => x.id_solicitud !== s.id_solicitud));
+      this.cambio.emit(r);
+      this.cargar(false);
+      return;
+    }
+    this.error.set(null);
     this.aviso.set(
       r.accion === 'aprobada'
         ? `La solicitud de ${s.negocio_nombre} salió para la entidad de certificación${r.solicitud.es_prueba ? ' (de prueba)' : ''}.`

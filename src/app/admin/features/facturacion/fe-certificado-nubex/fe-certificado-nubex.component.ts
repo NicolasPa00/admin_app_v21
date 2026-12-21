@@ -283,6 +283,14 @@ export class FeCertificadoNubexComponent {
 
   /** Se aprobó o se devolvió desde aquí: se dice y se vuelve a leer. */
   trasRevision(r: ResultadoRevision): void {
+    if (r.accion === 'no_salio') {
+      this.aviso.set(null);
+      this.error.set(
+        `No salió: ${r.mensaje} El negocio la ve como «No se pudo emitir» y puede enviarla de nuevo.`,
+      );
+      this.cargar(this.idNegocio(), false);
+      return;
+    }
     this.error.set(null);
     this.aviso.set(
       r.accion === 'aprobada'

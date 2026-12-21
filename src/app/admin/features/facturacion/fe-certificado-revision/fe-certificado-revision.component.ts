@@ -52,8 +52,24 @@ export type TonoHallazgo = 'bloqueo' | 'advertencia' | 'ok';
 
 /** Lo que pasó con la solicitud, para que quien la contiene vuelva a leer y lo diga. */
 export interface ResultadoRevision {
-  accion: 'aprobada' | 'devuelta';
+  /** `no_salio`: se aprobó pero el proveedor la rechazó (o no contestó): ya no está en revisión. */
+  accion: 'aprobada' | 'devuelta' | 'no_salio';
   solicitud: SolicitudCertificado;
+  /** Con `no_salio`, el porqué, listo para enseñarlo. */
+  mensaje?: string;
+}
+
+/**
+ * Códigos con los que aprobar falla DESPUÉS de que la solicitud dejó la revisión: el proveedor la
+ * rechazó (`NUBEX_*`, queda «fallida» y sin documentos), no contestó (`CERT_SIN_CONFIRMAR`) u
+ * otra pestaña ya la resolvió (`CERT_NO_EN_REVISION`). Con ellos la tarjeta no puede quedarse en
+ * la cola como si nada: sus documentos ya no existen y volver a aprobar solo daría otro error.
+ */
+export function salioDeRevision(code: unknown): boolean {
+  return (
+    typeof code === 'string' &&
+    (code.startsWith('NUBEX_') || code === 'CERT_SIN_CONFIRMAR' || code === 'CERT_NO_EN_REVISION')
+  );
 }
 
 /**
@@ -174,7 +190,15 @@ export class FeCertificadoRevisionComponent {
     this.empezar();
     this.api.aprobar(s.id_negocio, s.id_solicitud, this.pruebaEfectiva()).subscribe({
       next: (r) => this.terminar('aprobada', r),
-      error: (e) => this.fallar(e),
+      error: (e) => {
+        if (e instanceof HttpErrorResponse && salioDeRevision(e.error?.code)) {
+          this.trabajando.set(false);
+          this.cerrar();
+          this.resuelta.emit({ accion: 'no_salio', solicitud: s, mensaje: this.mensaje(e) });
+          return;
+        }
+        this.fallar(e);
+      },
     });
   }
 
