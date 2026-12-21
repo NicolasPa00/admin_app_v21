@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -10,7 +11,7 @@ import {
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { map } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
-import { AlertCircle, Check, KeyRound, Loader2, Save, Lock } from '../../../../core/icons/phosphor';
+import { AlertCircle, Check, KeyRound, Loader2, Save } from '../../../../core/icons/phosphor';
 
 import { environment } from '../../../../../environments/environment';
 import { ApiResponse } from '../../../../auth/models/auth.models';
@@ -89,7 +90,7 @@ export const TONO_ESTADO: Record<EstadoHabilitacion, 'neutral' | 'info' | 'succe
     {
       provide: LUCIDE_ICONS,
       multi: true,
-      useValue: new LucideIconProvider({ AlertCircle, Check, KeyRound, Loader2, Save, Lock }),
+      useValue: new LucideIconProvider({ AlertCircle, Check, KeyRound, Loader2, Save }),
     },
   ],
   templateUrl: './fe-habilitacion.component.html',
@@ -99,6 +100,11 @@ export class FeHabilitacionComponent {
   private readonly http = inject(HttpClient);
 
   readonly idNegocio = input.required<number>();
+  /**
+   * Qué documento se enseña (la pantalla de Facturación tiene una pestaña para cada uno); null,
+   * los dos.
+   */
+  readonly documento = input<DocumentoHabilitacion | null>(null);
 
   protected readonly NOMBRE = NOMBRE_DOCUMENTO;
   protected readonly TEXTO_ESTADO = TEXTO_ESTADO;
@@ -110,6 +116,12 @@ export class FeHabilitacionComponent {
     'SUSPENDIDO',
   ];
   protected readonly lista = signal<Habilitacion[]>([]);
+  protected readonly visibles = computed(() => {
+    const doc = this.documento();
+    return doc ? this.lista().filter((h) => h.documento === doc) : this.lista();
+  });
+  /** Numeración de la nómina: prefijo y rango los elige el empleador (sin resolución de la DIAN). */
+  protected readonly numeracionNomina = signal({ prefijo: 'NE', desde: '1', hasta: '' });
   protected readonly formularios = signal<Record<DocumentoHabilitacion, Formulario>>({
     DS: { software_id: '', pin: '', test_set_id: '', ambiente: 'PRUEBAS' },
     NOMINA: { software_id: '', pin: '', test_set_id: '', ambiente: 'PRUEBAS' },
@@ -202,6 +214,29 @@ export class FeHabilitacionComponent {
       this.url(this.idNegocio(), `/${doc}/estado`),
       { estado },
       `${NOMBRE_DOCUMENTO[doc]}: ${TEXTO_ESTADO[estado].toLowerCase()}.`,
+    );
+  }
+
+  protected campoNomina(clave: 'prefijo' | 'desde' | 'hasta', valor: string): void {
+    this.numeracionNomina.update((n) => ({ ...n, [clave]: valor }));
+  }
+
+  protected registrarNumeracionNomina(): void {
+    const n = this.numeracionNomina();
+    const desde = Number(n.desde);
+    const hasta = Number(n.hasta);
+    if (!Number.isInteger(desde) || !Number.isInteger(hasta) || desde < 1 || hasta < desde) {
+      this.error.set(
+        'Escribe un rango válido: «desde» y «hasta» enteros, y «hasta» mayor o igual.',
+      );
+      return;
+    }
+    this.ejecutar(
+      'nomina-numeracion',
+      'put',
+      `${environment.apiUrl}/negocios/${this.idNegocio()}/facturacion-electronica/nomina/numeracion`,
+      { prefijo: n.prefijo.trim().toUpperCase(), desde, hasta },
+      'Numeración de la nómina guardada y en uso.',
     );
   }
 

@@ -1,4 +1,4 @@
-// Habilitación DS / Nómina (solo super admin). Piel B como «Emisión» (`.feo`): `.es-card`, sellos
+// Documento soporte / Nómina (solo super admin), cada uno en su pestaña de Facturación. Piel B como «Emisión» (`.feo`): `.es-card`, sellos
 // y el segmentado del tema para el estado. A 390 px las tarjetas y los campos se apilan.
 .feh {
   display: flex;
@@ -6,20 +6,11 @@
   gap: 12px;
   min-width: 0;
 
-  // Cabecera de sección fuera de tarjeta, como «Emisión»: 32 px de aire con lo de arriba.
+  // Cabecera de la pestaña, como las de Emisión (`.feo__cab`): h2 18/700 y qué es, en 14 gris.
   &__head {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    margin-top: 8px; /* + los 24 px de la página = 32 */
-  }
-
-  // La misma cabecera que «Emisión»: 18/700 y el sello neutral a la derecha.
-  &__title-fila {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 10px;
+    gap: 4px;
   }
 
   &__title {
@@ -28,21 +19,6 @@
     font-size: 1.125rem;
     font-weight: 700;
     letter-spacing: -0.01em;
-  }
-
-  // Una marca, no un botón (igual que en «Emisión»).
-  &__solo {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin-left: auto;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    color: var(--color-text-muted);
-
-    lucide-icon {
-      display: flex;
-    }
   }
 
   &__sub {

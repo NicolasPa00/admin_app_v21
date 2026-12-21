@@ -4,18 +4,32 @@
 -->
 <section class="feh" aria-labelledby="feh-titulo">
   <header class="feh__head">
-    <div class="feh__title-fila">
-      <h2 class="feh__title" id="feh-titulo">Habilitación DS / Nómina</h2>
-      <span class="feh__solo">
-        <lucide-icon name="lock" [size]="14" aria-hidden="true" />
-        Solo super admin
-      </span>
-    </div>
-    <p class="feh__sub">
-      El documento soporte y la nómina electrónica se habilitan ante la DIAN aparte de la factura:
-      otro Software ID, su PIN y su set de pruebas. Nacen apagados; en pruebas emiten en el ambiente
-      de habilitación; activos, en producción.
-    </p>
+    @switch (documento()) {
+      @case ('DS') {
+        <h2 class="feh__title" id="feh-titulo">Documento soporte</h2>
+        <p class="feh__sub">
+          Respalda las compras a quien no factura (un proveedor informal, por ejemplo). La DIAN lo
+          habilita aparte de la factura: tiene su propio Software ID, su PIN y su set de pruebas.
+          Nace apagado; en pruebas emite en el ambiente de habilitación y activo, en producción.
+        </p>
+      }
+      @case ('NOMINA') {
+        <h2 class="feh__title" id="feh-titulo">Nómina electrónica</h2>
+        <p class="feh__sub">
+          El pago a los empleados, reportado a la DIAN cada mes. Se habilita aparte de la factura:
+          tiene su propio Software ID, su PIN y su set de pruebas. Nace apagada; en pruebas emite en
+          el ambiente de habilitación y activa, en producción.
+        </p>
+      }
+      @default {
+        <h2 class="feh__title" id="feh-titulo">Documento soporte y nómina</h2>
+        <p class="feh__sub">
+          Se habilitan ante la DIAN aparte de la factura: otro Software ID, su PIN y su set de
+          pruebas. Nacen apagados; en pruebas emiten en el ambiente de habilitación; activos, en
+          producción.
+        </p>
+      }
+    }
   </header>
 
   @if (error(); as texto) {
@@ -37,7 +51,7 @@
     </p>
   } @else {
     <div class="feh__rejilla">
-      @for (h of lista(); track h.documento) {
+      @for (h of visibles(); track h.documento) {
         @let f = formularios()[h.documento];
         <article class="feh__card es-card">
           <!-- El estado lo dice (y lo cambia) el segmentado de abajo: sin un sello que lo repita. -->
@@ -152,7 +166,8 @@
               <h4>Numeración del documento soporte</h4>
               <p class="feh__sub">
                 DS: el rango autorizado por la DIAN (resolución y vigencia). NAS: el de las notas de
-                ajuste, que pone el negocio. Se usa en «Rangos de numeración» de arriba.
+                ajuste, que pone el negocio. Los rangos registrados se ven en la pestaña
+                «Numeración».
               </p>
               <div class="feh__campos">
                 <label class="feh__campo feh__campo--fila">
@@ -231,6 +246,55 @@
                   (click)="registrarRango()"
                 >
                   Registrar rango
+                </button>
+              </div>
+            </div>
+          }
+
+          @if (h.documento === 'NOMINA') {
+            <div class="feh__rango">
+              <h4>Numeración de la nómina</h4>
+              <p class="feh__sub">
+                Prefijo y rango los elige el empleador: la DIAN no autoriza esta numeración ni le
+                pone vencimiento. Guardarla la deja en uso; se ve en la pestaña «Numeración».
+              </p>
+              <div class="feh__campos">
+                <label class="feh__campo">
+                  <span>Prefijo</span>
+                  <input
+                    type="text"
+                    maxlength="10"
+                    [value]="numeracionNomina().prefijo"
+                    (input)="campoNomina('prefijo', $any($event.target).value)"
+                  />
+                </label>
+                <label class="feh__campo">
+                  <span>Desde</span>
+                  <input
+                    type="number"
+                    min="1"
+                    [value]="numeracionNomina().desde"
+                    (input)="campoNomina('desde', $any($event.target).value)"
+                  />
+                </label>
+                <label class="feh__campo">
+                  <span>Hasta</span>
+                  <input
+                    type="number"
+                    min="1"
+                    [value]="numeracionNomina().hasta"
+                    (input)="campoNomina('hasta', $any($event.target).value)"
+                  />
+                </label>
+              </div>
+              <div class="feh__acciones">
+                <button
+                  type="button"
+                  class="btn btn--secondary"
+                  [disabled]="!!ocupado()"
+                  (click)="registrarNumeracionNomina()"
+                >
+                  Guardar numeración
                 </button>
               </div>
             </div>
