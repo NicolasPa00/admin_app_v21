@@ -43,12 +43,23 @@ export class BandejaService {
   private readonly http = inject(HttpClient);
   private readonly API = environment.apiUrl;
 
-  getConversaciones(filtros: { id_negocio?: number; solo_escaladas?: boolean; limite?: number } = {}):
-    Observable<BandejaListado> {
+  getConversaciones(
+    filtros: {
+      id_negocio?: number;
+      solo_escaladas?: boolean;
+      /** «Ventana cerrada»: esperaban y ya pasaron las 24 h (2026-11-20). */
+      solo_vencidas?: boolean;
+      limite?: number;
+      /** Búsqueda en el servidor por lo que se habló, nombre o teléfono (2026-11-20). */
+      q?: string;
+    } = {},
+  ): Observable<BandejaListado> {
     let params = new HttpParams();
     if (filtros.limite) params = params.set('limite', `${filtros.limite}`);
     if (filtros.id_negocio) params = params.set('id_negocio', `${filtros.id_negocio}`);
     if (filtros.solo_escaladas) params = params.set('solo_escaladas', 'true');
+    if (filtros.solo_vencidas) params = params.set('solo_vencidas', 'true');
+    if (filtros.q?.trim()) params = params.set('q', filtros.q.trim().slice(0, 100));
 
     return this.http
       .get<ApiResponse<BandejaListado>>(`${this.API}/intelligence/bandeja/conversaciones`, {
@@ -152,10 +163,16 @@ export class BandejaService {
    * Manda una foto, video, audio o documento, con un pie opcional. Como `responder`, toma la
    * conversación. El servidor lo sube a WhatsApp y no guarda copia.
    */
-  enviarArchivo(id: string, archivo: File, texto?: string): Observable<RespuestaEncolada | null> {
+  enviarArchivo(
+    id: string,
+    archivo: File,
+    texto?: string,
+    responderA?: string | null,
+  ): Observable<RespuestaEncolada | null> {
     const datos = new FormData();
     datos.append('archivo', archivo, archivo.name);
     if (texto?.trim()) datos.append('texto', texto.trim());
+    if (responderA) datos.append('responder_a', responderA);
     return this.http
       .post<ApiResponse<RespuestaEncolada>>(
         `${this.API}/intelligence/bandeja/conversaciones/${id}/archivo`,
@@ -214,12 +231,18 @@ export class BandejaService {
    * Responde a mano — y con ello **toma la conversación**: el asistente deja de contestar en
    * ella, para siempre. No es un efecto secundario del envío, es la decisión de ADR-023: si se
    * prometió una persona, contesta una persona.
+   *
+   * `responderA`: el `id_mensaje` del hilo al que se responde; en WhatsApp sale citándolo.
    */
-  responder(id: string, texto: string): Observable<RespuestaEncolada | null> {
+  responder(
+    id: string,
+    texto: string,
+    responderA?: string | null,
+  ): Observable<RespuestaEncolada | null> {
     return this.http
       .post<ApiResponse<RespuestaEncolada>>(
         `${this.API}/intelligence/bandeja/conversaciones/${id}/responder`,
-        { texto },
+        responderA ? { texto, responder_a: responderA } : { texto },
       )
       .pipe(map((res) => res.data ?? null));
   }
