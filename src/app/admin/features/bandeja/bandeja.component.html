@@ -274,24 +274,6 @@
           <span class="bdj__contador bdj__contador--alerta">{{ escaladas() }}</span>
         }
       </button>
-      <!-- «Ventana cerrada» (2026-11-20): esperaban y pasaron las 24 h. Ya no se les puede
-           escribir, así que no cuentan como «Esperan respuesta»; quedan aquí hasta «Ya me ocupé»
-           o hasta que el cliente vuelva a escribir. Solo sale si hay alguna. -->
-      @if (vencidas() > 0 || soloVencidas()) {
-        <button
-          type="button"
-          class="ui-filtro"
-          [class.ui-filtro--on]="soloVencidas()"
-          [attr.aria-pressed]="soloVencidas()"
-          title="Esperaban respuesta y pasaron las 24 horas: WhatsApp ya no deja escribirles."
-          (click)="alternarVencidas()"
-        >
-          Ventana cerrada
-          @if (vencidas() > 0) {
-            <span class="bdj__contador">{{ vencidas() }}</span>
-          }
-        </button>
-      }
     </div>
 
     <div class="bdj__scroll">
@@ -314,9 +296,7 @@
               ? 'Nada coincide con esa búsqueda.'
               : soloEscaladas()
                 ? 'Nada esperando respuesta. Todo lo lleva el asistente.'
-                : soloVencidas()
-                  ? 'Ninguna quedó con la ventana cerrada sin respuesta.'
-                  : 'Todavía no hay conversaciones.'
+                : 'Todavía no hay conversaciones.'
           }}
         </p>
       } @else {
@@ -384,14 +364,6 @@
                       >
                         <lucide-icon name="user" [size]="11" aria-hidden="true" />
                         La llevas tú
-                      </span>
-                    }
-                    @if (c.ventana_vencida && c.estado !== 'bloqueada') {
-                      <span
-                        class="bdj__item-vencida"
-                        title="Esperaba respuesta y pasaron las 24 horas"
-                      >
-                        Ventana cerrada
                       </span>
                     }
                     <!-- Cuánto queda para contestar con texto libre (2026-11-10). Cerrada, no se
