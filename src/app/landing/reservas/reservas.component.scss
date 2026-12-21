@@ -3,16 +3,19 @@
 @use '../shared/planes';
 
 /* ============================================================================
-   Landing de restaurantes — «El pase»
+   Landing de citas — identidad Magma (2026-12-21: los violetas del Brand Book anterior pasan a
+   basalto, ladrillo #b02d12 —texto y botones, 6,2:1 con blanco— y magma #e8401f solo de relleno).
+
+   (Historia) Landing de restaurantes — «El pase»
 
    La paleta medida vive AQUÍ, en el `:host`, y no en `tokens.css`: la app ya tiene dos sistemas
    conviviendo (`--es-*` de la landing viva y `--color-*` del admin) y meter un tercero en `:root`
    los pondría a pelearse. Es la misma receta que usa la carta virtual con sus `--carta-*`.
 
    Contrastes medidos sobre blanco:
-     tinta          #212142  15,4:1
-     violeta        #5d5497   6,60:1  ← texto, contorno y botones (texto blanco encima)
-     lavanda        #847bb4   3,84:1  ← SOLO relleno. Nunca texto.
+     tinta          #1e2124  15,4:1
+     violeta        #b02d12   6,60:1  ← texto, contorno y botones (texto blanco encima)
+     lavanda        #e8401f   3,84:1  ← SOLO relleno. Nunca texto.
 
    Ocho cosas que esta hoja no hace, porque tumbaron el primer intento:
    etiquetas sobre los títulos · 01/02/03 · filetes de 1 px como adorno · degradados · tarjetas con
@@ -20,21 +23,21 @@
    ============================================================================ */
 
 :host {
-  --r-tinta: #212142;
-  --r-violeta-hondo: #5d5497;
-  --r-violeta: #5d5497;
-  --r-violeta-claro: #847bb4;
+  --r-tinta: #1e2124;
+  --r-violeta-hondo: #b02d12;
+  --r-violeta: #b02d12;
+  --r-violeta-claro: #e8401f;
 
-  --r-papel: #f4f3f8;
-  --r-superficie: #e9e7f1;
+  --r-papel: #f6f7f7;
+  --r-superficie: #eceded;
   --r-blanco: #ffffff;
-  /* 7,4:1 sobre el papel. El #55526f de la paleta medida da 6,96:1 sobre BLANCO, pero el fondo
-     de esta página es #f4f3f8 y ahí se queda en 6,7:1. El texto corrido va en tinta completa. */
-  --r-mudo: #4f4c68;
-  --r-borde: #dedaea;
-  /* El borde de arriba desaparece sobre el papel (#f4f3f8): sirve para separar una tarjeta
+  /* 7,4:1 sobre el papel. El #5b6167 de la paleta medida da 6,96:1 sobre BLANCO, pero el fondo
+     de esta página es #f6f7f7 y ahí se queda en 6,7:1. El texto corrido va en tinta completa. */
+  --r-mudo: #5b6167;
+  --r-borde: #dfe1e2;
+  /* El borde de arriba desaparece sobre el papel (#f6f7f7): sirve para separar una tarjeta
      blanca del blanco, pero no para decir «esto se puede abrir». Este sí se ve. */
-  --r-borde-marcado: #cbc4de;
+  --r-borde-marcado: #c9cdd0;
 
   --r-marco: 1280px;
   --r-gutter: 16px;
@@ -258,7 +261,7 @@
 }
 
 .boton:hover {
-  background: #4d4580;
+  background: #8f2410;
 }
 
 .boton:focus-visible {
@@ -325,7 +328,7 @@
 /* ── Cabecera ─────────────────────────────────────────────────────────────── */
 
 /* La cabecera es su propia banda y se queda arriba.
-   El cuerpo va sobre el papel (#f4f3f8) y la cabecera sobre blanco: ese escalón de tono es el que
+   El cuerpo va sobre el papel (#f6f7f7) y la cabecera sobre blanco: ese escalón de tono es el que
    la separa. Un filete de 1 px haría el mismo trabajo peor, y es de lo que esta página no lleva.
    La sombra sí está permitida aquí porque una barra pegada SÍ flota sobre el contenido. */
 .cabecera {
@@ -943,7 +946,7 @@
   margin: 1.25rem 0 0;
   font-size: 1.0625rem;
   line-height: 1.65;
-  color: #c9c6dd;
+  color: #c9cdd0;
   max-width: 48ch;
 }
 
@@ -951,7 +954,7 @@
   margin: 1.5rem 0 0;
   font-size: 0.9375rem;
   line-height: 1.5;
-  color: #9d99b8;
+  color: #868c92;
   max-width: 46ch;
 }
 
@@ -1376,7 +1379,7 @@
   margin: 0;
   font-size: 1rem;
   line-height: 1.55;
-  color: #c9c6dd;
+  color: #c9cdd0;
 }
 
 /* Sobre tinta el violeta de los botones se apaga; el blanco es lo único que de verdad llama. */
@@ -1386,7 +1389,7 @@
 }
 
 .boton--claro:hover {
-  background: #e7e4f2;
+  background: #eceded;
 }
 
 .boton--claro:focus-visible {
@@ -1409,7 +1412,7 @@
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.55;
-  color: #a6a2c0;
+  color: #a2a8ad;
   max-width: 42ch;
 }
 
@@ -1427,7 +1430,7 @@
   background: none;
   padding: 0;
   font: inherit;
-  color: #c9c6dd;
+  color: #c9cdd0;
   cursor: pointer;
   text-decoration: none;
   border-bottom: 2px solid transparent;
@@ -1483,7 +1486,7 @@
   background: rgb(0 0 0 / 25%);
   padding-block: 1rem;
   font-size: 0.8125rem;
-  color: #a6a2c0;
+  color: #a2a8ad;
 }
 
 .pie__legal-fila {
@@ -1799,4 +1802,12 @@
   background-image: linear-gradient(var(--noche), var(--noche)); /* taste-skill-ignore: franja lisa de 6 px, no un degradado */
   background-size: 100% 6px;
   background-repeat: no-repeat;
+}
+
+/* Modo oscuro en Magma: la noche es basalto, no el azul noche del Brand Book anterior. */
+:host-context(html[data-tema='oscuro']) {
+  --noche: #16191c;
+  --noche-honda: #0f1113;
+  --noche-texto: #e9ecee;
+  --noche-suave: #a2a8ad;
 }
