@@ -405,8 +405,8 @@
         <header class="feo__cab">
           <h2 class="feo__cab-titulo">Certificado digital</h2>
           <p class="feo__cab-sub">
-            Con él se firma cada documento que se envía a la DIAN. Lo emite una entidad de
-            certificación (Camerfirma, GSE, Andes…) a nombre del negocio y vence cada año.
+            Con él se firma cada documento que va a la DIAN. Está a nombre del negocio y se renueva
+            cada año.
           </p>
         </header>
 
@@ -420,7 +420,10 @@
             @if (c.legible) {
               <article class="es-card feo__card feo__cert">
                 <header class="feo__cert-cab">
-                  <div>
+                  <span class="feo__icono feo__icono--ok" aria-hidden="true">
+                    <lucide-icon name="badge-check" [size]="22"></lucide-icon>
+                  </span>
+                  <div class="feo__cert-quien">
                     <p class="feo__cert-rotulo">Titular</p>
                     <p class="feo__cert-titular">
                       {{ c.titular || 'Sin nombre en el certificado' }}
@@ -583,130 +586,244 @@
                     c.error ||
                       'Puede que el archivo esté dañado o que la contraseña no sea la suya.'
                   }}
-                  Vuelve a cargarlo abajo.
+                  Vuelve a cargarlo en «Cambiar o renovar el certificado».
                 </span>
               </div>
             }
           }
         }
 
-        <details class="feo__card feo__paso es-card" [open]="!v.config?.tiene_credenciales">
-          <summary class="feo__paso-resumen">
-            <h3 class="feo__card-title">
-              {{
-                v.config?.tiene_credenciales
-                  ? 'Reemplazar el certificado y el software'
-                  : 'Cargar el certificado y el software'
-              }}
-            </h3>
-            @if (v.config?.tiene_credenciales) {
-              <span class="es-sello es-sello--success">
-                <lucide-icon name="check" [size]="13" aria-hidden="true"></lucide-icon> Guardado
-              </span>
-              <span class="feo__paso-nota">Se guardan cifradas.</span>
-            }
-            <lucide-icon
-              class="feo__paso-flecha"
-              name="chevron-down"
-              [size]="18"
-              aria-hidden="true"
-            ></lucide-icon>
-          </summary>
-
-          <p class="feo__ayuda">
-            Emite el <strong>emisor propio de EscalApp</strong>: firma con el certificado del
-            negocio y transmite directo a la DIAN, sin costo por documento. Hace falta el
-            certificado de firma del <strong>negocio</strong> (.p12 o .pfx) con su contraseña, y lo
-            que el portal de habilitación de la DIAN asignó al registrar «Software propio»: el
-            identificador del software y el PIN que se eligió.
-          </p>
-          <div class="feo__grid">
-            <div class="feo__campo">
-              <span id="feo-p12-etiqueta">Certificado (.p12 / .pfx)</span>
-              <div class="feo__archivo-fila">
-                <label class="btn btn--secondary feo__archivo-btn">
-                  <lucide-icon name="upload" [size]="16" aria-hidden="true"></lucide-icon>
-                  Elegir certificado
-                  <input
-                    class="visualmente-oculto"
-                    type="file"
-                    accept=".p12,.pfx,application/x-pkcs12"
-                    name="feo-p12"
-                    aria-labelledby="feo-p12-etiqueta"
-                    (change)="leerCertificado($event)"
-                  />
-                </label>
-                <small class="feo__nota">{{
-                  archivoCertificado() || 'Ningún archivo elegido'
-                }}</small>
-              </div>
-            </div>
-            <label class="feo__campo">
-              <span>Clave del certificado</span>
-              <input
-                class="feo__input"
-                type="password"
-                autocomplete="new-password"
-                name="feo-clave-p12"
-                [ngModel]="credencialesPropio().clave_certificado"
-                (ngModelChange)="credencialPropio('clave_certificado', $event)"
-              />
-            </label>
-            <label class="feo__campo">
-              <span>Identificador del software (DIAN)</span>
-              <input
-                class="feo__input"
-                autocomplete="off"
-                name="feo-software-id"
-                [ngModel]="credencialesPropio().software_id"
-                (ngModelChange)="credencialPropio('software_id', $event)"
-              />
-            </label>
-            <label class="feo__campo">
-              <span>PIN del software</span>
-              <input
-                class="feo__input"
-                type="password"
-                autocomplete="off"
-                name="feo-pin"
-                [ngModel]="credencialesPropio().pin"
-                (ngModelChange)="credencialPropio('pin', $event)"
-              />
-            </label>
-          </div>
-
-          <div class="feo__acciones">
-            <button
-              type="button"
-              class="btn feo__guardar"
-              [class.btn--primary]="credencialesCompletas()"
-              [class.btn--secondary]="!credencialesCompletas()"
-              [disabled]="!credencialesCompletas() || ocupado() !== null"
-              [attr.aria-describedby]="credencialesCompletas() ? null : 'feo-guardar-ayuda'"
-              (click)="guardarCredenciales()"
-            >
-              <lucide-icon
-                [name]="ocupado() === 'credenciales' ? 'loader-2' : 'save'"
-                [size]="16"
-                [class.feo__spin]="ocupado() === 'credenciales'"
-              ></lucide-icon>
-              {{ v.config?.tiene_credenciales ? 'Reemplazar certificado' : 'Guardar certificado' }}
-            </button>
-            @if (!credencialesCompletas()) {
-              <p class="feo__guardar-ayuda" id="feo-guardar-ayuda">
-                Elige el certificado y escribe su clave, el identificador y el PIN del software.
-              </p>
-            }
-          </div>
-        </details>
-
-        <!-- Pedirlo a Nubex: si el negocio aún no tiene certificado, o para renovarlo. -->
+        <!-- Las solicitudes envuelven el selector: lo que está en trámite se ve arriba de él. -->
         <app-fe-certificado-nubex
           [idNegocio]="idNegocio()"
           [esEmpresa]="esEmpresa()"
           [tieneCredenciales]="!!v.config?.tiene_credenciales"
+          [mostrarFormulario]="
+            (!v.config?.tiene_credenciales || cambiandoCertificado()) &&
+            modoCertificado() === 'solicitar'
+          "
+          (cerrar)="modoCertificado.set(null)"
           (instalado)="alInstalarCertificado()"
-        />
+        >
+          @if (v.config?.tiene_credenciales) {
+            <button
+              type="button"
+              class="feo__cambiar"
+              aria-controls="feo-cert-opciones"
+              [attr.aria-expanded]="cambiandoCertificado()"
+              (click)="alternarCambioCertificado()"
+            >
+              <span class="feo__icono feo__icono--suave" aria-hidden="true">
+                <lucide-icon name="refresh-cw" [size]="18"></lucide-icon>
+              </span>
+              <span class="feo__cambiar-texto">
+                <span class="feo__cambiar-titulo">Cambiar o renovar el certificado</span>
+                <span class="feo__cambiar-linea">Sube otro o solicita uno nuevo.</span>
+              </span>
+              <lucide-icon
+                class="feo__cambiar-flecha"
+                name="chevron-down"
+                [size]="18"
+                aria-hidden="true"
+              ></lucide-icon>
+            </button>
+          }
+
+          @if (!v.config?.tiene_credenciales || cambiandoCertificado()) {
+            <div class="feo__cert-opciones" id="feo-cert-opciones">
+              <fieldset
+                class="feo__selector"
+                role="radiogroup"
+                aria-labelledby="feo-selector-titulo"
+              >
+                <legend class="visualmente-oculto" id="feo-selector-titulo">
+                  ¿Qué quieres hacer?
+                </legend>
+                <label class="feo__opcion" [class.feo__opcion--on]="modoCertificado() === 'subir'">
+                  <input
+                    type="radio"
+                    class="visualmente-oculto"
+                    name="feo-modo-certificado"
+                    value="subir"
+                    [checked]="modoCertificado() === 'subir'"
+                    (change)="elegirModoCertificado('subir')"
+                  />
+                  <span class="feo__icono" aria-hidden="true">
+                    <lucide-icon name="key-round" [size]="22"></lucide-icon>
+                  </span>
+                  <span class="feo__opcion-texto">
+                    <span class="feo__opcion-titulo">Ya tengo mi certificado</span>
+                    <span class="feo__opcion-linea"
+                      >Súbelo con su clave y el software de la DIAN.</span
+                    >
+                  </span>
+                  <span class="feo__opcion-marca" aria-hidden="true">
+                    <lucide-icon name="check" [size]="14"></lucide-icon>
+                  </span>
+                </label>
+                <label
+                  class="feo__opcion"
+                  [class.feo__opcion--on]="modoCertificado() === 'solicitar'"
+                >
+                  <input
+                    type="radio"
+                    class="visualmente-oculto"
+                    name="feo-modo-certificado"
+                    value="solicitar"
+                    [checked]="modoCertificado() === 'solicitar'"
+                    (change)="elegirModoCertificado('solicitar')"
+                  />
+                  <span class="feo__icono" aria-hidden="true">
+                    <lucide-icon name="shield-check" [size]="22"></lucide-icon>
+                  </span>
+                  <span class="feo__opcion-texto">
+                    <span class="feo__opcion-titulo">Solicitar un certificado</span>
+                    <span class="feo__opcion-linea"
+                      >EscalApp lo tramita con los PDF del titular.</span
+                    >
+                  </span>
+                  <span class="feo__opcion-marca" aria-hidden="true">
+                    <lucide-icon name="check" [size]="14"></lucide-icon>
+                  </span>
+                </label>
+              </fieldset>
+
+              @if (modoCertificado() === 'subir') {
+                <article
+                  class="es-card feo__card feo__subir-cert"
+                  aria-labelledby="feo-subir-titulo"
+                >
+                  <header class="feo__cab-card">
+                    <span class="feo__icono" aria-hidden="true">
+                      <lucide-icon name="upload" [size]="20"></lucide-icon>
+                    </span>
+                    <div class="feo__cab-card-texto">
+                      <h3 class="feo__card-title" id="feo-subir-titulo">Subir el certificado</h3>
+                      <p class="feo__cab-card-sub">
+                        El archivo del negocio con su clave, y el software que asignó la DIAN.
+                      </p>
+                    </div>
+                    @if (v.config?.tiene_credenciales) {
+                      <span class="es-sello es-sello--suave es-sello--info"
+                        >Reemplaza el actual</span
+                      >
+                    }
+                  </header>
+
+                  <label
+                    class="feo__zona"
+                    [class.feo__zona--lista]="!!archivoCertificado()"
+                    [class.feo__zona--encima]="arrastrandoP12()"
+                    (dragover)="sobreZonaCertificado($event)"
+                    (dragleave)="arrastrandoP12.set(false)"
+                    (drop)="soltarCertificado($event)"
+                  >
+                    <span class="feo__zona-icono" aria-hidden="true">
+                      <lucide-icon
+                        [name]="archivoCertificado() ? 'circle-check' : 'key-round'"
+                        [size]="20"
+                      ></lucide-icon>
+                    </span>
+                    <span class="feo__zona-texto">
+                      <span class="feo__zona-titulo" id="feo-p12-etiqueta"
+                        >Certificado (.p12 o .pfx)</span
+                      >
+                      <span class="feo__zona-pista">{{
+                        archivoCertificado() || 'Arrastra el archivo aquí o elígelo'
+                      }}</span>
+                    </span>
+                    <span class="feo__zona-accion">{{
+                      archivoCertificado() ? 'Cambiar' : 'Elegir archivo'
+                    }}</span>
+                    <input
+                      class="visualmente-oculto"
+                      type="file"
+                      accept=".p12,.pfx,application/x-pkcs12"
+                      name="feo-p12"
+                      aria-labelledby="feo-p12-etiqueta"
+                      (change)="leerCertificado($event)"
+                    />
+                  </label>
+
+                  <div class="feo__grid">
+                    <label class="feo__campo">
+                      <span>Clave del certificado</span>
+                      <input
+                        class="feo__input"
+                        type="password"
+                        autocomplete="new-password"
+                        name="feo-clave-p12"
+                        [ngModel]="credencialesPropio().clave_certificado"
+                        (ngModelChange)="credencialPropio('clave_certificado', $event)"
+                      />
+                    </label>
+                    <label class="feo__campo">
+                      <span>Identificador del software (DIAN)</span>
+                      <input
+                        class="feo__input"
+                        autocomplete="off"
+                        name="feo-software-id"
+                        [ngModel]="credencialesPropio().software_id"
+                        (ngModelChange)="credencialPropio('software_id', $event)"
+                      />
+                    </label>
+                    <label class="feo__campo">
+                      <span>PIN del software</span>
+                      <input
+                        class="feo__input"
+                        type="password"
+                        autocomplete="off"
+                        name="feo-pin"
+                        [ngModel]="credencialesPropio().pin"
+                        (ngModelChange)="credencialPropio('pin', $event)"
+                      />
+                    </label>
+                  </div>
+                  <p class="feo__nota-cert">
+                    Firma el emisor propio de EscalApp, directo a la DIAN y sin costo por documento.
+                    El identificador y el PIN salen del registro de «Software propio» en el portal
+                    de habilitación. Todo se guarda cifrado.
+                  </p>
+
+                  <div class="feo__acciones">
+                    <button
+                      type="button"
+                      class="btn feo__guardar"
+                      [class.btn--primary]="credencialesCompletas()"
+                      [class.btn--secondary]="!credencialesCompletas()"
+                      [disabled]="!credencialesCompletas() || ocupado() !== null"
+                      [attr.aria-describedby]="credencialesCompletas() ? null : 'feo-guardar-ayuda'"
+                      (click)="guardarCredenciales()"
+                    >
+                      <lucide-icon
+                        [name]="ocupado() === 'credenciales' ? 'loader-2' : 'save'"
+                        [size]="16"
+                        [class.feo__spin]="ocupado() === 'credenciales'"
+                      ></lucide-icon>
+                      {{
+                        v.config?.tiene_credenciales
+                          ? 'Reemplazar certificado'
+                          : 'Guardar certificado'
+                      }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn--ghost"
+                      (click)="modoCertificado.set(null)"
+                    >
+                      Cancelar
+                    </button>
+                    @if (!credencialesCompletas()) {
+                      <p class="feo__guardar-ayuda" id="feo-guardar-ayuda">
+                        Falta el archivo, su clave, el identificador o el PIN.
+                      </p>
+                    }
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </app-fe-certificado-nubex>
       }
 
       @default {

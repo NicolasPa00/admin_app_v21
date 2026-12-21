@@ -1,410 +1,551 @@
-<!-- Pedir el certificado a Nubex (Camerfirma) desde aquí, sin trámite por fuera. -->
-<section class="fcn" aria-labelledby="fcn-titulo">
-  <article class="es-card fcn__card">
-    <header class="fcn__cab">
-      <div>
-        <h3 class="fcn__titulo" id="fcn-titulo">
-          <lucide-icon name="shield-check" [size]="18"></lucide-icon>
-          Pedir el certificado a Nubex
-        </h3>
-        <p class="fcn__ayuda">
-          Se suben los PDF del titular, Nubex lo tramita con Camerfirma y EscalApp lo recibe y lo
-          guarda cifrado. Tarda de 1 a 48 horas hábiles.
-        </p>
-      </div>
-      @if (soloPruebas()) {
-        <span class="es-sello es-sello--warning">Modo de pruebas</span>
-      }
-    </header>
+<!-- Solicitudes de certificado (solo super admin). El selector de la pestaña llega proyectado
+     entre la solicitud en curso y el formulario, para que lo que está en trámite vaya arriba. -->
+<section class="fcn" aria-label="Solicitudes de certificado">
+  @if (error(); as e) {
+    <p class="fcn__msg fcn__msg--error" role="alert">
+      <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true"></lucide-icon>{{ e }}
+    </p>
+  }
+  @if (aviso(); as a) {
+    <p class="fcn__msg fcn__msg--ok" role="status">
+      <lucide-icon name="circle-check" [size]="16" aria-hidden="true"></lucide-icon>{{ a }}
+    </p>
+  }
 
-    @if (error(); as e) {
-      <p class="fcn__msg fcn__msg--error" role="alert">
-        <lucide-icon name="triangle-alert" [size]="16"></lucide-icon>{{ e }}
-      </p>
-    }
-    @if (aviso(); as a) {
-      <p class="fcn__msg fcn__msg--ok" role="status">
-        <lucide-icon name="circle-check" [size]="16"></lucide-icon>{{ a }}
-      </p>
-    }
-
-    @if (cargando()) {
-      <p class="fcn__ayuda">
-        <lucide-icon name="loader-2" [size]="16" class="fcn__spin"></lucide-icon> Cargando…
-      </p>
-    } @else if (!configurado()) {
-      <p class="fcn__msg fcn__msg--info">
-        <lucide-icon name="info" [size]="16"></lucide-icon>
-        La integración con Nubex no está configurada en el servidor (NUBEX_API_KEY y
-        NUBEX_HOUSE_CODE).
-      </p>
-    } @else {
-      @if (!abierto()) {
-        <div class="fcn__acciones">
-          <button
-            type="button"
-            class="btn btn--primary"
-            [disabled]="enTramite()"
-            (click)="abierto.set(true)"
-          >
-            <lucide-icon name="send" [size]="16"></lucide-icon>
-            Solicitar certificado
-          </button>
-          @if (enTramite()) {
-            <span class="fcn__nota">Ya hay una solicitud en trámite.</span>
+  <!-- ── La solicitud que sigue viva, con sus pasos ── -->
+  @if (enCurso(); as s) {
+    <article class="es-card fcn__curso" aria-labelledby="fcn-curso-titulo">
+      <header class="fcn__cab">
+        <span class="fcn__icono" aria-hidden="true">
+          <lucide-icon [name]="s.puede_instalar ? 'download' : 'clock'" [size]="20"></lucide-icon>
+        </span>
+        <div class="fcn__cab-texto">
+          <h3 class="fcn__titulo" id="fcn-curso-titulo">
+            {{ s.puede_instalar ? 'Tu certificado llegó' : 'Solicitud en curso' }}
+          </h3>
+          <p class="fcn__sub">
+            {{ textoOperacion(s) }} · {{ textoTipo(s.tipo) }} ·
+            {{ s.vigencia_meses === 24 ? '2 años' : '1 año' }}
+          </p>
+        </div>
+        <div class="fcn__sellos">
+          <span class="es-sello" [class]="'es-sello es-sello--' + tonoEstado(s.estado)">{{
+            textoEstado(s.estado)
+          }}</span>
+          @if (s.es_prueba) {
+            <span class="es-sello es-sello--suave es-sello--warning">Prueba</span>
           }
         </div>
+      </header>
+
+      <ol class="fcn__pasos" aria-label="Avance de la solicitud">
+        @for (p of pasos(s); track p.texto) {
+          <li class="fcn__paso" [class]="'fcn__paso fcn__paso--' + p.estado">
+            <span class="fcn__paso-marca" aria-hidden="true">
+              @switch (p.estado) {
+                @case ('hecho') {
+                  <lucide-icon name="check" [size]="14"></lucide-icon>
+                }
+                @case ('error') {
+                  <lucide-icon name="x" [size]="14"></lucide-icon>
+                }
+                @case ('actual') {
+                  <span class="fcn__paso-punto"></span>
+                }
+              }
+            </span>
+            <span class="fcn__paso-texto">{{ p.texto }}</span>
+            <span class="visualmente-oculto">
+              {{
+                p.estado === 'hecho'
+                  ? '(hecho)'
+                  : p.estado === 'actual'
+                    ? '(en curso)'
+                    : p.estado === 'error'
+                      ? '(con problema)'
+                      : '(pendiente)'
+              }}
+            </span>
+          </li>
+        }
+      </ol>
+
+      <ng-container *ngTemplateOutlet="detalle; context: { $implicit: s }" />
+      <ng-container *ngTemplateOutlet="acciones; context: { $implicit: s }" />
+    </article>
+  }
+
+  <ng-content />
+
+  <!-- ── Formulario de solicitud: solo si se eligió «Solicitar un certificado» ── -->
+  @if (mostrarFormulario()) {
+    <article class="es-card fcn__card" aria-labelledby="fcn-titulo">
+      <header class="fcn__cab">
+        <span class="fcn__icono" aria-hidden="true">
+          <lucide-icon name="shield-check" [size]="20"></lucide-icon>
+        </span>
+        <div class="fcn__cab-texto">
+          <h3 class="fcn__titulo" id="fcn-titulo">Datos del titular</h3>
+          <p class="fcn__sub">
+            Con el RUT y la cédula del titular. Llega en 1 a 48 horas hábiles y se guarda cifrado.
+          </p>
+        </div>
+        @if (soloPruebas() && configurado()) {
+          <div class="fcn__sellos">
+            <span class="es-sello es-sello--warning">Modo de pruebas</span>
+          </div>
+        }
+      </header>
+
+      @if (cargando()) {
+        <p class="fcn__nota fcn__cargando">
+          <lucide-icon
+            name="loader-2"
+            [size]="16"
+            class="fcn__spin"
+            aria-hidden="true"
+          ></lucide-icon>
+          Cargando…
+        </p>
+      } @else if (!configurado()) {
+        <p class="fcn__msg fcn__msg--info">
+          <lucide-icon name="info" [size]="16" aria-hidden="true"></lucide-icon>
+          Solicitar certificados desde aquí todavía no está activo en el servidor.
+        </p>
+      } @else if (enCurso()) {
+        <p class="fcn__msg fcn__msg--info">
+          <lucide-icon name="info" [size]="16" aria-hidden="true"></lucide-icon>
+          Ya hay una solicitud en curso: arriba ves cómo va. Cuando termine puedes pedir otra.
+        </p>
       } @else {
         <form class="fcn__form" (ngSubmit)="enviar()">
+          <fieldset class="fcn__grupo">
+            <legend class="fcn__grupo-titulo">Tipo de certificado</legend>
+            <div class="fcn__chips">
+              @for (t of tipos; track t[0]) {
+                <label class="fcn__chip" [class.fcn__chip--on]="tipo() === t[0]">
+                  <input
+                    type="radio"
+                    class="visualmente-oculto"
+                    name="fcn-tipo"
+                    [value]="t[0]"
+                    [checked]="tipo() === t[0]"
+                    (change)="tipo.set(t[0])"
+                  />
+                  {{ t[1] }}
+                </label>
+              }
+            </div>
+          </fieldset>
+
           <div class="fcn__fila">
-            <label class="fcn__campo">
-              Tipo de certificado
-              <select
-                class="fcn__input"
-                name="tipo"
-                [ngModel]="tipo()"
-                (ngModelChange)="tipo.set($event)"
-              >
-                @for (t of tipos; track t[0]) {
-                  <option [value]="t[0]">{{ t[1] }}</option>
+            <fieldset class="fcn__grupo">
+              <legend class="fcn__grupo-titulo">Vigencia</legend>
+              <div class="fcn__chips">
+                @for (m of [12, 24]; track m) {
+                  <label class="fcn__chip" [class.fcn__chip--on]="vigencia() === m">
+                    <input
+                      type="radio"
+                      class="visualmente-oculto"
+                      name="fcn-vigencia"
+                      [value]="m"
+                      [checked]="vigencia() === m"
+                      (change)="vigencia.set(m === 24 ? 24 : 12)"
+                    />
+                    {{ m === 24 ? '2 años' : '1 año' }}
+                  </label>
                 }
-              </select>
-            </label>
+              </div>
+            </fieldset>
             <label class="fcn__campo">
-              Vigencia
-              <select
-                class="fcn__input"
-                name="vigencia"
-                [ngModel]="vigencia()"
-                (ngModelChange)="vigencia.set(+$event === 24 ? 24 : 12)"
-              >
-                <option [ngValue]="12">1 año</option>
-                <option [ngValue]="24">2 años</option>
-              </select>
-            </label>
-            <label class="fcn__campo">
-              Correo del titular (opcional)
+              <span>Correo del titular <span class="fcn__opcional">(opcional)</span></span>
               <input
                 class="fcn__input"
                 type="email"
                 name="correo"
                 autocomplete="off"
+                placeholder="titular@correo.com"
                 [ngModel]="correo()"
                 (ngModelChange)="correo.set($event)"
               />
             </label>
           </div>
 
-          <div class="fcn__archivos">
-            <label class="fcn__archivo">
-              <lucide-icon name="file-text" [size]="16"></lucide-icon>
-              <span>{{ rut()?.name || 'RUT (PDF)' }}</span>
-              <input
-                type="file"
-                accept="application/pdf,.pdf"
-                class="sr-only"
-                (change)="elegirArchivo('rut', $event)"
+          <fieldset class="fcn__grupo">
+            <legend class="fcn__grupo-titulo">Documentos del titular</legend>
+            <div class="fcn__zonas">
+              <ng-container
+                *ngTemplateOutlet="
+                  zona;
+                  context: { cual: 'rut', titulo: 'RUT', pista: 'PDF actualizado', archivo: rut() }
+                "
               />
-            </label>
-            <label class="fcn__archivo">
-              <lucide-icon name="file-text" [size]="16"></lucide-icon>
-              <span>{{ cedula()?.name || 'Cédula, las dos caras en un PDF' }}</span>
-              <input
-                type="file"
-                accept="application/pdf,.pdf"
-                class="sr-only"
-                (change)="elegirArchivo('cedula', $event)"
+              <ng-container
+                *ngTemplateOutlet="
+                  zona;
+                  context: {
+                    cual: 'cedula',
+                    titulo: 'Cédula',
+                    pista: 'Las dos caras en un PDF',
+                    archivo: cedula(),
+                  }
+                "
               />
-            </label>
-            @if (pideCamara()) {
-              <label class="fcn__archivo">
-                <lucide-icon name="file-text" [size]="16"></lucide-icon>
-                <span>{{ camara()?.name || 'Cámara de Comercio (máx. 30 días)' }}</span>
-                <input
-                  type="file"
-                  accept="application/pdf,.pdf"
-                  class="sr-only"
-                  (change)="elegirArchivo('camara', $event)"
+              @if (pideCamara()) {
+                <ng-container
+                  *ngTemplateOutlet="
+                    zona;
+                    context: {
+                      cual: 'camara',
+                      titulo: 'Cámara de Comercio',
+                      pista: 'Expedida hace 30 días o menos',
+                      archivo: camara(),
+                    }
+                  "
                 />
-              </label>
-            }
-          </div>
-          <p class="fcn__nota">
-            Solo PDF, hasta 20 MB cada uno. Los documentos se envían a Nubex y EscalApp no los
-            guarda.
-          </p>
+              }
+            </div>
+            <p class="fcn__nota">Solo PDF, hasta 20 MB. EscalApp los reenvía y no los guarda.</p>
+          </fieldset>
 
-          <label class="fcn__check">
-            <input
-              type="checkbox"
-              name="autorizacion"
-              [ngModel]="autorizacion()"
-              (ngModelChange)="autorizacion.set($event)"
-            />
-            El titular autorizó enviar su RUT, su cédula y su Cámara de Comercio a Nubex y a
-            Camerfirma para emitir su certificado digital (Ley 1581).
-          </label>
-          <label class="fcn__check">
-            <input
-              type="checkbox"
-              name="prueba"
-              [disabled]="soloPruebas()"
-              [ngModel]="soloPruebas() || esPrueba()"
-              (ngModelChange)="esPrueba.set($event)"
-            />
-            Solicitud de prueba (Nubex la valida pero no la radica ni la cobra)
-          </label>
+          <div class="fcn__checks">
+            <label class="fcn__check fcn__check--fuerte">
+              <input
+                type="checkbox"
+                name="autorizacion"
+                [ngModel]="autorizacion()"
+                (ngModelChange)="autorizacion.set($event)"
+              />
+              <span>
+                El titular autoriza a EscalApp a enviar su RUT, su cédula y su Cámara de Comercio a
+                la entidad de certificación aliada para emitir su certificado digital (Ley 1581).
+              </span>
+            </label>
+            <label class="fcn__check">
+              <input
+                type="checkbox"
+                name="prueba"
+                [disabled]="soloPruebas()"
+                [ngModel]="soloPruebas() || esPrueba()"
+                (ngModelChange)="esPrueba.set($event)"
+              />
+              <span>Solicitud de prueba: se valida, pero no se radica ni se cobra.</span>
+            </label>
+          </div>
 
           <div class="fcn__acciones">
             <button type="submit" class="btn btn--primary" [disabled]="!puedeEnviar()">
               @if (enviando()) {
-                <lucide-icon name="loader-2" [size]="16" class="fcn__spin"></lucide-icon> Enviando…
+                <lucide-icon
+                  name="loader-2"
+                  [size]="16"
+                  class="fcn__spin"
+                  aria-hidden="true"
+                ></lucide-icon>
+                Enviando…
               } @else {
-                <lucide-icon name="send" [size]="16"></lucide-icon> Enviar a Nubex
+                <lucide-icon name="send" [size]="16" aria-hidden="true"></lucide-icon> Enviar
+                solicitud
               }
             </button>
             <button
               type="button"
-              class="btn btn--secondary"
+              class="btn btn--ghost"
               [disabled]="enviando()"
-              (click)="abierto.set(false)"
+              (click)="cerrar.emit()"
             >
               Cancelar
             </button>
+            @if (!puedeEnviar() && !enviando()) {
+              <span class="fcn__nota"
+                >Sube los documentos y marca la autorización del titular.</span
+              >
+            }
           </div>
         </form>
       }
+    </article>
+  }
 
-      @if (solicitudes().length) {
-        <ul class="fcn__lista" aria-label="Solicitudes de certificado">
-          @for (s of solicitudes(); track s.id_solicitud) {
-            <li class="fcn__item">
-              <div class="fcn__item-cab">
-                <strong
-                  >{{ textoOperacion(s) }} · {{ textoTipo(s.tipo) }} ·
-                  {{ s.vigencia_meses === 24 ? '2 años' : '1 año' }}</strong
-                >
-                <span class="es-sello" [class]="'es-sello es-sello--' + tonoEstado(s.estado)">{{
-                  textoEstado(s.estado)
-                }}</span>
-                @if (s.es_prueba) {
-                  <span class="es-sello es-sello--suave es-sello--warning">Prueba</span>
-                }
-                @if (s.instalado_en) {
-                  <span class="es-sello es-sello--suave es-sello--success">Instalado</span>
-                }
-              </div>
-              <p class="fcn__nota">
-                {{ s.titular_nombre || 'Titular por leer' }}
-                @if (s.titular_documento) {
-                  · {{ s.titular_documento }}
-                }
-                · pedido el {{ fecha(s.creado_en) }}
-                @if (s.certificado_hasta) {
-                  · vence el {{ fecha(s.certificado_hasta) }}
-                }
-              </p>
-              @if (s.revision_camara) {
-                <p class="fcn__nota fcn__nota--aviso">
-                  Nubex revisa a mano la fecha de la Cámara de Comercio.
-                </p>
+  <!-- ── Historial: solo si hay algo más que la solicitud en curso ── -->
+  @if (historial().length) {
+    <article class="es-card fcn__card fcn__historial" aria-labelledby="fcn-historial-titulo">
+      <h3 class="fcn__titulo fcn__titulo--chico" id="fcn-historial-titulo">
+        Solicitudes
+        <span class="fcn__cuenta">{{ historial().length }}</span>
+      </h3>
+      <ul class="fcn__lista">
+        @for (s of historial(); track s.id_solicitud) {
+          <li class="fcn__item">
+            <div class="fcn__item-cab">
+              <strong class="fcn__item-titulo"
+                >{{ textoOperacion(s) }} · {{ textoTipo(s.tipo) }} ·
+                {{ s.vigencia_meses === 24 ? '2 años' : '1 año' }}</strong
+              >
+              <span class="es-sello" [class]="'es-sello es-sello--' + tonoEstado(s.estado)">{{
+                textoEstado(s.estado)
+              }}</span>
+              @if (s.es_prueba) {
+                <span class="es-sello es-sello--suave es-sello--warning">Prueba</span>
               }
-              @if (s.reemplazo_pendiente) {
-                <p class="fcn__nota fcn__nota--aviso">Nubex pide corregir un documento.</p>
+              @if (s.instalado_en) {
+                <span class="es-sello es-sello--suave es-sello--success">Instalado</span>
               }
-              @if (s.mensaje_error) {
-                <p class="fcn__nota fcn__nota--error">{{ s.mensaje_error }}</p>
-              }
-
-              <div class="fcn__acciones">
-                @if (
-                  s.abierta ||
-                  (s.certificado_listo === false &&
-                    (s.estado === 'emitida' || s.estado === 'entregada'))
-                ) {
-                  <button
-                    type="button"
-                    class="btn btn--secondary btn--sm"
-                    [disabled]="trabajando() === s.id_solicitud"
-                    (click)="actualizar(s)"
-                  >
-                    <lucide-icon name="refresh-cw" [size]="14"></lucide-icon> Actualizar
-                  </button>
-                }
-                @if (s.reemplazo_pendiente) {
-                  <button
-                    type="button"
-                    class="btn btn--secondary btn--sm"
-                    [disabled]="trabajando() === s.id_solicitud"
-                    (click)="verReemplazos(s)"
-                  >
-                    <lucide-icon name="upload" [size]="14"></lucide-icon> Corregir documento
-                  </button>
-                }
-                @if (s.puede_instalar) {
-                  <button
-                    type="button"
-                    class="btn btn--primary btn--sm"
-                    [disabled]="trabajando() === s.id_solicitud"
-                    (click)="
-                      instalando.set(instalando() === s.id_solicitud ? null : s.id_solicitud)
-                    "
-                  >
-                    <lucide-icon name="download" [size]="14"></lucide-icon> Instalar en la emisión
-                  </button>
-                }
-                @if (s.puede_renovar) {
-                  <button
-                    type="button"
-                    class="btn btn--secondary btn--sm"
-                    (click)="renovando.set(renovando() === s.id_solicitud ? null : s.id_solicitud)"
-                  >
-                    <lucide-icon name="rotate-ccw" [size]="14"></lucide-icon> Renovar
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn--ghost btn--sm"
-                    (click)="revocando.set(revocando() === s.id_solicitud ? null : s.id_solicitud)"
-                  >
-                    <lucide-icon name="ban" [size]="14"></lucide-icon> Revocar
-                  </button>
-                }
-              </div>
-
-              @if (instalando() === s.id_solicitud) {
-                <div class="fcn__panel">
-                  @if (tieneCredenciales()) {
-                    <p class="fcn__nota">
-                      Reemplaza el certificado actual y conserva el Software ID y el PIN.
-                    </p>
-                  } @else {
-                    <div class="fcn__fila">
-                      <label class="fcn__campo"
-                        >Software ID (DIAN)
-                        <input
-                          class="fcn__input"
-                          name="sw"
-                          autocomplete="off"
-                          [ngModel]="softwareId()"
-                          (ngModelChange)="softwareId.set($event)"
-                        />
-                      </label>
-                      <label class="fcn__campo"
-                        >PIN del software
-                        <input
-                          class="fcn__input"
-                          name="pin"
-                          type="password"
-                          autocomplete="new-password"
-                          [ngModel]="pin()"
-                          (ngModelChange)="pin.set($event)"
-                        />
-                      </label>
-                    </div>
-                  }
-                  <div class="fcn__acciones">
-                    <button
-                      type="button"
-                      class="btn btn--primary btn--sm"
-                      [disabled]="trabajando() === s.id_solicitud"
-                      (click)="instalar(s)"
-                    >
-                      Confirmar instalación
-                    </button>
-                  </div>
-                </div>
-              }
-
-              @if (renovando() === s.id_solicitud) {
-                <div class="fcn__panel">
-                  @if (s.tipo !== 'persona_natural') {
-                    <label class="fcn__archivo">
-                      <lucide-icon name="file-text" [size]="16"></lucide-icon>
-                      <span>{{
-                        camaraRenovar()?.name || 'Cámara de Comercio nueva (máx. 30 días)'
-                      }}</span>
-                      <input
-                        type="file"
-                        accept="application/pdf,.pdf"
-                        class="sr-only"
-                        (change)="elegirArchivo('camaraRenovar', $event)"
-                      />
-                    </label>
-                  }
-                  <p class="fcn__nota">Nubex conserva el tipo y la vigencia del original.</p>
-                  <div class="fcn__acciones">
-                    <button
-                      type="button"
-                      class="btn btn--primary btn--sm"
-                      [disabled]="trabajando() === s.id_solicitud"
-                      (click)="renovar(s)"
-                    >
-                      Enviar renovación
-                    </button>
-                  </div>
-                </div>
-              }
-
-              @if (revocando() === s.id_solicitud) {
-                <div class="fcn__panel">
-                  <label class="fcn__campo"
-                    >Motivo de la revocatoria
-                    <textarea
-                      class="fcn__input"
-                      rows="2"
-                      maxlength="500"
-                      name="motivo"
-                      [ngModel]="motivo()"
-                      (ngModelChange)="motivo.set($event)"
-                    ></textarea>
-                  </label>
-                  <p class="fcn__nota fcn__nota--aviso">
-                    Revocar anula el certificado: el negocio deja de poder firmar con él.
-                  </p>
-                  <div class="fcn__acciones">
-                    <button
-                      type="button"
-                      class="btn btn--peligro btn--sm"
-                      [disabled]="trabajando() === s.id_solicitud"
-                      (click)="revocar(s)"
-                    >
-                      Confirmar revocatoria
-                    </button>
-                  </div>
-                </div>
-              }
-
-              @if (reemplazosDe() === s.id_solicitud) {
-                <div class="fcn__panel">
-                  @for (r of reemplazos(); track r.id) {
-                    <div class="fcn__reemplazo">
-                      <span
-                        ><strong>{{ textoDocumento(r.document) }}</strong> —
-                        {{ r.note || 'sin indicaciones' }}</span
-                      >
-                      @if (r.state === 'solicitado') {
-                        <label class="btn btn--secondary btn--sm">
-                          <lucide-icon name="upload" [size]="14"></lucide-icon> Subir PDF corregido
-                          <input
-                            type="file"
-                            accept="application/pdf,.pdf"
-                            class="sr-only"
-                            (change)="subirReemplazo(s, r, $event)"
-                          />
-                        </label>
-                      } @else {
-                        <span class="fcn__nota">{{ r.state }}</span>
-                      }
-                    </div>
-                  } @empty {
-                    <p class="fcn__nota">Nubex no tiene documentos pendientes por corregir.</p>
-                  }
-                </div>
-              }
-            </li>
-          }
-        </ul>
-      }
-    }
-  </article>
+            </div>
+            <ng-container *ngTemplateOutlet="detalle; context: { $implicit: s }" />
+            <ng-container *ngTemplateOutlet="acciones; context: { $implicit: s }" />
+          </li>
+        }
+      </ul>
+    </article>
+  }
 </section>
+
+<!-- Zona para soltar o elegir un PDF: icono, nombre con su marca y «Cambiar». -->
+<ng-template #zona let-cual="cual" let-titulo="titulo" let-pista="pista" let-archivo="archivo">
+  <label
+    class="fcn__zona"
+    [class.fcn__zona--lista]="!!archivo"
+    [class.fcn__zona--encima]="arrastrando() === cual"
+    (dragover)="sobreZona(cual, $event)"
+    (dragleave)="arrastrando.set(null)"
+    (drop)="soltarArchivo(cual, $event)"
+  >
+    <span class="fcn__zona-icono" aria-hidden="true">
+      <lucide-icon [name]="archivo ? 'circle-check' : 'file-text'" [size]="20"></lucide-icon>
+    </span>
+    <span class="fcn__zona-texto">
+      <span class="fcn__zona-titulo">{{ titulo }}</span>
+      <span class="fcn__zona-pista">{{ archivo ? archivo.name : pista }}</span>
+    </span>
+    <span class="fcn__zona-accion">{{ archivo ? 'Cambiar' : 'Elegir PDF' }}</span>
+    <input
+      type="file"
+      accept="application/pdf,.pdf"
+      class="visualmente-oculto"
+      [attr.aria-label]="titulo + ' (PDF)'"
+      (change)="elegirArchivo(cual, $event)"
+    />
+  </label>
+</ng-template>
+
+<!-- Titular, fechas y avisos de una solicitud. -->
+<ng-template #detalle let-s>
+  <p class="fcn__nota">
+    {{ s.titular_nombre || 'Titular por leer' }}
+    @if (s.titular_documento) {
+      · {{ s.titular_documento }}
+    }
+    · pedida el {{ fecha(s.creado_en) }}
+    @if (s.certificado_hasta) {
+      · vence el {{ fecha(s.certificado_hasta) }}
+    }
+  </p>
+  @if (s.revision_camara) {
+    <p class="fcn__nota fcn__nota--aviso">
+      La entidad revisa a mano la fecha de la Cámara de Comercio.
+    </p>
+  }
+  @if (s.reemplazo_pendiente) {
+    <p class="fcn__nota fcn__nota--aviso">La entidad pide corregir un documento.</p>
+  }
+  @if (s.mensaje_error) {
+    <p class="fcn__nota fcn__nota--error">{{ s.mensaje_error }}</p>
+  }
+</ng-template>
+
+<!-- Acciones de una solicitud y sus paneles (instalar, renovar, revocar, corregir). -->
+<ng-template #acciones let-s>
+  <div class="fcn__acciones">
+    @if (s.puede_instalar) {
+      <button
+        type="button"
+        class="btn btn--primary btn--sm"
+        [disabled]="trabajando() === s.id_solicitud"
+        [attr.aria-expanded]="instalando() === s.id_solicitud"
+        (click)="instalando.set(instalando() === s.id_solicitud ? null : s.id_solicitud)"
+      >
+        <lucide-icon name="download" [size]="14" aria-hidden="true"></lucide-icon> Instalar en la
+        emisión
+      </button>
+    }
+    @if (
+      s.abierta ||
+      (s.certificado_listo === false && (s.estado === 'emitida' || s.estado === 'entregada'))
+    ) {
+      <button
+        type="button"
+        class="btn btn--secondary btn--sm"
+        [disabled]="trabajando() === s.id_solicitud"
+        (click)="actualizar(s)"
+      >
+        <lucide-icon
+          name="refresh-cw"
+          [size]="14"
+          [class.fcn__spin]="trabajando() === s.id_solicitud"
+          aria-hidden="true"
+        ></lucide-icon>
+        Actualizar
+      </button>
+    }
+    @if (s.reemplazo_pendiente) {
+      <button
+        type="button"
+        class="btn btn--secondary btn--sm"
+        [disabled]="trabajando() === s.id_solicitud"
+        [attr.aria-expanded]="reemplazosDe() === s.id_solicitud"
+        (click)="verReemplazos(s)"
+      >
+        <lucide-icon name="upload" [size]="14" aria-hidden="true"></lucide-icon> Corregir documento
+      </button>
+    }
+    @if (s.puede_renovar) {
+      <button
+        type="button"
+        class="btn btn--secondary btn--sm"
+        [attr.aria-expanded]="renovando() === s.id_solicitud"
+        (click)="renovando.set(renovando() === s.id_solicitud ? null : s.id_solicitud)"
+      >
+        <lucide-icon name="rotate-ccw" [size]="14" aria-hidden="true"></lucide-icon> Renovar
+      </button>
+      <button
+        type="button"
+        class="btn btn--ghost btn--sm fcn__peligro"
+        [attr.aria-expanded]="revocando() === s.id_solicitud"
+        (click)="revocando.set(revocando() === s.id_solicitud ? null : s.id_solicitud)"
+      >
+        <lucide-icon name="ban" [size]="14" aria-hidden="true"></lucide-icon> Revocar
+      </button>
+    }
+  </div>
+
+  @if (instalando() === s.id_solicitud) {
+    <div class="fcn__panel">
+      @if (tieneCredenciales()) {
+        <p class="fcn__nota">Reemplaza el certificado actual y conserva el Software ID y el PIN.</p>
+      } @else {
+        <p class="fcn__nota">Es el primer certificado: escribe lo que asignó la DIAN.</p>
+        <div class="fcn__fila">
+          <label class="fcn__campo"
+            >Software ID (DIAN)
+            <input
+              class="fcn__input"
+              name="sw"
+              autocomplete="off"
+              [ngModel]="softwareId()"
+              (ngModelChange)="softwareId.set($event)"
+            />
+          </label>
+          <label class="fcn__campo"
+            >PIN del software
+            <input
+              class="fcn__input"
+              name="pin"
+              type="password"
+              autocomplete="new-password"
+              [ngModel]="pin()"
+              (ngModelChange)="pin.set($event)"
+            />
+          </label>
+        </div>
+      }
+      <div class="fcn__acciones">
+        <button
+          type="button"
+          class="btn btn--primary btn--sm"
+          [disabled]="trabajando() === s.id_solicitud"
+          (click)="instalar(s)"
+        >
+          Confirmar instalación
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (renovando() === s.id_solicitud) {
+    <div class="fcn__panel">
+      @if (s.tipo !== 'persona_natural') {
+        <ng-container
+          *ngTemplateOutlet="
+            zona;
+            context: {
+              cual: 'camaraRenovar',
+              titulo: 'Cámara de Comercio nueva',
+              pista: 'Expedida hace 30 días o menos',
+              archivo: camaraRenovar(),
+            }
+          "
+        />
+      }
+      <p class="fcn__nota">Se conservan el tipo y la vigencia del certificado original.</p>
+      <div class="fcn__acciones">
+        <button
+          type="button"
+          class="btn btn--primary btn--sm"
+          [disabled]="trabajando() === s.id_solicitud"
+          (click)="renovar(s)"
+        >
+          Enviar renovación
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (revocando() === s.id_solicitud) {
+    <div class="fcn__panel fcn__panel--peligro">
+      <label class="fcn__campo"
+        >Motivo de la revocatoria
+        <textarea
+          class="fcn__input"
+          rows="2"
+          maxlength="500"
+          name="motivo"
+          [ngModel]="motivo()"
+          (ngModelChange)="motivo.set($event)"
+        ></textarea>
+      </label>
+      <p class="fcn__nota fcn__nota--aviso">
+        Revocar anula el certificado: el negocio deja de poder firmar con él.
+      </p>
+      <div class="fcn__acciones">
+        <button
+          type="button"
+          class="btn btn--peligro btn--sm"
+          [disabled]="trabajando() === s.id_solicitud"
+          (click)="revocar(s)"
+        >
+          Confirmar revocatoria
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (reemplazosDe() === s.id_solicitud) {
+    <div class="fcn__panel">
+      @for (r of reemplazos(); track r.id) {
+        <div class="fcn__reemplazo">
+          <span
+            ><strong>{{ textoDocumento(r.document) }}</strong> —
+            {{ r.note || 'sin indicaciones' }}</span
+          >
+          @if (r.state === 'solicitado') {
+            <label class="btn btn--secondary btn--sm fcn__subir">
+              <lucide-icon name="upload" [size]="14" aria-hidden="true"></lucide-icon> Subir PDF
+              corregido
+              <input
+                type="file"
+                accept="application/pdf,.pdf"
+                class="visualmente-oculto"
+                (change)="subirReemplazo(s, r, $event)"
+              />
+            </label>
+          } @else {
+            <span class="fcn__nota">{{ r.state }}</span>
+          }
+        </div>
+      } @empty {
+        <p class="fcn__nota">No hay documentos pendientes por corregir.</p>
+      }
+    </div>
+  }
+</ng-template>

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 
 import { FacturacionService } from '../../../data-access/facturacion.service';
+import { CertificadosNubexService } from '../../../data-access/certificados-nubex.service';
 import { FeCertificadoInfo, FeVista } from '../../../models/facturacion.models';
 import { FeOperacionComponent, SeccionEmision } from './fe-operacion.component';
 
@@ -95,7 +96,15 @@ describe('FeOperacionComponent', () => {
     };
     TestBed.configureTestingModule({
       imports: [Anfitrion],
-      providers: [{ provide: FacturacionService, useValue: api }],
+      providers: [
+        { provide: FacturacionService, useValue: api },
+        {
+          provide: CertificadosNubexService,
+          useValue: {
+            listar: vi.fn(() => of({ solicitudes: [], configurado: true, solo_pruebas: true })),
+          },
+        },
+      ],
     });
   });
 
@@ -107,6 +116,25 @@ describe('FeOperacionComponent', () => {
     const el: HTMLElement = fixture.nativeElement;
     const cmp = fixture.debugElement.children[0]?.componentInstance as FeOperacionComponent;
     return { fixture, el, cmp };
+  }
+
+  /** Abre «Cambiar o renovar» (si hay certificado) y elige una de las dos puertas. */
+  function elegir(
+    fixture: ReturnType<typeof montar>['fixture'],
+    modo: 'subir' | 'solicitar',
+  ): HTMLElement {
+    const el: HTMLElement = fixture.nativeElement;
+    const cambiar = el.querySelector<HTMLButtonElement>('.feo__cambiar');
+    if (cambiar && cambiar.getAttribute('aria-expanded') !== 'true') {
+      cambiar.click();
+      fixture.detectChanges();
+    }
+    const radio = el.querySelector<HTMLInputElement>(
+      `input[name="feo-modo-certificado"][value="${modo}"]`,
+    );
+    radio!.click();
+    fixture.detectChanges();
+    return el;
   }
 
   it('no existe —ni pide nada al servidor— para quien no es super admin', () => {
@@ -123,7 +151,8 @@ describe('FeOperacionComponent', () => {
   });
 
   it('emite solo el emisor propio: no hay que elegir proveedor', () => {
-    const { el } = montar(true, 'certificado');
+    const { fixture } = montar(true, 'certificado');
+    const el = elegir(fixture, 'subir');
     expect(el.querySelector('input[name="feo-proveedor"]')).toBeNull();
     expect(el.textContent).toContain('emisor propio de EscalApp');
     expect(el.textContent).toContain('Identificador del software');
@@ -131,12 +160,13 @@ describe('FeOperacionComponent', () => {
   });
 
   it('nunca pinta credenciales guardadas: los campos nacen vacíos', () => {
-    const { el } = montar(true, 'certificado');
+    const { fixture } = montar(true, 'certificado');
+    const el = elegir(fixture, 'subir');
     const campos = Array.from(el.querySelectorAll<HTMLInputElement>('input[type="password"]'));
     // Clave del certificado y PIN del software (el PIN del tiquete POS va en «Qué se factura»).
     expect(campos).toHaveLength(2);
     expect(campos.every((c) => c.value === '')).toBe(true);
-    expect(el.textContent).toContain('Guardado');
+    expect(el.textContent).toContain('Reemplaza el actual');
     expect(el.textContent).not.toContain('S3creta!');
   });
 
@@ -163,6 +193,9 @@ describe('FeOperacionComponent', () => {
   it('sin credenciales guardadas solo ofrece cargarlas', () => {
     api['getEmision'].mockReturnValue(of(vista({ config: null, rangos: [] })));
     const { el, fixture } = montar(true, 'certificado');
+    expect(el.textContent).toContain('Ya tengo mi certificado');
+    expect(el.textContent).not.toContain('Guardar certificado');
+    elegir(fixture, 'subir');
     expect(el.textContent).toContain('Guardar certificado');
     expect(api['getCertificado']).not.toHaveBeenCalled();
     // Las demás pestañas mandan primero al certificado.
@@ -172,6 +205,53 @@ describe('FeOperacionComponent', () => {
     fixture.componentInstance.seccion.set('habilitacion');
     fixture.detectChanges();
     expect(el.textContent).not.toContain('Empezar a emitir');
+  });
+
+  describe('selector del certificado', () => {
+    beforeEach(() => api['getEmision'].mockReturnValue(of(vista({ config: null, rangos: [] }))));
+
+    it('sin certificado no abre nada: solo las dos opciones, ninguna elegida', () => {
+      const { el } = montar(true, 'certificado');
+      const radios = el.querySelectorAll<HTMLInputElement>('input[name="feo-modo-certificado"]');
+      expect(radios).toHaveLength(2);
+      expect(Array.from(radios).some((r) => r.checked)).toBe(false);
+      expect(el.querySelector('[role="radiogroup"]')).not.toBeNull();
+      expect(el.querySelector('input[name="feo-p12"]')).toBeNull();
+      expect(el.textContent).not.toContain('Enviar solicitud');
+    });
+
+    it('«Ya tengo mi certificado» muestra solo el formulario de subirlo', () => {
+      const { fixture } = montar(true, 'certificado');
+      const el = elegir(fixture, 'subir');
+      expect(el.querySelector('input[name="feo-p12"]')).not.toBeNull();
+      expect(el.textContent).not.toContain('Enviar solicitud');
+    });
+
+    it('«Solicitar un certificado» muestra solo el formulario de solicitud', () => {
+      const { fixture } = montar(true, 'certificado');
+      const el = elegir(fixture, 'solicitar');
+      expect(el.querySelector('input[name="feo-p12"]')).toBeNull();
+      expect(el.textContent).toContain('Enviar solicitud');
+      // Y se puede volver a la otra.
+      elegir(fixture, 'subir');
+      expect(el.querySelector('input[name="feo-p12"]')).not.toBeNull();
+      expect(el.textContent).not.toContain('Enviar solicitud');
+    });
+
+    it('con certificado guardado, el selector espera tras «Cambiar o renovar»', () => {
+      api['getEmision'].mockReturnValue(of(vista()));
+      const { el, fixture } = montar(true, 'certificado');
+      expect(el.querySelector('input[name="feo-modo-certificado"]')).toBeNull();
+      el.querySelector<HTMLButtonElement>('.feo__cambiar')!.click();
+      fixture.detectChanges();
+      expect(el.querySelectorAll('input[name="feo-modo-certificado"]')).toHaveLength(2);
+    });
+
+    it('no nombra a la entidad aliada en ningún texto', () => {
+      const { fixture } = montar(true, 'certificado');
+      const el = elegir(fixture, 'solicitar');
+      expect(el.textContent).not.toMatch(/Nubex|Camerfirma/);
+    });
   });
 
   it('activar pide confirmación antes de llamar al servidor', () => {

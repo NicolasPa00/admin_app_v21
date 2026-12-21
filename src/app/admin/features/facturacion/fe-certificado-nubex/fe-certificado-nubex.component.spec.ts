@@ -115,6 +115,48 @@ describe('FeCertificadoNubexComponent', () => {
     expect(avisado).toBe(true);
   });
 
+  it('sin elegir «Solicitar» no pinta el formulario; al elegirlo, sí', () => {
+    const { f } = montar();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.textContent).not.toContain('Enviar solicitud');
+    f.componentRef.setInput('mostrarFormulario', true);
+    f.detectChanges();
+    expect(el.textContent).toContain('Enviar solicitud');
+    expect(el.textContent).not.toMatch(/Nubex|Camerfirma/);
+  });
+
+  it('una solicitud en curso se destaca con sus pasos en lugar del formulario', () => {
+    const { f } = montar({
+      solicitudes: [fila({ estado: 'en_validacion', abierta: true, puede_instalar: false })],
+      configurado: true,
+      solo_pruebas: false,
+    });
+    f.componentRef.setInput('mostrarFormulario', true);
+    f.detectChanges();
+    const el: HTMLElement = f.nativeElement;
+    expect(el.textContent).toContain('Solicitud en curso');
+    expect(el.textContent).not.toContain('Enviar solicitud');
+    const pasos = Array.from(el.querySelectorAll('.fcn__paso')).map((p) => p.className);
+    expect(pasos[0]).toContain('fcn__paso--hecho');
+    expect(pasos[1]).toContain('fcn__paso--actual');
+    expect(pasos[3]).toContain('fcn__paso--pendiente');
+    // Sin más solicitudes no hay bloque de historial.
+    expect(el.querySelector('.fcn__historial')).toBeNull();
+  });
+
+  it('las demás solicitudes van en el bloque «Solicitudes»', () => {
+    const { f } = montar({
+      solicitudes: [
+        fila({ id_solicitud: 9, estado: 'revocada', puede_instalar: false, puede_renovar: false }),
+      ],
+      configurado: true,
+      solo_pruebas: false,
+    });
+    const el: HTMLElement = f.nativeElement;
+    expect(el.querySelector('.fcn__historial')?.textContent).toContain('Revocada');
+    expect(el.querySelector('.fcn__curso')).toBeNull();
+  });
+
   it('rechaza archivos que no son PDF', () => {
     const { c } = montar();
     const entrada = {

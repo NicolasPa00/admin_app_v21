@@ -9,24 +9,30 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import {
   Ban,
+  Check,
+  ChevronDown,
   CircleCheck,
   Clock,
   Download,
   FileText,
   Info,
+  KeyRound,
   Loader2,
   RefreshCw,
   RotateCcw,
+  Save,
   Send,
   ShieldCheck,
   TriangleAlert,
   Upload,
+  X,
 } from '../../../../core/icons/phosphor';
 
 import {
@@ -49,7 +55,7 @@ const ESTADOS: Record<string, { texto: string; tono: 'info' | 'warning' | 'succe
   emitida: { texto: 'Emitida', tono: 'success' },
   entregada: { texto: 'Entregada', tono: 'success' },
   rechazada: { texto: 'Rechazada', tono: 'error' },
-  error: { texto: 'Error en Nubex', tono: 'error' },
+  error: { texto: 'Error de la entidad', tono: 'error' },
   revocada: { texto: 'Revocada', tono: 'error' },
 };
 
@@ -58,6 +64,26 @@ const TIPOS: Record<TipoCertificado, string> = {
   persona_juridica: 'Persona jurídica',
   representacion_legal: 'Representación legal',
 };
+
+/** Los pasos que ve el usuario, sin la jerga de los estados de la entidad. */
+const PASOS = ['Enviada', 'En validación', 'Emitida', 'Instalada'] as const;
+/** Cuántos pasos lleva hechos cada estado (instalada se mira aparte, con `instalado_en`). */
+const AVANCE: Record<string, number> = {
+  enviando: 0,
+  sin_confirmar: 0,
+  fallida: 0,
+  recibida: 1,
+  en_validacion: 1,
+  enviada: 1,
+  rechazada: 1,
+  error: 1,
+  emitida: 3,
+  entregada: 3,
+};
+const FALLAS = new Set(['fallida', 'rechazada', 'error']);
+
+export type EstadoPaso = 'hecho' | 'actual' | 'pendiente' | 'error';
+export type ArchivoSolicitud = 'rut' | 'cedula' | 'camara' | 'camaraRenovar';
 
 const DOCUMENTOS: Record<string, string> = {
   rut: 'RUT',
@@ -74,28 +100,35 @@ const DOCUMENTOS: Record<string, string> = {
 @Component({
   selector: 'app-fe-certificado-nubex',
   standalone: true,
-  imports: [FormsModule, LucideAngularModule],
+  imports: [FormsModule, LucideAngularModule, NgTemplateOutlet],
   templateUrl: './fe-certificado-nubex.component.html',
   styleUrl: './fe-certificado-nubex.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Ojo: el selector que llega proyectado desde la Emisión lee los iconos de AQUÍ (el LUCIDE_ICONS
+  // más cercano tapa al de la Emisión), así que esta lista lleva también los suyos.
   providers: [
     {
       provide: LUCIDE_ICONS,
       multi: true,
       useValue: new LucideIconProvider({
         Ban,
+        Check,
+        ChevronDown,
         CircleCheck,
         Clock,
         Download,
         FileText,
         Info,
+        KeyRound,
         Loader2,
         RefreshCw,
         RotateCcw,
+        Save,
         Send,
         ShieldCheck,
         TriangleAlert,
         Upload,
+        X,
       }),
     },
   ],
@@ -110,6 +143,13 @@ export class FeCertificadoNubexComponent {
   readonly tieneCredenciales = input(false);
   /** Se instaló un certificado: la Emisión vuelve a leer su ficha. */
   readonly instalado = output<void>();
+  /**
+   * El usuario eligió «Solicitar un certificado» en el selector de la pestaña: solo entonces se
+   * pinta el formulario. La solicitud en curso y el historial se ven siempre que existan.
+   */
+  readonly mostrarFormulario = input(false);
+  /** «Cancelar» en el formulario: la pestaña vuelve al selector sin opción elegida. */
+  readonly cerrar = output<void>();
 
   readonly cargando = signal(true);
   readonly enviando = signal(false);
@@ -119,7 +159,8 @@ export class FeCertificadoNubexComponent {
   readonly solicitudes = signal<SolicitudCertificado[]>([]);
   readonly configurado = signal(false);
   readonly soloPruebas = signal(true);
-  readonly abierto = signal(false);
+  /** Zona de archivo sobre la que se arrastra un PDF, para pintarla activa. */
+  readonly arrastrando = signal<ArchivoSolicitud | null>(null);
 
   // Formulario de la solicitud nueva
   readonly tipo = signal<TipoCertificado>('persona_natural');
@@ -147,6 +188,22 @@ export class FeCertificadoNubexComponent {
   readonly enTramite = computed(() =>
     this.solicitudes().some((s) => s.abierta && s.operacion !== 'revocatoria'),
   );
+  /**
+   * La solicitud que todavía pide algo: va en trámite o ya llegó y falta instalarla. Se destaca
+   * arriba con sus pasos, en lugar del formulario de solicitar.
+   */
+  readonly enCurso = computed<SolicitudCertificado | null>(
+    () =>
+      this.solicitudes().find(
+        (s) =>
+          s.operacion !== 'revocatoria' && (s.abierta || (s.puede_instalar && !s.instalado_en)),
+      ) ?? null,
+  );
+  /** Todas las demás, en el bloque «Solicitudes». */
+  readonly historial = computed(() => {
+    const actual = this.enCurso();
+    return this.solicitudes().filter((s) => s !== actual);
+  });
   readonly puedeEnviar = computed(
     () =>
       this.configurado() &&
@@ -190,13 +247,29 @@ export class FeCertificadoNubexComponent {
     });
   }
 
-  elegirArchivo(cual: 'rut' | 'cedula' | 'camara' | 'camaraRenovar', evento: Event): void {
+  elegirArchivo(cual: ArchivoSolicitud, evento: Event): void {
     const entrada = evento.target as HTMLInputElement;
     const archivo = entrada.files?.[0] ?? null;
     entrada.value = '';
+    this.tomarArchivo(cual, archivo);
+  }
+
+  /** Un PDF arrastrado sobre la zona de archivo vale lo mismo que uno elegido. */
+  soltarArchivo(cual: ArchivoSolicitud, evento: DragEvent): void {
+    evento.preventDefault();
+    this.arrastrando.set(null);
+    this.tomarArchivo(cual, evento.dataTransfer?.files?.[0] ?? null);
+  }
+
+  sobreZona(cual: ArchivoSolicitud, evento: DragEvent): void {
+    evento.preventDefault();
+    if (this.arrastrando() !== cual) this.arrastrando.set(cual);
+  }
+
+  private tomarArchivo(cual: ArchivoSolicitud, archivo: File | null): void {
     if (!archivo) return;
     if (archivo.type !== 'application/pdf' && !archivo.name.toLowerCase().endsWith('.pdf')) {
-      this.error.set('Solo PDF: Nubex no recibe fotos sueltas (JPG o PNG).');
+      this.error.set('Solo PDF: la entidad de certificación no recibe fotos sueltas (JPG o PNG).');
       return;
     }
     if (archivo.size > MAX_MB * 1024 * 1024) {
@@ -227,9 +300,8 @@ export class FeCertificadoNubexComponent {
         next: (s) => {
           this.enviando.set(false);
           this.limpiarFormulario();
-          this.abierto.set(false);
           this.aviso.set(
-            `Solicitud enviada (${this.textoEstado(s.estado).toLowerCase()}). Nubex avisa cuando cambie; tarda de 1 a 48 horas hábiles.`,
+            `Solicitud enviada (${this.textoEstado(s.estado).toLowerCase()}). Tarda de 1 a 48 horas hábiles; aquí verás cuando cambie.`,
           );
           this.cargar(id);
         },
@@ -276,7 +348,7 @@ export class FeCertificadoNubexComponent {
     this.accion(
       s,
       this.api.renovar(this.idNegocio(), s.id_solicitud, this.camaraRenovar()),
-      'Renovación enviada a Nubex.',
+      'Renovación enviada a la entidad de certificación.',
       () => {
         this.renovando.set(null);
         this.camaraRenovar.set(null);
@@ -293,7 +365,7 @@ export class FeCertificadoNubexComponent {
     this.accion(
       s,
       this.api.revocar(this.idNegocio(), s.id_solicitud, motivo),
-      'Revocatoria enviada: la aprueba un administrador de Nubex.',
+      'Revocatoria enviada: la aprueba la entidad de certificación.',
       () => {
         this.revocando.set(null);
         this.motivo.set('');
@@ -328,7 +400,7 @@ export class FeCertificadoNubexComponent {
     this.accion(
       s,
       this.api.subirReemplazo(this.idNegocio(), s.id_solicitud, r.id, archivo),
-      'Documento corregido enviado a Nubex.',
+      'Documento corregido enviado.',
       () => this.reemplazosDe.set(null),
     );
   }
@@ -365,6 +437,16 @@ export class FeCertificadoNubexComponent {
     this.correo.set('');
     this.autorizacion.set(false);
     this.vigencia.set(12);
+  }
+
+  /** Los cuatro pasos de una solicitud, con cuál va hecho, cuál está en curso y cuál falló. */
+  pasos(s: SolicitudCertificado): { texto: string; estado: EstadoPaso }[] {
+    const hechos = s.instalado_en ? PASOS.length : (AVANCE[s.estado] ?? 1);
+    const falla = FALLAS.has(s.estado);
+    return PASOS.map((texto, i) => ({
+      texto,
+      estado: i < hechos ? 'hecho' : i === hechos ? (falla ? 'error' : 'actual') : 'pendiente',
+    }));
   }
 
   textoEstado(estado: string): string {

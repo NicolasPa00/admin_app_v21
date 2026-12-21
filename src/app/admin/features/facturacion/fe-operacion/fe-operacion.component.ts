@@ -31,6 +31,9 @@ import {
   Info,
   ArrowRight,
   CirclePlay,
+  KeyRound,
+  ShieldCheck,
+  BadgeCheck,
 } from '../../../../core/icons/phosphor';
 
 import { FacturacionService } from '../../../data-access/facturacion.service';
@@ -101,6 +104,9 @@ const FAMILIAS: { id: string; titulo: string; ayuda: string; tipos: TipoRangoLis
 ];
 
 /** Las secciones de la emisión que la pantalla de Facturación enseña por pestaña. */
+/** Las dos puertas de la pestaña Certificado. */
+export type ModoCertificado = 'subir' | 'solicitar';
+
 export type SeccionEmision = 'resumen' | 'habilitacion' | 'certificado' | 'numeracion' | 'factura';
 
 const CAJA_VACIA = { placa: '', ubicacion: '', tipo: '' };
@@ -159,6 +165,9 @@ const MOTIVOS: Record<Exclude<MotivoNoFactura, null>, string> = {
         Info,
         ArrowRight,
         CirclePlay,
+        KeyRound,
+        ShieldCheck,
+        BadgeCheck,
       }),
     },
   ],
@@ -217,6 +226,15 @@ export class FeOperacionComponent {
   readonly credencialesPropio = signal<FeCredencialesPropio>({ ...PROPIO_VACIO });
   /** Nombre del .p12 elegido, para enseñarlo (el contenido va en `credencialesPropio`). */
   readonly archivoCertificado = signal<string | null>(null);
+  /**
+   * Qué quiere hacer el usuario en la pestaña Certificado: subir uno que ya tiene o solicitar uno
+   * nuevo. Nace sin elegir: se ve solo el selector hasta que escoja.
+   */
+  readonly modoCertificado = signal<ModoCertificado | null>(null);
+  /** Con un certificado guardado, el selector se esconde tras «Cambiar o renovar el certificado». */
+  readonly cambiandoCertificado = signal(false);
+  /** Se arrastra un .p12 sobre su zona: se pinta activa. */
+  readonly arrastrandoP12 = signal(false);
   readonly registro = signal<RegistroRango>({ ...REGISTRO_VACIO });
   /** Tiquete POS electrónico: la caja que va en cada tiquete (placa, ubicación y tipo). */
   readonly caja = signal<CajaPos>({ ...CAJA_VACIA });
@@ -299,6 +317,8 @@ export class FeOperacionComponent {
     this.porConfirmar.set(null);
     this.credencialesPropio.set({ ...PROPIO_VACIO });
     this.archivoCertificado.set(null);
+    this.modoCertificado.set(null);
+    this.cambiandoCertificado.set(false);
     this.registro.set({ ...REGISTRO_VACIO });
     this.caja.set({ ...CAJA_VACIA });
     this.mostrarRegistro.set(false);
@@ -387,7 +407,34 @@ export class FeOperacionComponent {
   /** Lee el .p12 del negocio y lo deja en base64. Nunca sale del navegador salvo al guardar. */
   leerCertificado(evento: Event): void {
     const archivo = (evento.target as HTMLInputElement).files?.[0];
-    if (!archivo) return;
+    if (archivo) this.leerArchivoCertificado(archivo);
+  }
+
+  /** Un .p12 soltado sobre la zona vale lo mismo que uno elegido. */
+  soltarCertificado(evento: DragEvent): void {
+    evento.preventDefault();
+    this.arrastrandoP12.set(false);
+    const archivo = evento.dataTransfer?.files?.[0];
+    if (archivo) this.leerArchivoCertificado(archivo);
+  }
+
+  sobreZonaCertificado(evento: DragEvent): void {
+    evento.preventDefault();
+    if (!this.arrastrandoP12()) this.arrastrandoP12.set(true);
+  }
+
+  /** Elige entre subir el certificado o solicitarlo; elegir la misma otra vez no cambia nada. */
+  elegirModoCertificado(modo: ModoCertificado): void {
+    this.modoCertificado.set(modo);
+  }
+
+  /** Abre o cierra «Cambiar o renovar el certificado» y olvida lo que se hubiera elegido. */
+  alternarCambioCertificado(): void {
+    this.cambiandoCertificado.update((v) => !v);
+    this.modoCertificado.set(null);
+  }
+
+  private leerArchivoCertificado(archivo: File): void {
     const lector = new FileReader();
     lector.onload = () => {
       const base64 =
@@ -445,6 +492,8 @@ export class FeOperacionComponent {
         // Se borran de la pantalla en cuanto llegan al servidor: aquí no se quedan.
         this.credencialesPropio.set({ ...PROPIO_VACIO });
         this.archivoCertificado.set(null);
+        this.modoCertificado.set(null);
+        this.cambiandoCertificado.set(false);
         this.ocultarContrasena();
         this.cargarCertificado();
         return 'Certificado guardado. Revisa su ficha y luego registra el rango de numeración.';
@@ -464,6 +513,8 @@ export class FeOperacionComponent {
   /** Nubex entregó un certificado y quedó instalado: se relee la emisión y su ficha. */
   alInstalarCertificado(): void {
     const id = this.idNegocio();
+    this.modoCertificado.set(null);
+    this.cambiandoCertificado.set(false);
     this.api.getEmision(id).subscribe({
       next: (v) => {
         if (id !== this.idNegocio()) return;
