@@ -1,0 +1,110 @@
+/* Estilos de la calculadora de la ventana de facturación de /celulares. Van en su propio archivo,
+   cargado por `CelularesComponent` junto a su hoja principal, para que ninguna de las dos pase el
+   presupuesto de estilos por componente (60 kB). */
+
+/* ── La calculadora de la ventana de facturación ─────────────────────────────
+   «¿Qué paquete te alcanza?» (comentario del dueño, 2026-12-20): la página no traía estilos para
+   `.calculadora*` y salía como texto corrido. Tarjeta del tono de superficie, el número grande en
+   índigo, la barra a todo el ancho y el total en una franja índigo que se lee de un vistazo. */
+.calculadora {
+  display: grid;
+  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  border-radius: 18px;
+  background: var(--r-superficie);
+  color: var(--r-tinta);
+}
+
+.calculadora__pregunta {
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--r-tinta);
+}
+
+.calculadora__cuantos {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--f-titulo);
+  font-size: clamp(2.25rem, 1.75rem + 1.6vw, 2.875rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: var(--r-violeta);
+}
+
+.calculadora__barra {
+  width: 100%;
+  height: 1.75rem;
+  margin: 1rem 0 0;
+  accent-color: var(--r-violeta);
+  cursor: pointer;
+}
+
+.calculadora__barra:focus-visible {
+  outline: 3px solid var(--r-violeta);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.calculadora__cuenta {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  font-size: 1rem;
+}
+
+.calculadora__cuenta > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--r-blanco);
+}
+
+.calculadora__cuenta dt {
+  color: var(--r-tinta-suave);
+}
+
+.calculadora__cuenta dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--r-tinta);
+}
+
+.calculadora__cuenta .calculadora__total {
+  background: var(--t-indigo);
+}
+
+.calculadora__total dt {
+  font-weight: 600;
+  color: #dfe3ff;
+}
+
+.calculadora__cuenta .calculadora__total dd {
+  font-family: var(--f-titulo);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.calculadora__aviso {
+  margin: 1rem 0 0;
+  min-height: 3rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--r-tinta-suave);
+}
+
+:host-context(html[data-tema='oscuro']) .calculadora__cuenta .calculadora__total {
+  background: var(--t-luz);
+}
+
+:host-context(html[data-tema='oscuro']) .calculadora__total dt,
+:host-context(html[data-tema='oscuro']) .calculadora__cuenta .calculadora__total dd {
+  color: var(--t-sobre-luz);
+}

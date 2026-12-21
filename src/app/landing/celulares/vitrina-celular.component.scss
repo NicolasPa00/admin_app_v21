@@ -1,0 +1,306 @@
+/* El celular de la vitrina (cuarta vuelta, 2026-12-20): la captura real de la página pública y,
+   dibujado en HTML, lo que sigue a ella, la hoja del pedido y WhatsApp. Medidas en cqw (ancho de la
+   pantalla) para que lo dibujado escale con la captura. Los colores --t-*, --wa-*, --f-titulo y
+   --r-paso los hereda de la landing. */
+
+:host {
+  display: block;
+  width: min(100%, 330px);
+}
+
+.celular {
+  width: 100%;
+  margin: 0;
+  padding: 10px;
+  border-radius: 46px;
+  background: var(--t-oled);
+}
+
+/* En oscuro el marco OLED queda sobre la noche: el mismo canto de 1 px que los campos OLED. */
+:host-context(html[data-tema='oscuro']) .celular {
+  box-shadow: inset 0 0 0 1px var(--t-oled-borde); /* taste-skill-ignore: canto del marco en oscuro */
+}
+
+.celular__pantalla {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 390 / 844;
+  border-radius: 36px;
+  background: #f1f1f1;
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+.celular__pista {
+  transition: transform 1500ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.celular__pista img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.celular__pista--abajo {
+  transform: translateY(-138cqw);
+}
+
+/* Lo que sigue a la captura, dibujado con el aspecto de la vitrina. */
+.sigue {
+  display: grid;
+  gap: 3cqw;
+  padding: 1.5cqw 0 30cqw 4.2cqw;
+  background: #f1f1f1;
+  color: #15161f;
+}
+
+.sigue__fila {
+  display: grid;
+  grid-template-columns: repeat(3, 37.9cqw);
+  column-gap: 3.1cqw;
+}
+
+.sigue__prod {
+  display: grid;
+  gap: 2.4cqw;
+}
+
+.sigue__precio {
+  font-size: 4.4cqw;
+  font-weight: 700;
+}
+
+.sigue__boton {
+  display: block;
+  padding: 2.4cqw 0;
+  border-radius: 999px;
+  background: #262938;
+  color: #ffffff;
+  font-size: 3.4cqw;
+  font-weight: 700;
+  text-align: center;
+  transition:
+    background-color 220ms ease,
+    color 220ms ease;
+}
+
+.sigue__boton--hecho {
+  background: #e2f0d9;
+  color: #2b5a12;
+  animation: toque 300ms var(--r-paso);
+}
+
+@keyframes toque {
+  0% {
+    transform: scale(0.94);
+  }
+}
+
+.sigue__titulo {
+  margin-top: 4cqw;
+  font-family: var(--f-titulo);
+  font-size: 6.2cqw;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.sigue__caja {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1.1;
+  border-radius: 4cqw;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 0.3cqw #d9d9de; /* taste-skill-ignore: canto de la tarjeta de la vitrina */
+}
+
+.sigue__consola {
+  width: 62%;
+  aspect-ratio: 1.6;
+  border-radius: 3cqw;
+  background: #26293a;
+}
+
+.sigue__consola--blanca {
+  background: #ececf2;
+  box-shadow: inset 0 0 0 0.4cqw #c9c9d4; /* taste-skill-ignore: canto de la consola */
+}
+
+/* La hoja del pedido sube desde abajo, como en la vitrina. */
+.hoja {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 3cqw;
+  padding: 4.5cqw 4.5cqw 6cqw;
+  border-radius: 6cqw 6cqw 0 0;
+  background: #ffffff;
+  box-shadow: 0 -12px 30px -14px rgb(0 0 0 / 35%); /* taste-skill-ignore: la hoja flota */
+  transform: translateY(105%);
+  transition: transform 460ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.hoja--dentro {
+  transform: none;
+}
+
+.hoja__cuenta {
+  font-size: 3.8cqw;
+  color: #3b3d4f;
+}
+
+.hoja__cuenta b {
+  color: #15161f;
+}
+
+.hoja__boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  padding: 3.4cqw;
+  border-radius: 999px;
+  background: #0d7a3e;
+  color: #ffffff;
+  font-size: 3.9cqw;
+  font-weight: 700;
+  transition: transform 160ms var(--r-paso);
+}
+
+.hoja__boton svg {
+  width: 4.8cqw;
+  height: 4.8cqw;
+}
+
+.hoja__boton--toque {
+  transform: scale(0.95);
+}
+
+/* WhatsApp entra desde la derecha con el mensaje ya escrito. */
+.wa {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background-color: var(--wa-fondo);
+  transform: translateX(102%);
+  transition: transform 460ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.wa--dentro {
+  transform: none;
+}
+
+.wa__cabeza {
+  display: flex;
+  align-items: center;
+  gap: 2.5cqw;
+  min-width: 0;
+  padding: 12cqw 4cqw 3.5cqw;
+  background: var(--wa-barra);
+  color: #ffffff;
+  font-size: 3.9cqw;
+  font-weight: 650;
+}
+
+.wa__avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 8.5cqw;
+  height: 8.5cqw;
+  border-radius: 50%;
+  background: #2a2c3a;
+  font-weight: 700;
+}
+
+.wa__nombre {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* El chat empieza con el día y el aviso de Meta, como un chat nuevo de WhatsApp Business; abajo,
+   el pedido y la respuesta de la tienda. */
+.wa__chat {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  align-content: stretch;
+  gap: 2.4cqw;
+  padding: 4cqw 3.5cqw 7cqw;
+}
+
+.wa__dia {
+  justify-self: center;
+  padding: 1.2cqw 3cqw;
+  border-radius: 2cqw;
+  background: #ffffff;
+  color: #54656f;
+  font-size: 3.4cqw;
+  font-weight: 600;
+}
+
+.wa__sistema {
+  justify-self: center;
+  max-width: 86%;
+  padding: 2cqw 3cqw;
+  border-radius: 2cqw;
+  background: #fff5c4;
+  color: #54656f;
+  font-size: 3.4cqw;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.wa__burbuja {
+  align-self: end;
+  justify-self: end;
+  max-width: 90%;
+  padding: 2.4cqw 3cqw 1.6cqw;
+  border-radius: 3cqw 0 3cqw 3cqw;
+  background: var(--wa-saliente);
+  color: #111b21;
+  font-size: 4.3cqw;
+  line-height: 1.4;
+  box-shadow: 0 1px 1px rgb(11 20 26 / 13%); /* taste-skill-ignore: es la sombra real de WhatsApp */
+  opacity: 0;
+  transform: translateY(3cqw);
+  transition:
+    opacity 260ms ease,
+    transform 360ms var(--r-paso);
+}
+
+/* La respuesta de la tienda entra por la izquierda, en blanco, como en WhatsApp. */
+.wa__burbuja--tienda {
+  justify-self: start;
+  border-radius: 0 3cqw 3cqw 3cqw;
+  background: #ffffff;
+}
+
+.wa__burbuja--ve {
+  opacity: 1;
+  transform: none;
+}
+
+.wa__hora {
+  display: block;
+  margin-top: 1cqw;
+  font-size: 3.3cqw;
+  color: rgb(17 27 33 / 66%);
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celular__pista,
+  .hoja,
+  .hoja__boton,
+  .wa,
+  .wa__burbuja,
+  .sigue__boton {
+    transition: none;
+  }
+
+  .sigue__boton--hecho {
+    animation: none;
+  }
+}

@@ -556,6 +556,9 @@ export class RestaurantesComponent {
   protected elegirFe(tramo: number, plan: PlanFe): void {
     this.feTramo.set(tramo);
     this.fePlan.set(plan);
+    // La calculadora se pone en el tope del paquete elegido (Ilimitada, al final de la barra):
+    // tabla, calculadora y pie dicen siempre el mismo plan.
+    this.feDocsMes.set(TRAMOS_FE[tramo].tope ?? 10100);
   }
 
   protected moverDocsFe(docs: number): void {
@@ -563,7 +566,9 @@ export class RestaurantesComponent {
     this.feTramo.set(indiceTramoFe(docs, this.fePlan()));
   }
 
-  protected readonly feDocsMes = signal(3000);
+  // Nace en el tope del paquete inicial (`feTramo` = 0, 300 documentos con asistente), para que la
+  // calculadora y el pie digan lo mismo antes de tocar nada (veredicto del juez, 2026-12-20).
+  protected readonly feDocsMes = signal(300);
   protected readonly feCalculo = computed(() => calcularFe(this.feDocsMes(), this.fePlan()));
 
   protected readonly whatsappFe = `${environment.whatsappUrl}?text=${encodeURIComponent('Hola, tengo dudas sobre la facturación electrónica de EscalApp para mi restaurante')}`;
