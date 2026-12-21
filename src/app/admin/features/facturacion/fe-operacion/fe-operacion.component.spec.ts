@@ -136,7 +136,7 @@ describe('FeOperacionComponent', () => {
     // Clave del certificado y PIN del software (el PIN del tiquete POS va en «Qué se factura»).
     expect(campos).toHaveLength(2);
     expect(campos.every((c) => c.value === '')).toBe(true);
-    expect(el.textContent).toContain('Guardadas');
+    expect(el.textContent).toContain('Guardado');
     expect(el.textContent).not.toContain('S3creta!');
   });
 
@@ -193,7 +193,7 @@ describe('FeOperacionComponent', () => {
       expect(texto).toContain('Camerfirma Colombia');
       expect(texto).toContain('11 nov 2027');
       expect(texto).toContain('quedan 325 días');
-      expect(texto).toContain('Es del mismo NIT');
+      expect(texto).toContain('Coincide con los datos legales del negocio: NIT');
       expect(texto).not.toContain('otro documento');
     });
 
@@ -252,6 +252,32 @@ describe('FeOperacionComponent', () => {
       fixture.componentInstance.idNegocio.set(18);
       fixture.detectChanges();
       expect(cmp.contrasena()).toBeNull();
+    });
+
+    it('una persona jurídica trae dos documentos: se ven los dos y cuál coincide', () => {
+      api['getCertificado'].mockReturnValue(
+        of(
+          certificado({
+            documento: '9001234568',
+            documento_formateado: '900.123.456-8',
+            documentos: [
+              {
+                valor: '1085290123',
+                campo: 'serialNumber',
+                formateado: '1.085.290.123',
+                coincide: false,
+              },
+              { valor: '9001234568', campo: 'O', formateado: '900.123.456-8', coincide: true },
+            ],
+          }),
+        ),
+      );
+      const { el } = montar(true, 'certificado');
+      const texto = el.textContent ?? '';
+      expect(texto).toContain('Documentos que trae');
+      expect(texto).toContain('1.085.290.123');
+      expect(texto).toContain('900.123.456-8');
+      expect(texto).toContain('Coincide');
     });
 
     it('un certificado que no abre se dice, con el motivo del servidor', () => {
@@ -449,20 +475,24 @@ describe('FeOperacionComponent', () => {
 
     it('no deja encenderlo sin un rango POS en uso, sin su software ni sin los datos de la caja', async () => {
       api['getEmision'].mockReturnValue(of(conPos(false)));
-      const { el, fixture } = montar(true, 'cobros');
+      const { el, fixture } = montar(true, 'factura');
       // ngModel aplica [disabled] en el siguiente ciclo.
       await fixture.whenStable();
       fixture.detectChanges();
       const pos = el.querySelector('input[name="feo-pos"]') as HTMLInputElement;
       expect(pos.disabled).toBe(true);
-      expect(el.textContent).toContain(
-        'un rango «Tiquete POS» en uso, el Software ID del tiquete POS y completar los datos de la caja',
-      );
+      // Lo que falta, como una lista de casillas: ninguna marcada todavía.
+      const casillas = Array.from(el.querySelectorAll('.feo__requisitos li'));
+      expect(casillas.map((c) => c.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+        'Un rango «Tiquete POS» en uso (falta)',
+        'El Software ID del tiquete POS (falta)',
+        'Los datos de la caja completos (falta)',
+      ]);
     });
 
     it('guarda el Software ID del POS aparte, sin pedir otra vez el certificado', () => {
       api['getEmision'].mockReturnValue(of(conPos(true, false)));
-      const { cmp } = montar(true, 'cobros');
+      const { cmp } = montar(true, 'factura');
       expect(cmp.haySoftwarePos()).toBe(false);
       cmp.softwarePosId.set('  2e4e893d-1926-40f7-b706-80b4a5ac8613 ');
       cmp.guardarSoftwarePos();
@@ -473,14 +503,14 @@ describe('FeOperacionComponent', () => {
 
     it('con el software guardado lo enseña, pero nunca el PIN', () => {
       api['getEmision'].mockReturnValue(of(conPos(true)));
-      const { cmp } = montar(true, 'cobros');
+      const { cmp } = montar(true, 'factura');
       expect(cmp.softwarePosId()).toBe('2e4e893d-1926-40f7-b706-80b4a5ac8613');
       expect(cmp.softwarePosPin()).toBe('');
     });
 
     it('con el rango y la caja, lo enciende mandando la caja escrita', async () => {
       api['getEmision'].mockReturnValue(of(conPos(true)));
-      const { cmp, fixture, el } = montar(true, 'cobros');
+      const { cmp, fixture, el } = montar(true, 'factura');
       cmp.campoCaja('placa', 'CAJA-01');
       cmp.campoCaja('ubicacion', 'Mostrador');
       cmp.campoCaja('tipo', 'Caja registradora');
@@ -515,7 +545,7 @@ describe('FeOperacionComponent', () => {
       cmp.subirLogo({ target: { files: [archivo], value: 'x' } } as unknown as Event);
 
     it('solo acepta PNG o JPG de hasta 1 MB, sin llamar al servidor si no', () => {
-      const { cmp } = montar(true, 'impuestos');
+      const { cmp } = montar(true, 'factura');
       elegir(cmp, new File(['x'], 'logo.webp', { type: 'image/webp' }));
       expect(cmp.error()).toContain('PNG o JPG');
       elegir(cmp, new File([new Uint8Array(1024 * 1024 + 1)], 'logo.png', { type: 'image/png' }));
@@ -534,7 +564,7 @@ describe('FeOperacionComponent', () => {
           }),
         ),
       );
-      const { cmp, fixture, el } = montar(true, 'impuestos');
+      const { cmp, fixture, el } = montar(true, 'factura');
       const archivo = new File(['x'], 'logo.png', { type: 'image/png' });
       elegir(cmp, archivo);
       fixture.detectChanges();
@@ -544,6 +574,55 @@ describe('FeOperacionComponent', () => {
         /^https?:\/\/[^/]+\/uploads\/facturacion\/logos\/17\/logo_factura\.png\?v=1$/,
       );
       expect(el.textContent).toContain('Cambiar logo');
+    });
+  });
+
+  describe('resumen y una sola carga', () => {
+    it('activo sin rango de facturas en uso: ámbar «Activo, pero sin numeración» con enlace', () => {
+      const v = vista();
+      api['getEmision'].mockReturnValue(
+        of({ ...v, config: { ...v.config!, estado: 'ACTIVO', ambiente: 'PRODUCCION' } }),
+      );
+      const { el } = montar(true, 'resumen');
+      expect(el.textContent).toContain('Activo, pero sin numeración');
+      expect(el.textContent).toContain('Ir a Numeración');
+    });
+
+    it('activo con su rango en uso no avisa', () => {
+      const v = vista();
+      api['getEmision'].mockReturnValue(
+        of({
+          ...v,
+          config: { ...v.config!, estado: 'ACTIVO', ambiente: 'PRODUCCION' },
+          rangos: [{ ...v.rangos[0], en_uso: true }],
+        }),
+      );
+      const { el } = montar(true, 'resumen');
+      expect(el.textContent).not.toContain('sin numeración');
+    });
+
+    it('el botón de activar dice dónde se activa', () => {
+      const v = vista();
+      api['getEmision'].mockReturnValue(of(v));
+      const { el, cmp, fixture } = montar(true, 'habilitacion');
+      expect(el.textContent).toContain('Activar en pruebas');
+      cmp.ambiente.set('PRODUCCION');
+      fixture.detectChanges();
+      expect(el.textContent).toContain('Activar en producción');
+    });
+
+    it('el certificado guardado no dice que está vigente antes de leerlo', () => {
+      api['getEmision'].mockReturnValue(of(vista({ config: null, rangos: [] })));
+      const { cmp } = montar();
+      cmp.credencialesPropio.set({
+        certificado_p12: 'TUlJ',
+        clave_certificado: 'c',
+        software_id: 's',
+        pin: '1',
+      });
+      cmp.guardarCredenciales();
+      expect(cmp.aviso()).toContain('Certificado guardado');
+      expect(cmp.aviso()).not.toContain('vigente');
     });
   });
 });

@@ -1,0 +1,126 @@
+// Tarjeta de un rango de numeración. Solo tokens `--color-*` (Magma) y color-mix.
+.fer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  height: 100%;
+  padding: 18px 20px;
+
+  // El rango en uso se destaca con un filo: es con el que sale el próximo documento.
+  &--uso {
+    box-shadow:
+      inset 3px 0 0 var(--color-success),
+      var(--shadow-card, 0 1px 2px rgb(0 0 0 / 6%));
+  }
+
+  &--apagado {
+    opacity: 0.75;
+  }
+
+  &__cab {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__tipo {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  &__prefijo {
+    margin: 2px 0 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  &__barra {
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--color-bg);
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      min-width: 2px;
+      border-radius: inherit;
+      background: var(--color-text-primary);
+    }
+  }
+
+  &__uso {
+    margin: -4px 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+
+    strong {
+      color: var(--color-text-primary);
+    }
+  }
+
+  &__datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+    gap: 12px 20px;
+    margin: 0;
+
+    dt {
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    dd {
+      margin: 2px 0 0;
+      font-size: var(--font-size-sm);
+      font-weight: 500;
+      color: var(--color-text-primary);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__dias {
+    margin-left: 4px;
+    color: var(--color-text-secondary);
+    font-weight: 400;
+
+    &--alerta {
+      color: var(--color-error);
+      font-weight: 600;
+    }
+  }
+
+  &__propio {
+    margin: 0;
+  }
+
+  &__alerta {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+    color: var(--color-text-primary);
+
+    lucide-icon {
+      flex: none;
+      margin-top: 2px;
+      color: var(--color-warning);
+    }
+  }
+
+  &__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}

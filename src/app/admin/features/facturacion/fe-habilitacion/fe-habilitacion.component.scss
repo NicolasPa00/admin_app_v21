@@ -1,4 +1,4 @@
-// Documento soporte / Nómina (solo super admin), cada uno en su pestaña de Facturación. Piel B como «Emisión» (`.feo`): `.es-card`, sellos
+// Documento soporte / Nómina (solo super admin), dentro de «Otros documentos» de Facturación. Piel B como «Emisión» (`.feo`): `.es-card`, sellos
 // y el segmentado del tema para el estado. A 390 px las tarjetas y los campos se apilan.
 .feh {
   display: flex;
@@ -161,6 +161,26 @@
       font-size: 0.875rem;
       font-weight: 700;
     }
+  }
+
+  &__numeracion {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  &__rangos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  &__vacio {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
   }
 
   &__spin {

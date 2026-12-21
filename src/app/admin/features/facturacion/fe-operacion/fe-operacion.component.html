@@ -30,9 +30,18 @@
           <article class="es-card feo__tarjeta">
             <header class="feo__tarjeta-cab">
               <h3 class="feo__tarjeta-titulo">Emisión</h3>
-              <span class="es-sello es-sello--suave" [class]="'es-sello--' + tonoEstado(estado())">
-                {{ textoEstado(estado()) }}
-              </span>
+              @if (activoSinNumeracion()) {
+                <span class="es-sello es-sello--suave es-sello--warning">
+                  Activo, pero sin numeración
+                </span>
+              } @else {
+                <span
+                  class="es-sello es-sello--suave"
+                  [class]="'es-sello--' + tonoEstado(estado())"
+                >
+                  {{ textoEstado(estado()) }}
+                </span>
+              }
             </header>
             @if (v.debe_facturar.facturar) {
               <p class="feo__tarjeta-dato feo__tarjeta-dato--ok">
@@ -53,6 +62,19 @@
                 {{ motivo() }}
               }
             </p>
+            @if (activoSinNumeracion()) {
+              <p class="feo__tarjeta-alerta">
+                <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true"></lucide-icon>
+                <span>
+                  Está activo, pero no hay un rango de
+                  {{ modoFacturacion() === 'POS' ? 'tiquete POS' : 'facturas' }} en uso: los cobros
+                  no pueden salir con documento.
+                  <button type="button" class="feo__enlace" (click)="irA.emit('numeracion')">
+                    Ir a Numeración
+                  </button>
+                </span>
+              </p>
+            }
             @if (!v.debe_facturar.facturar && faltan().length) {
               <ul class="feo__lista">
                 @for (f of faltan(); track f) {
@@ -87,12 +109,21 @@
               @if (c.legible) {
                 <p class="feo__tarjeta-dato">{{ c.titular || 'Titular sin nombre' }}</p>
                 <p class="feo__tarjeta-texto">
-                  Vence el {{ fechaCorta(c.hasta) }} · {{ textoDias(c.dias_restantes ?? null) }}
+                  Vence el {{ fechaCorta(c.hasta) }}
+                  <span
+                    class="es-sello es-sello--suave feo__etiqueta-dias"
+                    [class]="
+                      'es-sello--' + (c.estado === 'VIGENTE' ? 'neutral' : tonoCertificado(c))
+                    "
+                  >
+                    {{ textoDias(c.dias_restantes ?? null) }}
+                  </span>
                 </p>
                 @if (c.comparable && !c.coincide_nit) {
                   <p class="feo__tarjeta-alerta">
                     <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true"></lucide-icon>
-                    Su documento no es el NIT de los datos legales.
+                    No coincide con el {{ tipoDocumentoLegal() === 'NIT' ? 'NIT' : 'documento' }} de
+                    los datos legales.
                   </p>
                 }
               } @else {
@@ -156,7 +187,7 @@
               Tiquete POS electrónico {{ v.config?.emite_pos ? 'encendido' : 'apagado' }} · correo
               al comprador {{ (v.config?.enviar_correo ?? true) ? 'encendido' : 'apagado' }}.
             </p>
-            <button type="button" class="feo__ver" (click)="irA.emit('cobros')">
+            <button type="button" class="feo__ver" (click)="irA.emit('factura')">
               Ver qué se factura
               <lucide-icon name="arrow-right" [size]="16" aria-hidden="true"></lucide-icon>
             </button>
@@ -324,7 +355,7 @@
                     e === 'SUSPENDIDO'
                       ? 'suspender'
                       : e === 'ACTIVO'
-                        ? 'activar'
+                        ? textoActivar().toLowerCase()
                         : 'pasar a pruebas'
                   }}
                 </button>
@@ -348,7 +379,7 @@
                     [disabled]="ocupado() !== null"
                     (click)="porConfirmar.set('ACTIVO')"
                   >
-                    Activar
+                    {{ textoActivar() }}
                   </button>
                 }
                 @if (estado() === 'EN_PRUEBAS' || estado() === 'ACTIVO') {
@@ -399,9 +430,30 @@
                 </header>
                 <dl class="feo__datos">
                   <div>
-                    <dt>NIT o cédula del titular</dt>
+                    <dt>
+                      {{
+                        (c.documentos?.length ?? 0) > 1
+                          ? 'Documentos que trae'
+                          : 'NIT o cédula del titular'
+                      }}
+                    </dt>
                     <dd>
-                      {{ c.documento ? conPuntos(c.documento) : 'No viene en el certificado' }}
+                      @if ((c.documentos?.length ?? 0) > 1) {
+                        @for (d of c.documentos; track d.valor + d.campo) {
+                          <span class="feo__doc">
+                            {{ d.formateado }}
+                            @if (d.coincide) {
+                              <span class="es-sello es-sello--suave es-sello--success"
+                                >Coincide</span
+                              >
+                            }
+                          </span>
+                        }
+                      } @else if (c.documento) {
+                        {{ c.documento_formateado || conPuntos(c.documento) }}
+                      } @else {
+                        No viene en el certificado
+                      }
                     </dd>
                   </div>
                   <div>
@@ -481,9 +533,8 @@
                   <p class="feo__nit feo__nit--ok">
                     <lucide-icon name="circle-check" [size]="18" aria-hidden="true"></lucide-icon>
                     <span>
-                      Es del mismo NIT que los datos legales del negocio ({{
-                        conPuntos(c.nit_del_negocio)
-                      }}).
+                      Coincide con los datos legales del negocio: {{ tipoDocumentoLegal() }}
+                      {{ c.nit_del_negocio_formateado || conPuntos(c.nit_del_negocio) }}.
                     </span>
                   </p>
                 } @else if (c.comparable) {
@@ -491,18 +542,20 @@
                     <lucide-icon name="triangle-alert" [size]="18" aria-hidden="true"></lucide-icon>
                     <span>
                       <strong>El certificado es de otro documento.</strong> Trae
-                      {{ conPuntos(c.documento) }} y los datos legales del negocio dicen NIT
-                      {{ conPuntos(c.nit_del_negocio) }}. Las facturas quedarían firmadas por
-                      alguien distinto de quien factura. Revisa si el certificado es el de este
-                      negocio o si el NIT de los datos legales está mal escrito.
+                      {{ c.documento_formateado || conPuntos(c.documento) }} y los datos legales del
+                      negocio dicen {{ tipoDocumentoLegal() }}
+                      {{ c.nit_del_negocio_formateado || conPuntos(c.nit_del_negocio) }}. Las
+                      facturas quedarían firmadas por alguien distinto de quien factura. Revisa si
+                      el certificado es el de este negocio o si el NIT de los datos legales está mal
+                      escrito.
                     </span>
                   </div>
                 } @else if (!c.nit_del_negocio) {
                   <p class="feo__nit">
                     <lucide-icon name="info" [size]="18" aria-hidden="true"></lucide-icon>
                     <span>
-                      Los datos legales todavía no tienen NIT: cuando lo tengan, aquí se comprueba
-                      que el certificado sea del mismo negocio.
+                      Los datos legales todavía no tienen NIT ni cédula: cuando lo tengan, aquí se
+                      comprueba que el certificado sea del mismo negocio.
                       <button type="button" class="feo__enlace" (click)="irA.emit('datos-legales')">
                         Completar datos legales
                       </button>
@@ -513,8 +566,8 @@
                     <lucide-icon name="info" [size]="18" aria-hidden="true"></lucide-icon>
                     <span>
                       El certificado no trae un NIT o cédula legible: revisa a mano que el titular
-                      sea {{ nombreNegocio() || 'este negocio' }} (NIT
-                      {{ conPuntos(c.nit_del_negocio) }}).
+                      sea {{ nombreNegocio() || 'este negocio' }} ({{ tipoDocumentoLegal() }}
+                      {{ c.nit_del_negocio_formateado || conPuntos(c.nit_del_negocio) }}).
                     </span>
                   </p>
                 }
@@ -546,7 +599,7 @@
             </h3>
             @if (v.config?.tiene_credenciales) {
               <span class="es-sello es-sello--success">
-                <lucide-icon name="check" [size]="13" aria-hidden="true"></lucide-icon> Guardadas
+                <lucide-icon name="check" [size]="13" aria-hidden="true"></lucide-icon> Guardado
               </span>
               <span class="feo__paso-nota">Se guardan cifradas.</span>
             }
@@ -684,149 +737,12 @@
                   }
                   <div class="feo__rangos">
                     @for (r of f.rangos; track r.rango.id_resolucion) {
-                      <article
-                        class="es-card feo__rango"
-                        [class.feo__rango--uso]="r.rango.en_uso"
-                        [class.feo__rango--apagado]="
-                          r.alerta === 'vencido' || r.alerta === 'agotado'
-                        "
-                      >
-                        <header class="feo__rango-cab">
-                          <div>
-                            <p class="feo__rango-tipo">{{ r.nombre }}</p>
-                            <p class="feo__rango-prefijo">{{ r.rango.prefijo || 'Sin prefijo' }}</p>
-                          </div>
-                          @if (r.alerta === 'vencido') {
-                            <span class="es-sello es-sello--error">Vencido</span>
-                          } @else if (r.alerta === 'agotado') {
-                            <span class="es-sello es-sello--error">Agotado</span>
-                          } @else if (r.rango.en_uso) {
-                            <span class="es-sello es-sello--success">
-                              <lucide-icon
-                                name="check"
-                                [size]="13"
-                                aria-hidden="true"
-                              ></lucide-icon>
-                              En uso
-                            </span>
-                          } @else {
-                            <span class="es-sello es-sello--neutral">Guardado</span>
-                          }
-                        </header>
-
-                        <div
-                          class="feo__barra"
-                          role="progressbar"
-                          [attr.aria-valuenow]="r.porcentaje"
-                          aria-valuemin="0"
-                          aria-valuemax="100"
-                          [attr.aria-label]="'Usado del rango ' + (r.rango.prefijo || '')"
-                        >
-                          <span [style.width.%]="r.porcentaje"></span>
-                        </div>
-                        <p class="feo__rango-uso">
-                          @if (r.total === null) {
-                            Rango sin límites registrados
-                          } @else if (r.usados === 0) {
-                            <strong>Sin usar todavía</strong> · {{ miles(r.total) }} números
-                            disponibles
-                          } @else {
-                            <strong>{{ miles(r.usados) }} usados</strong> · quedan
-                            {{ miles(r.quedan ?? 0) }} de {{ miles(r.total) }}
-                          }
-                        </p>
-
-                        <dl class="feo__datos feo__datos--rango">
-                          <div>
-                            <dt>Números</dt>
-                            <dd>{{ r.desdeTexto }} a {{ r.hastaTexto }}</dd>
-                          </div>
-                          <div>
-                            <dt>Último emitido</dt>
-                            <dd>{{ r.ultimo ?? 'Ninguno todavía' }}</dd>
-                          </div>
-                          <div>
-                            <dt>Siguiente</dt>
-                            <dd>{{ r.proximo ?? 'No hay: el rango se agotó' }}</dd>
-                          </div>
-                          @if (r.conResolucion) {
-                            <div>
-                              <dt>Resolución de la DIAN</dt>
-                              <dd>
-                                {{
-                                  r.rango.numero_resolucion
-                                    ? 'N.º ' + r.rango.numero_resolucion
-                                    : 'Sin número registrado'
-                                }}
-                              </dd>
-                            </div>
-                            <div>
-                              <dt>Vence</dt>
-                              <dd>
-                                @if (r.vence) {
-                                  {{ fechaCorta(r.vence) }}
-                                  <span
-                                    class="feo__dias"
-                                    [class.feo__dias--alerta]="r.alerta !== 'ok'"
-                                  >
-                                    {{ textoDias(r.dias) }}
-                                  </span>
-                                } @else {
-                                  Sin fecha registrada
-                                }
-                              </dd>
-                            </div>
-                            @if (r.rango.tipo_documento === 'FV') {
-                              <div>
-                                <dt>Clave técnica</dt>
-                                <dd>
-                                  {{
-                                    r.faltaClave
-                                      ? 'Falta: sin ella no se puede facturar'
-                                      : 'Registrada'
-                                  }}
-                                </dd>
-                              </div>
-                            }
-                          } @else {
-                            <div class="feo__datos-ancho">
-                              <dt>Autorización</dt>
-                              <dd>
-                                Rango propio: lo define el negocio. La DIAN no autoriza esta
-                                numeración ni le pone fecha de vencimiento.
-                              </dd>
-                            </div>
-                          }
-                        </dl>
-
-                        @if (r.alerta !== 'ok' || r.faltaClave) {
-                          <p class="feo__tarjeta-alerta">
-                            <lucide-icon
-                              name="triangle-alert"
-                              [size]="16"
-                              aria-hidden="true"
-                            ></lucide-icon>
-                            {{
-                              r.faltaClave && r.alerta === 'ok'
-                                ? 'Falta la clave técnica de este rango: regístralo otra vez con ella.'
-                                : textoAlerta(r)
-                            }}
-                          </p>
-                        }
-
-                        @if (usable(r)) {
-                          <div class="feo__acciones">
-                            <button
-                              type="button"
-                              class="btn btn--secondary btn--sm"
-                              [disabled]="ocupado() !== null"
-                              (click)="usar(r.rango)"
-                            >
-                              Usar este rango
-                            </button>
-                          </div>
-                        }
-                      </article>
+                      <app-fe-rango
+                        [r]="r"
+                        [usable]="usable(r)"
+                        [ocupado]="ocupado() !== null"
+                        (usar)="usar(r.rango)"
+                      />
                     }
                   </div>
                 </section>
@@ -858,138 +774,150 @@
                       }
                     </p>
                   </div>
-                  <div>
-                    <p class="feo__ayuda">
-                      <strong>Registrar un rango</strong> a mano: el de pruebas del portal de la
-                      DIAN, una resolución nueva o la numeración de las notas.
-                    </p>
-                  </div>
-                </div>
-                <details class="feo__crear" [open]="!rangos().length">
-                  <summary>Registrar un rango</summary>
-                  <p class="feo__ayuda">
-                    En <strong>habilitación</strong> el rango de prueba, su resolución y su clave
-                    técnica están en el portal de la DIAN («Participantes» → «Facturador» → el modo
-                    «Software propio»). En producción, son los de la resolución de numeración que el
-                    negocio pidió en MUISCA.
-                  </p>
-                  <div class="feo__grid">
-                    <label class="feo__campo">
-                      <span>Tipo</span>
-                      <select
-                        class="feo__input"
-                        [ngModel]="registro().tipo"
-                        (ngModelChange)="campoRegistro('tipo', $event)"
-                        name="feo-reg-tipo"
-                      >
-                        <option value="FV">Factura de venta</option>
-                        <option value="NC">Nota crédito</option>
-                        <option value="ND">Nota débito</option>
-                        <option value="POS">Tiquete POS electrónico</option>
-                        <option value="NAP">Nota de ajuste al tiquete POS</option>
-                      </select>
-                    </label>
-                    <label class="feo__campo">
-                      <span>Prefijo</span>
-                      <input
-                        class="feo__input"
-                        maxlength="10"
-                        [ngModel]="registro().prefijo"
-                        (ngModelChange)="campoRegistro('prefijo', $event)"
-                        name="feo-reg-prefijo"
-                      />
-                    </label>
-                    <label class="feo__campo">
-                      <span>Desde</span>
-                      <input
-                        class="feo__input"
-                        inputmode="numeric"
-                        [ngModel]="registro().desde"
-                        (ngModelChange)="campoRegistro('desde', $event)"
-                        name="feo-reg-desde"
-                      />
-                    </label>
-                    <label class="feo__campo">
-                      <span>Hasta</span>
-                      <input
-                        class="feo__input"
-                        inputmode="numeric"
-                        [ngModel]="registro().hasta"
-                        (ngModelChange)="campoRegistro('hasta', $event)"
-                        name="feo-reg-hasta"
-                      />
-                    </label>
-                    @if (registro().tipo === 'FV' || registro().tipo === 'POS') {
-                      <label class="feo__campo">
-                        <span>Número de resolución</span>
-                        <input
-                          class="feo__input"
-                          inputmode="numeric"
-                          [ngModel]="registro().resolucion"
-                          (ngModelChange)="campoRegistro('resolucion', $event)"
-                          name="feo-reg-resolucion"
-                        />
-                      </label>
-                      @if (registro().tipo === 'FV') {
-                        <label class="feo__campo">
-                          <span>Clave técnica</span>
-                          <input
-                            class="feo__input"
-                            autocomplete="off"
-                            [ngModel]="registro().clave"
-                            (ngModelChange)="campoRegistro('clave', $event)"
-                            name="feo-reg-clave"
-                          />
-                        </label>
-                      }
-                      <label class="feo__campo">
-                        <span>Vigente desde</span>
-                        <input
-                          class="feo__input"
-                          type="date"
-                          [ngModel]="registro().vigenciaDesde"
-                          (ngModelChange)="campoRegistro('vigenciaDesde', $event)"
-                          name="feo-reg-vig-desde"
-                        />
-                      </label>
-                      <label class="feo__campo">
-                        <span>Vigente hasta</span>
-                        <input
-                          class="feo__input"
-                          type="date"
-                          [ngModel]="registro().vigenciaHasta"
-                          (ngModelChange)="campoRegistro('vigenciaHasta', $event)"
-                          name="feo-reg-vig-hasta"
-                        />
-                      </label>
-                    }
-                  </div>
-                  <div class="feo__acciones">
+                  <div class="feo__registrar">
                     <button
                       type="button"
-                      class="btn btn--primary"
-                      [disabled]="!registroValido() || ocupado() !== null"
-                      (click)="registrarRango()"
+                      class="btn btn--secondary"
+                      [attr.aria-expanded]="mostrarRegistro() || !rangos().length"
+                      aria-controls="feo-registrar"
+                      (click)="mostrarRegistro.set(!(mostrarRegistro() || !rangos().length))"
                     >
-                      <lucide-icon
-                        [name]="ocupado() === 'registrar-rango' ? 'loader-2' : 'save'"
-                        [size]="16"
-                        [class.feo__spin]="ocupado() === 'registrar-rango'"
-                      ></lucide-icon>
-                      Registrar rango
+                      Registrar un rango
                     </button>
+                    @if (mostrarRegistro() || !rangos().length) {
+                      <div class="feo__crear" id="feo-registrar">
+                        <p class="feo__ayuda">
+                          En <strong>habilitación</strong> el rango de prueba, su resolución y su
+                          clave técnica están en el portal de la DIAN («Participantes» →
+                          «Facturador» → el modo «Software propio»). En producción, son los de la
+                          resolución de numeración que el negocio pidió en MUISCA.
+                        </p>
+                        <div class="feo__grid">
+                          <label class="feo__campo">
+                            <span>Tipo</span>
+                            <select
+                              class="feo__input"
+                              [ngModel]="registro().tipo"
+                              (ngModelChange)="campoRegistro('tipo', $event)"
+                              name="feo-reg-tipo"
+                            >
+                              <option value="FV">Factura de venta</option>
+                              <option value="NC">Nota crédito</option>
+                              <option value="ND">Nota débito</option>
+                              <option value="POS">Tiquete POS electrónico</option>
+                              <option value="NAP">Nota de ajuste al tiquete POS</option>
+                            </select>
+                          </label>
+                          <label class="feo__campo">
+                            <span>Prefijo</span>
+                            <input
+                              class="feo__input"
+                              maxlength="10"
+                              placeholder="p. ej. SETP"
+                              [ngModel]="registro().prefijo"
+                              (ngModelChange)="campoRegistro('prefijo', $event)"
+                              name="feo-reg-prefijo"
+                            />
+                          </label>
+                          <label class="feo__campo">
+                            <span>Desde</span>
+                            <input
+                              class="feo__input"
+                              inputmode="numeric"
+                              [ngModel]="registro().desde"
+                              (ngModelChange)="campoRegistro('desde', $event)"
+                              name="feo-reg-desde"
+                            />
+                          </label>
+                          <label class="feo__campo">
+                            <span>Hasta</span>
+                            <input
+                              class="feo__input"
+                              inputmode="numeric"
+                              [ngModel]="registro().hasta"
+                              (ngModelChange)="campoRegistro('hasta', $event)"
+                              name="feo-reg-hasta"
+                            />
+                          </label>
+                          @if (registro().tipo === 'FV' || registro().tipo === 'POS') {
+                            <label class="feo__campo">
+                              <span>Número de resolución</span>
+                              <input
+                                class="feo__input"
+                                inputmode="numeric"
+                                [ngModel]="registro().resolucion"
+                                (ngModelChange)="campoRegistro('resolucion', $event)"
+                                name="feo-reg-resolucion"
+                              />
+                            </label>
+                            @if (registro().tipo === 'FV') {
+                              <label class="feo__campo">
+                                <span>Clave técnica</span>
+                                <input
+                                  class="feo__input"
+                                  autocomplete="off"
+                                  [ngModel]="registro().clave"
+                                  (ngModelChange)="campoRegistro('clave', $event)"
+                                  name="feo-reg-clave"
+                                />
+                              </label>
+                            }
+                            <label class="feo__campo">
+                              <span>Vigente desde</span>
+                              <input
+                                class="feo__input"
+                                type="date"
+                                [ngModel]="registro().vigenciaDesde"
+                                (ngModelChange)="campoRegistro('vigenciaDesde', $event)"
+                                name="feo-reg-vig-desde"
+                              />
+                            </label>
+                            <label class="feo__campo">
+                              <span>Vigente hasta</span>
+                              <input
+                                class="feo__input"
+                                type="date"
+                                [ngModel]="registro().vigenciaHasta"
+                                (ngModelChange)="campoRegistro('vigenciaHasta', $event)"
+                                name="feo-reg-vig-hasta"
+                              />
+                            </label>
+                          }
+                        </div>
+                        <div class="feo__acciones">
+                          <button
+                            type="button"
+                            class="btn btn--primary"
+                            [disabled]="!registroValido() || ocupado() !== null"
+                            (click)="registrarRango()"
+                          >
+                            <lucide-icon
+                              [name]="ocupado() === 'registrar-rango' ? 'loader-2' : 'save'"
+                              [size]="16"
+                              [class.feo__spin]="ocupado() === 'registrar-rango'"
+                            ></lucide-icon>
+                            Registrar rango
+                          </button>
+                        </div>
+                      </div>
+                    } @else {
+                      <p class="feo__ayuda">
+                        A mano: el de pruebas del portal de la DIAN, una resolución nueva o la
+                        numeración de las notas.
+                      </p>
+                    }
                   </div>
-                </details>
+                </div>
               </article>
             }
 
-            @case ('impuestos') {
-              <!-- ════════ Impuestos y logo ════════ -->
+            @case ('factura') {
+              <!-- ════════ Factura: impuestos, logo, correo y qué se factura ════════ -->
               <header class="feo__cab">
-                <h2 class="feo__cab-titulo">Impuestos y logo</h2>
+                <h2 class="feo__cab-titulo">Factura</h2>
                 <p class="feo__cab-sub">
-                  El impuesto que se aplica cuando un producto no tiene el suyo, y el logo con el
-                  que sale cada factura.
+                  El impuesto que se aplica cuando un producto no tiene el suyo, el logo con el que
+                  sale cada factura, el correo al comprador y qué cobros salen con documento.
                 </p>
               </header>
               <article class="es-card feo__card">
@@ -1034,9 +962,8 @@
                 <h3 class="feo__card-title">Logo de la factura</h3>
                 <p class="feo__ayuda">
                   Es el que sale arriba a la izquierda en el PDF y en el correo de cada factura de
-                  {{ nombreNegocio() || 'este negocio' }}. Si aquí ves un logo viejo, sube el nuevo:
-                  las facturas que se emitan desde ahora saldrán con él. PNG o JPG de hasta 1 MB,
-                  idealmente con fondo transparente.
+                  {{ nombreNegocio() || 'este negocio' }}. PNG o JPG de hasta 1 MB, idealmente con
+                  fondo transparente.
                   @if (esEmpresa()) {
                     Los colores de las facturas de EscalApp son los de Magma; el logo es el único
                     que se cambia aquí.
@@ -1106,17 +1033,9 @@
                   <span>Enviar la factura por correo al comprador cuando dé su correo</span>
                 </label>
               </article>
-            }
 
-            @case ('cobros') {
-              <!-- ════════ Qué se factura ════════ -->
-              <header class="feo__cab">
-                <h2 class="feo__cab-titulo">Qué se factura</h2>
-                <p class="feo__cab-sub">
-                  Qué cobros salen con factura y si los demás salen como tiquete POS electrónico.
-                </p>
-              </header>
               <article class="es-card feo__card">
+                <h3 class="feo__card-title">Qué se factura</h3>
                 <p class="feo__ayuda">
                   Lo normal es facturar <strong>solo el cobro en el que el cajero lo pide</strong>:
                   un negocio con un paquete pequeño de documentos no puede gastarlo en cada venta.
@@ -1162,7 +1081,7 @@
                       (ngModelChange)="softwarePosId.set($event)"
                       name="feo-pos-software"
                       autocomplete="off"
-                      placeholder="2e4e893d-1926-40f7-b706-80b4a5ac8613"
+                      placeholder="p. ej. el de la tabla del portal de la DIAN"
                     />
                   </label>
                   <label class="feo__campo">
@@ -1207,7 +1126,7 @@
                       [ngModel]="caja().placa"
                       (ngModelChange)="campoCaja('placa', $event)"
                       name="feo-caja-placa"
-                      placeholder="CAJA-01"
+                      placeholder="p. ej. CAJA-01"
                     />
                   </label>
                   <label class="feo__campo">
@@ -1218,7 +1137,7 @@
                       [ngModel]="caja().ubicacion"
                       (ngModelChange)="campoCaja('ubicacion', $event)"
                       name="feo-caja-ubicacion"
-                      placeholder="Mostrador principal"
+                      placeholder="p. ej. Mostrador principal"
                     />
                   </label>
                   <label class="feo__campo">
@@ -1229,7 +1148,7 @@
                       [ngModel]="caja().tipo"
                       (ngModelChange)="campoCaja('tipo', $event)"
                       name="feo-caja-tipo"
-                      placeholder="Caja registradora"
+                      placeholder="p. ej. Caja registradora"
                     />
                   </label>
                 </div>
@@ -1262,8 +1181,22 @@
                   />
                   <span>Emitir tiquete POS electrónico en los cobros sin factura</span>
                 </label>
-                @if (!(v.config?.emite_pos ?? false) && faltaParaPos().length) {
-                  <p class="feo__ayuda">Para encenderlo falta {{ faltaParaPos() }}.</p>
+                @if (!(v.config?.emite_pos ?? false)) {
+                  <ul class="feo__requisitos" aria-label="Lo que pide el tiquete POS">
+                    @for (q of requisitosPos(); track q.texto) {
+                      <li [class.is-hecho]="q.hecho">
+                        <span class="feo__casilla" aria-hidden="true">
+                          @if (q.hecho) {
+                            <lucide-icon name="check" [size]="12"></lucide-icon>
+                          }
+                        </span>
+                        <span>{{ q.texto }}</span>
+                        <span class="visualmente-oculto">{{
+                          q.hecho ? ' (listo)' : ' (falta)'
+                        }}</span>
+                      </li>
+                    }
+                  </ul>
                 }
               </article>
             }

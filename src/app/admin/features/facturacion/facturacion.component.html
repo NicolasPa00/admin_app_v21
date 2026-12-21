@@ -150,7 +150,7 @@
                   class="fac__input"
                   type="text"
                   inputmode="numeric"
-                  placeholder="900123456"
+                  placeholder="p. ej. 900123456"
                   [ngModel]="get('numero_documento')"
                   (ngModelChange)="set('numero_documento', $event)"
                   name="numero_documento"
@@ -257,7 +257,7 @@
               <input
                 class="fac__input"
                 type="text"
-                placeholder="O-47, R-99-PN"
+                placeholder="p. ej. O-47, R-99-PN"
                 [ngModel]="responsabilidadesTexto()"
                 (ngModelChange)="fijarResponsabilidades($event)"
                 name="responsabilidades"
@@ -308,7 +308,7 @@
                 type="text"
                 inputmode="numeric"
                 maxlength="10"
-                placeholder="5611"
+                placeholder="p. ej. 5611"
                 [ngModel]="get('actividad_ciiu')"
                 (ngModelChange)="set('actividad_ciiu', $event)"
                 name="actividad_ciiu"
@@ -400,7 +400,7 @@
                 type="text"
                 inputmode="numeric"
                 maxlength="5"
-                placeholder="05001"
+                placeholder="p. ej. 05001"
                 [ngModel]="get('municipio_dane')"
                 (ngModelChange)="set('municipio_dane', $event)"
                 name="municipio_dane"
@@ -554,7 +554,7 @@
   } @else {
     <!-- Pestañas (solo super admin): la sección elegida va en la URL (?seccion=) para enlazarla. -->
     @if (pestanas().length) {
-      <nav class="ui-pestanas fac__pestanas" aria-label="Secciones de facturación">
+      <nav class="ui-pestanas fac__pestanas" aria-label="Secciones de facturación" #barraPestanas>
         @for (p of pestanas(); track p.id) {
           <button
             type="button"
@@ -566,7 +566,9 @@
             <lucide-icon [name]="p.icono" [size]="16" aria-hidden="true"></lucide-icon>
             {{ p.nombre }}
             @if (p.marca) {
-              <span class="ui-pestana__n">{{ p.marca }}</span>
+              <span class="es-sello es-sello--suave es-sello--warning fac__marca">{{
+                p.marca
+              }}</span>
             }
           </button>
         }
@@ -629,28 +631,22 @@
               </button>
             </header>
 
-            @if (!puedeEmitir() && faltantes().length > 0) {
-              <div class="fac__faltan">
-                <p><strong>Para poder emitir todavía falta:</strong></p>
-                <ul>
-                  @for (x of faltantes(); track trackTexto($index, x)) {
-                    <li>{{ x }}</li>
-                  }
-                </ul>
-              </div>
-            }
-            @if (!f.actividad_ciiu) {
+            @if (faltaEnFicha().length) {
+              <!-- Un solo aviso con TODO lo que falta (lo que exige la DIAN lo redacta el backend). -->
               <div class="fac__aviso-dato">
                 <lucide-icon name="triangle-alert" [size]="18" aria-hidden="true"></lucide-icon>
-                <p>
-                  <strong>Falta la actividad económica (CIIU).</strong> Es el código de 4 dígitos de
-                  la casilla 46 del RUT y conviene tenerlo en la ficha: es lo que dice a qué se
-                  dedica el negocio.
-                </p>
+                <div class="fac__aviso-texto">
+                  <p><strong>Falta registrar en la ficha:</strong></p>
+                  <ul>
+                    @for (x of faltaEnFicha(); track trackTexto($index, x)) {
+                      <li>{{ x }}</li>
+                    }
+                  </ul>
+                </div>
                 <button
                   type="button"
                   class="btn btn--secondary btn--sm"
-                  (click)="abrirAsistente(1)"
+                  (click)="abrirAsistente(pasoQueFalta())"
                 >
                   Completar
                 </button>
@@ -663,19 +659,11 @@
                 <dl class="fac__datos">
                   <div>
                     <dt>Documento</dt>
-                    <dd>{{ documentoLegal() || '—' }}</dd>
+                    <dd>{{ documentoLegal() || 'Sin registrar' }}</dd>
                   </div>
-                  @if (f.tipo_documento === '31' && f.dv) {
-                    <div>
-                      <dt>Dígito de verificación</dt>
-                      <dd>
-                        {{ f.dv }} <span class="fac__dato-nota">(el número tras el guion)</span>
-                      </dd>
-                    </div>
-                  }
                   <div>
                     <dt>Matrícula mercantil</dt>
-                    <dd>{{ f.matricula_mercantil || 'Sin matrícula registrada' }}</dd>
+                    <dd>{{ f.matricula_mercantil || 'Sin registrar' }}</dd>
                   </div>
                 </dl>
               </section>
@@ -685,19 +673,24 @@
                 <dl class="fac__datos">
                   <div>
                     <dt>Dirección fiscal</dt>
-                    <dd>{{ f.direccion_fiscal || '—' }}</dd>
+                    <dd>{{ f.direccion_fiscal || 'Sin registrar' }}</dd>
                   </div>
                   <div>
                     <dt>Ciudad</dt>
-                    <dd>{{ ciudad() || '—' }}</dd>
+                    <dd>
+                      {{ ciudad() || 'Sin registrar' }}
+                      @if (ciudadDane(); as dane) {
+                        <span class="fac__dato-nota fac__dato-nota--bloque">{{ dane }}</span>
+                      }
+                    </dd>
                   </div>
                   <div>
                     <dt>Correo de facturación</dt>
-                    <dd>{{ f.correo_facturacion || '—' }}</dd>
+                    <dd>{{ f.correo_facturacion || 'Sin registrar' }}</dd>
                   </div>
                   <div>
                     <dt>Teléfono</dt>
-                    <dd>{{ f.telefono_facturacion || '—' }}</dd>
+                    <dd>{{ telefonoLegal() || 'Sin registrar' }}</dd>
                   </div>
                 </dl>
               </section>
@@ -707,19 +700,19 @@
                 <dl class="fac__datos">
                   <div>
                     <dt>Régimen</dt>
-                    <dd>{{ textoRegimen(f.regimen) || '—' }}</dd>
+                    <dd>{{ textoRegimen(f.regimen) || 'Sin registrar' }}</dd>
                   </div>
                   <div>
                     <dt>Tipo de contribuyente</dt>
-                    <dd>{{ textoContribuyente(f.tipo_contribuyente) || '—' }}</dd>
+                    <dd>{{ textoContribuyente(f.tipo_contribuyente) || 'Sin registrar' }}</dd>
                   </div>
                   <div>
                     <dt>Impuesto que cobra</dt>
-                    <dd>{{ impuestosQueCobra() || '—' }}</dd>
+                    <dd>{{ impuestosQueCobra() || 'Sin registrar' }}</dd>
                   </div>
                   <div>
                     <dt>Actividad económica (CIIU)</dt>
-                    <dd>{{ f.actividad_ciiu || 'Falta' }}</dd>
+                    <dd>{{ f.actividad_ciiu || 'Sin registrar' }}</dd>
                   </div>
                   <div class="fac__datos-ancho">
                     <dt>Cómo factura</dt>
@@ -737,7 +730,7 @@
                     }
                   </ul>
                 } @else {
-                  <p class="fac__ayuda">Sin responsabilidades registradas.</p>
+                  <p class="fac__ayuda">Sin registrar.</p>
                 }
               </section>
             </div>
@@ -755,13 +748,39 @@
             <h2 class="fac__card-title" id="fac-constituido">
               ¿Tu negocio está constituido legalmente?
             </h2>
-            <p class="fac__ayuda">
-              Nos referimos a si está inscrito en la Cámara de Comercio y tiene RUT ante la DIAN.
-              <strong>Si todavía no, no pasa nada</strong>: tu negocio funciona igual y no te vamos
-              a pedir ningún dato más.
-            </p>
+            @if (!preguntaColapsada()) {
+              <p class="fac__ayuda">
+                Nos referimos a si está inscrito en la Cámara de Comercio y tiene RUT ante la DIAN.
+                <strong>Si todavía no, no pasa nada</strong>: tu negocio funciona igual y no te
+                vamos a pedir ningún dato más.
+              </p>
+            }
 
-            @if (soloContador()) {
+            @if (preguntaColapsada()) {
+              <!-- Ya contestó y no sabemos si factura (la emisión solo la lee el super admin): su
+                   respuesta en una línea, y «Cambiar» la vuelve a abrir. -->
+              <div class="fac__declarado">
+                <lucide-icon name="circle-check" [size]="18" aria-hidden="true"></lucide-icon>
+                <p>
+                  @if (estadoRegistro() === 'REGISTRADO') {
+                    Declaraste que <strong>sí está constituido</strong>
+                  } @else {
+                    Declaraste que <strong>todavía no está formalizado</strong>
+                  }
+                  @if (fechaDeclaracion(); as fecha) {
+                    el {{ fecha }}
+                  }
+                  .
+                </p>
+                <button
+                  type="button"
+                  class="btn btn--secondary btn--sm"
+                  (click)="cambiandoRegistro.set(true)"
+                >
+                  Cambiar
+                </button>
+              </div>
+            } @else if (soloContador()) {
               <p class="fac__ayuda">
                 @switch (estadoRegistro()) {
                   @case ('REGISTRADO') {
@@ -911,15 +930,36 @@
         }
       }
 
-      @case ('soporte') {
+      @case ('otros') {
+        <!-- Documento soporte y nómina: se habilitan aparte de la factura. Botoncitos y no otra raya:
+             dos rayas seguidas parecen un error (mismo criterio que Proveedores). -->
+        <div class="ui-filtros fac__subsecciones" role="group" aria-label="Otros documentos">
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="otroDocumento() === 'DS'"
+            [attr.aria-pressed]="otroDocumento() === 'DS'"
+            (click)="irADocumento('DS')"
+          >
+            Documento soporte
+          </button>
+          <button
+            type="button"
+            class="ui-filtro"
+            [class.ui-filtro--on]="otroDocumento() === 'NOMINA'"
+            [attr.aria-pressed]="otroDocumento() === 'NOMINA'"
+            (click)="irADocumento('NOMINA')"
+          >
+            Nómina electrónica
+          </button>
+        </div>
         @if (idNegocio(); as id) {
-          <app-fe-habilitacion [idNegocio]="id" documento="DS" />
-        }
-      }
-
-      @case ('nomina') {
-        @if (idNegocio(); as id) {
-          <app-fe-habilitacion [idNegocio]="id" documento="NOMINA" />
+          <app-fe-habilitacion
+            [idNegocio]="id"
+            [documento]="otroDocumento()"
+            [rangos]="emision()?.rangos ?? []"
+            (cambioRangos)="cargarEmision(id)"
+          />
         }
       }
     }
@@ -929,15 +969,26 @@
     @if (esSuper()) {
       @if (seccionEmision(); as s) {
         @if (idNegocio(); as id) {
-          <app-fe-operacion
-            [idNegocio]="id"
-            [impuestos]="catalogos().impuestos"
-            [seccion]="s"
-            [esEmpresa]="viendoEmpresa()"
-            [nombreNegocio]="nombreLegal() || negocioActual()?.nombre || ''"
-            (irA)="irA($event)"
-            (cambio)="emision.set($event)"
-          />
+          <!-- Espera a que esta pantalla tenga la emisión y se la pasa: una sola carga. -->
+          @if (emisionLista()) {
+            <app-fe-operacion
+              [idNegocio]="id"
+              [impuestos]="catalogos().impuestos"
+              [seccion]="s"
+              [esEmpresa]="viendoEmpresa()"
+              [nombreNegocio]="nombreLegal() || negocioActual()?.nombre || ''"
+              [precargada]="emision()"
+              [modoFacturacion]="ficha()?.modo_facturacion ?? null"
+              [tipoDocumentoLegal]="tipoDocumentoLegal()"
+              (irA)="irA($event)"
+              (cambio)="emision.set($event)"
+            />
+          } @else {
+            <div class="fac__cargando">
+              <lucide-icon name="loader-2" [size]="22" class="fac__spin"></lucide-icon>
+              <span>Cargando la emisión…</span>
+            </div>
+          }
         }
       }
     }

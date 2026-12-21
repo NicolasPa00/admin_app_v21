@@ -1,0 +1,120 @@
+@let v = r();
+<article
+  class="es-card fer"
+  [class.fer--uso]="v.rango.en_uso"
+  [class.fer--apagado]="v.alerta === 'vencido' || v.alerta === 'agotado'"
+>
+  <header class="fer__cab">
+    <div>
+      <p class="fer__tipo">{{ v.nombre }}</p>
+      <p class="fer__prefijo">{{ v.rango.prefijo || 'Sin prefijo' }}</p>
+    </div>
+    @if (v.alerta === 'vencido') {
+      <span class="es-sello es-sello--error">Vencido</span>
+    } @else if (v.alerta === 'agotado') {
+      <span class="es-sello es-sello--error">Agotado</span>
+    } @else if (v.rango.en_uso) {
+      <span class="es-sello es-sello--success">
+        <lucide-icon name="check" [size]="13" aria-hidden="true"></lucide-icon>
+        En uso
+      </span>
+    } @else {
+      <span class="es-sello es-sello--neutral">Guardado</span>
+    }
+  </header>
+
+  <div
+    class="fer__barra"
+    role="progressbar"
+    [attr.aria-valuenow]="v.porcentaje"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    [attr.aria-label]="'Usado del rango ' + (v.rango.prefijo || '')"
+  >
+    <span [style.width.%]="v.porcentaje"></span>
+  </div>
+  <p class="fer__uso">
+    @if (v.total === null) {
+      Rango sin límites registrados
+    } @else if (v.usados === 0) {
+      <strong>Sin usar todavía</strong> · {{ miles(v.total) }} números disponibles
+    } @else {
+      <strong>{{ miles(v.usados) }} usados</strong> · quedan {{ miles(v.quedan ?? 0) }} de
+      {{ miles(v.total) }}
+    }
+  </p>
+
+  <dl class="fer__datos">
+    <div>
+      <dt>Números</dt>
+      <dd>{{ v.desdeTexto }} a {{ v.hastaTexto }}</dd>
+    </div>
+    <div>
+      <dt>Último emitido</dt>
+      <dd>{{ v.ultimo ?? 'Ninguno todavía' }}</dd>
+    </div>
+    <div>
+      <dt>Siguiente</dt>
+      <dd>{{ v.proximo ?? 'No hay: el rango se agotó' }}</dd>
+    </div>
+    @if (v.conResolucion) {
+      <div>
+        <dt>Resolución de la DIAN</dt>
+        <dd>
+          {{
+            v.rango.numero_resolucion ? 'N.º ' + v.rango.numero_resolucion : 'Sin número registrado'
+          }}
+        </dd>
+      </div>
+      <div>
+        <dt>Vence</dt>
+        <dd>
+          @if (v.vence) {
+            {{ fechaCorta(v.vence) }}
+            <span class="fer__dias" [class.fer__dias--alerta]="v.alerta !== 'ok'">
+              {{ textoDias(v.dias) }}
+            </span>
+          } @else {
+            Sin fecha registrada
+          }
+        </dd>
+      </div>
+      @if (v.rango.tipo_documento === 'FV') {
+        <div>
+          <dt>Clave técnica</dt>
+          <dd>{{ v.faltaClave ? 'Falta: sin ella no se puede facturar' : 'Registrada' }}</dd>
+        </div>
+      }
+    }
+  </dl>
+  @if (!v.conResolucion) {
+    <!-- Notas y nómina: el rango lo pone el negocio y no vence. Una etiqueta basta. -->
+    <p class="fer__propio">
+      <span class="es-sello es-sello--neutral es-sello--suave">Rango propio · no vence</span>
+    </p>
+  }
+
+  @if (v.alerta !== 'ok' || v.faltaClave) {
+    <p class="fer__alerta">
+      <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true"></lucide-icon>
+      {{
+        v.faltaClave && v.alerta === 'ok'
+          ? 'Falta la clave técnica de este rango: regístralo otra vez con ella.'
+          : textoAlerta(v)
+      }}
+    </p>
+  }
+
+  @if (usable()) {
+    <div class="fer__acciones">
+      <button
+        type="button"
+        class="btn btn--secondary btn--sm"
+        [disabled]="ocupado()"
+        (click)="usar.emit()"
+      >
+        Usar este rango
+      </button>
+    </div>
+  }
+</article>

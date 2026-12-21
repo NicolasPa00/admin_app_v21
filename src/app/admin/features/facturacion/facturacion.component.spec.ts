@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, ParamMap } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, NEVER, of } from 'rxjs';
 
 import { AdminService } from '../../data-access/admin.service';
 import { EmpresaEscalappService } from '../../data-access/empresa-escalapp.service';
@@ -140,7 +140,9 @@ describe('FacturacionComponent (pestañas y datos legales)', () => {
     const nombres = nombresPestanas(el);
     expect(nombres[0]).toContain('Resumen');
     expect(nombres.some((n) => n.includes('Certificado'))).toBe(true);
-    expect(nombres.some((n) => n.includes('Nómina'))).toBe(true);
+    expect(nombres.some((n) => n.includes('Otros documentos'))).toBe(true);
+    // Siete como mucho: nueve no cabían en la raya.
+    expect(nombres.length).toBeLessThanOrEqual(7);
     expect(cmp.seccion()).toBe('resumen');
     cmp.irA('numeracion');
     fixture.detectChanges();
@@ -183,8 +185,12 @@ describe('FacturacionComponent (pestañas y datos legales)', () => {
     expect(texto).toContain('No aplica – otros');
     expect(texto).toContain('Nariño');
     expect(texto).toContain('Editar datos legales');
-    // El CIIU falta: se dice y se ofrece completarlo.
-    expect(texto).toContain('Falta la actividad económica (CIIU)');
+    // El CIIU falta: se dice (en el único aviso) y se ofrece completarlo.
+    expect(texto).toContain('Falta registrar en la ficha');
+    expect(texto).toContain('La actividad económica (CIIU)');
+    // El DV no sale en una fila aparte: ya va en el documento.
+    expect(texto).not.toContain('Dígito de verificación');
+    expect(texto).toContain('+57 300 000 0000');
   });
 
   it('«Completar» el CIIU abre el asistente en el paso de impuestos, donde está el campo', () => {
@@ -214,5 +220,58 @@ describe('FacturacionComponent (pestañas y datos legales)', () => {
     expect(cmp.seccion()).toBe('datos-legales');
     expect(api['getEmision']).not.toHaveBeenCalled();
     expect(el.querySelector('app-fe-operacion')).toBeNull();
+  });
+
+  it('un enlace con una pestaña de antes lleva a la nueva', () => {
+    const { cmp } = preparar({ seccion: 'cobros' });
+    expect(navegar).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: { seccion: 'factura', doc: null },
+        replaceUrl: true,
+      }),
+    );
+    expect(cmp.seccion()).toBe('factura');
+  });
+
+  it('«?seccion=nomina» abre Otros documentos en la nómina', () => {
+    const { cmp } = preparar({ seccion: 'nomina' });
+    expect(cmp.seccion()).toBe('otros');
+    expect(cmp.otroDocumento()).toBe('NOMINA');
+  });
+
+  it('la emisión se pide UNA vez aunque se vea una pestaña de la emisión', () => {
+    preparar({ seccion: 'resumen' });
+    expect(api['getEmision']).toHaveBeenCalledTimes(1);
+  });
+
+  it('haber elegido un modo de facturación no basta: con la emisión apagada sigue la pregunta', () => {
+    const { el } = preparar({
+      seccion: 'datos-legales',
+      laEmision: { ...emision('EN_PRUEBAS', 'PRUEBAS'), config: null },
+    });
+    expect(el.textContent).toContain('¿Tu negocio está constituido legalmente?');
+  });
+
+  it('quien no es super admin y ya contestó ve su respuesta plegada, con «Cambiar»', () => {
+    const { el, fixture } = preparar({ superAdmin: false });
+    expect(el.textContent).toContain('Declaraste que');
+    expect(el.textContent).not.toContain('Tiene Cámara de Comercio y RUT');
+    const cambiar = Array.from(el.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Cambiar',
+    );
+    cambiar!.click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Tiene Cámara de Comercio y RUT');
+  });
+
+  it('cambiar de negocio limpia la ficha del anterior', () => {
+    const { cmp } = preparar();
+    api['getDatosFiscales'].mockReturnValue(NEVER);
+    api['getEmision'].mockReturnValue(NEVER);
+    cmp.seleccionar(31);
+    expect(cmp.ficha()).toBeNull();
+    expect(cmp.form()).toEqual({});
+    expect(cmp.emision()).toBeNull();
   });
 });

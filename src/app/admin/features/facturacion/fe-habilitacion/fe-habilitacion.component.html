@@ -1,6 +1,7 @@
 <!--
-  Habilitación del documento soporte y de la nómina electrónica (solo super admin). Cada uno se
-  registra ante la DIAN aparte de la factura y nace apagado.
+  Documento soporte y nómina electrónica (solo super admin), dentro de «Otros documentos». Cada
+  uno se registra ante la DIAN aparte de la factura y nace apagado. El estado es el único control:
+  en pruebas emite en habilitación; activo, en producción.
 -->
 <section class="feh" aria-labelledby="feh-titulo">
   <header class="feh__head">
@@ -10,23 +11,20 @@
         <p class="feh__sub">
           Respalda las compras a quien no factura (un proveedor informal, por ejemplo). La DIAN lo
           habilita aparte de la factura: tiene su propio Software ID, su PIN y su set de pruebas.
-          Nace apagado; en pruebas emite en el ambiente de habilitación y activo, en producción.
         </p>
       }
       @case ('NOMINA') {
         <h2 class="feh__title" id="feh-titulo">Nómina electrónica</h2>
         <p class="feh__sub">
           El pago a los empleados, reportado a la DIAN cada mes. Se habilita aparte de la factura:
-          tiene su propio Software ID, su PIN y su set de pruebas. Nace apagada; en pruebas emite en
-          el ambiente de habilitación y activa, en producción.
+          tiene su propio Software ID, su PIN y su set de pruebas.
         </p>
       }
       @default {
         <h2 class="feh__title" id="feh-titulo">Documento soporte y nómina</h2>
         <p class="feh__sub">
           Se habilitan ante la DIAN aparte de la factura: otro Software ID, su PIN y su set de
-          pruebas. Nacen apagados; en pruebas emiten en el ambiente de habilitación; activos, en
-          producción.
+          pruebas.
         </p>
       }
     }
@@ -50,125 +48,160 @@
       <lucide-icon name="loader-2" [size]="16" class="feh__spin" aria-hidden="true" /> Cargando…
     </p>
   } @else {
-    <div class="feh__rejilla">
-      @for (h of visibles(); track h.documento) {
-        @let f = formularios()[h.documento];
-        <article class="feh__card es-card">
-          <!-- El estado lo dice (y lo cambia) el segmentado de abajo: sin un sello que lo repita. -->
-          <div class="feh__card-head">
-            <h3 class="feh__card-title">{{ NOMBRE[h.documento] }}</h3>
-          </div>
+    @for (h of visibles(); track h.documento) {
+      @let f = formularios()[h.documento];
+      <article class="feh__card es-card">
+        <div class="feh__card-head">
+          <h3 class="feh__card-title">Estado ante la DIAN</h3>
+        </div>
+        <!-- El único control del estado (y del ambiente): botones con aria-pressed, no radios,
+             porque cada cambio llama al servidor o pide confirmación. -->
+        <div
+          class="es-segmentado feh__estado"
+          role="group"
+          [attr.aria-label]="'Estado de ' + NOMBRE[h.documento]"
+        >
+          @for (e of ESTADOS; track e) {
+            <button
+              type="button"
+              class="es-segmentado__opcion"
+              [class.es-segmentado__opcion--exito]="e === 'ACTIVO'"
+              [attr.aria-pressed]="h.estado === e"
+              [disabled]="!!ocupado()"
+              (click)="h.estado !== e && cambiarEstado(h.documento, e)"
+            >
+              {{ TEXTO_ESTADO[e] }}
+            </button>
+          }
+        </div>
+        <p class="feh__sub">
+          @switch (h.estado) {
+            @case ('EN_PRUEBAS') {
+              Emite en el ambiente de habilitación de la DIAN, con la marca de documento de prueba.
+            }
+            @case ('ACTIVO') {
+              Emite en producción: cada documento tiene validez ante la DIAN.
+            }
+            @case ('SUSPENDIDO') {
+              No emite. Los datos se conservan.
+            }
+            @default {
+              Apagado: no se emite nada. Pásalo a pruebas cuando tengas el Software ID y el PIN.
+            }
+          }
+        </p>
 
-          <div class="feh__campos">
-            <label class="feh__campo feh__campo--ancho">
-              <span>Software ID</span>
-              <input
-                type="text"
-                maxlength="100"
-                autocomplete="off"
-                [value]="f.software_id"
-                (input)="campo(h.documento, 'software_id', $any($event.target).value)"
-              />
-            </label>
-            <label class="feh__campo feh__campo--ancho">
-              <span>PIN {{ h.tiene_pin ? '(guardado: escríbelo solo para cambiarlo)' : '' }}</span>
-              <input
-                type="password"
-                maxlength="20"
-                autocomplete="new-password"
-                [value]="f.pin"
-                (input)="campo(h.documento, 'pin', $any($event.target).value)"
-              />
-            </label>
-            <label class="feh__campo feh__campo--ancho">
-              <span>TestSetId</span>
-              <input
-                type="text"
-                maxlength="100"
-                autocomplete="off"
-                [value]="f.test_set_id"
-                (input)="campo(h.documento, 'test_set_id', $any($event.target).value)"
-              />
-            </label>
-            <label class="feh__campo feh__campo--fila">
-              <span>Ambiente</span>
-              <select (change)="campo(h.documento, 'ambiente', $any($event.target).value)">
-                <option value="PRUEBAS" [selected]="f.ambiente === 'PRUEBAS'">
-                  Pruebas (habilitación)
-                </option>
-                <option value="PRODUCCION" [selected]="f.ambiente === 'PRODUCCION'">
-                  Producción
-                </option>
-              </select>
-            </label>
+        @if (confirmandoActivo() === h.documento) {
+          <div class="feh__confirmar" role="alert">
+            <p>
+              <b>¿Pasar {{ NOMBRE[h.documento] }} a producción?</b> Desde ahora lo que se emita
+              tendrá validez ante la DIAN. Hazlo solo si el set de pruebas ya salió aceptado y el
+              rango autorizado está en uso.
+            </p>
+            <div class="feh__confirmar-acciones">
+              <button
+                type="button"
+                class="btn btn--secondary btn--sm"
+                (click)="confirmandoActivo.set(null)"
+              >
+                Volver
+              </button>
+              <button
+                type="button"
+                class="btn btn--primary btn--sm"
+                [disabled]="!!ocupado()"
+                (click)="cambiarEstado(h.documento, 'ACTIVO')"
+              >
+                Sí, pasar a producción
+              </button>
+            </div>
           </div>
+        }
+      </article>
 
+      <article class="feh__card es-card">
+        <div class="feh__card-head">
+          <h3 class="feh__card-title">Software de la DIAN</h3>
+        </div>
+        <div class="feh__campos">
+          <label class="feh__campo feh__campo--ancho">
+            <span>Software ID</span>
+            <input
+              type="text"
+              maxlength="100"
+              autocomplete="off"
+              [value]="f.software_id"
+              (input)="campo(h.documento, 'software_id', $any($event.target).value)"
+            />
+          </label>
+          <label class="feh__campo feh__campo--ancho">
+            <span>PIN {{ h.tiene_pin ? '(guardado: escríbelo solo para cambiarlo)' : '' }}</span>
+            <input
+              type="password"
+              maxlength="20"
+              autocomplete="new-password"
+              [value]="f.pin"
+              (input)="campo(h.documento, 'pin', $any($event.target).value)"
+            />
+          </label>
+          <label class="feh__campo feh__campo--ancho">
+            <span>Id. del set de pruebas</span>
+            <input
+              type="text"
+              maxlength="100"
+              autocomplete="off"
+              [value]="f.test_set_id"
+              (input)="campo(h.documento, 'test_set_id', $any($event.target).value)"
+            />
+          </label>
+        </div>
+        <div class="feh__acciones">
+          <button
+            type="button"
+            class="btn btn--secondary"
+            [disabled]="!!ocupado()"
+            (click)="guardar(h.documento)"
+          >
+            <lucide-icon name="save" [size]="16" aria-hidden="true" /> Guardar datos
+          </button>
+        </div>
+      </article>
+
+      <section class="feh__numeracion" [attr.aria-labelledby]="'feh-num-' + h.documento">
+        <h3 class="feh__card-title" [id]="'feh-num-' + h.documento">Numeración</h3>
+        <p class="feh__sub">
+          @if (h.documento === 'DS') {
+            El documento soporte usa el rango que autorizó la DIAN (con resolución y vigencia); sus
+            notas de ajuste, uno que pone el negocio.
+          } @else {
+            Prefijo y rango los elige el empleador: la DIAN no autoriza esta numeración ni le pone
+            vencimiento. Guardarla la deja en uso.
+          }
+        </p>
+        @if (vistas()[h.documento].length) {
+          <div class="feh__rangos">
+            @for (r of vistas()[h.documento]; track r.rango.id_resolucion) {
+              <app-fe-rango [r]="r" />
+            }
+          </div>
+        } @else {
+          <p class="feh__vacio">Todavía no hay numeración registrada.</p>
+        }
+
+        <div class="feh__card es-card">
           <div class="feh__acciones">
             <button
               type="button"
               class="btn btn--secondary"
-              [disabled]="!!ocupado()"
-              (click)="guardar(h.documento)"
+              [attr.aria-expanded]="formularioRangoAbierto(h.documento)"
+              (click)="alternarRango(h.documento)"
             >
-              <lucide-icon name="save" [size]="16" aria-hidden="true" /> Guardar datos
+              {{ h.documento === 'DS' ? 'Registrar un rango' : 'Cambiar la numeración' }}
             </button>
-            <!-- Botones con aria-pressed (no radios): cada cambio llama a la DIAN o pide
-                 confirmación, así que las flechas no deben activarlo al pasar. -->
-            <div
-              class="es-segmentado feh__estado"
-              role="group"
-              [attr.aria-label]="'Estado de ' + NOMBRE[h.documento]"
-            >
-              @for (e of ESTADOS; track e) {
-                <button
-                  type="button"
-                  class="es-segmentado__opcion"
-                  [class.es-segmentado__opcion--exito]="e === 'ACTIVO'"
-                  [attr.aria-pressed]="h.estado === e"
-                  [disabled]="!!ocupado()"
-                  (click)="h.estado !== e && cambiarEstado(h.documento, e)"
-                >
-                  {{ TEXTO_ESTADO[e] }}
-                </button>
-              }
-            </div>
           </div>
 
-          @if (confirmandoActivo() === h.documento) {
-            <div class="feh__confirmar" role="alert">
-              <p>
-                <b>¿Pasar {{ NOMBRE[h.documento] }} a producción?</b> Desde ahora lo que se emita
-                tendrá validez ante la DIAN. Hazlo solo si el set de pruebas ya salió aceptado y el
-                rango autorizado está en uso.
-              </p>
-              <div class="feh__confirmar-acciones">
-                <button
-                  type="button"
-                  class="btn btn--secondary btn--sm"
-                  (click)="confirmandoActivo.set(null)"
-                >
-                  Volver
-                </button>
-                <button
-                  type="button"
-                  class="btn btn--primary btn--sm"
-                  [disabled]="!!ocupado()"
-                  (click)="cambiarEstado(h.documento, 'ACTIVO')"
-                >
-                  Sí, pasar a producción
-                </button>
-              </div>
-            </div>
-          }
-
-          @if (h.documento === 'DS') {
-            <div class="feh__rango">
-              <h4>Numeración del documento soporte</h4>
-              <p class="feh__sub">
-                DS: el rango autorizado por la DIAN (resolución y vigencia). NAS: el de las notas de
-                ajuste, que pone el negocio. Los rangos registrados se ven en la pestaña
-                «Numeración».
-              </p>
+          @if (formularioRangoAbierto(h.documento)) {
+            @if (h.documento === 'DS') {
               <div class="feh__campos">
                 <label class="feh__campo feh__campo--fila">
                   <span>Tipo</span>
@@ -186,6 +219,7 @@
                   <input
                     type="text"
                     maxlength="10"
+                    placeholder="p. ej. DS"
                     [value]="rango().prefijo"
                     (input)="campoRango('prefijo', $any($event.target).value)"
                   />
@@ -241,29 +275,21 @@
               <div class="feh__acciones">
                 <button
                   type="button"
-                  class="btn btn--secondary"
+                  class="btn btn--primary"
                   [disabled]="!!ocupado()"
                   (click)="registrarRango()"
                 >
                   Registrar rango
                 </button>
               </div>
-            </div>
-          }
-
-          @if (h.documento === 'NOMINA') {
-            <div class="feh__rango">
-              <h4>Numeración de la nómina</h4>
-              <p class="feh__sub">
-                Prefijo y rango los elige el empleador: la DIAN no autoriza esta numeración ni le
-                pone vencimiento. Guardarla la deja en uso; se ve en la pestaña «Numeración».
-              </p>
+            } @else {
               <div class="feh__campos">
                 <label class="feh__campo">
                   <span>Prefijo</span>
                   <input
                     type="text"
                     maxlength="10"
+                    placeholder="p. ej. NE"
                     [value]="numeracionNomina().prefijo"
                     (input)="campoNomina('prefijo', $any($event.target).value)"
                   />
@@ -273,6 +299,7 @@
                   <input
                     type="number"
                     min="1"
+                    placeholder="p. ej. 1"
                     [value]="numeracionNomina().desde"
                     (input)="campoNomina('desde', $any($event.target).value)"
                   />
@@ -290,17 +317,17 @@
               <div class="feh__acciones">
                 <button
                   type="button"
-                  class="btn btn--secondary"
+                  class="btn btn--primary"
                   [disabled]="!!ocupado()"
                   (click)="registrarNumeracionNomina()"
                 >
                   Guardar numeración
                 </button>
               </div>
-            </div>
+            }
           }
-        </article>
-      }
-    </div>
+        </div>
+      </section>
+    }
   }
 </section>

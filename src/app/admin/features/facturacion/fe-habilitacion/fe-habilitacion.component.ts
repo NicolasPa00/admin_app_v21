@@ -5,16 +5,20 @@ import {
   effect,
   inject,
   input,
+  output,
   signal,
   untracked,
 } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { map } from 'rxjs';
+import { Observable, map, switchMap } from 'rxjs';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import { AlertCircle, Check, KeyRound, Loader2, Save } from '../../../../core/icons/phosphor';
 
 import { environment } from '../../../../../environments/environment';
 import { ApiResponse } from '../../../../auth/models/auth.models';
+import { FeRango, TipoRangoListado } from '../../../models/facturacion.models';
+import { FeRangoComponent } from '../fe-rango/fe-rango.component';
+import { vistasDe } from '../fe-rango/fe-rangos';
 
 export type DocumentoHabilitacion = 'DS' | 'NOMINA';
 export type EstadoHabilitacion = 'APAGADO' | 'EN_PRUEBAS' | 'ACTIVO' | 'SUSPENDIDO';
@@ -33,7 +37,6 @@ interface Formulario {
   software_id: string;
   pin: string;
   test_set_id: string;
-  ambiente: 'PRUEBAS' | 'PRODUCCION';
 }
 
 interface RangoForm {
@@ -80,12 +83,16 @@ export const TONO_ESTADO: Record<EstadoHabilitacion, 'neutral' | 'info' | 'succe
  * Software ID, su PIN y su TestSetId. Nacen APAGADOS; EN_PRUEBAS emite en habilitación con la marca
  * de prueba; ACTIVO exige producción, software, PIN y (DS) un rango DS en uso. El PIN nunca vuelve
  * del servidor: solo `tiene_pin`.
+ *
+ * El estado es el ÚNICO control: el ambiente sale de él (en pruebas → habilitación; activo →
+ * producción). Antes había además un selector de ambiente, y los dos podían decir cosas opuestas.
+ * Los rangos se pintan con la misma tarjeta de «Numeración» (`app-fe-rango`).
  */
 @Component({
   selector: 'app-fe-habilitacion',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, FeRangoComponent],
   providers: [
     {
       provide: LUCIDE_ICONS,
@@ -105,6 +112,32 @@ export class FeHabilitacionComponent {
    * los dos.
    */
   readonly documento = input<DocumentoHabilitacion | null>(null);
+  /** Los rangos del negocio (los trae la emisión); de aquí se toman los de DS y nómina. */
+  readonly rangos = input<FeRango[]>([]);
+  /** Se registró o cambió un rango: la pantalla vuelve a leer la emisión. */
+  readonly cambioRangos = output<void>();
+
+  /** Las tarjetas de rango de cada documento. */
+  protected readonly vistas = computed(() => {
+    const r = this.rangos();
+    const tipos: Record<DocumentoHabilitacion, TipoRangoListado[]> = {
+      DS: ['DS', 'NAS'],
+      NOMINA: ['NI', 'NA'],
+    };
+    return { DS: vistasDe(r, tipos.DS), NOMINA: vistasDe(r, tipos.NOMINA) };
+  });
+  /** «Registrar un rango» abre el formulario (abierto de entrada si no hay ninguno). */
+  protected readonly abiertoRango = signal<Record<DocumentoHabilitacion, boolean>>({
+    DS: false,
+    NOMINA: false,
+  });
+  protected formularioRangoAbierto(doc: DocumentoHabilitacion): boolean {
+    return this.abiertoRango()[doc] || this.vistas()[doc].length === 0;
+  }
+  protected alternarRango(doc: DocumentoHabilitacion): void {
+    const abierto = this.formularioRangoAbierto(doc);
+    this.abiertoRango.update((a) => ({ ...a, [doc]: !abierto }));
+  }
 
   protected readonly NOMBRE = NOMBRE_DOCUMENTO;
   protected readonly TEXTO_ESTADO = TEXTO_ESTADO;
@@ -120,11 +153,15 @@ export class FeHabilitacionComponent {
     const doc = this.documento();
     return doc ? this.lista().filter((h) => h.documento === doc) : this.lista();
   });
-  /** Numeración de la nómina: prefijo y rango los elige el empleador (sin resolución de la DIAN). */
-  protected readonly numeracionNomina = signal({ prefijo: 'NE', desde: '1', hasta: '' });
+  /**
+   * Numeración de la nómina: prefijo y rango los elige el empleador (sin resolución de la DIAN).
+   * Nace con la que está en uso; vacía si no hay ninguna (antes nacía en «NE» desde 1 y parecía
+   * que ya estaba registrada).
+   */
+  protected readonly numeracionNomina = signal({ prefijo: '', desde: '', hasta: '' });
   protected readonly formularios = signal<Record<DocumentoHabilitacion, Formulario>>({
-    DS: { software_id: '', pin: '', test_set_id: '', ambiente: 'PRUEBAS' },
-    NOMINA: { software_id: '', pin: '', test_set_id: '', ambiente: 'PRUEBAS' },
+    DS: { software_id: '', pin: '', test_set_id: '' },
+    NOMINA: { software_id: '', pin: '', test_set_id: '' },
   });
   protected readonly rango = signal<RangoForm>({ ...RANGO_VACIO });
   protected readonly cargando = signal(true);
@@ -137,20 +174,41 @@ export class FeHabilitacionComponent {
       const id = this.idNegocio();
       untracked(() => this.cargar(id));
     });
+    // La numeración de la nómina se prellena con el rango en uso cada vez que llegan los rangos.
+    effect(() => {
+      const enUso = this.rangos().find((r) => r.tipo_documento === 'NI' && r.en_uso);
+      untracked(() =>
+        this.numeracionNomina.set({
+          prefijo: enUso?.prefijo ?? '',
+          desde: enUso?.rango_desde != null ? String(enUso.rango_desde) : '',
+          hasta: enUso?.rango_hasta != null ? String(enUso.rango_hasta) : '',
+        }),
+      );
+    });
+  }
+
+  /** El ambiente sale del estado: solo ACTIVO es producción. */
+  private ambienteDe(estado: EstadoHabilitacion): 'PRUEBAS' | 'PRODUCCION' {
+    return estado === 'ACTIVO' ? 'PRODUCCION' : 'PRUEBAS';
+  }
+
+  private estadoDe(doc: DocumentoHabilitacion): EstadoHabilitacion {
+    return this.lista().find((h) => h.documento === doc)?.estado ?? 'APAGADO';
   }
 
   private url(id: number, resto = ''): string {
     return `${environment.apiUrl}/negocios/${id}/facturacion-electronica/habilitacion${resto}`;
   }
 
-  private cargar(id: number): void {
-    this.cargando.set(true);
+  private cargar(id: number, { silencioso = false } = {}): void {
+    if (!silencioso) this.cargando.set(true);
     this.error.set(null);
     this.http
       .get<ApiResponse<Habilitacion[]>>(this.url(id))
       .pipe(map((r) => r.data ?? []))
       .subscribe({
         next: (lista) => {
+          if (id !== this.idNegocio()) return; // llegó tarde: ya se cambió de negocio
           this.lista.set(lista);
           const f = { ...this.formularios() };
           for (const h of lista) {
@@ -158,13 +216,13 @@ export class FeHabilitacionComponent {
               software_id: h.software_id ?? '',
               pin: '',
               test_set_id: h.test_set_id ?? '',
-              ambiente: h.ambiente,
             };
           }
           this.formularios.set(f);
           this.cargando.set(false);
         },
         error: (err) => {
+          if (id !== this.idNegocio()) return;
           this.cargando.set(false);
           this.error.set(this.mensaje(err, 'No se pudo leer la habilitación.'));
         },
@@ -179,22 +237,28 @@ export class FeHabilitacionComponent {
     this.rango.update((r) => ({ ...r, [clave]: valor }));
   }
 
-  protected guardar(doc: DocumentoHabilitacion): void {
+  /** El cuerpo del PUT de datos, con el ambiente que corresponde a `estado`. */
+  private cuerpoDatos(doc: DocumentoHabilitacion, estado: EstadoHabilitacion) {
     const f = this.formularios()[doc];
-    if (f.software_id.trim().length < 3) {
+    return {
+      software_id: f.software_id.trim(),
+      pin: f.pin.trim() || null,
+      test_set_id: f.test_set_id.trim() || null,
+      ambiente: this.ambienteDe(estado),
+    };
+  }
+
+  protected guardar(doc: DocumentoHabilitacion): void {
+    if (this.formularios()[doc].software_id.trim().length < 3) {
       this.error.set('Escribe el Software ID que dio la DIAN para este documento.');
       return;
     }
     this.ejecutar(
       `guardar-${doc}`,
-      'put',
-      this.url(this.idNegocio(), `/${doc}`),
-      {
-        software_id: f.software_id.trim(),
-        pin: f.pin.trim() || null,
-        test_set_id: f.test_set_id.trim() || null,
-        ambiente: f.ambiente,
-      },
+      this.http.put(
+        this.url(this.idNegocio(), `/${doc}`),
+        this.cuerpoDatos(doc, this.estadoDe(doc)),
+      ),
       `${NOMBRE_DOCUMENTO[doc]}: datos guardados.`,
     );
   }
@@ -208,11 +272,19 @@ export class FeHabilitacionComponent {
       return;
     }
     this.confirmandoActivo.set(null);
+    const id = this.idNegocio();
+    const patch = this.http.patch(this.url(id, `/${doc}/estado`), { estado });
+    // Activar es producción: primero se deja el ambiente en producción con los datos escritos,
+    // después se cambia el estado. Así no hay un segundo control que lo contradiga.
+    const llamada =
+      estado === 'ACTIVO'
+        ? this.http
+            .put(this.url(id, `/${doc}`), this.cuerpoDatos(doc, 'ACTIVO'))
+            .pipe(switchMap(() => patch))
+        : patch;
     this.ejecutar(
       `estado-${doc}`,
-      'patch',
-      this.url(this.idNegocio(), `/${doc}/estado`),
-      { estado },
+      llamada,
       `${NOMBRE_DOCUMENTO[doc]}: ${TEXTO_ESTADO[estado].toLowerCase()}.`,
     );
   }
@@ -233,10 +305,15 @@ export class FeHabilitacionComponent {
     }
     this.ejecutar(
       'nomina-numeracion',
-      'put',
-      `${environment.apiUrl}/negocios/${this.idNegocio()}/facturacion-electronica/nomina/numeracion`,
-      { prefijo: n.prefijo.trim().toUpperCase(), desde, hasta },
+      this.http.put(
+        `${environment.apiUrl}/negocios/${this.idNegocio()}/facturacion-electronica/nomina/numeracion`,
+        { prefijo: n.prefijo.trim().toUpperCase(), desde, hasta },
+      ),
       'Numeración de la nómina guardada y en uso.',
+      () => {
+        this.abiertoRango.update((a) => ({ ...a, NOMINA: false }));
+        this.cambioRangos.emit();
+      },
     );
   }
 
@@ -257,31 +334,31 @@ export class FeHabilitacionComponent {
     }
     this.ejecutar(
       'rango',
-      'post',
-      this.url(this.idNegocio(), '/DS/rangos'),
-      cuerpo,
+      this.http.post(this.url(this.idNegocio(), '/DS/rangos'), cuerpo),
       'Rango registrado.',
-      () => this.rango.set({ ...RANGO_VACIO }),
+      () => {
+        this.rango.set({ ...RANGO_VACIO });
+        this.abiertoRango.update((a) => ({ ...a, DS: false }));
+        this.cambioRangos.emit();
+      },
     );
   }
 
   private ejecutar(
     clave: string,
-    metodo: 'put' | 'patch' | 'post',
-    url: string,
-    cuerpo: unknown,
+    llamada: Observable<unknown>,
     ok: string,
     despues?: () => void,
   ): void {
     this.ocupado.set(clave);
     this.error.set(null);
     this.aviso.set(null);
-    this.http.request(metodo.toUpperCase(), url, { body: cuerpo }).subscribe({
+    llamada.subscribe({
       next: () => {
         this.ocupado.set(null);
         this.aviso.set(ok);
         despues?.();
-        this.cargar(this.idNegocio());
+        this.cargar(this.idNegocio(), { silencioso: true });
       },
       error: (err) => {
         this.ocupado.set(null);

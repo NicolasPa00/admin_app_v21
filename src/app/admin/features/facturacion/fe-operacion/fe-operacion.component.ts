@@ -49,7 +49,18 @@ import {
   TipoRangoFe,
   TipoRangoListado,
 } from '../../../models/facturacion.models';
-import { conPuntos, diasHasta, fechaCorta, miles, textoDias } from '../facturacion-textos';
+import { conPuntos, fechaCorta, miles, textoDias } from '../facturacion-textos';
+import { FeRangoComponent } from '../fe-rango/fe-rango.component';
+import {
+  PLURAL_RANGO,
+  RangoVista,
+  nombreRango,
+  textoAlerta,
+  vistaDeRango,
+  vistasDe,
+} from '../fe-rango/fe-rangos';
+
+export type { RangoVista } from '../fe-rango/fe-rangos';
 
 const PROPIO_VACIO: FeCredencialesPropio = {
   certificado_p12: '',
@@ -70,35 +81,6 @@ const REGISTRO_VACIO = {
 };
 type RegistroRango = typeof REGISTRO_VACIO;
 
-/** Cada tipo de rango, dicho para una persona (tarjetas de numeración y avisos). */
-const NOMBRE_RANGO: Record<TipoRangoListado, string> = {
-  FV: 'Factura de venta',
-  NC: 'Nota crédito',
-  ND: 'Nota débito',
-  POS: 'Tiquete POS electrónico',
-  NAP: 'Nota de ajuste al tiquete POS',
-  DS: 'Documento soporte',
-  NAS: 'Nota de ajuste al documento soporte',
-  NI: 'Nómina electrónica',
-  NA: 'Nota de ajuste de nómina',
-};
-const PLURAL_RANGO: Record<TipoRangoListado, string> = {
-  FV: 'las facturas',
-  NC: 'las notas crédito',
-  ND: 'las notas débito',
-  POS: 'los tiquetes POS',
-  NAP: 'las notas de ajuste al POS',
-  DS: 'los documentos soporte',
-  NAS: 'las notas de ajuste al documento soporte',
-  NI: 'la nómina electrónica',
-  NA: 'las notas de ajuste de nómina',
-};
-/**
- * Los tipos cuya numeración autoriza la DIAN con una resolución (y por eso vence). Las notas y la
- * nómina no: su prefijo y su rango los elige el negocio y no tienen fecha de vencimiento.
- */
-const CON_RESOLUCION = new Set<TipoRangoListado>(['FV', 'POS', 'DS']);
-
 /** Las familias en que se agrupan los rangos, en el orden en que se enseñan. */
 const FAMILIAS: { id: string; titulo: string; ayuda: string; tipos: TipoRangoListado[] }[] = [
   {
@@ -115,50 +97,10 @@ const FAMILIAS: { id: string; titulo: string; ayuda: string; tipos: TipoRangoLis
       'El tiquete POS lleva su propia resolución de la DIAN. Su nota de ajuste (para anular o devolver) la numera el negocio.',
     tipos: ['POS', 'NAP'],
   },
-  {
-    id: 'soporte',
-    titulo: 'Documento soporte',
-    ayuda: 'Se registra en la pestaña «Documento soporte».',
-    tipos: ['DS', 'NAS'],
-  },
-  {
-    id: 'nomina',
-    titulo: 'Nómina electrónica',
-    ayuda: 'Se registra en la pestaña «Nómina».',
-    tipos: ['NI', 'NA'],
-  },
 ];
 
-/** Un rango listo para pintarse: cuánto se ha usado, cuánto queda y cuándo vence. */
-export interface RangoVista {
-  rango: FeRango;
-  nombre: string;
-  /** `SETP990000000` – `SETP995000000`. */
-  desdeTexto: string;
-  hastaTexto: string;
-  total: number | null;
-  usados: number;
-  quedan: number | null;
-  /** 0–100, para la barra. */
-  porcentaje: number;
-  ultimo: string | null;
-  proximo: string | null;
-  conResolucion: boolean;
-  vence: string | null;
-  dias: number | null;
-  /** `ok` · `pronto` (menos de 30 días o menos del 10 % del rango) · `vencido` / `agotado`. */
-  alerta: 'ok' | 'pronto' | 'vencido' | 'agotado';
-  faltaClave: boolean;
-}
-
 /** Las secciones de la emisión que la pantalla de Facturación enseña por pestaña. */
-export type SeccionEmision =
-  | 'resumen'
-  | 'habilitacion'
-  | 'certificado'
-  | 'numeracion'
-  | 'impuestos'
-  | 'cobros';
+export type SeccionEmision = 'resumen' | 'habilitacion' | 'certificado' | 'numeracion' | 'factura';
 
 const CAJA_VACIA = { placa: '', ubicacion: '', tipo: '' };
 type CajaPos = typeof CAJA_VACIA;
@@ -191,7 +133,7 @@ const MOTIVOS: Record<Exclude<MotivoNoFactura, null>, string> = {
 @Component({
   selector: 'app-fe-operacion',
   standalone: true,
-  imports: [FormsModule, LucideAngularModule],
+  imports: [FormsModule, LucideAngularModule, FeRangoComponent],
   templateUrl: './fe-operacion.component.html',
   styleUrl: './fe-operacion.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -231,6 +173,15 @@ export class FeOperacionComponent {
   /** El negocio es EscalApp (emisor de las mensualidades): cambia algún texto, nada más. */
   readonly esEmpresa = input(false);
   readonly nombreNegocio = input('');
+  /**
+   * La emisión que ya cargó la pantalla que la contiene, para no pedirla dos veces. Sin ella (o si
+   * falló), se pide aquí.
+   */
+  readonly precargada = input<FeVista | null>(null);
+  /** Cómo factura el negocio según sus datos legales (`POS` exige un rango de tiquete POS). */
+  readonly modoFacturacion = input<string | null>(null);
+  /** «NIT», «Cédula»…: el documento de los datos legales, para los avisos del certificado. */
+  readonly tipoDocumentoLegal = input('NIT');
   /** Pide a la pantalla que la contiene cambiar de pestaña (los «Ver» del resumen). */
   readonly irA = output<string>();
   /** Cada vez que cambia la emisión (estado, ambiente, rangos…), para que la pantalla se entere. */
@@ -276,17 +227,14 @@ export class FeOperacionComponent {
   readonly softwarePosPin = signal('');
   /** La DIAN le da al POS su propio Software ID: sin él cada tiquete sale rechazado. */
   readonly haySoftwarePos = computed(() => !!this.vista()?.config?.software_pos?.software_id);
-  /** Lo que falta para encender el tiquete POS, dicho en una frase («a, b y c»). */
-  readonly faltaParaPos = computed(() => {
-    const faltan = [
-      !this.hayRangoPos() ? 'un rango «Tiquete POS» en uso' : null,
-      !this.haySoftwarePos() ? 'el Software ID del tiquete POS' : null,
-      !this.cajaCompleta() ? 'completar los datos de la caja' : null,
-    ].filter((x): x is string => !!x);
-    return faltan.length > 1
-      ? `${faltan.slice(0, -1).join(', ')} y ${faltan[faltan.length - 1]}`
-      : (faltan[0] ?? '');
-  });
+  /** Lo que pide el tiquete POS para encenderse, cada cosa con si ya está. */
+  readonly requisitosPos = computed(() => [
+    { texto: 'Un rango «Tiquete POS» en uso', hecho: this.hayRangoPos() },
+    { texto: 'El Software ID del tiquete POS', hecho: this.haySoftwarePos() },
+    { texto: 'Los datos de la caja completos', hecho: this.cajaCompleta() },
+  ]);
+  /** Lo que falta para encender el tiquete POS (vacío = nada). */
+  readonly faltaParaPos = computed(() => this.requisitosPos().filter((r) => !r.hecho));
   readonly hayRangoPos = computed(() =>
     this.rangos().some((r) => r.tipo_documento === 'POS' && r.en_uso),
   );
@@ -352,6 +300,14 @@ export class FeOperacionComponent {
     this.archivoCertificado.set(null);
     this.registro.set({ ...REGISTRO_VACIO });
     this.caja.set({ ...CAJA_VACIA });
+    this.mostrarRegistro.set(false);
+    const yaCargada = untracked(() => this.precargada());
+    if (yaCargada) {
+      this.aplicar(yaCargada);
+      this.cargando.set(false);
+      if (yaCargada.config?.tiene_credenciales) this.cargarCertificado();
+      return;
+    }
     this.api.getEmision(id).subscribe({
       next: (v) => {
         if (id !== this.idNegocio()) return; // llegó tarde: ya se cambió de negocio
@@ -360,6 +316,7 @@ export class FeOperacionComponent {
         if (v.config?.tiene_credenciales) this.cargarCertificado();
       },
       error: (e) => {
+        if (id !== this.idNegocio()) return;
         this.error.set(this.mensaje(e));
         this.cargando.set(false);
       },
@@ -467,6 +424,7 @@ export class FeOperacionComponent {
       (rangos) => {
         this.ponerRangos(rangos);
         this.registro.set({ ...REGISTRO_VACIO });
+        this.mostrarRegistro.set(false);
         return 'Rango registrado. Elige «Usar» para facturar con él.';
       },
     );
@@ -488,7 +446,7 @@ export class FeOperacionComponent {
         this.archivoCertificado.set(null);
         this.ocultarContrasena();
         this.cargarCertificado();
-        return 'Certificado guardado: abre y está vigente. Ahora registra el rango de numeración.';
+        return 'Certificado guardado. Revisa su ficha y luego registra el rango de numeración.';
       },
     );
   }
@@ -513,6 +471,7 @@ export class FeOperacionComponent {
         this.cargandoCertificado.set(false);
       },
       error: (e) => {
+        if (id !== this.idNegocio()) return; // llegó tarde: ya se cambió de negocio
         this.certificado.set({ tiene: true, legible: false, error: this.mensaje(e) });
         this.cargandoCertificado.set(false);
       },
@@ -550,70 +509,34 @@ export class FeOperacionComponent {
 
   /** Los rangos con lo que se ha usado, lo que queda y cuándo vencen, agrupados por familia. */
   readonly familias = computed(() => {
-    const vistas = this.rangos().map((r) => this.vistaDeRango(r));
-    return FAMILIAS.map((f) => ({
-      ...f,
-      rangos: vistas
-        .filter((v) => f.tipos.includes(v.rango.tipo_documento))
-        // El que está en uso primero, luego por tipo en el orden de la familia.
-        .sort(
-          (a, b) =>
-            Number(b.rango.en_uso) - Number(a.rango.en_uso) ||
-            f.tipos.indexOf(a.rango.tipo_documento) - f.tipos.indexOf(b.rango.tipo_documento),
-        ),
-    })).filter((f) => f.id === 'factura' || f.rangos.length > 0);
+    const rangos = this.rangos();
+    return FAMILIAS.map((f) => ({ ...f, rangos: vistasDe(rangos, f.tipos) })).filter(
+      (f) => f.id === 'factura' || f.rangos.length > 0,
+    );
   });
 
   /** El rango en uso de un tipo, ya calculado (para el resumen). */
   enUso(tipo: TipoRangoListado): RangoVista | null {
     const r = this.rangos().find((x) => x.tipo_documento === tipo && x.en_uso);
-    return r ? this.vistaDeRango(r) : null;
+    return r ? vistaDeRango(r) : null;
   }
 
-  vistaDeRango(r: FeRango): RangoVista {
-    const num = (v: string | number | null | undefined) =>
-      v === null || v === undefined || v === '' ? null : Number(v);
-    const desde = num(r.rango_desde);
-    const hasta = num(r.rango_hasta);
-    const ultimo = num(r.consecutivo_actual);
-    const prefijo = r.prefijo ?? '';
-    const total = desde !== null && hasta !== null && hasta >= desde ? hasta - desde + 1 : null;
-    const usados =
-      total === null || ultimo === null || desde === null
-        ? 0
-        : Math.min(Math.max(ultimo - desde + 1, 0), total);
-    const quedan = total === null ? null : total - usados;
-    const conResolucion = CON_RESOLUCION.has(r.tipo_documento);
-    const vence = r.vigencia_hasta ? String(r.vigencia_hasta).slice(0, 10) : null;
-    const dias = diasHasta(vence);
-    const vencido = r.vencida || (dias !== null && dias < 0);
-    const agotado = quedan === 0;
-    const pronto =
-      (dias !== null && dias < 30) || (total !== null && quedan !== null && quedan / total < 0.1);
-    const proximo =
-      agotado || desde === null ? null : `${prefijo}${ultimo === null ? desde : ultimo + 1}`;
-    return {
-      rango: r,
-      nombre: this.nombreRango(r.tipo_documento),
-      desdeTexto: desde === null ? '—' : `${prefijo}${desde}`,
-      hastaTexto: hasta === null ? '—' : `${prefijo}${hasta}`,
-      total,
-      usados,
-      quedan,
-      porcentaje: total ? Math.min(100, Math.round((usados / total) * 1000) / 10) : 0,
-      ultimo: ultimo === null ? null : `${prefijo}${ultimo}`,
-      proximo,
-      conResolucion,
-      vence,
-      dias,
-      alerta: vencido ? 'vencido' : agotado ? 'agotado' : pronto ? 'pronto' : 'ok',
-      faltaClave: r.tipo_documento === 'FV' && !r.clave_tecnica,
-    };
-  }
+  /**
+   * Activa pero sin el rango con que sale su documento principal (la factura; el tiquete POS si el
+   * negocio factura en modo POS): cada cobro intentaría emitir y fallaría. Se avisa en ámbar.
+   */
+  readonly activoSinNumeracion = computed(() => {
+    if (this.estado() !== 'ACTIVO') return false;
+    const tipo: TipoRangoListado = this.modoFacturacion() === 'POS' ? 'POS' : 'FV';
+    return !this.rangos().some((r) => r.tipo_documento === tipo && r.en_uso);
+  });
+
+  /** «Registrar un rango» abre el formulario en su columna (abierto si no hay ninguno). */
+  readonly mostrarRegistro = signal(false);
 
   /** Puede «Usar» este rango desde aquí (los de DS y nómina se manejan en su pestaña). */
   usable(v: RangoVista): boolean {
-    const deAqui = [...FAMILIAS[0].tipos, ...FAMILIAS[1].tipos];
+    const deAqui = FAMILIAS.flatMap((f) => f.tipos);
     return !v.rango.en_uso && v.alerta !== 'vencido' && deAqui.includes(v.rango.tipo_documento);
   }
 
@@ -668,7 +591,7 @@ export class FeOperacionComponent {
   }
 
   nombreRango(tipo: TipoRangoListado): string {
-    return NOMBRE_RANGO[tipo] ?? tipo;
+    return nombreRango(tipo);
   }
 
   campoCaja(campo: keyof CajaPos, valor: string): void {
@@ -812,16 +735,12 @@ export class FeOperacionComponent {
 
   /** El aviso de un rango, en una frase. */
   textoAlerta(r: RangoVista): string {
-    if (r.alerta === 'vencido') return 'Este rango venció: hay que registrar una resolución nueva.';
-    if (r.alerta === 'agotado')
-      return 'Se usaron todos los números: hay que registrar un rango nuevo.';
-    if (r.alerta === 'pronto') {
-      const porFecha = r.dias !== null && r.dias < 30;
-      return porFecha
-        ? `Vence en ${r.dias === 1 ? '1 día' : `${r.dias} días`}: conviene pedir la resolución nueva ya.`
-        : `Quedan pocos números (${miles(r.quedan ?? 0)}): conviene registrar el siguiente rango.`;
-    }
-    return '';
+    return textoAlerta(r);
+  }
+
+  /** El botón de activar dice dónde se activa. */
+  textoActivar(): string {
+    return this.ambiente() === 'PRODUCCION' ? 'Activar en producción' : 'Activar en pruebas';
   }
 
   textoConfirmar(e: EstadoFe): string {

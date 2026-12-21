@@ -56,6 +56,8 @@ export interface FichaFiscal {
   direccion_fiscal: string | null;
   /** Código DANE de 5 dígitos. «Medellín» no es un dato válido; `05001` sí. */
   municipio_dane: string | null;
+  /** Solo lectura: el nombre del municipio según su código DANE («Pasto»). No se guarda. */
+  municipio_nombre?: string | null;
   departamento_dane: string | null;
   pais: string;
   codigo_postal: string | null;
@@ -228,8 +230,16 @@ export interface FeCertificadoInfo {
   error?: string;
   titular?: string | null;
   organizacion?: string | null;
-  /** NIT o cédula del titular, tal como viene en el certificado (sin DV). */
+  /** NIT o cédula del titular: el candidato que coincide con la ficha o, si ninguno, el primero. */
   documento?: string | null;
+  /** `documento` para leer: «900.123.456-8», «1.085.290.123». */
+  documento_formateado?: string | null;
+  /**
+   * Todos los documentos que trae el certificado (una persona jurídica suele traer la cédula del
+   * representante en serialNumber y el NIT de la empresa en O/OU).
+   */
+  documentos?: { valor: string; campo: string; formateado: string; coincide: boolean }[];
+  nit_del_negocio_formateado?: string | null;
   /** La entidad de certificación que lo emitió (Camerfirma, GSE, Andes…). */
   emisor?: string | null;
   emisor_nombre?: string | null;
