@@ -10,6 +10,7 @@ import { environment } from '../../../../environments/environment';
 const URL_APP: Readonly<Record<AppVuelta, string>> = {
   restaurante: environment.negocioAppUrl,
   celulares: environment.celularesAppUrl,
+  reserva: environment.reservaAppUrl,
 };
 
 /**
