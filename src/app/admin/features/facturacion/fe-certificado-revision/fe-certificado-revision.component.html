@@ -1,0 +1,340 @@
+<!-- Una solicitud por revisar: de quién es, qué pide, sus PDF, la revisión automática y las dos
+     salidas. Los PDF solo se descargan: nunca se abren dentro de la consola. -->
+@let s = solicitud();
+<article class="fcr" [attr.aria-labelledby]="'fcr-titulo-' + s.id_solicitud">
+  <header class="fcr__cab">
+    <div class="fcr__quien">
+      @if (conNegocio()) {
+        <h3 class="fcr__negocio" [id]="'fcr-titulo-' + s.id_solicitud">{{ s.negocio_nombre }}</h3>
+        @if (s.negocio_razon_social || s.negocio_documento) {
+          <p class="fcr__sub">
+            {{ s.negocio_razon_social }}
+            @if (s.negocio_razon_social && s.negocio_documento) {
+              ·
+            }
+            @if (s.negocio_documento) {
+              {{ s.negocio_documento }}
+            }
+          </p>
+        }
+      } @else {
+        <h3 class="fcr__negocio" [id]="'fcr-titulo-' + s.id_solicitud">
+          {{ textoTipo(s.tipo) }} · {{ s.vigencia_meses === 24 ? '2 años' : '1 año' }}
+        </h3>
+      }
+    </div>
+    <div class="fcr__sellos">
+      <span class="es-sello es-sello--warning">Por revisar</span>
+      @if (s.origen === 'DUENO') {
+        <span class="es-sello es-sello--suave es-sello--info">Desde su app</span>
+      }
+    </div>
+  </header>
+
+  <dl class="fcr__datos">
+    @if (conNegocio()) {
+      <div class="fcr__dato">
+        <dt>Certificado</dt>
+        <dd>{{ textoTipo(s.tipo) }} · {{ s.vigencia_meses === 24 ? '2 años' : '1 año' }}</dd>
+      </div>
+    }
+    <div class="fcr__dato">
+      <dt>La envió</dt>
+      <dd>{{ s.creado_por_nombre || 'Sin nombre' }} · {{ fechaHora(s.creado_en) }}</dd>
+    </div>
+    <div class="fcr__dato">
+      <dt>Autorización del titular</dt>
+      @if (s.autorizacion_en) {
+        <dd>
+          {{ fechaHora(s.autorizacion_en) }}
+          @if (s.autorizacion_ip) {
+            · IP <span class="fcr__mono">{{ s.autorizacion_ip }}</span>
+          }
+        </dd>
+      } @else {
+        <dd class="fcr__falta">Sin registro de la autorización</dd>
+      }
+    </div>
+    @if (s.titular_correo) {
+      <div class="fcr__dato">
+        <dt>Correo del titular</dt>
+        <dd>{{ s.titular_correo }}</dd>
+      </div>
+    }
+  </dl>
+
+  <section class="fcr__bloque" [attr.aria-labelledby]="'fcr-docs-' + s.id_solicitud">
+    <h4 class="fcr__bloque-titulo" [id]="'fcr-docs-' + s.id_solicitud">Documentos</h4>
+    @if (s.documentos.length) {
+      <ul class="fcr__docs">
+        @for (d of s.documentos; track d.documento) {
+          <li class="fcr__doc">
+            <span class="fcr__doc-icono" aria-hidden="true">
+              <lucide-icon name="file-text" [size]="18"></lucide-icon>
+            </span>
+            <span class="fcr__doc-texto">
+              <span class="fcr__doc-nombre">{{ textoDocumento(d.documento) }}</span>
+              <span class="fcr__doc-meta">{{ tamano(d.bytes) }} · {{ paginas(d.paginas) }}</span>
+            </span>
+            <button
+              type="button"
+              class="btn btn--secondary btn--sm"
+              [disabled]="descargando() !== null"
+              [attr.aria-label]="'Descargar ' + textoDocumento(d.documento) + ' (PDF)'"
+              (click)="descargar(d.documento)"
+            >
+              @if (descargando() === d.documento) {
+                <lucide-icon
+                  name="loader-2"
+                  [size]="14"
+                  class="fcr__spin"
+                  aria-hidden="true"
+                ></lucide-icon>
+              } @else {
+                <lucide-icon name="download" [size]="14" aria-hidden="true"></lucide-icon>
+              }
+              Descargar
+            </button>
+          </li>
+        }
+      </ul>
+      <p class="fcr__nota">Se guardan en tu equipo: ábrelos con tu lector de PDF.</p>
+    } @else {
+      <p class="fcr__nota fcr__nota--error">La solicitud no tiene documentos guardados.</p>
+    }
+  </section>
+
+  <section class="fcr__bloque" [attr.aria-labelledby]="'fcr-rev-' + s.id_solicitud">
+    <h4 class="fcr__bloque-titulo" [id]="'fcr-rev-' + s.id_solicitud">
+      Revisión automática
+      <span
+        class="fcr__resumen"
+        [class.fcr__resumen--bloqueo]="bloqueos().length"
+        [class.fcr__resumen--advertencia]="!bloqueos().length && hayAdvertencias()"
+        >{{ resumenRevision() }}</span
+      >
+    </h4>
+    @if (hallazgos().length) {
+      <ul class="fcr__hallazgos">
+        @for (x of hallazgos(); track $index) {
+          <li class="fcr__hallazgo" [class]="'fcr__hallazgo fcr__hallazgo--' + x.tono">
+            <span class="fcr__hallazgo-marca" aria-hidden="true">
+              <lucide-icon
+                [name]="x.tono === 'ok' ? 'check' : x.tono === 'bloqueo' ? 'x' : 'triangle-alert'"
+                [size]="12"
+              ></lucide-icon>
+            </span>
+            <span class="visualmente-oculto">{{
+              x.tono === 'ok' ? 'Bien:' : x.tono === 'bloqueo' ? 'Bloquea:' : 'Mirar:'
+            }}</span>
+            <span class="fcr__hallazgo-texto">
+              @if (x.h.documento) {
+                <strong>{{ textoDocumento(x.h.documento) }}</strong> ·
+              }
+              {{ x.h.mensaje }}
+            </span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="fcr__nota">No hay resultados de la revisión.</p>
+    }
+  </section>
+
+  @if (error(); as e) {
+    <div class="fcr__msg" role="alert">
+      <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true"></lucide-icon>
+      <div>
+        <p class="fcr__msg-texto">{{ e }}</p>
+        @if (erroresDocumentos().length) {
+          <ul class="fcr__msg-lista">
+            @for (x of erroresDocumentos(); track $index) {
+              <li>
+                @if (x.documento) {
+                  <strong>{{ textoDocumento(x.documento) }}</strong> ·
+                }
+                {{ x.mensaje }}
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  }
+
+  @switch (modo()) {
+    @case ('aprobar') {
+      <div class="fcr__panel" role="group" [attr.aria-label]="'Aprobar la solicitud'">
+        @if (!confirmandoReal()) {
+          <label class="fcr__check" [class.fcr__check--fijo]="soloPruebas()">
+            <input
+              type="checkbox"
+              [checked]="pruebaEfectiva()"
+              [disabled]="soloPruebas() || trabajando()"
+              (change)="esPrueba.set($any($event.target).checked)"
+            />
+            <span>De prueba: la entidad la valida, pero no la radica ni la cobra.</span>
+          </label>
+          @if (soloPruebas()) {
+            <p class="fcr__nota">
+              El servidor está en modo de pruebas: toda solicitud sale de prueba hasta que se active
+              el modo real.
+            </p>
+          } @else if (!esPrueba()) {
+            <p class="fcr__nota fcr__nota--aviso">Real: se radica y se cobra el certificado.</p>
+          }
+          <div class="fcr__acciones">
+            <button
+              type="button"
+              class="btn btn--primary btn--sm"
+              [disabled]="!puedeAprobar()"
+              (click)="enviar()"
+            >
+              @if (trabajando()) {
+                <lucide-icon
+                  name="loader-2"
+                  [size]="14"
+                  class="fcr__spin"
+                  aria-hidden="true"
+                ></lucide-icon>
+                Enviando…
+              } @else {
+                <lucide-icon name="send" [size]="14" aria-hidden="true"></lucide-icon>
+                {{ pruebaEfectiva() ? 'Enviar de prueba' : 'Continuar' }}
+              }
+            </button>
+            <button
+              type="button"
+              class="btn btn--ghost btn--sm"
+              [disabled]="trabajando()"
+              (click)="cerrar()"
+            >
+              Cancelar
+            </button>
+          </div>
+        } @else {
+          <div class="fcr__confirmar" role="alert">
+            <p class="fcr__confirmar-titulo">
+              <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true"></lucide-icon>
+              Esta solicitud es real y se cobra
+            </p>
+            <p class="fcr__confirmar-texto">
+              Al enviarla, la entidad de certificación radica el certificado de
+              {{ s.vigencia_meses === 24 ? '2 años' : '1 año' }}
+              @if (conNegocio()) {
+                de {{ s.negocio_nombre }}
+              }
+              y lo cobra. Desde aquí no se puede deshacer.
+            </p>
+            <div class="fcr__acciones">
+              <button
+                type="button"
+                class="btn btn--peligro btn--sm"
+                [disabled]="!puedeAprobar()"
+                (click)="enviar()"
+              >
+                @if (trabajando()) {
+                  <lucide-icon
+                    name="loader-2"
+                    [size]="14"
+                    class="fcr__spin"
+                    aria-hidden="true"
+                  ></lucide-icon>
+                  Enviando…
+                } @else {
+                  Sí, enviar y cobrar
+                }
+              </button>
+              <button
+                type="button"
+                class="btn btn--ghost btn--sm"
+                [disabled]="trabajando()"
+                (click)="confirmandoReal.set(false)"
+              >
+                Volver
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+    @case ('devolver') {
+      <div class="fcr__panel">
+        <label class="fcr__campo" [for]="'fcr-motivo-' + s.id_solicitud">
+          Motivo de la devolución
+          <span class="fcr__opcional">(lo verá el negocio)</span>
+        </label>
+        <textarea
+          class="fcr__input"
+          rows="3"
+          [id]="'fcr-motivo-' + s.id_solicitud"
+          [attr.maxlength]="maxMotivo"
+          [attr.aria-describedby]="'fcr-motivo-ayuda-' + s.id_solicitud"
+          placeholder="Ej.: la Cámara de Comercio tiene más de 30 días; súbela de nuevo."
+          [value]="motivo()"
+          [disabled]="trabajando()"
+          (input)="motivo.set($any($event.target).value)"
+        ></textarea>
+        <p class="fcr__contador" [id]="'fcr-motivo-ayuda-' + s.id_solicitud">
+          <span>Entre {{ minMotivo }} y {{ maxMotivo }} caracteres: di qué debe corregir.</span>
+          <span
+            class="fcr__cuenta"
+            [class.fcr__cuenta--mal]="largoMotivo() > 0 && !motivoValido()"
+            aria-live="polite"
+            >{{ largoMotivo() }}/{{ maxMotivo }}</span
+          >
+        </p>
+        <div class="fcr__acciones">
+          <button
+            type="button"
+            class="btn btn--peligro btn--sm"
+            [disabled]="!motivoValido() || trabajando()"
+            (click)="devolver()"
+          >
+            @if (trabajando()) {
+              <lucide-icon
+                name="loader-2"
+                [size]="14"
+                class="fcr__spin"
+                aria-hidden="true"
+              ></lucide-icon>
+              Devolviendo…
+            } @else {
+              Devolver al negocio
+            }
+          </button>
+          <button
+            type="button"
+            class="btn btn--ghost btn--sm"
+            [disabled]="trabajando()"
+            (click)="cerrar()"
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+    }
+    @default {
+      <div class="fcr__acciones">
+        <button
+          type="button"
+          class="btn btn--primary btn--sm"
+          [disabled]="!puedeAprobar()"
+          [attr.aria-describedby]="bloqueos().length ? 'fcr-razon-' + s.id_solicitud : null"
+          (click)="abrir('aprobar')"
+        >
+          <lucide-icon name="send" [size]="14" aria-hidden="true"></lucide-icon> Aprobar y enviar
+        </button>
+        <button type="button" class="btn btn--secondary btn--sm" (click)="abrir('devolver')">
+          Devolver
+        </button>
+        @if (bloqueos().length) {
+          <span class="fcr__nota fcr__nota--error" [id]="'fcr-razon-' + s.id_solicitud">
+            No se puede aprobar mientras haya documentos con problemas: devuélvela para que los
+            corrijan.
+          </span>
+        }
+      </div>
+    }
+  }
+</article>

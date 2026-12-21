@@ -1,0 +1,76 @@
+<!-- Cola de certificados por revisar (todos los negocios). Vacía y sin nada que decir, no pinta
+     nada: la pantalla de Facturación sigue igual que antes. -->
+@if (solicitudes().length) {
+  <section class="es-card fcq" aria-labelledby="fcq-titulo">
+    <header class="fcq__cab">
+      <span class="fcq__icono" aria-hidden="true">
+        <lucide-icon name="shield-check" [size]="20"></lucide-icon>
+      </span>
+      <div class="fcq__cab-texto">
+        <h2 class="fcq__titulo" id="fcq-titulo">
+          Certificados por revisar
+          <span class="fcq__cuenta">{{ solicitudes().length }}</span>
+        </h2>
+        <p class="fcq__sub">
+          Los pidieron los negocios desde su app. Revisa los documentos y apruébalos o devuélvelos.
+        </p>
+      </div>
+      <div class="fcq__lado">
+        @if (soloPruebas()) {
+          <span class="es-sello es-sello--warning">Modo de pruebas</span>
+        }
+        <button
+          type="button"
+          class="btn btn--ghost btn--sm"
+          [disabled]="cargando()"
+          (click)="cargar()"
+        >
+          <lucide-icon
+            name="refresh-cw"
+            [size]="14"
+            [class.fcq__spin]="cargando()"
+            aria-hidden="true"
+          ></lucide-icon>
+          Actualizar
+        </button>
+      </div>
+    </header>
+
+    @if (error(); as e) {
+      <p class="fcq__msg fcq__msg--error" role="alert">
+        <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true"></lucide-icon>{{ e }}
+      </p>
+    }
+    @if (aviso(); as a) {
+      <p class="fcq__msg fcq__msg--ok" role="status">
+        <lucide-icon name="circle-check" [size]="16" aria-hidden="true"></lucide-icon>{{ a }}
+      </p>
+    }
+
+    <ul class="fcq__lista">
+      @for (s of solicitudes(); track s.id_solicitud) {
+        <li class="fcq__item">
+          <app-fe-certificado-revision
+            [solicitud]="s"
+            [soloPruebas]="soloPruebas()"
+            (resuelta)="resuelta(s, $event)"
+          />
+        </li>
+      }
+    </ul>
+  </section>
+} @else if (aviso() || error()) {
+  <!-- Lo último que quedó por decir (la última se resolvió, o la cola no cargó): una línea. -->
+  @if (aviso(); as a) {
+    <p class="fcq__linea fcq__linea--ok" role="status">
+      <lucide-icon name="circle-check" [size]="16" aria-hidden="true"></lucide-icon>{{ a }} No
+      quedan certificados por revisar.
+    </p>
+  } @else if (error(); as e) {
+    <p class="fcq__linea fcq__linea--error" role="alert">
+      <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true"></lucide-icon>
+      No se pudo leer la cola de certificados por revisar: {{ e }}
+      <button type="button" class="btn btn--ghost btn--sm" (click)="cargar()">Reintentar</button>
+    </p>
+  }
+}

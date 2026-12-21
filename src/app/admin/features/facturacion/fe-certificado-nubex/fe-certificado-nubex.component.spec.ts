@@ -49,6 +49,9 @@ function montar(
     revocar: vi.fn(),
     reemplazos: vi.fn(() => of([])),
     subirReemplazo: vi.fn(),
+    colaRevision: vi.fn(() => of({ solicitudes: [] as unknown[], solo_pruebas: true })),
+    aprobar: vi.fn(),
+    devolver: vi.fn(),
   };
   TestBed.configureTestingModule({
     imports: [FeCertificadoNubexComponent],
@@ -184,5 +187,51 @@ describe('FeCertificadoNubexComponent', () => {
     c.autorizacion.set(true);
     c.enviar();
     expect(c.error()).toMatch(/30 días/);
+  });
+
+  it('una solicitud del negocio en revisión sale como «Por revisar» con sus acciones', () => {
+    const enRevision = fila({
+      estado: 'en_revision',
+      abierta: true,
+      puede_instalar: false,
+      puede_renovar: false,
+      certificado_listo: false,
+    });
+    const { f, api } = montar({ solicitudes: [enRevision], configurado: true, solo_pruebas: true });
+    expect(api.colaRevision).toHaveBeenCalled();
+    // La cola trae la de este negocio (con documentos) y la de otro, que no se pinta.
+    api.colaRevision.mockReturnValue(
+      of({
+        solicitudes: [
+          {
+            ...enRevision,
+            id_negocio: 17,
+            negocio_nombre: 'Este',
+            negocio_documento: null,
+            negocio_razon_social: null,
+            creado_por_nombre: 'Dueño',
+            documentos: [{ documento: 'rut', bytes: 1000, paginas: 1 }],
+            revision: { aprobado: true, bloqueos: [], advertencias: [], verificaciones: [] },
+          },
+          { ...enRevision, id_solicitud: 9, id_negocio: 99, documentos: [], revision: null },
+        ],
+        solo_pruebas: true,
+      }),
+    );
+    f.componentInstance.cargar();
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Por revisar');
+    expect(el.querySelectorAll('app-fe-certificado-revision').length).toBe(1);
+    expect(el.textContent).toContain('Aprobar y enviar');
+    expect(el.querySelector('.fcn__pasos')).toBeNull();
+  });
+
+  it('nombra los estados nuevos', () => {
+    const { c } = montar();
+    expect(c.textoEstado('en_revision')).toBe('Por revisar');
+    expect(c.textoEstado('devuelta')).toBe('Devuelta');
+    expect(c.textoEstado('cancelada')).toBe('Cancelada por el negocio');
+    expect(c.textoEstado('vencida')).toBe('Vencida sin revisar');
   });
 });

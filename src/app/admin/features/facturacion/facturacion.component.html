@@ -44,6 +44,12 @@
     </a>
   </header>
 
+  <!-- Certificados que pidieron los negocios desde su app y esperan al super admin. Vacía, no
+       pinta nada. Fuera del asistente, que oculta todo lo demás a propósito. -->
+  @if (esSuper() && !enAsistente()) {
+    <app-fe-certificados-revision />
+  }
+
   <!-- Varios negocios: un chip por cada uno, el mismo de Mis pagos y WhatsApp. El punto va
        neutro: el estado fiscal de cada negocio no viene en la lista y pedirlo serían N llamadas.
        El propio selector no pinta nada cuando hay uno solo, así que aquí solo se decide lo que

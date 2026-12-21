@@ -39,13 +39,23 @@ import {
   CertificadosNubexService,
   ReemplazoCertificado,
   SolicitudCertificado,
+  SolicitudEnRevision,
   TipoCertificado,
 } from '../../../data-access/certificados-nubex.service';
+import {
+  FeCertificadoRevisionComponent,
+  ResultadoRevision,
+} from '../fe-certificado-revision/fe-certificado-revision.component';
 
 const MAX_MB = 20;
 
 /** Nombre de cada estado (los de Nubex y los nuestros) y su tono. */
 const ESTADOS: Record<string, { texto: string; tono: 'info' | 'warning' | 'success' | 'error' }> = {
+  // Los que pide el dueño desde su app: esperan al super admin antes de salir.
+  en_revision: { texto: 'Por revisar', tono: 'warning' },
+  devuelta: { texto: 'Devuelta', tono: 'warning' },
+  cancelada: { texto: 'Cancelada por el negocio', tono: 'info' },
+  vencida: { texto: 'Vencida sin revisar', tono: 'error' },
   enviando: { texto: 'Enviando', tono: 'info' },
   sin_confirmar: { texto: 'Sin confirmar', tono: 'warning' },
   fallida: { texto: 'No se envió', tono: 'error' },
@@ -100,7 +110,7 @@ const DOCUMENTOS: Record<string, string> = {
 @Component({
   selector: 'app-fe-certificado-nubex',
   standalone: true,
-  imports: [FormsModule, LucideAngularModule, NgTemplateOutlet],
+  imports: [FormsModule, LucideAngularModule, NgTemplateOutlet, FeCertificadoRevisionComponent],
   templateUrl: './fe-certificado-nubex.component.html',
   styleUrl: './fe-certificado-nubex.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -182,6 +192,12 @@ export class FeCertificadoNubexComponent {
   readonly camaraRenovar = signal<File | null>(null);
   readonly reemplazosDe = signal<number | null>(null);
   readonly reemplazos = signal<ReemplazoCertificado[]>([]);
+  /**
+   * Las solicitudes de este negocio que esperan revisión, tal como las da la cola (con sus
+   * documentos y el nombre del negocio): el listado del negocio no los trae.
+   */
+  readonly porRevisar = signal<ReadonlyMap<number, SolicitudEnRevision>>(new Map());
+  readonly errorRevision = signal<string | null>(null);
 
   readonly tipos = Object.entries(TIPOS) as [TipoCertificado, string][];
   readonly pideCamara = computed(() => this.tipo() !== 'persona_natural');
@@ -238,6 +254,8 @@ export class FeCertificadoNubexComponent {
         this.soloPruebas.set(r.solo_pruebas);
         if (r.solo_pruebas) this.esPrueba.set(true);
         this.cargando.set(false);
+        if (r.solicitudes.some((s) => s.estado === 'en_revision')) this.cargarRevision(id);
+        else this.porRevisar.set(new Map());
       },
       error: (e) => {
         if (id !== this.idNegocio()) return;
@@ -245,6 +263,33 @@ export class FeCertificadoNubexComponent {
         this.cargando.set(false);
       },
     });
+  }
+
+  private cargarRevision(id: number): void {
+    this.errorRevision.set(null);
+    this.api.colaRevision().subscribe({
+      next: (r) => {
+        if (id !== this.idNegocio()) return;
+        this.porRevisar.set(
+          new Map(r.solicitudes.filter((s) => s.id_negocio === id).map((s) => [s.id_solicitud, s])),
+        );
+      },
+      error: (e) => {
+        if (id !== this.idNegocio()) return;
+        this.errorRevision.set(this.mensaje(e));
+      },
+    });
+  }
+
+  /** Se aprobó o se devolvió desde aquí: se dice y se vuelve a leer. */
+  trasRevision(r: ResultadoRevision): void {
+    this.error.set(null);
+    this.aviso.set(
+      r.accion === 'aprobada'
+        ? `Solicitud aprobada: salió para la entidad de certificación${r.solicitud.es_prueba ? ' (de prueba)' : ''}. Tarda de 1 a 48 horas hábiles.`
+        : 'Solicitud devuelta: el negocio verá tu motivo y podrá enviarla de nuevo.',
+    );
+    this.cargar(this.idNegocio(), false);
   }
 
   elegirArchivo(cual: ArchivoSolicitud, evento: Event): void {

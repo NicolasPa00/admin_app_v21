@@ -30,10 +30,59 @@ export interface SolicitudCertificado {
   certificado_hasta: string | null;
   instalado_en: string | null;
   creado_en: string;
+  /** Quién la pidió: el dueño desde su app o el super admin desde aquí. */
+  origen?: 'DUENO' | 'CONSOLA';
+  titular_correo?: string | null;
+  autorizacion_en?: string | null;
+  autorizacion_ip?: string | null;
+  /** Por qué el super admin la devolvió al negocio (estado 'devuelta'). */
+  motivo_devolucion?: string | null;
+  /** Revisión automática de los PDF (solo mientras está en revisión). */
+  revision?: RevisionDocumentos | null;
   abierta: boolean;
   certificado_listo: boolean;
   puede_instalar: boolean;
   puede_renovar: boolean;
+}
+
+export type DocumentoSolicitud = 'rut' | 'cedula' | 'camara_comercio';
+
+/** Un hallazgo de la revisión automática de los PDF. */
+export interface HallazgoRevision {
+  documento: DocumentoSolicitud | string;
+  codigo: string;
+  mensaje: string;
+}
+
+export interface RevisionDocumentos {
+  aprobado: boolean;
+  bloqueos: HallazgoRevision[];
+  advertencias: HallazgoRevision[];
+  verificaciones: HallazgoRevision[];
+}
+
+/** Un PDF guardado (cifrado) mientras la solicitud espera la revisión del super admin. */
+export interface DocumentoGuardado {
+  documento: DocumentoSolicitud;
+  bytes: number;
+  paginas: number | null;
+}
+
+/** Una solicitud que mandó un negocio y espera que el super admin la apruebe o la devuelva. */
+export interface SolicitudEnRevision extends SolicitudCertificado {
+  id_negocio: number;
+  negocio_nombre: string;
+  negocio_documento: string | null;
+  negocio_razon_social: string | null;
+  creado_por_nombre: string | null;
+  documentos: DocumentoGuardado[];
+  revision: RevisionDocumentos;
+}
+
+export interface ColaRevision {
+  solicitudes: SolicitudEnRevision[];
+  /** El servidor solo deja pedir certificados de prueba. */
+  solo_pruebas: boolean;
 }
 
 export interface ListadoCertificados {
@@ -143,6 +192,53 @@ export class CertificadosNubexService {
         ApiResponse<{ reemplazos: ReemplazoCertificado[] }>
       >(`${this.base(idNegocio)}/${id}/reemplazos`)
       .pipe(map((r) => r.data?.reemplazos ?? []));
+  }
+
+  /** Todo lo que espera revisión, de todos los negocios. */
+  colaRevision(): Observable<ColaRevision> {
+    return this.http
+      .get<ApiResponse<ColaRevision>>(`${this.API}/facturacion/certificados/revision`)
+      .pipe(map((r) => r.data ?? { solicitudes: [], solo_pruebas: true }));
+  }
+
+  /**
+   * Un PDF de la solicitud, como Blob para guardarlo en el equipo. Nunca se pinta en la página:
+   * es un archivo de un tercero y puede ser hostil.
+   */
+  descargarDocumento(
+    idNegocio: number,
+    idSolicitud: number,
+    documento: DocumentoSolicitud,
+  ): Observable<Blob> {
+    return this.http.get(`${this.base(idNegocio)}/${idSolicitud}/documentos/${documento}`, {
+      responseType: 'blob',
+    });
+  }
+
+  /** Aprueba la solicitud: sale para la entidad de certificación (si no es de prueba, se cobra). */
+  aprobar(
+    idNegocio: number,
+    idSolicitud: number,
+    esPrueba: boolean,
+  ): Observable<SolicitudCertificado> {
+    return this.http
+      .post<
+        ApiResponse<{ solicitud: SolicitudCertificado }>
+      >(`${this.base(idNegocio)}/${idSolicitud}/aprobar`, { es_prueba: esPrueba })
+      .pipe(map((r) => r.data!.solicitud));
+  }
+
+  /** La devuelve al negocio con el motivo (10 a 500 caracteres), que el dueño verá. */
+  devolver(
+    idNegocio: number,
+    idSolicitud: number,
+    motivo: string,
+  ): Observable<SolicitudCertificado> {
+    return this.http
+      .post<
+        ApiResponse<{ solicitud: SolicitudCertificado }>
+      >(`${this.base(idNegocio)}/${idSolicitud}/devolver`, { motivo })
+      .pipe(map((r) => r.data!.solicitud));
   }
 
   subirReemplazo(

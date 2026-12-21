@@ -1,0 +1,419 @@
+// Una solicitud por revisar. Sin tarjeta propia: la pone quien la contiene (la cola o la
+// solicitud en curso del negocio). Solo tokens --color-* y color-mix para los tintes.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.fcr {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+
+  // ── Cabecera: negocio y sellos ──
+  &__cab {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+
+  &__quien {
+    display: flex;
+    flex: 1 1 14rem;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__negocio {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-base);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  &__sub {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    overflow-wrap: anywhere;
+  }
+
+  &__sellos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  // ── Datos: rejilla de etiqueta + valor que se acomoda sola ──
+  &__datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 10px 20px;
+    margin: 0;
+  }
+
+  &__dato {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+
+    dt {
+      color: var(--color-text-muted);
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+    }
+
+    dd {
+      margin: 0;
+      color: var(--color-text-primary);
+      font-size: var(--font-size-sm);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__mono {
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__falta {
+    color: var(--color-error) !important;
+  }
+
+  // ── Bloques: documentos y revisión ──
+  &__bloque {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  &__bloque-titulo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+  }
+
+  &__resumen {
+    color: var(--color-success);
+    font-weight: 600;
+
+    &--advertencia {
+      color: var(--color-warning);
+    }
+
+    &--bloqueo {
+      color: var(--color-error);
+    }
+  }
+
+  &__docs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__doc {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: var(--radius-capa);
+    background: var(--color-surface);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+
+  &__doc-icono {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-pieza);
+    background: var(--color-surface-sunken, var(--color-bg));
+    color: var(--color-text-secondary);
+  }
+
+  &__doc-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  &__doc-nombre {
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+  }
+
+  &__doc-meta {
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // ── Hallazgos: rojo lo que bloquea, ámbar lo que hay que mirar, verde lo que pasó ──
+  &__hallazgos {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__hallazgo {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+
+    --tono: var(--color-success);
+
+    &--advertencia {
+      --tono: var(--color-warning);
+      color: var(--color-text-primary);
+    }
+
+    &--bloqueo {
+      --tono: var(--color-error);
+      color: var(--color-text-primary);
+    }
+  }
+
+  &__hallazgo-marca {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--tono) 16%, var(--color-surface));
+    color: var(--tono);
+  }
+
+  &__hallazgo-texto {
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    strong {
+      color: var(--color-text-primary);
+      font-weight: 600;
+    }
+  }
+
+  // ── Mensajes, paneles y acciones ──
+  &__msg {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radius-capa);
+    background: color-mix(in srgb, var(--color-error) 9%, var(--color-surface));
+    color: var(--color-error);
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+
+    lucide-icon {
+      flex: none;
+      margin-top: 1px;
+    }
+  }
+
+  &__msg-texto {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__msg-lista {
+    margin: 4px 0 0;
+    padding-left: 1.1rem;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  &__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 14px 16px;
+    border-radius: var(--radius-capa);
+    background: var(--color-surface-sunken, var(--color-bg));
+  }
+
+  &__confirmar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: -14px -16px;
+    padding: 14px 16px;
+    border-radius: var(--radius-capa);
+    background: color-mix(in srgb, var(--color-warning) 10%, var(--color-surface));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-warning) 40%, var(--color-border));
+  }
+
+  &__confirmar-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+
+    lucide-icon {
+      color: var(--color-warning);
+    }
+  }
+
+  &__confirmar-texto {
+    margin: 0 0 0.25rem;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+  }
+
+  &__check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    cursor: pointer;
+
+    input {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      margin: 2px 0 0;
+      accent-color: var(--color-primary);
+    }
+
+    &--fijo {
+      cursor: default;
+      color: var(--color-text-secondary);
+    }
+  }
+
+  &__campo {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+  }
+
+  &__opcional {
+    color: var(--color-text-muted);
+    font-weight: 400;
+  }
+
+  &__input {
+    width: 100%;
+    min-height: 76px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border-campo, var(--color-border));
+    border-radius: var(--radius-pieza);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    font-family: var(--font-family);
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+    line-height: 1.5;
+    resize: vertical;
+
+    &::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    &:focus {
+      border-color: var(--color-primary);
+      outline: none;
+      box-shadow: var(--focus-campo);
+    }
+  }
+
+  &__contador {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin: -0.25rem 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+  }
+
+  &__cuenta {
+    font-variant-numeric: tabular-nums;
+
+    &--mal {
+      color: var(--color-error);
+      font-weight: 600;
+    }
+  }
+
+  &__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  &__nota {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+
+    &--aviso {
+      color: var(--color-warning);
+    }
+
+    &--error {
+      color: var(--color-error);
+    }
+  }
+
+  &__acciones &__nota {
+    flex: 1 1 16rem;
+  }
+
+  &__spin {
+    animation: fcr-giro 0.8s linear infinite;
+  }
+}
+
+@keyframes fcr-giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fcr__spin {
+    animation-duration: 2.4s;
+  }
+}

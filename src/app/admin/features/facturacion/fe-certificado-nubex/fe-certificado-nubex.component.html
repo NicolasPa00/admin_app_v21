@@ -14,65 +14,105 @@
 
   <!-- ── La solicitud que sigue viva, con sus pasos ── -->
   @if (enCurso(); as s) {
-    <article class="es-card fcn__curso" aria-labelledby="fcn-curso-titulo">
-      <header class="fcn__cab">
-        <span class="fcn__icono" aria-hidden="true">
-          <lucide-icon [name]="s.puede_instalar ? 'download' : 'clock'" [size]="20"></lucide-icon>
-        </span>
-        <div class="fcn__cab-texto">
-          <h3 class="fcn__titulo" id="fcn-curso-titulo">
-            {{ s.puede_instalar ? 'Tu certificado llegó' : 'Solicitud en curso' }}
-          </h3>
-          <p class="fcn__sub">
-            {{ textoOperacion(s) }} · {{ textoTipo(s.tipo) }} ·
-            {{ s.vigencia_meses === 24 ? '2 años' : '1 año' }}
+    @if (s.estado === 'en_revision') {
+      <!-- La pidió el negocio desde su app: espera al super admin, con sus mismas acciones que en
+           la cola de Facturación. -->
+      <article class="es-card fcn__curso" aria-labelledby="fcn-revision-titulo">
+        <header class="fcn__cab">
+          <span class="fcn__icono" aria-hidden="true">
+            <lucide-icon name="shield-check" [size]="20"></lucide-icon>
+          </span>
+          <div class="fcn__cab-texto">
+            <h3 class="fcn__titulo" id="fcn-revision-titulo">Por revisar</h3>
+            <p class="fcn__sub">
+              El negocio la pidió desde su app. Revisa sus documentos y apruébala o devuélvela.
+            </p>
+          </div>
+        </header>
+        @if (porRevisar().get(s.id_solicitud); as r) {
+          <app-fe-certificado-revision
+            [solicitud]="r"
+            [soloPruebas]="soloPruebas()"
+            [conNegocio]="false"
+            (resuelta)="trasRevision($event)"
+          />
+        } @else if (errorRevision(); as e) {
+          <p class="fcn__msg fcn__msg--error" role="alert">
+            <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true"></lucide-icon>{{ e }}
           </p>
-        </div>
-        <div class="fcn__sellos">
-          <span class="es-sello" [class]="'es-sello es-sello--' + tonoEstado(s.estado)">{{
-            textoEstado(s.estado)
-          }}</span>
-          @if (s.es_prueba) {
-            <span class="es-sello es-sello--suave es-sello--warning">Prueba</span>
-          }
-        </div>
-      </header>
-
-      <ol class="fcn__pasos" aria-label="Avance de la solicitud">
-        @for (p of pasos(s); track p.texto) {
-          <li class="fcn__paso" [class]="'fcn__paso fcn__paso--' + p.estado">
-            <span class="fcn__paso-marca" aria-hidden="true">
-              @switch (p.estado) {
-                @case ('hecho') {
-                  <lucide-icon name="check" [size]="14"></lucide-icon>
-                }
-                @case ('error') {
-                  <lucide-icon name="x" [size]="14"></lucide-icon>
-                }
-                @case ('actual') {
-                  <span class="fcn__paso-punto"></span>
-                }
-              }
-            </span>
-            <span class="fcn__paso-texto">{{ p.texto }}</span>
-            <span class="visualmente-oculto">
-              {{
-                p.estado === 'hecho'
-                  ? '(hecho)'
-                  : p.estado === 'actual'
-                    ? '(en curso)'
-                    : p.estado === 'error'
-                      ? '(con problema)'
-                      : '(pendiente)'
-              }}
-            </span>
-          </li>
+        } @else {
+          <p class="fcn__nota fcn__cargando">
+            <lucide-icon
+              name="loader-2"
+              [size]="16"
+              class="fcn__spin"
+              aria-hidden="true"
+            ></lucide-icon>
+            Cargando la revisión…
+          </p>
         }
-      </ol>
+      </article>
+    } @else {
+      <article class="es-card fcn__curso" aria-labelledby="fcn-curso-titulo">
+        <header class="fcn__cab">
+          <span class="fcn__icono" aria-hidden="true">
+            <lucide-icon [name]="s.puede_instalar ? 'download' : 'clock'" [size]="20"></lucide-icon>
+          </span>
+          <div class="fcn__cab-texto">
+            <h3 class="fcn__titulo" id="fcn-curso-titulo">
+              {{ s.puede_instalar ? 'Tu certificado llegó' : 'Solicitud en curso' }}
+            </h3>
+            <p class="fcn__sub">
+              {{ textoOperacion(s) }} · {{ textoTipo(s.tipo) }} ·
+              {{ s.vigencia_meses === 24 ? '2 años' : '1 año' }}
+            </p>
+          </div>
+          <div class="fcn__sellos">
+            <span class="es-sello" [class]="'es-sello es-sello--' + tonoEstado(s.estado)">{{
+              textoEstado(s.estado)
+            }}</span>
+            @if (s.es_prueba) {
+              <span class="es-sello es-sello--suave es-sello--warning">Prueba</span>
+            }
+          </div>
+        </header>
 
-      <ng-container *ngTemplateOutlet="detalle; context: { $implicit: s }" />
-      <ng-container *ngTemplateOutlet="acciones; context: { $implicit: s }" />
-    </article>
+        <ol class="fcn__pasos" aria-label="Avance de la solicitud">
+          @for (p of pasos(s); track p.texto) {
+            <li class="fcn__paso" [class]="'fcn__paso fcn__paso--' + p.estado">
+              <span class="fcn__paso-marca" aria-hidden="true">
+                @switch (p.estado) {
+                  @case ('hecho') {
+                    <lucide-icon name="check" [size]="14"></lucide-icon>
+                  }
+                  @case ('error') {
+                    <lucide-icon name="x" [size]="14"></lucide-icon>
+                  }
+                  @case ('actual') {
+                    <span class="fcn__paso-punto"></span>
+                  }
+                }
+              </span>
+              <span class="fcn__paso-texto">{{ p.texto }}</span>
+              <span class="visualmente-oculto">
+                {{
+                  p.estado === 'hecho'
+                    ? '(hecho)'
+                    : p.estado === 'actual'
+                      ? '(en curso)'
+                      : p.estado === 'error'
+                        ? '(con problema)'
+                        : '(pendiente)'
+                }}
+              </span>
+            </li>
+          }
+        </ol>
+
+        <ng-container *ngTemplateOutlet="detalle; context: { $implicit: s }" />
+        <ng-container *ngTemplateOutlet="acciones; context: { $implicit: s }" />
+      </article>
+    }
   }
 
   <ng-content />
@@ -111,6 +151,11 @@
         <p class="fcn__msg fcn__msg--info">
           <lucide-icon name="info" [size]="16" aria-hidden="true"></lucide-icon>
           Solicitar certificados desde aquí todavía no está activo en el servidor.
+        </p>
+      } @else if (enCurso()?.estado === 'en_revision') {
+        <p class="fcn__msg fcn__msg--info">
+          <lucide-icon name="info" [size]="16" aria-hidden="true"></lucide-icon>
+          El negocio ya envió una solicitud que espera revisión: arriba la apruebas o la devuelves.
         </p>
       } @else if (enCurso()) {
         <p class="fcn__msg fcn__msg--info">
@@ -348,6 +393,9 @@
   }
   @if (s.reemplazo_pendiente) {
     <p class="fcn__nota fcn__nota--aviso">La entidad pide corregir un documento.</p>
+  }
+  @if (s.estado === 'devuelta' && s.motivo_devolucion) {
+    <p class="fcn__nota fcn__nota--aviso">Motivo de la devolución: {{ s.motivo_devolucion }}</p>
   }
   @if (s.mensaje_error) {
     <p class="fcn__nota fcn__nota--error">{{ s.mensaje_error }}</p>

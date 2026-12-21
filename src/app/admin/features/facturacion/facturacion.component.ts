@@ -57,6 +57,7 @@ import {
   FeHabilitacionComponent,
 } from './fe-habilitacion/fe-habilitacion.component';
 import { FacturacionService } from '../../data-access/facturacion.service';
+import { FeCertificadosRevisionComponent } from './fe-certificados-revision/fe-certificados-revision.component';
 import { Negocio } from '../../models/admin.models';
 import { TelefonoPaisComponent } from '../../../shared/telefono-pais/telefono-pais.component';
 import {
@@ -173,6 +174,7 @@ const TIPO_DOCUMENTO: Record<string, string> = {
     RouterLink,
     FeOperacionComponent,
     FeHabilitacionComponent,
+    FeCertificadosRevisionComponent,
   ],
   templateUrl: './facturacion.component.html',
   styleUrl: './facturacion.component.scss',
