@@ -43,7 +43,7 @@
                 </span>
               }
             </header>
-            @if (v.debe_facturar.facturar) {
+            @if (v.debe_facturar.facturar && !activoSinNumeracion()) {
               <p class="feo__tarjeta-dato feo__tarjeta-dato--ok">
                 <lucide-icon name="check" [size]="18" aria-hidden="true"></lucide-icon>
                 Está facturando
@@ -56,7 +56,9 @@
             }
             <p class="feo__tarjeta-texto">
               Ambiente de {{ ambiente() === 'PRODUCCION' ? 'producción' : 'pruebas' }}.
-              @if (v.debe_facturar.facturar) {
+              @if (activoSinNumeracion()) {
+                Sin un rango en uso no sale ningún documento.
+              } @else if (v.debe_facturar.facturar) {
                 Cada cobro que lo pida genera su factura.
               } @else if (motivo()) {
                 {{ motivo() }}

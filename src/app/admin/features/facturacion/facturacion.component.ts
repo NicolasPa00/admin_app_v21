@@ -482,6 +482,8 @@ export class FacturacionComponent implements OnInit {
     const f = this.ficha();
     if (!f?.municipio_dane && !f?.departamento_dane) return null;
     const depto = this.catalogos().departamentos.find((d) => d.codigo === f.departamento_dane);
+    // El backend ya puede traerlo con el departamento («Pasto, Nariño»): no se repite.
+    if (f.municipio_nombre?.includes(',')) return f.municipio_nombre;
     const municipio =
       f.municipio_nombre || (f.municipio_dane ? `Municipio DANE ${f.municipio_dane}` : null);
     return [municipio, depto?.nombre ?? null].filter(Boolean).join(', ');
@@ -537,8 +539,11 @@ export class FacturacionComponent implements OnInit {
   constructor() {
     // La pestaña activa siempre a la vista en la raya (en el celular la raya se desplaza).
     effect(() => {
+      // También cuando aparece la raya (llega después de cargar) o cambian las pestañas.
       this.seccion();
-      if (!this.enNavegador) return;
+      this.pestanas();
+      const barra = this.barraPestanas();
+      if (!this.enNavegador || !barra) return;
       afterNextRender(
         () => {
           const activa =

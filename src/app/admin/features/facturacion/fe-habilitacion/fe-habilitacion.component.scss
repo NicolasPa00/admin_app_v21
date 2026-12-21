@@ -47,15 +47,6 @@
     }
   }
 
-  // `start`: cada tarjeta con su propio alto (Nómina no se estira hasta el de Documento soporte).
-  &__rejilla {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
-    align-items: start;
-    gap: 1rem;
-    min-width: 0;
-  }
-
   &__card {
     display: flex;
     flex-direction: column;
@@ -147,19 +138,6 @@
 
     .feh__estado {
       flex-wrap: wrap;
-    }
-  }
-
-  &__rango {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding-top: 1rem;
-
-    h4 {
-      margin: 0;
-      font-size: 0.875rem;
-      font-weight: 700;
     }
   }
 
