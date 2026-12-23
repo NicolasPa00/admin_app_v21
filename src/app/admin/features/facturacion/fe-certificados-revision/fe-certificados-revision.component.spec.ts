@@ -215,6 +215,35 @@ describe('FeCertificadosRevisionComponent (cola de certificados por revisar)', (
     expect(el.textContent).toContain('Pasó de 30 días.');
   });
 
+  it('si el proveedor la rechaza al aprobar, sale de la cola y se dice por qué', () => {
+    const { el, http, responder, clic, f, boton } = montar();
+    responder([solicitud()]);
+    clic('Aprobar y enviar');
+    clic('Enviar de prueba');
+    http.expectOne(`${BASE}/aprobar`).flush(
+      {
+        success: false,
+        message: 'No se pudieron leer todos los datos de los PDF.',
+        code: 'NUBEX_EXTRACTION_INCOMPLETE',
+      },
+      { status: 422, statusText: 'Unprocessable' },
+    );
+    f.detectChanges();
+    // Ya no está en revisión: la tarjeta sale y la cola se vuelve a leer.
+    http
+      .expectOne(COLA)
+      .flush({ success: true, message: '', data: { solicitudes: [], solo_pruebas: false } });
+    f.detectChanges();
+    expect(boton('Enviar de prueba')).toBeUndefined();
+    const alerta = el.querySelector('[role="alert"]')?.textContent ?? '';
+    expect(alerta).toContain(
+      'La solicitud de El Faro no salió: No se pudieron leer todos los datos de los PDF.',
+    );
+    // No es un fallo de la cola: ni «No se pudo leer la cola» ni «Reintentar».
+    expect(alerta).not.toContain('No se pudo leer la cola');
+    expect(boton('Reintentar')).toBeUndefined();
+  });
+
   it('devolver exige un motivo de 10 a 500 caracteres', () => {
     const { el, http, responder, boton, clic, f } = montar();
     responder([solicitud()]);

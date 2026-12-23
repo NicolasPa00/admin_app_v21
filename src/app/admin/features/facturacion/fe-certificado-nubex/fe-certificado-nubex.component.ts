@@ -18,6 +18,7 @@ import {
   Ban,
   Check,
   ChevronDown,
+  CircleAlert,
   CircleCheck,
   Clock,
   Download,
@@ -95,6 +96,21 @@ const FALLAS = new Set(['fallida', 'rechazada', 'error']);
 export type EstadoPaso = 'hecho' | 'actual' | 'pendiente' | 'error';
 export type ArchivoSolicitud = 'rut' | 'cedula' | 'camara' | 'camaraRenovar';
 
+/** Cómo llama el servidor a cada documento en sus bloqueos → la zona de archivo de esta pantalla. */
+const ZONA_DE: Record<string, ArchivoSolicitud> = { rut: 'rut', cedula: 'cedula', camara_comercio: 'camara' };
+
+/** De un 422 con la lista de bloqueos, el motivo de cada documento rechazado. */
+export function rechazosDe(e: unknown): Partial<Record<ArchivoSolicitud, string>> {
+  const errores = (e as { error?: { errors?: unknown } })?.error?.errors;
+  const fuera: Partial<Record<ArchivoSolicitud, string>> = {};
+  if (!Array.isArray(errores)) return fuera;
+  for (const b of errores as { documento?: string; mensaje?: string }[]) {
+    const zona = b?.documento ? ZONA_DE[b.documento] : undefined;
+    if (zona && b.mensaje) fuera[zona] = fuera[zona] ? `${fuera[zona]} ${b.mensaje}` : b.mensaje;
+  }
+  return fuera;
+}
+
 const DOCUMENTOS: Record<string, string> = {
   rut: 'RUT',
   cedula_frente: 'Cédula (las dos caras)',
@@ -124,6 +140,7 @@ const DOCUMENTOS: Record<string, string> = {
         Ban,
         Check,
         ChevronDown,
+        CircleAlert,
         CircleCheck,
         Clock,
         Download,
@@ -190,6 +207,8 @@ export class FeCertificadoNubexComponent {
   readonly motivo = signal('');
   readonly renovando = signal<number | null>(null);
   readonly camaraRenovar = signal<File | null>(null);
+  /** El servidor rechazó estos documentos al enviar: la zona se pinta en rojo con el motivo. */
+  readonly rechazos = signal<Partial<Record<ArchivoSolicitud, string>>>({});
   readonly reemplazosDe = signal<number | null>(null);
   readonly reemplazos = signal<ReemplazoCertificado[]>([]);
   /**
@@ -283,6 +302,14 @@ export class FeCertificadoNubexComponent {
 
   /** Se aprobó o se devolvió desde aquí: se dice y se vuelve a leer. */
   trasRevision(r: ResultadoRevision): void {
+    if (r.accion === 'no_salio') {
+      this.aviso.set(null);
+      this.error.set(
+        `No salió: ${r.mensaje} El negocio la ve como «No se pudo emitir» y puede enviarla de nuevo.`,
+      );
+      this.cargar(this.idNegocio(), false);
+      return;
+    }
     this.error.set(null);
     this.aviso.set(
       r.accion === 'aprobada'
@@ -322,6 +349,7 @@ export class FeCertificadoNubexComponent {
       return;
     }
     this.error.set(null);
+    this.rechazos.update(({ [cual]: _, ...resto }) => resto);
     this[cual].set(archivo);
   }
 
@@ -353,9 +381,15 @@ export class FeCertificadoNubexComponent {
         error: (e) => {
           this.enviando.set(false);
           this.error.set(this.mensaje(e));
+          this.rechazos.set(rechazosDe(e));
           this.cargar(id, false);
         },
       });
+  }
+
+  /** El motivo por el que el servidor rechazó ese documento, si lo rechazó. */
+  rechazo(cual: ArchivoSolicitud): string | null {
+    return this.rechazos()[cual] ?? null;
   }
 
   actualizar(s: SolicitudCertificado): void {
@@ -476,6 +510,7 @@ export class FeCertificadoNubexComponent {
   }
 
   private limpiarFormulario(): void {
+    this.rechazos.set({});
     this.rut.set(null);
     this.cedula.set(null);
     this.camara.set(null);

@@ -350,18 +350,25 @@
 <ng-template #zona let-cual="cual" let-titulo="titulo" let-pista="pista" let-archivo="archivo">
   <label
     class="fcn__zona"
-    [class.fcn__zona--lista]="!!archivo"
+    [class.fcn__zona--lista]="!!archivo && !rechazo(cual)"
+    [class.fcn__zona--mal]="!!rechazo(cual)"
     [class.fcn__zona--encima]="arrastrando() === cual"
     (dragover)="sobreZona(cual, $event)"
     (dragleave)="arrastrando.set(null)"
     (drop)="soltarArchivo(cual, $event)"
   >
     <span class="fcn__zona-icono" aria-hidden="true">
-      <lucide-icon [name]="archivo ? 'circle-check' : 'file-text'" [size]="20"></lucide-icon>
+      <lucide-icon
+        [name]="rechazo(cual) ? 'circle-alert' : archivo ? 'circle-check' : 'file-text'"
+        [size]="20"
+      ></lucide-icon>
     </span>
     <span class="fcn__zona-texto">
       <span class="fcn__zona-titulo">{{ titulo }}</span>
       <span class="fcn__zona-pista">{{ archivo ? archivo.name : pista }}</span>
+      @if (rechazo(cual); as motivo) {
+        <span class="fcn__zona-motivo">{{ motivo }}</span>
+      }
     </span>
     <span class="fcn__zona-accion">{{ archivo ? 'Cambiar' : 'Elegir PDF' }}</span>
     <input

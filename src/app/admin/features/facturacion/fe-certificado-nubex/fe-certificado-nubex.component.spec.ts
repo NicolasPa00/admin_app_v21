@@ -189,6 +189,33 @@ describe('FeCertificadoNubexComponent', () => {
     expect(c.error()).toMatch(/30 días/);
   });
 
+  it('pinta en rojo el documento que el servidor rechazó, y lo limpia al cambiarlo', () => {
+    const { c, f, api } = montar();
+    api.solicitar.mockReturnValueOnce(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 422,
+            error: {
+              message: 'El RUT trae contenido no permitido (JavaScript).',
+              errors: [{ documento: 'rut', codigo: 'PDF_ACTIVO', mensaje: 'Trae contenido no permitido.' }],
+            },
+          }),
+      ),
+    );
+    c.rut.set(pdf('rut.pdf'));
+    c.cedula.set(pdf('cedula.pdf'));
+    c.autorizacion.set(true);
+    c.enviar();
+    expect(c.rechazo('rut')).toBe('Trae contenido no permitido.');
+    expect(c.rechazo('cedula')).toBeNull();
+    c.elegirArchivo('rut', {
+      target: { files: [pdf('otro-rut.pdf')], value: 'x' },
+    } as unknown as Event);
+    expect(c.rechazo('rut')).toBeNull();
+    f.detectChanges();
+  });
+
   it('una solicitud del negocio en revisión sale como «Por revisar» con sus acciones', () => {
     const enRevision = fila({
       estado: 'en_revision',

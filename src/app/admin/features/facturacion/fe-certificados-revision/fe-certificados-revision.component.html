@@ -41,6 +41,11 @@
         <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true"></lucide-icon>{{ e }}
       </p>
     }
+    @if (noSalio(); as n) {
+      <p class="fcq__msg fcq__msg--error" role="alert">
+        <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true"></lucide-icon>{{ n }}
+      </p>
+    }
     @if (aviso(); as a) {
       <p class="fcq__msg fcq__msg--ok" role="status">
         <lucide-icon name="circle-check" [size]="16" aria-hidden="true"></lucide-icon>{{ a }}
@@ -59,9 +64,14 @@
       }
     </ul>
   </section>
-} @else if (aviso() || error()) {
+} @else if (aviso() || error() || noSalio()) {
   <!-- Lo último que quedó por decir (la última se resolvió, o la cola no cargó): una línea. -->
-  @if (aviso(); as a) {
+  @if (noSalio(); as n) {
+    <p class="fcq__linea fcq__linea--error" role="alert">
+      <lucide-icon name="triangle-alert" [size]="16" aria-hidden="true"></lucide-icon>
+      {{ n }} No quedan certificados por revisar.
+    </p>
+  } @else if (aviso(); as a) {
     <p class="fcq__linea fcq__linea--ok" role="status">
       <lucide-icon name="circle-check" [size]="16" aria-hidden="true"></lucide-icon>{{ a }} No
       quedan certificados por revisar.
