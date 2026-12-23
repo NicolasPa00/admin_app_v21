@@ -219,6 +219,14 @@ export const adminRoutes: Routes = [
         title: 'Cartera',
       },
       {
+        // Los WhatsApp de la empresa y quién usa el agente contable. Solo super admin.
+        path: 'numeros',
+        loadComponent: () =>
+          import('./features/numeros/numeros.component').then((m) => m.NumerosComponent),
+        canActivate: [adminGuard()], // solo SUPER ADMINISTRADOR
+        title: 'Números de EscalApp',
+      },
+      {
         // Estadísticas: «EscalApp en números», el recorrido completo de la plataforma. Es la
         // vista que se abre delante de un interesado, y solo el super admin la ve: cruza las
         // cifras de todos los inquilinos.

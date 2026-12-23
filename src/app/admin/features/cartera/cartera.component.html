@@ -684,7 +684,13 @@
                             · {{ m.descripcion }}
                           }
                         </span>
-                        @if (m.estimado || m.monto_cop === null || m.estado === 'E' || m.soporte) {
+                        @if (
+                          m.estimado ||
+                          m.monto_cop === null ||
+                          m.estado === 'E' ||
+                          m.soporte ||
+                          m.tiene_comprobante
+                        ) {
                           <span class="car__badges">
                             @if (m.estimado) {
                               <span class="es-sello es-sello--warning">Estimado</span>
@@ -703,6 +709,15 @@
                             }
                             @if (m.soporte) {
                               <span class="car__soporte">Soporte {{ m.soporte }}</span>
+                            }
+                            @if (m.tiene_comprobante) {
+                              <button
+                                type="button"
+                                class="car__comprobante"
+                                (click)="verComprobante(m)"
+                              >
+                                Ver comprobante
+                              </button>
                             }
                           </span>
                         }

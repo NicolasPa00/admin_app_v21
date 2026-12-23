@@ -1,0 +1,303 @@
+<div class="num">
+  <header class="num__head">
+    <div>
+      <h1 class="num__title">Números de EscalApp</h1>
+      <p class="num__subtitle">Los WhatsApp de la empresa: agrégalos aquí, sin entrar a Meta.</p>
+    </div>
+    <button
+      type="button"
+      class="btn btn--primary btn--lg"
+      (click)="abrirAlta()"
+      [disabled]="!datos() || !!datos()?.error_meta"
+    >
+      <lucide-icon name="plus" [size]="16" aria-hidden="true" /> Agregar número
+    </button>
+  </header>
+
+  @if (error()) {
+    <p class="num__aviso" role="alert">
+      <lucide-icon name="circle-alert" [size]="18" aria-hidden="true" />
+      <span>No se pudieron cargar los números.</span>
+      <button type="button" class="btn btn--secondary btn--sm" (click)="cargar()">
+        Reintentar
+      </button>
+    </p>
+  } @else if (!datos()) {
+    <p class="num__vacio" aria-live="polite">Cargando números…</p>
+  }
+
+  @if (datos(); as d) {
+    @if (d.error_meta) {
+      <p class="num__aviso" role="alert">
+        <lucide-icon name="circle-alert" [size]="18" aria-hidden="true" />
+        <span>{{ d.error_meta }}</span>
+      </p>
+    }
+
+    <section class="es-card num__card" aria-labelledby="num-lista" [attr.aria-busy]="cargando()">
+      <h2 class="num__card-title" id="num-lista">Números</h2>
+      <ul class="num__lista">
+        @for (n of d.numeros; track n.id) {
+          <li class="num__fila">
+            <div class="num__quien">
+              <span class="num__numero">{{ n.numero }}</span>
+              <span class="num__meta">
+                {{ n.nombre || 'Sin nombre' }}
+                @if (n.estadoNombre === 'DECLINED') {
+                  · Meta no aprobó este nombre
+                } @else if (n.estadoNombre === 'PENDING_REVIEW') {
+                  · nombre en revisión
+                }
+              </span>
+            </div>
+            @if (n.paso === 'listo') {
+              <span class="es-sello es-sello--success">Activo</span>
+            } @else {
+              <span class="es-sello es-sello--warning">
+                {{ n.paso === 'codigo' ? 'Falta el código' : 'Falta activarlo' }}
+              </span>
+            }
+            <div class="num__accion">
+              @if (n.negocio) {
+                <span class="num__meta">Atiende a {{ n.negocio }}</span>
+              } @else if (n.paso === 'codigo') {
+                <button
+                  type="button"
+                  class="btn btn--secondary"
+                  (click)="abrirAlta(n)"
+                  [disabled]="ocupado()"
+                >
+                  Continuar
+                </button>
+              } @else if (n.paso === 'activar') {
+                <button
+                  type="button"
+                  class="btn btn--secondary"
+                  (click)="activar(n)"
+                  [disabled]="ocupado()"
+                >
+                  Activar
+                </button>
+              } @else {
+                <select
+                  class="input"
+                  [attr.aria-label]="'Para qué se usa ' + n.numero"
+                  [disabled]="ocupado()"
+                  (change)="usar(n, $any($event.target).value)"
+                >
+                  <option value="" [selected]="!n.uso">Sin uso</option>
+                  @for (u of d.usos; track u.clave) {
+                    <option [value]="u.clave" [selected]="n.uso === u.clave">{{ u.nombre }}</option>
+                  }
+                </select>
+              }
+            </div>
+          </li>
+        } @empty {
+          @if (!d.error_meta) {
+            <li class="num__vacio">Todavía no hay números en la cuenta de EscalApp.</li>
+          }
+        }
+      </ul>
+    </section>
+
+    <section class="es-card num__card" aria-labelledby="num-personas">
+      <h2 class="num__card-title" id="num-personas">Quién registra gastos por WhatsApp</h2>
+      <p class="num__desc">
+        El agente contable solo les contesta a estos celulares. A los demás no les responde nada.
+      </p>
+      <ul class="num__lista">
+        @for (a of d.autorizados; track a.numero) {
+          <li class="num__fila">
+            <div class="num__quien">
+              <span class="num__numero">{{ a.nombre }}</span>
+              <span class="num__meta">{{ legible(a.numero) }}</span>
+            </div>
+            @if (!a.vigente) {
+              <span class="es-sello es-sello--warning">Ya no es super administrador</span>
+            }
+            <div class="num__accion num__accion--fin">
+              <button
+                type="button"
+                class="es-accion-fila"
+                (click)="quitar(a)"
+                [disabled]="ocupado()"
+                [attr.aria-label]="'Quitar a ' + a.nombre"
+                data-rotulo="Quitar"
+              >
+                <lucide-icon name="trash-2" [size]="16" aria-hidden="true" />
+              </button>
+            </div>
+          </li>
+        } @empty {
+          <li class="num__vacio">Nadie autorizado todavía.</li>
+        }
+      </ul>
+
+      <form class="num__form" (submit)="$event.preventDefault(); autorizar()">
+        <div class="num__campo">
+          <label for="num-persona">Persona</label>
+          <select id="num-persona" class="input" (change)="persona.set($any($event.target).value)">
+            <option value="" [selected]="!persona()">Escoge un super administrador</option>
+            @for (p of d.administradores; track p.id_usuario) {
+              <option [value]="p.id_usuario" [selected]="persona() === '' + p.id_usuario">
+                {{ p.nombre }}
+              </option>
+            }
+          </select>
+        </div>
+        <div class="num__campo">
+          <label for="num-celular">Celular</label>
+          <input
+            id="num-celular"
+            class="input"
+            type="tel"
+            inputmode="tel"
+            autocomplete="off"
+            placeholder="300 123 4567"
+            maxlength="20"
+            [value]="celular()"
+            (input)="celular.set($any($event.target).value)"
+          />
+        </div>
+        <button type="submit" class="btn btn--secondary btn--lg" [disabled]="!puedeAutorizar()">
+          <lucide-icon name="user-plus" [size]="16" aria-hidden="true" /> Autorizar
+        </button>
+      </form>
+    </section>
+  }
+</div>
+
+@if (alta(); as a) {
+  <div class="num-modal es-modal" (keydown.escape)="cerrarAlta()">
+    <div
+      class="num-modal__card es-modal__tarjeta"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="num-alta-titulo"
+    >
+      <app-modal-cabecera
+        icono="phone"
+        [titulo]="a.id ? 'Verificar el número' : 'Agregar número'"
+        [subtitulo]="a.id ? a.numero : ''"
+        tituloId="num-alta-titulo"
+        [bloqueado]="ocupado()"
+        (cerrar)="cerrarAlta()"
+      />
+      <form (submit)="$event.preventDefault(); enviarAlta()">
+        <div class="num-modal__body">
+          @if (!a.id) {
+            <p class="num__desc">
+              Tiene que ser un número sin WhatsApp. Si ya lo usaste, primero elimina esa cuenta
+              desde el celular.
+            </p>
+            <div class="num__campo">
+              <label for="num-nuevo">Número</label>
+              <input
+                id="num-nuevo"
+                class="input"
+                type="tel"
+                inputmode="tel"
+                autocomplete="off"
+                placeholder="300 123 4567"
+                maxlength="20"
+                required
+                [value]="a.numero"
+                (input)="cambiar({ numero: $any($event.target).value })"
+              />
+            </div>
+            <div class="num__campo">
+              <label for="num-nombre">Nombre que se ve en WhatsApp</label>
+              <input
+                id="num-nombre"
+                class="input"
+                type="text"
+                minlength="3"
+                maxlength="75"
+                required
+                [value]="a.nombre"
+                (input)="cambiar({ nombre: $any($event.target).value })"
+              />
+              <span class="num__meta">Meta lo revisa: debe incluir el nombre de la empresa.</span>
+            </div>
+          } @else if (!a.enviado) {
+            <p class="num__desc">
+              Meta manda un código de 6 dígitos a ese número. Ten el celular a la mano.
+            </p>
+          } @else {
+            <div class="num__campo">
+              <label for="num-codigo">Código de 6 dígitos</label>
+              <input
+                id="num-codigo"
+                class="input num__codigo"
+                type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="7"
+                required
+                [value]="a.codigo"
+                (input)="cambiar({ codigo: $any($event.target).value })"
+              />
+              <span class="num__meta">
+                ¿No llegó?
+                <button
+                  type="button"
+                  class="num__enlace"
+                  (click)="pedirCodigo('VOICE')"
+                  [disabled]="ocupado()"
+                >
+                  Recibirlo por llamada
+                </button>
+              </span>
+            </div>
+          }
+          @if (errorAlta(); as e) {
+            <p class="num__aviso" role="alert">
+              <lucide-icon name="circle-alert" [size]="18" aria-hidden="true" />
+              <span>{{ e }}</span>
+            </p>
+          }
+        </div>
+        <footer class="num-modal__foot">
+          @if (a.id && !a.enviado) {
+            <button
+              type="button"
+              class="btn btn--secondary"
+              (click)="pedirCodigo('VOICE')"
+              [disabled]="ocupado()"
+            >
+              Por llamada
+            </button>
+            <button
+              type="button"
+              class="btn btn--primary"
+              (click)="pedirCodigo('SMS')"
+              [disabled]="ocupado()"
+            >
+              {{ ocupado() ? 'Enviando…' : 'Enviar por SMS' }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn btn--ghost"
+              (click)="cerrarAlta()"
+              [disabled]="ocupado()"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="btn btn--primary"
+              [disabled]="
+                ocupado() ||
+                (a.id ? a.codigo.length < 6 : !a.numero.trim() || a.nombre.trim().length < 3)
+              "
+            >
+              {{ ocupado() ? 'Un momento…' : a.id ? 'Verificar y activar' : 'Continuar' }}
+            </button>
+          }
+        </footer>
+      </form>
+    </div>
+  </div>
+}

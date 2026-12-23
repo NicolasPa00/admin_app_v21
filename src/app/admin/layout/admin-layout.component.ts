@@ -52,6 +52,7 @@ import {
   ChevronLeft,
   ArrowLeft,
   Megaphone,
+  Smartphone,
 } from '../../core/icons/phosphor';
 
 import { AuthService } from '../../auth/data-access/auth.service';
@@ -138,7 +139,13 @@ export const GRUPOS_MENU: {
     id: 'canales',
     titulo: 'Canales y contabilidad',
     tituloSinWhatsapp: 'Contabilidad',
-    rutas: ['/admin/whatsapp', '/admin/promociones', '/admin/facturacion', '/admin/contador'],
+    rutas: [
+      '/admin/whatsapp',
+      '/admin/promociones',
+      '/admin/facturacion',
+      '/admin/contador',
+      '/admin/numeros',
+    ],
   },
   // «Asistente IA» y no «Inteligencia»: el ítem ya se llama «Intelligence» y se leía repetido.
   { id: 'inteligencia', titulo: 'Asistente IA', rutas: ['/admin/intelligence', '/admin/terceros'] },
@@ -180,6 +187,7 @@ export const GRUPOS_MENU_SUPER: typeof GRUPOS_MENU = [
       '/admin/contador',
       '/admin/cartera',
       '/admin/terceros',
+      '/admin/numeros',
     ],
   },
   {
@@ -254,6 +262,7 @@ const ATAJOS_MOVIL = 4;
       useValue: new LucideIconProvider({
         LayoutGrid,
         Megaphone,
+        Smartphone,
         Settings,
         Users,
         Store,
@@ -318,6 +327,14 @@ export class AdminLayoutComponent {
     // Se marca con `whatsapp` y no con `superAdmin` porque `veWhatsapp` es el único sitio donde
     // está escrita esa regla, y el guard de la ruta usa el mismo.
     { label: 'WhatsApp', icon: 'message-circle', route: '/admin/whatsapp', whatsapp: true },
+    // Los WhatsApp de la empresa: agregarlos sin entrar a Meta y a qué agente atienden.
+    {
+      label: 'Números de EscalApp',
+      corto: 'Números',
+      icon: 'smartphone',
+      route: '/admin/numeros',
+      superAdmin: true,
+    },
     // Promociones de EscalApp a sus clientes registrados (2026-12-06): antes una pestaña de
     // WhatsApp, ahora su propia entrada, junto a ella y con «Nuevo» hasta que se visite.
     {
@@ -866,6 +883,7 @@ export class AdminLayoutComponent {
       return this.soloContador() ? 'Mis empresas' : 'Portal del contador';
     if (url.includes('/whatsapp')) return 'WhatsApp';
     if (url.includes('/promociones')) return 'Promociones';
+    if (url.includes('/numeros')) return 'Números de EscalApp';
     if (url.includes('/intelligence')) return 'Intelligence';
     if (url.includes('/terceros')) return 'Consumo de terceros';
     if (url.includes('/personas')) return 'Ficha 360';

@@ -525,6 +525,22 @@ export class CarteraComponent implements OnInit {
     });
   }
 
+  /** La pestaña se abre antes de pedir el archivo: después, el navegador la bloquearía. */
+  protected verComprobante(m: MovimientoCartera): void {
+    const pestana = window.open('', '_blank');
+    this.api.comprobante(m.id_movimiento).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        if (pestana) pestana.location.href = url;
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      },
+      error: () => {
+        pestana?.close();
+        this.toast.error('No se pudo abrir el comprobante.');
+      },
+    });
+  }
+
   // ── Formulario de movimiento ────────────────────────────
   protected nuevo(tipo: TipoMovimiento = 'egreso'): void {
     const f = formularioVacio(tipo);

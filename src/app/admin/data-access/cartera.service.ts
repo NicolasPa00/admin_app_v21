@@ -74,6 +74,11 @@ export class CarteraService {
       .pipe(map((res) => res.data as MovimientoCartera));
   }
 
+  /** La foto o el PDF que llegó por WhatsApp. Va por HttpClient porque la ruta exige el Bearer. */
+  comprobante(id: number): Observable<Blob> {
+    return this.http.get(`${this.API}/movimientos/${id}/comprobante`, { responseType: 'blob' });
+  }
+
   anularMovimiento(id: number, motivo: string): Observable<unknown> {
     return this.http.post(`${this.API}/movimientos/${id}/anular`, { motivo });
   }

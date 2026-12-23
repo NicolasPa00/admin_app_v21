@@ -83,6 +83,8 @@ export interface MovimientoCartera {
   referencia_factura: string | null;
   estado: 'A' | 'E';
   motivo_anulacion: string | null;
+  /** Llegó por WhatsApp con su foto o PDF. */
+  tiene_comprobante?: boolean;
 }
 
 /** Lo que se manda al crear o editar. */

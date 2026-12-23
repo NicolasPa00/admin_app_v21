@@ -807,6 +807,21 @@
     font-size: var(--font-size-xs);
   }
 
+  &__comprobante {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-link);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
   &__sub {
     display: block;
     font-size: var(--font-size-xs);
