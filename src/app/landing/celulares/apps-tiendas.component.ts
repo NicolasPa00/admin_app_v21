@@ -6,21 +6,22 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
  * Las apps de Tiendas: la de escritorio (`escalapp_escritorio`, producto `tiendas`) y la de Android
  * (`escalapp_movil`, flavor `tiendas`, paquete `cloud.escalapp.tiendas`). Los instaladores los
  * sirve el backend desde `/var/www/admin_ws/movil/escritorio-tiendas/` y `/movil/tiendas/` (la
- * carpeta `movil/` está fuera de git). Android se baja como APK mientras Google Play revisa la ficha;
- * al aprobarse, poner su enlace en `PLAY_TIENDAS` y la tarjeta lo ofrece primero.
+ * carpeta `movil/` está fuera de git). Android se baja de Google Play (`PLAY_TIENDAS`).
  * No se usa `shared/descargas-apps`: esa trae la app del RESTAURANTE.
  *
  * Toma los colores de la página (`--r-*`, `--s-titulo`, `--t-*`, `--f-titulo`), que se heredan,
  * así que sigue al tema claro y oscuro sin reglas propias.
  */
 
-/** Ficha de Google Play de EscalApp Tiendas. `null` mientras Google la revisa. */
-export const PLAY_TIENDAS: string | null = null;
+/** Ficha pública de EscalApp Tiendas en Google Play (publicada desde 2026-12). `null` = se ofrece el APK. */
+export const PLAY_TIENDAS: string | null =
+  'https://play.google.com/store/apps/details?id=cloud.escalapp.tiendas';
 
 export const DESCARGAS_TIENDAS = {
   apk: 'https://api.escalapp.cloud/movil/tiendas/EscalApp-Tiendas.apk',
   windows: 'https://api.escalapp.cloud/movil/escritorio-tiendas/EscalApp-Tiendas-Setup-1.0.0.exe',
-  linux: 'https://api.escalapp.cloud/movil/escritorio-tiendas/escalapp-tiendas-1.0.0-linux-x64.tar.gz',
+  linux:
+    'https://api.escalapp.cloud/movil/escritorio-tiendas/escalapp-tiendas-1.0.0-linux-x64.tar.gz',
   version: '1.0',
 } as const;
 
@@ -44,9 +45,7 @@ export const DESCARGAS_TIENDAS = {
               <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
               <path d="M10.5 18.5h3" />
             </svg>
-            <h3 class="app__nombre">
-              Celular Android
-            </h3>
+            <h3 class="app__nombre">Celular Android</h3>
             <p class="app__texto">
               Lee los IMEI de una caja tras otra con la cámara, avisa si uno ya está en el
               inventario e imprime por Bluetooth.
@@ -68,9 +67,7 @@ export const DESCARGAS_TIENDAS = {
               <rect x="2.5" y="4" width="19" height="12.5" rx="1.5" />
               <path d="M9 20h6M12 16.5V20" />
             </svg>
-            <h3 class="app__nombre">
-              Computador de la tienda
-            </h3>
+            <h3 class="app__nombre">Computador de la tienda</h3>
             <p class="app__texto">
               Para Windows y Linux. Imprime el tiquete y la garantía sin ventanas, abre el cajón y
               recibe el lector de códigos aunque estés en otra pantalla.

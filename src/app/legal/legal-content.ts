@@ -522,14 +522,14 @@ export const PRIVACIDAD: DocumentoLegal = {
     },
     {
       id: 'app-android',
-      titulo: '12. Las apps EscalApp y EscalApp Tiendas para Android, iPhone y iPad',
+      titulo: '12. Las apps EscalApp Restaurantes y EscalApp Tiendas para Android, iPhone y iPad',
       html: `
-        <p>«EscalApp» (identificador <code>cloud.escalapp.movil</code>) y «EscalApp Tiendas»
+        <p>«EscalApp Restaurantes» (identificador <code>cloud.escalapp.movil</code>) y «EscalApp Tiendas»
         (<code>cloud.escalapp.tiendas</code>) son la herramienta del personal de los negocios: se
         entra con la misma cuenta del panel y se ven los mismos datos. No crean cuentas ni recogen
         datos distintos de los descritos en la sección 3.</p>
         <ul>
-          <li><strong>Lo que guardan en el dispositivo:</strong> la sesión y, en EscalApp, la carta y
+          <li><strong>Lo que guardan en el dispositivo:</strong> la sesión y, en EscalApp Restaurantes, la carta y
           los pedidos que se toman sin señal, para enviarlos solos cuando vuelva la conexión. Se
           queda en ese dispositivo y se borra al desinstalar la app.</li>
           <li><strong>Cámara:</strong> para leer códigos QR, códigos de barras, IMEI y etiquetas de
