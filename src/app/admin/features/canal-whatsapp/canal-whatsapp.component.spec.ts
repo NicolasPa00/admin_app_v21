@@ -4,7 +4,8 @@ import { of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AdminService } from '../../data-access/admin.service';
-import { CanalWhatsappService } from '../../data-access/canalWhatsapp.service';
+import { CanalWhatsappService } from '@escalapp/whatsapp';
+import { BANDEJA_DE_LA_CONSOLA } from '../../../core/whatsapp/bandeja-entorno';
 import { Negocio } from '../../models/admin.models';
 import { CanalWhatsappComponent } from './canal-whatsapp.component';
 
@@ -34,6 +35,7 @@ async function montar({ login, canjear }: { login: Login; canjear?: ReturnType<t
     imports: [CanalWhatsappComponent],
     providers: [
       provideRouter([]),
+      BANDEJA_DE_LA_CONSOLA,
       { provide: AdminService, useValue: { getMisNegociosUsuario: () => of([negocio]) } },
       {
         provide: CanalWhatsappService,

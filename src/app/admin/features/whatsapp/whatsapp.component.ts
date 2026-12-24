@@ -25,7 +25,7 @@ import {
 
 import { AsistenteEscalappService } from '../../data-access/asistente-escalapp.service';
 import { ResumenAsistenteEscalapp } from '../../models/asistente-escalapp.models';
-import { BandejaComponent } from '../bandeja/bandeja.component';
+import { BandejaComponent } from '@escalapp/whatsapp/consola/bandeja';
 import { WhatsappInquilinosComponent } from '../whatsapp-inquilinos/whatsapp-inquilinos.component';
 import { AsistenteConocimientoComponent } from './asistente-conocimiento.component';
 import { AsistenteConfigComponent } from './asistente-config.component';
@@ -114,6 +114,10 @@ export class WhatsappComponent implements OnInit {
   readonly pestana = signal<Pestana>(this.pestanaDeLaUrl());
   /** ¿Se ve la Bandeja (a todo el alto) o la configuración que va detrás de la ruedita? */
   readonly enChat = computed(() => this.pestana() === 'conversaciones');
+  /** La ruedita de la Bandeja: con un solo destino abre directo, sin menú. */
+  protected readonly ajustesDelChat = [
+    { vista: 'conocimiento', etiqueta: 'Configuración de WhatsApp', icono: 'settings' },
+  ];
   /** «¿Cómo funciona?» de la cabecera: cerrado, el subtítulo cabe en una línea. */
   readonly comoAbierto = signal(false);
   readonly conversacionInicial = this.route.snapshot.queryParamMap.get('conversacion');

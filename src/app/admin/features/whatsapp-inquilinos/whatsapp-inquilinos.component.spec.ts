@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -5,8 +7,8 @@ import { delay } from 'rxjs/operators';
 import { describe, it, expect } from 'vitest';
 
 import { AdminService } from '../../data-access/admin.service';
-import { CanalWhatsappService } from '../../data-access/canalWhatsapp.service';
-import { BandejaService } from '../../data-access/bandeja.service';
+import { BandejaService, CanalWhatsappService, provideWhatsapp } from '@escalapp/whatsapp';
+import { BANDEJA_DE_LA_CONSOLA } from '../../../core/whatsapp/bandeja-entorno';
 import { Negocio } from '../../models/admin.models';
 import { WhatsappInquilinosComponent } from './whatsapp-inquilinos.component';
 import { CanalWhatsappComponent } from '../canal-whatsapp/canal-whatsapp.component';
@@ -37,6 +39,10 @@ async function montar<T>(
     imports: [comp],
     providers: [
       provideRouter([]),
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      provideWhatsapp({ apiUrl: '/admin' }),
+      BANDEJA_DE_LA_CONSOLA,
       {
         provide: ActivatedRoute,
         useValue: { queryParamMap: of(convertToParamMap(query)), snapshot: { queryParamMap: convertToParamMap(query) } },
@@ -73,6 +79,7 @@ async function montar<T>(
           getPreparacion: () => of(null),
           getHistorialAnalisis: () => of(null),
           getConfiguracion: () => of({ id_negocio: 1, reactivar_asistente_min: 0, puede_editar: true }),
+          getPlantillaInfo: () => of(null),
           // Respuestas rápidas y hilo por páginas (la Bandeja, 2026-11-10/11).
           getRespuestasRapidas: () => of([]),
           getMensajesAnteriores: () => of({ mensajes: [], hay_anteriores: false }),
@@ -171,9 +178,9 @@ describe('WhatsappInquilinosComponent con negocio conectado (bandeja)', () => {
         [negocio(1, 'Prueba Barbería', ['asistente_ia'])],
         true,
       );
-      expect(v.el.querySelector('app-bandeja')).toBeTruthy();
+      expect(v.el.querySelector('wa-bandeja')).toBeTruthy();
       expect(v.el.textContent).toContain('Hola, quiero una cita');
-      expect(v.el.querySelectorAll('app-bandeja lucide-icon svg').length).toBeGreaterThan(1);
+      expect(v.el.querySelectorAll('wa-bandeja lucide-icon svg').length).toBeGreaterThan(1);
       expect(errores).toEqual([]);
     } finally {
       console.error = original;
@@ -194,7 +201,7 @@ describe('WhatsappInquilinosComponent — «Gestionar número»', () => {
     Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('Gestionar número'));
   // Rediseño 2026-12: vive en «Más acciones» (···) de la barra de la Bandeja.
   const abrirMas = async (v: { el: HTMLElement; esperar: () => Promise<void> }) => {
-    (v.el.querySelector('.bdj__top .bdj__mas') as HTMLElement | null)?.click();
+    (v.el.querySelector('.bdj__top-mas > button') as HTMLElement | null)?.click();
     await v.esperar();
   };
 
@@ -208,7 +215,7 @@ describe('WhatsappInquilinosComponent — «Gestionar número»', () => {
     boton!.click();
     await v.esperar();
     // Ya está en la vista de número: sin bandeja, sin el enlace, y con la vuelta a las conversaciones.
-    expect(v.el.querySelector('app-bandeja')).toBeFalsy();
+    expect(v.el.querySelector('wa-bandeja')).toBeFalsy();
     expect(enlace(v.el)).toBeFalsy();
     expect(v.el.textContent).toContain('Ver conversaciones');
   });
@@ -219,7 +226,7 @@ describe('WhatsappInquilinosComponent — «Gestionar número»', () => {
     const uno = await montar(WhatsappInquilinosComponent, [negocio(1, 'Prueba Barbería', ['asistente_ia'])], true);
     expect(uno.el.querySelector('.wa__barra')).toBeFalsy();
     await abrirMas(uno);
-    expect(enlace(uno.el)?.closest('#bdj-menu')).toBeTruthy();
+    expect(enlace(uno.el)?.closest('.bdj__top-menu')).toBeTruthy();
   });
 
   it('con varios negocios: la fila de arriba solo lleva los negocios', async () => {
@@ -232,7 +239,7 @@ describe('WhatsappInquilinosComponent — «Gestionar número»', () => {
     expect(barra.querySelector('[role="tab"]')).toBeTruthy();
     expect(enlace(barra)).toBeFalsy();
     await abrirMas(varios);
-    expect(enlace(varios.el)?.closest('#bdj-menu')).toBeTruthy();
+    expect(enlace(varios.el)?.closest('.bdj__top-menu')).toBeTruthy();
   });
 
   it('sin conectar no aparece (ya está en esa vista)', async () => {
@@ -289,7 +296,7 @@ describe('CanalWhatsappComponent suelto (/admin/whatsapp/numero)', () => {
 describe('WhatsappInquilinosComponent — el cajero (2026-10-04)', () => {
   it('con el plan y número conectado: ve las conversaciones, sin «Gestionar número»', async () => {
     const v = await montar(WhatsappInquilinosComponent, [negocio(1, 'Zona', ['asistente_ia'])], true, {}, cajeroDe(1));
-    expect(v.el.querySelector('app-bandeja')).toBeTruthy();
+    expect(v.el.querySelector('wa-bandeja')).toBeTruthy();
     expect(v.el.textContent).not.toContain('Gestionar número');
   });
 

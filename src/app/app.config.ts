@@ -9,6 +9,8 @@ import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/
 
 import { routes } from './app.routes';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+import { provideWhatsapp } from '@escalapp/whatsapp';
+import { environment } from '../environments/environment';
 import { authInterceptor } from './auth/interceptors/auth.interceptor';
 import { ConciliacionPagosService } from './admin/data-access/conciliacion-pagos.service';
 
@@ -31,6 +33,7 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([authInterceptor]),
     ),
     provideClientHydration(withEventReplay()),
+    provideWhatsapp({ apiUrl: environment.apiUrl }),
     // Se instancia al arrancar: escucha la sesión y el regreso a la pestaña (ver el servicio).
     provideAppInitializer(() => {
       inject(ConciliacionPagosService);

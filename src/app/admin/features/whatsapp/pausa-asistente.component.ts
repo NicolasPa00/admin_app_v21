@@ -13,8 +13,7 @@ import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { LucideAngularModule, LUCIDE_ICONS, LucideIconProvider } from 'lucide-angular';
 import { Pause, Play } from '../../../core/icons/phosphor';
 
-import { BandejaService } from '../../data-access/bandeja.service';
-import { ConfiguracionReactivacion } from '../../models/bandeja.models';
+import { BandejaService, ConfiguracionReactivacion } from '@escalapp/whatsapp';
 import { ToastService } from '../../../shared/toast/toast.service';
 
 /**

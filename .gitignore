@@ -50,6 +50,8 @@ Thumbs.db
 /uploads
 *.dump
 *.tgz
+# La librería de WhatsApp viaja dentro del repo (ver escalapp_cuenta/projects/whatsapp/README.md)
+!vendor/*.tgz
 *.tar.gz
 
 # Capturas del inspector de la skill de taste (pruebas locales de diseño)

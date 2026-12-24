@@ -29,8 +29,8 @@ import {
 import { AdminService } from '../../data-access/admin.service';
 import { AuthService } from '../../../auth/data-access/auth.service';
 import { ADMINISTRADOR_ROL, CAJERO_ROL, esSuperAdmin } from '../../guards/admin.guard';
-import { CanalWhatsappService } from '../../data-access/canalWhatsapp.service';
-import { BandejaComponent } from '../bandeja/bandeja.component';
+import { CanalWhatsappService } from '@escalapp/whatsapp';
+import { BandejaComponent } from '@escalapp/whatsapp/consola/bandeja';
 import { CanalWhatsappComponent } from '../canal-whatsapp/canal-whatsapp.component';
 import {
   NegocioSelector,
@@ -190,7 +190,7 @@ interface NegocioWhatsapp {
             </a>
           </section>
         } @else if (enConversaciones()) {
-          <app-bandeja
+          <wa-bandeja
             [negocioFijo]="seleccion()"
             [mostrarGestionarNumero]="actual()?.administra !== false"
             (gestionarNumero)="vista.set('numero')"

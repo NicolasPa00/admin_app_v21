@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { adminGuard, whatsappGuard } from './guards/admin.guard';
 import { miContadorGuard, portalContadorGuard } from './guards/portal-contador.guard';
 import { authGuard } from '../auth/guards/auth.guard';
+import { BANDEJA_DE_LA_CONSOLA } from '../core/whatsapp/bandeja-entorno';
 
 /**
  * Rutas del módulo Admin.
@@ -20,6 +21,7 @@ export const adminRoutes: Routes = [
     path: '',
     loadComponent: () =>
       import('./layout/admin-layout.component').then((m) => m.AdminLayoutComponent),
+    providers: [BANDEJA_DE_LA_CONSOLA],
     children: [
       {
         path: '',
