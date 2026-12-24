@@ -522,25 +522,32 @@ export const PRIVACIDAD: DocumentoLegal = {
     },
     {
       id: 'app-android',
-      titulo: '12. La app de EscalApp para Android',
+      titulo: '12. Las apps EscalApp y EscalApp Tiendas para Android, iPhone y iPad',
       html: `
-        <p>La app «EscalApp» (Google Play, identificador <code>cloud.escalapp.movil</code>) es la
-        herramienta del personal de los negocios: entra con la misma cuenta del panel y muestra los
-        mismos datos. No crea cuentas por su cuenta ni recoge datos distintos de los descritos en la
-        sección 3.</p>
+        <p>«EscalApp» (identificador <code>cloud.escalapp.movil</code>) y «EscalApp Tiendas»
+        (<code>cloud.escalapp.tiendas</code>) son la herramienta del personal de los negocios: se
+        entra con la misma cuenta del panel y se ven los mismos datos. No crean cuentas ni recogen
+        datos distintos de los descritos en la sección 3.</p>
         <ul>
-          <li><strong>Lo que guarda en el celular:</strong> la sesión, la carta y los pedidos que se
-          toman sin señal, para poder seguir trabajando y enviarlos solos cuando vuelva la conexión.
-          Se queda solo en ese celular y se borra al desinstalar la app o al borrar sus datos
-          desde los ajustes del teléfono.</li>
-          <li><strong>Bluetooth:</strong> solo para conectarse a la impresora térmica que el negocio
-          elija. No busca ni registra otros dispositivos.</li>
-          <li><strong>Cámara:</strong> solo para escanear el código QR de una orden de pago, cuando
-          la persona lo pide. No guarda fotos ni las envía.</li>
-          <li><strong>No usamos</strong> ubicación, contactos, micrófono, publicidad, identificadores
-          publicitarios ni herramientas de analítica de terceros.</li>
-          <li>Lo que la app envía viaja cifrado (HTTPS) a nuestro servidor y no se comparte con
-          terceros para fines propios de ellos.</li>
+          <li><strong>Lo que guardan en el dispositivo:</strong> la sesión y, en EscalApp, la carta y
+          los pedidos que se toman sin señal, para enviarlos solos cuando vuelva la conexión. Se
+          queda en ese dispositivo y se borra al desinstalar la app.</li>
+          <li><strong>Cámara:</strong> para leer códigos QR, códigos de barras, IMEI y etiquetas de
+          cajas. Esa lectura se hace en el dispositivo: la imagen no se guarda ni se envía. También
+          sirve para tomar fotos o videos de productos, soportes o mensajes, solo cuando la persona
+          lo pide; esos archivos sí se envían a nuestro servidor.</li>
+          <li><strong>Micrófono:</strong> solo si la persona graba un video para enviarlo a un
+          cliente.</li>
+          <li><strong>Fotos y archivos:</strong> solo los que la persona elige, y para guardar los
+          que ella descarga.</li>
+          <li><strong>Red local y, en Android, Bluetooth:</strong> solo para conectarse a la
+          impresora de tiquetes del negocio.</li>
+          <li><strong>No usamos</strong> ubicación, contactos del teléfono, publicidad,
+          identificadores publicitarios, rastreo entre apps ni herramientas de analítica de
+          terceros.</li>
+          <li>Lo que las apps envían viaja cifrado (HTTPS) a nuestro servidor y no se comparte con
+          terceros para fines propios de ellos. Los mensajes de WhatsApp que se escriben desde la app
+          se entregan por medio de Meta.</li>
         </ul>
         <p>Para borrar una cuenta y sus datos, sigue las instrucciones de
         <a href="eliminacion-datos">Cómo eliminar tus datos</a>.</p>`,
